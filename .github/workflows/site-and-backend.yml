@@ -62,6 +62,9 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
@@ -78,6 +81,19 @@ jobs:
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
         run: node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+      # After the bundles on purpose: anything in web/ before that step is copied into the phone apps.
+      - name: Phone app files for the site's download buttons
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow android.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$id" ] || ! gh run download "$id" -n scenapse-android -D "$RUNNER_TEMP/apk"; then
+            echo "::notice::No Android build files to publish: the site's app buttons will say coming soon."; exit 0
+          fi
+          cp "$(ls "$RUNNER_TEMP"/apk/Scenapse-[0-9]*.apk | head -1)" web/download/scenapse.apk
+          cp "$(ls "$RUNNER_TEMP"/apk/Scenapse-watch-*.apk | head -1)" web/download/scenapse-watch.apk
+          echo '{"ios":null,"android":"/download/scenapse.apk","watch":"/download/scenapse-watch.apk","extension":"/download/extension.zip"}' > web/download/apps.json
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.ready.outputs.ok == 'true'
       - name: Deploy
