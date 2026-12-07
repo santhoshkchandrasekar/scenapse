@@ -257,13 +257,13 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
   // A phone that is already signed in never sees this screen.
   if (S.token && S.server) { location.replace("room.html"); return; }
 
-  // ---- the background: painted cassette reels drift through the dark at three depths; now and then two of them find
-  // each other and become a film reel, which floats on for a while and fades. The pictures are the artwork in
-  // app-welcome-art/ (sharp and soft copies); this code only moves them: place, a slow sway, size, fade.
-  // Sleeps when the screen is hidden or covered; one still frame for reduced motion; nothing shows if the art is missing.
+  // ---- the background: painted cassette reels and film reels fly through the dark at three depths, and keep flying.
+  // The pictures are the artwork in app-welcome-art/ (sharp and soft copies); this code only moves them: place, a slow
+  // sway, size. Sleeps when the screen is hidden or covered; one still frame for reduced motion; nothing shows if the
+  // art is missing.
   (function () {
     var cv = $("reels"); if (!cv || !cv.getContext) return;
-    var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, items = [], last = 0, raf = 0, nextPair = 3.5, flashes = [];
+    var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, items = [], last = 0, raf = 0;
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var NAMES = ["c1", "c2", "c3", "c4", "c5", "c6", "f1", "f2", "f3"], IMG = {}, left = NAMES.length * 2, okAll = true;
     NAMES.forEach(function (n) { ["", "b"].forEach(function (v) {
@@ -271,20 +271,12 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     }); });
     function done() { if (--left === 0 && okAll) start(); }
     function rnd(a, b) { return a + Math.random() * (b - a); }
-    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-    var usedC = 0;
-    // depth: 0 far (small, soft, dim) .. 1 near (large, soft, passes close to the lens); the middle is sharp
-    function reel(kind, z, edge) {
-      var base = Math.min(W, 520);
-      var o = { kind: kind, z: z, name: kind === "f" ? pick(["f1", "f2", "f3"]) : "c" + (1 + (usedC++ % 6)),
-        w: base * (kind === "f" ? .42 : .33) * (.5 + z * 1.05), tilt: rnd(-.18, .18), sway: rnd(.05, .13), sw: rnd(.12, .22), ph: rnd(0, 6.28),
-        vx: rnd(-1, 1), vy: rnd(-1, 1), sp: (5 + z * 11) * rnd(.8, 1.2), al: 0, life: 0, state: "free", mate: null };
-      var m = Math.hypot(o.vx, o.vy) || 1; o.vx = o.vx / m * o.sp; o.vy = o.vy / m * o.sp;
-      if (edge) {
-        var s = Math.floor(rnd(0, 4)), pad = o.w * .7;
-        o.x = s === 0 ? -pad : s === 1 ? W + pad : rnd(0, W); o.y = s === 2 ? -pad : s === 3 ? H + pad : rnd(0, H);
-        var tx = rnd(W * .15, W * .85) - o.x, ty = rnd(H * .1, H * .9) - o.y, d = Math.hypot(tx, ty) || 1; o.vx = tx / d * o.sp; o.vy = ty / d * o.sp;
-      } else { o.x = rnd(0, W); o.y = rnd(0, H); }
+    // depth: 0 far (small, soft, dim, slow) .. 1 near (large, soft, fast, passes close to the lens); the middle is sharp
+    function reel(name, z) {
+      var base = Math.min(W, 520), film = name.charAt(0) === "f", ang = rnd(0, 6.283);
+      var o = { name: name, z: z, w: base * (film ? .36 : .3) * (.5 + z * 1.05), tilt: rnd(-.22, .22), sway: rnd(.06, .16), sw: rnd(.18, .34), ph: rnd(0, 6.28),
+        sp: (11 + z * 24) * rnd(.8, 1.25), al: 0, life: rnd(0, 40) };
+      o.vx = Math.cos(ang) * o.sp; o.vy = Math.sin(ang) * o.sp * .8;
       return o;
     }
     function soft(o) { return o.z < .34 || o.z > .86; }
@@ -293,68 +285,31 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     }
     function seed() {
       items = [];
-      // placed by hand so the first frame is already composed: around the cassette, not on it
-      var spots = [[.1, .1, .16], [.86, .2, .58], [.06, .62, .66], [.9, .72, .24], [.5, .93, .5], [.84, .04, .1], [.14, .9, .97]];
-      spots.forEach(function (s) { var o = reel("c", s[2], false); o.x = W * s[0]; o.y = H * s[1]; items.push(o); });
+      // placed by hand so the first frame is already composed: around the cassette, not on it. [x, y, depth, picture]
+      var spots = [[.1, .08, .16, "c1"], [.86, .2, .58, "c2"], [.06, .6, .66, "c3"], [.9, .7, .24, "c4"], [.5, .95, .5, "c5"], [.82, .03, .1, "c6"],
+        [.14, .9, .97, "c1"], [.3, .22, .28, "f1"], [.72, .52, .2, "c3"], [.24, .5, .12, "c5"], [.95, .9, .62, "f2"], [.6, .1, .3, "c4"],
+        [.02, .32, .44, "f3"], [.4, .72, .22, "c2"], [.74, .84, .4, "c6"], [1.02, .42, .92, "c5"], [.5, .56, .08, "f1"], [.28, 1.02, .7, "c4"],
+        [.66, .68, .46, "c1"], [.2, .7, .36, "f2"], [.42, .04, .52, "c3"], [.92, .5, .14, "c2"], [.08, .44, .26, "c6"], [.62, .9, .18, "f3"]];
+      spots.forEach(function (s) { var o = reel(s[3], s[2]); o.x = W * s[0]; o.y = H * s[1]; items.push(o); });
+      items.sort(function (p, q) { return p.z - q.z; });
     }
     // how bright a reel may be at a spot: dimmer behind the logo and the headline, so nothing fights the words
     function calm(x, y) { var dx = (x - W / 2) / (W * .56), dy = (y - H * .42) / (H * .27), d = dx * dx + dy * dy; return d >= 1 ? 1 : .2 + .8 * d * d; }
-    function pair() {
-      var films = 0, best = null, bd = 1e9;
-      items.forEach(function (o) { if (o.kind === "f") films++; });
-      if (films >= 2) return;
-      for (var i = 0; i < items.length; i++) for (var j = i + 1; j < items.length; j++) {
-        var p = items[i], q = items[j];
-        if (p.kind !== "c" || q.kind !== "c" || p.state !== "free" || q.state !== "free" || p.al < .95 || q.al < .95 || soft(p) && p.z > .8 || soft(q) && q.z > .8) continue;
-        var d = Math.hypot(p.x - q.x, p.y - q.y) + Math.abs(p.z - q.z) * W; if (d < bd) { bd = d; best = [p, q]; }
-      }
-      if (best) { best[0].state = best[1].state = "seek"; best[0].mate = best[1]; best[1].mate = best[0]; best[0].lead = true; }
-    }
     function step(dt) {
-      nextPair -= dt; if (nextPair <= 0) { pair(); nextPair = rnd(6, 9); }
-      var add = [];
       for (var i = 0; i < items.length; i++) {
-        var o = items[i]; o.life += dt;
-        if (o.state === "free" || o.state === "film") {
-          if (o.state === "free") o.al = Math.min(1, o.al + dt * .5);
-          else { var T = 15; o.al = o.life < 1.2 ? o.life / 1.2 : o.life > T - 3 ? Math.max(0, (T - o.life) / 3) : 1; if (o.life > T) { o.dead = true; add.push(reel("c", rnd(.2, .7), true), reel("c", rnd(.2, .7), true)); } }
-          o.x += (o.vx + Math.sin(o.life * .23 + o.ph) * o.sp * .35) * dt; o.y += (o.vy + Math.cos(o.life * .19 + o.ph) * o.sp * .3) * dt;
-          var m = o.w * .8; if (o.x < -m) o.x = W + m; else if (o.x > W + m) o.x = -m; if (o.y < -m) o.y = H + m; else if (o.y > H + m) o.y = -m;
-        } else if (o.state === "seek") {
-          var q = o.mate, dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, pull = Math.min(70, 26 + 2400 / d);
-          o.vx += (dx / d * pull - dy / d * 12 - o.vx) * dt * 1.4; o.vy += (dy / d * pull + dx / d * 12 - o.vy) * dt * 1.4;
-          o.x += o.vx * dt; o.y += o.vy * dt; o.z += ((o.z + q.z) / 2 - o.z) * dt * .9; o.w += ((o.w + q.w) / 2 - o.w) * dt * .9;
-          if (o.lead && d < o.w * .42) {
-            o.state = q.state = "join"; o.t = q.t = 0;
-            var f = reel("f", (o.z + q.z) / 2, false); f.w = Math.max(o.w, q.w) * 1.5; f.x = (o.x + q.x) / 2; f.y = (o.y + q.y) / 2; f.state = "film"; f.life = 0; f.al = 0;
-            f.vx = (o.vx + q.vx) * .08; f.vy = -f.sp * .9; o.child = f; add.push(f); flashes.push({ x: f.x, y: f.y, r: f.w, t: 0 });
-          }
-        } else if (o.state === "join") {
-          o.t += dt / 1.1; var q2 = o.mate, cx = (o.x + q2.x) / 2, cy = (o.y + q2.y) / 2;
-          o.x += (cx - o.x) * dt * 4; o.y += (cy - o.y) * dt * 4; o.al = Math.max(0, 1 - o.t * 1.25); o.w *= 1 - dt * .35;
-          if (o.child) { o.child.x = cx; o.child.y = cy; }
-          if (o.t >= 1) o.dead = true;
-        }
+        var o = items[i]; o.life += dt; o.al = Math.min(1, o.al + dt * .5);
+        o.x += (o.vx + Math.sin(o.life * .23 + o.ph) * o.sp * .4) * dt; o.y += (o.vy + Math.cos(o.life * .19 + o.ph) * o.sp * .35) * dt;
+        var m = o.w * .8; if (o.x < -m) o.x = W + m; else if (o.x > W + m) o.x = -m; if (o.y < -m) o.y = H + m; else if (o.y > H + m) o.y = -m;
       }
-      for (var k = 0; k < flashes.length; k++) flashes[k].t += dt / 1.5;
-      flashes = flashes.filter(function (f) { return f.t < 1; });
-      items = items.filter(function (o) { return !o.dead; }).concat(add);
     }
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      items.sort(function (p, q) { return p.z - q.z; });
-      for (var f = 0; f < flashes.length; f++) {
-        var fl = flashes[f], e = Math.sin(fl.t * 3.1416), r = fl.r * (.7 + fl.t * .9), g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, r);
-        g.addColorStop(0, "rgba(255,196,160," + (.5 * e) + ")"); g.addColorStop(.4, "rgba(255,150,110," + (.2 * e) + ")"); g.addColorStop(1, "rgba(255,150,110,0)");
-        ctx.fillStyle = g; ctx.fillRect(fl.x - r, fl.y - r, r * 2, r * 2);
-      }
       for (var i = 0; i < items.length; i++) {
         var o = items[i], im = IMG[o.name + (soft(o) ? "b" : "")]; if (!im || !im.width) continue;
         // far reels sink into the dark, the nearest pass as a soft shape close to the lens
         var depth = o.z < .34 ? .46 + o.z : o.z > .86 ? .55 : .78 + o.z * .3;
         var a = o.al * depth * calm(o.x, o.y); if (a <= .004) continue;
-        var pop = o.state === "film" && o.life < 1.2 ? .78 + .22 * (1 - Math.pow(1 - o.life / 1.2, 3)) : 1;
-        var w = o.w * pop * (soft(o) ? 1.18 : 1), h = w * im.height / im.width;
+        var w = o.w * (soft(o) ? 1.18 : 1), h = w * im.height / im.width;
         ctx.globalAlpha = Math.min(1, a); ctx.setTransform(dpr, 0, 0, dpr, o.x * dpr, o.y * dpr); ctx.rotate(o.tilt + Math.sin(o.life * o.sw + o.ph) * o.sway);
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
       }
