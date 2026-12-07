@@ -31,7 +31,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
       - name: Live-update loader test
         run: |
           PLATFORMS=android node tools/build-app-bundle.js 1000
