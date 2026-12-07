@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+mkdir -p /data/films
+# film notes ship in the image; never overwrite what the server found and saved on the volume
+cp -rn /srv/backend/films/. /data/films/ 2>/dev/null || true
+# catalogue.json is edited by the team, so the image's copy always wins
+cp /srv/backend/films/catalogue.json /data/films/catalogue.json
+cd /srv/backend
+# one process on purpose: SQLite and the sign-up limiter live in this process
+exec python -m uvicorn app:app --host 0.0.0.0 --port 8080 --proxy-headers --forwarded-allow-ips="*"

@@ -1,6 +1,8 @@
 # web/ and backend/ run on one host (Fly.io). A push that touches either one tests the backend,
 # checks the API contract, builds the phone apps' live-update bundles, and redeploys.
-# Nothing here builds or touches the Android app, the iOS app or the extension.
+# extension/ is in the list only because the host serves its zip at /download/extension.zip.
+# Nothing here builds or touches the Android app or the iOS app.
+# A deploy restarts the one machine (a few seconds down): avoid pushing here during a demo Watch.
 name: Site and backend
 on:
   push:
@@ -13,8 +15,10 @@ on:
       - "android/tools/copy-web.js"
       - "ios/web-app/**"
       - "ios/tools/copy-web.js"
+      - "extension/**"
       - "tools/**"
       - "Dockerfile"
+      - "start.sh"
       - "fly.toml"
       - ".github/workflows/site-and-backend.yml"
   pull_request:
