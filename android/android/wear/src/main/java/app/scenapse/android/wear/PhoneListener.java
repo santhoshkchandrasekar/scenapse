@@ -14,7 +14,14 @@ public class PhoneListener extends WearableListenerService {
     @Override
     public void onMessageReceived(MessageEvent e) {
         if ("/wire/stop".equals(e.getPath())) { WatchRecorder.stop(this); return; }
+        if ("/wire/ack".equals(e.getPath())) {
+            // the phone has this chunk on its disk: the watch may delete its copy
+            WatchRecorder.acked(this, new String(e.getData(), java.nio.charset.StandardCharsets.UTF_8));
+            return;
+        }
         if (!"/wire/start".equals(e.getPath())) return;
+        WatchRecorder.heard();
+        if (WatchRecorder.on) return;   // the phone repeats start every 30 s as a heartbeat
         try {
             // Allowed when the user has granted background body-sensor access; otherwise Android refuses
             // to start a health service from the background, so ask for one tap on the watch instead.

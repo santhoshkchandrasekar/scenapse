@@ -48,6 +48,7 @@
         <service
             android:name=".RecorderService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="health|connectedDevice" />
 
         <!-- Receives pulse and wrist-motion chunks from the Scenapse Wear OS app -->
@@ -72,6 +73,11 @@
     <!-- Android 14+ prerequisite for the health service type (no prompt). Also allows 100 Hz and above. -->
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- One system dialog that exempts Scenapse from battery optimisation. On Samsung and other phones this is what
+         keeps a two-hour recording alive, and Android only lets a killed recording restart itself for exempt apps.
+         Google Play allows this permission for few kinds of app: if a Play review objects, remove this line and
+         the app falls back to opening the settings list (WireRecorderPlugin.requestBatteryExemption). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- One short buzz when the double tap in the pocket is heard -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

@@ -125,6 +125,7 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   </ol>
   <button class="btn ghost" id="joinBtn">Join a Splice</button>
   <button class="btn ghost" id="tapTest" hidden>Share the double tap log</button>
+  <button class="btn ghost" id="diary" hidden>Share the recording diary</button>
   <button class="btn ghost" id="out">Sign out</button>
 </section>
 
@@ -437,6 +438,8 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   // ---- the tuning log for the double tap ----
   $("tapTest").hidden = !(R && R.shareKnockLog);
   $("tapTest").onclick = function () { R.shareKnockLog().catch(function () {}); };
+  $("diary").hidden = !(R && R.shareHealthLog);
+  $("diary").onclick = function () { R.shareHealthLog().catch(function () {}); };
 
   async function battery() {
     if (!R) { $("batNote").textContent = "Open this in the Scenapse app to record with the screen off."; $("batPill").textContent = "Web"; return; }
@@ -480,7 +483,11 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
     $("hrBtn").textContent = "Add";
   };
 
-  $("batBtn").onclick = function () { R && R.openBatterySettings(); };
+  $("batBtn").onclick = function () {
+    if (!R) return;
+    var p = R.requestBatteryExemption ? R.requestBatteryExemption() : R.openBatterySettings();
+    Promise.resolve(p).catch(function () { R.openBatterySettings && R.openBatterySettings(); }).then(function () { setTimeout(battery, 800); });
+  };
 
   function paintReady() {
     if (now !== "vReady") return;
