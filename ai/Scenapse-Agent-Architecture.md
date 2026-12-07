@@ -1,6 +1,6 @@
 # Scenapse agent architecture
 
-Dec 5, 2026 · Doc: https://claude.ai/artifact/KgUvqPTSdc6yXEYvXravyZ
+Dec 5, 2026
 
 ## What the viewer gets
 

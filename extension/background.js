@@ -155,9 +155,9 @@ var handlers = {
   },
   rack: function () { return api("/api/rack?limit=9"); },
   openSite: async function (m) {
-    // The website is V3, served by the same host as the server. An Artifact link (old setting) has no deep links.
+    // The website is V3, served by the same host as the server. An old preview link (old setting) has no deep links.
     var c = await cfg(), v3 = c.v3 || V3;
-    if (/claude\.ai\/artifact\//.test(v3)) { chrome.tabs.create({ url: v3 }); return { ok: true }; }
+    if (/\/artifact\//.test(v3)) { chrome.tabs.create({ url: v3 }); return { ok: true }; }
     var p = typeof m.path === "string" && /^\/(?!\/)[\w\-./?=&#%]*$/.test(m.path) ? m.path : "/room.html";
     chrome.tabs.create({ url: v3.replace(/\/+$/, "") + p }); return { ok: true };
   },
@@ -323,11 +323,11 @@ chrome.runtime.onInstalled.addListener(function (d) {
   // first run: ask "sign in or create an account" in a tab, the same screen the toolbar button shows
   if (d.reason === "install") chrome.tabs.create({ url: "popup/popup.html?welcome=1" });
   // 0.3.2 moved the default from a local server to the hosted one. A copy still on the old default
-  // (localhost:8000 or the V3 artifact link) follows it; the sign-in belonged to the old server, so it is cleared.
+  // (localhost:8000 or the old V3 preview link) follows it; the sign-in belonged to the old server, so it is cleared.
   if (d.reason === "update") chrome.storage.local.get(["server", "v3"]).then(function (c) {
     var ch = {};
     if (c.server === "http://localhost:8000") { ch.server = LIVE; ch.token = ""; ch.who = ""; ch.name = ""; }
-    if (/claude\.ai\/artifact\//.test(c.v3 || "")) ch.v3 = LIVE;
+    if (/\/artifact\//.test(c.v3 || "")) ch.v3 = LIVE;
     if (Object.keys(ch).length) chrome.storage.local.set(ch).then(function () { statusCache = { at: 0, d: null }; badge(); });
   });
 });

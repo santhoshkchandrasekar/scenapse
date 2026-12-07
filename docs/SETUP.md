@@ -9,12 +9,11 @@ Never paste a key into a file in the repository or into a chat. Keys go into Git
 2. Name: `scenapse`. Visibility: **Private**. Leave every checkbox empty (no README, no .gitignore).
 3. Create repository.
 
-## 2. Let Claude push to it (2 minutes)
+## 2. Push the code (2 minutes)
 
-1. Open https://claude.ai/connect-github and connect your GitHub account.
-2. When GitHub asks where to install the Claude app, pick "Only select repositories" and choose `scenapse`.
-3. Tell Claude the repository's name, for example `yourname/scenapse`. Claude pushes everything and
-   the workflows start.
+1. On the laptop, open a terminal in the `scenapse` folder and sign in once with `gh auth login`.
+2. `git remote add origin https://github.com/yourname/scenapse.git`
+3. `git push -u origin main`. The workflows start on their own.
 
 Add Harrish and Pradyuman under Settings > Collaborators so they can pull and push.
 
@@ -48,7 +47,7 @@ update depends on this exact file.
 3. Copy the item ID into the variable `CWS_EXTENSION_ID`.
 4. Create API access (Google Cloud Console: enable "Chrome Web Store API", create an OAuth client,
    get a refresh token) and add the secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`.
-   Ask Claude to walk you through this step when you get here.
+   The Chrome Web Store API guide ("Use the Chrome Web Store Publish API") covers this step.
 
 ## 6. Optional, later
 

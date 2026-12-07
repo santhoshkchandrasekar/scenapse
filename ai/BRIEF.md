@@ -13,9 +13,9 @@ Film hierarchy: Film > Arcs > Scenes > Beats. Never use the word "moments".
 - Pre-calculate as much as possible (film knowledge, human reaction knowledge, viewer history) so WIRE agents look it up.
 - Number of agents: decided on merit, not too many, not too few. The View writer must be an articulate expert (strongest model).
 - Viewer history to collect over time (later): genres, time of watch, rewatches, movie nights, alone vs with others.
-- He framed the agents as "film doctor + therapist in disguise" giving "magical prescriptions"; earlier Claude pushed back: read YOU-AND-THIS-FILM, never the person; keep the doctor backstage.
+- He framed the agents as "film doctor + therapist in disguise" giving "magical prescriptions"; an earlier review pushed back: read YOU-AND-THIS-FILM, never the person; keep the doctor backstage.
 
-## Proposals from earlier Claude (NOT confirmed; challenge them)
+## Earlier proposals (NOT confirmed; challenge them)
 - View = Scene x Body x Words -> Relation -> Phrase. Relation kinds: Timing (before/at/after scene), Carry (body held on after), Layers (said+felt / felt only / said only), Recurrence (same thing each time), Against the script (big scene left you level, small one didn't).
 - Three libraries: Film (per film, precomputed: scenes, kinds, setups/payoffs, SDH subtitle sound cues like [tense music]), Human (reaction research rules: jolt within 2 s, anticipation needs a cue, etc.), Viewer (history).
 - Body engine = plain signal code, no LLM.
