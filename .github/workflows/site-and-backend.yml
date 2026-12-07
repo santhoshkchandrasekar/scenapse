@@ -50,9 +50,14 @@ jobs:
         run: python tools/api_contract.py check
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Live-update bundles build
         run: node tools/build-app-bundle.js
+      - name: Site smoke test (every page, phone and desktop, plus the app's screens)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          node tools/site-smoke.js
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -69,7 +74,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.ok == 'true'
         with:
-          node-version: 22
+          node-version: 24
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
         run: node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
