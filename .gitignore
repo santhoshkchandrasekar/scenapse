@@ -36,3 +36,6 @@ backend/data/
 *.sqlite*
 .DS_Store
 Thumbs.db
+
+# phone app files are put here by the deploy job, never committed
+web/download/*.apk

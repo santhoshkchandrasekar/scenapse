@@ -322,6 +322,8 @@ section[id]{scroll-margin-top:72px}
 .dlb:hover{transform:translateY(-2px);background:#fff}
 .dlb svg{width:15px;height:15px}
 .dlb.ext{background:#C8283E;color:#F3E3E0}.dlb.ext:hover{background:#D7334A}
+.dlb.soon{opacity:.55;pointer-events:none;cursor:default}
+.dl-how{margin:12px 0 0;max-width:34em;font:400 .82rem/1.45 var(--body);color:var(--muted)}
 .brw{width:clamp(190px,19vw,250px);border-radius:12px;overflow:hidden;background:#0c0506;box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.5),0 18px 40px -18px rgba(0,0,0,.9)}
 .brw-bar{display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;background:rgba(243,227,224,.1)}
 .brw-bar i{width:6px;height:6px;border-radius:50%;background:rgba(243,227,224,.4)}
@@ -1449,12 +1451,12 @@ html .tkt-logo.mark,html.lights .tkt-logo.mark,:root.lights .bar .tkt-logo.mark{
             <h4 id="devH">Get ready to WIRE</h4>
             <p id="devP" class="l2"><span>Download each one and sign in as <b id="devWho">your ViewerName</b>.</span><span>Use the password you just chose. Each one checks in here by itself.</span></p><p id="devDone" hidden>Everything has checked in. Your Room is waiting.</p>
             <div class="devs">
-              <div class="dev-r" data-dev="phone"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="2.500" width="11" height="19" rx="2.600"/><path d="M10.500 18.500h3"/></svg></span><span><b>Phone app</b><small>Reads your movement during a Watch.</small></span><span class="act"><button class="dev-b dev-store" type="button" data-get="phone">App Store</button><button class="dev-b dev-store" type="button" data-get="phone">Google Play</button><button class="dev-b qr-b" type="button" data-get="phone" data-qrrow aria-expanded="false" aria-controls="qrx"><svg class="pj" viewBox="0 0 40 32" aria-hidden="true"><circle cx="12" cy="7" r="5"/><circle cx="27" cy="7" r="5"/><rect x="3" y="13" width="34" height="17" rx="4"/><circle class="pj-lens" cx="20" cy="21.5" r="5.6"/><circle cx="20" cy="21.5" r="2.4"/></svg>Show QR</button></span></div>
+              <div class="dev-r" data-dev="phone"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="2.500" width="11" height="19" rx="2.600"/><path d="M10.500 18.500h3"/></svg></span><span><b>Phone app</b><small>Reads your movement during a Watch.</small></span><span class="act"><button class="dev-b dev-store" type="button" data-get="phone" data-file="ios">iPhone</button><button class="dev-b dev-store" type="button" data-get="phone" data-file="android">Android</button><button class="dev-b qr-b" type="button" data-get="phone" data-qrrow aria-expanded="false" aria-controls="qrx"><svg class="pj" viewBox="0 0 40 32" aria-hidden="true"><circle cx="12" cy="7" r="5"/><circle cx="27" cy="7" r="5"/><rect x="3" y="13" width="34" height="17" rx="4"/><circle class="pj-lens" cx="20" cy="21.5" r="5.6"/><circle cx="20" cy="21.5" r="2.4"/></svg>Show QR</button></span></div>
 <div class="qrx" id="qrx" role="region" aria-label="QR code to get the Scenapse app on your phone"><div><div class="qrx-in"><div class="qrx-tile" aria-hidden="true"></div><div class="qrx-t"><b>Scan with your phone.</b><button class="dev-b q qrx-x" type="button">Close</button></div></div></div></div>
-              <div class="dev-r" data-dev="ext"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4" width="19" height="13" rx="2.400"/><path d="M8.500 20.500h7M10.200 9v4l3.600-2z"/></svg></span><span><b>Browser extension</b><small>Knows when the film starts, pauses and ends.</small></span><span class="act"><button class="dev-b" type="button" data-get="ext">Add to Chrome</button></span></div>
-              <div class="dev-r" data-dev="watch"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="6.500" width="11" height="11" rx="3"/><path d="M9 6.500l.6-4h4.800l.6 4M9 17.500l.6 4h4.800l.6-4M12 10v2.200l1.400 1"/></svg></span><span><b>Smartwatch</b><small>Adds your pulse. Optional.</small></span><span class="act"><button class="dev-b" type="button" data-get="watch">Get the watch app</button><button class="dev-b q" type="button" data-skip="watch">I don&rsquo;t have one</button></span></div>
+              <div class="dev-r" data-dev="ext"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4" width="19" height="13" rx="2.400"/><path d="M8.500 20.500h7M10.200 9v4l3.600-2z"/></svg></span><span><b>Browser extension</b><small>Knows when the film starts, pauses and ends.</small></span><span class="act"><button class="dev-b" type="button" data-get="ext" data-file="extension">Add to Chrome</button></span></div>
+              <div class="dev-r" data-dev="watch"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="6.500" width="11" height="11" rx="3"/><path d="M9 6.500l.6-4h4.800l.6 4M9 17.500l.6 4h4.800l.6-4M12 10v2.200l1.400 1"/></svg></span><span><b>Smartwatch</b><small>Adds your pulse. Optional.</small></span><span class="act"><button class="dev-b" type="button" data-get="watch" data-file="watch">Get the watch app</button><button class="dev-b q" type="button" data-skip="watch">I don&rsquo;t have one</button></span></div>
             </div>
-            <p class="ctr-note">Preview: the downloads are placeholders and the check-in is simulated.</p>
+            <p class="ctr-note">Preview: the check-in is simulated.</p>
           </div>
           <div class="ctr-step" data-step="3">
             <h4>Bring the films you&rsquo;ve already seen</h4>
@@ -1553,12 +1555,12 @@ html .tkt-logo.mark,html.lights .tkt-logo.mark,:root.lights .bar .tkt-logo.mark{
       <div class="dl-g">
         <div class="dl-pic" aria-hidden="true"><svg class="dev phone" viewBox="0 0 120 240" aria-hidden="true"><rect x="3" y="3" width="114" height="234" rx="24" fill="#070304" stroke="rgba(243,227,224,.6)" stroke-width="2"/><rect x="10" y="10" width="100" height="220" rx="17" fill="#000"/><rect x="45" y="17" width="30" height="7" rx="3.5" fill="#1a0c0f"/><circle class="recdot" cx="23" cy="121" r="3" fill="#E0485A"/></svg></div>
         <div><h3>On your phone</h3><p>It rests on you, screen dark, for the whole film.</p>
-          <div class="dl-btns dl-store"><a class="dlb" href="#getit" data-get="ios">Download for iPhone</a><a class="dlb" href="#getit" data-get="android">Download for Android</a></div><div class="dl-btns dl-qr"><button class="dlb qr-b" type="button" data-qr><svg class="pj" viewBox="0 0 40 32" aria-hidden="true"><circle cx="12" cy="7" r="5"/><circle cx="27" cy="7" r="5"/><rect x="3" y="13" width="34" height="17" rx="4"/><circle class="pj-lens" cx="20" cy="21.5" r="5.6"/><circle cx="20" cy="21.5" r="2.4"/></svg>Show QR</button></div></div>
+          <div class="dl-btns dl-store"><a class="dlb" href="#getit" data-get="ios" data-file="ios">Download for iPhone</a><a class="dlb" href="#getit" data-get="android" data-file="android">Download for Android</a></div><div class="dl-btns dl-qr"><button class="dlb qr-b" type="button" data-qr><svg class="pj" viewBox="0 0 40 32" aria-hidden="true"><circle cx="12" cy="7" r="5"/><circle cx="27" cy="7" r="5"/><rect x="3" y="13" width="34" height="17" rx="4"/><circle class="pj-lens" cx="20" cy="21.5" r="5.6"/><circle cx="20" cy="21.5" r="2.4"/></svg>Show QR</button></div></div>
       </div>
       <div class="dl-g">
         <div class="dl-pic" aria-hidden="true"><div class="brw"><div class="brw-bar"><i></i><i></i><i></i><span></span><b></b></div><div class="brw-view"><u></u></div></div></div>
         <div><h3>In your browser</h3><p>When you stream, it follows play, pause and the end.</p>
-          <div class="dl-btns"><a class="dlb ext" href="#getit" data-get="extension">Add the extension</a></div></div>
+          <div class="dl-btns"><a class="dlb ext" href="/download/extension.zip" download data-get="extension" data-file="extension">Add the extension</a></div><p class="dl-how">Unzip it. In Chrome, open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick the folder.</p></div>
       </div>
     </div>
   </div>
@@ -2163,6 +2165,17 @@ addEventListener("resize",re);addEventListener("scroll",fade,{passive:true});
   if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.intersectionRatio>.85)setTimeout(play,350)})},{threshold:[.85]}).observe(st);else play()},300)});
 })();
 </script>
+<script>/* Downloads: download/apps.json lists the files this host really has. A button with no file says so instead of leading nowhere */
+(function(){"use strict";
+var names={ios:"iPhone",android:"Android",watch:"Watch app",extension:"Extension"};
+function apply(m){[].forEach.call(document.querySelectorAll("[data-file]"),function(b){var k=b.dataset.file,u=m[k];
+  if(u){b.dataset.url=u;if(b.tagName==="A"){b.href=u;b.setAttribute("download","")}}
+  else if(b.tagName==="A"){b.removeAttribute("href");b.removeAttribute("download");b.classList.add("soon");b.setAttribute("aria-disabled","true");b.textContent=names[k]+": coming soon"}})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-file]");
+  if(b&&b.dataset.url){var a=document.createElement("a");a.href=b.dataset.url;a.download="";document.body.appendChild(a);a.click();a.remove()}});
+var none={extension:"/download/extension.zip"};
+fetch("download/apps.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():none}).then(apply).catch(function(){apply(none)});
+})();</script>
 <script>/* Gadgets step: Show QR opens the code in place under the Phone app row; Close or Escape folds it back */
 (function(){"use strict";
 var p=document.getElementById("qrx");if(!p)return;
