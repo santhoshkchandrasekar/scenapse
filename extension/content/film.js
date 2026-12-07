@@ -1,0 +1,673 @@
+// Scenapse film script. Runs only on the streaming sites the viewer switched on in the popup.
+// It reads the player's own state (position, paused, speed, volume), the page's title and, when the viewer
+// has subtitles on, the subtitle lines with their film time (the film's own words, which map its scenes).
+// It never reads the picture, the sound, or anything the viewer types or says.
+(function () {
+  if (window.__scnFilm) return; window.__scnFilm = true;
+
+  var SITE = null, MIN_S = 600, SIGNED = false;
+  var S = { phase: "idle", v: null, key: "", film: null, devices: null, watchId: null, live: null,
+            ask: null, answers: {}, ticks: {}, shown: [], wait: 0, declined: {}, hold: false };
+  var host = null, root = null, hideT = null, pollFilm = null, pollDev = null, pollGo = null;
+
+  function bg(sc, o) {
+    o = o || {}; o.sc = sc;
+    return new Promise(function (res) {
+      try { chrome.runtime.sendMessage(o, function (r) { void chrome.runtime.lastError; res(r || {}); }); }
+      catch (e) { res({ error: "Scenapse was updated. Reload this page." }); }
+    });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function runtime(s) { if (!s) return ""; var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; }
+  function clock(s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
+  function r1(x) { return Math.round(x * 10) / 10; }
+
+  // ---------- the film on this page ----------
+  function title() {
+    var t = null;
+    (SITE && SITE.title || []).some(function (sel) { var e = document.querySelector(sel); t = e && e.textContent.trim(); return !!t; });
+    if (!t) { var og = document.querySelector('meta[property="og:title"]'); t = og && og.content; }
+    if (!t || /^(netflix|prime video|disney\+|max|hulu|youtube)$/i.test(t)) t = document.title;
+    if (window.top !== window) { try { t = t || window.top.document.title; } catch (e) {} }
+    return (t || "This film").replace(/\s+/g, " ").trim().slice(0, 300);
+  }
+  function serviceId() { try { var m = location.href.match(new RegExp(SITE.idRe)); return m ? m[1] : ""; } catch (e) { return ""; } }
+  function isAd() { return !!document.querySelector(".ad-showing, .ad-interrupting"); }
+  function isFilm(v) { var d = v.duration; return isFinite(d) && d >= MIN_S && !isAd() && v.offsetWidth >= 200; }
+  function info(v) {
+    return { title: title(), url: location.href.split("#")[0], service: SITE ? SITE.name : location.hostname, service_id: serviceId(),
+             duration_s: isFinite(v.duration) ? Math.round(v.duration) : null, media_s: r1(v.currentTime), rate: v.playbackRate, wall_ms: Date.now() };
+  }
+  function keyOf(v) { return title() + "|" + Math.round(v.duration || 0); }
+
+  // ---------- holding the film still until the viewer says yes or no ----------
+  var holdT = null;
+  function hold(v) {
+    S.hold = true; v.pause();
+    clearInterval(holdT); holdT = setInterval(function () { if (S.hold && !v.paused) v.pause(); }, 400);   // players that restart themselves
+  }
+  function release(play) {
+    S.hold = false; clearInterval(holdT);
+    if (play && S.v) { var p = S.v.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+
+  // ---------- events from every video on the page (media events do not bubble, so capture) ----------
+  var lastT = 0, seekFrom = null, seekTimer = null, stalled = false, pausedAt = 0, lastSync = 0, lastVol = null, volT = null, lowT = null, ended = false;
+  function on(type, fn) { document.addEventListener(type, function (e) { if (e.target && e.target.tagName === "VIDEO") fn(e.target, e); }, true); }
+
+  on("play", function (v) {
+    if (S.hold && v === S.v) {
+      setTimeout(function () { if (S.hold) v.pause(); }, 0);
+      if (S.phase === "setup") nudge();
+      return;
+    }
+    if (S.phase === "idle" && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)]) offer(v);
+  });
+  on("playing", function (v) {
+    if (S.phase !== "live" || v !== S.v) return;
+    flushSeek();
+    if (stalled) { stalled = false; ev("resume"); }
+    else {
+      if (pausedAt && Date.now() - pausedAt >= 120000) sig("break", { length_ms: Date.now() - pausedAt });
+      ev("play");
+    }
+    pausedAt = 0; lastSync = Date.now();
+  });
+  on("pause", function (v) {
+    if (S.phase !== "live" || v !== S.v || v.ended || v.seeking) return;
+    stalled = false; pausedAt = Date.now(); ev("pause");
+  });
+  on("waiting", function (v) { if (S.phase === "live" && v === S.v && !v.paused && !v.seeking && !stalled) { stalled = true; ev("stall"); } });
+  on("seeking", function (v) { if (S.phase === "live" && v === S.v && seekFrom === null) seekFrom = r1(lastT); });
+  on("seeked", function (v) { if (S.phase === "live" && v === S.v) { clearTimeout(seekTimer); seekTimer = setTimeout(flushSeek, 700); } });   // one event per scrub
+  // Sites like YouTube start the film before its length is known, play an ad first in the same
+  // element, or swap films without a new "play". So while idle, a playing film is also caught here.
+  var lastLook = 0;
+  function look(v) {
+    if (S.phase !== "idle" || !SIGNED || !SITE || v.paused || Date.now() - lastLook < 1000) return;
+    lastLook = Date.now();
+    if (isFilm(v) && !S.declined[keyOf(v)]) offer(v);
+  }
+  on("durationchange", look);
+  on("playing", look);
+  on("timeupdate", function (v) {
+    look(v);
+    if (v !== S.v) return;
+    if (S.phase === "live" && !v.seeking) {
+      lastT = v.currentTime;
+      if (!v.paused && !stalled && Date.now() - lastSync > 15000) { lastSync = Date.now(); ev("sync"); }   // heartbeat: drift and missed events
+      paintChip();
+    }
+  });
+  on("ratechange", function (v) { if (S.phase === "live" && v === S.v) { ev("sync"); sig("rate", { value: v.playbackRate }); } });
+  on("volumechange", function (v) {
+    if (S.phase !== "live" || v !== S.v) return;
+    clearTimeout(volT);
+    volT = setTimeout(function () {
+      var vol = v.muted ? 0 : r1(v.volume * 100) / 100;
+      if (lastVol !== null && (v.muted ? lastVol > 0 : lastVol === 0)) sig(v.muted ? "muted" : "unmuted", { value: vol });
+      else if (lastVol === null || Math.abs(vol - lastVol) >= 0.05) sig("volume", { value: vol });
+      lastVol = vol;
+      clearTimeout(lowT);
+      if (vol > 0 && (vol < 0.15 || vol > 0.9)) lowT = setTimeout(function () { sig(vol < 0.15 ? "volume_low" : "volume_high", { value: vol }); }, 5000);
+    }, 800);
+  });
+  on("ended", function (v) { if (S.phase === "live" && v === S.v) finish(); });
+
+  function flushSeek() {
+    clearTimeout(seekTimer);
+    if (seekFrom === null || !S.v || S.v.seeking) return;
+    var from = seekFrom; seekFrom = null; lastT = S.v.currentTime;
+    if (Math.abs(S.v.currentTime - from) >= 1) ev("seek", { from_s: from });
+  }
+  // ---------- subtitles on screen, with their film time: lines timed to this exact stream ----------
+  var ccLast = "", ccBuf = [], ccSent = 0;
+  function ccText(v) {
+    var t = "";
+    try { [].some.call(v.textTracks || [], function (tr) {
+      if (tr.mode !== "showing" || !tr.activeCues) return false;
+      t = [].map.call(tr.activeCues, function (c) { return c.text || ""; }).join(" "); return !!t; }); } catch (e) {}
+    if (!t && SITE && SITE.cc) SITE.cc.some(function (sel) { t = [].map.call(document.querySelectorAll(sel), function (n) { return n.textContent.trim(); }).filter(Boolean).join(" "); return !!t; });
+    return t.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+  }
+  function ccFlush() { if (!ccBuf.length) return; var items = ccBuf.splice(0, 200); ccSent = Date.now(); bg("captions", { items: items }); }
+  setInterval(function () {
+    if (S.phase !== "live" || !S.v || S.v.paused || isAd()) return;
+    var t = ccText(S.v);
+    if (t && t !== ccLast) ccBuf.push({ media_s: r1(S.v.currentTime), text: t });
+    ccLast = t;
+    if (ccBuf.length >= 40 || (ccBuf.length && Date.now() - ccSent > 20000)) ccFlush();
+  }, 400);
+
+  function ev(kind, extra) {
+    var m = info(S.v); m.kind = kind;
+    if (extra) for (var k in extra) m[k] = extra[k];
+    bg("ev", m);
+  }
+  var sigBuf = [], sigT = null;
+  function sig(kind, extra) {
+    if (S.phase !== "live" && kind !== "return") return;
+    var x = { kind: kind, wall_ms: Date.now(), media_s: S.v ? r1(S.v.currentTime) : null };
+    if (extra) for (var k in extra) x[k] = extra[k];
+    sigBuf.push(x); clearTimeout(sigT); sigT = setTimeout(function () { var items = sigBuf; sigBuf = []; bg("sig", { items: items }); }, 1500);
+  }
+
+  // attention around the film
+  document.addEventListener("visibilitychange", function () { sig(document.hidden ? "tab_hidden" : "tab_visible"); });
+  var blurT = null;
+  window.addEventListener("blur", function () { clearTimeout(blurT); blurT = setTimeout(function () { if (!document.hidden) sig("window_blur"); }, 2000); });
+  window.addEventListener("focus", function () { if (blurT) { clearTimeout(blurT); blurT = null; } sig("window_focus"); });
+  document.addEventListener("fullscreenchange", function () { sig(document.fullscreenElement ? "fullscreen_on" : "fullscreen_off"); mount(); });
+  window.addEventListener("pagehide", function () {
+    if (S.phase !== "live" || !S.v) return;
+    var nearEnd = isFinite(S.v.duration) && S.v.currentTime >= S.v.duration * 0.95;
+    if (nearEnd) { finish(true); return; }                     // left during the credits: the Watch is done
+    if (!S.v.paused) ev("pause");
+    sig("leave"); var items = sigBuf; sigBuf = []; bg("sig", { items: items });
+  });
+
+  // ---------- the card ----------
+  function mount() {
+    if (!host) {
+      host = document.createElement("scenapse-wire");
+      root = host.attachShadow({ mode: "closed" });
+      var st = document.createElement("style"); st.textContent = CSS; root.appendChild(st);
+      var box = document.createElement("div"); box.className = "scn"; root.appendChild(box);
+      fonts();
+    }
+    var parent = document.fullscreenElement && document.fullscreenElement.tagName !== "VIDEO" ? document.fullscreenElement : document.documentElement;
+    if (host.parentNode !== parent) parent.appendChild(host);
+    return root.querySelector(".scn");
+  }
+  function fonts() {
+    if (document.getElementById("scn-fonts")) return;
+    var u = function (f) { return chrome.runtime.getURL("fonts/" + f); };
+    var st = document.createElement("style"); st.id = "scn-fonts";
+    st.textContent = "@font-face{font-family:'Scn Display';src:url(" + u("bagnard-sans.woff2") + ") format('woff2');font-weight:100 900;font-display:swap}" +
+      "@font-face{font-family:'Scn Film';src:url(" + u("big-shoulders-display.woff2") + ") format('woff2');font-weight:100 900;font-display:swap;size-adjust:118%}" +
+      "@font-face{font-family:'Scn Sans';src:url(" + u("isans.woff2") + ") format('woff2');font-weight:400 700;font-display:swap}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function close() { if (host) host.remove(); host = null; root = null; lastHtml = ""; }
+
+  // ---------- V3 components: Ready to WIRE bar that opens into the WIRE up sheet ----------
+  var IC = {
+    film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+    watch: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.7-4h4.6l.7 4M9 17.5l.7 4h4.6l.7-4M12 10v2.2l1.5 1"/></svg>',
+    buds: '<svg viewBox="0 0 24 24"><path d="M8.5 4.5a3.5 3.5 0 0 0-3.5 3.5v2.5a3.5 3.5 0 0 0 3 3.46V19.5h2v-15z"/><path d="M15.5 4.5A3.5 3.5 0 0 1 19 8v2.5a3.5 3.5 0 0 1-3 3.46V19.5h-2v-15z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 3 7.6 7 9.5 4-1.9 7-5.3 7-9.5V6z"/><path d="M9.5 12.2 11.3 14l3.4-3.6"/></svg>',
+    rack: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M11 12h2"/></svg>',
+    chev: '<svg class="cv" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
+    x: '<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+    tick: '<svg viewBox="0 0 16 16"><path d="M3.8 8.3 6.6 11 12.2 5.2"/></svg>',
+    next: '<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>'
+  };
+  function state() {
+    var d = S.devices, p = d && d.phone;
+    if (S.phase === "live") return ["live", "WIREd"];
+    if (S.phase === "ended") return ["ok", "Recorded"];
+    if (p && p.recording) return ["live", "Phone recording"];
+    if (p && p.state === "ready" && p.online) return ["ok", "Ready to WIRE"];
+    if (p && p.state === "ready") return ["wait", "Phone not in reach"];
+    if (!d) return ["wait", "Checking your phone"];
+    return ["off", "Phone not set up"];
+  }
+  function devs() {
+    var d = S.devices || {}, on = function (k) { var x = d[k]; return x && (x.state === "ready" || x.recording); };
+    return '<span class="devs"><i class="dev' + (on("phone") ? "" : " no") + '">' + IC.phone + '</i><i class="dev' + (on("watch") ? "" : " no") + '">' + IC.watch + "</i>" +
+      (on("earbuds") ? '<i class="dev">' + IC.buds + "</i>" : "") + "</span>";
+  }
+  function bar(closable) {
+    var s = state();
+    return '<div class="bar"><span class="lt ' + s[0] + '"></span><b class="wt">' + s[1] + "</b>" + devs() +
+      (closable ? '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button>" : "") + "</div>";
+  }
+  // the hero: poster (or a velvet tile) beside the question and the film, so the card reads as one block
+  function poster(f) {
+    var t = (f && f.title) || (S.ask && S.ask.title) || title();
+    if (f && f.poster && S.artFor !== f.poster) { S.artFor = f.poster; bg("art", { src: f.poster }).then(function (r) { if (r && r.data) { S.art = r.data; render(); } }); }
+    return S.art && f && S.artFor === f.poster ? '<img class="po" alt="" src="' + S.art + '">' : '<span class="po">' + esc(t.charAt(0)) + "</span>";
+  }
+  function hero(f, h, l1, l2) {
+    return '<div class="hero">' + poster(f) + '<div class="ht"><h1 class="h">' + h + '</h1><p class="l1 fn">' + l1 + '</p><p class="l2">' + l2 + "</p></div></div>";
+  }
+  function filmName(f) { var t = (f && f.title) || (S.ask && S.ask.title) || title(); return esc(t) + (f && f.year ? ", " + f.year : ""); }
+  function where(f) {
+    var parts = [SITE ? SITE.name : location.hostname], v = S.v;
+    var rt = (v && isFinite(v.duration) && v.duration) || (f && f.runtime_s); if (rt) parts.push(runtime(rt));
+    return parts.map(esc).join(", ");
+  }
+  function meta(f, noTitle) {
+    var v = S.v, parts = [];
+    var t = (f && f.title) || (S.ask && S.ask.title) || title();
+    if (noTitle) { if (f && f.year) parts.push(String(f.year)); }
+    else parts.push(t + (f && f.year ? " (" + f.year + ")" : ""));
+    parts.push(SITE ? SITE.name : location.hostname);
+    var rt = (v && isFinite(v.duration) && v.duration) || (f && f.runtime_s);   // the cut on screen wins
+    if (rt) parts.push(runtime(rt));
+    return parts.map(esc).join(", ");
+  }
+  function cta(a, label, dim) { return '<button class="cta' + (dim ? " dim" : "") + '" data-a="' + a + '"><i>' + '<svg viewBox="0 0 10 10"><path d="M3 1.8v6.4L8.2 5z"/></svg></i>' + label + "</button>"; }
+
+  var lastPhase = "", phaseAt = 0, lastHtml = "";
+  function render() {
+    var box = mount(), f = S.film, html = "";
+    if (lastPhase !== S.phase && !(lastPhase === "ask" && S.phase === "w") && !(lastPhase === "w" && S.phase === "ask")) phaseAt = Date.now();
+    var fresh = Date.now() - phaseAt < 400;
+    lastPhase = S.phase;
+    box.className = "scn " + S.phase + (fresh ? " fresh" : "");
+    var sc = box.querySelector(".sheet"); var keep = sc ? sc.scrollTop : 0;
+    if (S.phase === "ask" || S.phase === "w") {
+      var open = S.phase === "w";
+      html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
+        hero(f, "You wanna WIRE up?", filmName(f), where(f)) +
+        '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>' +
+        '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the Watch</span>' + IC.chev + "</button>" +
+        (open ? wPanel() : "") + "</div></div></div>";
+    } else if (S.phase === "setup") {
+      var ready = f && f.status === "ready";
+      html = '<div class="sheet">' + bar(true) + '<div class="bd">' +
+        hero(f, S.go && S.go.release ? "Rolling in a moment" : ready ? "Ready when you are" : "Hold the film a moment", filmName(f), where(f)) +
+        '<div class="card st' + (ready ? " ok" : "") + '">' +
+          '<div class="sh">' + (ready ? '<span class="okc">' + IC.tick + "</span>" : '<span class="spin"></span>') +
+          "<b>" + (ready ? readyLine(f) : "Finding the script and subtitles, so every reaction lands on its scene.") + "</b></div>" +
+          (ready ? "" : steps(f)) + "</div>" +
+        waitTile(f) +
+        '<h2 class="h2">Before you press play</h2>' + checklist() +
+        '<div class="go">' + cta("start", ready ? "Start the film" : "Getting the film ready", !ready) + "</div>" +
+        (ready ? "" : '<button class="see" data-a="force">Start anyway</button>') + "</div></div>";
+    } else if (S.phase === "ended") {
+      html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
+        hero(f, "It\'s on your Rack", filmName(f), "Introspect while it\'s fresh") +
+        '<div class="acts">' + cta("introspect", "Introspect") + '<button class="ghost" data-a="later">Later</button></div></div></div>';
+    } else if (S.phase === "live") {
+      html = '<div class="chip' + (S.wireOff ? " off" : "") + '" tabindex="0"><span class="lt ' + (S.wireOff ? "wait" : "live") + '"></span><b>' + (S.wireOff ? "WIRE paused" : "WIREd") + '</b><span class="tc"></span>' +
+        '<span class="menu"><button data-a="wire">' + (S.wireOff ? "Resume WIREing" : "Pause WIREing") + '</button><button data-a="stop">Stop WIREing</button></span></div>';
+    }
+    if (html === lastHtml && box.firstElementChild) return;   // nothing changed: keep spinners and hovers as they are
+    lastHtml = html;
+    box.innerHTML = html;
+    var nc = box.querySelector(".sheet"); if (nc && !fresh) nc.scrollTop = keep;
+    box.querySelectorAll("[data-a]").forEach(function (b) { b.addEventListener("click", act); });
+    box.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", answer); });
+    box.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", tick); });
+    if (S.phase === "live") { paintChip(); fadeChip(); }
+  }
+
+  function wPanel() {
+    var who = S.devices || {}, kit = ["Your phone"];
+    if (who.watch && who.watch.state === "ready") kit.push("watch");
+    if (who.earbuds && who.earbuds.state === "ready") kit.push("earbuds");
+    var k = kit.join(", ").replace(/, ([^,]*)$/, " and $1");
+    var rows = [
+      [IC.clock, "Watch as usual", "Pause, skip or rewind. Scenapse keeps the film's clock."],
+      [IC.phone, "Your body speaks", k + " pick up stillness, jolts and pulse. That's the Unspoken."],
+      [IC.shield, "Nothing else is recorded", "Not your screen, your mic or this page."],
+      [IC.rack, "Then it's a cassette", "When the credits roll, it lands in your Rack."]
+    ];
+    return '<ul class="list w">' + rows.map(function (r) {
+      return '<li class="row"><i class="ic">' + r[0] + '</i><span class="nm"><b>' + esc(r[1]) + "</b><small>" + esc(r[2]) + "</small></span></li>";
+    }).join("") + "</ul>";
+  }
+  function readyLine(f) {
+    var sub = f.has_subtitles, scr = !!f.script_url;
+    if (sub && scr) return "Script and subtitles found. The Watch follows them.";
+    if (sub) return "Subtitles found. The Watch follows them.";
+    if (scr) return "Script found. The Watch follows it.";
+    return "No script or subtitles out there, so the film's own clock carries the Watch.";
+  }
+  function steps(f) {
+    var list = (f && f.steps) || [{ label: "Matching the film", state: "working" }];
+    return '<ol class="steps">' + list.map(function (s) {
+      var ic = s.state === "done" ? IC.tick : s.state === "working" ? '<span class="spin"></span>' : '<span class="dot"></span>';
+      return '<li class="' + s.state + '">' + ic + "<span>" + esc(s.label) + "</span><em>" + esc(s.detail || (s.state === "working" ? "Working" : s.state === "pending" ? "Next" : "")) + "</em></li>";
+    }).join("") + "</ol>";
+  }
+  // trivia and questions while the film info loads (questions first: they shape the checklist)
+  function items(f) {
+    var q = ((f && f.questions) || []).map(function (x) { return { kind: "question", q: x }; });
+    var t = ((f && f.trivia) || []).map(function (x) { return { kind: "trivia", t: x }; });
+    var out = [];
+    while (q.length || t.length) { if (q.length) out.push(q.shift()); if (t.length) out.push(t.shift()); }
+    return out;
+  }
+  function waitTile(f) {
+    var all = items(f); if (!all.length) return "";
+    var i = S.wait % all.length, it = all[i], body;
+    if (it.kind === "trivia") {
+      body = '<p class="fact">' + esc(it.t.fact) + '</p><p class="src">' + esc(it.t.source || "") + "</p>";
+      if (S.shown.indexOf(it.t.fact) < 0) S.shown.push(it.t.fact);
+    } else {
+      var a = S.answers[it.q.id];
+      body = '<p class="fact">' + esc(it.q.prompt) + '</p><div class="chips">' + it.q.options.map(function (o) {
+        return '<button class="chipb' + (a === o ? " sel" : "") + '" data-q="' + esc(it.q.id) + '" data-v="' + esc(o) + '">' + esc(o) + "</button>";
+      }).join("") + "</div>";
+    }
+    return '<div class="card"><div class="th"><span>' + (it.kind === "trivia" ? "While you wait" : "Before the film") + "</span>" +
+      '<button class="nx" data-a="next">' + (i + 1) + " of " + all.length + IC.next + "</button></div>" + body + "</div>";
+  }
+  function checklist() {
+    var d = S.devices || {}, rows = [];
+    var p = d.phone || {}, w = d.watch || {}, e = d.earbuds || {};
+    var g = S.go, me = g && g.armed.some(function (x) { return x.you; });
+    rows.push({ id: "phone", ic: IC.phone, t: "Phone in your front pocket", sub: "Screen facing your leg", s: me ? ["ok", "Tapped twice"] : p.recording ? ["ok", "Recording"] : p.state === "ready" ? (p.online ? ["", g ? "Pocket it, then tap it twice" : "WIRE up on your phone"] : ["", "Open Scenapse on your phone"]) : ["", "Not set up"] });
+    if (g && g.total > 1) rows.push({ id: "splice", ic: IC.phone, t: "Splice \u00b7 " + g.armed.length + " of " + (g.total - g.skipped.length) + " tapped",
+      sub: g.waiting.length ? "Waiting for " + who(g.waiting) : "Everyone is in", s: g.release ? ["ok", "Everyone is in"] : ["", ""] });
+    rows.push({ id: "watch", ic: IC.watch, t: "Watch on your wrist", sub: "Optional, adds pulse", s: w.state === "ready" ? ["ok", "Connected"] : w.state === "skipped" ? ["", "Skipped"] : ["", ""] });
+    var alone = (S.answers.who ? S.answers.who === "Just me" : true) && !(S.go && S.go.total > 1);
+    if (alone) rows.push({ id: "earbuds", ic: IC.buds, t: "Earbuds in", sub: "Optional, for a single Watch", s: e.state === "ready" ? ["ok", "Connected"] : ["", ""] });
+    return '<ul class="list">' + rows.map(function (r) {
+      var auto = r.s[0] === "ok", on = S.ticks[r.id] || auto;
+      var right = auto ? '<em class="ok">' + esc(r.s[1]) + "</em>" : '<span class="bx">' + IC.tick + "</span>";
+      var sub = auto ? r.sub : (r.s[1] || r.sub);
+      return '<li><button class="row ci' + (on ? " on" : "") + '" data-t="' + r.id + '" role="checkbox" aria-checked="' + on + '"><i class="ic">' + r.ic + '</i>' +
+        '<span class="nm"><b>' + esc(r.t) + "</b><small>" + esc(sub) + "</small></span>" + right + "</button></li>";
+    }).join("") + "</ul>";
+  }
+
+  function act(e) {
+    var a = e.currentTarget.getAttribute("data-a");
+    if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
+    else if (a === "no") decline();
+    else if (a === "yes") arm();
+    else if (a === "next") { S.wait++; render(); }
+    else if (a === "start") { if (S.film && S.film.status === "ready") start(); else nudge(); }
+    else if (a === "force") start();
+    else if (a === "cancel") { bg("cancel"); stopPolls(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+    else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
+    else if (a === "later") { close(); S.phase = "idle"; }
+    else if (a === "stop") finish();
+    else if (a === "wire") wire(!S.wireOff);
+    else if (a === "open") bg("openSite", { path: "/room.html" });
+  }
+  function answer(e) { var b = e.currentTarget; S.answers[b.getAttribute("data-q")] = b.getAttribute("data-v"); setTimeout(function () { S.wait++; render(); }, 260); render(); }
+  function tick(e) { var id = e.currentTarget.getAttribute("data-t"); S.ticks[id] = !S.ticks[id]; render(); }
+  function nudge() {
+    var b = root && root.querySelector('[data-a="start"]'); if (!b) return;
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+  }
+
+  // ---------- the leader: a film countdown, 3, 2, 1, laid over the player before the film rolls ----------
+  // Real leader footage graded to velvet and peach (leader/leader-321.webm, 3 s, no sound). It sits on
+  // top of the player and nothing else, follows it every frame (scroll, resize, fullscreen), and never
+  // moves the page. The film stays held until the leader's last frame; a click, Esc, Space or Enter
+  // rolls it at once. If the clip cannot load or play on a site, the film simply starts.
+  var LEAD_SRC = "leader/leader-321.webm", LEAD_OUT = 280, leadVid = null;
+  function preloadLeader() {
+    if (leadVid) return leadVid;
+    leadVid = document.createElement("video");
+    leadVid.muted = true; leadVid.playsInline = true; leadVid.preload = "auto"; leadVid.disablePictureInPicture = true;
+    leadVid.setAttribute("aria-hidden", "true"); leadVid.src = chrome.runtime.getURL(LEAD_SRC);
+    try { leadVid.load(); } catch (e) {}
+    return leadVid;
+  }
+  function leader(done) {
+    var v = S.v, fs = document.fullscreenElement, r0 = v && v.getBoundingClientRect();
+    var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    // nothing to lay it over: reduced motion, a hidden tab, a tiny player, or the video element itself fullscreen
+    if (calm || !v || document.hidden || !r0 || r0.width < 160 || r0.height < 90 || (fs && fs.tagName === "VIDEO")) { done(false); return; }
+    mount();
+    var lv = preloadLeader(), over = false, raf = 0, guard = 0, cap = 0;
+    var el = document.createElement("div"); el.className = "ldr";
+    el.setAttribute("role", "button"); el.setAttribute("aria-label", "Film countdown. Press Escape to start the film now.");
+    var hint = document.createElement("span"); hint.className = "lh"; hint.textContent = "Esc to start now";
+    el.appendChild(lv); el.appendChild(hint); root.appendChild(el);
+    function place() {
+      var r = v.getBoundingClientRect();
+      var x = Math.max(0, r.left), y = Math.max(0, r.top), w = Math.min(innerWidth, r.right) - x, h = Math.min(innerHeight, r.bottom) - y;
+      if (w <= 0 || h <= 0) { el.style.visibility = "hidden"; return; }
+      el.style.visibility = ""; el.style.transform = "translate(" + x + "px," + y + "px)";
+      el.style.width = w + "px"; el.style.height = h + "px";
+    }
+    function loop() { if (over) return; place(); raf = requestAnimationFrame(loop); }
+    function end(played) {
+      if (over) return; over = true;
+      cancelAnimationFrame(raf); clearTimeout(guard); clearTimeout(cap);
+      document.removeEventListener("keydown", onKey, true);
+      lv.onended = lv.onerror = null;
+      done(played);
+      // the film is rolling underneath; the leader lifts off it
+      el.classList.add("out");
+      setTimeout(function () { try { lv.pause(); lv.currentTime = 0; } catch (e) {} el.remove(); }, LEAD_OUT + 40);
+    }
+    function onKey(e) {
+      if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); end(false); }
+    }
+    el.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); end(false); });
+    document.addEventListener("keydown", onKey, true);
+    lv.onended = function () { end(true); };
+    lv.onerror = function () { end(false); };
+    place(); raf = requestAnimationFrame(loop);
+    try { lv.currentTime = 0; } catch (e) {}
+    var p = lv.play(); if (p && p.catch) p.catch(function () { end(false); });
+    // the site may block the clip (its own media rules): if it is not moving within 1.2 s, start the film
+    guard = setTimeout(function () { if (lv.paused || lv.currentTime < 0.05) end(false); }, 1200);
+    cap = setTimeout(function () { end(true); }, 6000);      // never hold a film longer than this
+  }
+
+  // ---------- the flow ----------
+  function offer(v) {
+    S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.ticks = {}; S.shown = []; S.wait = 0;
+    hold(v); S.phase = "ask"; render();
+    bg("film", S.ask).then(function (f) { if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); } });
+    devices();
+  }
+  function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+  function arm() {
+    S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
+    var m = info(S.v); m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
+    bg("arm", m).then(function (r) {
+      if (r.error) { S.phase = "ask"; render(); return; }
+      S.watchId = r.watch.id;
+      goPoll(); pollGo = setInterval(goPoll, 1500);
+    });
+    pollFilm = setInterval(function () {
+      if (!S.film || !S.film.key) return;
+      if (S.film.status === "ready") { clearInterval(pollFilm); return; }
+      bg("filmPoll", { key: S.film.key }).then(function (f) { if (f && f.key) { var was = S.film.status; S.film = f; if (S.phase === "setup") render(); if (was !== "ready" && f.status === "ready") clearInterval(pollFilm); } });
+    }, 900);
+    pollDev = setInterval(devices, 3000);
+  }
+  function devices() { bg("status", {}).then(function (s) { if (s && s.devices) { S.devices = s.devices; if (S.phase === "ask" || S.phase === "w" || S.phase === "setup") render(); } }); }
+  function stopPolls() { clearInterval(pollFilm); clearInterval(pollDev); clearInterval(pollGo); }
+  // The double tap: the phone in the pocket says "armed". In a Splice, the film waits for everyone.
+  // When the server says go, the film starts by itself (as soon as the film info is ready, or 15 s after).
+  // An older server without /go answers an error: then nothing changes and Start works as before.
+  function goPoll() {
+    if (S.phase !== "setup") return;
+    bg("go", {}).then(function (g) {
+      if (!g || g.error || S.phase !== "setup") return;
+      var was = S.go && S.go.release; S.go = g;
+      if (g.release && !was) S.goAt = Date.now();
+      render(); autoStart();
+    });
+  }
+  function autoStart() {
+    if (S.phase !== "setup" || !S.go || !S.go.release) return;
+    if ((S.film && S.film.status === "ready") || Date.now() - S.goAt > 15000) start();
+  }
+  function who(list) { var n = list.map(function (p) { return p.you ? "you" : p.name; }); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
+  function start() {
+    stopPolls();
+    var now = Date.now(), pre = [];
+    S.shown.forEach(function (f) { pre.push({ kind: "trivia", prompt: f, wall_ms: now }); });
+    ((S.film && S.film.questions) || []).forEach(function (q) { if (S.answers[q.id]) pre.push({ kind: "question", prompt: q.prompt, answer: S.answers[q.id], wall_ms: now }); });
+    ["phone", "watch", "earbuds"].forEach(function (k) { if (S.ticks[k]) pre.push({ kind: "question", prompt: "Checklist: " + k, answer: "ticked", wall_ms: now }); });
+    if (pre.length) bg("pre", { items: pre });
+    // the sheet steps aside, the leader counts in over the player, and the film rolls on its last frame
+    S.phase = "leader"; render();
+    leader(function (played) {
+      if (S.phase !== "leader") return;
+      S.phase = "live"; lastT = S.v.currentTime; lastSync = Date.now(); lastVol = S.v.muted ? 0 : S.v.volume;
+      render(); release(true);                     // the "playing" event sends the film clock's play
+      bg("pre", { items: [{ kind: "leader", prompt: "Countdown 3, 2, 1", answer: played ? "played" : "skipped", wall_ms: Date.now() }] });
+    });
+  }
+  // Pause WIREing: the film plays on, but nothing the body does counts until Resume (someone at the door,
+  // a phone call). The film clock keeps running so the Watch stays in step.
+  function wire(off) {
+    if (S.phase !== "live") return;
+    S.wireOff = off; render(); clearTimeout(hideT);
+    bg("wire", { off: off, media_s: S.v ? r1(S.v.currentTime) : null, wall_ms: Date.now() });
+  }
+  function finish(quiet) {
+    if (S.phase !== "live") return;
+    ccFlush(); ev("end"); S.phase = quiet ? "idle" : "ended"; S.wireOff = false;
+    if (!quiet) render(); else close();
+  }
+
+  // A new film in the same tab (autoplay next, a click in the site's own menu) ends this Watch.
+  // The page title or the film length must differ on two checks in a row, so a passing overlay
+  // or a title the site rewrites for a moment never cuts a Watch short.
+  var drift = 0;
+  setInterval(function () {
+    if (S.phase !== "live" || !S.v || !S.ask) { drift = 0; return; }
+    var gone = !S.v.isConnected, t = title(), d = S.v.duration;
+    var other = gone || (t && t !== S.ask.title) || (isFinite(d) && S.ask.duration_s && Math.abs(d - S.ask.duration_s) > 60);
+    drift = other ? drift + 1 : 0;
+    if (drift >= 2) { drift = 0; finish(); }
+  }, 5000);
+
+  // the live chip: one quiet pill with the film clock, faded until the pointer comes near
+  function paintChip() { var tc = root && root.querySelector(".tc"); if (tc && S.v) tc.textContent = clock(S.v.currentTime); }
+  function fadeChip() {
+    var c = root && root.querySelector(".chip"); if (!c) return;
+    clearTimeout(hideT); hideT = setTimeout(function () { c.classList.add("quiet"); }, 4000);
+    c.onmouseenter = function () { clearTimeout(hideT); c.classList.remove("quiet"); };
+    c.onmouseleave = function () { hideT = setTimeout(function () { c.classList.add("quiet"); }, 1500); };
+  }
+
+  // ---------- start ----------
+  bg("siteFor", { url: location.href }).then(function (r) {
+    if (!r || !r.site) return;
+    SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn;
+    // Came back to a film whose Watch is still open: carry on, no question asked.
+    bg("live").then(function (x) {
+      var l = x && x.live; if (!l) return;
+      var t = setInterval(function () {
+        var v = [].slice.call(document.querySelectorAll("video")).filter(isFilm).sort(function (a, b) { return b.duration - a.duration; })[0];
+        if (!v || title() !== l.title) return;
+        clearInterval(t);
+        S.v = v; S.key = keyOf(v); S.ask = info(v); S.watchId = l.id; S.phase = "live"; S.wireOff = !!l.wireOff; lastT = v.currentTime; lastSync = Date.now();
+        sig("return"); if (!v.paused) ev("play");
+        render();
+      }, 1000);
+      setTimeout(function () { clearInterval(t); }, 60000);
+    });
+    // a film already playing when the script arrived (the site was just switched on)
+    var v0 = [].slice.call(document.querySelectorAll("video")).find(function (v) { return !v.paused && isFilm(v); });
+    if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle") offer(v0); }, 1200);
+  });
+  chrome.runtime.onMessage.addListener(function (m) {
+    if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
+    if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
+    if (m && m.scenapseStop && S.phase === "live") finish();
+  });
+
+  var CSS = [
+    ":host{all:initial}",
+    ".scn{--fg:#F7EAE6;--mut:rgba(243,227,224,.68);--sheet:#24090F;--card:#2B1B20;--velvet:#7A1422;--link:#FFB08E;--ok:#7BD88F;--live:#FF5A6E;--wait:#F2C46D;--hair2:rgba(243,227,224,.28);",
+    "  --d:'Scn Display','Bricolage Grotesque',system-ui,sans-serif;--s:'Scn Sans','Instrument Sans',system-ui,sans-serif;--e:cubic-bezier(.2,.8,.2,1);",
+    "  position:fixed;inset:0 0 auto 0;z-index:2147483647;pointer-events:none;font:500 15px/1.3 var(--s);color:var(--fg);-webkit-font-smoothing:antialiased}",
+    ".scn *{box-sizing:border-box;margin:0}",
+    "button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}",
+    "button:focus-visible{outline:2px solid var(--link);outline-offset:2px}",
+    "svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}",
+    /* the sheet: V3 Ready to WIRE, opened */
+    ".sheet{pointer-events:auto;position:absolute;top:12px;left:50%;width:400px;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:22px;background:var(--sheet);",
+    "  box-shadow:0 24px 48px -20px rgba(0,0,0,.75);max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none}",
+    ".fresh .sheet{animation:in .36s var(--e) both}.fresh .chip{animation:fadein .3s both}",
+    "@keyframes in{from{opacity:0;transform:translate(-50%,-8px)}}",
+    ".bar{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 16px}",
+    ".lt{position:relative;width:8px;height:8px;border-radius:50%;background:rgba(243,227,224,.4);flex:none}",
+    ".lt::after{content:'';position:absolute;inset:-5px;border-radius:50%;background:inherit;opacity:.25;animation:br 2.4s ease-in-out infinite}",
+    ".lt.ok{background:var(--ok)}.lt.live{background:var(--live)}.lt.wait{background:var(--wait)}.lt.off::after{display:none}",
+    "@keyframes br{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1);opacity:0}}",
+    ".wt{flex:1;min-width:0;font:700 15px/1 var(--d);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".devs{display:flex;gap:6px}",
+    ".dev{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,236,230,.1)}.dev svg{width:14px;height:14px}.dev.no{opacity:.35}",
+    ".xb{display:grid;place-items:center;width:32px;height:32px;margin-right:-6px;border-radius:50%;color:var(--mut)}.xb svg{width:16px;height:16px}.xb:hover{color:var(--fg);background:rgba(255,236,230,.1)}",
+    ".bd{padding:8px 16px 16px}",
+    /* hero: poster beside question and film, one block that fills the width */
+    ".hero{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}",
+    ".po{width:64px;height:96px;border-radius:8px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(160deg,#7A1422,#3A0B14);color:#FFB08E;font:700 28px/1 var(--d);box-shadow:inset 0 0 0 1px rgba(255,236,230,.08)}",
+    ".ht{min-width:0}",
+    ".h{font:700 22px/1.15 var(--d);letter-spacing:-.01em;text-wrap:balance}",
+    ".fn{font:700 20px/1.2 'Scn Film','Big Shoulders Display',var(--s);color:var(--fg);padding-block:.1em}",
+    ".l1{margin-top:8px;font:600 15px/1.25 var(--s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".l2{margin-top:4px;font:500 13px/1.3 var(--s);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".h2{font:600 13px/1.3 var(--s);color:var(--mut);margin:24px 0 8px}",
+    /* rows: V3 .ap-wl */
+    ".list{list-style:none;padding:0;margin:0 -8px;display:grid;gap:2px}",
+    ".row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px;border-radius:14px;width:100%}",
+    ".ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--velvet);color:#F3E3E0}.ic svg{width:22px;height:22px}",
+    ".nm{display:grid;gap:4px;min-width:0;text-wrap:pretty}.nm b{font:600 15px/1.25 var(--s)}.nm small{font:500 13px/1.3 var(--s);color:var(--mut)}",
+    ".row em{font:600 13px/1 var(--s);font-style:normal;color:var(--ok);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}",
+    ".row em::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}",
+    "button.row{transition:background .18s}button.row:hover{background:rgba(255,236,230,.06)}",
+    ".bx{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair2);transition:background .18s,box-shadow .18s}",
+    ".bx svg{width:14px;height:14px;stroke:#24090F;stroke-width:2.2;opacity:0}",
+    ".ci.on .bx{background:var(--ok);box-shadow:none}.ci.on .bx svg{opacity:1}",
+
+    /* CTAs: V3 WIRE up key, ghost secondary, link */
+    ".acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr);gap:8px;margin-top:16px}",
+    ".cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px 0 10px;border-radius:999px;background:linear-gradient(#DA3550,#C8283E);color:#FFF4F1;",
+    "  font:800 15px/1 var(--d);letter-spacing:-.005em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--e),filter .18s}",
+    ".cta i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFF4F1;color:#C8283E}.cta i svg{width:11px;height:11px;fill:currentColor;stroke:none;margin-left:1px}",
+    ".cta:hover{filter:brightness(1.08)}.cta:active,.ghost:active{transform:scale(.97)}",
+    ".cta.dim{background:#3A1A21;color:var(--mut);box-shadow:none}.cta.dim i{background:rgba(243,227,224,.18);color:var(--mut)}",
+    ".go .cta{width:100%;margin-top:16px}",
+    ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--hair2);font:700 14px/1 var(--d);transition:box-shadow .18s}",
+    ".ghost:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}",
+    ".see{display:flex;align-items:center;justify-content:center;width:100%;height:40px;margin-top:8px;font:600 14px/1 var(--s);color:var(--link);text-align:center}",
+    /* the Watch explainer: a full-width tonal disclosure, its list opens inside it */
+    ".more{margin-top:16px;border-radius:16px;background:var(--card)}",
+    ".mh{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;padding:0 16px;font:600 14px/1 var(--s);color:var(--fg)}",
+    ".mh .cv{width:16px;height:16px;color:var(--mut);transition:transform .3s var(--e)}.mh[aria-expanded=true] .cv{transform:rotate(180deg)}",
+    ".more .list{margin:0;padding:0 8px 8px}",
+    /* finder status card */
+    ".st .sh{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start}",
+    ".st .sh b{font:600 15px/1.3 var(--s)}.st .sh .spin,.st .sh .okc{margin-top:2px}",
+    ".okc{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#24090F}.okc svg{width:12px;height:12px;stroke-width:2.4}",
+    ".shake{animation:shake .38s}@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}",
+    /* finder steps */
+    ".steps{list-style:none;padding:0;margin:8px 0 0 24px;display:grid;gap:4px}",
+    ".steps li{display:grid;grid-template-columns:16px auto 1fr;align-items:center;gap:10px;height:24px;font-size:13px;font-weight:600}",
+    ".steps li svg{width:16px;height:16px}.steps li.done svg{color:var(--ok)}.steps li.missing,.steps li.pending{color:var(--mut)}",
+    ".steps .dot{width:6px;height:6px;margin-left:5px;border-radius:50%;background:rgba(243,227,224,.3)}",
+    ".steps .dot{}.steps li.missing .dot{background:none;width:10px;height:2px;border-radius:1px;margin-left:3px;background:rgba(243,227,224,.4)}",
+    ".steps em{font-style:normal;font-weight:500;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".spin{width:14px;height:14px;margin-left:1px;border-radius:50%;border:1.8px solid rgba(243,227,224,.2);border-top-color:var(--fg);animation:spin .8s linear infinite}",
+    "@keyframes spin{to{transform:rotate(360deg)}}",
+    /* the wait card: V3 card2 */
+    ".card{margin-top:16px;padding:16px;border-radius:16px;background:var(--card)}",
+    ".st{margin-top:16px}",
+    ".th{display:flex;align-items:center;justify-content:space-between;height:20px;font:600 13px/1 var(--s);color:var(--mut)}",
+    ".nx{display:inline-flex;align-items:center;gap:2px;height:32px;margin-right:-8px;padding:0 4px 0 8px;border-radius:999px;color:var(--link)}.nx svg{width:16px;height:16px}",
+    ".fact{margin-top:8px;font:600 17px/1.3 var(--d);letter-spacing:-.012em;text-wrap:pretty}",
+    ".src{margin-top:8px;font-size:13px;color:var(--mut)}",
+    ".chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
+    ".chipb{height:36px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--s);background:rgba(255,236,230,.08);box-shadow:inset 0 0 0 1px rgba(243,227,224,.13);transition:background .18s,color .18s}",
+    ".chipb:hover{background:rgba(255,236,230,.14)}.chipb.sel{background:var(--fg);color:#120809;box-shadow:none}",
+    /* live: V3 .ap-rdy pill with the film clock */
+    ".chip{pointer-events:auto;position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;",
+    "  background:rgba(36,9,15,.86);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font:600 13px/1 var(--s);transition:opacity .6s}",
+    ".chip .lt{width:7px;height:7px}.chip .lt::after{inset:-4px}",
+    "@keyframes fadein{from{opacity:0}}",
+    ".chip.quiet{opacity:.32}",
+    ".chip .tc{font-variant-numeric:tabular-nums;color:var(--mut);min-width:40px;padding-right:6px}",
+    ".chip .menu{display:none;gap:4px}.chip:hover .menu,.chip:focus-within .menu{display:flex}",
+    ".chip .menu button{height:24px;padding:0 10px;border-radius:999px;background:rgba(255,236,230,.1);font-size:13px;font-weight:600}",
+    ".chip .menu button:hover{background:rgba(255,236,230,.18)}",
+    ".chip.off{opacity:1!important}.chip.off b{color:var(--wait)}",
+    /* the leader: fixed over the player, never in the page's flow */
+    ".ldr{position:fixed;left:0;top:0;pointer-events:auto;cursor:pointer;background:#14040A;overflow:hidden;animation:ldin .2s ease-out both;contain:strict;will-change:transform,opacity}",
+    ".ldr video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}",
+    ".ldr.out{opacity:0;transition:opacity .28s ease-out;pointer-events:none}",
+    ".lh{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 8px;border-radius:999px;background:rgba(20,4,10,.5);font:500 13px/16px 'Scn Sans','Instrument Sans',system-ui,sans-serif;color:rgba(255,226,214,.8);white-space:nowrap}",
+    "@keyframes ldin{from{opacity:0}to{opacity:1}}",
+    "@media (prefers-reduced-motion:reduce){.fresh .sheet,.fresh .chip{animation:none}.lt::after{animation:none}}"
+  ].join("\n");
+})();

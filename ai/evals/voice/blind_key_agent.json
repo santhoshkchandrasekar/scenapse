@@ -1,0 +1,98 @@
+{
+ "round": "agent-vs-single",
+ "order": [
+  "w01",
+  "w02",
+  "w03",
+  "w04",
+  "w05",
+  "w06",
+  "w07",
+  "w08",
+  "w09",
+  "w10"
+ ],
+ "key": {
+  "w01": {
+   "A": [
+    "single"
+   ],
+   "B": [
+    "agent"
+   ]
+  },
+  "w02": {
+   "A": [
+    "single"
+   ],
+   "B": [
+    "agent"
+   ]
+  },
+  "w03": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  },
+  "w04": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  },
+  "w05": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  },
+  "w06": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  },
+  "w07": {
+   "A": [
+    "single"
+   ],
+   "B": [
+    "agent"
+   ]
+  },
+  "w08": {
+   "A": [
+    "single"
+   ],
+   "B": [
+    "agent"
+   ]
+  },
+  "w09": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  },
+  "w10": {
+   "A": [
+    "agent"
+   ],
+   "B": [
+    "single"
+   ]
+  }
+ },
+ "note": "single = his own v5 pick; agent = agents/runs/rockon-3.json"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "scenapse-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scenapse Android app: the V3 site in a Capacitor shell plus a native pocket recorder.",
+  "scripts": {
+    "sync": "node tools/copy-web.js && npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0"
+  }
+}

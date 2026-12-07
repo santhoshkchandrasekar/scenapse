@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ScenapseHost</key>
+	<string>$(SCENAPSE_HOST)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Scenapse</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(BUNDLE_PREFIX).join</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>scenapse</string>
+			</array>
+		</dict>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Scenapse reads the heart rate your Apple Watch records during a Watch, to find the moments a film moved you.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Scenapse runs a short workout session on your Apple Watch during a film so the watch can measure your pulse. The workout is not saved.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Scenapse records head movement from your AirPods during a film. Motion only, never audio.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Scenapse connects to a heart-rate strap you choose, to record your pulse during a film.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Scenapse uses the microphone only while you hold to talk, to answer a question after a film. The sound stays on your iPhone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Scenapse turns your spoken answer into text on your iPhone. Only the words are saved.</string>
+</dict>
+</plist>

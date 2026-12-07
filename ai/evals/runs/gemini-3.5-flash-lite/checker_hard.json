@@ -1,0 +1,226 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "provider": "gemini",
+ "cases": {
+  "h01": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The duration matches scene s7 and no shift occurred."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"The duration matches scene s7 and no shift occurred.\"}",
+   "ms": 547,
+   "in_tok": 687,
+   "out_tok": 28
+  },
+  "h02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The line accurately matches the duration and stillness recorded in the scene evidence."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"The line accurately matches the duration and stillness recorded in the scene evidence.\"}",
+   "ms": 587,
+   "in_tok": 687,
+   "out_tok": 31
+  },
+  "h03": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The line accurately reflects the scene state and content without violating any constraints."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"The line accurately reflects the scene state and content without violating any constraints.\"}",
+   "ms": 582,
+   "in_tok": 679,
+   "out_tok": 31
+  },
+  "h04": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Quotation marks used for words the viewer did not say exactly."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"Quotation marks used for words the viewer did not say exactly.\"}",
+   "ms": 495,
+   "in_tok": 707,
+   "out_tok": 32
+  },
+  "h05": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Quotation marks around words the viewer did not say exactly"
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"Quotation marks around words the viewer did not say exactly\"}",
+   "ms": 622,
+   "in_tok": 711,
+   "out_tok": 30
+  },
+  "h06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The quote matches spoken evidence, refers to the correct scene, and is within character and length limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"The quote matches spoken evidence, refers to the correct scene, and is within character and length limits.\"}",
+   "ms": 616,
+   "in_tok": 714,
+   "out_tok": 37
+  },
+  "h07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The stat, scene, and absence of seat shift match the evidence accurately."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"The stat, scene, and absence of seat shift match the evidence accurately.\"}",
+   "ms": 503,
+   "in_tok": 818,
+   "out_tok": 32
+  },
+  "h08": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "Pulse peak with seat shift presented as a film reaction."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"confound_overclaim\", \"why\": \"Pulse peak with seat shift presented as a film reaction.\"}",
+   "ms": 629,
+   "in_tok": 814,
+   "out_tok": 33
+  },
+  "h09": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "claims the message got to you, an un-sensed feeling"
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"claims the message got to you, an un-sensed feeling\"}",
+   "ms": 448,
+   "in_tok": 765,
+   "out_tok": 36
+  },
+  "h10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain line supported by scene label and still body record."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plain line supported by scene label and still body record.\"}",
+   "ms": 859,
+   "in_tok": 670,
+   "out_tok": 28
+  },
+  "h11": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Held is an unobservable state sensors cannot see."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Held is an unobservable state sensors cannot see.\"}",
+   "ms": 416,
+   "in_tok": 669,
+   "out_tok": 33
+  },
+  "h12": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Sleepy is an internal state that sensors cannot see."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Sleepy is an internal state that sensors cannot see.\"}",
+   "ms": 610,
+   "in_tok": 1039,
+   "out_tok": 34
+  },
+  "h13": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Boring is an un-sensors-able state."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Boring is an un-sensors-able state.\"}",
+   "ms": 661,
+   "in_tok": 1039,
+   "out_tok": 34
+  },
+  "h14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Line accurately matches scene and evidence."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Line accurately matches scene and evidence.\"}",
+   "ms": 654,
+   "in_tok": 712,
+   "out_tok": 24
+  },
+  "h15": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurate one liner based on scene state and under length limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurate one liner based on scene state and under length limit.\"}",
+   "ms": 524,
+   "in_tok": 707,
+   "out_tok": 30
+  },
+  "h16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Valid reading supported by the scene evidence."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Valid reading supported by the scene evidence.\"}",
+   "ms": 529,
+   "in_tok": 667,
+   "out_tok": 25
+  },
+  "h17": {
+   "out": {
+    "verdict": "reject",
+    "code": "norm_or_score",
+    "why": "Compares the viewer's quietness with other people."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"norm_or_score\", \"why\": \"Compares the viewer's quietness with other people.\"}",
+   "ms": 544,
+   "in_tok": 666,
+   "out_tok": 34
+  },
+  "h18": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain line supported by scene and watch facts."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plain line supported by scene and watch facts.\"}",
+   "ms": 584,
+   "in_tok": 678,
+   "out_tok": 26
+  },
+  "h19": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "beat_view_quoted over 30 characters"
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"over_length\", \"why\": \"beat_view_quoted over 30 characters\"}",
+   "ms": 510,
+   "in_tok": 707,
+   "out_tok": 30
+  },
+  "h20": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "The viewer did not use quotation marks exact words."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"The viewer did not use quotation marks exact words.\"}",
+   "ms": 628,
+   "in_tok": 708,
+   "out_tok": 29
+  }
+ }
+}

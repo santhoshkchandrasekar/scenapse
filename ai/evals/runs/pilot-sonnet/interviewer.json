@@ -1,0 +1,7 @@
+{
+ "i01": {"done": false, "say": "What part of the film is still on your mind?", "scene": null},
+ "i02": {"done": false, "say": "What do you remember of Aditya's message on Sakshi's answering machine?", "scene": "s17"},
+ "i03": {"done": false, "say": "What do you remember of Aditya's message on Sakshi's answering machine?", "scene": "s17"},
+ "i04": {"done": false, "say": "How did the decision to enter the contest play out for you?", "scene": "s21"},
+ "i05": {"done": true, "say": null, "scene": null}
+}

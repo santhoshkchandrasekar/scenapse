@@ -1,0 +1,151 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": "2 min 34 s",
+    "unit": "still after Aditya walks in",
+    "line": "\"hit hardest\". You were still.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": \"2 min 34 s\", \"unit\": \"still after Aditya walks in\", \"line\": \"\\\"hit hardest\\\". You were still.\", \"proof\": [\"s16\"]}",
+   "ms": 26056,
+   "in_tok": 1250,
+   "out_tok": 44
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after the message ended",
+    "line": "Aditya said come home. You moved 1 s later.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\": \"1 s\", \"unit\": \"after the message ended\", \"line\": \"Aditya said come home. You moved 1 s later.\", \"proof\": [\"s17\"]}",
+   "ms": 20140,
+   "in_tok": 1301,
+   "out_tok": 44
+  },
+  "w03": {
+   "out": {
+    "stat": "6 min 10 s",
+    "unit": "without moving",
+    "line": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves. You did not move for 6 min 10 s. You never mentioned it.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\": \"6 min 10 s\", \"unit\": \"without moving\", \"line\": \"Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves. You did not move for 6 min 10 s. You never mentioned it.\", \"proof\": [\"s7\"]}",
+   "ms": 14347,
+   "in_tok": 1223,
+   "out_tok": 69
+  },
+  "w04": {
+   "out": {
+    "stat": "1:10:44",
+    "unit": "seat shift",
+    "line": "The label boss demanded a wedding remix. The reading hit 94 when you changed seat at 1:10:44. At 1:12:45 it rose to 78 while you sat still.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\": \"1:10:44\", \"unit\": \"seat shift\", \"line\": \"The label boss demanded a wedding remix. The reading hit 94 when you changed seat at 1:10:44. At 1:12:45 it rose to 78 while you sat still.\", \"proof\": [\"s10\"]}",
+   "ms": 21639,
+   "in_tok": 1349,
+   "out_tok": 83
+  },
+  "w05": {
+   "out": {
+    "stat": "4 scenes",
+    "unit": "with movement, from the contest on",
+    "line": "From the contest decision to meeting the rival band, you moved through all 4 scenes. You changed seat at 1:37:11. You said \"I was sleepy\".",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\": \"4 scenes\", \"unit\": \"with movement, from the contest on\", \"line\": \"From the contest decision to meeting the rival band, you moved through all 4 scenes. You changed seat at 1:37:11. You said \\\"I was sleepy\\\".\", \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"]}",
+   "ms": 28969,
+   "in_tok": 1628,
+   "out_tok": 89
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Still when Sakshi gave her news. Shifting at the contest decision.",
+    "proof": [
+     "s7",
+     "s21"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Still when Sakshi gave her news. Shifting at the contest decision.\", \"proof\": [\"s7\", \"s21\"]}",
+   "ms": 17918,
+   "in_tok": 1546,
+   "out_tok": 44
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "One Watch: still when Aditya walked in, and for Sakshi's news you never mentioned.",
+    "proof": [
+     "s16",
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"One Watch: still when Aditya walked in, and for Sakshi's news you never mentioned.\", \"proof\": [\"s16\", \"s7\"]}",
+   "ms": 27936,
+   "in_tok": 1454,
+   "out_tok": 50
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "The three walked without a word to the old rehearsal pad. The reading rose to 91, but you shifted in your seat at 1:22:57.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\": \"1:22:57\", \"unit\": \"seat shift\", \"line\": \"The three walked without a word to the old rehearsal pad. The reading rose to 91, but you shifted in your seat at 1:22:57.\", \"proof\": [\"s14\"]}",
+   "ms": 52123,
+   "in_tok": 1285,
+   "out_tok": 71
+  },
+  "w09": {
+   "out": {
+    "stat": "4 min 30 s",
+    "unit": "still, without a shift",
+    "line": "They finished the old song. You kept still.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\": \"4 min 30 s\", \"unit\": \"still, without a shift\", \"line\": \"They finished the old song. You kept still.\", \"proof\": [\"s19\"]}",
+   "ms": 46857,
+   "in_tok": 1214,
+   "out_tok": 47
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "peak reading on the punchline",
+    "line": "\"I laughed\". Reading hit 79.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\": \"79\", \"unit\": \"peak reading on the punchline\", \"line\": \"\\\"I laughed\\\". Reading hit 79.\", \"proof\": [\"s6\"]}",
+   "ms": 10165,
+   "in_tok": 1327,
+   "out_tok": 42
+  }
+ }
+}

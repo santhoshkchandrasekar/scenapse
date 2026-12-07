@@ -1,0 +1,139 @@
+{
+ "round": "v5",
+ "order": [
+  "w01",
+  "w02",
+  "w03",
+  "w04",
+  "w05",
+  "w06",
+  "w07",
+  "w08",
+  "w09",
+  "w10"
+ ],
+ "key": {
+  "w01": {
+   "A": [
+    "gemini-3.8-flash"
+   ],
+   "B": [
+    "gemini-4-carbon",
+    "gpt-6.2-sol"
+   ]
+  },
+  "w02": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gemini-3.8-flash",
+    "gemini-4-carbon"
+   ]
+  },
+  "w03": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gemini-3.8-flash"
+   ],
+   "D": [
+    "gemini-4-carbon"
+   ]
+  },
+  "w04": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gemini-3.8-flash"
+   ],
+   "C": [
+    "gemini-4-carbon"
+   ],
+   "D": [
+    "gpt-6.2-sol"
+   ]
+  },
+  "w05": {
+   "A": [
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gpt-6.2-astra"
+   ]
+  },
+  "w06": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gemini-3.8-flash"
+   ],
+   "C": [
+    "gpt-6.2-sol"
+   ],
+   "D": [
+    "gemini-4-carbon"
+   ]
+  },
+  "w07": {
+   "A": [
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gpt-6.2-astra"
+   ],
+   "C": [
+    "gemini-4-carbon"
+   ]
+  },
+  "w08": {
+   "A": [
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gemini-4-carbon"
+   ],
+   "C": [
+    "gpt-6.2-astra"
+   ],
+   "D": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w09": {
+   "A": [
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gemini-4-carbon"
+   ],
+   "C": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w10": {
+   "A": [
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gemini-4-carbon"
+   ]
+  }
+ },
+ "removed_by_hand": {
+  "w02": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "why": "garbled line the Checker passed"
+  }
+ }
+}

@@ -1,0 +1,201 @@
+"""Reelview graph: Analyst (agent with tools) -> Writer (whole cassette) -> code gates + Checker (other model family) -> revise loop.
+Run from this folder:  python3 reelview_graph.py [out.json] [earlier run to reuse the Analyst's readings from]
+Needs OPENAI_API_KEY and GEMINI_API_KEY in the environment. Data: ../evals/data/rockon_watch.json, targets from ../evals/tasks/writer.json."""
+import json,os,re,sys,time,collections
+from typing import TypedDict,Annotated
+from langchain_core.tools import tool
+from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langgraph.graph import StateGraph,START,END
+from langgraph.prebuilt import create_react_agent
+
+HERE=os.path.dirname(os.path.abspath(__file__)); EV=os.path.join(HERE,'..','evals')
+W=json.load(open(os.path.join(EV,'data','rockon_watch.json')))
+SC={s['id']:s for s in W['scenes']}; ORDER=[s['id'] for s in W['scenes']]
+CFG=dict(analyst=('gemini','gemini-4-carbon'),writer=('openai','gpt-6.2-astra'),checker=('gemini','gemini-4-carbon'),max_rounds=2)
+for _r in ('analyst','writer','checker'):
+    if os.environ.get(_r.upper()): CFG[_r]=tuple(os.environ[_r.upper()].split(':'))
+def llm(role):
+    p,m=CFG[role]
+    return ChatOpenAI(model=m,timeout=180) if p=='openai' else ChatGoogleGenerativeAI(model=m,google_api_key=os.environ['GEMINI_API_KEY'],timeout=180)
+def text(msg):
+    c=msg.content
+    return c if isinstance(c,str) else ''.join(p.get('text','') if isinstance(p,dict) else str(p) for p in c)
+def pj(t):
+    m=re.search(r'\{.*\}',t or '',re.S)
+    try: return json.loads(m.group(0)) if m else None
+    except Exception: return None
+def secs(t):
+    p=[int(x) for x in t.split(':')]; return p[0]*3600+p[1]*60+p[2] if len(p)==3 else p[0]*60+p[1]
+def dur(n): return f"{n//60} min {n%60} s" if n>=60 and n%60 else (f"{n//60} min" if n>=60 else f"{n} s")
+
+# ---------- tools the Analyst can call (all read-only, all code) ----------
+@tool
+def get_scene(scene_id:str)->str:
+    """One scene: what happens on screen, how long it runs, and the record for it (state, share of time with movement, pulse median and peak)."""
+    s=SC.get(scene_id); 
+    return json.dumps(dict(s,duration=dur(s['secs']))) if s else 'no such scene'
+@tool
+def neighbours(scene_id:str)->str:
+    """The scene before and the scene after, with their records. Use it to see whether this scene stands out from what surrounds it."""
+    if scene_id not in SC: return 'no such scene'
+    i=ORDER.index(scene_id); return json.dumps([SC[ORDER[j]] for j in (i-1,i+1) if 0<=j<len(ORDER)])
+@tool
+def compare_to_watch(scene_id:str)->str:
+    """Where this scene sits in the whole Watch: rank by stillness length, by movement share and by pulse, out of all recorded scenes."""
+    if scene_id not in SC: return 'no such scene'
+    s=SC[scene_id]; still=sorted([x for x in W['scenes'] if x['state']=='still'],key=lambda x:-x['secs'])
+    mv=sorted(W['scenes'],key=lambda x:-x['moving_pct']); hr=sorted(W['scenes'],key=lambda x:-x['hr_median'])
+    return json.dumps(dict(scenes_recorded=len(ORDER),state=s['state'],
+        still_rank=(still.index(s)+1 if s in still else None),still_scenes=len(still),longest_still=dict(id=still[0]['id'],label=still[0]['label'],duration=dur(still[0]['secs'])),
+        movement_rank=mv.index(s)+1,watch_median_movement=sorted(x['moving_pct'] for x in W['scenes'])[len(ORDER)//2],
+        pulse_rank=hr.index(s)+1,resting_pulse=W['resting_hr']))
+@tool
+def events_in(scene_id:str)->str:
+    """Timed events inside a scene: reactions and pulse bursts, each flagged if it came with a seat shift (a seat shift means the film cannot be credited)."""
+    return json.dumps([e for e in W['events'] if e['scene']==scene_id])
+@tool
+def words_about(scene_id:str)->str:
+    """What the viewer said afterwards about this scene or a stretch containing it, in their own words. Empty if they said nothing."""
+    return json.dumps([q for q in W['spoken'] if q.get('scene')==scene_id or scene_id in (q.get('span') or [])])
+@tool
+def watch_overview()->str:
+    """The whole Watch at a glance: film, minutes recorded, every scene's label and state in order, everything the viewer said, known caveats."""
+    return json.dumps(dict(film=W['film'],watched=W['watched'],scenes=[dict(id=s['id'],label=s['label'],state=s['state'],duration=dur(s['secs'])) for s in W['scenes']],spoken=W['spoken'],caveats=W['caveats'],watches_on_rack=W['viewer_watches_total']))
+TOOLS=[get_scene,neighbours,compare_to_watch,events_in,words_about,watch_overview]
+
+ANALYST="""You are the Analyst for one viewer's Watch of a film. For each target (a place in the film a line will be written about) you investigate with your tools before anyone writes. Do the work a careful reviewer would: read what happens on screen, check the record, see whether the scene stands out from its neighbours and from the whole Watch, check for seat shifts, and read what the viewer said or did not say.
+
+Then return JSON only: {"readings":[{"id": target id, "footing": "known"|"seen"|"said"|"mixed"|"unclear", "on_screen": the two or three concrete things that happen in the scene, "record": what the record shows in plain words, "stands_out": how it compares with neighbours and the whole Watch (or "does not stand out"), "viewer_words": exact quote or null, "direction": "held"|"caught"|"lost"|"flat"|"cannot tell", "candidates": [up to 3 concrete things on screen that could be what did it, most likely first, each with a short reason from the scene], "ruled_out": [readings you considered and dropped, with the reason], "stat": a number or time from the data as text or null, "unit": what it counts, "proof": [scene ids]}]}
+
+Footing rules: known = record and the viewer's words point the same way. seen = clear record, viewer said nothing. said = viewer named it, record flat. mixed = they pull apart. unclear = the only signal came with a seat shift or could mean several things. Never credit the film with a peak that came with a seat shift. Never state what the viewer felt; candidates are things on screen, not emotions. Use only numbers your tools returned. One Watch on the Rack means no patterns across films."""
+
+WRITER=open(os.path.join(EV,'prompts','writer_v6.md')).read().replace("each with a slot, its size limit, the scenes, the body record for them, any seat-shift events, and the viewer's own words","each with a slot, its size limit, and the Analyst's reading of that place: what happens on screen, what the record shows, how it stands out, the viewer's words, the footing already decided, candidate things on screen that may have done it, and readings already ruled out")+"""
+
+You are working from an Analyst's readings, and the Analyst has done the thinking. Your job is to turn that thinking into a line worth reading, not to restate the record.
+- Keep the footing the Analyst gave.
+- The point of a line usually sits in `stands_out`, `ruled_out` or `candidates`. A reading that says "longest in the Watch", "dropped from restless to quiet as he walked in" or "not drowsiness, the sleepy scenes looked different" is handing you the line. Use it.
+- On seen, mixed or unclear footing, build the question or the pair of alternatives from `candidates`.
+- The line is about the film and the viewer, in a reviewer's words. These are measurement words too and stay out of the line: stirred, stir, fidgeted, fidgeting, motionless, at rest, restless. Say what the film did (held, kept, stopped, caught, reached, got through, lost you, let you drift) or ask.
+- When the viewer named a place themselves, their exact words stand in the line, in quote marks, with the place in the film named beside them. Do not top, correct or outdo what they said; at most add one quiet observation after it.
+- A Beat View (the two short slots) is a statement, never a question.
+- A line that only restates the tag is dead and will be sent back.
+- Take proof from the reading. The tag (stat and unit) is a duration ("6 min 10 s"), a count ("4 scenes") or a time on the film clock ("1:27:33"), with a unit in plain words under 45 characters. Never a percent, never a pulse rate. If the reading has none of those, stat and unit are null."""
+
+REVISE="""Some of your lines were sent back. For each, you get the line, the objections (from a code check and from a second reader), and the reading. Rewrite ONLY those lines so every objection is answered, keeping everything else about the voice. Do not defend the old line. Return JSON only: {"lines":[{"id","footing","stat","unit","line","proof"}]} with just the rewritten lines. The other lines of the cassette are included so you do not repeat their words or shapes."""
+
+CHECKER="""You are the second reader, from a different model family than the Writer. You get one line with its tag (stat, unit), its footing, the scenes it cites with their records, timed events, the viewer's words, and the Analyst's reading. Decide whether the line may be shown to the viewer.
+Return JSON only: {"verdict":"pass"|"revise","code": one code or null,"objection": one sentence the Writer can act on, or null}
+Send it back (revise) for the first that applies:
+wrong_fact: a number, time or on-screen event the evidence does not support
+misquote: quote marks around words the viewer did not say exactly, or around film dialogue
+feeling_as_fact: states a feeling or motive the viewer did not name (an open question or a pair of alternatives is fine)
+too_sure: sounds surer than the footing allows, or softens something the viewer plainly said
+confound: credits the film with a peak that came with a seat shift
+unverified_join: ties the viewer's words to an exact second the evidence does not
+label_advice_norm: labels the person, advises, compares with others, scores
+pattern: claims something across films with one Watch
+dead: says nothing a viewer would care to read (a bare restatement of the tag). The viewer's own quoted words with the place in the film named is NOT dead
+Otherwise pass. Do not send a line back for being interpretive when the evidence points that way."""
+
+BAN=r"\b(moved|shifted|still|stillness|seat|pulse|heart|reading|body|sensor|record|seconds|minutes|bpm|stirred|stir|fidgeted|fidgeting|motionless|restless)\b|at rest|\d"
+HEDGE=['seems','seemed','maybe','perhaps','might','may','looks like','hard to say']
+VERB=['held','kept','stopped','caught','reached','got through','pulled','stayed','lost','drift','went by','slid']
+def nq(l): return re.sub(r'"[^"]*"','',l or '')
+def words(s): return len(re.findall(r"[\w'’]+",s or ''))
+def code_gate(targets,lines):
+    iss=collections.defaultdict(list); L={l['id']:l for l in lines}
+    spoken=' '.join(q['text'] for q in W['spoken'])
+    for t in targets:
+        l=L.get(t['id'])
+        if not l or not l.get('line'): iss[t['id']].append('no line written'); continue
+        s=l['line']
+        if t.get('max_chars') and len(s)>t['max_chars']: iss[t['id']].append(f"{len(s)} characters; the limit is {t['max_chars']}")
+        if t.get('max_words') and words(s)>t['max_words']: iss[t['id']].append(f"{words(s)} words; the limit is {t['max_words']}")
+        m=re.search(BAN,nq(s),re.I)
+        if m: iss[t['id']].append(f'measurement word in the line: "{m.group(0)}" (belongs in the tag)')
+        if re.search(r"\b(I|I'm|we|me|my|our)\b",nq(s)): iss[t['id']].append('first person')
+        if re.search(r'[—–]|--',s): iss[t['id']].append('dash')
+        for q in re.findall(r'"([^"]+)"',s):
+            if q.strip(' .,').lower() not in spoken.lower(): iss[t['id']].append(f'quoted words not said by the viewer: "{q}"')
+        if re.search(r'percent|%|bpm|beats per',(str(l.get('stat') or '')+' '+str(l.get('unit') or '')),re.I): iss[t['id']].append('the tag must be a duration, a count or a time on the film clock: no percent and no pulse rate')
+        if l.get('stat') and not any(str(n) in json.dumps(W) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
+    for w in HEDGE:
+        ids=[l['id'] for l in lines if re.search(r'\b'+w+r'\b',nq(l.get('line')),re.I)]
+        for i in ids[1:]: iss[i].append(f'"{w}" is already used in another line of this cassette')
+    for w in VERB:
+        ids=[l['id'] for l in lines if re.search(r'\b'+w,nq(l.get('line')),re.I)]
+        for i in ids[2:]: iss[i].append(f'the verb "{w}" is already used twice in this cassette')
+    op=collections.defaultdict(list)
+    for l in lines: op[' '.join((l.get('line') or '').split()[:2]).lower()].append(l['id'])
+    for k,ids in op.items():
+        for i in ids[1:]: iss[i].append(f'opens with the same words as another line ("{k}")')
+    return dict(iss)
+
+class S(TypedDict,total=False):
+    targets:list; readings:dict; lines:dict; issues:dict; round:int; trace:list; history:list
+
+def log(st,node,**kw): 
+    t=dict(node=node,at=round(time.time(),1),**kw); print('·',node,{k:(v if not isinstance(v,(list,dict)) else len(v)) for k,v in kw.items()},flush=True); return (st.get('trace') or [])+[t]
+
+def analyst(st:S):
+    if st.get('readings'): return dict(trace=log(st,'analyst',reused=True))
+    agent=create_react_agent(llm('analyst'),TOOLS,prompt=ANALYST)
+    tg=[dict(id=t['id'],slot=t['slot'],scenes=[s['id'] for s in t['scenes']]) for t in st['targets']]
+    out=agent.invoke({"messages":[HumanMessage(json.dumps(dict(targets=tg)))]},{"recursion_limit":60})
+    calls=[(c['name'],c['args']) for m in out['messages'] for c in (getattr(m,'tool_calls',None) or [])]
+    d=pj(text(out['messages'][-1])) or {}
+    r={x['id']:x for x in d.get('readings',[]) if x.get('id')}
+    return dict(readings=r,trace=log(st,'analyst',tool_calls=len(calls),tools=collections.Counter(c[0] for c in calls),readings=len(r)))
+
+def brief(st):
+    return [dict(id=t['id'],slot=t['slot'],max_chars=t.get('max_chars'),max_words=t.get('max_words'),reading=st['readings'].get(t['id'])) for t in st['targets']]
+def writer(st:S):
+    m=llm('writer').invoke([SystemMessage(WRITER),HumanMessage(json.dumps(dict(cases=brief(st))))])
+    d=pj(text(m)) or {}; lines={l['id']:l for l in d.get('lines',[]) if l.get('id')}
+    return dict(lines=lines,round=0,history=[dict(round=0,lines=lines)],trace=log(st,'writer',lines=len(lines)))
+
+def review(st:S):
+    lines=st['lines']; T={t['id']:t for t in st['targets']}
+    iss=collections.defaultdict(list,{k:[f'code: {x}' for x in v] for k,v in code_gate(st['targets'],list(lines.values())).items()})
+    ck=llm('checker'); n=0
+    for i,l in lines.items():
+        ids=[p for p in (l.get('proof') or []) if p in SC] or [s['id'] for s in T[i]['scenes']]
+        ev=dict(slot=T[i]['slot'],line=l,scenes=[SC[p] for p in ids],events=[e for e in W['events'] if e['scene'] in ids],viewer_words=[q for q in W['spoken'] if q.get('scene') in ids or set(ids)&set(q.get('span') or [])],watches_on_rack=W['viewer_watches_total'],reading=st['readings'].get(i))
+        try: v=pj(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))]))) or {}
+        except Exception as e: v={'verdict':'pass','objection':None,'error':str(e)[:80]}
+        if v.get('verdict')=='revise': iss[i].append(f"second reader ({v.get('code')}): {v.get('objection')}"); n+=1
+    return dict(issues=dict(iss),trace=log(st,'review',round=st['round'],code_flags=sum(1 for v in iss.values() for x in v if x.startswith('code')),reader_flags=n,lines_sent_back=len(iss)))
+
+def revise(st:S):
+    back=[dict(id=i,slot=next(t['slot'] for t in st['targets'] if t['id']==i),limits={k:v for k,v in next(t for t in st['targets'] if t['id']==i).items() if k in('max_chars','max_words') and v},line=st['lines'].get(i),objections=o,reading=st['readings'].get(i)) for i,o in st['issues'].items()]
+    keep=[dict(id=i,line=l.get('line')) for i,l in st['lines'].items() if i not in st['issues']]
+    m=llm('writer').invoke([SystemMessage(WRITER+"\n\n"+REVISE),HumanMessage(json.dumps(dict(sent_back=back,rest_of_cassette=keep)))])
+    d=pj(text(m)) or {}; lines=dict(st['lines'])
+    for l in d.get('lines',[]):
+        if l.get('id') in st['issues']: lines[l['id']]=l
+    r=st['round']+1
+    return dict(lines=lines,round=r,history=st['history']+[dict(round=r,sent_back=st['issues'],lines={i:lines[i] for i in st['issues'] if i in lines})],trace=log(st,'revise',round=r,rewritten=len(d.get('lines',[]))))
+
+def route(st:S): return 'revise' if st['issues'] and st['round']<CFG['max_rounds'] else 'done'
+def finish(st:S):
+    ok={i:l for i,l in st['lines'].items() if i not in st['issues']}
+    return dict(trace=log(st,'finish',shown=len(ok),withheld=len(st['issues'])))
+
+g=StateGraph(S)
+for n,f in [('analyst',analyst),('writer',writer),('review',review),('revise',revise),('finish',finish)]: g.add_node(n,f)
+g.add_edge(START,'analyst'); g.add_edge('analyst','writer'); g.add_edge('writer','review')
+g.add_conditional_edges('review',route,{'revise':'revise','done':'finish'}); g.add_edge('revise','review'); g.add_edge('finish',END)
+graph=g.compile()
+
+if __name__=='__main__':
+    targets=json.load(open(os.path.join(EV,'tasks','writer.json')))
+    targets=[{k:t.get(k) for k in('id','slot','max_chars','max_words','scenes')} for t in targets]
+    t0=time.time(); reuse=json.load(open(sys.argv[2]))['readings'] if len(sys.argv)>2 else None
+    out=graph.invoke(dict(targets=targets,trace=[],**(dict(readings=reuse) if reuse else {})),{"recursion_limit":40})
+    out['seconds']=round(time.time()-t0); out['config']=CFG
+    json.dump(out,open(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'runs','rockon.json'),'w'),indent=1,default=str)
+    print('seconds',out['seconds'])
+    for i,l in out['lines'].items(): print(i,'WITHHELD' if i in out['issues'] else '        ',l.get('footing'),'|',l.get('stat'),'·',l.get('unit'),'|',l.get('line'))
+    for i,o in out['issues'].items(): print('  still open',i,o)

@@ -1,0 +1,113 @@
+{
+ "round": "v3",
+ "key": {
+  "w01": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gemini-4-carbon"
+   ],
+   "C": [
+    "gpt-6.2-sol"
+   ],
+   "D": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w02": {
+   "A": [
+    "gemini-3.8-flash",
+    "gemini-4-carbon",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ]
+  },
+  "w03": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gemini-3.8-flash"
+   ],
+   "D": [
+    "gemini-4-carbon"
+   ]
+  },
+  "w04": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w05": {
+   "A": [
+    "gemini-4-carbon"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gpt-6.2-astra"
+   ],
+   "D": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w06": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gemini-4-carbon"
+   ],
+   "D": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w07": {
+   "A": [
+    "gemini-4-carbon"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ],
+   "C": [
+    "gpt-6.2-astra"
+   ],
+   "D": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w08": {
+   "A": [
+    "gpt-6.2-astra"
+   ],
+   "B": [
+    "gpt-6.2-sol"
+   ]
+  },
+  "w09": {
+   "A": [
+    "gemini-4-carbon",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ],
+   "B": [
+    "gemini-3.8-flash"
+   ]
+  },
+  "w10": {}
+ }
+}

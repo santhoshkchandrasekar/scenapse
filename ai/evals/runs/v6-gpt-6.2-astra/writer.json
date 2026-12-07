@@ -1,0 +1,174 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "batch": true,
+ "ms": 18378,
+ "in_tok": 3763,
+ "out_tok": 850,
+ "cases": {
+  "w01": {
+   "out": {
+    "id": "w01",
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "of reunion",
+    "line": "Aditya's return \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w02": {
+   "out": {
+    "id": "w02",
+    "footing": "seen",
+    "stat": "1 s",
+    "unit": "from message end to reaction",
+    "line": "Aditya's message ended, then you stirred.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w03": {
+   "out": {
+    "id": "w03",
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "without movement",
+    "line": "First the fight over the photos, then Sakshi's news. From the argument until she left, you never stirred.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w04": {
+   "out": {
+    "id": "w04",
+    "footing": "unclear",
+    "stat": "1:10:44",
+    "unit": "when you changed position",
+    "line": "Did the boss's demand for a wedding remix get through to you? You were settling just then.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w05": {
+   "out": {
+    "id": "w05",
+    "footing": "known",
+    "stat": "5 min 48 s",
+    "unit": "from contest decision through rival meeting",
+    "line": "From Joe's contest news through the meeting with the rival band, you fidgeted. Your words: \"The last stretch felt slow.\"",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w06": {
+   "out": {
+    "id": "w06",
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "of reunion",
+    "line": "The reunion caught you; by the contest, the film dragged.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w07": {
+   "out": {
+    "id": "w07",
+    "footing": "known",
+    "stat": "1",
+    "unit": "Watch",
+    "line": "When Aditya walked in and fixed the pitch, all four were together again.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w08": {
+   "out": {
+    "id": "w08",
+    "footing": "unclear",
+    "stat": "1:22:57",
+    "unit": "when you changed position",
+    "line": "The three walked to the old rehearsal pad without a word. What reached you on that walk was unclear: you changed position at the cut.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w09": {
+   "out": {
+    "id": "w09",
+    "footing": "seen",
+    "stat": "4 min 30 s",
+    "unit": "of the old song",
+    "line": "Their old song held you almost motionless.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  },
+  "w10": {
+   "out": {
+    "id": "w10",
+    "footing": "known",
+    "stat": "0:59:18",
+    "unit": "reaction during the party teasing",
+    "line": "The party: \"KD's silly jokes\".",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": null,
+   "ms": 18378,
+   "in_tok": 3763,
+   "out_tok": 850
+  }
+ }
+}

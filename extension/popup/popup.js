@@ -1,0 +1,259 @@
+var $ = function (id) { return document.getElementById(id); };
+var PAGE = /welcome=1/.test(location.search);
+if (PAGE) document.body.classList.add("page");
+function bg(sc, o) { o = o || {}; o.sc = sc; return chrome.runtime.sendMessage(o).then(function (r) { return r || {}; }, function (e) { return { error: e.message }; }); }
+function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+var server = "", site = "", live = null, detailId = null;
+
+// film time as the tape counter shows it: 1:04:09 or 12:30
+function tc(s) {
+  s = Math.max(0, Math.floor(+s || 0));
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+}
+// a length in words: 45 s, 3 min, 1 h 12 min
+function len(s) {
+  s = Math.round(+s || 0);
+  if (s < 60) return s + " s";
+  var m = Math.round(s / 60); if (m < 60) return m + " min";
+  return Math.floor(m / 60) + " h " + (m % 60 ? m % 60 + " min" : "");
+}
+
+// ---------- house lights: the V3 projector switch ----------
+function lights(on) {
+  document.documentElement.classList.toggle("lights", on);
+  $("lights").setAttribute("aria-checked", on);
+  $("lights").title = on ? "Lights on" : "Lights off";
+}
+$("lights").onclick = function () { var on = $("lights").getAttribute("aria-checked") !== "true"; lights(on); bg("setLights", { on: on }); };
+
+async function paint() {
+  var c = await bg("config");
+  server = c.server; site = c.site; lights(!!c.lights);
+  if (!c.signedIn) { $("vOut").hidden = false; $("vIn").hidden = true; $("me").hidden = true; $("server").value = c.server || ""; return; }
+  $("vOut").hidden = true; $("vIn").hidden = false;
+  var nm = c.name || c.who || "";
+  $("me").hidden = !nm; $("me").textContent = nm.trim().charAt(0).toUpperCase(); $("me").title = nm;
+  $("whoLine").textContent = c.who ? "Signed in as " + c.who : "Signed in";
+  var sel = $("min");
+  if (![].some.call(sel.options, function (o) { return +o.value === c.minMinutes; })) { var o = document.createElement("option"); o.value = c.minMinutes; o.textContent = c.minMinutes + " min"; sel.insertBefore(o, sel.firstChild); }
+  sel.value = String(c.minMinutes);
+  status(); rack(); sites();
+}
+
+// ---------- Ready to WIRE (the V3 component) and the film being WIREd ----------
+var IC = {
+  browser: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9.5 6.8h.01"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+  watch: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.7-4h4.6l.7 4M9 17.5l.7 4h4.6l.7-4M12 10v2.2l1.5 1"/></svg>',
+  buds: '<svg viewBox="0 0 24 24"><path d="M8.5 4.5a3.5 3.5 0 0 0-3.5 3.5v2.5a3.5 3.5 0 0 0 3 3.46V19.5h2v-15z"/><path d="M15.5 4.5A3.5 3.5 0 0 1 19 8v2.5a3.5 3.5 0 0 1-3 3.46V19.5h-2v-15z"/></svg>'
+};
+var clockBase = null;   // {s, at, playing}: the counter runs between server checks
+async function status() {
+  var s = await bg("status", { force: true });
+  if (s.error) { $("rT").textContent = "Can't reach Scenapse"; $("lt").className = "lt wait"; $("hdevs").innerHTML = ""; $("devs").innerHTML = row(IC.browser, "Scenapse server", "Check that it is running", "wait", "Offline"); $("now").hidden = true; setLive(null); return; }
+  if (!s.signedIn) return paint();
+  var d = s.devices, p = d.phone, w = d.watch, e = d.earbuds || { state: "missing" }, cls, t;
+  var wa = s.watch, off = !!(wa && (wa.wire_paused || (s.live && s.live.wireOff)));
+  // while a film is WIREd the card above names it; this bar says what the gadgets are doing
+  if (wa && p.recording) { cls = off ? "wait" : "rec"; t = "Phone recording"; }
+  else if (wa) { cls = "wait"; t = p.online ? "Phone not recording yet" : "Phone not in reach"; }
+  else if (p.recording) { cls = "rec"; t = "Phone recording"; }
+  else if (p.state === "ready" && p.online) { cls = "ok"; t = "Ready to WIRE"; }
+  else if (p.state === "ready") { cls = "wait"; t = "Phone not in reach"; }
+  else { cls = "off"; t = "Not ready to WIRE"; }
+  $("lt").className = "lt " + cls; $("rT").textContent = t;
+  var pOn = p.state === "ready", wOn = w.state === "ready", eOn = e.state === "ready";
+  $("hdevs").innerHTML = '<i class="hdev">' + IC.browser + '</i><i class="hdev' + (pOn ? "" : " no") + '">' + IC.phone + '</i><i class="hdev' + (wOn ? "" : " no") + '">' + IC.watch + "</i>" + (eOn ? '<i class="hdev">' + IC.buds + "</i>" : "");
+  $("devs").innerHTML =
+    row(IC.browser, "Browser extension", "Chrome, this computer", "", "Connected") +
+    row(IC.phone, "Phone app", p.recording ? "Recording in your pocket" : pOn ? (p.online ? "Signed in, in reach" : "Not seen lately") : "Get Scenapse on your phone", p.recording ? "rec" : pOn ? (p.online ? "" : "wait") : "no", p.recording ? "Recording" : pOn ? (p.online ? "Connected" : "Away") : "Not set up") +
+    row(IC.watch, "Smartwatch", "Optional, adds pulse", wOn ? "" : "no", wOn ? "Paired" : w.state === "skipped" ? "Skipped" : "Not paired") +
+    row(IC.buds, "Earbuds", "Optional, for a single Watch", eOn ? "" : "no", eOn ? "Paired" : "Not paired");
+  setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
+}
+function row(ic, name, sub, cls, st) { return '<li><i class="ic">' + ic + '</i><span class="nm"><b>' + esc(name) + "</b><small>" + esc(sub) + '</small></span><em class="' + cls + '">' + esc(st) + "</em></li>"; }
+$("ready").onclick = function () { var on = !$("wire").classList.contains("on"); $("wire").classList.toggle("on", on); $("ready").setAttribute("aria-expanded", on); };
+
+function setLive(x) {
+  live = x;
+  var root = document.documentElement;
+  root.classList.toggle("live", !!x && !!x.playing);
+  root.classList.toggle("wireoff", !!x && x.off);
+  $("now").hidden = !x || detailId != null;
+  if (!x) { clockBase = null; return; }
+  $("now").classList.toggle("off", x.off);
+  $("nowLt").className = "lt " + (x.off ? "wait" : x.playing ? "live" : "off");
+  $("nowState").textContent = x.off ? "WIRE paused, film still plays" : x.playing ? "WIREd" : "WIREd, film paused";
+  $("nowTitle").textContent = x.title || "This film";
+  // before the film rolls: who still has to tap their pocket twice (go comes from the server, Splice or solo)
+  var g = x.go, wait = g && !g.release;
+  var sp = x.splice && x.splice.members ? "Splice of " + x.splice.members.length : "";
+  var tap = wait ? (g.total > 1 ? (g.armed || []).length + " of " + g.total + " tapped" : "tap your pocket twice to start") : "";
+  $("nowSub").textContent = [x.service, sp, tap || (x.duration ? tc(x.duration) + " long" : ""), !wait && x.phone ? "phone recording" : ""].filter(Boolean).join(" · ");
+  $("pTx").textContent = x.off ? "Resume WIREing" : "Pause WIREing";
+  $("pIc").innerHTML = x.off ? '<path d="M5 3.5l7 4.5-7 4.5z"/>' : '<path d="M5.5 3.5v9M10.5 3.5v9"/>';
+  clockBase = { s: +x.s || 0, at: Date.now(), playing: x.playing };
+  tick();
+}
+function tick() { if (clockBase) $("nowClock").textContent = tc(clockBase.s + (clockBase.playing ? (Date.now() - clockBase.at) / 1000 : 0)); }
+setInterval(tick, 500);
+
+$("wirePause").onclick = async function () {
+  if (!live) return;
+  var off = !live.off; live.off = off; setLive(live);          // feels instant; the next check confirms
+  // no film position from here: the server reads it off the film clock at this moment, which is exact
+  var r = await bg("wire", { off: off, media_s: null, wall_ms: Date.now() });
+  if (!r || !r.ok) status();
+};
+$("wireStop").onclick = async function () {
+  if (!live) return;
+  var b = $("wireStop");
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.lastChild.textContent = "Tap again to stop"; setTimeout(function () { delete b.dataset.sure; b.lastChild.textContent = "Stop WIREing"; }, 3000); return; }
+  var id = live.id;
+  await bg("stopFromPopup");
+  setTimeout(function () { status(); rack(); openDetail(id); }, 600);
+};
+$("nowSee").onclick = function () { if (live) openDetail(live.id); };
+
+// ---------- Rack: spines; each opens what that Watch recorded ----------
+var TONES = ["#7A1422", "#8C2A1A", "#5E1838", "#9A4A1E", "#4E2A4A", "#A0283C"];
+function tone(s) { var h = 0; s = s || ""; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return TONES[Math.abs(h) % TONES.length]; }
+function poster(x, cls) {
+  return x.poster ? '<img class="' + cls + '" alt="" src="' + esc(/^https?:/.test(x.poster) ? x.poster : server + x.poster) + '">' : '<span class="' + cls + '">' + esc((x.title || "?").charAt(0)) + "</span>";
+}
+async function rack() {
+  var r = await bg("rack");
+  if (r.error) { $("rack").innerHTML = ""; $("rackEmpty").hidden = false; $("rackEmpty").textContent = r.error; return; }
+  var items = (r.items || []).slice(0, 5);
+  $("nRack").textContent = r.total || items.length || "";
+  $("rackEmpty").hidden = items.length > 0;
+  $("rack").innerHTML = items.map(function (x) {
+    var tag = x.status === "wiring" ? '<em class="live">WIREd</em>' : x.status === "introspect" ? "<em>Introspect</em>" : "<em></em>";
+    var when = new Date(x.started_ms).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    return '<li><button class="sp" style="--t:' + tone(x.title) + '" data-id="' + (+x.id) + '">' + poster(x, "po") + '<span class="nm"><b>' + esc(x.title) + "</b><small>" + esc(when) + "</small></span>" + tag + '<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg></button></li>';
+  }).join("");
+  $("rack").querySelectorAll(".sp").forEach(function (b) { b.onclick = function () { openDetail(+b.dataset.id); }; });
+}
+$("rackAll").onclick = function () { bg("openSite", { path: "/room.html#rack" }); window.close(); };
+
+// ---------- one Watch: what it recorded so far, or in full. Facts in the viewer's own terms, no score ----------
+var dTimer = null;
+async function openDetail(id) {
+  detailId = id;
+  $("lists").hidden = true; $("wire").hidden = true; $("now").hidden = true; $("detail").hidden = false;
+  $("dBody").innerHTML = '<p class="waiting"><span class="spin"></span>Reading this Watch</p>';
+  await drawDetail();
+  clearInterval(dTimer); dTimer = setInterval(function () { if (detailId && live && live.id === detailId) drawDetail(); }, 5000);
+}
+function closeDetail() {
+  detailId = null; clearInterval(dTimer);
+  $("detail").hidden = true; $("lists").hidden = false; $("wire").hidden = false; $("now").hidden = !live;
+}
+$("back").onclick = closeDetail;
+
+function span(r) { return Array.isArray(r) ? { a: +r[0], b: +r[1] } : { a: +(r.from_s != null ? r.from_s : r.a), b: +(r.to_s != null ? r.to_s : r.b) }; }
+async function drawDetail() {
+  var id = detailId, w = await bg("summary", { id: id });
+  if (id !== detailId) return;
+  if (w.error || !w.id) { $("dBody").innerHTML = '<p class="empty">' + esc(w.error || "This Watch could not be read.") + "</p>"; return; }
+  var open = w.status === "wiring";
+  var seen = (w.seen || []).map(span), away = (w.away || []).map(span), off = (w.wire_off || []).map(span);
+  var end = Math.max(w.duration_s || 0, 1, seen.reduce(function (m, r) { return Math.max(m, r.b); }, 0));
+  var pct = function (s) { return Math.max(0, Math.min(100, s / end * 100)).toFixed(2) + "%"; };
+  var bar = function (rs, cls) { return rs.filter(function (r) { return r.b > r.a; }).map(function (r) { return '<i class="' + cls + '" style="left:' + pct(r.a) + ";width:" + pct(r.b - r.a) + '"></i>'; }).join(""); };
+  var pauses = (w.pauses || []).filter(function (p) { return p.at_s != null; });
+  var back = (w.skips || []).filter(function (k) { return k.direction === "back"; }), fwd = (w.skips || []).filter(function (k) { return k.direction !== "back"; });
+  var seenS = seen.reduce(function (t, r) { return t + Math.max(0, r.b - r.a); }, 0);
+  var when = new Date(w.started_ms).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  var nowMark = open && live && live.id === w.id && clockBase ? '<i class="cur" style="left:' + pct(clockBase.s + (clockBase.playing ? (Date.now() - clockBase.at) / 1000 : 0)) + '"></i>' : "";
+
+  var h = '<div class="dh">' + poster(w, "po") + '<div><b>' + esc(w.title) + (w.year ? " (" + esc(w.year) + ")" : "") + "</b><small>" +
+    esc([w.service, when, open ? (w.wire_paused ? "WIRE paused" : "WIREing now, so far") : "Finished"].filter(Boolean).join(" · ")) + "</small></div></div>";
+  h += '<div class="tl"><div class="bar" role="img" aria-label="Film timeline: ' + esc(len(seenS)) + ' seen of ' + esc(len(end)) + '">' +
+    bar(seen, "seen") + bar(off, "off") + bar(away, "away") +
+    pauses.map(function (p) { return '<i class="pz" style="left:' + pct(p.at_s) + '"></i>'; }).join("") +
+    (w.skips || []).map(function (k) { return '<i class="sk" style="left:' + pct(k.from_s) + '"></i>'; }).join("") + nowMark +
+    '</div><div class="axis"><span>0:00</span><span>' + tc(end / 2) + "</span><span>" + tc(end) + "</span></div>" +
+    '<div class="key"><span><i style="background:#A01E34"></i>On screen</span><span><i style="background:repeating-linear-gradient(135deg,#FFB08E 0 2px,rgba(255,176,142,.35) 2px 4px)"></i>In another tab</span><span><i style="background:currentColor;width:2px"></i>Paused</span><span><i style="border-left:2px dashed var(--wait);width:2px;border-radius:0"></i>Rewind or skip</span>' + (off.length ? '<span><i style="background:var(--faint)"></i>WIRE paused</span>' : "") + "</div></div>";
+  var stat = function (n, l) { return '<div class="st"><b>' + n + "</b><small>" + l + "</small></div>"; };
+  h += '<div class="stats">' +
+    stat(tc(seenS), "of the film on screen") +
+    stat(pauses.length, pauses.length === 1 ? "pause" : "pauses") +
+    stat(back.length, back.length === 1 ? "rewind" : "rewinds") +
+    stat(fwd.length, fwd.length === 1 ? "skip ahead" : "skips ahead") +
+    stat(w.tab_switches || 0, (w.tab_switches === 1 ? "tab switch" : "tab switches") + (w.away_s ? ", " + len(w.away_s) + " away" : "")) +
+    stat((w.breaks || []).length, "breaks of 2 min or more") + "</div>";
+  var list = function (title, rows) { return rows.length ? '<div class="dl"><h3>' + title + "</h3><ul>" + rows.join("") + "</ul></div>" : ""; };
+  var li = function (a, b) { return "<li><span>" + a + "</span><span>" + b + "</span></li>"; };
+  h += list("Pauses", pauses.slice(0, 12).map(function (p) { return li("At " + tc(p.at_s), p.length_s != null ? len(p.length_s) : "still paused"); }));
+  h += list("Rewinds and skips", (w.skips || []).slice(0, 12).map(function (k) { return li((k.direction === "back" ? "Back from " : "Ahead from ") + tc(k.from_s) + " to " + tc(k.to_s), len(k.length_s)); }));
+  h += list("Away in other tabs", away.slice(0, 12).map(function (r) { return li("From " + tc(r.a), len(r.b - r.a) + " of film"); }));
+  var src = { phone: "Phone", watch: "Smartwatch", earbuds: "Earbuds" };
+  h += list("What each device sent", [li("Browser", "Film clock and the signals above" + (w.caption_lines ? ", " + w.caption_lines + " subtitle lines" : ""))].concat((w.streams || []).map(function (s) { return li(esc(src[s.source] || s.source), len(s.seconds) + " recorded"); })));
+  if (!(w.streams || []).length) h += '<p class="dnote">No phone readings yet. They arrive every 30 seconds while the phone app records.</p>';
+  h += '<button class="ghost more" id="dSite">Open the Review Cassette on Scenapse</button>';
+  $("dBody").innerHTML = h;
+  $("dSite").onclick = function () { bg("openSite", { path: "/cassette.html?watch=" + w.id }); window.close(); };
+}
+
+// ---------- streaming list ----------
+var tabHost = null;
+async function sites() {
+  var r = await bg("sites");
+  var all = r.sites.concat(r.custom.filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }));
+  $("nStream").textContent = r.on.length || "";
+  $("sites").innerHTML = all.map(function (s) {
+    var on = r.on.indexOf(s.id) >= 0;
+    return '<li><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + (on ? "Asks when a film starts" : "Off") + '</small></span><i class="sw"></i></button></li>';
+  }).join("");
+  $("sites").querySelectorAll(".row").forEach(function (b) {
+    b.onclick = function () {
+      var s = all.find(function (x) { return x.id === b.dataset.id; }), on = b.getAttribute("aria-checked") !== "true";
+      // Chrome asks for the site permission here, while the click still counts as the viewer's own action
+      var ask = on ? chrome.permissions.request({ origins: s.matches }) : Promise.resolve(true);
+      ask.then(function (ok) {
+        if (!ok) return;
+        b.setAttribute("aria-checked", on); b.querySelector("small").textContent = on ? "Asks when a film starts" : "Off";
+        r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); $("nStream").textContent = r.on.length || "";
+        return bg("setSite", { id: s.id, on: on, custom: r.custom.find(function (c) { return c.id === s.id; }) });
+      });
+    };
+  });
+  // the current tab's site, when it is not in the list
+  try {
+    var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+    var u = t && t.url && new URL(t.url);
+    if (u && /^https?:$/.test(u.protocol)) {
+      var known = all.some(function (s) { return s.matches.some(function (p) { var h = p.split("://")[1].split("/")[0]; return h === u.hostname || (h.indexOf("*.") === 0 && (u.hostname === h.slice(2) || u.hostname.endsWith(h.slice(1)))); }); });
+      var mine = new URL(server).hostname === u.hostname;
+      if (!known && !mine) { tabHost = u.hostname; $("addSite").hidden = false; $("addSite").textContent = "Add " + tabHost.replace(/^www\./, "") + " to the list"; }
+    }
+  } catch (e) {}
+}
+$("addSite").onclick = function () {
+  var matches = ["*://" + tabHost + "/*"], id = "c-" + tabHost;
+  chrome.permissions.request({ origins: matches }).then(function (ok) {
+    if (!ok) return;
+    bg("setSite", { id: id, on: true, custom: { name: tabHost.replace(/^www\./, ""), matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });
+  });
+};
+$("min").onchange = function () { bg("setMin", { minMinutes: +$("min").value }); };
+
+// ---------- tabs ----------
+function tab(rackOn) {
+  $("tRack").setAttribute("aria-selected", rackOn); $("tStream").setAttribute("aria-selected", !rackOn);
+  $("pRack").hidden = !rackOn; $("pStream").hidden = rackOn;
+}
+$("tRack").onclick = function () { tab(true); };
+$("tStream").onclick = function () { tab(false); };
+
+// ---------- sign in / out ----------
+function go(mode) { bg("openConnect", { mode: mode, server: $("server").value.trim() || undefined }); $("waitSite").hidden = false; }
+$("up").onclick = function () { go("signup"); };
+$("in").onclick = function () { go("signin"); };
+$("out").onclick = async function () { await bg("signout"); paint(); };
+chrome.runtime.onMessage.addListener(function (m) { if (m && m.scenapseSignedIn) { $("waitSite").hidden = true; paint(); if (PAGE) tab(false); } });
+
+paint();
+setInterval(function () { if (!$("vIn").hidden) status(); }, 4000);

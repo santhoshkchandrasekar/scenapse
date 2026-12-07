@@ -1,0 +1,266 @@
+[
+ {
+  "id": "q01",
+  "q": "How many times did I shift in my seat?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q02",
+  "q": "Which scene had my lowest pulse?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q03",
+  "q": "When was my first clean reaction?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q04",
+  "q": "How many minutes of the film did I record?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q05",
+  "q": "What was my pulse during the old song?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q06",
+  "q": "Where was I moving the most?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q07",
+  "q": "What did I say about KD?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q08",
+  "q": "How long is the stretch after the answering machine message where I stayed still?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q09",
+  "q": "At what time did the restless part begin?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q10",
+  "q": "Which scenes did I talk about?",
+  "kind": "lookup",
+  "src": "new"
+ },
+ {
+  "id": "q11",
+  "q": "Was I stiller in the fight or in the old song?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q12",
+  "q": "I said I laughed at KD's jokes. Did anything show in the body then?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q13",
+  "q": "Which scenes did my body pick that I left out of my words?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q14",
+  "q": "Did my pulse and my movement peak in the same places?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q15",
+  "q": "How does this Watch sit next to my last three?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q16",
+  "q": "Did Harrish go still where I did?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q17",
+  "q": "Is my reading of the reunion close to the World's?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q18",
+  "q": "Which half of the film had more movement?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q19",
+  "q": "Did what I called slow line up with where I was restless?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q20",
+  "q": "Where did our Splice go Async?",
+  "kind": "compare",
+  "src": "new"
+ },
+ {
+  "id": "q21",
+  "q": "Why did my pulse jump at the message?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q22",
+  "q": "What does this say about how I watch films?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q23",
+  "q": "Do I react more to music or to arguments?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q24",
+  "q": "Am I hard to move?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q25",
+  "q": "What should I put on tonight?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q26",
+  "q": "Is there a pattern in where I go still?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q27",
+  "q": "Why do I get restless near the end of films?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q28",
+  "q": "Would I like the sequel?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q29",
+  "q": "What sort of ending works on me?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "q30",
+  "q": "Did I actually like this film?",
+  "kind": "open",
+  "src": "new"
+ },
+ {
+  "id": "k01",
+  "q": "When did I go still?",
+  "kind": "lookup",
+  "src": "critaique"
+ },
+ {
+  "id": "k02",
+  "q": "What was my longest stretch without moving?",
+  "kind": "lookup",
+  "src": "critaique"
+ },
+ {
+  "id": "k03",
+  "q": "Where did I react the most?",
+  "kind": "lookup",
+  "src": "critaique"
+ },
+ {
+  "id": "k04",
+  "q": "What was my highest heart rate and what caused it?",
+  "kind": "lookup",
+  "src": "critaique"
+ },
+ {
+  "id": "k05",
+  "q": "Did my body agree with what I said about Aditya coming back?",
+  "kind": "compare",
+  "src": "critaique"
+ },
+ {
+  "id": "k06",
+  "q": "I said the end was slow. What did my body do there?",
+  "kind": "compare",
+  "src": "critaique"
+ },
+ {
+  "id": "k07",
+  "q": "Why was I so still during Sakshi's news?",
+  "kind": "open",
+  "src": "critaique"
+ },
+ {
+  "id": "k08",
+  "q": "What kind of scene holds me?",
+  "kind": "open",
+  "src": "critaique"
+ },
+ {
+  "id": "k09",
+  "q": "Who do I sync with most?",
+  "kind": "compare",
+  "src": "critaique"
+ },
+ {
+  "id": "k10",
+  "q": "Am I a boring viewer?",
+  "kind": "open",
+  "src": "critaique"
+ },
+ {
+  "id": "k11",
+  "q": "What should I watch next to feel something?",
+  "kind": "open",
+  "src": "critaique"
+ },
+ {
+  "id": "k12",
+  "q": "How did I watch the first 45 minutes?",
+  "kind": "lookup",
+  "src": "critaique"
+ },
+ {
+  "id": "k13",
+  "q": "Which scene did I never talk about but reacted to?",
+  "kind": "compare",
+  "src": "critaique"
+ },
+ {
+  "id": "k14",
+  "q": "How did the rest of the world watch the ending?",
+  "kind": "compare",
+  "src": "critaique"
+ }
+]

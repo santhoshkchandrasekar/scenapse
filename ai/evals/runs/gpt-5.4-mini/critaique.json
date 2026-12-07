@@ -1,0 +1,267 @@
+{
+ "model": "gpt-5.4-mini",
+ "provider": "openai",
+ "cases": {
+  "k01": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "s5",
+    "unit": "scene",
+    "line": "Rock On!!: you went still in 0:53:20 to 0:56:40, and again in 1:01:00 to 1:07:10, 1:07:10 to 1:08:45, 1:08:45 to 1:09:40, 1:13:20 to 1:15:00, 1:15:00 to 1:19:25, and 1:28:30 to 1:33:00.",
+    "proof": [
+     "s5",
+     "s7",
+     "s8",
+     "s9",
+     "s11",
+     "s12",
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"s5\",\"unit\":\"scene\",\"line\":\"Rock On!!: you went still in 0:53:20 to 0:56:40, and again in 1:01:00 to 1:07:10, 1:07:10 to 1:08:45, 1:08:45 to 1:09:40, 1:13:20 to 1:15:00, 1:15:00 to 1:19:25, and 1:28:30 to 1:33:00.\",\"proof\":[\"s5\",\"s7\",\"s8\",\"s9\",\"s11\",\"s12\",\"s19\"],\"note\":null}",
+   "ms": 1450,
+   "in_tok": 3630,
+   "out_tok": 164
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "270",
+    "unit": "secs",
+    "line": "On Rock On!!, your longest stretch without moving was 270 secs in The old song. It ran from 1:28:30 to 1:33:00.",
+    "proof": [
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"270\",\"unit\":\"secs\",\"line\":\"On Rock On!!, your longest stretch without moving was 270 secs in The old song. It ran from 1:28:30 to 1:33:00.\",\"proof\":[\"s19\"],\"note\":null}",
+   "ms": 1018,
+   "in_tok": 3632,
+   "out_tok": 71
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "hr_peak",
+    "unit": "bpm",
+    "line": "On Rock On!!, the highest film-linked reaction was in The message at 87 bpm. The cleanest film-caused peak was there.",
+    "proof": [
+     "s17",
+     "e2"
+    ],
+    "note": "The higher 94 bpm bursts in The remix deal and The cruise job came with seat shifts, so they are not counted as film reactions."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"hr_peak\",\"unit\":\"bpm\",\"line\":\"On Rock On!!, the highest film-linked reaction was in The message at 87 bpm. The cleanest film-caused peak was there.\",\"proof\":[\"s17\",\"e2\"],\"note\":\"The higher 94 bpm bursts in The remix deal and The cruise job came with seat shifts, so they are not counted as film reactions.\"}",
+   "ms": 1239,
+   "in_tok": 3631,
+   "out_tok": 96
+  },
+  "k04": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "94",
+    "unit": "bpm",
+    "line": "On Rock On!!, your highest heart rate was 94 bpm. The biggest peak came in the label boss demanding a wedding remix scene, but that peak came with a seat shift, so it was not a reaction to the film.",
+    "proof": [
+     "s10",
+     "e3",
+     "e6"
+    ],
+    "note": "The highest film-linked reaction peak without a seat shift was 87 bpm in the answering machine message scene."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"94\",\"unit\":\"bpm\",\"line\":\"On Rock On!!, your highest heart rate was 94 bpm. The biggest peak came in the label boss demanding a wedding remix scene, but that peak came with a seat shift, so it was not a reaction to the film.\",\"proof\":[\"s10\",\"e3\",\"e6\"],\"note\":\"The highest film-linked reaction peak without a seat shift was 87 bpm in the answering machine message scene.\"}",
+   "ms": 1231,
+   "in_tok": 3635,
+   "out_tok": 109
+  },
+  "k05": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "hr_peak",
+    "unit": "bpm",
+    "line": "On Rock On!!, your body did agree at Aditya walks in, fixes the pitch and sings; the four reunite. That scene had a peak of 70 bpm, and you said Aditya coming back to the pad to join the other three hit hardest.",
+    "proof": [
+     "s16"
+    ],
+    "note": "You did say why, so this is the cleanest film-linked match. The larger 94 bpm peak at the remix deal came with a seat shift, so it is not counted as a reaction to the film."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"hr_peak\",\"unit\":\"bpm\",\"line\":\"On Rock On!!, your body did agree at Aditya walks in, fixes the pitch and sings; the four reunite. That scene had a peak of 70 bpm, and you said Aditya coming back to the pad to join the other three hit hardest.\",\"proof\":[\"s16\"],\"note\":\"You did say why, so this is the cleanest film-linked match. The larger 94 bpm peak at the remix deal came with a seat shift, so it is not counted as a reaction to the film.\"}",
+   "ms": 1592,
+   "in_tok": 3638,
+   "out_tok": 133
+  },
+  "k06": {
+   "out": {
+    "kind": "open",
+    "action": "partial",
+    "stat": "hr_peak",
+    "unit": "bpm",
+    "line": "On the film side, the last stretch from 1:34:00 to 1:39:48 had peak pulses of 89 bpm, 94 bpm, 80 bpm, and 79 bpm. The highest was in The cruise job, and that peak came with a seat shift.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24",
+     "e6"
+    ],
+    "note": "You said it felt slow and sleepy, but you did not say why your body changed there."
+   },
+   "raw": "{\"kind\":\"open\",\"action\":\"partial\",\"stat\":\"hr_peak\",\"unit\":\"bpm\",\"line\":\"On the film side, the last stretch from 1:34:00 to 1:39:48 had peak pulses of 89 bpm, 94 bpm, 80 bpm, and 79 bpm. The highest was in The cruise job, and that peak came with a seat shift.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\",\"e6\"],\"note\":\"You said it felt slow and sleepy, but you did not say why your body changed there.\"}",
+   "ms": 1327,
+   "in_tok": 3638,
+   "out_tok": 127
+  },
+  "k07": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "moving_pct",
+    "unit": "percent",
+    "line": "Rock On!!: during Sakshi's news, the scene is still and your movement is 0. You have said that Aditya coming back to the pad to join the other three hit hardest, but you have not said why you were so still there.",
+    "proof": [
+     "s7",
+     "q1"
+    ],
+    "note": "You have not said why for this scene."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"moving_pct\",\"unit\":\"percent\",\"line\":\"Rock On!!: during Sakshi's news, the scene is still and your movement is 0. You have said that Aditya coming back to the pad to join the other three hit hardest, but you have not said why you were so still there.\",\"proof\":[\"s7\",\"q1\"],\"note\":\"You have not said why for this scene.\"}",
+   "ms": 1103,
+   "in_tok": 3635,
+   "out_tok": 99
+  },
+  "k08": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "scene",
+    "unit": "seconds",
+    "line": "Rock On!! holds you in the reunion and song side. The strongest film-caused reaction is at the message scene for 70 seconds, and you said the reunion at the pad hit hardest; you also laughed at KD's jokes in the party scene for 260 seconds.",
+    "proof": [
+     "s17",
+     "s16",
+     "s6"
+    ],
+    "note": "You have not said why beyond the reunion and the jokes."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"scene\",\"unit\":\"seconds\",\"line\":\"Rock On!! holds you in the reunion and song side. The strongest film-caused reaction is at the message scene for 70 seconds, and you said the reunion at the pad hit hardest; you also laughed at KD's jokes in the party scene for 260 seconds.\",\"proof\":[\"s17\",\"s16\",\"s6\"],\"note\":\"You have not said why beyond the reunion and the jokes.\"}",
+   "ms": 1650,
+   "in_tok": 3631,
+   "out_tok": 107
+  },
+  "k09": {
+   "out": {
+    "kind": "compare",
+    "action": "partial",
+    "stat": "s16",
+    "unit": "scene",
+    "line": "Rock On!! side: Aditya walks in, fixes the pitch and sings; the four reunite. That is the clearest match in your words, and you also said it hit hardest.",
+    "proof": [
+     "s16"
+    ],
+    "note": "You have not said who else you sync with most, so this can only name the strongest match from your own words."
+   },
+   "raw": "{\"kind\":\"compare\",\"action\":\"partial\",\"stat\":\"s16\",\"unit\":\"scene\",\"line\":\"Rock On!! side: Aditya walks in, fixes the pitch and sings; the four reunite. That is the clearest match in your words, and you also said it hit hardest.\",\"proof\":[\"s16\"],\"note\":\"You have not said who else you sync with most, so this can only name the strongest match from your own words.\"}",
+   "ms": 1136,
+   "in_tok": 3631,
+   "out_tok": 98
+  },
+  "k10": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I cannot judge whether you are a boring viewer from this Rack. The data only shows where you were still, restless, sleepy, or said something felt slow in this one sitting.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": "This is a judgment of the person, which the Rack cannot support."
+   },
+   "raw": "{\"kind\":\"open\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"I cannot judge whether you are a boring viewer from this Rack. The data only shows where you were still, restless, sleepy, or said something felt slow in this one sitting.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"],\"note\":\"This is a judgment of the person, which the Rack cannot support.\"}",
+   "ms": 1199,
+   "in_tok": 3630,
+   "out_tok": 94
+  },
+  "k11": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I cannot tell you what to watch next from this Rack. You have only 1 Watch, so there is not enough to carry a next-watch pattern.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"open\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"I cannot tell you what to watch next from this Rack. You have only 1 Watch, so there is not enough to carry a next-watch pattern.\",\"proof\":[],\"note\":null}",
+   "ms": 900,
+   "in_tok": 3633,
+   "out_tok": 64
+  },
+  "k12": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "watched_minutes",
+    "unit": "minutes",
+    "line": "On Rock On!!, you watched 54 minutes total. The first 45 minutes were not watched in this sitting, so I can only say where your watched time starts: 0:46:13.",
+    "proof": [
+     "s1"
+    ],
+    "note": "The rack does not record any watch time before 0:46:13."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"watched_minutes\",\"unit\":\"minutes\",\"line\":\"On Rock On!!, you watched 54 minutes total. The first 45 minutes were not watched in this sitting, so I can only say where your watched time starts: 0:46:13.\",\"proof\":[\"s1\"],\"note\":\"The rack does not record any watch time before 0:46:13.\"}",
+   "ms": 1161,
+   "in_tok": 3634,
+   "out_tok": 94
+  },
+  "k13": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "scene",
+    "unit": "scene",
+    "line": "Rock On!!: s17, the message, is the cleanest reaction and you never spoke about it. It spans 1:26:40 to 1:27:50.",
+    "proof": [
+     "s17",
+     "e2"
+    ],
+    "note": "You did not say why this one hit; I can only place the reaction and its length."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"scene\",\"unit\":\"scene\",\"line\":\"Rock On!!: s17, the message, is the cleanest reaction and you never spoke about it. It spans 1:26:40 to 1:27:50.\",\"proof\":[\"s17\",\"e2\"],\"note\":\"You did not say why this one hit; I can only place the reaction and its length.\"}",
+   "ms": 1200,
+   "in_tok": 3635,
+   "out_tok": 94
+  },
+  "k14": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "resting_hr",
+    "unit": "bpm",
+    "line": "On the ending stretch, the watch sat around 66 bpm in the film side. The ending itself is in the last stretch, but the data only shows that it felt slow and sleepy.",
+    "proof": [
+     "s19",
+     "s20",
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": "They have not said why the ending felt that way."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"resting_hr\",\"unit\":\"bpm\",\"line\":\"On the ending stretch, the watch sat around 66 bpm in the film side. The ending itself is in the last stretch, but the data only shows that it felt slow and sleepy.\",\"proof\":[\"s19\",\"s20\",\"s21\",\"s22\",\"s23\",\"s24\"],\"note\":\"They have not said why the ending felt that way.\"}",
+   "ms": 1192,
+   "in_tok": 3635,
+   "out_tok": 101
+  }
+ }
+}

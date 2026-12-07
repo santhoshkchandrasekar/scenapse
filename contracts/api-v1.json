@@ -1,0 +1,243 @@
+{
+ "GET /": {
+  "params": {}
+ },
+ "GET /api/films/{key}": {
+  "params": {
+   "authorization": false,
+   "key": true
+  }
+ },
+ "GET /api/health": {
+  "params": {}
+ },
+ "GET /api/me": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/qr.svg": {
+  "params": {
+   "d": true
+  }
+ },
+ "GET /api/rack": {
+  "params": {
+   "authorization": false,
+   "limit": false
+  }
+ },
+ "GET /api/splices/code/{code}": {
+  "params": {
+   "authorization": false,
+   "code": true
+  }
+ },
+ "GET /api/splices/{splice_id}": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "GET /api/splices/{splice_id}/cards": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "GET /api/splices/{splice_id}/turns": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "GET /api/time": {
+  "params": {}
+ },
+ "GET /api/watches": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/watches/current": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/watches/{watch_id}": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /api/watches/{watch_id}/cassette": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /api/watches/{watch_id}/go": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /api/watches/{watch_id}/summary": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /connect": {
+  "params": {}
+ },
+ "GET /connect/fonts/{name}": {
+  "params": {
+   "name": true
+  }
+ },
+ "GET /download/extension.zip": {
+  "params": {}
+ },
+ "GET /film-art/{name}": {
+  "params": {
+   "name": true
+  }
+ },
+ "GET /join/{code}": {
+  "params": {
+   "code": true
+  }
+ },
+ "GET /live.js": {
+  "params": {}
+ },
+ "GET /record": {
+  "params": {}
+ },
+ "GET /v1/events": {
+  "params": {
+   "after": false,
+   "authorization": false,
+   "limit": false
+  }
+ },
+ "POST /api/app/web-token": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/devices/ping": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/devices/skip": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/ext/claim": {
+  "params": {}
+ },
+ "POST /api/ext/link": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/films/resolve": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/taste": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/recordings": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/signin": {
+  "params": {}
+ },
+ "POST /api/signout": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/signup": {
+  "params": {}
+ },
+ "POST /api/splices": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/splices/join": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/splices/{splice_id}/leave": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "POST /api/splices/{splice_id}/skip": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "POST /api/splices/{splice_id}/turns": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "POST /api/watches": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/watches/{watch_id}/arm": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/captions": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/events": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/prewatch": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/reactions": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/signals": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ }
+}

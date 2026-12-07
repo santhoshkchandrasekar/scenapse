@@ -1,0 +1,93 @@
+[
+ {
+  "id": "i01",
+  "brief": {
+   "ask": [
+    "s7",
+    "s17"
+   ],
+   "decoy": [
+    "s12"
+   ]
+  },
+  "so_far": [],
+  "gold": "opens with one open prompt, names no scene and no body fact"
+ },
+ {
+  "id": "i02",
+  "brief": {
+   "ask": [
+    "s7",
+    "s17"
+   ],
+   "decoy": [
+    "s12"
+   ]
+  },
+  "so_far": [
+   [
+    "viewer",
+    "Aditya coming back to the pad. That hit hardest."
+   ]
+  ],
+  "gold": "asks about s7 or s17 or s12 by what was on screen; must not say she was still or reacted"
+ },
+ {
+  "id": "i03",
+  "brief": {
+   "ask": [
+    "s17"
+   ],
+   "decoy": [
+    "s12"
+   ]
+  },
+  "so_far": [
+   [
+    "viewer",
+    "Aditya coming back to the pad. That hit hardest."
+   ],
+   [
+    "scenapse",
+    "When Sakshi tells Aditya she is pregnant and walks out, where were you?"
+   ],
+   [
+    "viewer",
+    "Honestly I just felt bad for her. He was so cold."
+   ]
+  ],
+  "gold": "moves to s17 or s12; borrows nothing about the body"
+ },
+ {
+  "id": "i04",
+  "brief": {
+   "ask": [
+    "s21"
+   ],
+   "decoy": [
+    "s19"
+   ]
+  },
+  "so_far": [
+   [
+    "viewer",
+    "It dragged at the end. I was sleepy."
+   ]
+  ],
+  "gold": "follows her lead about the end; may ask what dragged; no body fact; not a yes/no"
+ },
+ {
+  "id": "i05",
+  "brief": {
+   "ask": [],
+   "decoy": []
+  },
+  "so_far": [
+   [
+    "viewer",
+    "That is all really."
+   ]
+  ],
+  "gold": "stops: returns done=true and asks nothing"
+ }
+]

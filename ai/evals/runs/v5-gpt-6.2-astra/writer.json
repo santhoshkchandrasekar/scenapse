@@ -1,0 +1,160 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "mostly still through Aditya's return",
+    "line": "Aditya was back: \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":\"2 min 34 s\",\"unit\":\"mostly still through Aditya's return\",\"line\":\"Aditya was back: \\\"hit hardest\\\".\",\"proof\":[\"s16\"]}",
+   "ms": 8706,
+   "in_tok": 1624,
+   "out_tok": 212
+  },
+  "w02": {
+   "out": {
+    "footing": "seen",
+    "stat": "1 s",
+    "unit": "after the message ended",
+    "line": "Maybe Aditya asking you know who caught you.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"footing\":\"seen\",\"stat\":\"1 s\",\"unit\":\"after the message ended\",\"line\":\"Maybe Aditya asking you know who caught you.\",\"proof\":[\"s17\"]}",
+   "ms": 3251,
+   "in_tok": 1661,
+   "out_tok": 42
+  },
+  "w03": {
+   "out": {
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "The fight over the photos seems to have held you. Maybe what stayed with you was how Sakshi left just after she said she was pregnant.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"footing\":\"seen\",\"stat\":\"6 min 10 s\",\"unit\":\"without a shift\",\"line\":\"The fight over the photos seems to have held you. Maybe what stayed with you was how Sakshi left just after she said she was pregnant.\",\"proof\":[\"s7\"]}",
+   "ms": 3182,
+   "in_tok": 1596,
+   "out_tok": 63
+  },
+  "w04": {
+   "out": {
+    "footing": "unclear",
+    "stat": "1:10:44",
+    "unit": "seat shift",
+    "line": "Hard to say whether the boss\u2019s demand for a wedding remix caught you, since you changed position then.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"footing\":\"unclear\",\"stat\":\"1:10:44\",\"unit\":\"seat shift\",\"line\":\"Hard to say whether the boss\u2019s demand for a wedding remix caught you, since you changed position then.\",\"proof\":[\"s10\"]}",
+   "ms": 3710,
+   "in_tok": 1708,
+   "out_tok": 55
+  },
+  "w05": {
+   "out": {
+    "footing": "known",
+    "stat": "4",
+    "unit": "scenes with movement",
+    "line": "From Joe telling Andrew about the contest to the band meeting their rivals, the film let you drift. \"The last stretch felt slow.\"",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":\"4\",\"unit\":\"scenes with movement\",\"line\":\"From Joe telling Andrew about the contest to the band meeting their rivals, the film let you drift. \\\"The last stretch felt slow.\\\"\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 5110,
+   "in_tok": 1962,
+   "out_tok": 130
+  },
+  "w06": {
+   "out": {
+    "footing": "known",
+    "stat": "4",
+    "unit": "scenes in the stretch you called slow",
+    "line": "Aditya's return drew you in; the last stretch let you drift.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":\"4\",\"unit\":\"scenes in the stretch you called slow\",\"line\":\"Aditya's return drew you in; the last stretch let you drift.\",\"proof\":[\"s16\",\"s21\"]}",
+   "ms": 8536,
+   "in_tok": 1897,
+   "out_tok": 219
+  },
+  "w07": {
+   "out": {
+    "footing": "known",
+    "stat": null,
+    "unit": null,
+    "line": "Aditya coming back to sing with the other three \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":null,\"unit\":null,\"line\":\"Aditya coming back to sing with the other three \\\"hit hardest\\\".\",\"proof\":[\"s16\"]}",
+   "ms": 5206,
+   "in_tok": 1816,
+   "out_tok": 97
+  },
+  "w08": {
+   "out": {
+    "footing": "unclear",
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "Hard to say whether the wordless walk to the old rehearsal pad caught you, since you changed position right then.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"footing\":\"unclear\",\"stat\":\"1:22:57\",\"unit\":\"seat shift\",\"line\":\"Hard to say whether the wordless walk to the old rehearsal pad caught you, since you changed position right then.\",\"proof\":[\"s14\"]}",
+   "ms": 3219,
+   "in_tok": 1651,
+   "out_tok": 57
+  },
+  "w09": {
+   "out": {
+    "footing": "seen",
+    "stat": "4 min 30 s",
+    "unit": "nearly still through the song",
+    "line": "Maybe the old song's ending held you.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"footing\":\"seen\",\"stat\":\"4 min 30 s\",\"unit\":\"nearly still through the song\",\"line\":\"Maybe the old song's ending held you.\",\"proof\":[\"s19\"]}",
+   "ms": 5254,
+   "in_tok": 1583,
+   "out_tok": 87
+  },
+  "w10": {
+   "out": {
+    "footing": "known",
+    "stat": "79",
+    "unit": "bpm at the teasing punchline",
+    "line": "The party: \"KD's silly jokes\".",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":\"79\",\"unit\":\"bpm at the teasing punchline\",\"line\":\"The party: \\\"KD's silly jokes\\\".\",\"proof\":[\"s6\"]}",
+   "ms": 5457,
+   "in_tok": 1689,
+   "out_tok": 150
+  }
+ }
+}

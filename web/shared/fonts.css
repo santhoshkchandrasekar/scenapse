@@ -1,0 +1,30 @@
+/* Scenapse V3 type. Every face is served from this site, so nothing waits on an outside font host.
+   Headers: Bagnard Sans. Film names and big figures: Big Shoulders Display. Text and controls: Instrument Sans.
+   Script pages: Courier Prime. Wordmark: Urbanist. */
+@font-face{font-family:"Bagnard Sans";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Bagnard Sans";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Big Shoulders Display";src:url(../fonts/big-shoulders-display.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;size-adjust:118%}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Urbanist";src:url(../fonts/urbanist.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* Older names still written in the pages resolve to the faces above: no serif, no second mono, no extra downloads. */
+@font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Space Mono";src:url(../fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Mono";src:url(../fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{--sc-head:"Bagnard Sans","Instrument Sans",system-ui,sans-serif;--sc-film:"Big Shoulders Display","Instrument Sans",system-ui,sans-serif;--sc-text:"Instrument Sans",system-ui,sans-serif}
+
+/* Film names: the poster face, wherever a film is named. */
+:root:not(#_):not(#_) :is(.klab .kt,#rack .spine .st strong,.h-spine .st strong,.h-wv-row .h-wv-hd strong,.b-film,.b-evf,.b-pof,#h-title,h1.ttl #title,#dkt,.rvt,#ovt,.stub em,.wtop .stub div strong,.face .edge strong){font-family:var(--sc-film)!important;font-weight:700!important;letter-spacing:.005em!important;font-style:normal!important}
+/* Big figures (the evidence numbers) share it: they are the film's own data. */
+:root:not(#_):not(#_) :is(.ad-ev .n,.ap-ev .ap-n,b.ad-n,.b-qn,.arc .num,#talk .n,.ap-crit p b,.tear strong){font-family:var(--sc-film)!important;font-weight:700!important;letter-spacing:0!important}
+/* Controls, labels and whole sentences read in the text face; the header face is kept for titles. */
+:root:not(#_):not(#_) :is(.sc-btn,.sc-btn *,.sc-seg button,.sc-seg button *,.sc-tabs a,.sc-tabs .sc-tw,.sc-rdy,.sc-rdy b,.ap-wt,.sc-me,.barend .me,.who i,.ap-cms b,.cms .cm b,.ap-pr b,#h-open,#h-crit,#h-crit .cw,#h-crit .cw b,#dkopen,#dksp,#dkcr,#dkcr .cw,#dkcr .cw b,#rcrq,#rcrq .cw,#rcrq .cw b,#crit .cw,#crit .cw b,#b-go .cw,#b-go .cw b,.crq .cw,.crq .cw b,#b-wire,#b-wire span,#w-privb,#b-src button,#open2,#wind2,#open2 *,#wind2 *,.kcta,.kcta b,.kcta i,.dk-rv .rv-tag,.dk-rv .rv-tag i,.rvbill .bdate,.rvbill .bb i,.rvbill .bb span,.cell .chip,.cell strong,.rrow b,#cap,p.ca,.fact dd b,.h-wv-q,#wire button b,nav.wire button b,.turn button b,.face .lt,.lab .top b i,.b-ld,.appbar .tabs button,.ad-ev .u,#b-hd,.face .say,#talk q,.cq q,.ins-t,#h-insight,p.lead,p.lead span){font-family:var(--sc-text)!important;font-style:normal!important}
+
+/* room for ascenders and descenders in single-line clipped names: the box grows, the layout does not move */
+:root:not(#_):not(#_) :is(.klab .kt,#rack .spine .st strong,.h-spine .st strong,#dkt,.ap-wt){padding-block:.22em!important;margin-block:-.22em!important}
+/* the small What's next cassettes: the condensed film face needs more size to hold its own over a poster */
+:root:not(#_) .ksm{--ft:8.2cqw}

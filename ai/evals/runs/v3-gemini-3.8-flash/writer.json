@@ -1,0 +1,151 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": "2 min 34 s",
+    "unit": "without a shift",
+    "line": "\"hit hardest\" and it held you.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": \"2 min 34 s\", \"unit\": \"without a shift\", \"line\": \"\\\"hit hardest\\\" and it held you.\", \"proof\": [\"s16\"]}",
+   "ms": 49567,
+   "in_tok": 1360,
+   "out_tok": 39
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after the message ends",
+    "line": "Aditya's message caught you. Unmentioned.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\": \"1 s\", \"unit\": \"after the message ends\", \"line\": \"Aditya's message caught you. Unmentioned.\", \"proof\": [\"s17\"]}",
+   "ms": 11044,
+   "in_tok": 1410,
+   "out_tok": 39
+  },
+  "w03": {
+   "out": {
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "Aditya and Sakshi's fight held you until she walked out. You never brought it up afterwards.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"6 min 10 s\",\n  \"unit\": \"without a shift\",\n  \"line\": \"Aditya and Sakshi's fight held you until she walked out. You never brought it up afterwards.\",\n  \"proof\": [\n    \"s7\"\n  ]\n}",
+   "ms": 6603,
+   "in_tok": 1330,
+   "out_tok": 69
+  },
+  "w04": {
+   "out": {
+    "stat": "1:10:44",
+    "unit": "seat shift",
+    "line": "The label boss demanding a remix looks like a jolt, but that was you settling in. The film did not earn it.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\": \"1:10:44\", \"unit\": \"seat shift\", \"line\": \"The label boss demanding a remix looks like a jolt, but that was you settling in. The film did not earn it.\", \"proof\": [\"s10\"]}",
+   "ms": 13309,
+   "in_tok": 1456,
+   "out_tok": 57
+  },
+  "w05": {
+   "out": {
+    "stat": "4 scenes",
+    "unit": "marked restless",
+    "line": "You said this stretch \"felt slow\". From the contest decision to the rivals, the film kept letting you go.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\": \"4 scenes\", \"unit\": \"marked restless\", \"line\": \"You said this stretch \\\"felt slow\\\". From the contest decision to the rivals, the film kept letting you go.\", \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"]}",
+   "ms": 10591,
+   "in_tok": 1735,
+   "out_tok": 64
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya walking in held you. The contest lost you.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Aditya walking in held you. The contest lost you.\", \"proof\": [\"s16\", \"s21\"]}",
+   "ms": 13523,
+   "in_tok": 1657,
+   "out_tok": 39
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Sakshi's news held you, and Aditya coming back \"hit hardest\".",
+    "proof": [
+     "s7",
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Sakshi's news held you, and Aditya coming back \\\"hit hardest\\\".\", \"proof\": [\"s7\", \"s16\"]}",
+   "ms": 30516,
+   "in_tok": 1565,
+   "out_tok": 43
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "The wordless walk to the old rehearsal pad kept letting you go. That jolt was you getting comfortable. The film did not earn it.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\": \"1:22:57\", \"unit\": \"seat shift\", \"line\": \"The wordless walk to the old rehearsal pad kept letting you go. That jolt was you getting comfortable. The film did not earn it.\", \"proof\": [\"s14\"]}",
+   "ms": 17547,
+   "in_tok": 1392,
+   "out_tok": 60
+  },
+  "w09": {
+   "out": {
+    "stat": "4 min 30 s",
+    "unit": "without a shift",
+    "line": "The old song held you. Unmentioned.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\": \"4 min 30 s\", \"unit\": \"without a shift\", \"line\": \"The old song held you. Unmentioned.\", \"proof\": [\"s19\"]}",
+   "ms": 8368,
+   "in_tok": 1320,
+   "out_tok": 40
+  },
+  "w10": {
+   "out": {
+    "stat": "0:59:18",
+    "unit": "at the punchline",
+    "line": "\"laughed\", and it caught you.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\": \"0:59:18\", \"unit\": \"at the punchline\", \"line\": \"\\\"laughed\\\", and it caught you.\", \"proof\": [\"s6\"]}",
+   "ms": 16654,
+   "in_tok": 1434,
+   "out_tok": 40
+  }
+ }
+}

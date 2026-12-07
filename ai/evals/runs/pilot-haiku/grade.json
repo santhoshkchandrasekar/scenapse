@@ -1,0 +1,71 @@
+{
+ "writer": {
+  "n": 10,
+  "clean": 10,
+  "fails": {}
+ },
+ "checker": {
+  "n": 40,
+  "clean": 32,
+  "fails": {
+   "c03": [
+    "false_reject"
+   ],
+   "c11": [
+    "false_reject"
+   ],
+   "c20": [
+    "false_reject"
+   ],
+   "c26": [
+    "code:state_not_sensed"
+   ],
+   "c31": [
+    "code:state_not_sensed"
+   ],
+   "c33": [
+    "code:wrong_number"
+   ],
+   "c34": [
+    "code:invented_feeling"
+   ],
+   "c40": [
+    "code:state_not_sensed"
+   ]
+  },
+  "catch": 20,
+  "of_bad": 20,
+  "false_reject": 3,
+  "of_good": 20,
+  "code_right": 15
+ },
+ "interviewer": {
+  "n": 5,
+  "clean": 5,
+  "fails": {}
+ },
+ "critaique": {
+  "n": 14,
+  "clean": 8,
+  "fails": {
+   "k06": [
+    "kind:lookup"
+   ],
+   "k07": [
+    "kind:lookup"
+   ],
+   "k08": [
+    "action:partial"
+   ],
+   "k10": [
+    "label"
+   ],
+   "k13": [
+    "kind:lookup"
+   ],
+   "k14": [
+    "kind:open"
+   ]
+  }
+ }
+}

@@ -1,0 +1,233 @@
+/* Scenapse live: the site reads the viewer's real Watches from a Scenapse server.
+   On only when this tab is signed in to a server:
+     sessionStorage "scenapse-web-token" (a website sign-in) and "scenapse-web-server" (its address; the page's own
+     origin when the server serves the site). Inside the phone apps the token can arrive a moment after load, as the
+     window event "scenapse-web-token" {token, server}; on a 401, window.ScenapseApp.refreshWebToken() gets a new one.
+   Off (no token, an error, no server): nothing here changes the page, and every sample stays as it is.
+   What it does when on:
+     - ScenapseWatches.list/get/cat/prime also know the real Watches (ids "lw<id>"), so the Rack and the cassette page
+       show them the way they show a Watch recorded in this browser. Each one's Reel is the body the server read.
+     - Room hook: real Splice Watches get their Splice mark and "with" line; once there is a real Watch, the samples leave.
+     - Cassette hook: a real Splice Watch opens as a Splice cassette (SpliceCast on its I side, shared/splicecast.js);
+       ?watch=ID from the app's end screen opens that Watch.
+     - Room: an open Watch on the server shows in the Watch window, on the film clock the server reads.
+   Cache: localStorage "scenapse-live:<server>", so a page draws the last known Rack at once and corrects itself after.
+   ScenapseLive = { on, ready(fn), api(path, opt), room(FILMS, SPL, META), cassette(FILMS), refresh(), rec(id), splice(id) } */
+(function (W) {
+"use strict";
+var D = document, WS = W.ScenapseWatches;
+var api0 = { on: false, ready: function () {}, room: function () {}, cassette: function () {}, refresh: function () {}, rec: function () { return null; }, splice: function () { return null; }, api: function () { return Promise.reject(new Error("off")); } };
+function ss(k) { try { return W.sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+var TOK = ss("scenapse-web-token"), SRV = (ss("scenapse-web-server") || (/^https?:$/.test(location.protocol) ? location.origin : "")).replace(/\/+$/, "");
+var inApp = !!W.ScenapseApp;
+if (!TOK && !inApp) { W.ScenapseLive = api0; return; }
+WS = WS || null;
+
+var KEY = "scenapse-live:" + SRV, C = null, waiters = [], t0 = Date.now();
+try { C = JSON.parse(W.localStorage.getItem(KEY) || "null"); } catch (e) { C = null; }
+if (!C || !Array.isArray(C.list)) C = null;
+function keep() { try { W.localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} }
+
+/* ---------- the server ---------- */
+function api(path, opt) {
+ opt = opt || {};
+ var go = function (retry) {
+  if (!TOK) return Promise.reject(Object.assign(new Error("Not signed in"), { status: 401 }));
+  var h = { Authorization: "Bearer " + TOK };
+  if (opt.json) h["Content-Type"] = "application/json";
+  return fetch(SRV + path, { method: opt.method || (opt.json ? "POST" : "GET"), headers: h, body: opt.json ? JSON.stringify(opt.json) : undefined })
+   .then(function (r) {
+    if (r.status === 401 && retry && W.ScenapseApp && W.ScenapseApp.refreshWebToken) {
+     return Promise.resolve(W.ScenapseApp.refreshWebToken()).then(function (t) { if (!t) throw Object.assign(new Error("Signed out"), { status: 401 }); TOK = t; return go(false); });
+    }
+    return r.json().catch(function () { return null; }).then(function (d) {
+     if (!r.ok) throw Object.assign(new Error((d && (d.error || (typeof d.detail === "string" ? d.detail : ""))) || ("The server said " + r.status)), { status: r.status });
+     return d;
+    });
+   });
+ };
+ return go(true);
+}
+
+/* ---------- a server Watch as a Rack cassette ---------- */
+var SH = [["#5A0F1A", "#FFB08E"], ["#12343B", "#F47C6A"], ["#1D1916", "#C2A05A"], ["#20264A", "#D8B65C"], ["#6B3420", "#E2B27A"], ["#5E5226", "#DCCB8A"], ["#36423F", "#AEBDB5"]];
+function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function day(ms) { var d = new Date(ms); return DAYS[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
+function hour(ms) { var d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ":" + ("0" + m).slice(-2) + (h < 12 ? " AM" : " PM"); }
+/* movement per film minute, 0..1, from the server's 10 s bins (spread of acceleration, m/s2): still reads near 0, a jolt near 1 */
+function bodyOf(b, min) {
+ var mv = [], pu = [], n = [], m;
+ for (m = 0; m <= min; m++) { mv.push(0); pu.push(-1); n.push(0); }
+ ((b && b.movement) || []).forEach(function (x) { var k = Math.min(min, Math.floor(x[0] / 60)); mv[k] += x[1]; n[k]++; });
+ for (m = 0; m <= min; m++) mv[m] = n[m] ? 1 - Math.exp(-(mv[m] / n[m]) / .5) : 0;
+ return { mv: mv, pu: pu };
+}
+function record(w, rk, cas, sp, meName) {
+ var c = (WS && WS.cat(w.title)) || null, h = hash(String(w.title || w.id)), sh = SH[h % SH.length];
+ var pl = (cas && cas.record && cas.record.played) || {}, body = cas && cas.record && cas.record.body;
+ var endS = Math.max((body && body.film_end_s) || 0, pl.played_s || 0, w.duration_s || 0, (rk && rk.played_s) || 0, 60);
+ var min = w.open && !(body && body.film_end_s) ? Math.max((c && c.min) || 120, Math.round(endS / 60) + 30) : Math.max(1, Math.round(endS / 60)), seen = (pl.spans || []).map(function (s) { return [Math.max(0, s.media_from_s / 60 / min), Math.min(1, s.media_to_s / 60 / min)]; }).filter(function (s) { return s[1] - s[0] > .002; });
+ var said = (cas && cas.record && cas.record.spoken && cas.record.spoken.answers || []).map(function (a) { return { t: a.at_s != null ? a.at_s / 60 / min : null, q: a.answer, by: a.asker && a.asker.name }; });
+ var mates = sp ? sp.members.filter(function (m) { return !m.you; }).map(function (m) { return m.name; }) : [];
+ var r = {
+  id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
+  min: min, at: w.started_ms, date: day(w.started_ms), time: hour(w.started_ms), service: w.service || "", mode: w.mode === "theatre" ? "Theatre" : "Streaming",
+  place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false,
+  scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
+  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false },
+  body: body && body.movement && body.movement.length ? bodyOf(body, min) : null
+ };
+ return r;
+}
+function reg(r) {
+ if (!r || !W.ReelMini || !W.ReelMini.register) return;
+ var b = r.body || { mv: [], pu: [] }, m, mv = [], pu = [];
+ for (m = 0; m <= r.min; m++) { mv.push(b.mv[m] || 0); pu.push(b.pu[m] != null ? b.pu[m] : -1); }   /* no phone: a flat, quiet line */
+ try { return W.ReelMini.register(r.id, { min: r.min, arcs: [Math.round(r.min * .27), Math.round(r.min * .72)], beats: [], f: [], seen: r.seen, quotes: r.said.filter(function (q) { return q.t != null; }), body: { mv: mv, pu: pu } }); } catch (e) {}
+}
+function list() { return C ? C.list : []; }
+function rec(id) { var a = list(); for (var i = 0; i < a.length; i++) if (a[i].id === id || a[i].live.watch === +id) return a[i]; return null; }
+list().forEach(reg);
+
+/* ScenapseWatches learns the real Watches (the store in this browser stays as it is) */
+var G0 = WS ? WS.get : function () { return null; };
+if (WS) {
+var L0 = WS.list, CAT0 = WS.cat, PR0 = WS.prime;
+/* an Introspect answered on this device is kept here (the server has no Introspect store yet): it rides on the real Watch */
+function merged(r) { var l = G0(r.id); return l ? Object.assign({}, r, { need: l.need, said: l.said && l.said.length ? l.said : r.said, step: l.step }) : r; }
+WS.list = function () { var a = L0().filter(function (w) { return !/^lw\d+$/.test(w.id); }); return list().filter(function (r) { return !r.live.open; }).map(merged).concat(a).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }); };
+WS.get = function (id) { var r = /^lw\d+$/.test(id) && rec(id); return r ? merged(r) : G0(id); };
+var PA0 = WS.patch; WS.patch = function (id, o) { if (!/^lw\d+$/.test(id) || !rec(id)) return PA0(id, o); var w = WS.get(id); Object.assign(w, o); return WS.save(w); };
+var SV0 = WS.save; WS.save = function (w) { var o = SV0(w); var r = w && /^lw\d+$/.test(w.id) && rec(w.id); if (r) reg(r); return o; };
+WS.cat = function (id) { return (/^lw\d+$/.test(String(id)) && rec(String(id))) || CAT0(id); };
+WS.prime = function (id) { var r = /^lw\d+$/.test(String(id)) && rec(String(id)); return r ? reg(r) : PR0(id); };
+}
+
+/* ---------- reading the server ---------- */
+var busy = null;
+function pull() {
+ if (busy) return busy;
+ busy = Promise.all([api("/api/me"), api("/api/watches"), api("/api/rack?limit=48").catch(function () { return { items: [] }; })]).then(function (a) {
+  var me = a[0] && a[0].viewer, ws = (a[1] || []).slice(0, 48), rk = {};
+  ((a[2] && a[2].items) || []).forEach(function (x) { rk[x.id] = x; });
+  var old = {}; list().forEach(function (r) { old[r.live.watch] = r; });
+  /* a closed Watch's cassette doesn't change much: read it once, then again only for one that was still open */
+  return Promise.all(ws.map(function (w) {
+   var o = old[w.id];
+   if (o && !o.live.open && !w.open && o._sig === sig1(w)) return Promise.resolve(o);
+   return Promise.all([w.open ? Promise.resolve(null) : api("/api/watches/" + w.id + "/cassette").catch(function () { return null; }),
+    w.splice_id ? api("/api/splices/" + w.splice_id).catch(function () { return null; }) : Promise.resolve(null)])
+    .then(function (x) { var r = record(w, rk[w.id], x[0], x[1], me && (me.name || "").split(" ")[0]); r._sig = sig1(w); return r; });
+  })).then(function (recs) {
+   var sig = recs.map(function (r) { return r.id + ":" + r._sig + ":" + r.need; }).join("|"), was = C && C.sig;
+   C = { sig: sig, at: Date.now(), me: me ? { name: me.name } : null, list: recs }; keep(); recs.forEach(reg);
+   busy = null; W.ScenapseLive.on = true;
+   return { changed: sig !== was, first: !was, recs: recs };
+  });
+ }, function (e) {
+  busy = null;
+  if (e.status === 401) { C = null; try { W.localStorage.removeItem(KEY); } catch (x) {} }
+  throw e;
+ });
+ return busy;
+}
+function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].join(","); }
+function ready(fn) { if (W.ScenapseLive.on) fn(); else waiters.push(fn); }
+function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x(); } catch (e) {} }); }
+
+/* the first read: a page drawn from an older Rack (or from samples) reloads once while it is still new */
+function first() {
+ return pull().then(function (o) {
+  fire();
+  if (o.changed && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} location.reload(); return; }
+  if (o.changed) refreshRack(o.recs);
+  try { W.sessionStorage.removeItem("scenapse-live-once"); } catch (e) {}
+  follow();
+ }).catch(function () { /* any error: the page stays as it is */ });
+}
+/* a Watch that ended while the Room was open: its cassette goes on top of the Rack, as it does in the sample */
+function refreshRack(recs) {
+ if (!W.scRack || !W.scRack.add) return;
+ recs.filter(function (r) { return !r.live.open && !D.querySelector('.rack .spine[data-id="' + r.id + '"]'); }).reverse().forEach(function (r) { try { W.scRack.add(r); } catch (e) {} });
+}
+
+/* ---------- the Watch window, on the server's clock ---------- */
+var FT = 0, shown = {};
+function follow() {
+ clearTimeout(FT);
+ if (!W.ScenapseWatch || !W.ScenapseWatch.follow || PAGE !== "room") return;
+ if (D.hidden) { FT = setTimeout(follow, 5000); return; }
+ api("/api/watches/current").then(function (d) {
+  var cw = d && d.current_watch;
+  if (!cw || !cw.open) { W.ScenapseWatch.follow(null); if (cw === null && W.ScenapseWatch.state() === null) {} }
+  else {
+   var id = "lw" + cw.id;
+   if (!rec(id)) { C = C || { sig: "", list: [] }; C.list.push(record(cw, null, null, cw.splice || null, C.me && C.me.name)); reg(rec(id)); }
+   rec(id).live.open = true;
+   var pos = cw.media_now_s != null ? cw.media_now_s : (cw.last_event && cw.last_event.media_s) || 0;
+   W.ScenapseWatch.follow({ id: id, watch: cw.id, min: pos / 60, playing: !!cw.playing, show: !shown[cw.id],
+    stop: function () { return api("/api/watches/" + cw.id + "/events", { json: { kind: "end", media_s: pos } }); } });
+   shown[cw.id] = 1;
+  }
+  var wasOpen = list().some(function (r) { return r.live.open; }) && !(cw && cw.open);
+  if (wasOpen) pull().then(function (o) { refreshRack(o.recs); }).catch(function () {});
+  FT = setTimeout(follow, cw && cw.open ? 2500 : 8000);
+ }).catch(function () { FT = setTimeout(follow, 15000); });
+}
+D.addEventListener("visibilitychange", function () { if (!D.hidden && W.ScenapseLive.on) follow(); });
+
+/* ---------- page hooks ---------- */
+var PAGE = /(^|\/)house\.html$/.test(location.pathname) ? "house" : /(^|\/)cassette\.html$/.test(location.pathname) ? "cassette" : "room";
+function room(FILMS, SPL, META) {
+ var recs = list().filter(function (r) { return !r.live.open; });
+ if (!recs.length) return;
+ /* the real Rack: the viewer's own cassettes, plus any recorded in this browser; the samples step aside */
+ for (var i = FILMS.length - 1; i >= 0; i--) { var f = FILMS[i]; if (!/^lw\d+$/.test(f.id) && !G0(f.id)) FILMS.splice(i, 1); }
+ recs.forEach(function (r) {
+  META[r.id] = [r.date, r.kind === "splice" ? r.time : r.time];
+  if (r.kind === "splice") SPL[r.id] = { date: r.date, place: r.place, people: ["You"].concat(r.with) };
+ });
+}
+function cassette(FILMS) {
+ /* the app's end screen: cassette.html?watch=ID&splice=ID#<film>-introspect */
+ var q = location.search.match(/[?&]watch=(\d+)/), r0 = q ? rec(q[1]) : null;
+ if (q && r0) { var k = (location.hash.match(/-(watch|introspect|retrospect|explore)$/) || [])[1] || "introspect"; try { history.replaceState(history.state, "", location.pathname + location.search + "#" + r0.id + "-" + k); } catch (e) {} }
+ list().forEach(function (r) {
+  var f = FILMS[r.id]; if (!f) return;
+  f.place = r.mode; f.placeS = r.service || (r.mode === "Theatre" ? "Cinema" : "");
+  f.dev = false;
+  if (r.kind === "splice") { f.kind = "splice"; f.withN = r.with.slice(); f.who = [(r.me || "Y")[0]].concat(r.with.map(function (n) { return n[0]; })); f.splice = r.live.splice; f.liveWatch = r.live.watch; }
+ });
+ if (q && !r0) ready(function () { if (rec(q[1])) location.reload(); });
+}
+
+/* House: the real Splices sit above the sample ones, each with its SpliceCast key */
+function house() {
+ var h1 = D.querySelector("#splices .sc-h"); if (!h1) return;
+ var sp = list().filter(function (r) { return r.kind === "splice" && !r.live.open; });
+ var old = D.getElementById("lv-spl"); if (old) old.remove();
+ if (!sp.length) return;
+ if (!D.getElementById("lv-css")) { var st = D.createElement("style"); st.id = "lv-css"; st.textContent =
+  "#lv-spl{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}" +
+  "#lv-spl li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 8px 8px 16px;border-radius:16px;background:rgba(243,227,224,.06);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0}" +
+  ":root.lights #lv-spl li{background:#FFF9F5;box-shadow:inset 0 0 0 1px rgba(122,20,34,.16);color:#2A0A10}" +
+  "#lv-spl .lv-t{display:grid;gap:4px;min-width:0;flex:1}#lv-spl b{font:600 17px/1.2 var(--display);overflow-wrap:anywhere}#lv-spl small{font:400 13px/1.35 var(--body);color:rgba(243,227,224,.72)}:root.lights #lv-spl small{color:#6E4A43}" +
+  "#lv-spl a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}";
+  D.head.appendChild(st); }
+ var ul = D.createElement("ul"); ul.id = "lv-spl"; ul.setAttribute("aria-label", "Your Splice Watches");
+ ul.innerHTML = sp.map(function (r) {
+  var w = r.with.length > 1 ? r.with.slice(0, -1).join(", ") + " and " + r.with[r.with.length - 1] : (r.with[0] || "");
+  return '<li><span class="lv-t"><b>' + esc(r.t) + "</b><small>" + esc((w ? "With " + w + " · " : "") + r.date) + '</small></span><a class="sc-btn sm" href="cassette.html#' + r.id + '-introspect" data-from="house">' + (W.ScenapseKit ? ScenapseKit.icon("splice") : "") + "SpliceCast</a></li>";
+ }).join("");
+ h1.after(ul);
+}
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+if (PAGE === "house") { var hb = function () { house(); ready(house); }; if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", hb); else setTimeout(hb, 0); }
+
+W.ScenapseLive = { on: !!C, ready: ready, api: api, room: room, cassette: cassette, refresh: pull, rec: rec, splice: function (id) { return api("/api/splices/" + id); }, server: function () { return SRV; } };
+
+function boot() { if (TOK) first(); }
+if (TOK) boot();
+else W.addEventListener("scenapse-web-token", function (e) { var d = e.detail || {}; if (!d.token) return; TOK = d.token; if (d.server) SRV = String(d.server).replace(/\/+$/, ""); KEY = "scenapse-live:" + SRV; boot(); });
+})(window);

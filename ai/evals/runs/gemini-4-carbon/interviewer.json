@@ -1,0 +1,61 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What stands out to you most right after watching?",
+    "scene": null
+   },
+   "raw": "{\"done\": false, \"say\": \"What stands out to you most right after watching?\", \"scene\": null}",
+   "ms": 2664,
+   "in_tok": 387,
+   "out_tok": 28
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What was it about the moment he came back to the pad?",
+    "scene": null
+   },
+   "raw": "{\"done\": false, \"say\": \"What was it about the moment he came back to the pad?\", \"scene\": null}",
+   "ms": 9163,
+   "in_tok": 403,
+   "out_tok": 31
+  },
+  "i03": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\": true, \"say\": null, \"scene\": null}",
+   "ms": 65123,
+   "in_tok": 439,
+   "out_tok": 19
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What was happening on screen when it started dragging for you?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\": false, \"say\": \"What was happening on screen when it started dragging for you?\", \"scene\": \"s21\"}",
+   "ms": 5039,
+   "in_tok": 398,
+   "out_tok": 33
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\": true, \"say\": null, \"scene\": null}",
+   "ms": 7250,
+   "in_tok": 385,
+   "out_tok": 19
+  }
+ }
+}

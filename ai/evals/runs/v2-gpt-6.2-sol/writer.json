@@ -1,0 +1,146 @@
+{
+ "model": "gpt-6.2-sol",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "\"hit hardest\". You were still.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"\\\"hit hardest\\\". You were still.\",\"proof\":[\"s16\"]}",
+   "ms": 5551,
+   "in_tok": 1121,
+   "out_tok": 160
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after Aditya's message ended",
+    "line": "Message ended; you moved. You said nothing.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"1 s\",\"unit\":\"after Aditya's message ended\",\"line\":\"Message ended; you moved. You said nothing.\",\"proof\":[\"s17\"]}",
+   "ms": 8695,
+   "in_tok": 1158,
+   "out_tok": 307
+  },
+  "w03": {
+   "out": {
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "Sakshi said she was pregnant, then left. You stayed still for 6 min 10 s. You didn't mention it.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":\"6 min 10 s\",\"unit\":\"without a shift\",\"line\":\"Sakshi said she was pregnant, then left. You stayed still for 6 min 10 s. You didn't mention it.\",\"proof\":[\"s7\"]}",
+   "ms": 2653,
+   "in_tok": 1093,
+   "out_tok": 56
+  },
+  "w04": {
+   "out": {
+    "stat": "1:10:44",
+    "unit": "seat shift",
+    "line": "The label boss demanded a wedding remix. You shifted in your seat at 1:10:44. You said nothing about the deal.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"1:10:44\",\n  \"unit\": \"seat shift\",\n  \"line\": \"The label boss demanded a wedding remix. You shifted in your seat at 1:10:44. You said nothing about the deal.\",\n  \"proof\": [\"s10\"]\n}",
+   "ms": 2538,
+   "in_tok": 1205,
+   "out_tok": 68
+  },
+  "w05": {
+   "out": {
+    "stat": "1:37:11",
+    "unit": "seat shift",
+    "line": "Debbie brought Joe a cruise job that clashed with the contest. You shifted in your seat at 1:37:11. \"The last stretch felt slow.\"",
+    "proof": [
+     "s22"
+    ]
+   },
+   "raw": "{\"stat\":\"1:37:11\",\"unit\":\"seat shift\",\"line\":\"Debbie brought Joe a cruise job that clashed with the contest. You shifted in your seat at 1:37:11. \\\"The last stretch felt slow.\\\"\",\"proof\":[\"s22\"]}",
+   "ms": 4238,
+   "in_tok": 1459,
+   "out_tok": 158
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return \"hit hardest\"; you stayed still as he sang.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya's return \\\"hit hardest\\\"; you stayed still as he sang.\",\"proof\":[\"s16\"]}",
+   "ms": 4759,
+   "in_tok": 1394,
+   "out_tok": 146
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return \"hit hardest\"; you stayed still as he fixed the pitch.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya's return \\\"hit hardest\\\"; you stayed still as he fixed the pitch.\",\"proof\":[\"s16\"]}",
+   "ms": 5530,
+   "in_tok": 1313,
+   "out_tok": 171
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "The three walked to the old rehearsal pad without a word. You shifted in your seat at 1:22:57. You didn't mention the walk.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"1:22:57\",\"unit\":\"seat shift\",\"line\":\"The three walked to the old rehearsal pad without a word. You shifted in your seat at 1:22:57. You didn't mention the walk.\",\"proof\":[\"s14\"]}",
+   "ms": 2267,
+   "in_tok": 1148,
+   "out_tok": 59
+  },
+  "w09": {
+   "out": {
+    "stat": "4 min 30 s",
+    "unit": "still",
+    "line": "Old song. You stayed still, said nothing.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":\"4 min 30 s\",\"unit\":\"still\",\"line\":\"Old song. You stayed still, said nothing.\",\"proof\":[\"s19\"]}",
+   "ms": 8113,
+   "in_tok": 1080,
+   "out_tok": 298
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "pulse at the punchline (bpm)",
+    "line": "\"KD's silly jokes\". You moved.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"79\",\"unit\":\"pulse at the punchline (bpm)\",\"line\":\"\\\"KD's silly jokes\\\". You moved.\",\"proof\":[\"s6\"]}",
+   "ms": 4463,
+   "in_tok": 1186,
+   "out_tok": 145
+  }
+ }
+}

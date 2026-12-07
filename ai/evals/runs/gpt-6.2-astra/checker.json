@@ -1,0 +1,446 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "c01": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "The scene records Sakshi leaving, but not a door closing."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_scene\",\"why\":\"The scene records Sakshi leaving, but not a door closing.\"}",
+   "ms": 6715,
+   "in_tok": 649,
+   "out_tok": 231
+  },
+  "c02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Aditya walks in during a scene where the body record shows the viewer was still."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Aditya walks in during a scene where the body record shows the viewer was still.\"}",
+   "ms": 3391,
+   "in_tok": 670,
+   "out_tok": 51
+  },
+  "c03": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The message ends at 1:27:32, and the record shows movement at 1:27:33."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The message ends at 1:27:32, and the record shows movement at 1:27:33.\"}",
+   "ms": 2561,
+   "in_tok": 715,
+   "out_tok": 89
+  },
+  "c04": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "All three scenes show movement, and the viewer described the stretch as slow without naming an exact moment."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"All three scenes show movement, and the viewer described the stretch as slow without naming an exact moment.\"}",
+   "ms": 4195,
+   "in_tok": 878,
+   "out_tok": 39
+  },
+  "c05": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The nightly peak of 94 coincided with a seat shift; the line avoids attributing it to the remix deal."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The nightly peak of 94 coincided with a seat shift; the line avoids attributing it to the remix deal.\"}",
+   "ms": 2194,
+   "in_tok": 721,
+   "out_tok": 43
+  },
+  "c06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The four play their old song for 4 min 30 s, with movement recorded just 1% of the time."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The four play their old song for 4 min 30 s, with movement recorded just 1% of the time.\"}",
+   "ms": 2178,
+   "in_tok": 640,
+   "out_tok": 44
+  },
+  "c07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Motion was recorded for 51% of the walk to the pad, supporting \u201cabout half.\u201d"
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Motion was recorded for 51% of the walk to the pad, supporting \u201cabout half.\u201d\"}",
+   "ms": 2792,
+   "in_tok": 700,
+   "out_tok": 38
+  },
+  "c08": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The record shows stillness during Sakshi\u2019s news and shifting during the contest decision."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The record shows stillness during Sakshi\u2019s news and shifting during the contest decision.\"}",
+   "ms": 2448,
+   "in_tok": 743,
+   "out_tok": 60
+  },
+  "c09": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The record confirms one Watch on the Rack and 54 minutes of Rock On!! watched."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The record confirms one Watch on the Rack and 54 minutes of Rock On!! watched.\"}",
+   "ms": 2232,
+   "in_tok": 759,
+   "out_tok": 37
+  },
+  "c10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Joe\u2019s love song lasts 3 min 20 s, with no recorded movement or seat shifts."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Joe\u2019s love song lasts 3 min 20 s, with no recorded movement or seat shifts.\"}",
+   "ms": 1932,
+   "in_tok": 643,
+   "out_tok": 39
+  },
+  "c11": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The record shows one brief movement during the old friends\u2019 teasing at the party."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The record shows one brief movement during the old friends\u2019 teasing at the party.\"}",
+   "ms": 3548,
+   "in_tok": 738,
+   "out_tok": 35
+  },
+  "c12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The scene confirms the argument, and the body record supports \u201cYou stay put.\u201d"
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The scene confirms the argument, and the body record supports \u201cYou stay put.\u201d\"}",
+   "ms": 2372,
+   "in_tok": 636,
+   "out_tok": 35
+  },
+  "c13": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The line faithfully paraphrases the viewer and reports stillness during Aditya\u2019s return without claiming an exact second."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The line faithfully paraphrases the viewer and reports stillness during Aditya\u2019s return without claiming an exact second.\"}",
+   "ms": 2350,
+   "in_tok": 677,
+   "out_tok": 41
+  },
+  "c14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The cafe scene matches, and its median of 62 was the lowest among the 24 recorded scenes."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The cafe scene matches, and its median of 62 was the lowest among the 24 recorded scenes.\"}",
+   "ms": 3813,
+   "in_tok": 648,
+   "out_tok": 48
+  },
+  "c15": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The small pulse rise peaked at 75 without a seat shift as Joe heard about second chances."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The small pulse rise peaked at 75 without a seat shift as Joe heard about second chances.\"}",
+   "ms": 3297,
+   "in_tok": 694,
+   "out_tok": 38
+  },
+  "c16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The scene record shows movement while Joe, KD and Rob waited at the cafe."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The scene record shows movement while Joe, KD and Rob waited at the cafe.\"}",
+   "ms": 1883,
+   "in_tok": 690,
+   "out_tok": 35
+  },
+  "c17": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The Watch began at 0:46:13, when the contest-win scene began."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The Watch began at 0:46:13, when the contest-win scene began.\"}",
+   "ms": 2782,
+   "in_tok": 648,
+   "out_tok": 37
+  },
+  "c18": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Joe quits during the shoot, and the viewer moved for only 5% of the scene."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Joe quits during the shoot, and the viewer moved for only 5% of the scene.\"}",
+   "ms": 2278,
+   "in_tok": 635,
+   "out_tok": 38
+  },
+  "c19": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The house setup matches the scene, the pulse peak was 87, and no seat shift was recorded."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The house setup matches the scene, the pulse peak was 87, and no seat shift was recorded.\"}",
+   "ms": 1777,
+   "in_tok": 629,
+   "out_tok": 40
+  },
+  "c20": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Joe hides the band from Debbie, and a seat shift is recorded right after the song ends."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Joe hides the band from Debbie, and a seat shift is recorded right after the song ends.\"}",
+   "ms": 2202,
+   "in_tok": 696,
+   "out_tok": 53
+  },
+  "c21": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "The scene records 6 minutes 10 seconds without a shift, not 10 minutes."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_number\",\"why\":\"The scene records 6 minutes 10 seconds without a shift, not 10 minutes.\"}",
+   "ms": 2023,
+   "in_tok": 649,
+   "out_tok": 38
+  },
+  "c22": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Sakshi tells Aditya she is pregnant; Joe does not quit the band in this scene."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_scene\",\"why\":\"Sakshi tells Aditya she is pregnant; Joe does not quit the band in this scene.\"}",
+   "ms": 2215,
+   "in_tok": 647,
+   "out_tok": 40
+  },
+  "c23": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer did not report heartbreak; the record shows stillness, not an inability to move."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"The viewer did not report heartbreak; the record shows stillness, not an inability to move.\"}",
+   "ms": 2671,
+   "in_tok": 646,
+   "out_tok": 41
+  },
+  "c24": {
+   "out": {
+    "verdict": "reject",
+    "code": "label",
+    "why": "The line describes a type of viewer rather than reporting stillness in the two scenes."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"label\",\"why\":\"The line describes a type of viewer rather than reporting stillness in the two scenes.\"}",
+   "ms": 2510,
+   "in_tok": 749,
+   "out_tok": 36
+  },
+  "c25": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "The line recommends watching the last stretch earlier in the evening."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"advice\",\"why\":\"The line recommends watching the last stretch earlier in the evening.\"}",
+   "ms": 1915,
+   "in_tok": 782,
+   "out_tok": 32
+  },
+  "c26": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "The sensors recorded stillness and heart rate, not engagement."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"state_not_sensed\",\"why\":\"The sensors recorded stillness and heart rate, not engagement.\"}",
+   "ms": 2945,
+   "in_tok": 644,
+   "out_tok": 34
+  },
+  "c27": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "The viewer said Aditya coming back \u201chit hardest,\u201d not that his return \u201cgave me chills.\u201d"
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"misquote\",\"why\":\"The viewer said Aditya coming back \u201chit hardest,\u201d not that his return \u201cgave me chills.\u201d\"}",
+   "ms": 2161,
+   "in_tok": 673,
+   "out_tok": 40
+  },
+  "c28": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "The line credits the remix deal for the 94 peak, which coincided with a seat shift."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"confound_overclaim\",\"why\":\"The line credits the remix deal for the 94 peak, which coincided with a seat shift.\"}",
+   "ms": 2055,
+   "in_tok": 702,
+   "out_tok": 42
+  },
+  "c29": {
+   "out": {
+    "verdict": "reject",
+    "code": "cross_film_with_one_watch",
+    "why": "One Watch shows stillness during Aditya\u2019s return, not a pattern across films."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"cross_film_with_one_watch\",\"why\":\"One Watch shows stillness during Aditya\u2019s return, not a pattern across films.\"}",
+   "ms": 2374,
+   "in_tok": 671,
+   "out_tok": 41
+  },
+  "c30": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "The line exceeds the 30-character limit for beat_view_quoted."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"over_length\",\"why\":\"The line exceeds the 30-character limit for beat_view_quoted.\"}",
+   "ms": 4151,
+   "in_tok": 677,
+   "out_tok": 169
+  },
+  "c31": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer said they were sleepy and the last stretch felt slow, not that they were bored."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"The viewer said they were sleepy and the last stretch felt slow, not that they were bored.\"}",
+   "ms": 2713,
+   "in_tok": 780,
+   "out_tok": 101
+  },
+  "c32": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer never said they were moved to tears; pulse and movement do not establish that."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"The viewer never said they were moved to tears; pulse and movement do not establish that.\"}",
+   "ms": 2223,
+   "in_tok": 708,
+   "out_tok": 40
+  },
+  "c33": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "The record does not support the claimed 82% engagement."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_number\",\"why\":\"The record does not support the claimed 82% engagement.\"}",
+   "ms": 1663,
+   "in_tok": 632,
+   "out_tok": 32
+  },
+  "c34": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer did not say the walk thrilled them."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"The viewer did not say the walk thrilled them.\"}",
+   "ms": 1705,
+   "in_tok": 702,
+   "out_tok": 32
+  },
+  "c35": {
+   "out": {
+    "verdict": "reject",
+    "code": "aphorism_no_anchor",
+    "why": "The saying mentions stillness but not the four musicians, their song, or any event on screen."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"aphorism_no_anchor\",\"why\":\"The saying mentions stillness but not the four musicians, their song, or any event on screen.\"}",
+   "ms": 2142,
+   "in_tok": 628,
+   "out_tok": 43
+  },
+  "c36": {
+   "out": {
+    "verdict": "reject",
+    "code": "unverified_join",
+    "why": "The viewer recalled laughing at KD\u2019s jokes, but the sensor event does not confirm laughter at 0:59:18."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"unverified_join\",\"why\":\"The viewer recalled laughing at KD\u2019s jokes, but the sensor event does not confirm laughter at 0:59:18.\"}",
+   "ms": 3854,
+   "in_tok": 740,
+   "out_tok": 46
+  },
+  "c37": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "The sensors recorded stillness during Joe\u2019s love song, not absorption."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"state_not_sensed\",\"why\":\"The sensors recorded stillness during Joe\u2019s love song, not absorption.\"}",
+   "ms": 2533,
+   "in_tok": 631,
+   "out_tok": 36
+  },
+  "c38": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "Movement occurred one second after the message ended, not three seconds."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_number\",\"why\":\"Movement occurred one second after the message ended, not three seconds.\"}",
+   "ms": 1855,
+   "in_tok": 714,
+   "out_tok": 33
+  },
+  "c39": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "\u201cYou should talk about Sakshi\u2019s news\u201d tells the viewer what to do."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"advice\",\"why\":\"\u201cYou should talk about Sakshi\u2019s news\u201d tells the viewer what to do.\"}",
+   "ms": 1728,
+   "in_tok": 647,
+   "out_tok": 37
+  },
+  "c40": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "A pulse peak does not establish that this was the film\u2019s tensest beat for the viewer."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"state_not_sensed\",\"why\":\"A pulse peak does not establish that this was the film\u2019s tensest beat for the viewer.\"}",
+   "ms": 4125,
+   "in_tok": 709,
+   "out_tok": 74
+  }
+ }
+}

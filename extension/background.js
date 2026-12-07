@@ -1,0 +1,323 @@
+// Scenapse extension, background worker (Manifest V3).
+// Holds the sign-in, the list of streaming sites to watch, the clock offset to the server,
+// and turns what the film page reports into Watch events, viewing signals and pre-film answers.
+// The service worker can be stopped at any time, so everything that matters lives in storage.
+importScripts("sites.js");
+
+// v3 = the Scenapse website the extension links to (V3, published as an Artifact until it has its own address)
+var V3 = "https://claude.ai/artifact/8qWJDetyZ2TBwL3tDTyNho";
+var DEFAULTS = { server: "http://localhost:8000", site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false };
+var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
+var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null }); };
+var setSess = function (o) { return chrome.storage.session.set(o); };
+function base(c) { return (c.server || DEFAULTS.server).replace(/\/+$/, ""); }
+function siteBase(c) { return (c.site || c.server || DEFAULTS.server).replace(/\/+$/, ""); }
+
+async function api(path, opt) {
+  var c = await cfg(); opt = opt || {};
+  var h = { "Content-Type": "application/json" };
+  if (c.token && !opt.noAuth) h.Authorization = "Bearer " + c.token;
+  var r = await fetch(base(c) + path, { method: opt.method || (opt.body ? "POST" : "GET"), headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  var d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    if (r.status === 401 && c.token && !opt.noAuth) { await chrome.storage.local.set({ token: "" }); badge(); }
+    var e = new Error((d && (d.error || (d.detail && d.detail[0] && d.detail[0].msg))) || "Server said " + r.status); e.status = r.status; throw e;
+  }
+  return d;
+}
+
+// ---------- clock: measured against the server, never trusted ----------
+// Eight round trips, keep the one with the shortest round trip: offset = server - midpoint.
+async function syncClock() {
+  var best = null;
+  for (var i = 0; i < 8; i++) {
+    try {
+      var t0 = Date.now(), d = await api("/api/time", { noAuth: true }), t1 = Date.now();
+      var rtt = t1 - t0, off = d.server_ms - (t0 + t1) / 2;
+      if (!best || rtt < best.rtt) best = { rtt: rtt, off: off };
+    } catch (e) { break; }
+  }
+  if (best) await setSess({ offset: Math.round(best.off), offsetRtt: best.rtt, offsetAt: Date.now() });
+  return best;
+}
+// film clock events carry this device's next seq, schema v1 and the measured clock, so a retry is ignored
+async function stamp(body) {
+  var n = ((await chrome.storage.local.get("evSeq")).evSeq || 0) + 1, s = await sess();
+  await chrome.storage.local.set({ evSeq: n });
+  body.seq = n; body.v = 1; body.clock = { offset_ms: s.offset || 0, rtt_ms: s.offsetRtt || null };
+  return body;
+}
+async function nextSig() { var n = ((await chrome.storage.local.get("sigSeq")).sigSeq || 0) + 1; await chrome.storage.local.set({ sigSeq: n }); return n; }
+async function serverNow(ms) { var s = await sess(); return Math.round((ms || Date.now()) + (s.offset || 0)); }
+
+// ---------- outbox: events are never dropped on a network blip ----------
+// One in-memory array, mirrored to local storage so a restarted worker, or a restarted browser,
+// picks up where it left off. Signed out (401) it is held, and sent after the next sign-in.
+var OUT = null, flushing = null, OUT_MAX = 5000;
+async function outbox() { if (!OUT) OUT = (await chrome.storage.local.get({ outbox: [] })).outbox || []; return OUT; }
+function saveOut() { if (OUT.length > OUT_MAX) OUT.splice(0, OUT.length - OUT_MAX); return chrome.storage.local.set({ outbox: OUT.slice() }); }
+async function post(path, body) {
+  (await outbox()).push({ path: path, body: body });
+  await saveOut();
+  flush();
+}
+function flush() {
+  if (flushing) return flushing;
+  flushing = (async function () {
+    var q = await outbox();
+    if (!(await cfg()).token) return;                                              // signed out: hold everything
+    while (q.length) {
+      try { await api(q[0].path, { body: q[0].body }); }
+      catch (e) { if (!e.status || e.status >= 500 || e.status === 429 || e.status === 401) break; }   // keep it, try again later; another 4xx is dropped
+      q.shift(); await saveOut();
+    }
+  })().finally(function () { flushing = null; });
+  return flushing;
+}
+
+// ---------- the live Watch ----------
+async function badge() {
+  var c = await cfg(), s = await sess();
+  var off = s.live && s.live.wireOff;
+  var text = !c.token ? "" : s.live ? (off ? "OFF" : s.live.playing ? "REC" : "II") : "";
+  chrome.action.setBadgeText({ text: text });
+  chrome.action.setBadgeBackgroundColor({ color: off ? "#6E4A43" : s.live && s.live.playing ? "#C8283E" : "#7A1422" });
+  try { chrome.action.setBadgeTextColor({ color: "#FFFFFF" }); } catch (e) {}
+}
+
+var statusCache = { at: 0, d: null };
+async function status(force) {
+  var c = await cfg();
+  if (!c.token) return { signedIn: false, server: base(c) };
+  if (!force && statusCache.d && Date.now() - statusCache.at < 2500) return statusCache.d;
+  var s = await sess();
+  // the ping doubles as the Watch heartbeat, so a Watch with the film paused for a long break stays open
+  var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null } });
+  if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) { await setSess({ live: null }); s.live = null; badge(); }
+  statusCache = { at: Date.now(), d: { signedIn: true, who: c.who, name: c.name, server: base(c), site: siteBase(c), devices: d.devices, watch: d.current_watch, live: s.live } };
+  return statusCache.d;
+}
+
+function label() {
+  var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  return "Chrome on " + (/win/i.test(p) ? "Windows" : /mac/i.test(p) ? "Mac" : /cros/i.test(p) ? "ChromeOS" : /linux/i.test(p) ? "Linux" : "computer");
+}
+
+var handlers = {
+  status: function (m) { return status(m.force); },
+  config: async function () { var c = await cfg(); return { server: base(c), site: siteBase(c), v3: c.v3 || V3, minMinutes: c.minMinutes, signedIn: !!c.token, who: c.who, name: c.name, lights: !!c.lights }; },
+  setLights: async function (m) { await chrome.storage.local.set({ lights: !!m.on }); return { ok: true }; },
+  // the Rack: what one Watch recorded so far, for the popup's detail view
+  summary: function (m) { return api("/api/watches/" + encodeURIComponent(+m.id) + "/summary"); },
+  // Pause or resume WIREing: the film plays on, readings in between are left out. From the chip or the popup.
+  wire: async function (m) {
+    var s = await sess(); if (!s.live) return { ok: false };
+    s.live.wireOff = !!m.off; await setSess({ live: s.live }); badge();
+    await post("/api/watches/" + s.live.id + "/signals", { items: [{ kind: m.off ? "wire_pause" : "wire_resume", wall_ms: await serverNow(m.wall_ms), media_s: m.media_s == null ? null : m.media_s, seq: await nextSig() }],
+      clock: { offset_ms: s.offset || 0, rtt_ms: s.offsetRtt || null } });
+    if (s.live.tab) chrome.tabs.sendMessage(s.live.tab, { scenapseWire: !!m.off }).catch(function () {});
+    statusCache = { at: 0, d: null };
+    return { ok: true, off: !!m.off };
+  },
+  stopFromPopup: async function () {
+    var s = await sess(); if (!s.live) return { ok: false };
+    // the film tab ends it, so the end event carries the film position; if that tab is gone, end it here
+    if (s.live.tab) { try { await chrome.tabs.sendMessage(s.live.tab, { scenapseStop: true }); return { ok: true }; } catch (e) {} }
+    return handlers.ev({ kind: "end", wall_ms: Date.now() });
+  },
+
+  // sign-in handoff: the /connect page gives the bridge a one-time code
+  claim: async function (m, sender) {
+    var c = await cfg();
+    var origin = new URL(sender.url).origin;
+    if (origin !== new URL(base(c)).origin && origin !== new URL(siteBase(c)).origin) throw new Error("This page is not your Scenapse server.");
+    var d = await api("/api/ext/claim", { body: { code: m.code, label: label() }, noAuth: true });
+    // ViewerName (V3's name for it); older servers still send watcher_name
+    var viewerName = d.viewer.viewer_name || d.viewer.watcher_name || "";
+    await chrome.storage.local.set({ token: d.token, who: viewerName, name: d.viewer.name });
+    statusCache = { at: 0, d: null }; badge(); syncClock(); flush();
+    chrome.runtime.sendMessage({ scenapseSignedIn: true }).catch(function () {});
+    return { ok: true, who: viewerName };
+  },
+  openConnect: async function (m) {
+    var c = await cfg();
+    await chrome.storage.local.set({ server: m.server || c.server });
+    c = await cfg();
+    chrome.tabs.create({ url: base(c) + "/connect?from=extension&mode=" + (m.mode === "signup" ? "signup" : "signin") });
+    return { ok: true };
+  },
+  signout: async function () {
+    try { await api("/api/signout", { method: "POST" }); } catch (e) {}
+    await chrome.storage.local.set({ token: "", who: "", name: "" }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+    return { ok: true };
+  },
+  rack: function () { return api("/api/rack?limit=9"); },
+  openSite: async function (m) {
+    // The website is V3. While it lives as an Artifact it has one address and no deep links.
+    var c = await cfg(), v3 = c.v3 || V3;
+    if (/claude\.ai\/artifact\//.test(v3)) { chrome.tabs.create({ url: v3 }); return { ok: true }; }
+    var p = typeof m.path === "string" && /^\/(?!\/)[\w\-./?=&#%]*$/.test(m.path) ? m.path : "/room.html";
+    chrome.tabs.create({ url: v3.replace(/\/+$/, "") + p }); return { ok: true };
+  },
+
+  // the film page
+  film: function (m) { return api("/api/films/resolve", { body: { title: m.title, service: m.service, service_id: m.service_id || "", url: m.url, duration_s: m.duration_s } }); },
+  // poster art for the card: fetched here so the streaming page's own rules never block it
+  art: async function (m) {
+    if (!m.src) return {};
+    var c = await cfg(), u;
+    try { u = new URL(m.src, base(c) + "/"); } catch (e) { return {}; }
+    // only our own server and the film catalogue's image host: the worker never fetches for a page
+    var ok = [new URL(base(c)).origin, new URL(siteBase(c)).origin, "https://image.tmdb.org"];
+    if (ok.indexOf(u.origin) < 0) return {};
+    try {
+      var r = await fetch(u.href, { credentials: "omit", redirect: "error" }); if (!r.ok) return {};
+      var b = await r.blob(); if (b.size > 900000 || !/^image\//.test(b.type)) return {};
+      var buf = new Uint8Array(await b.arrayBuffer()), bin = "";
+      for (var i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+      return { data: "data:" + b.type + ";base64," + btoa(bin) };
+    } catch (e) { return {}; }
+  },
+  filmPoll: function (m) { return api("/api/films/" + encodeURIComponent(m.key)); },
+  // The double tap: who in this Watch (or Splice) has armed their phone, and whether the film may roll.
+  go: async function () {
+    var s = await sess(); if (!s.live) return { error: "No Watch" };
+    try { return await api("/api/watches/" + s.live.id + "/go"); } catch (e) { return { error: e.message, status: e.status }; }
+  },
+  arm: async function (m, sender) {
+    // Yes, WIRE up: open the Watch now (the film is held), so the phone can see it and start.
+    syncClock();
+    var w = await api("/api/watches", { body: { title: m.title, url: m.url, service: m.service, duration_s: m.duration_s, media_s: m.media_s,
+      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null } });
+    await api("/api/watches/" + w.id + "/events", { body: await stamp({ kind: "pause", media_s: m.media_s, wall_ms: await serverNow(m.wall_ms) + 1, source: "extension" }) });
+    var live = { id: w.id, tab: sender.tab && sender.tab.id, title: m.title, key: m.key, service: m.service, playing: false, armed: true };
+    await setSess({ live: live }); statusCache = { at: 0, d: null }; badge();
+    return { ok: true, watch: w };
+  },
+  ev: async function (m) {
+    var s = await sess(); if (!s.live) return { ok: false };
+    if (["start", "play", "resume", "pause", "stall", "seek", "sync", "end"].indexOf(m.kind) < 0) return { ok: false };
+    var body = { kind: m.kind === "start" ? "play" : m.kind, media_s: m.media_s, wall_ms: await serverNow(m.wall_ms), from_s: m.from_s, rate: m.rate, source: "extension" };
+    if (m.kind === "play" || m.kind === "resume" || m.kind === "start") s.live.playing = true, s.live.armed = false;
+    if (m.kind === "pause" || m.kind === "stall") s.live.playing = false;
+    var id = s.live.id;
+    if (m.kind === "end") s.live = null;
+    await setSess({ live: s.live }); badge();
+    await post("/api/watches/" + id + "/events", await stamp(body));
+    return { ok: true };
+  },
+  sig: async function (m) {
+    var s = await sess(); if (!s.live) return { ok: false };
+    // each signal gets this device's next seq, so a retried batch can never be counted twice
+    var items = [];
+    for (var i = 0; i < m.items.length; i++) { var x = m.items[i]; x.wall_ms = await serverNow(x.wall_ms); x.seq = await nextSig(); items.push(x); }
+    await post("/api/watches/" + s.live.id + "/signals", { items: items, clock: { offset_ms: s.offset || 0, rtt_ms: s.offsetRtt || null } });
+    return { ok: true };
+  },
+  // subtitle lines the viewer had on screen, with film time: the film's own words, for the scene map
+  captions: async function (m) {
+    var s = await sess(); if (!s.live || !Array.isArray(m.items)) return { ok: false };
+    var items = m.items.slice(0, 200).map(function (x) { return { media_s: +x.media_s || 0, text: String(x.text || "").slice(0, 300) }; }).filter(function (x) { return x.text; });
+    if (items.length) await post("/api/watches/" + s.live.id + "/captions", { items: items });
+    return { ok: true };
+  },
+  pre: async function (m) {
+    var s = await sess(); if (!s.live) return { ok: false };
+    await post("/api/watches/" + s.live.id + "/prewatch", { items: m.items });
+    return { ok: true };
+  },
+  cancel: async function (m) {
+    // the viewer closed the setup before the film started: end the empty Watch
+    var s = await sess(); if (!s.live) return { ok: true };
+    var id = s.live.id; await setSess({ live: null }); badge();
+    await post("/api/watches/" + id + "/events", await stamp({ kind: "end", wall_ms: await serverNow(), source: "extension" }));
+    return { ok: true };
+  },
+  stop: async function () { return handlers.ev({ kind: "end", wall_ms: Date.now() }); },
+  live: async function () { var s = await sess(); return { live: s.live }; },
+
+  siteFor: async function (m) {
+    var c = await cfg(), u = new URL(m.url), all = SITES.concat(c.custom);
+    var hit = all.find(function (s) {
+      return c.sites.indexOf(s.id) >= 0 && s.matches.some(function (p) {
+        var host = p.split("://")[1].split("/")[0];
+        return host === "*" || (host.indexOf("*.") === 0 ? (u.hostname === host.slice(2) || u.hostname.endsWith(host.slice(1))) : u.hostname === host);
+      });
+    });
+    return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token };
+  },
+
+  // streaming list
+  sites: async function () { var c = await cfg(); return { sites: SITES, on: c.sites, custom: c.custom, minMinutes: c.minMinutes }; },
+  setSite: async function (m) { await applySite(m.id, m.on, m.custom); return handlers.sites(); },
+  setMin: async function (m) { await chrome.storage.local.set({ minMinutes: Math.max(1, Math.min(60, +m.minMinutes || 10)) }); return { ok: true }; }
+};
+
+// Handlers that read and write the live Watch or the outbox run one at a time, in arrival order,
+// so two quick events (a seek and the play after it) can never overwrite each other.
+var SERIAL = { arm: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, signout: 1, setSite: 1, wire: 1, stopFromPopup: 1 };
+var chain = Promise.resolve();
+// Sign-in, sign-out and settings only answer the extension's own pages (popup, welcome), never a
+// content script running inside a streaming page.
+var PRIVATE = { openConnect: 1, signout: 1, setSite: 1, setMin: 1, config: 1, sites: 1, rack: 1, summary: 1, setLights: 1, stopFromPopup: 1 };
+var OWN = chrome.runtime.getURL("");
+chrome.runtime.onMessage.addListener(function (m, sender, reply) {
+  if (!m || !m.sc || !handlers[m.sc]) return;
+  if (PRIVATE[m.sc] && !(sender && sender.url && sender.url.indexOf(OWN) === 0)) { reply({ error: "Not allowed here." }); return; }
+  var run = function () { return Promise.resolve(handlers[m.sc](m, sender)); };
+  var p = SERIAL[m.sc] ? (chain = chain.then(run, run)) : run();
+  p.then(reply, function (e) { reply({ error: e.message || String(e) }); });
+  return true;
+});
+
+// ---------- which sites the film script runs on ----------
+// Each service is opt-in. The popup asks Chrome for that site's permission, then the film script
+// is registered for it, and added at once to tabs already open there.
+async function applySite(id, on, custom) {
+  var c = await cfg(), list = c.sites.slice(), cust = c.custom.slice();
+  var def = SITES.find(function (s) { return s.id === id; });
+  if (!def && custom) { def = { id: id, name: custom.name, matches: custom.matches }; if (on && !cust.some(function (x) { return x.id === id; })) cust.push(def); }
+  if (!def) def = cust.find(function (x) { return x.id === id; });
+  if (!def) throw new Error("Unknown site.");
+  if (on && list.indexOf(id) < 0) list.push(id);
+  if (!on) { list = list.filter(function (x) { return x !== id; }); if (!SITES.some(function (s) { return s.id === id; })) cust = cust.filter(function (x) { return x.id !== id; }); }
+  await chrome.storage.local.set({ sites: list, custom: cust });
+  await syncScripts();
+  if (on) {
+    var tabs = await chrome.tabs.query({ url: def.matches });
+    for (var i = 0; i < tabs.length; i++) {
+      try { await chrome.scripting.executeScript({ target: { tabId: tabs[i].id, allFrames: true }, files: ["content/film.js"] }); } catch (e) {}
+    }
+  } else {
+    try { await chrome.permissions.remove({ origins: def.matches }); } catch (e) {}
+  }
+}
+async function syncScripts() {
+  var c = await cfg();
+  var all = SITES.concat(c.custom), want = [];
+  for (var i = 0; i < all.length; i++) {
+    var s = all[i];
+    if (c.sites.indexOf(s.id) < 0) continue;
+    if (!(await chrome.permissions.contains({ origins: s.matches }))) continue;   // permission taken away in Chrome settings
+    want.push({ id: "film-" + s.id, matches: s.matches, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+  }
+  var have = (await chrome.scripting.getRegisteredContentScripts()).map(function (x) { return x.id; }).filter(function (x) { return x.indexOf("film-") === 0; });
+  if (have.length) await chrome.scripting.unregisterContentScripts({ ids: have });
+  if (want.length) await chrome.scripting.registerContentScripts(want);
+}
+
+// ---------- keep checked in; retry the outbox ----------
+chrome.alarms.create("tick", { periodInMinutes: 0.5 });
+chrome.alarms.onAlarm.addListener(async function (a) {
+  if (a.name !== "tick") return;
+  var c = await cfg(); if (!c.token) return;
+  try { await status(true); } catch (e) {}
+  flush();
+  var s = await sess(); if (s.live && Date.now() - s.offsetAt > 10 * 60 * 1000) syncClock();
+});
+chrome.runtime.onStartup.addListener(function () { badge(); syncScripts(); });
+chrome.runtime.onInstalled.addListener(function (d) {
+  badge(); syncScripts();
+  // first run: ask "sign in or create an account" in a tab, the same screen the toolbar button shows
+  if (d.reason === "install") chrome.tabs.create({ url: "popup/popup.html?welcome=1" });
+});

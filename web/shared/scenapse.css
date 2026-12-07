@@ -1,0 +1,269 @@
+/* Scenapse full build v1: shared tokens + app bar.
+   VOICE  a cinema at night: velvet, blush light, peach for the body.
+   IDEA   the header is the theatre wall; a peach rail is where the curtain hangs.
+   COLOUR Unspoken peach #FFB08E, Spoken blush #F3E3E0, Splice marquee amber #FFC94D, velvet #7A1422, house dark #120809.
+   TYPE   Bricolage Grotesque display, Instrument Sans body, Space Mono labels, Urbanist 300 only in the wordmark.
+   LAYOUT 56px wall; logo left, ROOM HOUSE BOOTH centred, WIRE check + lights + you on the right. */
+:root{
+  --velvet:#7A1422;--house:#120809;--well:#0A0405;--stage:#0B0506;--wine:#2A0A10;
+  --blush:#F3E3E0;--peach:#FFB08E;--red:#E0485A;--red-btn:#C8283E;--red-ink:#B01E34;
+  /* signals: one meaning everywhere */
+  --unspoken:#FFB08E;--spoken:#F3E3E0;--splice:#FFC94D;--world:#A68C88;
+  /* on lights-on paper the same signals become inks */
+  --unspoken-ink:#B5481F;--spoken-ink:#2A0A10;--splice-ink:#8A5A00;
+  --paper:#F5DDD2;--card:#FBF2EC;--card2:#FFFDFB;--ink:#2A0A10;--ink-muted:#6E4A43;
+  --fg:#F3E3E0;--muted:rgba(243,227,224,.7);--line:rgba(243,227,224,.13);
+  --accent:#E0485A;--btn:#C8283E;--btn-fg:#F3E3E0;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;
+  --mono:"Space Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;--wordmark:Urbanist,system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --sec:clamp(64px,7vw,104px);--gutter:max(clamp(20px,3.4vw,48px),env(safe-area-inset-left,0px));--bar:56px
+}
+@media (max-width:640px){:root{--sec:60px}}
+/* page to page: one quiet cross-fade between Scenapse pages (Chrome 126+, ignored elsewhere) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.45,0,.25,1)}
+html.sc-lights-x::view-transition-old(root),html.sc-lights-x::view-transition-new(root){animation-duration:.8s}
+/* direction of travel: tabs slide, a cassette comes forward as the next window (types set in kit.js) */
+@keyframes sc-out-l{to{transform:translateX(-7%);opacity:0}}@keyframes sc-in-r{from{transform:translateX(7%);opacity:0}}
+@keyframes sc-out-r{to{transform:translateX(7%);opacity:0}}@keyframes sc-in-l{from{transform:translateX(-7%);opacity:0}}
+@keyframes sc-full-out-l{to{transform:translateX(-100%)}}@keyframes sc-full-in-r{from{transform:translateX(100%)}}
+@keyframes sc-full-out-r{to{transform:translateX(100%)}}@keyframes sc-full-in-l{from{transform:translateX(-100%)}}
+@keyframes sc-rise{from{transform:translateY(5%) scale(.985);opacity:0}}@keyframes sc-sink{to{transform:translateY(5%) scale(.985);opacity:0}}
+@keyframes sc-hold{to{opacity:.6}}
+html:active-view-transition-type(sc-fwd)::view-transition-old(root),html[data-sc-dir="sc-fwd"]::view-transition-old(root){animation:.46s cubic-bezier(.3,.7,.2,1) both sc-full-out-l}
+html:active-view-transition-type(sc-fwd)::view-transition-new(root),html[data-sc-dir="sc-fwd"]::view-transition-new(root){animation:.46s cubic-bezier(.3,.7,.2,1) both sc-full-in-r}
+html:active-view-transition-type(sc-back)::view-transition-old(root),html[data-sc-dir="sc-back"]::view-transition-old(root){animation:.46s cubic-bezier(.3,.7,.2,1) both sc-full-out-r}
+html:active-view-transition-type(sc-back)::view-transition-new(root),html[data-sc-dir="sc-back"]::view-transition-new(root){animation:.46s cubic-bezier(.3,.7,.2,1) both sc-full-in-l}
+html:active-view-transition-type(sc-in)::view-transition-old(root){animation:.4s ease both sc-hold}
+html:active-view-transition-type(sc-in)::view-transition-new(root){animation:.44s cubic-bezier(.2,.8,.2,1) both sc-rise}
+html:active-view-transition-type(sc-out)::view-transition-old(root){animation:.34s cubic-bezier(.4,0,.6,1) both sc-sink;z-index:1}
+html:active-view-transition-type(sc-out)::view-transition-new(root){animation:none}
+html:active-view-transition-type(sc-fwd,sc-back,sc-in,sc-out)::view-transition-group(root){background:#120809}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* ---------- the wall ---------- */
+.sc-bar{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bar);margin:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));
+  background:#120809;color:#F3E3E0;box-shadow:0 1px 0 rgba(255,176,142,.45);font:500 15px/1.2 var(--body);
+  -webkit-font-smoothing:antialiased;view-transition-name:sc-bar}
+:root.lights .sc-bar{background:#7A1422;box-shadow:0 1px 0 rgba(255,176,142,.85)}
+.sc-bar[hidden]{display:none}
+.sc-bar a{color:inherit;text-decoration:none}
+.sc-bar button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sc-bar :focus-visible{outline:2px solid #FFB08E;outline-offset:3px;border-radius:8px}
+
+/* logo: the landing V1.3 mark (mirrored) + Urbanist reel wordmark */
+.sc-mark{--mk-body:#C8283E;--mk-a:#FFB08E;--mk-b:#F3E3E0;justify-self:start;display:flex;align-items:center;gap:9px;min-height:44px}
+:root.lights .sc-mark{--mk-body:#F3E3E0}
+.sc-mark>svg{width:48px;height:32px;flex:none}
+.sc-mark .rwm{position:relative;display:inline-block;white-space:nowrap;font:300 1.8rem/1.2 var(--wordmark);letter-spacing:.005em;color:#F3E3E0}
+.sc-mark .rwm .rw-ap{color:#FFB08E}
+.sc-mark .rwm .rw-slot{color:transparent}
+.sc-mark .rwm .rw-ink{position:relative;z-index:2}
+.sc-mark .rwm .rw-a{margin-right:.08em}
+.sc-mark .rwm .rw-bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+.sc-mark .rwm svg.rwm-s{position:absolute;left:0;top:0;width:auto;height:auto;overflow:visible;pointer-events:none;z-index:1}
+
+/* the three shows: marquee titles, a row of bulbs under the one that is on */
+.sc-tabs{display:flex;align-items:center;gap:2px;justify-self:center}
+.sc-tabs a{position:relative;display:block;font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;padding:13px 16px 17px 18px;color:rgba(243,227,224,.72);transition:color .2s}
+.sc-tabs a:hover{color:#F3E3E0}
+:root.lights .sc-tabs a:not([aria-current="page"]):hover{color:#FFB08E}
+.sc-tabs a[aria-current="page"]{color:#FFF1EA}
+.sc-tabs a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:12px;bottom:6px;height:5px;background:radial-gradient(circle,#FFB08E 0 2px,transparent 2.6px) 0 0/10px 5px;background-repeat:space no-repeat}
+.sc-tabs a+a::before{content:"";position:absolute;left:-2px;top:50%;width:3px;height:3px;margin-top:-3px;border-radius:50%;background:rgba(243,227,224,.4)}
+
+.sc-end{justify-self:end;display:flex;align-items:center;gap:14px}
+/* WIRE check: three bulbs, details on hover or tap */
+.sc-rdw{position:relative}
+.sc-bar .sc-rdy{display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 12px;border-radius:99px;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,176,142,.42);font:600 13px/1 var(--body)!important;white-space:nowrap;transition:background .2s,box-shadow .2s}
+.sc-bar .sc-rdy b{font-weight:600;line-height:1;transform:translateY(-.5px)}
+.sc-bar .sc-rdy:hover,.sc-bar .sc-rdy[aria-expanded="true"]{background:rgba(255,176,142,.12);box-shadow:inset 0 0 0 1px rgba(255,176,142,.7)}
+@media (max-width:640px){.sc-bar .sc-rdy{padding:0 11px;gap:0}}
+.sc-bulbs{display:inline-flex;gap:5px}
+.sc-bulbs i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.55)}
+.sc-bulbs i.on{background:#FFB08E;box-shadow:none}
+.sc-pop{position:absolute;right:-6px;top:calc(100% + 12px);z-index:3;width:min(400px,calc(100vw - 32px));padding:22px;border-radius:22px;background:#1A0B0E;color:#F3E3E0;
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.7),0 0 0 1px rgba(243,227,224,.12);text-align:left;animation:sc-in .22s cubic-bezier(.2,.9,.2,1)}
+:root.lights .sc-pop{background:#FFFDFB;color:#2A0A10;box-shadow:0 30px 60px -24px rgba(42,10,16,.45),0 0 0 1px rgba(42,10,16,.1)}
+.sc-pop[hidden]{display:none}
+.sc-pop::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.sc-pop h3{margin:0 0 4px;font:700 20px/1.15 var(--display);letter-spacing:-.02em}
+.sc-pop p{margin:0 0 14px;font:500 15px/1.4 var(--body);color:rgba(243,227,224,.72)}
+:root.lights .sc-pop p{color:#6E4A43}
+.sc-pop p b{display:inline;font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;color:#FFB08E}
+:root.lights .sc-pop p b{color:#B5481F}
+.sc-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(243,227,224,.055)}
+.sc-row+.sc-row{margin-top:6px}
+:root.lights .sc-row{background:#F5DDD2}
+.sc-row svg{width:40px;height:40px;padding:9px;border-radius:12px;background:#7A1422;color:#F3E3E0}
+.sc-row b{display:block;font:600 15px/1.25 var(--body)}
+.sc-row small{display:block;font:500 13px/1.3 var(--body);color:rgba(243,227,224,.6)}
+:root.lights .sc-row small{color:#6E4A43}
+.sc-row em{font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#FFB08E}
+:root.lights .sc-row em{color:#B5481F}
+@keyframes sc-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* house lights: the projector. Beam runs while the lights are off. */
+.sc-lights{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;padding:4px 2px;border-radius:10px;color:rgba(243,227,224,.72)!important;transition:color .5s}
+.sc-lights:hover{color:#F3E3E0!important}
+.sc-lights svg{width:58px;height:29px;flex:none;overflow:visible}
+.sc-lights .reel{transform-box:fill-box;transform-origin:center;animation:sc-reel 2.6s linear infinite}
+.sc-lights .beam{transform-box:fill-box;transform-origin:100% 50%;transition:opacity .45s,transform .45s var(--ease);animation:sc-beam 3.2s ease-in-out infinite}
+.sc-lights[aria-checked="true"]{color:#FFF6F3!important}
+.sc-lights[aria-checked="true"] .reel{animation-play-state:paused}
+.sc-lights[aria-checked="true"] .beam{opacity:0;transform:scaleX(.2);animation:none}
+@keyframes sc-reel{to{transform:rotate(360deg)}}
+@keyframes sc-beam{0%,100%{opacity:.85}50%{opacity:.6}}
+.sc-me{width:36px;height:36px;border-radius:50%;background:#F3E3E0;color:#7A1422;display:grid;place-items:center;font:700 15px var(--display)}
+
+@media (max-width:860px){
+  .sc-bar .sc-rdy b{display:none}.sc-bar .sc-rdy{padding:0 11px;gap:0}
+  .sc-tabs a{padding:13px 10px 17px 12px;font-size:12px;letter-spacing:.14em}
+}
+@media (max-width:640px){
+  .sc-bar{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+  .sc-mark .rwm{display:none}
+  .sc-mark>svg{width:42px;height:28px}
+  .sc-tabs a{padding:13px 6px 17px 8px;font-size:11px;letter-spacing:.08em}
+  .sc-tabs a[aria-current="page"]::after{left:6px;right:4px}
+  .sc-end{gap:8px}.sc-me{display:none}
+  .sc-lights svg{width:44px}
+  .sc-pop{position:fixed;left:16px;right:16px;top:calc(var(--bar) + 8px);width:auto}
+}
+@media (max-width:380px){.sc-rdw{display:none}}
+@media (prefers-reduced-motion:reduce){.sc-lights .reel,.sc-lights .beam{animation:none}.sc-pop{animation:none}}
+
+/* ---------- the scrollbar: part of the room, not the browser ---------- */
+html{--sb-track:#120809;--sb-thumb:#6A1220;--sb-hover:#FFB08E}
+html.lights{--sb-track:#F1D6CA;--sb-thumb:rgba(122,20,34,.42);--sb-hover:#7A1422}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb-track)}
+::-webkit-scrollbar-thumb{background:var(--sb-thumb);background-clip:padding-box;border:3px solid transparent;border-radius:99px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--sb-hover);background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--sb-thumb) var(--sb-track);scrollbar-width:thin}}
+
+/* ---- v1.8 app bar: tabs are icons, the open tab is its word in one fixed slot; Ready to WIRE is the two reels ---- */
+.sc-tabs{gap:6px}
+.sc-tabs a{display:grid;place-items:center;width:48px;height:44px;padding:0 0 4px;border-radius:12px;transition:color .2s,background-color .2s}
+.sc-tabs a[aria-current="page"]{width:104px;padding:0 0 4px .2em}
+.sc-tabs .sc-ti{width:26px;height:26px;display:block}
+.sc-tabs .sc-tw{display:none}
+.sc-tabs a[aria-current="page"] .sc-ti{display:none}.sc-tabs a[aria-current="page"] .sc-tw{display:block}
+.sc-tabs a[aria-current="page"]::after{left:50%;right:auto;width:46px;margin-left:-23px;bottom:5px}
+.sc-tabs a+a::before{left:-5px}
+@media (hover:hover){.sc-tabs a:not([aria-current="page"]):hover{background:rgba(243,227,224,.1)}
+  .sc-tabs a:not([aria-current="page"])::after{content:attr(data-n);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% -4px;padding:6px 10px;border-radius:8px;background:#1A0B0E;color:#F3E3E0;font:700 10px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,translate .15s;box-shadow:0 0 0 1px rgba(243,227,224,.14)}
+  .sc-tabs a:not([aria-current="page"]):hover::after,.sc-tabs a:not([aria-current="page"]):focus-visible::after{opacity:1;translate:-50% 0}}
+.sc-tabs a:active{transform:scale(.96)}
+.sc-bar .sc-rdy{gap:10px;height:36px;padding:0 15px 0 11px;background:rgba(255,176,142,.13);box-shadow:none;color:#FFD9C7;font:700 11px/1 var(--display)!important;letter-spacing:.16em;text-transform:uppercase}
+.sc-bar .sc-rdy b{font-weight:700;transform:none}
+.sc-bar .sc-rdy:hover,.sc-bar .sc-rdy[aria-expanded="true"]{background:rgba(255,176,142,.24);box-shadow:none}
+.sc-rr{width:34px;height:16px;display:block;overflow:visible;color:#FFB08E;flex:none}
+.sc-rr .rh{animation:scrr 7s linear infinite}
+@keyframes scrr{to{transform:rotate(360deg)}}
+@media (max-width:900px){.sc-bar .sc-rdy{padding:0 9px;gap:0}}
+@media (max-width:640px){.sc-tabs{gap:2px}.sc-tabs a{width:42px;padding:0 0 4px}.sc-tabs a[aria-current="page"]{width:74px;padding:0 0 4px .14em}.sc-tabs a[aria-current="page"]::after{width:36px;margin-left:-18px}.sc-tabs a+a::before{left:-2px}
+  .sc-bar .sc-rdy{height:36px;padding:0 9px}}
+@media (prefers-reduced-motion:reduce){.sc-rr .rh{animation:none}}
+.sc-bar .sc-pop .sc-row{padding:10px 14px 10px 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}.sc-bar .sc-pop .sc-row em{justify-self:end;margin-left:auto}.sc-bar .sc-pop .sc-row svg{width:40px;height:40px}
+.sc-lights svg{width:50px;height:25px}
+@media (max-width:640px){.sc-lights svg{width:44px;height:22px}}
+@media (min-width:641px){.sc-lights{margin-left:10px}}
+/* the tabs are ONE segmented control (his asks: "make them look like" tab sections; "a minimized icon for the opened tab"):
+   a single track, the open tab a filled pill with its small icon and its word, the others icon only. Fixed slots, so nothing shifts. */
+.sc-tabs{gap:2px;padding:4px;border-radius:999px;background:rgba(243,227,224,.07);box-shadow:inset 0 0 0 1px rgba(243,227,224,.16)}
+:root.lights .sc-tabs{background:rgba(20,4,8,.24);box-shadow:inset 0 0 0 1px rgba(243,227,224,.2)}
+.sc-tabs a{width:52px;height:40px;padding:0;border-radius:999px;color:rgba(243,227,224,.78)}
+.sc-tabs a .sc-ti{width:23px;height:23px}
+.sc-tabs a+a::before{content:none}
+.sc-tabs a[aria-current="page"]{display:flex;align-items:center;justify-content:center;gap:8px;width:118px;padding:0 4px 0 0;background:#F3E3E0;color:#2A0A10;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 14px -8px rgba(0,0,0,.7)}
+:root.lights .sc-tabs a[aria-current="page"]{color:#2A0A10}
+.sc-tabs a[aria-current="page"] .sc-ti{display:block;width:18px;height:18px;flex:none;stroke-width:2;color:#B01E34}
+.sc-tabs a[aria-current="page"] .sc-tw{display:block;padding-top:1px}
+.sc-tabs a[aria-current="page"]::after{content:none}
+@media (hover:hover){.sc-tabs a:not([aria-current="page"]):hover{background:rgba(243,227,224,.14);color:#FFF1EA}:root.lights .sc-tabs a:not([aria-current="page"]):hover{color:#FFF1EA}}
+@media (max-width:640px){.sc-tabs{gap:0;padding:3px}.sc-tabs a{width:44px;height:44px;padding:0}.sc-tabs a .sc-ti{width:22px;height:22px}
+ .sc-tabs a[aria-current="page"]{width:90px;gap:5px;padding:0 2px 0 0}.sc-tabs a[aria-current="page"] .sc-ti{width:15px;height:15px}.sc-tabs a[aria-current="page"]::after{content:none}}
+
+/* ---------- v2, phones: no top bar. The reel wordmark is a plain header that scrolls away with the page; the tab selector floats at the
+   foot of the screen, with the three dots key on the same row (Ready to WIRE first, then the house lights). Desktop is untouched. ---------- */
+.sc-more,.sc-scrim,.sc-lseg,.sc-wl{display:none}
+.sc-who{display:contents}
+@media (max-width:640px){
+  :root{--tabh:50px;--tabb:calc(12px + env(safe-area-inset-bottom,0px));--tabclear:calc(var(--tabh) + var(--tabb) + 14px)}
+  .sc-bar,:root.lights .sc-bar{position:absolute;display:flex;justify-content:center;align-items:center;padding:0 16px;background:none;box-shadow:none;--wm-a:#F3E3E0;--wm-b:#FFB08E}
+  :root.lights .sc-bar{--wm-a:#7A1422;--wm-b:#B5481F}
+  :root{--tabfade:#120809}:root.lights{--tabfade:#F0D6CA}
+  /* safe areas: under a notch or a translucent status bar the wordmark starts below it, and every page's own top spacing follows */
+  :root{--bar:calc(56px + env(safe-area-inset-top,0px))}
+  .sc-bar,:root.lights .sc-bar{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+  .sc-mark{justify-self:center}.sc-mark>svg{display:none}
+  .sc-mark .rwm{display:inline-block;font-size:1.72rem;color:var(--wm-a)}.sc-mark .rwm .rw-ap{color:var(--wm-b)}
+  /* the floating selector */
+  .sc-tabs{justify-self:normal;position:fixed;z-index:61;left:max(12px,env(safe-area-inset-left,0px));right:calc(max(12px,env(safe-area-inset-right,0px)) + var(--tabh) + 10px);bottom:var(--tabb);gap:2px;padding:3px;height:var(--tabh);box-sizing:border-box;
+    background:rgba(26,11,14,.96);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    box-shadow:inset 0 0 0 1px rgba(243,227,224,.16),0 16px 30px -14px rgba(8,1,3,.75)}
+  :root.lights .sc-tabs{background:rgba(122,20,34,.98);box-shadow:inset 0 0 0 1px rgba(243,227,224,.2),0 16px 30px -16px rgba(60,10,16,.6)}
+  .sc-tabs a{flex:1 1 0;width:auto;height:44px}.sc-tabs a[aria-current="page"]{flex:1.7 1 0;width:auto;gap:6px}
+  .sc-more{display:grid;place-items:center;position:fixed;z-index:61;right:max(12px,env(safe-area-inset-right,0px));bottom:var(--tabb);width:var(--tabh);height:var(--tabh);border-radius:50%;
+    background:rgba(26,11,14,.96)!important;color:#F3E3E0!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    box-shadow:inset 0 0 0 1px rgba(243,227,224,.16),0 16px 30px -14px rgba(8,1,3,.75);-webkit-tap-highlight-color:transparent;transition:transform .15s,background-color .2s}
+  :root.lights .sc-more{background:rgba(122,20,34,.98)!important;box-shadow:inset 0 0 0 1px rgba(243,227,224,.2),0 16px 30px -16px rgba(60,10,16,.6)}
+  .sc-more svg{width:24px;height:24px;fill:currentColor}.sc-more:active{transform:scale(.93)}
+  .sc-bar.more .sc-more{background:#F3E3E0!important;color:#7A1422!important}
+  /* the page fades out under the selector instead of ending in a hard line */
+  .sc-bar::after{content:"";position:fixed;z-index:58;left:0;right:0;bottom:0;height:calc(var(--tabclear) + 26px);pointer-events:none;background:linear-gradient(to top,var(--tabfade) 0,color-mix(in srgb,var(--tabfade) 78%,transparent) 48%,transparent)}
+  html.imm-ui .sc-bar::after{opacity:0}
+  /* the sheet the three dots open */
+  .sc-scrim{display:block;position:fixed;inset:0;z-index:59;background:rgba(8,1,3,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+  .sc-bar.more .sc-scrim{opacity:1;pointer-events:auto}
+  .sc-end{justify-self:normal;position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--tabb) + var(--tabh) + 10px);
+    display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 18px 16px;border-radius:26px;background:#1A0B0E;color:#F3E3E0;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(243,227,224,.12);max-height:calc(100svh - var(--tabclear) - 40px);overflow:auto;
+    opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);transform-origin:100% 100%;transition:opacity .22s,transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s .28s}
+  :root.lights .sc-end{background:#FFFDFB;color:#2A0A10;box-shadow:0 30px 60px -24px rgba(42,10,16,.45),inset 0 0 0 1px rgba(42,10,16,.1)}
+  .sc-bar.more .sc-end{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+  .sc-end .sc-rdw{display:block}.sc-bar .sc-end .sc-rdy{display:none}
+  .sc-end .sc-pop,.sc-end .sc-pop[hidden]{display:block!important;position:static;width:auto;padding:0;border-radius:0;background:none;box-shadow:none;animation:none;color:inherit}
+  .sc-end .sc-pop::before{content:none}
+  /* a Watch that is running: its key leads the sheet, and the three dots carry a small live light */
+  .sc-bar .sc-end .sc-rdy.wwlive{display:inline-flex;align-self:flex-start;height:44px;padding:0 16px 0 12px}.sc-bar .sc-end .sc-rdy.wwlive b{display:inline}
+  .sc-bar:has(.sc-rdy.wwlive) .sc-more::after{content:"";position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#FFB08E;box-shadow:0 0 0 3px rgba(26,11,14,.9);animation:sc-live 1.4s ease-in-out infinite}
+  .sc-end>.sc-lights{display:none}
+  .sc-lseg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(243,227,224,.12)}
+  :root.lights .sc-lseg,:root.lights .sc-who{border-color:rgba(42,10,16,.12)}
+  .sc-lk,.sc-wl{font:600 15px/1.2 var(--body)}
+  .sc-lst{display:block;margin-top:5px;font:700 11px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:#FFB08E}
+  :root.lights .sc-lst{color:#B5481F}
+  /* the projector is the switch: running with its beam in the dark, at rest with the lights on */
+  .sc-bar .sc-lproj{justify-content:center;width:116px;height:56px;min-height:56px;padding:0 16px;border-radius:999px;background:rgba(243,227,224,.07);box-shadow:inset 0 0 0 1px rgba(243,227,224,.18);transition:background-color .25s,box-shadow .25s,transform .15s,color .5s}
+  .sc-bar .sc-lproj svg{width:66px;height:33px}
+  .sc-bar .sc-lproj:active{transform:scale(.96)}
+  :root.lights .sc-bar .sc-lproj{background:#F5DDD2;box-shadow:inset 0 0 0 1px rgba(122,20,34,.16);color:#7A1422!important}
+  @media (hover:hover){.sc-bar .sc-lproj:hover{background:rgba(243,227,224,.13)}:root.lights .sc-bar .sc-lproj:hover{background:#F0CFC2}}
+  .sc-who{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(243,227,224,.12)}
+  .sc-who .sc-me{display:grid;order:2}.sc-wl{display:block}
+  :root.lights .sc-who .sc-me{background:#7A1422;color:#F3E3E0}
+  /* an opened cassette that fills the screen owns the whole screen: the selector steps down out of the way and comes back with the page */
+  .sc-tabs,.sc-more,.sc-mark{transition:opacity .3s,translate .45s cubic-bezier(.2,.7,.2,1),transform .15s,background-color .2s}
+  html.imm-ui .sc-bar{transform:none!important;pointer-events:none}
+  html.imm-ui .sc-tabs,html.imm-ui .sc-more{opacity:0;pointer-events:none;translate:0 140%}
+  html.imm-ui .sc-mark{opacity:0;pointer-events:none}
+  /* the apse: a flat velvet head, then a low vault springing from two short piers at the screen edges, so it reads as architecture. One edge, flat colour, no line, shadow or shading; the page ground fills the vault. It scrolls away with the page */
+  :root{--apse-r:calc((100vw - 32px) * .06);--bar:calc(64px + env(safe-area-inset-top,0px))}
+  .sc-bar,:root.lights .sc-bar{height:calc(48px + env(safe-area-inset-top,0px));min-height:0;--wm-a:#F3E3E0;--wm-b:#FFB08E}
+  .sc-bar::before,:root.lights .sc-bar::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(100% + var(--apse-r));pointer-events:none;transition:opacity .3s;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V10Q50 -10 0 10Z' fill='%237A1422'/%3E%3C/svg%3E") 50% 100%/calc(100% - 32px) var(--apse-r) no-repeat,
+      linear-gradient(#7A1422,#7A1422) 0 100%/16px var(--apse-r) no-repeat,
+      linear-gradient(#7A1422,#7A1422) 100% 100%/16px var(--apse-r) no-repeat,
+      linear-gradient(#7A1422,#7A1422) 0 0/100% calc(100% - var(--apse-r) + .5px) no-repeat}
+  html.imm-ui .sc-bar::before{opacity:0}
+  /* nothing is trapped under the selector */
+  body:has(>.sc-bar:not([hidden])){padding-bottom:var(--tabclear)}
+  html.sc-more-on{overflow:hidden}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){.sc-end,.sc-scrim{transition:none}}
+@keyframes sc-live{50%{opacity:.35}}

@@ -1,0 +1,161 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "without a shift",
+    "line": "\"hit hardest\", and held you.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": \"2 min 34 s\", \"unit\": \"without a shift\", \"line\": \"\\\"hit hardest\\\", and held you.\", \"proof\": [\"s16\"]}",
+   "ms": 29625,
+   "in_tok": 1660,
+   "out_tok": 49
+  },
+  "w02": {
+   "out": {
+    "footing": "seen",
+    "stat": "1 s",
+    "unit": "after the message ends",
+    "line": "I think Aditya saying come home caught you.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"1 s\", \"unit\": \"after the message ends\", \"line\": \"I think Aditya saying come home caught you.\", \"proof\": [\"s17\"]}",
+   "ms": 18522,
+   "in_tok": 1711,
+   "out_tok": 48
+  },
+  "w03": {
+   "out": {
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "Sakshi and Aditya's fight seems to have held you completely. Maybe her walking out right after the pregnancy news caught you, though you said nothing about it.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"6 min 10 s\", \"unit\": \"without a shift\", \"line\": \"Sakshi and Aditya's fight seems to have held you completely. Maybe her walking out right after the pregnancy news caught you, though you said nothing about it.\", \"proof\": [\"s7\"]}",
+   "ms": 10700,
+   "in_tok": 1633,
+   "out_tok": 74
+  },
+  "w04": {
+   "out": {
+    "footing": "seen",
+    "stat": "1:12:45",
+    "unit": "near the end, without a shift",
+    "line": "That wedding remix deal seems to have reached you near the end. Maybe watching them sign did more than the label boss's demand. Did it?",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"1:12:45\", \"unit\": \"near the end, without a shift\", \"line\": \"That wedding remix deal seems to have reached you near the end. Maybe watching them sign did more than the label boss's demand. Did it?\", \"proof\": [\"s10\"]}",
+   "ms": 77496,
+   "in_tok": 1759,
+   "out_tok": 77
+  },
+  "w05": {
+   "out": {
+    "footing": "known",
+    "stat": "4 scenes",
+    "unit": "with movement, from the contest on",
+    "line": "From the contest decision through meeting the rival band, the film let you drift. You said \"The last stretch felt slow\", and it shows.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": \"4 scenes\", \"unit\": \"with movement, from the contest on\", \"line\": \"From the contest decision through meeting the rival band, the film let you drift. You said \\\"The last stretch felt slow\\\", and it shows.\", \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"]}",
+   "ms": 20094,
+   "in_tok": 2038,
+   "out_tok": 86
+  },
+  "w06": {
+   "out": {
+    "footing": "known",
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return caught you, before the contest stretch let you drift.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": null, \"unit\": null, \"line\": \"Aditya's return caught you, before the contest stretch let you drift.\", \"proof\": [\"s16\", \"s21\"]}",
+   "ms": 13781,
+   "in_tok": 1956,
+   "out_tok": 53
+  },
+  "w07": {
+   "out": {
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "without a shift in Sakshi's scene",
+    "line": "Aditya's return \"hit hardest\"; maybe Sakshi leaving after her news held you too.",
+    "proof": [
+     "s16",
+     "s7"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"6 min 10 s\", \"unit\": \"without a shift in Sakshi's scene\", \"line\": \"Aditya's return \\\"hit hardest\\\"; maybe Sakshi leaving after her news held you too.\", \"proof\": [\"s16\", \"s7\"]}",
+   "ms": 63246,
+   "in_tok": 1864,
+   "out_tok": 71
+  },
+  "w08": {
+   "out": {
+    "footing": "unclear",
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "Near the end of their wordless walk to the old rehearsal pad, you changed position, so I can't tell if the scene caught you.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"footing\": \"unclear\", \"stat\": \"1:22:57\", \"unit\": \"seat shift\", \"line\": \"Near the end of their wordless walk to the old rehearsal pad, you changed position, so I can't tell if the scene caught you.\", \"proof\": [\"s14\"]}",
+   "ms": 46808,
+   "in_tok": 1695,
+   "out_tok": 73
+  },
+  "w09": {
+   "out": {
+    "footing": "seen",
+    "stat": "4 min 30 s",
+    "unit": "without a shift",
+    "line": "I think them finishing that song held you.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"4 min 30 s\", \"unit\": \"without a shift\", \"line\": \"I think them finishing that song held you.\", \"proof\": [\"s19\"]}",
+   "ms": 16809,
+   "in_tok": 1624,
+   "out_tok": 51
+  },
+  "w10": {
+   "out": {
+    "footing": "known",
+    "stat": "0:59:18",
+    "unit": "on the teasing punchline",
+    "line": "KD's \"silly jokes\" got you.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": \"0:59:18\", \"unit\": \"on the teasing punchline\", \"line\": \"KD's \\\"silly jokes\\\" got you.\", \"proof\": [\"s6\"]}",
+   "ms": 15397,
+   "in_tok": 1737,
+   "out_tok": 55
+  }
+ }
+}

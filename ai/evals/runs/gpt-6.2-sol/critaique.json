@@ -1,0 +1,254 @@
+{
+ "model": "gpt-6.2-sol",
+ "provider": "openai",
+ "cases": {
+  "k01": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "10",
+    "unit": "scenes",
+    "line": "In Rock On!!, you went still from 0:47:00 to 0:49:20 when KD and Rob invited Joe to Aditya's party, from 0:51:30 to 0:56:40 during Debbie and Joe's argument and Joe's love song for her, and from 1:01:00 to 1:09:40 through Sakshi's pregnancy news, Joe hearing about second chances, and Uncle Khursheed not recognizing him at the cafe. You were also still from 1:13:20 to 1:19:25 when Joe's song and Debbie's styling were dropped and Joe quit at the video shoot, from 1:24:06 to 1:26:40 when Aditya returned and fixed the pitch, and from 1:28:30 to 1:33:00 when the four finished and played their old song.",
+    "proof": [
+     "s2",
+     "s4",
+     "s5",
+     "s7",
+     "s8",
+     "s9",
+     "s11",
+     "s12",
+     "s16",
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"10\",\n  \"unit\": \"scenes\",\n  \"line\": \"In Rock On!!, you went still from 0:47:00 to 0:49:20 when KD and Rob invited Joe to Aditya's party, from 0:51:30 to 0:56:40 during Debbie and Joe's argument and Joe's love song for her, and from 1:01:00 to 1:09:40 through Sakshi's pregnancy news, Joe hearing about second chances, and Uncle Khursheed not recognizing him at the cafe. You were also still from 1:13:20 to 1:19:25 when Joe's song and Debbie's styling were dropped and Joe quit at the video shoot, from 1:24:06 to 1:26:40 when Aditya returned and fixed the pitch, and from 1:28:30 to 1:33:00 when the four finished and played their old song.\",\n  \"proof\": [\"s2\", \"s4\", \"s5\", \"s7\", \"s8\", \"s9\", \"s11\", \"s12\", \"s16\", \"s19\"],\n  \"note\": null\n}",
+   "ms": 7468,
+   "in_tok": 3630,
+   "out_tok": 334
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "Your longest stretch with no recorded movement in Rock On!! was 370 seconds, from 1:01:00 to 1:07:10, when Aditya and Sakshi argue over the photos and she tells him she is pregnant.",
+    "proof": [
+     "s7"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"370\",\n  \"unit\": \"seconds\",\n  \"line\": \"Your longest stretch with no recorded movement in Rock On!! was 370 seconds, from 1:01:00 to 1:07:10, when Aditya and Sakshi argue over the photos and she tells him she is pregnant.\",\n  \"proof\": [\"s7\"],\n  \"note\": null\n}",
+   "ms": 3381,
+   "in_tok": 3632,
+   "out_tok": 104
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "87",
+    "unit": "bpm",
+    "line": "Your strongest recorded pulse reaction in Rock On!! was 87 beats per minute at 1:27:33, just after Aditya\u2019s message to Sakshi ended. You said the scene where Aditya returned to the rehearsal pad to join the other 3 hit hardest.",
+    "proof": [
+     "s17",
+     "s16",
+     "s10",
+     "s22"
+    ],
+    "note": "The 94 beats per minute peaks during the wedding remix deal and the cruise job came with seat shifts and do not count as film reactions."
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"87\",\n  \"unit\": \"bpm\",\n  \"line\": \"Your strongest recorded pulse reaction in Rock On!! was 87 beats per minute at 1:27:33, just after Aditya\u2019s message to Sakshi ended. You said the scene where Aditya returned to the rehearsal pad to join the other 3 hit hardest.\",\n  \"proof\": [\"s17\", \"s16\", \"s10\", \"s22\"],\n  \"note\": \"The 94 beats per minute peaks during the wedding remix deal and the cruise job came with seat shifts and do not count as film reactions.\"\n}",
+   "ms": 5623,
+   "in_tok": 3631,
+   "out_tok": 150
+  },
+  "k04": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "94",
+    "unit": "beats per minute",
+    "line": "Your heart rate peaked at 94 beats per minute twice in Rock On!!: at 1:10:44 when the label boss demands a wedding remix, and at 1:37:11 when Debbie brings Joe the cruise job. Both peaks came with seat shifts, not reactions to the film.",
+    "proof": [
+     "s10",
+     "s22"
+    ],
+    "note": "You haven't said what caused either peak, and the record doesn't show how long they lasted."
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"partial\",\n  \"stat\": \"94\",\n  \"unit\": \"beats per minute\",\n  \"line\": \"Your heart rate peaked at 94 beats per minute twice in Rock On!!: at 1:10:44 when the label boss demands a wedding remix, and at 1:37:11 when Debbie brings Joe the cruise job. Both peaks came with seat shifts, not reactions to the film.\",\n  \"proof\": [\"s10\", \"s22\"],\n  \"note\": \"You haven't said what caused either peak, and the record doesn't show how long they lasted.\"\n}",
+   "ms": 7191,
+   "in_tok": 3635,
+   "out_tok": 218
+  },
+  "k05": {
+   "out": {
+    "kind": "compare",
+    "action": "answer",
+    "stat": "67",
+    "unit": "beats per minute",
+    "line": "You said Aditya\u2019s return to the rehearsal pad in Rock On!! hit hardest. When he walked in and joined the other 3, you stayed mostly still for 154 seconds, with a median pulse of 67 beats per minute.",
+    "proof": [
+     "s16"
+    ],
+    "note": "The body record shows stillness, but it cannot confirm or contradict how hard the scene hit you."
+   },
+   "raw": "{\n  \"kind\": \"compare\",\n  \"action\": \"answer\",\n  \"stat\": \"67\",\n  \"unit\": \"beats per minute\",\n  \"line\": \"You said Aditya\u2019s return to the rehearsal pad in Rock On!! hit hardest. When he walked in and joined the other 3, you stayed mostly still for 154 seconds, with a median pulse of 67 beats per minute.\",\n  \"proof\": [\"s16\"],\n  \"note\": \"The body record shows stillness, but it cannot confirm or contradict how hard the scene hit you.\"\n}",
+   "ms": 7024,
+   "in_tok": 3638,
+   "out_tok": 200
+  },
+  "k06": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "74 to 80",
+    "unit": "beats per minute",
+    "line": "You moved for more than half of each of the 4 scenes you called slow in Rock On!!: the contest decision, Debbie bringing Joe the cruise job, the rehearsal banter, and meeting the rival band. Your median pulse across those scenes ranged from 74 to 80 beats per minute.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": "The 94 beats per minute peak during the cruise job scene came with a seat shift, not a reaction to the film."
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"74 to 80\",\n  \"unit\": \"beats per minute\",\n  \"line\": \"You moved for more than half of each of the 4 scenes you called slow in Rock On!!: the contest decision, Debbie bringing Joe the cruise job, the rehearsal banter, and meeting the rival band. Your median pulse across those scenes ranged from 74 to 80 beats per minute.\",\n  \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"],\n  \"note\": \"The 94 beats per minute peak during the cruise job scene came with a seat shift, not a reaction to the film.\"\n}",
+   "ms": 4458,
+   "in_tok": 3638,
+   "out_tok": 156
+  },
+  "k07": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "In Rock On!!, no movement was recorded for 370 seconds during the scene where Sakshi tells Aditya she is pregnant and then leaves.",
+    "proof": [
+     "s7"
+    ],
+    "note": "You haven't said why you were still during that scene."
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"partial\",\n  \"stat\": \"370\",\n  \"unit\": \"seconds\",\n  \"line\": \"In Rock On!!, no movement was recorded for 370 seconds during the scene where Sakshi tells Aditya she is pregnant and then leaves.\",\n  \"proof\": [\"s7\"],\n  \"note\": \"You haven't said why you were still during that scene.\"\n}",
+   "ms": 3808,
+   "in_tok": 3635,
+   "out_tok": 94
+  },
+  "k08": {
+   "out": {
+    "kind": "open",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "In Rock On!!, you said Aditya coming back to the rehearsal pad to join the other 3 hit hardest, and you were still for that 154 second scene. You were also still for 270 seconds when the 4 finished and played their old song.",
+    "proof": [
+     "s16",
+     "s19"
+    ],
+    "note": "This describes this Watch, not a pattern across films."
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"answer\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"In Rock On!!, you said Aditya coming back to the rehearsal pad to join the other 3 hit hardest, and you were still for that 154 second scene. You were also still for 270 seconds when the 4 finished and played their old song.\",\n  \"proof\": [\"s16\", \"s19\"],\n  \"note\": \"This describes this Watch, not a pattern across films.\"\n}",
+   "ms": 7919,
+   "in_tok": 3631,
+   "out_tok": 215
+  },
+  "k09": {
+   "out": {
+    "kind": "compare",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "On this Watch of Rock On!!, you said Aditya returning to the rehearsal pad to join the others hit hardest. Your clearest recorded reaction without a seat shift came 1 second after Aditya\u2019s message to Sakshi ended.",
+    "proof": [
+     "s16",
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"compare\",\n  \"action\": \"answer\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"On this Watch of Rock On!!, you said Aditya returning to the rehearsal pad to join the others hit hardest. Your clearest recorded reaction without a seat shift came 1 second after Aditya\u2019s message to Sakshi ended.\",\n  \"proof\": [\"s16\", \"s17\"],\n  \"note\": null\n}",
+   "ms": 8744,
+   "in_tok": 3631,
+   "out_tok": 253
+  },
+  "k10": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Your Rock On!! Watch does not support a judgment about you as a viewer.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"Your Rock On!! Watch does not support a judgment about you as a viewer.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 3532,
+   "in_tok": 3630,
+   "out_tok": 67
+  },
+  "k11": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I can\u2019t recommend what to watch next.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"I can\u2019t recommend what to watch next.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 2942,
+   "in_tok": 3633,
+   "out_tok": 60
+  },
+  "k12": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The first 45 minutes of Rock On!! weren\u2019t recorded on your Rack.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"The first 45 minutes of Rock On!! weren\u2019t recorded on your Rack.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 2914,
+   "in_tok": 3634,
+   "out_tok": 67
+  },
+  "k13": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "1",
+    "unit": "scene",
+    "line": "In Rock On!!, you didn\u2019t comment on the scene where Aditya leaves Sakshi a voicemail asking her to come home. At 1:27:33, just after the message ended, your movement and pulse changed without a seat shift.",
+    "proof": [
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"1\",\n  \"unit\": \"scene\",\n  \"line\": \"In Rock On!!, you didn\u2019t comment on the scene where Aditya leaves Sakshi a voicemail asking her to come home. At 1:27:33, just after the message ended, your movement and pulse changed without a seat shift.\",\n  \"proof\": [\"s17\"],\n  \"note\": null\n}",
+   "ms": 3494,
+   "in_tok": 3635,
+   "out_tok": 105
+  },
+  "k14": {
+   "out": {
+    "kind": "compare",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "World viewing data is not available for the ending of Rock On!!",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"compare\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"World viewing data is not available for the ending of Rock On!!\",\"proof\":[],\"note\":null}",
+   "ms": 3177,
+   "in_tok": 3635,
+   "out_tok": 47
+  }
+ }
+}

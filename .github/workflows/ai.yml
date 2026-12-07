@@ -1,0 +1,44 @@
+# ai/ only (agents, prompts, evals). A push checks that the code loads.
+# Real model runs cost money, so they start only by hand: Actions > AI > Run workflow.
+name: AI
+on:
+  push:
+    branches: [main]
+    paths: ["ai/**", ".github/workflows/ai.yml"]
+  pull_request:
+    paths: ["ai/**"]
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Run label, for example gemini-3.8-flash"
+        required: false
+      provider:
+        description: "gemini or openai"
+        required: false
+      model:
+        description: "Model id"
+        required: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Code loads
+        run: python -m compileall -q ai
+      - name: Model run (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.model != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RUN_LABEL: ${{ inputs.label }}
+          RUN_PROVIDER: ${{ inputs.provider }}
+          RUN_MODEL: ${{ inputs.model }}
+        run: cd ai/evals && python run.py "$RUN_LABEL" "$RUN_PROVIDER" "$RUN_MODEL" && python grade.py "$RUN_LABEL"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.model != ''
+        with:
+          name: eval-run
+          path: ai/evals/runs

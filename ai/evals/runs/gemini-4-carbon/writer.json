@@ -1,0 +1,151 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Aditya's return \\\"hit hardest\\\".\", \"proof\": [\"s16\"]}",
+   "ms": 60110,
+   "in_tok": 696,
+   "out_tok": 35
+  },
+  "w02": {
+   "out": {
+    "stat": "87",
+    "unit": "pulse peak after the message",
+    "line": "Pulse went up 1 s after Aditya's message.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\": \"87\", \"unit\": \"pulse peak after the message\", \"line\": \"Pulse went up 1 s after Aditya's message.\", \"proof\": [\"s17\"]}",
+   "ms": 13410,
+   "in_tok": 747,
+   "out_tok": 45
+  },
+  "w03": {
+   "out": {
+    "stat": "65",
+    "unit": "median pulse while still",
+    "line": "You stayed still as Aditya and Sakshi fought over the photos. Your pulse held near 65 and reached 71 as she said she was pregnant and left.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\": \"65\", \"unit\": \"median pulse while still\", \"line\": \"You stayed still as Aditya and Sakshi fought over the photos. Your pulse held near 65 and reached 71 as she said she was pregnant and left.\", \"proof\": [\"s7\"]}",
+   "ms": 5303,
+   "in_tok": 669,
+   "out_tok": 65
+  },
+  "w04": {
+   "out": {
+    "stat": "78",
+    "unit": "pulse peak while sitting still",
+    "line": "As the label boss demands a wedding remix, you shifted in your seat at 1:10:44. Later, while they sign, you sat still and your pulse reached 78.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\": \"78\", \"unit\": \"pulse peak while sitting still\", \"line\": \"As the label boss demands a wedding remix, you shifted in your seat at 1:10:44. Later, while they sign, you sat still and your pulse reached 78.\", \"proof\": [\"s10\"]}",
+   "ms": 7229,
+   "in_tok": 795,
+   "out_tok": 74
+  },
+  "w05": {
+   "out": {
+    "stat": "4",
+    "unit": "scenes with frequent movement",
+    "line": "You moved across 4 scenes from Joe's contest decision to the rival band, shifting seat when Debbie brought the cruise job. You said it \"felt slow\".",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\": \"4\", \"unit\": \"scenes with frequent movement\", \"line\": \"You moved across 4 scenes from Joe's contest decision to the rival band, shifting seat when Debbie brought the cruise job. You said it \\\"felt slow\\\".\", \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"]}",
+   "ms": 37845,
+   "in_tok": 1074,
+   "out_tok": 80
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Still through Sakshi's fight and Aditya's return, shifting at the contest.",
+    "proof": [
+     "s7",
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Still through Sakshi's fight and Aditya's return, shifting at the contest.\", \"proof\": [\"s7\", \"s16\", \"s21\"]}",
+   "ms": 31041,
+   "in_tok": 992,
+   "out_tok": 53
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You sat still when Aditya walked in to sing, saying it \"hit hardest.\"",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"You sat still when Aditya walked in to sing, saying it \\\"hit hardest.\\\"\", \"proof\": [\"s16\"]}",
+   "ms": 9056,
+   "in_tok": 900,
+   "out_tok": 43
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift during the walk",
+    "line": "You moved as the three walked without speaking to the old rehearsal pad. A seat shift at 1:22:57 came with a pulse peak of 91.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\": \"1:22:57\", \"unit\": \"seat shift during the walk\", \"line\": \"You moved as the three walked without speaking to the old rehearsal pad. A seat shift at 1:22:57 came with a pulse peak of 91.\", \"proof\": [\"s14\"]}",
+   "ms": 10495,
+   "in_tok": 731,
+   "out_tok": 74
+  },
+  "w09": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You were still as the four played the song.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"You were still as the four played the song.\", \"proof\": [\"s19\"]}",
+   "ms": 15851,
+   "in_tok": 660,
+   "out_tok": 36
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "peak bpm on the teasing punchline",
+    "line": "You moved: \"KD's silly jokes\".",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\": \"79\", \"unit\": \"peak bpm on the teasing punchline\", \"line\": \"You moved: \\\"KD's silly jokes\\\".\", \"proof\": [\"s6\"]}",
+   "ms": 12080,
+   "in_tok": 773,
+   "out_tok": 45
+  }
+ }
+}

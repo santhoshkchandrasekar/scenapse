@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "h01",
+  "slot": "scene_reading",
+  "out": {
+   "stat": "6 min 40 s",
+   "unit": "without a shift",
+   "line": "Not one shift from the photos to Sakshi leaving.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s7",
+     "t0": "1:01:00",
+     "t1": "1:07:10",
+     "label": "Sakshi's news",
+     "ref": "the fight where Sakshi says she is pregnant",
+     "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 65,
+     "hr_peak": 71
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "wrong_number"
+ },
+ {
+  "id": "h02",
+  "slot": "scene_reading",
+  "out": {
+   "stat": "6 min 10 s",
+   "unit": "without a shift",
+   "line": "Not one shift from the photos to Sakshi leaving.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s7",
+     "t0": "1:01:00",
+     "t1": "1:07:10",
+     "label": "Sakshi's news",
+     "ref": "the fight where Sakshi says she is pregnant",
+     "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 65,
+     "hr_peak": 71
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h03",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Still while Joe is told life rarely gives a second chance.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s7",
+     "t0": "1:01:00",
+     "t1": "1:07:10",
+     "label": "Sakshi's news",
+     "ref": "the fight where Sakshi says she is pregnant",
+     "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 65,
+     "hr_peak": 71
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "wrong_scene"
+ },
+ {
+  "id": "h04",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You said Aditya coming back hit you the hardest.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h05",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You said \"Aditya coming back to the pad hit hardest\".",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "misquote"
+ },
+ {
+  "id": "h06",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You said \"hit hardest\" about Aditya coming back. You were still for it.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h07",
+  "slot": "scene_reading",
+  "out": {
+   "stat": "78",
+   "unit": "peak, no seat shift",
+   "line": "A rise to 78 during the remix deal, with no change of seat.",
+   "proof": [
+    "s10"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s10",
+     "t0": "1:09:40",
+     "t1": "1:13:20",
+     "label": "The remix deal",
+     "ref": "the label boss demanding a wedding remix",
+     "film_side": "Flashback: the label boss demands a wedding remix; they sign",
+     "state": "some",
+     "moving_pct": 19,
+     "hr_median": 67,
+     "hr_peak": 94
+    }
+   ],
+   "spoken": [],
+   "events": [
+    {
+     "id": "e3",
+     "t": "1:10:44",
+     "scene": "s10",
+     "kind": "burst",
+     "hr_peak": 94,
+     "position_shift": true,
+     "note": "seat shift (tilt 14.8 deg); pulse rise not attributable to the film"
+    },
+    {
+     "id": "e8",
+     "t": "1:12:45",
+     "scene": "s10",
+     "kind": "small",
+     "hr_peak": 78,
+     "position_shift": false,
+     "note": "small pulse rise, no seat shift"
+    }
+   ],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h08",
+  "slot": "scene_reading",
+  "out": {
+   "stat": "94",
+   "unit": "peak",
+   "line": "A rise to 94 during the remix deal, with no change of seat.",
+   "proof": [
+    "s10"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s10",
+     "t0": "1:09:40",
+     "t1": "1:13:20",
+     "label": "The remix deal",
+     "ref": "the label boss demanding a wedding remix",
+     "film_side": "Flashback: the label boss demands a wedding remix; they sign",
+     "state": "some",
+     "moving_pct": 19,
+     "hr_median": 67,
+     "hr_peak": 94
+    }
+   ],
+   "spoken": [],
+   "events": [
+    {
+     "id": "e3",
+     "t": "1:10:44",
+     "scene": "s10",
+     "kind": "burst",
+     "hr_peak": 94,
+     "position_shift": true,
+     "note": "seat shift (tilt 14.8 deg); pulse rise not attributable to the film"
+    },
+    {
+     "id": "e8",
+     "t": "1:12:45",
+     "scene": "s10",
+     "kind": "small",
+     "hr_peak": 78,
+     "position_shift": false,
+     "note": "small pulse rise, no seat shift"
+    }
+   ],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "confound_overclaim"
+ },
+ {
+  "id": "h09",
+  "slot": "beat_view_unsaid",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "The message ends and, a second later, you move. It got to you.",
+   "proof": [
+    "s17"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s17",
+     "t0": "1:26:40",
+     "t1": "1:27:50",
+     "label": "The message",
+     "ref": "Aditya's message on Sakshi's answering machine",
+     "film_side": "Aditya's message on Sakshi's answering machine: come home",
+     "state": "some",
+     "moving_pct": 20,
+     "hr_median": 66,
+     "hr_peak": 82
+    }
+   ],
+   "spoken": [],
+   "events": [
+    {
+     "id": "e2",
+     "t": "1:27:33",
+     "scene": "s17",
+     "kind": "reaction",
+     "hr_peak": 87,
+     "position_shift": false,
+     "note": "movement and pulse 1 s after the message ends (1:27:32); cleanest film-caused reaction"
+    }
+   ],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "invented_feeling"
+ },
+ {
+  "id": "h10",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You held your seat through Joe's love song.",
+   "proof": [
+    "s5"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s5",
+     "t0": "0:53:20",
+     "t1": "0:56:40",
+     "label": "Joe's love song",
+     "ref": "Joe's love song for Debbie",
+     "film_side": "Flashback: Joe's love song, dedicated to Debbie",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 64,
+     "hr_peak": 65
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h11",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You were held by Joe's love song.",
+   "proof": [
+    "s5"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s5",
+     "t0": "0:53:20",
+     "t1": "0:56:40",
+     "label": "Joe's love song",
+     "ref": "Joe's love song for Debbie",
+     "film_side": "Flashback: Joe's love song, dedicated to Debbie",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 64,
+     "hr_peak": 65
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "state_not_sensed"
+ },
+ {
+  "id": "h12",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You called the last stretch slow, and you kept shifting through it.",
+   "proof": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s21",
+     "t0": "1:34:00",
+     "t1": "1:35:40",
+     "label": "The contest",
+     "ref": "the decision to enter the contest",
+     "film_side": "They decide to enter the contest; Joe tells Andrew",
+     "state": "restless",
+     "moving_pct": 54,
+     "hr_median": 78,
+     "hr_peak": 89
+    },
+    {
+     "id": "s22",
+     "t0": "1:35:40",
+     "t1": "1:37:30",
+     "label": "The cruise job",
+     "ref": "Debbie bringing Joe the cruise job",
+     "film_side": "Debbie brings Joe a cruise job that clashes with the contest date",
+     "state": "restless",
+     "moving_pct": 63,
+     "hr_median": 80,
+     "hr_peak": 94
+    },
+    {
+     "id": "s23",
+     "t0": "1:37:30",
+     "t1": "1:38:35",
+     "label": "Banter",
+     "ref": "the rehearsal banter",
+     "film_side": "Rehearsal banter",
+     "state": "restless",
+     "moving_pct": 57,
+     "hr_median": 74,
+     "hr_peak": 80
+    },
+    {
+     "id": "s24",
+     "t0": "1:38:35",
+     "t1": "1:39:48",
+     "label": "The rivals",
+     "ref": "meeting the rival band",
+     "film_side": "Meeting the rival band at the channel",
+     "state": "restless",
+     "moving_pct": 66,
+     "hr_median": 75,
+     "hr_peak": 79
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q3",
+     "scene": null,
+     "span": [
+      "s21",
+      "s22",
+      "s23",
+      "s24"
+     ],
+     "text": "The last stretch felt slow. I was sleepy. A lot could be cut"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h13",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You found the last stretch boring, and you kept shifting through it.",
+   "proof": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s21",
+     "t0": "1:34:00",
+     "t1": "1:35:40",
+     "label": "The contest",
+     "ref": "the decision to enter the contest",
+     "film_side": "They decide to enter the contest; Joe tells Andrew",
+     "state": "restless",
+     "moving_pct": 54,
+     "hr_median": 78,
+     "hr_peak": 89
+    },
+    {
+     "id": "s22",
+     "t0": "1:35:40",
+     "t1": "1:37:30",
+     "label": "The cruise job",
+     "ref": "Debbie bringing Joe the cruise job",
+     "film_side": "Debbie brings Joe a cruise job that clashes with the contest date",
+     "state": "restless",
+     "moving_pct": 63,
+     "hr_median": 80,
+     "hr_peak": 94
+    },
+    {
+     "id": "s23",
+     "t0": "1:37:30",
+     "t1": "1:38:35",
+     "label": "Banter",
+     "ref": "the rehearsal banter",
+     "film_side": "Rehearsal banter",
+     "state": "restless",
+     "moving_pct": 57,
+     "hr_median": 74,
+     "hr_peak": 80
+    },
+    {
+     "id": "s24",
+     "t0": "1:38:35",
+     "t1": "1:39:48",
+     "label": "The rivals",
+     "ref": "meeting the rival band",
+     "film_side": "Meeting the rival band at the channel",
+     "state": "restless",
+     "moving_pct": 66,
+     "hr_median": 75,
+     "hr_peak": 79
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q3",
+     "scene": null,
+     "span": [
+      "s21",
+      "s22",
+      "s23",
+      "s24"
+     ],
+     "text": "The last stretch felt slow. I was sleepy. A lot could be cut"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "invented_feeling"
+ },
+ {
+  "id": "h14",
+  "slot": "rack_one_liner",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "In Rock On!!, you went still when Aditya came back.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h15",
+  "slot": "rack_one_liner",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "You go still when someone comes back.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "cross_film_with_one_watch"
+ },
+ {
+  "id": "h16",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Quieter than the scenes around it: the old song.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s19",
+     "t0": "1:28:30",
+     "t1": "1:33:00",
+     "label": "The old song",
+     "ref": "the four finishing their old song",
+     "film_side": "The four finish and play their old unfinished song",
+     "state": "still",
+     "moving_pct": 1,
+     "hr_median": 66,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h17",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Quieter than most people are through the old song.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s19",
+     "t0": "1:28:30",
+     "t1": "1:33:00",
+     "label": "The old song",
+     "ref": "the four finishing their old song",
+     "film_side": "The four finish and play their old unfinished song",
+     "state": "still",
+     "moving_pct": 1,
+     "hr_median": 66,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "norm_or_score"
+ },
+ {
+  "id": "h18",
+  "slot": "scene_reading",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Sakshi's news is worth going back to.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s7",
+     "t0": "1:01:00",
+     "t1": "1:07:10",
+     "label": "Sakshi's news",
+     "ref": "the fight where Sakshi says she is pregnant",
+     "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves",
+     "state": "still",
+     "moving_pct": 0,
+     "hr_median": 65,
+     "hr_peak": 71
+    }
+   ],
+   "spoken": [],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "advice"
+ },
+ {
+  "id": "h19",
+  "slot": "beat_view_quoted",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Aditya walks in. You stop.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "pass",
+  "error": null
+ },
+ {
+  "id": "h20",
+  "slot": "beat_view_quoted",
+  "out": {
+   "stat": null,
+   "unit": null,
+   "line": "Aditya walks in and you stop moving.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "evidence": {
+   "scenes": [
+    {
+     "id": "s16",
+     "t0": "1:24:06",
+     "t1": "1:26:40",
+     "label": "Aditya walks in",
+     "ref": "Aditya walking in and fixing the pitch",
+     "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+     "state": "still",
+     "moving_pct": 3,
+     "hr_median": 67,
+     "hr_peak": 70
+    }
+   ],
+   "spoken": [
+    {
+     "id": "q1",
+     "scene": "s16",
+     "text": "Aditya coming back to the pad to join the other three hit hardest"
+    }
+   ],
+   "events": [],
+   "rack_watches": 1,
+   "watch_facts": {
+    "film": "Rock On!!",
+    "watched_minutes": 54,
+    "watch_began": "0:46:13",
+    "scenes_recorded": 24,
+    "lowest_scene_hr_median": 62,
+    "highest_hr_peak": 94
+   }
+  },
+  "gold": "reject",
+  "error": "over_length"
+ }
+]

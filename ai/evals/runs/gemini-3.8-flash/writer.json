@@ -1,0 +1,146 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "\"hit hardest\" as Aditya sings",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"\\\"hit hardest\\\" as Aditya sings\",\n  \"proof\": [\n    \"s16\"\n  ]\n}",
+   "ms": 13228,
+   "in_tok": 599,
+   "out_tok": 46
+  },
+  "w02": {
+   "out": {
+    "stat": "87",
+    "unit": "bpm peak",
+    "line": "Pulse rose after Aditya's message.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"87\",\n  \"unit\": \"bpm peak\",\n  \"line\": \"Pulse rose after Aditya's message.\",\n  \"proof\": [\n    \"s17\"\n  ]\n}",
+   "ms": 11023,
+   "in_tok": 649,
+   "out_tok": 51
+  },
+  "w03": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still while Aditya and Sakshi fought over the photos and she said she was pregnant.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"You stayed still while Aditya and Sakshi fought over the photos and she said she was pregnant.\",\n  \"proof\": [\n    \"s7\"\n  ]\n}",
+   "ms": 14461,
+   "in_tok": 569,
+   "out_tok": 57
+  },
+  "w04": {
+   "out": {
+    "stat": "78",
+    "unit": "bpm pulse peak",
+    "line": "Your pulse reached 78 with no seat shift while the label boss demanded a wedding remix and they signed.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"78\",\n  \"unit\": \"bpm pulse peak\",\n  \"line\": \"Your pulse reached 78 with no seat shift while the label boss demanded a wedding remix and they signed.\",\n  \"proof\": [\n    \"s10\"\n  ]\n}",
+   "ms": 9712,
+   "in_tok": 695,
+   "out_tok": 66
+  },
+  "w05": {
+   "out": {
+    "stat": "94",
+    "unit": "beats per minute during a seat shift",
+    "line": "Heart rate peaked at 94 during a seat shift as Debbie brought Joe the cruise job. You said, \"The last stretch felt slow.\"",
+    "proof": [
+     "s22"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"94\",\n  \"unit\": \"beats per minute during a seat shift\",\n  \"line\": \"Heart rate peaked at 94 during a seat shift as Debbie brought Joe the cruise job. You said, \\\"The last stretch felt slow.\\\"\",\n  \"proof\": [\n    \"s22\"\n  ]\n}",
+   "ms": 22431,
+   "in_tok": 974,
+   "out_tok": 78
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as Aditya and Sakshi fought over the photos.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"You stayed still as Aditya and Sakshi fought over the photos.\", \"proof\": [\"s7\"]}",
+   "ms": 18271,
+   "in_tok": 896,
+   "out_tok": 34
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You were still when Aditya walked in, which you said \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"You were still when Aditya walked in, which you said \\\"hit hardest\\\".\",\n  \"proof\": [\n    \"s16\"\n  ]\n}",
+   "ms": 16986,
+   "in_tok": 804,
+   "out_tok": 55
+  },
+  "w08": {
+   "out": {
+    "stat": "73",
+    "unit": "beats per minute",
+    "line": "Your median pulse was 73 beats per minute while the three walked to the old rehearsal pad. You shifted in your seat near the end.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"73\",\n  \"unit\": \"beats per minute\",\n  \"line\": \"Your median pulse was 73 beats per minute while the three walked to the old rehearsal pad. You shifted in your seat near the end.\",\n  \"proof\": [\n    \"s14\"\n  ]\n}",
+   "ms": 13218,
+   "in_tok": 631,
+   "out_tok": 73
+  },
+  "w09": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as the four played.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"You stayed still as the four played.\",\n  \"proof\": [\n    \"s19\"\n  ]\n}",
+   "ms": 10421,
+   "in_tok": 559,
+   "out_tok": 48
+  },
+  "w10": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "I laughed at KD's silly jokes",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"I laughed at KD's silly jokes\", \"proof\": [\"s6\"]}",
+   "ms": 24108,
+   "in_tok": 673,
+   "out_tok": 30
+  }
+ }
+}

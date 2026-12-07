@@ -1,0 +1,150 @@
+{
+ "model": "gpt-6.2-sol",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You said \u201cAditya coming back\u201d.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You said \u201cAditya coming back\u201d.\",\"proof\":[\"s16\"]}",
+   "ms": 5242,
+   "in_tok": 580,
+   "out_tok": 230
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "from message end to movement",
+    "line": "You moved after Aditya's message ended.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"1 s\",\"unit\":\"from message end to movement\",\"line\":\"You moved after Aditya's message ended.\",\"proof\":[\"s17\"]}",
+   "ms": 1590,
+   "in_tok": 617,
+   "out_tok": 37
+  },
+  "w03": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as Aditya and Sakshi fought over the photos, Sakshi said she was pregnant, and she left.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You stayed still as Aditya and Sakshi fought over the photos, Sakshi said she was pregnant, and she left.\",\"proof\":[\"s7\"]}",
+   "ms": 1685,
+   "in_tok": 552,
+   "out_tok": 48
+  },
+  "w04": {
+   "out": {
+    "stat": "1:10:44",
+    "unit": "time of seat shift",
+    "line": "You shifted in your seat during the flashback where the label boss demands a wedding remix and they sign the deal.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"1:10:44\",\n  \"unit\": \"time of seat shift\",\n  \"line\": \"You shifted in your seat during the flashback where the label boss demands a wedding remix and they sign the deal.\",\n  \"proof\": [\"s10\"]\n}",
+   "ms": 1682,
+   "in_tok": 664,
+   "out_tok": 65
+  },
+  "w05": {
+   "out": {
+    "stat": "4",
+    "unit": "scenes with movement",
+    "line": "You moved in all 4 scenes from the contest decision to the rival band meeting. You shifted in your seat when Debbie brought Joe the cruise job.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\":\"4\",\"unit\":\"scenes with movement\",\"line\":\"You moved in all 4 scenes from the contest decision to the rival band meeting. You shifted in your seat when Debbie brought Joe the cruise job.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 1701,
+   "in_tok": 918,
+   "out_tok": 65
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You were still when Aditya returned and moved during the contest decision.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You were still when Aditya returned and moved during the contest decision.\",\"proof\":[\"s16\",\"s21\"]}",
+   "ms": 3736,
+   "in_tok": 853,
+   "out_tok": 202
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "\"Aditya coming back to the pad to join the other three hit hardest\"",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"\\\"Aditya coming back to the pad to join the other three hit hardest\\\"\",\n  \"proof\": [\"s16\"]\n}",
+   "ms": 3006,
+   "in_tok": 772,
+   "out_tok": 180
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "time of seat shift",
+    "line": "You shifted in your seat at a scene join during the wordless walk to the old rehearsal pad.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"1:22:57\",\"unit\":\"time of seat shift\",\"line\":\"You shifted in your seat at a scene join during the wordless walk to the old rehearsal pad.\",\"proof\":[\"s14\"]}",
+   "ms": 2006,
+   "in_tok": 607,
+   "out_tok": 50
+  },
+  "w09": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as the four play the song.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You stayed still as the four play the song.\",\"proof\":[\"s19\"]}",
+   "ms": 1683,
+   "in_tok": 539,
+   "out_tok": 33
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "peak pulse in beats per minute",
+    "line": "I laughed at KD's silly jokes",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"79\",\"unit\":\"peak pulse in beats per minute\",\"line\":\"I laughed at KD's silly jokes\",\"proof\":[\"s6\"]}",
+   "ms": 4210,
+   "in_tok": 645,
+   "out_tok": 189
+  }
+ }
+}

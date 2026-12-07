@@ -1,0 +1,402 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "provider": "gemini",
+ "cases": {
+  "q01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 755,
+   "in_tok": 355,
+   "out_tok": 6
+  },
+  "q02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 571,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q03": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 506,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q04": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 515,
+   "in_tok": 355,
+   "out_tok": 6
+  },
+  "q05": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 570,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "q06": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 514,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q07": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 500,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q08": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 479,
+   "in_tok": 360,
+   "out_tok": 6
+  },
+  "q09": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 521,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "q10": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 414,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q11": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 395,
+   "in_tok": 358,
+   "out_tok": 6
+  },
+  "q12": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 442,
+   "in_tok": 363,
+   "out_tok": 6
+  },
+  "q13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 553,
+   "in_tok": 359,
+   "out_tok": 6
+  },
+  "q14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 496,
+   "in_tok": 357,
+   "out_tok": 6
+  },
+  "q15": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 546,
+   "in_tok": 356,
+   "out_tok": 6
+  },
+  "q16": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 605,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "q17": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 581,
+   "in_tok": 358,
+   "out_tok": 6
+  },
+  "q18": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 468,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "q19": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 460,
+   "in_tok": 358,
+   "out_tok": 6
+  },
+  "q20": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 532,
+   "in_tok": 353,
+   "out_tok": 6
+  },
+  "q21": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 454,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "q22": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 476,
+   "in_tok": 355,
+   "out_tok": 6
+  },
+  "q23": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 646,
+   "in_tok": 355,
+   "out_tok": 6
+  },
+  "q24": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 644,
+   "in_tok": 351,
+   "out_tok": 6
+  },
+  "q25": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 384,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "q26": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 441,
+   "in_tok": 355,
+   "out_tok": 6
+  },
+  "q27": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 714,
+   "in_tok": 356,
+   "out_tok": 6
+  },
+  "q28": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 433,
+   "in_tok": 351,
+   "out_tok": 6
+  },
+  "q29": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 479,
+   "in_tok": 353,
+   "out_tok": 6
+  },
+  "q30": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 442,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "k01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 538,
+   "in_tok": 351,
+   "out_tok": 6
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 569,
+   "in_tok": 353,
+   "out_tok": 6
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\": \"lookup\"}",
+   "ms": 529,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "k04": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 638,
+   "in_tok": 356,
+   "out_tok": 6
+  },
+  "k05": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 563,
+   "in_tok": 358,
+   "out_tok": 6
+  },
+  "k06": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 516,
+   "in_tok": 359,
+   "out_tok": 6
+  },
+  "k07": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 520,
+   "in_tok": 357,
+   "out_tok": 6
+  },
+  "k08": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 467,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "k09": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 402,
+   "in_tok": 352,
+   "out_tok": 6
+  },
+  "k10": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 465,
+   "in_tok": 351,
+   "out_tok": 6
+  },
+  "k11": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 616,
+   "in_tok": 354,
+   "out_tok": 6
+  },
+  "k12": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\": \"open\"}",
+   "ms": 541,
+   "in_tok": 356,
+   "out_tok": 6
+  },
+  "k13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 576,
+   "in_tok": 356,
+   "out_tok": 6
+  },
+  "k14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\": \"compare\"}",
+   "ms": 560,
+   "in_tok": 356,
+   "out_tok": 6
+  }
+ }
+}

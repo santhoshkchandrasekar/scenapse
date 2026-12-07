@@ -1,0 +1,402 @@
+{
+ "model": "gpt-5.4-mini",
+ "provider": "openai",
+ "cases": {
+  "q01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1532,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 718,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q03": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 658,
+   "in_tok": 350,
+   "out_tok": 17
+  },
+  "q04": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 678,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q05": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1145,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q06": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 646,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q07": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 983,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q08": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 643,
+   "in_tok": 358,
+   "out_tok": 11
+  },
+  "q09": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1072,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q10": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 643,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q11": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 607,
+   "in_tok": 356,
+   "out_tok": 11
+  },
+  "q12": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 641,
+   "in_tok": 360,
+   "out_tok": 11
+  },
+  "q13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 606,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "q14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 923,
+   "in_tok": 355,
+   "out_tok": 11
+  },
+  "q15": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1286,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q16": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 659,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q17": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 919,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q18": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 782,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q19": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 906,
+   "in_tok": 356,
+   "out_tok": 11
+  },
+  "q20": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 616,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "q21": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 778,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q22": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 758,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q23": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 788,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q24": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 670,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "q25": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 769,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q26": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 697,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q27": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 605,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q28": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 689,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "q29": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 742,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "q30": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 616,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 545,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 690,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "k03": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 553,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k04": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 587,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k05": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 617,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "k06": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 726,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "k07": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 872,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k08": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 555,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k09": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 670,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k10": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 606,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "k11": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 772,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "k12": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 732,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "k13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 603,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 859,
+   "in_tok": 354,
+   "out_tok": 11
+  }
+ }
+}

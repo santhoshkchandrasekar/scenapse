@@ -1,0 +1,149 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "\"hit hardest\". You were still.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"\\\"hit hardest\\\". You were still.\",\"proof\":[\"s16\"]}",
+   "ms": 5119,
+   "in_tok": 1121,
+   "out_tok": 96
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after Aditya's message ended",
+    "line": "Aditya's message ended; you moved 1 s later.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"1 s\",\"unit\":\"after Aditya's message ended\",\"line\":\"Aditya's message ended; you moved 1 s later.\",\"proof\":[\"s17\"]}",
+   "ms": 5244,
+   "in_tok": 1158,
+   "out_tok": 140
+  },
+  "w03": {
+   "out": {
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "Sakshi fought with Aditya over the photos, said she was pregnant, then left. You never shifted in 6 min 10 s. You didn't mention it.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":\"6 min 10 s\",\"unit\":\"without a shift\",\"line\":\"Sakshi fought with Aditya over the photos, said she was pregnant, then left. You never shifted in 6 min 10 s. You didn't mention it.\",\"proof\":[\"s7\"]}",
+   "ms": 4621,
+   "in_tok": 1093,
+   "out_tok": 64
+  },
+  "w04": {
+   "out": {
+    "stat": "94",
+    "unit": "pulse at seat shift",
+    "line": "The label boss demanded a wedding remix. Your pulse peaked at 94 as you shifted in your seat. You said nothing about the deal.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\":\"94\",\"unit\":\"pulse at seat shift\",\"line\":\"The label boss demanded a wedding remix. Your pulse peaked at 94 as you shifted in your seat. You said nothing about the deal.\",\"proof\":[\"s10\"]}",
+   "ms": 4116,
+   "in_tok": 1205,
+   "out_tok": 54
+  },
+  "w05": {
+   "out": {
+    "stat": "4 scenes",
+    "unit": "with movement",
+    "line": "Joe told Andrew about the contest. You said, \"I was sleepy.\" You moved in all 4 scenes from there through the meeting with the rival band.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\":\"4 scenes\",\"unit\":\"with movement\",\"line\":\"Joe told Andrew about the contest. You said, \\\"I was sleepy.\\\" You moved in all 4 scenes from there through the meeting with the rival band.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 5038,
+   "in_tok": 1459,
+   "out_tok": 117
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return to the pad \"hit hardest\", and you stayed still.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya's return to the pad \\\"hit hardest\\\", and you stayed still.\",\"proof\":[\"s16\"]}",
+   "ms": 4898,
+   "in_tok": 1394,
+   "out_tok": 153
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "When Sakshi said she was pregnant, you stayed still. You never mentioned it.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"When Sakshi said she was pregnant, you stayed still. You never mentioned it.\",\"proof\":[\"s7\"]}",
+   "ms": 4223,
+   "in_tok": 1313,
+   "out_tok": 119
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "The three walked to the old rehearsal pad without a word. You shifted in your seat at 1:22:57. You did not mention the walk.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"1:22:57\",\"unit\":\"seat shift\",\"line\":\"The three walked to the old rehearsal pad without a word. You shifted in your seat at 1:22:57. You did not mention the walk.\",\"proof\":[\"s14\"]}",
+   "ms": 2967,
+   "in_tok": 1148,
+   "out_tok": 60
+  },
+  "w09": {
+   "out": {
+    "stat": "4 min 30 s",
+    "unit": "still during the song",
+    "line": "Their old song: you sat still, said nothing.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":\"4 min 30 s\",\"unit\":\"still during the song\",\"line\":\"Their old song: you sat still, said nothing.\",\"proof\":[\"s19\"]}",
+   "ms": 5556,
+   "in_tok": 1080,
+   "out_tok": 156
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "peak pulse at the punchline",
+    "line": "\"KD's silly jokes\". You moved.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"79\",\"unit\":\"peak pulse at the punchline\",\"line\":\"\\\"KD's silly jokes\\\". You moved.\",\"proof\":[\"s6\"]}",
+   "ms": 5539,
+   "in_tok": 1186,
+   "out_tok": 100
+  }
+ }
+}

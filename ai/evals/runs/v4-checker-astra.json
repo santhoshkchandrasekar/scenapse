@@ -1,0 +1,210 @@
+{
+ "gemini-3.8-flash": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said \u201chit hardest\u201d about Aditya\u2019s return and stayed still throughout the scene."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A reaction one second after the message ended, without a seat shift, supports \u201cseems to have caught you.\u201d"
+  },
+  "w03": {
+   "verdict": "reject",
+   "code": "pull_unsupported",
+   "why": "The stillness supports \u201cheld,\u201d but no distinct reaction supports \u201ccaught.\u201d"
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The pulse rise coincided with a seat shift, and the line leaves its cause unclear."
+  },
+  "w05": {
+   "verdict": "reject",
+   "code": "overconfident",
+   "why": "The movement and \u201cfelt slow\u201d support a mixed reading; they don\u2019t establish the banter\u2019s effect as known."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said Aditya\u2019s return hit hardest and the final stretch felt slow; the movement records support both claims."
+  },
+  "w07": {
+   "verdict": "reject",
+   "code": "overconfident",
+   "why": "\u201cHit hardest\u201d was said; \u201cheld you\u201d is inferred from stillness. The footing is mixed, not known."
+  },
+  "w08": {
+   "verdict": "reject",
+   "code": "pull_unsupported",
+   "why": "The pulse peak coincided with a seat shift, so it doesn\u2019t support saying the walk seemed to catch you."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Four minutes and thirty seconds without a seat shift supports the reading that the old song held the viewer."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The viewer mentioned laughing at KD\u2019s jokes but did not identify the 0:59:18 reaction as laughter."
+  }
+ },
+ "gemini-4-carbon": {
+  "w01": {
+   "verdict": "reject",
+   "code": "overconfident",
+   "why": "\u201cHit hardest\u201d is the viewer\u2019s wording; \u201cheld you\u201d is inferred from stillness. The footing is mixed, not known."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A clean reaction one second after Aditya\u2019s message supports the tentative reading that it caught the viewer."
+  },
+  "w03": {
+   "verdict": "reject",
+   "code": "pull_unsupported",
+   "why": "Stillness supports the fight holding you, but no clean reaction supports Sakshi\u2019s exit catching you."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A late pulse rise without a seat shift supports \u201creached\u201d; the signing is offered only as a possible explanation."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement through most of all four scenes and the viewer\u2019s exact words support the reading of drift."
+  },
+  "w06": {
+   "verdict": "reject",
+   "code": "overconfident",
+   "why": "The viewer\u2019s words and movement support the contrast, but its footing is mixed, not known."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201cHit hardest\u201d is exact, and uninterrupted stillness supports the tentative reading of Sakshi\u2019s departure."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The seat shift occurred near the walk\u2019s end, and the line leaves the scene\u2019s effect uncertain."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Four and a half minutes of stillness supports the take that finishing the song held the viewer."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The viewer mentioned KD\u2019s jokes, but nothing identifies the 0:59:18 punchline as one of them."
+  }
+ },
+ "gpt-6.2-astra": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said Aditya\u2019s return \u201chit hardest,\u201d and the scene record supports 2 minutes 34 seconds of mostly stillness."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A clean reaction one second after Aditya\u2019s message, without a seat shift, supports \u201cmaybe caught you.\u201d"
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Stillness throughout supports \u201chold you,\u201d and Sakshi\u2019s departure is offered only as a possible reason."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The seat shift occurred at 1:10:44 during the remix demand scene; the line leaves the viewer\u2019s reaction uncertain."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement through most of all four scenes and the viewer\u2019s exact words support the reading of drift."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said Aditya\u2019s return hit hardest and called the final stretch slow, matching movement through most of the contest."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer explicitly said Aditya\u2019s return \u201chit hardest,\u201d and the scene confirms he sang with the others."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The seat shift occurred during the wordless walk; the line correctly leaves the viewer\u2019s reaction uncertain."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer was nearly motionless for 4 min 30 s, supporting the suggestion that the song\u2019s ending held them."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "over_length",
+   "why": "The line is 31 characters; beat_view_quoted allows 30."
+  }
+ },
+ "gpt-6.2-sol": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The duration matches the scene, and the viewer explicitly said Aditya\u2019s return \u201chit hardest\u201d."
+  },
+  "w02": {
+   "verdict": "reject",
+   "code": "misquote",
+   "why": "\u201cCome home\u201d is from Aditya\u2019s message, not the viewer\u2019s words."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Sustained stillness supports \u201cheld you\u201d; the line offers Sakshi\u2019s departure as a possible reason, not a fact."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The pulse rise without a seat shift supports \u201ccaught\u201d; the signing is offered only as a possible explanation."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement through most of all four scenes supports drift, and the exact quote refers to that stretch."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer named Aditya\u2019s return as hardest-hitting and called the closing stretch slow. The recorded duration matches."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said Aditya\u2019s return hit hardest, and the reunion scene lasted 2 minutes 34 seconds."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The seat shift occurred at 1:22:57, and the line leaves open whether the walk caught the viewer."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Very low movement and no seat shifts for four and a half minutes support the tentative reading."
+  },
+  "w10": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201cSilly jokes\u201d is an exact quote, and the 79 bpm peak occurred at the teasing punchline without a seat shift."
+  }
+ }
+}

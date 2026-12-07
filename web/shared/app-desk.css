@@ -1,0 +1,182 @@
+/* V3 desktop layer (641px and wider). Carries the phone system onto the desktop without moving any layout:
+   three typefaces (Bricolage for titles and numbers, Instrument Sans for text and labels, Courier Prime for records),
+   labels in sentence case with no tracking, no serif and no italic, section titles in one ink, the AI's lines evidence first,
+   no "Sample" words, fewer boxes inside boxes. Every page keeps its desktop arrangement. */
+
+/* ---- section titles: one ink, not peach (peach stays for icons, numbers and the live accents) ---- */
+html.ad .sc-h,html.ad .sc-h.hero,html.ad #rackh{color:#F3E3E0}
+:root.lights.ad .sc-h,:root.lights.ad .sc-h.hero,:root.lights.ad #rackh{color:#7A1422}
+html.ad .sc-h > svg,html.ad .sc-h > .sc-ic,html.ad .sc-h [data-ic]{color:#FFB08E}
+:root.lights.ad .sc-h > svg,:root.lights.ad .sc-h > .sc-ic,:root.lights.ad .sc-h [data-ic]{color:#B5481F}
+
+/* ---- no "Sample" word anywhere ---- */
+html.ad .sc-tag.sc-smp,html.ad .samp,html.ad .sc-h > .sc-tag,html.ad .crit .ct .sc-tag,html.ad #ap-saved .sc-tag{display:none!important}
+
+/* ---- app bar: the open tab and Ready to WIRE in sentence case ---- */
+html.ad .sc-tabs .sc-tw{font:600 14px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html.ad .sc-rdy > b{font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+
+/* ---- the Rack line: evidence first (number, what it counts, one plain line), no gradient text ---- */
+html.ad #racksec .insight.ad-evon .ins-t{display:none!important}
+html.ad #racksec .insight.ad-evon::after{display:none!important}
+html.ad .ad-ev{display:inline-flex;align-items:baseline;gap:12px;flex-wrap:wrap;white-space:normal;min-width:0}
+html.ad .ad-ev .n{font:700 40px/1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;letter-spacing:0;color:#FFB08E;font-variant-numeric:tabular-nums}
+html.ad .ad-ev .u{font:600 20px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em;color:#F3E3E0}
+html.ad .ad-ev .l{font:400 15px/1.4 "Instrument Sans",system-ui,sans-serif;color:rgba(243,227,224,.72)}
+:root.lights.ad .ad-ev .n{color:#B5481F}
+:root.lights.ad .ad-ev .u{color:#2A0A10}
+:root.lights.ad .ad-ev .l{color:#6E4A43}
+html.ad #racksec .insight.ad-evon{white-space:normal;text-wrap:wrap;margin:8px 0 24px;align-items:center}
+
+/* ---- Booth answer: the number leads, the old sentence becomes the plain line ---- */
+html.ad #b-ans.ad-evon #b-hd,html.ad #b-ans.ad-evon #b-sub{display:none!important}
+html.ad #b-ans .ad-ev{margin:0 0 8px}
+html.ad #b-ans .ad-ev .n{font-size:64px}
+html.ad #b-ans .ad-ev .u{font-size:28px;line-height:1.15;flex:1 1 320px}
+html.ad #b-ans .ad-ev .l{flex:1 1 100%;font-size:17px}
+
+/* ---- CritAIsism cards: the number in front of the saved answer; the section is one row of cards, not a box of boxes ---- */
+html.ad .crit .ad-n{font:700 28px/1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;letter-spacing:0;color:#FFB08E;margin-right:8px}
+:root.lights.ad .crit .ad-n{color:#B5481F}
+html.ad .critsec{background:none!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+html.ad .critsec::before{display:none!important}
+html.ad .critsec .crg{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html.ad .critsec .crow{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+html.ad .ad-hide{display:none!important}
+
+/* ---- Screenplay on the desktop Splice detail: the record's times in Courier, the words as one dialogue pill ---- */
+html.ad .ap-dl{display:inline-flex!important;align-items:center;gap:12px;margin:12px 0 0;padding:12px;border-radius:32px;background:rgba(243,227,224,.08);color:#F3E3E0;max-width:100%;box-sizing:border-box}
+html.ad .ap-dl .ap-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFB08E;color:#2A0A10;font:700 15px/1 "Instrument Sans",system-ui,sans-serif;font-style:normal}
+html.ad .ap-dl .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.ad .ap-dl .c{font:700 13px/1.2 "Instrument Sans",system-ui,sans-serif;color:#FFB08E}
+html.ad .ap-dl .d{font:400 15px/1.4 "Courier Prime",ui-monospace,monospace;color:inherit}
+:root.lights.ad .ap-dl{background:rgba(122,20,34,.07);color:#1A1012}
+:root.lights.ad .ap-dl .c{color:#7A1422}
+:root.lights.ad .ap-dl .ap-av{background:#7A1422;color:#F3E3E0}
+html.ad #h-detail q,html.ad .h-detail q{display:none}
+html.ad .ap-dl .tx,html.ad .ap-dl .c,html.ad .ap-dl .d{text-align:left}
+
+/* ---- Your Room gadgets: a connected gadget is a light chip with a green dot in both lights (dark filled pills read as switched off in lights on) ---- */
+:root.lights.ad #c-gad .chp[aria-pressed="true"]{background:#FFFDFB!important;color:#2A0A10!important;box-shadow:inset 0 0 0 1.5px rgba(122,20,34,.28)!important}
+:root.lights.ad #c-gad .chp[aria-pressed="true"] svg{color:#7A1422}
+html.ad #c-gad .chp[aria-pressed="true"] .dot,html.ad #c-gad .chp[aria-pressed="true"] i.dot{background:#1F9D55!important;color:#1F9D55!important}
+
+/* ---- measured fixes: faces readable at 12px, the lit W I R E key and the Unspoken label pass 4.5:1 ---- */
+html.ad .spine .spx .ws b{font:700 12px/1 "Instrument Sans",system-ui,sans-serif!important;width:26px!important;height:26px!important}
+html.ad:not(.lights) #wire button[aria-current="true"]{background:#B01E34!important}
+:root.lights.ad #wcap2 .cq.u > i{color:#9C3A16!important}
+/* dialogue pill: name to first line = line to line, as on phones */
+html.ad .ap-dl .tx{display:block}
+html.ad .ap-dl .c{display:block;margin:0;line-height:1;text-box:trim-both cap alphabetic}
+html.ad .ap-dl .d{display:block;margin-top:calc(1.4em - 1cap);text-box:trim-both cap alphabetic}
+
+/* V3 desktop: the opened cassette's page ground is its film's poster (app-desk.js adds #ad-pbg) */
+html.ad.ad-pbg body.sc-app{background:transparent}
+html.ad #ad-pbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s ease}
+html.ad #ad-pbg.on{opacity:1}
+html.ad #ad-pbg .f{position:absolute;inset:0;background:center 22%/cover no-repeat}
+html.ad #ad-pbg .s{position:absolute;inset:0;background:
+  linear-gradient(rgba(18,8,9,.36),rgba(18,8,9,.36)),
+  radial-gradient(120% 90% at 50% 38%,rgba(18,8,9,.12) 0,rgba(18,8,9,.42) 70%,rgba(18,8,9,.62) 100%),
+  linear-gradient(180deg,rgba(18,8,9,.62) 0,rgba(18,8,9,.12) 16%,rgba(18,8,9,.2) 60%,rgba(18,8,9,.88) 100%)}
+:root.lights.ad #ad-pbg .s{background:none}
+/* his ask (Dec 6): no haze that scrolls with the cassette; lights on shows the poster at full; the cassette casts its own shadow */
+html.ad.ad-pbg main#cas{background:none!important}
+html.ad.ad-pbg #c3d{filter:drop-shadow(0 30px 24px rgba(14,4,6,.5)) drop-shadow(0 8px 8px rgba(14,4,6,.32))}
+:root.lights.ad.ad-pbg .st-top :is(.back,.back span,h1.ttl,h1.ttl span,h1.ttl small){color:#FBF2EC!important;text-shadow:0 1px 2px rgba(14,4,6,.7),0 0 14px rgba(14,4,6,.45)}
+
+/* V3 desktop: the open Splice tab grows out of the panel. No hairline ring; the closed tabs stop 16px short;
+   the open tab runs flush into the panel with 16px inside curves above and below it. */
+@media (min-width:901px){
+html.ad #h-deck>.sc-card{box-shadow:0 24px 50px -30px rgba(0,0,0,.55)!important;border-radius:var(--a-r)!important}
+html.ad #h-deck:has(#h-rack li:first-child>[aria-pressed="true"])>.sc-card{border-top-left-radius:0!important}
+html.ad #h-rack li{position:relative}
+html.ad #h-rack .h-spine{width:calc(100% - 16px);margin-right:0;border-radius:12px;box-shadow:none}
+html.ad #h-rack .h-spine:hover{width:calc(100% - 16px);filter:brightness(1.08)}
+html.ad #h-rack .h-spine[aria-pressed="true"]{width:100%;border-radius:12px 0 0 12px;filter:none}
+html.ad #h-rack li:has(>[aria-pressed="true"])::before,html.ad #h-rack li:has(>[aria-pressed="true"])::after{content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none;z-index:1}
+html.ad #h-rack li:has(>[aria-pressed="true"])::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--a-surface) 16px)}
+html.ad #h-rack li:has(>[aria-pressed="true"])::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--a-surface) 16px)}
+html.ad #h-rack li:first-child:has(>[aria-pressed="true"])::before{display:none}
+}
+
+/* V3 desktop: World's View uses the phone formula. Each film is its own card coloured from its poster (the Rack blend,
+   app-desk.js sets --ap-wv) under a dark veil, light inks, poster flush on the left edge, 8px between cards. */
+html.ad #h-wvl{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
+html.ad #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2B1B20);
+  --rm-u:#FFB08E;--rm-s:#F3E3E0;--rm-w:#CDB9B5;--rm-bg:transparent;--unspoken:#FFB08E;--spoken:#F3E3E0;--a-fg:#F3E3E0;--a-mut:rgba(243,227,224,.72)}
+html.ad #h-wvl .h-wv-it:last-child{margin-bottom:0}
+html.ad #h-wvl .h-wv-it+.h-wv-it{box-shadow:none!important}
+html.ad #h-wvl .h-wv-row{grid-template-columns:96px minmax(0,1fr) minmax(150px,260px) 28px!important;padding:0 24px 0 0!important;column-gap:24px!important;row-gap:4px!important;color:#F3E3E0;background:none!important}
+html.ad #h-wvl .h-wv-row:hover{background:rgba(243,227,224,.05)!important}
+html.ad #h-wvl .h-wv-ps{width:96px!important;aspect-ratio:auto!important;height:auto!important;min-height:144px;align-self:stretch!important;border-radius:0!important;box-shadow:none!important;background-size:cover!important;background-position:center!important}
+html.ad #h-wvl .h-wv-hd{padding-top:16px}
+html.ad #h-wvl .h-wv-ln{padding-bottom:16px;color:rgba(243,227,224,.9)!important;opacity:1}
+html.ad #h-wvl .h-wv-hd strong{color:#F3E3E0!important}
+html.ad #h-wvl .h-wv-hd small{color:rgba(243,227,224,.72)!important}
+html.ad #h-wvl .h-wv-ch{color:rgba(243,227,224,.8)!important}
+html.ad #h-wvl .h-wv-it.on .h-wv-row{background:rgba(243,227,224,.05)!important}
+html.ad #h-wvl .h-wv-x,html.ad #h-wvl .h-wv-q{color:#F3E3E0}
+
+/* V3 desktop Booth (his comment: the plain list "reads like a word doc"): question cards on the desk under the projector.
+   Two columns on the 8px grid; the first card runs full width; each card leads with the number its answer will show
+   (peach, the evidence colour), then the question. The other two sources sit under "Also ask", one card each. */
+@media (min-width:1101px){
+html.ad #booth .b-qs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;align-items:stretch!important}
+html.ad #booth .b-qs::before{content:"Questions to try"!important;grid-column:1/-1;margin:0!important;padding:0 16px;font:500 13px/1.3 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--a-mut)}
+html.ad #booth .b-qs li{display:block;width:auto;min-width:0}
+html.ad #booth .b-qs .b-qt1,html.ad #booth .b-qs .b-qh{grid-column:1/-1}
+html.ad #booth .b-qs .sc-chip{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:16px;border-radius:16px;
+  background:color-mix(in srgb,var(--a-fg) 6%,transparent);box-shadow:none!important;color:var(--a-fg);text-align:left;white-space:normal;transition:background-color .2s ease}
+html.ad #booth .b-qs .sc-chip:hover{background:color-mix(in srgb,var(--a-fg) 10%,transparent)}
+html.ad #booth .b-qs .sc-chip[aria-pressed="true"]{background:rgba(255,176,142,.16)}
+:root.lights.ad #booth .b-qs .sc-chip[aria-pressed="true"]{background:rgba(181,72,31,.12)}
+html.ad #booth .b-qs .b-qn{display:flex;align-items:center;min-height:24px;font:700 24px/1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;letter-spacing:0;color:#FFB08E}
+:root.lights.ad #booth .b-qs .b-qn{color:#B5481F}
+html.ad #booth .b-qs .b-qn svg{width:20px;height:20px}
+html.ad #booth .b-qs .b-qt1 .b-qn{min-height:32px;font-size:32px}
+html.ad #booth .b-qs .b-qq{font:600 15px/20px "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-wrap:balance}
+html.ad #booth .b-qs .b-qh{margin:8px 0 0;padding:0 16px;font:500 13px/1.3 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut)}
+html.ad #booth .b-qs .b-qo .sc-chip{display:grid;grid-template-columns:20px 1fr;column-gap:8px;row-gap:4px;align-items:center}
+html.ad #booth .b-qs .b-qo .b-qi{grid-row:1/3;display:flex;color:#FFB08E}
+:root.lights.ad #booth .b-qs .b-qo .b-qi{color:#B5481F}
+html.ad #booth .b-qs .b-qo .b-qi svg{width:20px;height:20px}
+html.ad #booth .b-qs .b-qo .b-qm{font:500 13px/1.3 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut)}
+}
+
+/* the Booth answer stays hidden until its evidence line is in (app-desk.js adds ad-rdy) */
+html.ad #b-ans:not(.ad-rdy){visibility:hidden}
+
+/* V3 desktop (his comment): section headers start where a card's border runs straight, not on its curve.
+   Icon and title sit 24px in from the cards below them (radius 26 or less); controls on the same row come in by the same 24px. */
+html.ad .sc-h:not(.hero){padding-inline-start:24px}
+html.ad .rhead{padding-inline:24px}
+html.ad .rhead>.sc-h{padding-inline-start:0}
+html.ad #racksec>.insight{padding-inline-start:24px}
+html.ad .b-top{padding-inline-start:24px}
+html.ad .b-top>.sc-h{padding-inline-start:0}
+
+/* V3 desktop: the projector's throw is short now (lens to field), so it can carry the photo's warm light */
+html.ad #booth .b-w1{background:linear-gradient(90deg,rgba(236,196,168,.34) 0%,rgba(236,196,168,.16) 45%,rgba(236,196,168,.07) 100%)}
+html.ad #booth .b-w2{background:linear-gradient(90deg,rgba(255,222,196,.2) 0%,rgba(236,196,168,.08) 60%,rgba(236,196,168,0) 100%)}
+:root.lights.ad.ad-pbg .st-top #crit{background:#FBF2EC!important;box-shadow:none!important}
+:root.lights.ad.ad-pbg .st-top .xp{background:#FBF2EC!important;color:#2A0A10!important}
+
+/* House cast: the first face sits on peach in both lights, so its letter is dark ink */
+html.ad #h-cast b:first-child{color:#2A0A10!important}
+
+/* Rack deck tag in lights on: the accent letters keep 4:1 on the rose panel */
+:root.lights.ad .dk-rv .rv-tag i{color:#A12C10!important}
+/* the full-screen key rests while the Reel is unspooled (his ask, Dec 6) */
+body:has(#stage.rv-out) #xp{opacity:.32!important;pointer-events:none!important;filter:saturate(.4)}
+/* 641-1100 landscape tablets: What's next deck fits the screen with its row of three (was taller than the view) */
+@media (min-width:641px) and (max-width:1100px){
+ :root{--nxwp:max(480px,calc((100svh - 330px) * 1.6))}
+ .nextgrid>.nx{max-width:var(--nxwp);margin-inline:auto;width:100%}
+ .nextgrid .sc-h.hero br{display:none}
+ .nextgrid .sc-h.hero{white-space:nowrap}
+ .room-prop svg.rp-pend{right:max(clamp(22px,6vw,56px),calc((100vw - var(--nxwp)) / 2 + 24px))!important}
+ .rp-pool{background:radial-gradient(ellipse 300px 360px at calc(100% - max(clamp(22px,6vw,56px),calc((100vw - var(--nxwp)) / 2 + 24px)) - 32px) 118px,rgba(255,226,176,.78),rgba(255,226,176,.28) 48%,rgba(255,226,176,0) 76%)!important}
+}
+/* Splice member circles: 32px like phones, name tooltip easier to reach */
+html.ad #h-cast b{width:32px!important;height:32px!important;font-size:13px!important}

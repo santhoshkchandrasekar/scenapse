@@ -1,0 +1,160 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "without a shift",
+    "line": "\"hit hardest\", and it shows.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": \"2 min 34 s\", \"unit\": \"without a shift\", \"line\": \"\\\"hit hardest\\\", and it shows.\", \"proof\": [\"s16\"]}",
+   "ms": 9437,
+   "in_tok": 1571,
+   "out_tok": 45
+  },
+  "w02": {
+   "out": {
+    "footing": "seen",
+    "stat": "1 s",
+    "unit": "after the message ends",
+    "line": "Aditya's message seems to have caught you.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"footing\": \"seen\", \"stat\": \"1 s\", \"unit\": \"after the message ends\", \"line\": \"Aditya's message seems to have caught you.\", \"proof\": [\"s17\"]}",
+   "ms": 10275,
+   "in_tok": 1621,
+   "out_tok": 46
+  },
+  "w03": {
+   "out": {
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "The fight over the photos seems to have caught you completely. I think her saying she was pregnant did it, or perhaps her leaving. Was it?",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\n  \"footing\": \"seen\",\n  \"stat\": \"6 min 10 s\",\n  \"unit\": \"without a shift\",\n  \"line\": \"The fight over the photos seems to have caught you completely. I think her saying she was pregnant did it, or perhaps her leaving. Was it?\",\n  \"proof\": [\n    \"s7\"\n  ]\n}",
+   "ms": 9871,
+   "in_tok": 1541,
+   "out_tok": 86
+  },
+  "w04": {
+   "out": {
+    "footing": "unclear",
+    "stat": "1:10:44",
+    "unit": "seat shift",
+    "line": "Something happened when the label boss demanded the wedding remix, but you changed position right then, so I cannot tell if it was the film.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"footing\": \"unclear\", \"stat\": \"1:10:44\", \"unit\": \"seat shift\", \"line\": \"Something happened when the label boss demanded the wedding remix, but you changed position right then, so I cannot tell if it was the film.\", \"proof\": [\"s10\"]}",
+   "ms": 20125,
+   "in_tok": 1667,
+   "out_tok": 67
+  },
+  "w05": {
+   "out": {
+    "footing": "known",
+    "stat": "5 min 48 s",
+    "unit": "across four scenes",
+    "line": "The decision to enter the contest and Debbie's news let you drift. You said it \"felt slow\", and the rehearsal banter never pulled you back in.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\n  \"footing\": \"known\",\n  \"stat\": \"5 min 48 s\",\n  \"unit\": \"across four scenes\",\n  \"line\": \"The decision to enter the contest and Debbie's news let you drift. You said it \\\"felt slow\\\", and the rehearsal banter never pulled you back in.\",\n  \"proof\": [\n    \"s21\",\n    \"s22\",\n    \"s23\",\n    \"s24\"\n  ]\n}",
+   "ms": 16227,
+   "in_tok": 1946,
+   "out_tok": 110
+  },
+  "w06": {
+   "out": {
+    "footing": "known",
+    "stat": null,
+    "unit": null,
+    "line": "Aditya walking back in had you. The contest stretch lost you.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"footing\": \"known\", \"stat\": null, \"unit\": null, \"line\": \"Aditya walking back in had you. The contest stretch lost you.\", \"proof\": [\"s16\", \"s21\"]}",
+   "ms": 5789,
+   "in_tok": 1868,
+   "out_tok": 48
+  },
+  "w07": {
+   "out": {
+    "footing": "known",
+    "stat": null,
+    "unit": null,
+    "line": "Aditya walking back to the pad held you just where it \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\n  \"footing\": \"known\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"Aditya walking back to the pad held you just where it \\\"hit hardest\\\".\",\n  \"proof\": [\n    \"s16\"\n  ]\n}",
+   "ms": 26063,
+   "in_tok": 1776,
+   "out_tok": 65
+  },
+  "w08": {
+   "out": {
+    "footing": "unclear",
+    "stat": "1:22:57",
+    "unit": "seat shift",
+    "line": "The walk to the rehearsal pad seemed to catch you, but you changed position right then, so I cannot tell if it was the film.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\n  \"footing\": \"unclear\",\n  \"stat\": \"1:22:57\",\n  \"unit\": \"seat shift\",\n  \"line\": \"The walk to the rehearsal pad seemed to catch you, but you changed position right then, so I cannot tell if it was the film.\",\n  \"proof\": [\n    \"s14\"\n  ]\n}",
+   "ms": 13925,
+   "in_tok": 1603,
+   "out_tok": 86
+  },
+  "w09": {
+   "out": {
+    "footing": "seen",
+    "stat": "4 min 30 s",
+    "unit": "without a shift",
+    "line": "That old song seems to have held you.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"footing\":\"seen\",\"stat\":\"4 min 30 s\",\"unit\":\"without a shift\",\"line\":\"That old song seems to have held you.\",\"proof\":[\"s19\"]}",
+   "ms": 7946,
+   "in_tok": 1531,
+   "out_tok": 39
+  },
+  "w10": {
+   "out": {
+    "footing": "known",
+    "stat": "0:59:18",
+    "unit": "at the punchline",
+    "line": "\"I laughed\", and it shows.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"footing\":\"known\",\"stat\":\"0:59:18\",\"unit\":\"at the punchline\",\"line\":\"\\\"I laughed\\\", and it shows.\",\"proof\":[\"s6\"]}",
+   "ms": 11143,
+   "in_tok": 1645,
+   "out_tok": 39
+  }
+ }
+}

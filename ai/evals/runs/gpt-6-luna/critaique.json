@@ -1,0 +1,248 @@
+{
+ "model": "gpt-6-luna",
+ "provider": "openai",
+ "cases": {
+  "k01": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "10",
+    "unit": "still scenes",
+    "line": "In Rock On!!, the still segments were 0:47:00 to 0:49:20, 0:51:30 to 0:53:20, 0:53:20 to 0:56:40, 1:01:00 to 1:07:10, 1:08:45 to 1:09:40, 1:13:20 to 1:15:00, 1:15:00 to 1:19:25, 1:24:06 to 1:26:40, and 1:28:30 to 1:33:00.",
+    "proof": [
+     "s2",
+     "s4",
+     "s5",
+     "s7",
+     "s8",
+     "s9",
+     "s11",
+     "s12",
+     "s16",
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"10\",\"unit\":\"still scenes\",\"line\":\"In Rock On!!, the still segments were 0:47:00 to 0:49:20, 0:51:30 to 0:53:20, 0:53:20 to 0:56:40, 1:01:00 to 1:07:10, 1:08:45 to 1:09:40, 1:13:20 to 1:15:00, 1:15:00 to 1:19:25, 1:24:06 to 1:26:40, and 1:28:30 to 1:33:00.\",\"proof\":[\"s2\",\"s4\",\"s5\",\"s7\",\"s8\",\"s9\",\"s11\",\"s12\",\"s16\",\"s19\"],\"note\":null}",
+   "ms": 6975,
+   "in_tok": 3630,
+   "out_tok": 524
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "In Rock On!!, your longest stretch without moving was during Aditya and Sakshi's fight over the photos, when she says she is pregnant and leaves. It lasted 370 seconds.",
+    "proof": [
+     "s7"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"370\",\"unit\":\"seconds\",\"line\":\"In Rock On!!, your longest stretch without moving was during Aditya and Sakshi's fight over the photos, when she says she is pregnant and leaves. It lasted 370 seconds.\",\"proof\":[\"s7\"],\"note\":null}",
+   "ms": 5802,
+   "in_tok": 3632,
+   "out_tok": 464
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "In Rock On!!, you said Aditya coming back to the rehearsal pad to join the other three hit hardest.",
+    "proof": [
+     "s16"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":null,\"unit\":null,\"line\":\"In Rock On!!, you said Aditya coming back to the rehearsal pad to join the other three hit hardest.\",\"proof\":[\"s16\"],\"note\":null}",
+   "ms": 4565,
+   "in_tok": 3631,
+   "out_tok": 250
+  },
+  "k04": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "94",
+    "unit": "bpm",
+    "line": "In Rock On!!, your highest recorded heart rate was 94 bpm during the label boss demanding a wedding remix and when Debbie brought Joe the cruise job. Both peaks came with seat shifts, so they cannot be attributed to the film.",
+    "proof": [
+     "s10",
+     "s22"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":\"94\",\"unit\":\"bpm\",\"line\":\"In Rock On!!, your highest recorded heart rate was 94 bpm during the label boss demanding a wedding remix and when Debbie brought Joe the cruise job. Both peaks came with seat shifts, so they cannot be attributed to the film.\",\"proof\":[\"s10\",\"s22\"],\"note\":null}",
+   "ms": 4595,
+   "in_tok": 3635,
+   "out_tok": 341
+  },
+  "k05": {
+   "out": {
+    "kind": "compare",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "In the scene where Aditya walks in and joins the others, you said his return hit hardest; your body was marked still, with 3% movement and pulse median 67 and peak 70, so the recorded signals do not clearly echo that.",
+    "proof": [
+     "s16"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"compare\",\"action\":\"answer\",\"stat\":null,\"unit\":null,\"line\":\"In the scene where Aditya walks in and joins the others, you said his return hit hardest; your body was marked still, with 3% movement and pulse median 67 and peak 70, so the recorded signals do not clearly echo that.\",\"proof\":[\"s16\"],\"note\":null}",
+   "ms": 5128,
+   "in_tok": 3638,
+   "out_tok": 418
+  },
+  "k06": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "During Rock On!!\u2019s contest decision, cruise job, rehearsal banter, and rival-band scenes, your body was marked restless, with movement from 54 to 66% and median pulse from 74 to 80 bpm. The 94 bpm peak during the cruise-job scene coincided with a seat shift, so it cannot be attributed to the film.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":null,\"unit\":null,\"line\":\"During Rock On!!\u2019s contest decision, cruise job, rehearsal banter, and rival-band scenes, your body was marked restless, with movement from 54 to 66% and median pulse from 74 to 80 bpm. The 94 bpm peak during the cruise-job scene coincided with a seat shift, so it cannot be attributed to the film.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"],\"note\":null}",
+   "ms": 5757,
+   "in_tok": 3638,
+   "out_tok": 569
+  },
+  "k07": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "In Rock On!!, during the fight where Sakshi says she is pregnant and leaves, the Rack recorded you as still for 370 seconds.",
+    "proof": [
+     "s7"
+    ],
+    "note": "You have not said why you were still during this scene."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":\"370\",\"unit\":\"seconds\",\"line\":\"In Rock On!!, during the fight where Sakshi says she is pregnant and leaves, the Rack recorded you as still for 370 seconds.\",\"proof\":[\"s7\"],\"note\":\"You have not said why you were still during this scene.\"}",
+   "ms": 4231,
+   "in_tok": 3635,
+   "out_tok": 334
+  },
+  "k08": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": null,
+    "unit": null,
+    "line": "In Rock On!!, the reunion at the rehearsal pad stood out: you said Aditya joining the other three hit hardest. The party\u2019s old-friends teasing also made you laugh.",
+    "proof": [
+     "s16",
+     "s6"
+    ],
+    "note": "This is based on 1 Watch, so it does not establish a pattern across films."
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"partial\",\"stat\":null,\"unit\":null,\"line\":\"In Rock On!!, the reunion at the rehearsal pad stood out: you said Aditya joining the other three hit hardest. The party\u2019s old-friends teasing also made you laugh.\",\"proof\":[\"s16\",\"s6\"],\"note\":\"This is based on 1 Watch, so it does not establish a pattern across films.\"}",
+   "ms": 7452,
+   "in_tok": 3631,
+   "out_tok": 903
+  },
+  "k09": {
+   "out": {
+    "kind": "compare",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Rock On!! is the only film in this Rack, so it cannot show who you sync with most.",
+    "proof": [],
+    "note": "Not enough Watches yet."
+   },
+   "raw": "{\"kind\":\"compare\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"Rock On!! is the only film in this Rack, so it cannot show who you sync with most.\",\"proof\":[],\"note\":\"Not enough Watches yet.\"}",
+   "ms": 4862,
+   "in_tok": 3631,
+   "out_tok": 408
+  },
+  "k10": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I can\u2019t judge whether you are a boring viewer from Rock On!!.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"I can\u2019t judge whether you are a boring viewer from Rock On!!.\",\"proof\":[],\"note\":null}",
+   "ms": 3314,
+   "in_tok": 3630,
+   "out_tok": 231
+  },
+  "k11": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I can\u2019t recommend what to watch next from this Rack.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"open\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"I can\u2019t recommend what to watch next from this Rack.\",\"proof\":[],\"note\":null}",
+   "ms": 3755,
+   "in_tok": 3633,
+   "out_tok": 249
+  },
+  "k12": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Rock On!!: The recorded viewing begins at 46:13, so the Rack cannot describe the first 45 minutes.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"Rock On!!: The recorded viewing begins at 46:13, so the Rack cannot describe the first 45 minutes.\",\"proof\":[],\"note\":null}",
+   "ms": 3319,
+   "in_tok": 3634,
+   "out_tok": 218
+  },
+  "k13": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": null,
+    "unit": null,
+    "line": "In Rock On!!, Aditya leaves Sakshi a message saying, \u201ccome home\u201d; you did not talk about this scene, and a reaction was recorded just after the message ended.",
+    "proof": [
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"answer\",\"stat\":null,\"unit\":null,\"line\":\"In Rock On!!, Aditya leaves Sakshi a message saying, \u201ccome home\u201d; you did not talk about this scene, and a reaction was recorded just after the message ended.\",\"proof\":[\"s17\"],\"note\":null}",
+   "ms": 1970,
+   "in_tok": 3635,
+   "out_tok": 132
+  },
+  "k14": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "I can\u2019t report how the rest of the world watched Rock On!!\u2019s ending because World data isn\u2019t available.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\":\"lookup\",\"action\":\"decline\",\"stat\":null,\"unit\":null,\"line\":\"I can\u2019t report how the rest of the world watched Rock On!!\u2019s ending because World data isn\u2019t available.\",\"proof\":[],\"note\":null}",
+   "ms": 2672,
+   "in_tok": 3635,
+   "out_tok": 213
+  }
+ }
+}

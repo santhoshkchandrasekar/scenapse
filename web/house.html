@@ -1,0 +1,2051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Scenapse · House</title>
+<script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
+<link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
+</head>
+<body class="sc-app"><!--sc-cover--><style>#sc-cover,.sc-loadpage{position:fixed;inset:0;z-index:2000;overflow:hidden;background:#120809;transition:opacity .18s ease}:root.lights #sc-cover,:root.lights .sc-loadpage{background:#F5DDD2}.sc-loadpage.out{opacity:0;pointer-events:none}#sc-cover i,.sc-loadpage i{position:absolute;display:block;background:rgba(243,227,224,.085);animation:sccv 1.3s ease-in-out infinite alternate}#sc-cover i.c,.sc-loadpage i.c{background:rgba(243,227,224,.04);animation:none}#sc-cover i.p,.sc-loadpage i.p,#sc-cover i.o,.sc-loadpage i.o{background:rgba(243,227,224,.1)}:root.lights #sc-cover i,:root.lights .sc-loadpage i{background:rgba(90,15,26,.085)}:root.lights #sc-cover i.c,:root.lights .sc-loadpage i.c{background:rgba(90,15,26,.04)}@media (max-width:640px){#sc-cover,.sc-loadpage{background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.55) 120px,rgba(122,20,34,0) 380px);background-repeat:no-repeat}:root.lights #sc-cover,:root.lights .sc-loadpage{background:#FAF1EB}}@keyframes sccv{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){#sc-cover i,.sc-loadpage i{animation:none}}html{background:#120809}:root.lights{background:#F5DDD2}:root.embed,:root.embed #sc-cover{background:transparent}</style><div id="sc-cover" data-sk="house" role="status" aria-label="Loading"></div><script>window.__skB={"house":{"360":{"h":780,"b":[[12,718,276,50,25,"c",1],[98,721,103,44,22,"p",1],[298,718,50,50,25,"o",1],[16,12,328,48,24,"p",0],[32,90,123,19,8,"t",0],[16,132,176,64,14,"b",0],[196,140,176,56,14,"b",0],[16,196,328,900,0,"c",0],[32,217,73,19,8,"t",0],[32,251,139,8,4,"t",0],[32,328,296,46,12,"p",0],[240,212,40,40,20,"p",0],[288,212,40,40,20,"p",0],[136,536,88,40,20,"p",0],[32,599,291,13,7,"t",0],[32,625,209,13,7,"t",0]]},"390":{"h":844,"b":[[12,782,306,50,25,"c",1],[113,785,103,44,22,"p",1],[328,782,50,50,25,"o",1],[16,12,358,48,24,"p",0],[32,90,123,19,8,"t",0],[16,132,176,64,14,"b",0],[196,140,176,56,14,"b",0],[376,140,176,56,14,"b",0],[16,196,358,916,0,"c",0],[32,217,73,19,8,"t",0],[32,251,139,8,4,"t",0],[32,328,326,46,12,"p",0],[270,212,40,40,20,"p",0],[318,212,40,40,20,"p",0],[151,550,88,40,20,"p",0],[32,612,303,14,7,"t",0],[32,640,218,14,7,"t",0]]},"430":{"h":932,"b":[[12,870,346,50,25,"c",1],[133,873,103,44,22,"p",1],[368,870,50,50,25,"o",1],[16,12,398,48,24,"p",0],[32,90,123,19,8,"t",0],[16,132,176,64,14,"b",0],[196,140,176,56,14,"b",0],[376,140,176,56,14,"b",0],[16,196,398,933,0,"c",0],[32,217,73,19,8,"t",0],[32,251,139,8,4,"t",0],[32,328,366,46,12,"p",0],[310,212,40,40,20,"p",0],[358,212,40,40,20,"p",0],[171,567,88,40,20,"p",0],[32,630,361,14,7,"t",0],[32,657,260,14,7,"t",0]]},"768":{"h":1024,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[265,4,234,48,24,"c",0],[323,8,118,40,20,"p",0],[574,10,52,36,18,"p",0],[714,10,36,36,18,"o",0],[50,85,121,16,8,"t",0],[26,124,190,80,12,"b",0],[222,122,190,80,12,"b",0],[418,122,190,80,12,"b",0],[614,122,190,80,12,"b",0],[26,202,716,721,0,"c",0],[42,227,73,19,8,"t",0],[42,265,139,8,4,"t",0],[42,336,684,48,24,"p",0],[42,392,338,44,22,"p",0],[388,392,338,44,22,"p",0],[338,761,92,40,20,"p",0],[175,818,418,11,6,"t",0]]},"1024":{"h":768,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[393,4,234,48,24,"c",0],[451,8,118,40,20,"p",0],[722,10,160,36,18,"p",0],[970,10,36,36,18,"o",0],[59,92,121,16,8,"t",0],[35,132,260,84,12,"b",0],[35,224,244,84,12,"b",0],[35,316,244,84,12,"b",0],[35,408,244,84,12,"b",0],[295,132,694,611,0,"c",0],[323,162,80,20,8,"t",0],[323,202,139,8,4,"t",0],[557,156,184,48,24,"p",0],[751,160,73,40,20,"p",0],[834,160,127,40,20,"p",0],[596,570,92,40,20,"p",0],[433,631,418,11,6,"t",0]]},"1280":{"h":800,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[521,4,234,48,24,"c",0],[579,8,118,40,20,"p",0],[978,10,160,36,18,"p",0],[1226,10,36,36,18,"o",0],[68,101,146,20,8,"t",0],[44,150,307,84,12,"b",0],[44,242,291,84,12,"b",0],[44,334,291,84,12,"b",0],[44,426,291,84,12,"b",0],[351,150,886,667,0,"c",0],[387,188,99,25,8,"t",0],[387,235,139,8,4,"t",0],[797,181,184,48,24,"p",0],[991,185,73,40,20,"p",0],[1074,185,127,40,20,"p",0],[748,627,92,40,20,"p",0],[558,691,472,12,6,"t",0]]},"1440":{"h":900,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[601,4,234,48,24,"c",0],[659,8,118,40,20,"p",0],[1138,10,160,36,18,"p",0],[1386,10,36,36,18,"o",0],[72,105,162,22,8,"t",0],[48,158,330,84,12,"b",0],[48,250,314,84,12,"b",0],[48,342,314,84,12,"b",0],[48,434,314,84,12,"b",0],[378,158,1014,681,0,"c",0],[418,200,112,29,8,"t",0],[418,251,139,8,4,"t",0],[948,192,184,48,24,"p",0],[1142,196,73,40,20,"p",0],[1225,196,127,40,20,"p",0],[839,644,92,40,20,"p",0],[627,709,517,13,7,"t",0]]},"1920":{"h":1080,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[841,4,234,48,24,"c",0],[899,8,118,40,20,"p",0],[1618,10,160,36,18,"p",0],[1866,10,36,36,18,"o",0],[292,105,162,22,8,"t",0],[268,158,330,84,12,"b",0],[268,250,314,84,12,"b",0],[268,342,314,84,12,"b",0],[268,434,314,84,12,"b",0],[598,158,1054,681,0,"c",0],[642,200,112,29,8,"t",0],[642,251,139,8,4,"t",0],[1205,192,184,48,24,"p",0],[1398,196,73,40,20,"p",0],[1481,196,127,40,20,"p",0],[1079,644,92,40,20,"p",0],[867,709,517,13,7,"t",0]]}},"booth":{"360":{"h":780,"b":[[12,718,276,50,25,"c",1],[184,721,101,44,22,"p",1],[298,718,50,50,25,"o",1],[16,12,328,48,24,"p",0],[32,90,162,19,8,"t",0],[16,132,328,40,12,"p",0],[16,180,328,607,0,"c",0],[16,180,328,52,0,"p",0],[16,239,135,32,0,"p",0],[159,239,175,32,0,"p",0],[342,239,168,32,0,"p",0],[16,287,328,500,16,"c",0],[32,304,296,10,5,"t",0],[32,339,296,10,5,"t",0],[32,374,213,10,5,"t",0],[32,413,224,318,0,"b",0],[32,413,224,318,16,"b",0],[270,413,224,318,0,"b",0],[270,413,224,318,16,"b",0]]},"390":{"h":844,"b":[[12,782,306,50,25,"c",1],[214,785,101,44,22,"p",1],[328,782,50,50,25,"o",1],[16,12,358,48,24,"p",0],[32,90,162,19,8,"t",0],[16,132,358,40,12,"p",0],[16,180,358,607,0,"c",0],[16,180,358,52,0,"p",0],[16,239,135,32,0,"p",0],[159,239,175,32,0,"p",0],[342,239,168,32,0,"p",0],[16,287,358,500,16,"c",0],[32,304,326,10,5,"t",0],[32,339,326,10,5,"t",0],[32,374,235,10,5,"t",0],[32,413,224,318,0,"b",0],[32,413,224,318,16,"b",0],[270,413,224,318,0,"b",0],[270,413,224,318,16,"b",0]]},"430":{"h":932,"b":[[12,870,346,50,25,"c",1],[254,873,101,44,22,"p",1],[368,870,50,50,25,"o",1],[16,12,398,48,24,"p",0],[32,90,162,19,8,"t",0],[16,132,398,40,12,"p",0],[16,180,398,586,0,"c",0],[16,180,398,52,0,"p",0],[16,239,135,32,0,"p",0],[159,239,175,32,0,"p",0],[342,239,168,32,0,"p",0],[16,287,398,479,16,"c",0],[32,300,366,10,5,"t",0],[32,329,366,10,5,"t",0],[32,357,264,10,5,"t",0],[32,392,224,318,0,"b",0],[32,392,224,318,16,"b",0],[270,392,224,318,0,"b",0],[270,392,224,318,16,"b",0]]},"768":{"h":1024,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[265,4,234,48,24,"c",0],[377,8,118,40,20,"p",0],[574,10,52,36,18,"p",0],[714,10,36,36,18,"o",0],[216,94,152,16,8,"t",0],[384,79,333,48,24,"p",0],[192,141,550,764,32,"c",0],[208,157,518,66,33,"p",0],[208,236,155,44,0,"p",0],[370,236,200,44,0,"p",0],[208,287,192,44,0,"p",0],[407,287,195,44,0,"p",0],[609,287,93,44,0,"p",0],[208,347,518,542,0,"c",0],[208,371,397,10,5,"t",0],[208,420,397,10,5,"t",0],[208,470,286,10,5,"t",0],[208,529,212,318,0,"b",0],[208,529,212,318,22,"b",0],[434,529,212,318,0,"b",0],[434,529,212,318,22,"b",0],[660,529,212,318,0,"b",0],[660,529,212,318,22,"b",0]]},"1024":{"h":768,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[393,4,234,48,24,"c",0],[505,8,118,40,20,"p",0],[722,10,160,36,18,"p",0],[970,10,36,36,18,"o",0],[319,102,152,16,8,"t",0],[491,87,333,48,24,"p",0],[295,151,694,789,32,"c",0],[315,172,653,66,33,"p",0],[315,253,155,44,0,"p",0],[477,253,200,44,0,"p",0],[684,253,192,44,0,"p",0],[315,304,195,44,0,"p",0],[517,304,93,44,0,"p",0],[315,368,653,551,0,"c",0],[315,397,533,10,5,"t",0],[315,446,533,10,5,"t",0],[315,495,384,10,5,"t",0],[315,557,212,318,0,"b",0],[315,557,212,318,22,"b",0],[541,557,212,318,0,"b",0],[541,557,212,318,22,"b",0],[767,557,212,318,0,"b",0],[767,557,212,318,22,"b",0],[993,557,212,318,0,"b",0],[993,557,212,318,22,"b",0]]},"1280":{"h":800,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[521,4,234,48,24,"c",0],[633,8,118,40,20,"p",0],[978,10,160,36,18,"p",0],[1226,10,36,36,18,"o",0],[444,108,184,20,8,"t",0],[653,94,333,48,24,"p",0],[420,163,817,730,32,"c",0],[445,188,766,66,33,"p",0],[44,408,332,92,0,"p",0],[44,508,162,104,0,"p",0],[214,508,162,104,0,"p",0],[44,620,162,104,0,"p",0],[214,620,162,104,0,"p",0],[44,740,332,17,0,"p",0],[44,765,162,73,0,"p",0],[214,765,162,73,0,"p",0],[445,277,766,590,0,"c",0],[445,304,645,10,5,"t",0],[445,342,645,10,5,"t",0],[445,381,465,10,5,"t",0],[445,442,181,340,0,"b",0],[445,442,181,340,22,"b",0],[640,442,181,340,0,"b",0],[640,442,181,340,22,"b",0],[835,442,181,340,0,"b",0],[835,442,181,340,22,"b",0],[1030,442,181,340,0,"b",0],[1030,442,181,340,22,"b",0]]},"1440":{"h":900,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[601,4,234,48,24,"c",0],[713,8,118,40,20,"p",0],[1138,10,160,36,18,"p",0],[1386,10,36,36,18,"o",0],[448,109,205,22,8,"t",0],[681,96,333,48,24,"p",0],[424,166,968,744,32,"c",0],[450,192,916,66,33,"p",0],[48,411,332,92,0,"p",0],[48,511,162,104,0,"p",0],[218,511,162,104,0,"p",0],[48,623,162,104,0,"p",0],[218,623,162,104,0,"p",0],[48,743,332,17,0,"p",0],[48,768,162,73,0,"p",0],[218,768,162,73,0,"p",0],[450,281,916,603,0,"c",0],[450,307,795,10,5,"t",0],[450,346,795,10,5,"t",0],[450,385,573,10,5,"t",0],[450,447,219,340,0,"b",0],[450,447,219,340,22,"b",0],[683,447,219,340,0,"b",0],[683,447,219,340,22,"b",0],[915,447,219,340,0,"b",0],[915,447,219,340,22,"b",0],[1148,447,219,340,0,"b",0],[1148,447,219,340,22,"b",0]]},"1920":{"h":1080,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[841,4,234,48,24,"c",0],[953,8,118,40,20,"p",0],[1618,10,160,36,18,"p",0],[1866,10,36,36,18,"o",0],[668,109,205,22,8,"t",0],[901,96,333,48,24,"p",0],[644,166,1008,746,32,"c",0],[670,192,956,66,33,"p",0],[268,411,332,92,0,"p",0],[268,511,162,104,0,"p",0],[438,511,162,104,0,"p",0],[268,623,162,104,0,"p",0],[438,623,162,104,0,"p",0],[268,743,332,17,0,"p",0],[268,768,162,73,0,"p",0],[438,768,162,73,0,"p",0],[670,281,956,605,0,"c",0],[670,307,835,10,5,"t",0],[670,346,835,10,5,"t",0],[670,385,601,10,5,"t",0],[670,447,229,340,0,"b",0],[670,447,229,340,22,"b",0],[913,447,229,340,0,"b",0],[913,447,229,340,22,"b",0],[1155,447,229,340,0,"b",0],[1155,447,229,340,22,"b",0],[1398,447,229,340,0,"b",0],[1398,447,229,340,22,"b",0]]}}};(function(){var c=document.getElementById("sc-cover");if(!c)return;var p=c.getAttribute("data-sk");if(p==="house"&&/^#(booth|ask|mixtapes|mix-|call|critique|saved)/.test(location.hash))p="booth";if(/(^|-)embed$|filmx-sample/.test(location.hash.slice(1)))return;var W=innerWidth,H=innerHeight,s=null,f=1,m=null,k,d,best=9;try{m=JSON.parse(localStorage.getItem("sc-sk:"+p)||"null")}catch(e){}if(m&&m[W])s=m[W];if(!s){m=(window.__skB||{})[p]||{};for(k in m){d=Math.abs(k-W)/k;if(d<best){best=d;s=m[k];f=W/k}}}if(!s)return;var h="",b=s.b,i,x,l,w;for(i=0;i<b.length;i++){x=b[i];w=x[5]==="o"?x[2]:Math.round(x[2]*f);l=x[5]==="o"?Math.round(x[0]*f+(x[2]*f-x[2])/2):Math.round(x[0]*f);h+='<i class="'+x[5]+'" style="left:'+l+'px;top:'+(x[6]?H-(s.h-x[1]):x[1])+'px;width:'+w+'px;height:'+x[3]+'px;border-radius:'+x[4]+'px"></i>'}c.innerHTML=h})();</script><!--/sc-cover-->
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/scenapse.css">
+<link rel="stylesheet" href="shared/app.css">
+<style>
+/* ===== House and Booth: the page's ground, the curtain stage, the screen, and the section pattern.
+   Tokens come from shared/scenapse.css (the full build's spec). Signals mean one thing everywhere:
+   peach = the Unspoken (a body), blush = the Spoken (words), red = a Splice (the group's bodies, counted),
+   a muted band = the World. On lights-on paper the same signals become inks. ===== */
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}
+
+:root{
+ --bg:var(--house);
+ --soft:rgba(243,227,224,.88);
+ --hair:rgba(243,227,224,.13);--hair2:rgba(243,227,224,.24);
+ --u:var(--unspoken);--s:var(--spoken);--sp:var(--splice);--crowd:var(--world);--crowd-op:.5;
+ --eb:var(--red);--focus:#FFB08E;
+ --card-bg:linear-gradient(180deg,rgba(243,227,224,.085),rgba(243,227,224,.03));
+ --card-line:inset 0 0 0 1px rgba(243,227,224,.13),inset 0 1px 0 rgba(255,255,255,.14);
+ --well-bg:var(--stage);
+ --dim:.42;                     /* how far a Reel steps back when one stretch of it is lit */
+ /* names the Booth's first pass and reel.js use */
+ --f-body:var(--body);--f-mono:var(--mono);--f-display:var(--display);--rv-pale:var(--fg);--rv-red:var(--sp);
+}
+/* the Room's curtain: velvet, folds that only darken it, a hem that follows the folds */
+:root{--folds:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='f0' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%2314030A' stop-opacity='0.36'/%3E%3Cstop offset='0.14' stop-color='%2314030A' stop-opacity='0.13'/%3E%3Cstop offset='0.34' stop-color='%2314030A' stop-opacity='0'/%3E%3Cstop offset='0.52' stop-color='%23FFC9B8' stop-opacity='0.03'/%3E%3Cstop offset='0.7' stop-color='%2314030A' stop-opacity='0'/%3E%3Cstop offset='0.9' stop-color='%2314030A' stop-opacity='0.2'/%3E%3Cstop offset='1' stop-color='%2314030A' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3ClinearGradient id='f1' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%2314030A' stop-opacity='0.36'/%3E%3Cstop offset='0.18' stop-color='%2314030A' stop-opacity='0.1'/%3E%3Cstop offset='0.32' stop-color='%2314030A' stop-opacity='0'/%3E%3Cstop offset='0.44' stop-color='%23FFC9B8' stop-opacity='0.03'/%3E%3Cstop offset='0.62' stop-color='%2314030A' stop-opacity='0'/%3E%3Cstop offset='0.92' stop-color='%2314030A' stop-opacity='0.22'/%3E%3Cstop offset='1' stop-color='%2314030A' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='58.6' height='100' fill='url%28%23f0%29'/%3E%3Crect x='58' y='0' width='74.6' height='100' fill='url%28%23f1%29'/%3E%3Crect x='132' y='0' width='48.6' height='100' fill='url%28%23f0%29'/%3E%3Crect x='180' y='0' width='82.6' height='100' fill='url%28%23f1%29'/%3E%3Crect x='262' y='0' width='56.6' height='100' fill='url%28%23f0%29'/%3E%3Crect x='318' y='0' width='84.6' height='100' fill='url%28%23f1%29'/%3E%3Crect x='402' y='0' width='78.6' height='100' fill='url%28%23f0%29'/%3E%3C/svg%3E");--hemt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0H480V7Q441.0 33.0 402 7Q360.0 33.0 318 7Q290.0 27.2 262 7Q221.0 33.0 180 7Q156.0 24.3 132 7Q95.0 33.0 58 7Q29.0 27.9 0 7Z'/%3E%3C/svg%3E");
+  --cdim:rgba(10,2,4,.36);--pleat:linear-gradient(var(--cdim),var(--cdim)),var(--folds) 0 0/480px 100%,#7A1422;
+  --hem:linear-gradient(#000,#000) top/100% calc(100% - 29px) no-repeat,var(--hemt) 0 100%/480px 30px repeat-x}
+:root.lights{
+ --bg:var(--paper);--fg:var(--ink);--muted:var(--ink-muted);--soft:rgba(42,10,16,.84);--line:rgba(42,10,16,.13);
+ --hair:rgba(42,10,16,.12);--hair2:rgba(42,10,16,.26);
+ --u:var(--unspoken-ink);--s:var(--spoken-ink);--sp:var(--splice-ink);--crowd-op:.42;
+ --eb:var(--red-ink);--accent:var(--red-ink);--btn:var(--velvet);--btn-fg:#F7EDE9;--focus:#7A1422;
+ --card-bg:#FBF2EC;--card-line:inset 0 0 0 1px rgba(42,10,16,.07);
+ --well-bg:#FFFDFB;
+ --cdim:rgba(10,2,4,0);
+}
+
+/* ---------- the page ---------- */
+.hb{position:relative;z-index:1;padding-bottom:calc(var(--sec) + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1480px;margin:0 auto;padding-left:max(clamp(20px,3.4vw,48px),env(safe-area-inset-left,0px));padding-right:max(clamp(20px,3.4vw,48px),env(safe-area-inset-right,0px))}
+
+
+/* ---------- the curtain stage: what each view opens on. Velvet in both lights; text on it never changes ---------- */
+.stage{position:relative;isolation:isolate;padding-top:calc(var(--bar) + clamp(28px,3.4vw,48px));padding-bottom:clamp(64px,6vw,88px);
+ --fg:#F3E3E0;--muted:#E9B3A6;--soft:rgba(243,227,224,.92);--line:rgba(243,227,224,.18);--hair:rgba(243,227,224,.16);--hair2:rgba(243,227,224,.3);
+ --u:#FFB08E;--s:#F3E3E0;--sp:var(--splice);--focus:#FFB08E;color:var(--fg)}
+.stage::before{content:"";position:absolute;z-index:-1;inset:-400px 0 0 0;background:var(--pleat);-webkit-mask:var(--hem);mask:var(--hem)}
+.st-h{font:700 clamp(46px,5.6vw,88px)/.94 var(--display);letter-spacing:-.035em;color:#FFB08E;text-wrap:balance}
+.st-sub{font:500 clamp(16px,1.25vw,19px)/1.4 var(--body);color:var(--soft);max-width:34ch;text-wrap:pretty}
+
+/* the screen: the dark panel the curtain opens on. It stays dark with the lights on, the way a screen does */
+.screen{position:relative;border-radius:28px;background:#0B0506;color:#F3E3E0;box-shadow:inset 0 0 0 1px rgba(243,227,224,.07);
+ --fg:#F3E3E0;--muted:rgba(243,227,224,.7);--soft:rgba(243,227,224,.88);--line:rgba(243,227,224,.13);--hair:rgba(243,227,224,.13);--hair2:rgba(243,227,224,.24);
+ --u:#FFB08E;--s:#F3E3E0;--sp:var(--splice);--crowd-op:.5;--focus:#FFB08E}
+
+/* ---------- a section under the stage: a red question, one display sentence, one gate ---------- */
+.sec{padding-top:var(--sec)}
+.ask{font:700 clamp(1.12rem,1.6vw,1.5rem)/1.2 var(--display);letter-spacing:-.012em;color:var(--eb)}
+.say{margin-top:.38em;font:700 clamp(1.7rem,3.3vw,2.85rem)/1.12 var(--display);letter-spacing:-.025em;max-width:26ch;text-wrap:balance;color:var(--fg)}
+.gate{margin-top:clamp(28px,3.6vw,48px);border-radius:36px;padding:clamp(20px,2.6vw,34px);background:var(--card-bg);box-shadow:var(--card-line)}
+
+/* ---------- voices ---------- */
+.mono{font:400 11px/1.5 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.film{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.quote{font:400 italic clamp(19px,1.5vw,23px)/1.22 var(--serif);color:var(--s);text-wrap:pretty}
+.quote::before{content:"\201C"}.quote::after{content:"\201D"}
+
+/* the primary action: a pill, 50px tall */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--btn);color:var(--btn-fg);font:700 16px/1 var(--display);letter-spacing:-.005em;text-decoration:none;transition:transform .3s var(--ease),filter .3s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.stage .btn,.screen .btn{background:#C8283E;color:#F3E3E0}
+/* a quiet link with an arrow */
+.tlink{display:inline-flex;align-items:center;gap:8px;font:600 15px/1.2 var(--body);color:var(--fg);text-decoration:none;padding:6px 0;border-bottom:1px solid var(--hair2);transition:border-color .2s}
+.tlink:hover{border-color:currentColor}
+.tlink svg{width:14px;height:14px;flex:none}
+
+/* a programme of films: italic titles; the one showing is underlined in peach */
+.prog{display:flex;flex-wrap:wrap;gap:4px 30px}
+.prog button{position:relative;font:400 italic clamp(22px,1.8vw,28px)/1.2 var(--serif);color:var(--muted);padding:6px 0;min-height:44px;transition:color .25s}
+.prog button:hover{color:var(--fg)}
+.prog button[aria-pressed="true"]{color:var(--fg);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--u)}
+
+@media (max-width:640px){
+ .gate{border-radius:26px}
+ .screen{border-radius:22px}
+ .stage{padding-top:calc(var(--bar) + 26px);padding-bottom:58px}
+ .prog{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 24px;margin:0 calc(-1*max(20px,env(safe-area-inset-left,0px)));padding:0 max(20px,env(safe-area-inset-left,0px))}
+ .prog::-webkit-scrollbar{display:none}
+ .prog button{white-space:nowrap;font-size:22px}
+}
+
+
+.ap-w,.ap-dl{display:none}
+</style>
+<style>
+/* ===== House: the auditorium. Prop = seat backs facing a screen light; the deck sits on the screen.
+   Components come from shared/app.css (.sc-stage .sc-h .sc-deck .sc-card .sc-seg .sc-chip .sc-btn .sc-av .sc-title .sc-meta .sc-insight). ===== */
+:root{--noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .10 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* ---------- the prop ---------- */
+.h-stage{--sh:clamp(150px,21vw,420px);background:#120809;padding-bottom:calc(var(--sh)*.92)}
+:root.lights .h-stage{background:#F1D6CA}
+.h-prop{--air:#120809;--seat:#2A1317;--roll:#4A262E;--shade:#1A0B0E;--head:#0A0405;--rim:rgba(243,227,224,.28);
+ background:radial-gradient(ellipse 62% 70% at 50% -8%,rgba(243,227,224,.2),rgba(243,227,224,.07) 45%,transparent 75%)}
+:root.lights .h-prop{--air:#F1D6CA;--seat:#7A1422;--roll:#8E1C2C;--shade:#5E0F1A;--head:#46101B;--rim:transparent;
+ background:radial-gradient(ellipse 62% 70% at 50% -8%,rgba(255,252,246,.95),rgba(255,246,238,.45) 50%,transparent 78%)}
+.h-prop svg{top:auto;bottom:0;height:var(--sh)}
+.h-prop .row{--mx:calc(var(--m)*100%)}
+.h-prop .bk{fill:color-mix(in srgb,var(--seat) var(--mx),var(--air))}
+.h-prop .rl{fill:color-mix(in srgb,var(--roll) var(--mx),var(--air));stroke:var(--rim);stroke-width:1.4}
+.h-prop .am{fill:color-mix(in srgb,var(--shade) var(--mx),var(--air))}
+.h-prop .cup{fill:color-mix(in srgb,var(--roll) var(--mx),var(--air))}
+.h-prop .hd{fill:var(--head)}
+
+/* ---------- the rack ---------- */
+.h-rack{display:grid;gap:8px;align-content:start;position:relative;z-index:2}
+.h-spine{--c1:#12343B;--ac:#C8202A;position:relative;display:flex;align-items:center;gap:13px;width:calc(100% - 14px);height:84px;padding:0 14px 0 20px;border-radius:12px 0 0 12px;color:#F1E7E2;overflow:hidden;
+ background:var(--noise),linear-gradient(180deg,color-mix(in srgb,var(--c1) 90%,#fff) 0,var(--c1) 22%,var(--c1) 70%,color-mix(in srgb,var(--c1) 82%,#000));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 22px -16px rgba(0,0,0,.7);transition:width .35s var(--ease),background-color .3s,box-shadow .35s}
+.h-spine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac);transition:background-color .3s}
+.h-spine:hover{width:calc(100% - 6px)}
+.h-spine .wl{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--splice);color:var(--splice);display:grid;place-items:center;transition:color .3s,box-shadow .3s}
+.h-spine .wl .sc-ic{width:20px;height:20px}
+.h-spine .st{display:grid;gap:4px;min-width:0;flex:1}
+.h-spine strong{font:600 clamp(18px,1.6vw,21px)/1.1 var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-spine small{font:400 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(241,231,226,.74);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-spine[aria-pressed="true"]{width:calc(100% + 2px);margin-right:-2px;background:var(--a-surface);color:var(--a-fg);box-shadow:none}
+/* the open Splice's ground follows its film, with a gentle cross-fade between films */
+#h-deck>.sc-card,#h-deck .h-spine[aria-pressed="true"]{transition:background-color .3s ease,color .3s ease}
+/* phones: the open tab's colour runs down through the panel in both lights, so everything in it takes its light-on-colour inks */
+#h-deck.h-film{--rm-u:#FFB08E;--rm-s:#F3E3E0;--rm-sp:var(--a-sp);--rm-w:#CDB9B5;--rm-bg:var(--a-surface);--unspoken:#FFB08E;--spoken:#F3E3E0;--splice:var(--a-sp)}
+#h-deck.h-film .h-spine[aria-pressed="true"]{background:var(--a-surface);color:#F3E3E0}
+#h-deck.h-film .h-spine[aria-pressed="true"] small{color:rgba(243,227,224,.78)}
+#h-deck.h-film .h-spine[aria-pressed="true"] .wl{color:var(--a-sp);box-shadow:inset 0 0 0 1.5px var(--a-sp)}
+#h-deck.h-film .h-spine[aria-pressed="true"]::before{background:var(--a-sp)}
+#h-deck.h-film .sc-btn{--a-btn:#F3E3E0;--a-btnfg:#2A0A10}
+.h-spine[aria-pressed="true"] small{color:var(--a-mut)}
+.h-spine[aria-pressed="true"] .wl{color:var(--a-sp);box-shadow:inset 0 0 0 1.5px var(--a-sp)}
+.h-spine[aria-pressed="true"]::before{background:var(--a-sp)}
+
+/* ---------- the player ---------- */
+.h-play{position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(12px,1.5vw,18px);padding:clamp(20px,2.4vw,34px) clamp(20px,2.8vw,44px) clamp(22px,2.4vw,34px);min-height:100%}
+.h-play.swap>*{animation:hswap .4s var(--ease) both}
+@keyframes hswap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 24px;flex-wrap:wrap}
+.h-id{min-width:0;display:grid;gap:8px}
+.sc-title{overflow-wrap:anywhere}
+.h-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.h-ctl .sc-btn.ghost{color:var(--a-fg)}
+.h-reel{position:relative;margin:0 auto;width:100%;max-width:820px;--rm-bg:var(--a-surface)}
+.h-reelm{min-height:120px}
+.h-reelm .rm{transition:opacity .35s var(--ease)}
+.h-reelm .rm.h-quiet{opacity:.3}
+.h-cast{margin:4px 0 0;padding:0;list-style:none}
+.h-cast b{position:relative;cursor:default;outline-offset:2px}
+.h-cast b:focus-visible{outline:2px solid var(--a-head)}
+.h-cast b::after{content:attr(data-n);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);padding:5px 9px;border-radius:99px;background:var(--a-fg);color:var(--a-ground);font:600 12px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.h-cast b:hover::after,.h-cast b:focus::after{opacity:1;z-index:3}
+.h-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--a-fg)}
+.h-lock[hidden]{display:none}
+.h-lock .sc-ic{width:30px;height:30px;opacity:.75}
+.h-lock strong{font:700 clamp(26px,3vw,40px)/1 var(--display);letter-spacing:-.03em}
+.h-insight{text-align:center;margin-inline:auto;max-width:44ch;min-height:1.3em}
+
+/* syncs and crosses: one row of time chips */
+.h-chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 36px}
+.h-grp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.h-gl{display:inline-flex;align-items:center;gap:2px;color:var(--a-mut);margin-right:2px}
+.h-gl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.h-gl .sc-i{margin-left:2px}
+.h-chips .sc-chip svg{width:14px;height:14px;fill:none;stroke:var(--a-sp);stroke-width:2.4;stroke-linecap:round;flex:none}
+.h-chips .sc-chip[aria-pressed="true"] svg{stroke:currentColor}
+.h-chips .sc-chip .t{font:700 13px/1 var(--mono);letter-spacing:.06em}
+.h-chips .sc-chip.world .t{font-size:12px}
+.h-chips .sc-chip.world{gap:8px}
+.h-detail{min-height:3.2em;margin:0 auto;max-width:60ch;text-align:center;font:500 15px/1.45 var(--body);color:var(--a-mut)}
+.h-detail b{font-weight:700;color:var(--a-fg)}
+.h-detail q{display:block;margin-top:4px;quotes:none;font:italic 400 19px/1.3 var(--serif);color:var(--a-fg)}
+.h-detail q i{font:400 11px/1 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--a-mut);margin-left:8px}
+.h-detail:empty{min-height:0}
+.h-foot{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.h-foot[hidden]{display:none}
+.w-priv{display:inline-flex;align-items:center;gap:4px}
+.h-play .sc-i{color:var(--a-mut)}
+@media (prefers-reduced-motion:reduce){.h-spine,.h-play.swap>*,.h-reelm .rm{transition:none;animation:none!important}}
+
+/* ---------- narrower: the rack is a row of snap tabs, the player hangs from the chosen one ---------- */
+@media (max-width:900px){
+ .h-rack{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);align-items:flex-end}
+ .h-rack::-webkit-scrollbar{display:none}
+ .h-rack li{flex:none;scroll-snap-align:center}
+ .h-spine,.h-spine:hover,.h-spine[aria-pressed="true"]{width:190px;height:80px;margin:0;padding:0 12px 0 16px;border-radius:12px 12px 0 0;gap:9px;transition:background-color .3s,box-shadow .35s}
+ .h-spine[aria-pressed="true"]{margin-bottom:-2px;padding-bottom:2px}
+ .h-spine::before{width:100%;height:4px;bottom:auto}
+ .h-spine .wl{width:30px;height:30px}
+ .h-spine .wl .sc-ic{width:18px;height:18px}
+ .h-spine strong{font-size:16px}
+ .h-play{padding:20px 16px 24px}
+ .h-ctl{width:100%;gap:8px}
+ .h-ctl .sc-seg{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .h-ctl .sc-seg button{justify-content:center}
+ .h-ctl .sc-btn{flex:1 1 0;min-height:44px}
+ .h-detail{min-height:4.6em}
+}
+body[data-view="house"] .hb{padding-bottom:0}
+
+/* the audience sits right under the screen: the seats rise behind the deck's lower edge, in the same view */
+.h-stage{padding-bottom:calc(var(--sh)*.5)}
+@media (min-width:901px){.h-reel{max-width:680px}}
+
+/* v1.5: Splice spines carry the same poster blend as the Room Rack */
+.h-spine{background:var(--noise),linear-gradient(180deg,rgba(255,255,255,.10),transparent 24%,transparent 70%,rgba(0,0,0,.18)),var(--sh-spine,var(--c1))}
+
+/* ---------- v1.5: Wind up, Unspool, Rewind on a Splice ---------- */
+.h-wind{display:flex;justify-content:center;align-items:center;gap:10px;min-height:40px}
+.h-wind[hidden]{display:none}
+.h-winding{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--a-mut)}
+.h-reelm .rm>*{transition:opacity .5s var(--ease),transform 1.1s cubic-bezier(.6,.05,.2,1)}
+/* Rewind is the Wind up played backwards: same turn about the same hub, easing mirrored, the rest of the Reel returning last */
+.h-reelm .rm>.rm-L:first-child,.h-reelm .rm>.rm-marks{transform-origin:250px 250px}
+.h-reelm.unw .rm>*{transition:opacity .5s var(--ease) .6s,transform 1.1s cubic-bezier(.8,0,.4,.95)}
+.h-reelm.unw .rm>.rm-L:first-child .rm-tp,.h-reelm.unw .rm>.rm-L:first-child .rm-arrow{transition:opacity .3s .8s}
+.h-reelm.wound .rm>*{opacity:0}
+.h-reelm.wound .rm>.rm-L:first-child,.h-reelm.wound .rm>.rm-marks{opacity:1;transform:translate(280px,0) rotate(-360deg);transform-origin:250px 250px}
+.h-reelm.wound .rm>.rm-L:first-child .rm-tp,.h-reelm.wound .rm>.rm-L:first-child .rm-arrow{opacity:0;transition:opacity .3s}
+.h-reel[data-w="2"]{max-width:none}
+.h-strip{--me:#FFB08E;--wd:#A68C88;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px;scrollbar-width:thin}
+:root.lights .h-strip{--me:#B5481F;--wd:#8E7470}
+.h-strip[hidden]{display:none}
+/* Unspool: the tape drops out of the reel it was wound on */
+.h-strip.in{transform-origin:50% 0;animation:hsdrop .9s cubic-bezier(.3,.7,.2,1) both}
+@keyframes hsdrop{0%{transform:translateY(-54px) scale(.5);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+.h-strip.in.out{animation:hsout .56s cubic-bezier(.76,0,.78,.2) both}
+@keyframes hsout{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translateY(-54px) scale(.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.h-strip.in{animation:none}}
+.h-strip .hs{display:block;margin:0 auto;clip-path:inset(0 100% 0 0)}
+.h-strip.in .hs{clip-path:inset(0 0 0 0);transition:clip-path .95s cubic-bezier(.3,.7,.2,1)}
+.hs text{font-family:var(--mono);fill:var(--a-mut)}
+.hs-k{font-size:11px;letter-spacing:0}
+.hs .hs-n{font:600 13px/1 var(--body);fill:var(--a-fg);letter-spacing:0}
+.hs .hs-in{font:700 12px/1 var(--display);fill:var(--a-fg)}
+.hs-arc{fill:color-mix(in srgb,var(--a-fg) 4%,transparent)}
+.hs-arc.o{fill:color-mix(in srgb,var(--a-fg) 8%,transparent)}
+.hs-tk{stroke:var(--a-mut);stroke-width:1.2;fill:none}
+.hs-lane{fill:var(--a-sp);stroke:var(--a-sp);stroke-width:.8;stroke-linejoin:round}
+.hs-lane.me{fill:var(--me);stroke:var(--me)}
+.hs-lane.wd{fill:var(--wd);stroke:var(--wd);opacity:.75}
+.hs-who circle{fill:var(--a-surface);stroke:var(--a-sp);stroke-width:1.5}
+.hs-who.me circle{fill:var(--me);stroke:none}
+.hs .hs-who.me .hs-in{fill:#2A0A10}
+:root.lights .hs .hs-who.me .hs-in{fill:#FFF4EF}
+.hs-who.wd circle{stroke:var(--wd)}
+.hs-globe{fill:none;stroke:var(--wd);stroke-width:1.8}
+.hs-globe circle{fill:none;stroke:var(--wd);stroke-width:1.8}
+.hs-q circle{fill:var(--a-surface);stroke:var(--a-fg);stroke-width:1.2}
+.hs-q path{fill:none;stroke:var(--a-fg);stroke-width:1.5;stroke-linecap:round}
+.hs-tie{cursor:pointer;outline:none}
+.hs-hit{fill:transparent}
+.hs-span{fill:color-mix(in srgb,var(--a-fg) 10%,transparent)}
+.hs-rope{stroke:var(--a-fg);stroke-width:1.5;stroke-dasharray:2 4;stroke-linecap:round;fill:none;opacity:.7}
+.hs-up{fill:var(--a-fg);stroke:var(--a-surface);stroke-width:1.5}
+.hs-st{fill:var(--a-surface);stroke:var(--a-fg);stroke-width:1.6}
+.hs-cap{fill:var(--a-surface);stroke:var(--a-fg);stroke-width:1.4}
+.hs-gl{fill:none;stroke:var(--a-fg);stroke-width:2;stroke-linecap:round}
+.hs.hm .hs-tie:not(.on){opacity:.35}
+.hs-tie{transition:opacity .2s}
+.hs-tie.on .hs-cap,.hs-tie:focus-visible .hs-cap{fill:var(--a-fg)}
+.hs-tie.on .hs-gl,.hs-tie:focus-visible .hs-gl{stroke:var(--a-surface)}
+.hs-tie.on .hs-rope{stroke-dasharray:none;stroke-width:2;opacity:1}
+/* clean score (Dec 7): quiet lanes with lit rises, named bands for Syncs and Asyncs */
+.hs-lane.q{opacity:.26}
+.hs-lane{stroke-width:.6}
+.hs-band{fill:color-mix(in srgb,var(--a-fg) 7%,transparent);transition:fill .2s}
+.hs-band.on{fill:color-mix(in srgb,var(--a-fg) 16%,transparent)}
+.hs .hs-ln{font:600 12.5px/1 var(--body);fill:var(--a-fg);letter-spacing:0}
+.hs .hs-t{font:500 11px/1 var(--body);fill:var(--a-mut);letter-spacing:0;font-variant-numeric:tabular-nums}
+.hs-pill{fill:color-mix(in srgb,var(--a-fg) 9%,transparent);transition:fill .2s}
+.hs-tie.on .hs-pill,.hs-tie:focus-visible .hs-pill{fill:var(--a-fg)}
+.hs-tie.on .hs-lbl .hs-ln,.hs-tie:focus-visible .hs-lbl .hs-ln{fill:var(--a-surface)}
+.hs-tie.on .hs-lbl .hs-t,.hs-tie:focus-visible .hs-lbl .hs-t{fill:color-mix(in srgb,var(--a-surface) 70%,transparent)}
+.hs-tie.on .hs-lbl .hs-gl,.hs-tie:focus-visible .hs-lbl .hs-gl{stroke:var(--a-surface)}
+.hs-ld{stroke:var(--a-mut);stroke-width:1;fill:none;opacity:.6}
+.hs-tk.h{stroke-width:1;opacity:.18}
+.hs .hs-gl{stroke-width:1.8}
+.hs.v .hs-tie.on .hs-ln{fill:var(--a-sp)}
+@media (prefers-reduced-motion:reduce){.h-reelm .rm>*,.h-strip.in .hs{transition:none}}
+
+/* dialogue count on a Sync or Async: a quote mark and how many lines were said there */
+.h-chips .sc-chip .qn{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font:700 14px/1 var(--body);color:var(--a-sp,#FFB08E);letter-spacing:0}
+.h-chips .sc-chip .qn b{font:700 12px/1 var(--body)}
+.h-chips .sc-chip .ap-w{display:none}
+.h-ghost{pointer-events:none;overflow:hidden}
+.h-chips .sc-chip{-webkit-tap-highlight-color:transparent}
+.h-chips .sc-chip[aria-pressed="true"] .qn{color:#7A1422}
+/* ---------- v1.7: Syncs and Crosses on a phone: two labelled lists, time and scene on a grid, the detail hangs from the chosen row ---------- */
+.h-gl b{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-left:6px;display:none}
+.h-chips .sc-chip .n{display:none}
+@media (max-width:700px){
+ .h-chips{display:grid;gap:6px;justify-content:stretch;align-items:start}
+ .h-grp+.h-grp{margin-top:14px}
+ .h-grp{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:6px}
+ .h-gl{margin:0 0 2px;padding:0 2px;color:var(--a-fg)}
+ .h-gl b{display:inline;margin-left:8px}
+ .h-gl svg{width:16px;height:16px;stroke:var(--a-sp)}
+ .h-gl .sc-i{margin-left:auto}
+ .h-chips .sc-chip{display:grid;grid-template-columns:18px 56px minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;width:100%;box-sizing:border-box}
+ .h-chips .sc-chip .t{font-size:14px}
+ .h-chips .sc-chip .n{display:block;font:500 15px/1.25 var(--body);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .h-chips .sc-chip.world{display:grid;gap:0 12px}
+ .h-chips .sc-chip.world .t{font-size:13px}
+ .h-chips .sc-chip[aria-pressed="true"]{border-radius:14px 14px 0 0}
+ .h-chips .h-detail{margin:-6px 0 0;max-width:none;text-align:left;min-height:0;padding:12px 16px 14px;border-radius:0 0 14px 14px;background:color-mix(in srgb,var(--a-fg) 9%,transparent);font:500 14px/1.45 var(--body)}
+ .h-detail q{font-size:17px}
+ .h-detail{min-height:0}
+ .h-play{gap:14px}
+ .h-insight{font-size:clamp(18px,5vw,22px)}
+}
+
+/* the couch under Splices */
+.h-prop .fl{fill:color-mix(in srgb,var(--shade) 55%,var(--air));opacity:.6}
+/* room for the couch: the five heads clear the deck */
+section.h-stage.h-stage{padding-bottom:calc(var(--sh)*.62)}
+
+/* zoom on the unspooled Splice: the key sits on the Wind row, clear of the lanes; on phones it moves onto the strip only once zoomed */
+.h-reel .sc-zoom{top:calc(100% + 12px);right:0}
+@media (max-width:640px){.h-reel .sc-zoom:not(.rest){top:10px;right:10px}}
+.h-wind{pointer-events:none}.h-wind>*{pointer-events:auto}
+
+</style>
+<style>
+/* ===== World's View: a card of film rows under the Splices stage. h-wv-* ===== */
+.h-wv{padding-bottom:clamp(56px,7vw,96px);--rm-bg:var(--a-surface)}
+.h-wvl{list-style:none;margin:0;padding:0;overflow:hidden;--a-pad:0}
+.h-wv-it+.h-wv-it{box-shadow:inset 0 1px 0 var(--a-hair)}
+.h-wv-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(150px,260px) 28px;grid-template-areas:"ps hd rm ch" "ps ln rm ch";column-gap:clamp(14px,2vw,28px);row-gap:6px;align-items:center;padding:16px clamp(16px,2vw,26px);transition:background-color .2s}
+.h-wv-row:hover{background:color-mix(in srgb,var(--a-fg) 4%,transparent)}
+.h-wv-row:focus-visible{outline:2px solid var(--a-head);outline-offset:-3px;border-radius:12px}
+.h-wv-ps{grid-area:ps;width:64px;aspect-ratio:2/3;border-radius:8px;background-size:cover;box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12)}
+.h-wv-hd{grid-area:hd;display:grid;gap:4px;align-self:end;min-width:0}
+.h-wv-hd strong{font:600 clamp(18px,1.6vw,21px)/1.15 var(--display);letter-spacing:-.01em;color:var(--a-fg)}
+.h-wv-hd small{font:400 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--a-mut)}
+.h-wv-ln{grid-area:ln;align-self:start;font:400 15px/1.4 var(--body);color:var(--a-fg);opacity:.9;max-width:44ch}
+.h-wv-rm{grid-area:rm;min-width:0}
+.h-wv-rm .rm{display:block;width:100%;height:auto}
+.h-wv-ch{grid-area:ch;color:var(--a-mut);display:grid;place-items:center;transition:transform .3s var(--ease)}
+.h-wv-ch .sc-ic{width:20px;height:20px}
+.h-wv-it.on .h-wv-ch{transform:rotate(90deg);color:var(--a-fg)}
+.h-wv-it.on .h-wv-row{background:color-mix(in srgb,var(--a-fg) 5%,transparent)}
+.h-wv-x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.h-wv-it.on .h-wv-x{grid-template-rows:1fr}
+.h-wv-xi{overflow:hidden;min-height:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 clamp(16px,2vw,26px);visibility:hidden;transition:visibility 0s .4s}
+.h-wv-it.on .h-wv-xi{visibility:visible;padding-block:6px 22px;transition:none}
+.h-wv-big{width:100%;max-width:640px}
+.h-wv-big .rm{display:block;width:100%;height:auto}
+.h-wv-q{margin:0;text-align:center;font:italic 400 clamp(18px,1.8vw,22px)/1.3 var(--serif);color:var(--a-fg);max-width:34ch}
+.h-wv .sc-btn{--a-btn:#C8283E;--a-btnfg:#F3E3E0}
+:root.lights .h-wv .sc-btn{--a-btn:#7A1422;--a-btnfg:#F7EDE9}
+@media (max-width:700px){
+ .h-wv-row{grid-template-columns:56px minmax(0,1fr) 24px;grid-template-areas:"ps hd ch" "ps rm rm" "ps ln ln";row-gap:8px;column-gap:12px;padding:14px 14px;align-items:start}
+ .h-wv-ps{width:56px}
+ .h-wv-hd{align-self:center}
+ .h-wv-ch{align-self:center}
+ .h-wv-ln{font-size:14px;max-width:none}
+ .h-wv-rm{max-width:150px;margin-block:-4px}
+}
+@media (prefers-reduced-motion:reduce){.h-wv-x,.h-wv-ch,.h-wv-row{transition:none}}
+
+/* the theatre under World's View: every seat taken. Same seats, same inks as the House prop */
+section.h-wv.h-wv{position:relative;--sh:clamp(150px,21vw,420px);padding-bottom:calc(var(--sh)*.8);overflow:hidden}
+.h-wv > .sc-wrap{position:relative;z-index:1}
+.h-wvprop{position:absolute;left:0;right:0;bottom:0;height:var(--sh);background:none!important;pointer-events:none}
+.h-wvprop svg{position:absolute;left:0;top:auto;bottom:0;width:100%;height:var(--sh);display:block}
+
+
+/* his art: the couch under Splices and the full theatre under World's View (img/house-couch.webp, img/house-theatre.webp) */
+.h-couchbox{position:absolute;left:0;right:0;bottom:0;height:var(--sh);pointer-events:none;z-index:3}
+.h-couchbox .h-couch{position:absolute;left:var(--ccx,50%);bottom:calc(var(--sh)*.08);height:calc(var(--sh)*.68);width:auto;max-width:none;transform:translateX(-50%);display:block}
+.h-prop .h-floor{position:absolute;left:var(--ccx,50%);bottom:0;width:calc(var(--sh)*3.3);height:calc(var(--sh)*.32);transform:translateX(-50%);
+ background:radial-gradient(ellipse 45% 12% at 50% 25%,rgba(0,0,0,.75),transparent 100%),radial-gradient(ellipse 50% 60% at 50% 28%,rgba(190,24,44,.48),rgba(150,16,34,.16) 55%,transparent 78%)}
+:root.lights .h-prop .h-floor{background:radial-gradient(ellipse 45% 12% at 50% 25%,rgba(70,16,27,.4),transparent 100%),radial-gradient(ellipse 50% 60% at 50% 28%,rgba(122,20,34,.14),transparent 78%)}
+section.h-wv.h-wv{--sh:clamp(170px,28vw,460px)}
+/* his ask: a sharp, neat top edge (no fade). The picture starts right under the stage line and sits clear of the cards */
+section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
+.h-wvprop .h-theatre{position:absolute;left:0;bottom:0;width:100%;height:var(--sh);object-fit:cover;object-position:50% 0;display:block}
+</style>
+<style>
+/* ===== Booth. Every class and id starts with b-. Built on shared/app.css (sc-stage, sc-h, sc-btn, sc-chip, sc-seg, sc-card, sc-tag, sc-insight, sc-meta, sc-title).
+   Peach = your body, blush = your words, amber = a Splice, pencil (dashed) = a guess. Every Reel is ReelMini.
+   Lights on: the answer, the players and the call sit on paper and card surfaces. Never a black panel. ===== */
+#booth{--b-ring:#FFB08E}
+:root.lights #booth{--b-ring:#7A1422}
+#booth .b-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#booth .sc-i{margin-left:0}
+#booth .sc-h .sc-ic{width:.9em;height:.9em}
+
+/* ---------------------------------------------------------- 1. The projection booth */
+#booth .b-stage{min-height:0;padding-bottom:clamp(44px,5vw,72px);--pw:280px;--ox:calc(var(--pw) + 96px)}
+/* the lamp: a projector in profile at the left, one soft beam fanning across the stage. Both live in one box so they mirror together on a phone. */
+#booth .b-lens-pt{position:absolute;left:var(--lx);top:var(--ly);width:1px;height:1px}
+#booth .b-lamp{position:absolute;left:50%;top:0;bottom:0;width:min(100%,1480px);transform:translateX(-50%);pointer-events:none;z-index:-1;
+ --pj:#7A1422;--pj2:#4A0D17;--pj-l:rgba(243,227,224,.9);--pj-o:rgba(243,227,224,.34);--pj-g:#F3E3E0;
+ --ly:calc(80px + var(--pw) * .6);--lx:calc(var(--gutter) + var(--pw) * .94);--bt:37%;--bb:63%;--bh:1000px}
+:root.lights #booth .b-lamp{--pj:#7A1422;--pj2:#3F0B14;--pj-l:rgba(247,237,233,.92);--pj-o:#2A0A10;--pj-g:#FFFDF6}
+#booth .b-proj{position:absolute;left:var(--gutter);top:80px;width:var(--pw);height:auto;overflow:visible;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+:root.lights #booth .b-proj{filter:drop-shadow(0 10px 14px rgba(42,10,16,.28))}
+#booth .b-p-sill{display:none}
+/* V3 (his picture): the velvet projector. The photo is cut out; its two reels are separate layers so they still turn,
+   and the beam is drawn in code from the lens. The lens sits where the drawn one did, so the beam, dust and card glow line up. */
+#booth .b-proj{display:none}
+#booth .b-velv{position:absolute;width:var(--pw);aspect-ratio:772/819;left:calc(var(--lx) - var(--pw) * .9896);top:calc(var(--ly) - var(--pw) * 1.0609 * .5842);filter:drop-shadow(0 14px 18px rgba(0,0,0,.4))}
+:root.lights #booth .b-velv{filter:drop-shadow(0 10px 14px rgba(42,10,16,.3))}
+#booth .b-velv img{position:absolute;display:block;max-width:none}
+#booth .b-vb{inset:0;width:100%;height:100%}
+#booth .b-vr{width:var(--d);left:calc(var(--x) - var(--d) / 2);top:calc(var(--y) - var(--d) * .9426 / 2);transform-origin:50% 50%}
+#booth .b-sill{top:calc(var(--ly) + var(--pw) * .4294)}
+#booth .b-sill{position:absolute;left:0;top:calc(80px + var(--pw) * .964);width:calc(var(--gutter) + var(--ox) - 12px);height:2px;background:linear-gradient(90deg,transparent,var(--pj-o) 14%,var(--pj-o) 70%,transparent);opacity:.5}
+#booth .b-p-leg{fill:var(--pj2);stroke:var(--pj-o);stroke-width:1.6;stroke-linejoin:round}
+#booth .b-p-arm{stroke:var(--pj-o);stroke-width:5;stroke-linecap:round}
+#booth .b-p-rim{fill:var(--pj2);stroke:var(--pj-l);stroke-width:2.4}
+#booth .b-p-hole{fill:var(--pj-g);fill-opacity:.9;stroke:none}
+:root:not(.lights) #booth .b-p-hole{fill:#160A0C;fill-opacity:1}
+#booth .b-p-hub{fill:var(--pj-l);stroke:none}
+#booth .b-p-film{stroke:var(--pj-l);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 5;opacity:.8}
+#booth .b-p-lamp{fill:var(--pj2);stroke:var(--pj-o);stroke-width:1.6}
+#booth .b-p-vent{stroke:var(--pj-l);stroke-width:2.4;stroke-linecap:round;opacity:.6}
+#booth .b-p-body{fill:var(--pj);stroke:var(--pj-o);stroke-width:1.6}
+#booth .b-p-line{stroke:var(--pj-l);stroke-width:1.6;stroke-linecap:round;opacity:.45}
+#booth .b-p-dial{fill:var(--pj2);stroke:var(--pj-l);stroke-width:2}
+#booth .b-p-barrel{fill:var(--pj2);stroke:var(--pj-o);stroke-width:1.6;stroke-linejoin:round}
+#booth .b-p-ring{fill:var(--pj);stroke:var(--pj-l);stroke-width:2}
+#booth .b-p-glass{fill:var(--pj-g)}
+#booth .b-p-reel{transform-box:fill-box;transform-origin:center}
+/* the beam throws straight out from the lens: a cone about a level axis, the same spread above and below. Brightest and narrowest at the lens, widening and fading with distance. Soft edges come from a blur on the wrapper, the wedge itself is a clip. */
+#booth .b-beam{position:absolute;left:var(--lx);right:0;top:calc(var(--ly) - var(--bh) / 2);height:var(--bh)}
+#booth .b-wedge{position:absolute;inset:0;filter:blur(5px)}
+#booth .b-wedge i{position:absolute;inset:0;display:block}
+#booth .b-w1{clip-path:polygon(0 50%,100% var(--bt),100% var(--bb));background:linear-gradient(90deg,rgba(243,227,224,.11) 0%,rgba(243,227,224,.055) 40%,rgba(243,227,224,.012) 100%)}
+#booth .b-w2{clip-path:polygon(0 50%,100% calc(var(--bt) / 2 + 25%),100% calc(var(--bb) / 2 + 25%));background:linear-gradient(90deg,rgba(255,226,214,.06) 0%,rgba(243,227,224,.03) 44%,rgba(243,227,224,0) 78%);filter:blur(7px)}
+:root.lights #booth .b-w1{background:linear-gradient(90deg,rgba(255,252,246,.78) 0%,rgba(255,250,242,.34) 40%,rgba(255,250,242,.06) 100%)}
+:root.lights #booth .b-w2{background:linear-gradient(90deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 44%,rgba(255,255,255,0) 80%)}
+#booth .b-dusts{position:absolute;inset:0}
+#booth .b-dusts i{position:absolute;left:var(--x);top:var(--y);width:var(--s,2px);height:var(--s,2px);border-radius:50%;background:rgba(255,236,226,.7);opacity:0;animation:b-mote var(--t,9s) ease-in-out var(--dl,0s) infinite}
+:root.lights #booth .b-dusts i{background:rgba(122,20,34,.4)}
+@keyframes b-mote{0%{opacity:0;transform:translate(0,0)}25%{opacity:var(--o,.6)}60%{opacity:var(--o,.6);transform:translate(8px,-10px)}100%{opacity:0;transform:translate(14px,-4px)}}
+@media (max-width:1100px) and (min-width:701px){#booth .b-stage{--pw:190px;--bt:38%;--bb:62%}}
+@media (max-width:700px){
+ #booth .b-stage{--pw:150px}
+ #booth .b-sill{display:none}
+ #booth .b-lamp{transform:translateX(-50%) scaleX(-1);left:calc(50% + 80px);--ly:calc(52px + var(--pw) * .6);--bt:42%;--bb:58%}
+ #booth .b-proj{top:46px}
+ #booth .b-w1{background:linear-gradient(90deg,rgba(243,227,224,.11) 0%,rgba(243,227,224,.045) 50%,rgba(243,227,224,.01) 100%)}
+}
+@media (max-width:1100px){#booth .b-lamp{--lx:calc(var(--gutter) + var(--pw) * .94)}}
+
+#booth .b-top{display:flex;align-items:center;flex-wrap:wrap;gap:10px clamp(16px,2vw,28px);margin:0 0 clamp(14px,1.6vw,22px);position:relative;z-index:1}
+#booth .b-top .sc-h{margin:0}
+#booth .b-src{flex:none}
+#booth .b-src button{min-height:38px}
+#booth .b-src .sc-ic{width:17px;height:17px}
+@media (min-width:1101px){#booth .b-top,#booth .b-obj{margin-left:var(--ox)}}
+@media (max-width:1100px) and (min-width:701px){#booth .b-top,#booth .b-obj{margin-left:calc(var(--pw) + 70px)}}
+/* 701-900: smaller projector so the ask field keeps its placeholder whole */
+@media (max-width:900px) and (min-width:701px){#booth .b-stage{--pw:130px}#booth .b-top,#booth .b-obj{margin-left:calc(var(--pw) + 36px)}}
+
+/* the object: one card. Inside it, a real field with room around it, then the questions, then the answer. */
+#booth .b-obj{--pad:clamp(16px,2vw,26px);--f-bg:#0B0506;--f-ring:rgba(243,227,224,.62);--f-fg:#F3E3E0;--f-ph:rgba(243,227,224,.78);--f-caret:#FFB08E;--f-sh:0 10px 26px -12px rgba(0,0,0,.8);
+ position:relative;z-index:1;max-width:1064px;border-radius:32px;padding:var(--pad);background:radial-gradient(ellipse 70% 90% at 0 8%,rgba(255,226,214,.075),transparent 70%),linear-gradient(180deg,#221215,#1A0E10);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14),0 30px 60px -32px rgba(0,0,0,.75)}
+:root.lights #booth .b-obj{--f-bg:#FFFFFF;--f-ring:#7A1422;--f-fg:#2A0A10;--f-ph:#6E4A43;--f-sh:0 10px 24px -10px rgba(42,10,16,.45),0 2px 5px rgba(42,10,16,.12);background:#F6E6DB;box-shadow:0 26px 50px -28px rgba(42,10,16,.55),0 3px 8px -3px rgba(42,10,16,.25)}
+#booth .b-obj::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--cone,none);-webkit-mask-image:radial-gradient(circle at var(--cx,-120px) var(--cy,60px),#000 0,rgba(0,0,0,.6) 420px,transparent 980px);mask-image:radial-gradient(circle at var(--cx,-120px) var(--cy,60px),#000 0,rgba(0,0,0,.6) 420px,transparent 980px)}
+#booth .b-obj>*{position:relative}
+#booth .b-bar{position:relative;display:flex;align-items:center;gap:8px;height:66px;padding:0 9px 0 22px;border-radius:33px;background:var(--f-bg);color:var(--f-fg);box-shadow:inset 0 0 0 2px var(--f-ring),var(--f-sh);transition:box-shadow .25s}
+#booth .b-bar:focus-within{box-shadow:inset 0 0 0 2px #FFB08E,0 0 0 4px rgba(255,176,142,.28),var(--f-sh)}
+:root.lights #booth .b-bar:focus-within{box-shadow:inset 0 0 0 2px #7A1422,0 0 0 4px rgba(122,20,34,.2),var(--f-sh)}
+#booth .b-lens{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-right:4px;color:var(--b-ring)}
+#booth .b-lens .sc-ic{width:24px;height:24px}
+#booth .b-bar.has-att .b-lens{display:none}
+#booth .b-fld{flex:1;min-width:0;height:62px;padding:0;border:0;background:none;color:var(--f-fg);font:500 clamp(18px,1.5vw,21px)/1.2 var(--body);caret-color:var(--f-caret);outline:0;-webkit-appearance:none;appearance:none;border-radius:0}
+:root.lights #booth .b-fld{caret-color:#7A1422}
+#booth .b-fld:focus-visible{outline:0}
+#booth .b-fld::placeholder{color:var(--f-ph);opacity:1}
+#booth .b-mic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--f-ph);touch-action:none;-webkit-user-select:none;user-select:none;transition:background .2s,color .2s}
+#booth .b-mic svg{width:22px;height:22px;display:block}
+#booth .b-mic:hover{color:var(--f-fg);background:rgba(243,227,224,.12)}
+:root.lights #booth .b-mic:hover{background:rgba(42,10,16,.08)}
+#booth .b-mic:focus-visible{outline:2px solid var(--b-ring);outline-offset:0}
+#booth .b-mic[aria-pressed="true"]{background:#FFB08E;color:#2A0A10}
+#booth .b-go{--a-btn:#C8283E;--a-btnfg:#F7EDE9;height:48px;padding:0 22px 0 26px;flex:none}
+:root.lights #booth .b-go{--a-btn:#7A1422}
+#booth .b-go:focus-visible{outline:2px solid var(--b-ring);outline-offset:2px}
+#booth .b-go .sc-ic{width:16px;height:16px}
+#booth .b-bar.is-run .b-go .sc-ic{animation:b-nudge .7s var(--ease) infinite}
+@keyframes b-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* the attached cassette: a removable chip inside the field */
+#booth .b-att{flex:none;display:inline-flex;max-width:46%}
+#booth .b-attc{display:inline-flex;align-items:center;gap:9px;height:42px;max-width:100%;padding:0 4px 0 6px;border-radius:21px;background:rgba(224,72,90,.16);box-shadow:inset 0 0 0 1.5px rgba(224,72,90,.55);color:var(--f-fg)}
+:root.lights #booth .b-attc{background:rgba(122,20,34,.08);box-shadow:inset 0 0 0 1.5px rgba(122,20,34,.5)}
+#booth .b-attc svg{flex:none;width:34px;height:auto;display:block}
+#booth .b-attt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 400 19px/1 var(--serif)}
+#booth .b-attx{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--f-ph);transition:background .2s,color .2s}
+#booth .b-attx svg{width:14px;height:14px}
+#booth .b-attx:hover{color:var(--f-fg);background:rgba(243,227,224,.14)}
+:root.lights #booth .b-attx:hover{background:rgba(42,10,16,.1)}
+#booth .b-attx:focus-visible{outline:2px solid var(--b-ring);outline-offset:0}
+#booth .b-hint{margin:10px 6px 0;color:var(--a-mut);font:500 14px/1.4 var(--body)}
+#booth .b-hint:empty{display:none}
+
+#booth .b-qs{display:flex;flex-wrap:wrap;gap:7px;margin:clamp(14px,1.6vw,20px) 0 0}
+#booth .b-qs .sc-chip{min-height:44px;padding:0 15px;font-size:14.5px;box-shadow:inset 0 0 0 1px var(--a-hair2)}
+#booth .b-qs .sc-chip[aria-pressed="true"]{box-shadow:none}
+
+/* the answer: inside the same card, set off by a hairline */
+#booth .b-sheet{margin-top:clamp(16px,2vw,24px);padding-top:clamp(16px,2vw,24px);border-top:1px solid var(--a-hair);transition:opacity .25s var(--ease)}
+#booth .b-sh-top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:start;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+#booth .b-sv{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:4px}
+#booth .b-sv:empty{display:none}
+#booth .b-hd,#booth .b-sub{grid-column:1}
+#booth .b-save{flex:none;gap:8px}
+#booth .b-save .sc-ic{width:16px;height:16px}
+#booth .b-save[aria-pressed="true"]{background:var(--a-hair);box-shadow:none;color:var(--a-fg);cursor:default}
+#booth .b-room{font:400 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--a-mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--a-hair2)}
+#booth .b-room:hover{color:var(--a-fg)}
+#booth .b-hd{font:700 clamp(30px,3.6vw,50px)/1.02 var(--display);letter-spacing:-.035em;text-wrap:balance}
+#booth .b-sub{margin-top:10px;max-width:56ch;font:500 clamp(16px,1.2vw,18px)/1.45 var(--body);color:var(--a-mut);text-wrap:pretty}
+#booth .b-sub:empty{display:none}
+#booth .b-sheet.is-no .b-hd::before{content:"What I can\2019t see";display:block;margin-bottom:10px;font:400 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--a-mut)}
+#booth .b-sheet.is-wait :is(.b-sh-top,.b-evs,.b-trace,.ap-ev,.ad-ev,#b-hd,#b-sub,#b-sv){opacity:0!important;transition:none!important;animation:none!important}
+#booth .b-evs,#booth .b-trace{transition:opacity .25s var(--ease),transform .25s var(--ease)}
+#booth .b-sheet.is-in .b-sh-top{animation:b-in .4s var(--ease) both}
+#booth .b-sheet.is-in .b-ev{animation:b-rise .5s var(--ease) var(--d,0ms) both}
+@keyframes b-in{from{opacity:0}to{opacity:1}}
+@keyframes b-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+#booth .b-evs{display:flex;gap:14px;margin:clamp(16px,1.8vw,24px) calc(-1 * var(--pad)) 0;padding:6px var(--pad) 10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
+#booth .b-evs::-webkit-scrollbar{display:none}
+#booth .b-sheet.is-bare .b-evs{display:none}
+#booth .b-ev{flex:0 0 clamp(212px,19vw,244px);scroll-snap-align:start}
+@media (min-width:1101px){#booth .b-ev{flex-basis:max(176px,calc((100% - 42px) / 4))}}
+/* a card: the poster behind, the film's two-reel mini on it, the words under it */
+#booth .b-evc{--rm-bg:#0A0204;position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:clamp(318px,27vw,340px);padding:14px 16px 18px;border-radius:22px;overflow:hidden;text-decoration:none;color:#F3E3E0;background:var(--p,none) center 14%/cover,linear-gradient(160deg,#8A1828,#3F0B14);isolation:isolate;transition:transform .35s var(--ease)}
+#booth .b-evc::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,2,4,.62) 0%,rgba(10,2,4,.5) 32%,rgba(10,2,4,.84) 62%,rgba(10,2,4,.95) 100%)}
+#booth .b-evc.b-nop::before{background:linear-gradient(180deg,rgba(10,2,4,.18) 0%,rgba(10,2,4,.5) 100%)}
+#booth .b-evc:hover{transform:translateY(-4px)}
+#booth .b-evc:active{transform:scale(.98)}
+#booth .b-evc:focus-visible{outline:2px solid #FFB08E;outline-offset:3px}
+#booth .b-evr{position:absolute;left:10px;right:10px;top:10px;display:block;padding:6px 8px 4px;border-radius:16px;background:rgba(10,2,4,.84);box-shadow:inset 0 0 0 1px rgba(243,227,224,.1)}
+#booth .b-evt{display:block}
+#booth .b-evf{display:block;font:italic 400 27px/1 var(--serif);letter-spacing:-.01em;color:#F3E3E0}
+#booth .b-evm-t{font:700 24px/1.05 var(--display);font-style:normal;letter-spacing:-.025em}
+#booth .b-evm{display:block;margin-top:7px;font:400 11px/1.45 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(243,227,224,.82)}
+#booth .b-evd{display:block;margin-top:8px;font:500 14px/1.35 var(--body);color:rgba(243,227,224,.94)}
+#booth .b-evq{display:block;margin-top:8px;font:italic 400 17px/1.22 var(--serif);color:#F3E3E0}
+#booth .b-cas{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+#booth .b-nop .b-evr:not(.b-evr-c){background:none;box-shadow:none;padding:0}
+#booth .b-evr.b-evr-c{top:22px;left:22px;right:22px;padding:0;background:none;box-shadow:none}
+#booth .b-trace{display:flex;align-items:center;gap:10px;margin:clamp(10px,1.2vw,14px) 0 0;font:400 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a-mut)}
+#booth .b-trace:empty{display:none}
+#booth .b-cutmk{position:relative;flex:none;width:10px;height:16px}
+#booth .b-cutmk::before{content:"";position:absolute;left:4px;top:0;width:2px;height:100%;background:var(--a-sp);transform:rotate(26deg)}
+
+/* ---------------------------------------------------------- shelves: heading, a row of objects, a card joined beneath */
+#booth .b-rack{position:relative;--nx:60px}
+#booth .b-panel{position:relative;margin-top:18px;border-radius:30px;padding:clamp(20px,2.4vw,32px)}
+#booth .b-panel::before{content:"";position:absolute;top:-8px;left:calc(var(--nx) - 11px);width:22px;height:22px;background:var(--a-surface);border-radius:5px 0 0 0;transform:rotate(45deg);box-shadow:inset 1px 1px 0 var(--a-hair);transition:left .45s var(--ease)}
+
+/* Mixtapes: cassettes on a shelf */
+#booth .b-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.2vw,32px)}
+#booth .b-cs{display:block;width:100%;border-radius:16px;color:var(--a-fg);transition:transform .4s var(--ease)}
+#booth .b-cbox{position:relative;display:block;transition:transform .4s var(--ease),filter .3s}
+#booth .b-csvg{display:block;width:100%;height:auto;aspect-ratio:1.6;filter:drop-shadow(0 14px 14px rgba(20,3,8,.4))}
+:root.lights #booth .b-csvg{filter:drop-shadow(0 12px 12px rgba(42,10,16,.3))}
+#booth .b-cs:hover .b-cbox{transform:translateY(-5px) rotate(-.6deg)}
+#booth .b-cs:active .b-cbox{transform:translateY(-1px) scale(.985)}
+#booth .b-cs.is-on .b-cbox{transform:translateY(-8px)}
+#booth .b-lab{position:absolute;left:6.5%;top:19%;width:87%;height:33%;display:grid;place-items:center;padding:0 10px}
+#booth .b-lab-t{position:relative;font:700 clamp(20px,1.9vw,28px)/1 var(--display);letter-spacing:-.03em;color:#2A0A10;text-align:center;transform:rotate(var(--r,0deg));text-wrap:balance}
+#booth .b-lab-t::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:2px;border-radius:2px;background:#E0485A;opacity:.7;transform:rotate(-.8deg)}
+#booth .b-cs-m{position:relative;display:block;margin-top:16px;padding-bottom:14px;font:400 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a-mut);transition:color .2s}
+#booth .b-cs-m::after{content:"";position:absolute;left:0;bottom:0;width:36px;height:3px;border-radius:2px;background:transparent;transition:background .25s,width .35s var(--ease)}
+#booth .b-cs:hover .b-cs-m,#booth .b-cs.is-on .b-cs-m{color:var(--a-fg)}
+#booth .b-cs.is-on .b-cs-m::after{background:var(--a-u);width:64px}
+#booth .b-blank{color:var(--a-mut)}
+#booth .b-blank .b-lab-t{color:var(--a-mut);font-weight:600}
+#booth .b-blank .b-lab-t::after{display:none}
+#booth .b-blank .b-lab{top:56%;height:30%}
+#booth .b-blank .b-csvg{filter:none}
+#booth .b-blank:hover{color:var(--a-fg)}
+
+/* the player: tracks (each with its film's mini), the lit stretch big, play */
+#booth .b-decks{display:grid;--rm-bg:var(--a-surface)}
+#booth .b-dk{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .35s var(--ease),visibility 0s .35s}
+#booth .b-dk.is-on{visibility:visible;opacity:1;transition:opacity .35s var(--ease)}
+#booth .b-jc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4vw,56px);align-items:center}
+#booth .b-tl{margin:0;padding:0}
+#booth .b-tr{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-top:1px solid var(--a-hair2);transition:background .25s}
+#booth .b-tr:first-child{border-top:0}
+#booth .b-tr.on{background:var(--a-hair)}
+#booth .b-trb{display:grid;grid-template-columns:26px 132px minmax(0,1fr);align-items:center;column-gap:12px;width:100%;min-height:64px;padding:8px 0 8px 6px;color:var(--a-fg)}
+#booth .b-trn{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--a-mut);transition:color .2s}
+#booth .b-tr.on .b-trn{color:var(--a-u)}
+#booth .b-trmini{display:block}
+#booth .b-trh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+#booth .b-film{font:italic 400 clamp(20px,1.6vw,24px)/1.1 var(--serif);color:var(--a-fg)}
+#booth .b-did{display:block;margin-top:2px;font:500 14px/1.35 var(--body);color:var(--a-mut)}
+#booth .b-open{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--a-mut);text-decoration:none;transition:color .2s,background .2s}
+#booth .b-open .sc-ic{width:18px;height:18px}
+#booth .b-open:hover{color:var(--a-fg);background:var(--a-hair)}
+#booth .b-jc-r{display:flex;flex-direction:column;align-items:stretch}
+#booth .b-reel{margin:0;width:100%}
+#booth .b-now{min-height:1.5em;margin:10px 0 0}
+
+#booth .b-deck{display:flex;align-items:center;gap:clamp(16px,2.4vw,32px);margin-top:clamp(14px,1.8vw,22px);padding-top:clamp(14px,1.8vw,22px);border-top:1px solid var(--a-hair2)}
+#booth .b-play{flex:none;min-width:116px}
+#booth .b-play .sc-ic{width:14px;height:14px}
+#booth .b-play .b-i-pause{display:none}
+#booth .b-play[aria-pressed="true"] .b-i-play{display:none}
+#booth .b-play[aria-pressed="true"] .b-i-pause{display:block}
+#booth .b-strip{position:relative;flex:1;min-width:0;display:flex;gap:5px;padding:22px 0 4px}
+#booth .b-sg{flex:var(--n) 1 0;min-width:0;position:relative}
+#booth .b-sg i{position:absolute;left:0;top:-20px;font:700 11px/1 var(--mono);letter-spacing:.08em;font-style:normal;color:var(--a-mut);transition:color .25s}
+#booth .b-sg b{display:block;height:10px;background:var(--a-u);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);transition:opacity .3s}
+#booth .b-sg.on i{color:var(--a-u)}
+#booth .b-dk[data-lit] .b-sg:not(.on) b{opacity:.28}
+#booth .b-sph{position:absolute;left:0;top:14px;bottom:0;width:2px;background:var(--a-fg);opacity:0;pointer-events:none}
+#booth .b-sph.is-on{opacity:1}
+
+/* ---------------------------------------------------------- Before you watch: posters, then a guess in pencil */
+#booth .b-posters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.8vw,26px)}
+#booth .b-po{position:relative;display:block;width:100%;aspect-ratio:5/6;border-radius:24px;overflow:hidden;background:#3F0B14;isolation:isolate;transition:transform .4s var(--ease),box-shadow .3s}
+#booth .b-po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%;z-index:-2;transition:transform .6s var(--ease)}
+#booth .b-po::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,2,4,0) 42%,rgba(10,2,4,.9) 100%)}
+#booth .b-po:hover{transform:translateY(-4px)}
+#booth .b-po:hover img{transform:scale(1.04)}
+#booth .b-po:active{transform:scale(.985)}
+#booth .b-po[aria-pressed="true"]{transform:translateY(-6px);box-shadow:0 0 0 3px var(--a-ground),0 0 0 5px var(--b-ring)}
+#booth .b-pot{position:absolute;left:0;right:0;bottom:0;display:block;padding:16px 18px}
+#booth .b-pof{display:block;font:italic 400 clamp(24px,2.1vw,30px)/1.02 var(--serif);color:#F3E3E0;text-wrap:balance}
+#booth .b-pom{display:block;margin-top:6px;font:400 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(243,227,224,.82)}
+
+#booth .b-callbox{--rm-bg:var(--a-surface);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center}
+#booth .b-pen{margin:0;width:100%;min-width:0}
+#booth .b-guess{margin:0 0 12px}
+#booth .b-lines{margin:0 0 clamp(18px,2vw,26px);padding:0;border-top:1px solid var(--a-hair2)}
+#booth .b-ln{display:grid;grid-template-columns:116px minmax(0,1fr) 44px;align-items:center;column-gap:12px;min-height:60px;border-bottom:1px solid var(--a-hair2);transition:opacity .25s;cursor:default}
+#booth .b-lt{font:700 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--a-mut);white-space:nowrap}
+#booth .b-ld{font:700 clamp(19px,1.6vw,23px)/1.15 var(--display);letter-spacing:-.025em;color:var(--a-fg)}
+#booth .b-ln .sc-i{justify-self:end;color:var(--a-mut)}
+#booth .b-ln.dim{opacity:.3}
+#booth .b-wire .sc-ic{width:16px;height:16px}
+
+/* ---------------------------------------------------------- tablet and phone */
+@media (max-width:980px){
+ #booth .b-jc-body,#booth .b-callbox{grid-template-columns:1fr}
+ #booth .b-reel{max-width:420px;margin-inline:auto}
+}
+@media (max-width:860px){
+ #booth .b-shelf,#booth .b-posters{display:flex;gap:16px;margin:0 calc(-1 * var(--gutter));padding:6px var(--gutter) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gutter);scrollbar-width:none}
+ #booth .b-shelf::-webkit-scrollbar,#booth .b-posters::-webkit-scrollbar{display:none}
+ #booth .b-shelf>li{flex:0 0 min(300px,78vw);scroll-snap-align:start}
+ #booth .b-posters>li{flex:0 0 min(210px,56vw);scroll-snap-align:start}
+ #booth .b-shelf::after,#booth .b-posters::after{content:"";flex:0 0 1px}
+}
+@media (max-width:640px){
+ #booth .b-obj{--pad:14px;border-radius:26px}
+ #booth .b-bar{height:60px;padding:0 7px 0 16px;border-radius:30px}
+ #booth .b-fld{height:56px;font-size:16px}
+ #booth .b-go{padding:0 16px 0 18px;gap:6px}
+ #booth .b-lens{display:none}
+ #booth .b-mic{width:40px;height:44px}
+ #booth .b-bar.has-att .b-mic{display:none}
+ #booth .b-att{max-width:62%}
+ #booth .b-qs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:14px calc(-1 * var(--pad)) 0;padding:0 var(--pad)}
+ #booth .b-sh-top{grid-template-columns:1fr}
+ #booth .b-sv{grid-column:1;grid-row:1;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0}
+ #booth .b-qs::-webkit-scrollbar{display:none}
+ #booth .b-qs li{flex:none;scroll-snap-align:start}
+ #booth .b-src button{padding:0 13px;gap:6px}
+ #booth .b-ev{flex-basis:min(224px,66vw)}
+ #booth .b-evc{height:318px}
+ #booth .b-panel{border-radius:26px;padding:18px 16px}
+ #booth .b-dk{grid-area:auto;display:none}
+ #booth .b-dk.is-on{display:block}
+ #booth .b-trb{grid-template-columns:84px minmax(0,1fr);column-gap:12px}
+ #booth .b-trn{display:none}
+ #booth .b-ln{grid-template-columns:minmax(0,1fr) 44px;row-gap:0;padding:10px 0}
+ #booth .b-lt{grid-column:1/-1;grid-row:1}
+ #booth .b-ld{grid-row:2}
+ #booth .b-ln .sc-i{grid-row:2;grid-column:2}
+ #booth .b-deck{flex-direction:column;align-items:stretch;gap:6px}
+ #booth .b-play{align-self:flex-start}
+ #booth .b-wire{width:100%;min-height:50px}
+}
+@media (max-width:359px){#booth .b-gt{display:none}}
+@media (max-width:420px){
+ #booth .b-bar.has-att .b-gt{display:none}
+ #booth .b-go{padding:0 15px}
+ #booth .b-src button{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){
+ #booth *,#booth *::before,#booth *::after{transition-duration:.01ms!important;animation:none!important}
+ #booth .b-dusts i{opacity:.4}
+}
+
+
+/* the questions to try sit on the booth's desk, under the projector (no dead space there) */
+@media (min-width:1101px){
+ #booth .b-obj{min-height:540px}
+ #booth .b-qs{position:absolute;left:calc(-1 * var(--ox));top:calc(var(--pw) * .964 - 50px);width:calc(var(--ox) - 44px);flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:8px;margin:0}
+ #booth .b-qs::before{content:"Try";margin:0 0 4px 6px;font:400 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--a-mut)}
+}
+
+/* loading: the two reels over the answer sheet */
+#booth #b-ans{position:relative}
+#booth .b-load{position:absolute;inset:0;z-index:3;display:block;pointer-events:none;overflow:hidden;border-radius:inherit}
+#booth .b-load i{position:absolute;display:block;background:rgba(243,227,224,.1);animation:b-skp 1.1s ease-in-out infinite alternate}
+:root.lights #booth .b-load i{background:rgba(90,15,26,.1)}
+@keyframes b-skp{from{opacity:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#booth .b-load i{animation:none}}
+
+/* ===== v1.7: the field reads as a place to type; on a phone the projector sits whole at the top right and its beam lands on the field ===== */
+#booth .b-box{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#booth .b-caret{flex:none;width:2px;height:26px;border-radius:2px;background:var(--f-caret);margin-right:-5px;animation:b-blink 1.1s steps(1) infinite}
+:root.lights #booth .b-caret{background:#7A1422}
+#booth .b-bar:focus-within .b-caret,#booth .b-bar.has-att .b-caret,#booth .b-bar:has(.b-fld:not(:placeholder-shown)) .b-caret{display:none}
+@keyframes b-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#booth .b-caret{animation:none}}
+@media (max-width:700px){
+ #booth .b-stage{--pw:118px}
+ #booth .b-lamp{left:50%;--ly:calc(var(--bar) + 4px + var(--pw) * .6);--bt:42.5%;--bb:57.5%}
+ #booth .b-w1{background:linear-gradient(90deg,rgba(243,227,224,.2) 0%,rgba(243,227,224,.1) 55%,rgba(243,227,224,.03) 100%)}
+ :root.lights #booth .b-w1{background:linear-gradient(90deg,rgba(255,252,246,.9) 0%,rgba(255,250,242,.55) 55%,rgba(255,250,242,.15) 100%)}
+ #booth .b-proj{top:calc(var(--bar) + 4px)}
+ #booth .b-top{padding-right:0}
+ #booth .b-top .sc-h{min-height:calc(var(--pw) * .9);align-items:center;flex:1 1 100%;padding-right:calc(var(--pw) + 8px)}
+}
+@media (max-width:640px){
+ #booth .b-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;height:auto;padding:0;border-radius:0;background:none;box-shadow:none}
+ #booth .b-bar:focus-within,:root.lights #booth .b-bar:focus-within{box-shadow:none}
+ #booth .b-box{height:60px;padding:0 6px 0 16px;border-radius:18px;background:var(--f-bg);color:var(--f-fg);box-shadow:inset 0 0 0 2px var(--f-ring),var(--f-sh);transition:box-shadow .25s}
+ #booth .b-box:focus-within{box-shadow:inset 0 0 0 2px #FFB08E,0 0 0 4px rgba(255,176,142,.28),var(--f-sh)}
+ :root.lights #booth .b-box:focus-within{box-shadow:inset 0 0 0 2px #7A1422,0 0 0 4px rgba(122,20,34,.2),var(--f-sh)}
+ #booth .b-fld{font-size:17px}
+ #booth .b-go{width:100%;height:50px;justify-content:center;padding:0 20px;gap:8px}
+ #booth .b-bar.has-att .b-gt{display:inline}
+ #booth .b-mic{width:44px;height:48px}
+}
+
+</style>
+
+<script src="shared/loader.js" data-cover></script>
+<script src="shared/tabs.js"></script>
+<header id="appbar" data-page="house"></header>
+<main class="hb">
+<div class="view" id="house" aria-label="House">
+<!-- House: the auditorium. One deck on the screen: the Splice rack (left) joined to the chosen Splice's player. Classes and ids start with h- or w-. -->
+<section class="sc-stage h-stage" id="splices">
+ <div class="sc-prop h-prop" id="h-prop" aria-hidden="true"></div>
+ <div class="sc-wrap">
+  <h1 class="sc-h"><span data-ic="splice"></span>Splices <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up people and Watches, so you can see how a Splice Watch reads."></button></span></h1>
+  <div class="sc-deck h-deck" id="h-deck">
+   <ol class="h-rack" id="h-rack" aria-label="Your Splice Watches, newest first"></ol>
+   <article class="sc-card h-play" id="h-screen">
+    <header class="h-top">
+     <div class="h-id">
+      <h2 class="sc-title" id="h-title"></h2>
+      <p class="sc-meta" id="h-meta"></p>
+      <ul class="sc-av h-cast" id="h-cast" aria-label="Who watched"></ul>
+     </div>
+     <div class="h-ctl">
+      <div class="sc-seg" role="group" aria-label="View">
+       <button type="button" id="h-segu" aria-pressed="true" data-m="us"><span data-ic="splice"></span>Us</button><button type="button" id="h-segw" aria-pressed="false" data-m="world"><span data-ic="world"></span>World</button>
+      </div>
+      <a class="sc-btn sm" id="h-open" href="cassette.html#filmx-explore" data-from="house" data-from-hash="splice-filmx">Open</a><a class="sc-btn ghost sm" id="h-crit" href="#critique-filmx"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
+     </div>
+    </header>
+    <figure class="h-reel">
+     <div class="h-reelm" id="h-reelm"></div>
+     <div class="h-strip" id="h-strip" hidden></div>
+     <div class="h-lock" id="w-lock" hidden><span data-ic="lock"></span><strong id="w-lockn"></strong><button type="button" class="sc-i" data-i-title="World Reel" data-i="A World Reel opens at 200 shared Watches. Yours counts toward it."></button></div>
+    </figure>
+    <div class="h-wind" id="h-wind"></div>
+    <p class="sc-insight h-insight" id="h-insight" aria-live="polite"></p>
+    <div class="h-chips" id="h-chips"></div>
+    <p class="h-detail" id="h-detail" aria-live="polite"></p>
+    <div class="h-foot" id="h-wfoot" hidden>
+     <span class="sc-meta" id="w-from"></span>
+     <span class="w-priv"><button type="button" class="sc-btn ghost sm" id="w-privb">Keep mine out</button><button type="button" class="sc-i" id="w-privi" data-i-title="Privacy" data-i="Your Reel joins the World as a shape only. No name, no words."></button></span>
+    </div>
+   </article>
+  </div>
+ </div>
+</section>
+<!-- World's View: trending films, each with the World's Reel and one line of everyone's Unspoken. Classes and ids start with h-wv. -->
+<section class="sc-sec h-wv" id="worlds-view" aria-labelledby="h-wv-t">
+ <div class="h-prop h-wvprop" id="h-wvprop" aria-hidden="true"></div>
+ <div class="sc-wrap">
+  <h2 class="sc-h" id="h-wv-t"><span data-ic="world"></span>World&rsquo;s View <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up Watches, so you can see how the World reads a film. The line sums up everyone&rsquo;s Unspoken in body terms."></button></span></h2>
+  <ol class="sc-card h-wvl" id="h-wvl" aria-label="Trending films"></ol>
+ </div>
+</section>
+
+
+</div>
+<div class="view" id="booth" aria-label="Booth" hidden>
+<!-- Booth: Ask (the driver, in the projector beam), Mixtapes, Before you watch. Every class and id in this view starts with b- (or is a shared sc- class from shared/app.css). -->
+
+<!-- 1. The projection booth: a projector in profile throws one soft beam across the stage; the Critique box and its answer sit in the light -->
+<section class="sc-stage b-stage" id="b-stage" aria-labelledby="b-ask-t">
+ <div class="b-lamp" aria-hidden="true">
+  <svg class="b-proj" viewBox="0 0 250 250" fill="none">
+   <path class="b-p-sill" d="M0 241H210"/>
+   <path class="b-p-leg" d="M92 188 80 241H146L134 188Z"/>
+   <path class="b-p-arm" d="M80 112V86M158 112V86"/>
+   <g class="b-p-reel" id="b-sreel-a"><circle class="b-p-rim" cx="80" cy="52" r="37"/><circle class="b-p-hub" cx="80" cy="52" r="7"/><circle class="b-p-hole" cx="80" cy="30" r="7.5"/><circle class="b-p-hole" cx="101" cy="45" r="7.5"/><circle class="b-p-hole" cx="93" cy="70" r="7.5"/><circle class="b-p-hole" cx="67" cy="70" r="7.5"/><circle class="b-p-hole" cx="59" cy="45" r="7.5"/></g>
+   <g class="b-p-reel" id="b-sreel-b"><circle class="b-p-rim" cx="158" cy="52" r="37"/><circle class="b-p-hub" cx="158" cy="52" r="7"/><circle class="b-p-hole" cx="158" cy="30" r="7.5"/><circle class="b-p-hole" cx="179" cy="45" r="7.5"/><circle class="b-p-hole" cx="171" cy="70" r="7.5"/><circle class="b-p-hole" cx="145" cy="70" r="7.5"/><circle class="b-p-hole" cx="137" cy="45" r="7.5"/></g>
+   <path class="b-p-film" d="M118 52Q118 84 104 100"/>
+   <rect class="b-p-lamp" x="2" y="108" width="62" height="84" rx="12"/>
+   <path class="b-p-vent" d="M16 128h34M16 140h34M16 152h34"/>
+   <rect class="b-p-body" x="52" y="112" width="132" height="76" rx="14"/>
+   <path class="b-p-line" d="M70 130h52M70 170h96"/>
+   <circle class="b-p-dial" cx="150" cy="140" r="9"/>
+   <path class="b-p-barrel" d="M182 130h30v40h-30z"/>
+   <rect class="b-p-ring" x="212" y="122" width="14" height="56" rx="5"/>
+   <path class="b-p-glass" d="M226 128q10 22 0 44z"/>
+  </svg>
+  <div class="b-velv"><img class="b-vb" src="img/projector-velvet.webp" alt="" decoding="async"><img class="b-vr" id="b-reel-a" src="img/projector-reel-a.webp" alt="" decoding="async" style="--x:32.254%;--y:17.558%;--d:37.306%"><img class="b-vr" id="b-reel-b" src="img/projector-reel-b.webp" alt="" decoding="async" style="--x:69.547%;--y:18.425%;--d:36.269%"></div>
+  <i class="b-sill"></i>
+  <i class="b-lens-pt" id="b-lens-pt"></i>
+  <div class="b-beam">
+   <div class="b-wedge"><i class="b-w1"></i><i class="b-w2"></i></div>
+   <div class="b-dusts" id="b-dusts"></div>
+  </div>
+ </div>
+ <div class="sc-wrap">
+  <div class="b-top">
+   <h2 class="sc-h" id="b-ask-t"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></h2>
+   <div class="sc-seg b-src" id="b-src" role="group" aria-label="Source">
+    <button type="button" data-src="rack" aria-pressed="true"><span data-ic="rack"></span>My Rack</button>
+    <button type="button" data-src="splices" aria-pressed="false"><span data-ic="splice"></span>Splices</button>
+    <button type="button" data-src="world" aria-pressed="false"><span data-ic="world"></span>World</button>
+   </div>
+  </div>
+  <div class="b-obj sc-card" id="b-obj">
+   <form class="b-bar" id="b-form" autocomplete="off">
+    <label class="b-sr" for="b-fld" id="b-lbl">CritAIque your Rack</label>
+<div class="b-box">
+        <span class="b-att" id="b-att" hidden></span>
+     <span class="b-lens" id="b-lens" aria-hidden="true"></span>
+     <i class="b-caret" aria-hidden="true"></i>
+     <input class="b-fld" id="b-fld" name="q" type="text" enterkeyhint="send" placeholder="Ask your Rack" autocapitalize="sentences" spellcheck="false" maxlength="160">
+     <button class="b-mic" id="b-mic" type="button" aria-pressed="false" aria-label="Hold to talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <button class="sc-btn b-go" id="b-go" type="submit" aria-label="Critique"><span class="b-gt"><span class="cw">Crit<b class="ai">AI</b>que</span></span><span id="b-goi" aria-hidden="true"></span></button>
+   </form>
+   <p class="b-hint" id="b-hint" role="status"></p>
+   <p class="b-sr" id="b-live" role="status" aria-live="polite"></p>
+   <ul class="b-qs" id="b-qs" aria-label="Questions to try"></ul>
+   <div class="b-sheet" id="b-ans" aria-label="Answer">
+    <div class="b-sh-top">
+     <div class="b-sv" id="b-sv"></div>
+     <h3 class="sc-insight b-hd" id="b-hd"></h3>
+     <p class="b-sub" id="b-sub"></p>
+    </div>
+    <ol class="b-evs" id="b-rows"></ol>
+    <p class="b-trace" id="b-trace"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2. Mixtapes -->
+<section class="sc-sec b-mix" id="b-mixtapes" aria-labelledby="b-mx-t">
+ <div class="sc-wrap">
+  <h2 class="sc-h" id="b-mx-t"><span data-ic="mixtape"></span>Mixtapes</h2>
+  <div class="b-rack" id="b-rackm">
+   <ol class="b-shelf" id="b-shelf"></ol>
+   <div class="sc-card b-panel b-decks" id="b-decks"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3. Before you watch -->
+<section class="sc-sec b-call" id="b-call" aria-labelledby="b-call-t">
+ <div class="sc-wrap">
+  <h2 class="sc-h" id="b-call-t"><span data-ic="call"></span>Before you watch</h2>
+  <div class="b-rack" id="b-rackc">
+   <ul class="b-posters" id="b-prog" aria-label="Coming films"></ul>
+   <div class="sc-card b-panel b-callbox" id="b-callbox">
+    <figure class="b-pen" id="b-pen"></figure>
+    <div class="b-call-t">
+     <p class="b-guess"><span class="sc-tag">In pencil<button class="sc-i" data-i-title="Pencil" data-i="A guess, drawn in pencil from your own Rack. It is not a recording. Dashed means expected."></button></span></p>
+     <ol class="b-lines" id="b-lines"></ol>
+     <a class="sc-btn b-wire" id="b-wire" href="room.html#wire-obsession" data-from="booth"><span>WIRE up</span><span data-ic="open"></span></a>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+</div>
+</main>
+<script src="shared/appbar.js"></script>
+<script src="shared/kit.js"></script>
+<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><!-- kit.js: i popovers and Back origin -->
+<script>
+/* Scenapse Reels for the House and the Booth.
+   The spiral is the Reelview's own: r = 50 + 49·θ/2π, three turns, starting at the top,
+   and a film minute is the same length of tape wherever it sits. Peach = your body (the Unspoken). Blush = words (the Spoken). Red = a Splice, the group's bodies counted together.
+   All people and numbers here are made-up samples. */
+const SC=(()=>{
+const TP=Math.PI*2,R0=50,GAP=49,TURNS=3,TH=TURNS*TP,K=1600,rr=th=>R0+GAP*th/TP;
+const cum=[0];for(let k=1;k<=K;k++){const th=TH*k/K;cum.push(cum[k-1]+Math.hypot(rr(th),GAP/TP)*TH/K)}
+const LEN=cum[K];
+const thAt=u=>{const want=u*LEN;if(want<=0)return 0;if(want>=LEN)return TH;let lo=0,hi=K;while(hi-lo>1){const m=(lo+hi)>>1;cum[m]<want?lo=m:hi=m}return TH*(lo+(want-cum[lo])/((cum[hi]-cum[lo])||1))/K};
+const pt=(u,ex=0)=>{const th=thAt(u),r=rr(th)+ex,a=-Math.PI/2+th;return[250+r*Math.cos(a),250+r*Math.sin(a)]};
+const tan=u=>{const a=pt(Math.max(0,u-.002)),b=pt(Math.min(1,u+.002));return Math.atan2(b[1]-a[1],b[0]-a[0])};
+const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const bump=(L,c,w,h)=>{for(let i=0;i<L.length;i++){const d=Math.abs(i-c)/w;if(d<1)L[i]=Math.max(L[i],h*(1-d*d))}};
+const at=(L,t)=>{const x=t-.5,i=Math.max(0,Math.min(L.length-2,Math.floor(x))),f=Math.max(0,Math.min(1,x-i)),g=f*f*(3-2*f);return L[i]*(1-g)+L[i+1]*g};
+const T=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+
+/* ---------- films (made up; Film X is the Room's sample film) ---------- */
+const FILMS={
+ filmx:{id:"filmx",title:"Film X",min:132,arcs:[32,98],scenes:[[0,"Titles"],[9,"The diner"],[19,"The look"],[32,"The road"],[41,"The argument"],[53,"The song"],[65,"The letter"],[74,"The entrance"],[82,"The chase"],[98,"The return"],[108,"The goodbye"],[123,"The reveal"]]},
+ whiplash:{id:"whiplash",title:"Whiplash",min:107,arcs:[30,78],scenes:[[0,"Shaffer"],[9,"The band room"],[21,"Not my tempo"],[30,"Practice"],[44,"The car crash"],[58,"Expelled"],[70,"The bar"],[78,"Carnegie"],[90,"Caravan"]]},
+ lalaland:{id:"lalaland",title:"La La Land",min:128,arcs:[40,92],scenes:[[0,"Another Day of Sun"],[12,"Someone in the Crowd"],[28,"Lovely Night"],[40,"Griffith"],[54,"City of Stars"],[66,"The tour"],[80,"The dinner"],[92,"The audition"],[106,"Five years later"],[114,"The epilogue"]]},
+ singstreet:{id:"singstreet",title:"Sing Street",min:106,arcs:[28,76],scenes:[[0,"New school"],[10,"Raphina"],[20,"The band"],[28,"The Riddle of the Model"],[42,"Drive It Like You Stole It"],[58,"Brendan"],[70,"The prom"],[76,"The gig"],[92,"The boat"]]},
+ rockon:{id:"rockon",title:"Rock On!!",min:145,arcs:[46,104],scenes:[]}
+};
+const sceneAt=(F,m)=>{let s=F.scenes[0];for(const c of F.scenes)if(c[0]<=m)s=c;return s};
+const sceneIdx=(F,m)=>{let k=0;F.scenes.forEach((c,i)=>{if(c[0]<=m)k=i});return k};
+
+/* a body track: one value a minute. mv = movement 0..1, pu = pulse change -1..1 */
+function body(F,seed,spec){const M=F.min+1,r=rng(seed),mv=[],pu=[];for(let i=0;i<M;i++){mv.push(r()*.18);pu.push(r()<.2?-1:r()*.2)}
+ (spec.mv||[]).forEach(b=>bump(mv,...b));(spec.pu||[]).forEach(b=>bump(pu,...b));(spec.still||[]).forEach(([a,b])=>{for(let i=a;i<=b&&i<M;i++){mv[i]=Math.min(mv[i],.03);if(pu[i]>.15)pu[i]=.1}});
+ if(spec.room){/* the Room's own Film X body, the same numbers its Reelview draws */const r2=rng(77);for(let i=0;i<M;i++){mv[i]=r2()*.18;pu[i]=r2()<.2?-1:r2()*.2}
+  bump(mv,21.6,2,.8);bump(pu,21.6,2.5,.7);for(let i=55;i<63;i++){mv[i]=0;pu[i]=.1}bump(pu,127,3,.9);bump(mv,112,6,.9);bump(mv,44,3,.5);bump(mv,84,2,.6);bump(pu,84,2,.4)}
+ return{mv,pu}}
+
+/* ---------- the Reel ---------- */
+/* opts: N samples, amp wiggle, ph phase per sample, wk width multiplier, col, op, ticks, start, clip [u0,u1] */
+/* o.s = the screen scale the Reel is drawn at (px per unit). Given it, line weight, wiggle and marks are sized for the screen, so a small Reel stays as readable as the Room's big one */
+function reel(F,B,o={}){
+ const N=o.N||620,sx=o.s||0,amp=sx?Math.min(18,(o.ampPx||3.1)/sx):(o.amp??10),step=sx?TP*(LEN*sx/(o.wavePx||7))/N:(o.ph??(.6*1500/N)*(o.slow??.5)),wk=sx?(o.basePx||1.35)/(1.9*sx):(o.wk||1),col=o.col||"var(--rv-red)",clip=o.clip||[0,1],mk=sx?Math.max(1,(o.markPx||7)/(12*sx)):Math.max(1,wk*.9);
+ let out="",cur=null,pts=[],ph=0;const flush=()=>{if(cur&&pts.length>1)out+=`<path d="M${pts.map(p=>f1(p[0])+" "+f1(p[1])).join("L")}" stroke-width="${f2(cur.w*wk)}" opacity="${cur.o}"/>`;pts=[]};
+ for(let i=0;i<=N;i++){const u=i/N,m=u*F.min;ph+=step;if(u<clip[0]||u>clip[1]){if(cur){flush();cur=null}continue}
+  const v=at(B.mv,m),p=at(B.pu,m),ex=Math.sin(ph)*amp*Math.pow(v,1.1),w=p<-.35?.9:Math.round((1.9+3.6*Math.max(0,p))*2)/2,op=p<-.35?.6:.86,q=pt(u,ex);
+  if(!cur||cur.w!==w||cur.o!==op){const last=pts[pts.length-1];flush();cur={w,o:op};if(last)pts.push(last)}pts.push(q)}
+ flush();
+ let g=`<g fill="none" stroke="${col}" stroke-linecap="round" stroke-linejoin="round">${out}</g>`;
+ if(o.ticks!==false)g+=F.arcs.map(a=>{const u=a/F.min,c=pt(u),d=tan(u)*180/Math.PI;return `<path d="M-3.5 -7L3.5 7" transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${f1(d)}) scale(${f2(sx?mk*.95:1)})" stroke="var(--rv-pale)" stroke-opacity=".8" stroke-width="${f2(sx?1.6/(sx*mk*.95):2.2*Math.max(1,wk*.8))}" stroke-linecap="round"/>`}).join("");
+ if(o.start!==false){const c=pt(0),d=tan(0)*180/Math.PI;g+=`<path d="M-10 -4.6L2 0L-10 4.6Z" transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${f1(d)}) scale(${f2(mk)})" fill="${col}"/>`}
+ return g}
+/* a plain spiral, for small marks: the same geometry with no body on it */
+function plain(o={}){const N=o.N||180;let d="";for(let i=0;i<=N;i++){const q=pt(i/N);d+=(i?"L":"M")+f1(q[0])+" "+f1(q[1])}return `<path d="${d}" fill="none" stroke="${o.col||"currentColor"}" stroke-width="${o.w||14}" stroke-linecap="round" opacity="${o.op||1}"/>`}
+/* the World's Reel: a soft band round the same spiral, as wide as the share of viewers whose body moved there */
+function band(F,share,o={}){const N=o.N||360,hw=o.hw||21,a=[],b=[];for(let i=0;i<=N;i++){const u=i/N,s=at(share,u*F.min),w=1.2+hw*s;a.push(pt(u,w));b.push(pt(u,-w))}
+ const d="M"+a.map(p=>f1(p[0])+" "+f1(p[1])).join("L")+"L"+b.reverse().map(p=>f1(p[0])+" "+f1(p[1])).join("L")+"Z";return `<path d="${d}" fill="${o.col||"var(--rv-pale)"}" fill-opacity="${o.op??.17}"/>`}
+
+/* ---------- reading a Splice ---------- */
+/* per-scene response: how much the body moved or the pulse rose in each scene, then compared as a shape (correlation), never as a score for a person */
+function profile(F,B,peak){return F.scenes.map((c,i)=>{const a=c[0],b=i<F.scenes.length-1?F.scenes[i+1][0]:F.min;let s=0,n=0,mx=0;for(let m=a;m<b;m++){const v=B.mv[m]+.6*Math.max(0,B.pu[m]);s+=v;n++;mx=Math.max(mx,v)}return peak?mx:s/Math.max(1,n)})}
+function corr(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}return sxy/Math.sqrt(sxx*syy||1)}
+function zs(x){const n=x.length,m=x.reduce((a,b)=>a+b)/n,s=Math.sqrt(x.reduce((a,b)=>a+(b-m)**2,0)/n)||1;return x.map(v=>(v-m)/s)}
+const SIM=.55;/* starting value, untested: two Reels at or above it are counted as alike */
+function wireUp(S){const F=FILMS[S.film],P=S.people;P.forEach(p=>{p.prof=profile(F,p.B);p.z=zs(p.prof);p.zp=zs(profile(F,p.B,1))});
+ /* average-linkage clustering, stopping below SIM */
+ let G=P.map((p,i)=>[i]);const link=(a,b)=>{let s=0;a.forEach(i=>b.forEach(j=>s+=corr(P[i].prof,P[j].prof)));return s/(a.length*b.length)};
+ for(;;){let best=-2,bi=-1,bj=-1;for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const l=link(G[i],G[j]);if(l>best){best=l;bi=i;bj=j}}if(best<SIM||bi<0)break;G[bi]=G[bi].concat(G[bj]);G.splice(bj,1)}
+ /* each group's strongest minute: the film reached that group there. Groups line up in film order */
+ const groups=G.map(ix=>{const M=F.min;let bm=0,bv=-1;for(let m=1;m<M;m++){let s=0;ix.forEach(i=>s+=P[i].B.mv[m]+.6*Math.max(0,P[i].B.pu[m]));if(s>bv){bv=s;bm=m}}
+  ix.sort((a,b)=>(P[b].you?1:0)-(P[a].you?1:0)||a-b);
+  /* what the members share: the scene where they rose together most, and where they were stillest together */
+  let together=null;if(ix.length>1){let up=-9,ui=0,dn=9,di=0;F.scenes.forEach((c,k)=>{const zz=ix.map(i=>P[i].z[k]),lo=Math.min(...zz),hi=Math.max(...zz);if(lo>up){up=lo;ui=k}if(hi<dn){dn=hi;di=k}});together={up:F.scenes[ui][1],dn:F.scenes[di][1],upOk:up>.4,dnOk:dn<-.4}}
+  return{ix,peak:bm,scene:sceneAt(F,bm)[1],together}}).sort((a,b)=>a.peak-b.peak);
+ /* where everyone met: the scene all Reels rose in, or all went quiet in */
+ let up=-9,ui=0,dn=9,di=0;F.scenes.forEach((c,k)=>{if(!k)return;const lo=Math.min(...P.map(p=>p.zp[k])),hi=Math.max(...P.map(p=>p.z[k]));if(lo>up){up=lo;ui=k}if(hi<dn){dn=hi;di=k}});
+ const all={up:F.scenes[ui][1],upv:up,dn:F.scenes[di][1],dnv:-dn};
+ return{F,P,groups,all}}
+/* ---------- sample people (made up) ---------- */
+const X=FILMS.filmx;
+const SPLICES=[
+ {id:"filmx",film:"filmx",date:"Sat 29 Nov",place:"Riya's place",people:[
+  {name:"You",you:1,B:body(X,77,{room:1}),view:"Immersed in the second Arc. Restless in the third.",says:[{m:58,q:"I forgot I was sitting there."},{m:86,q:"I think I was leaning the whole way through that."}]},
+  {name:"Meera",B:body(X,11,{mv:[[22,2,.75],[45,3,.45],[85,2.5,.6],[111,5,.8]],pu:[[22,2.5,.6],[126,3,.85],[85,2,.35]],still:[[54,63]]}),view:"Still for the song. Up at the reveal.",says:[{m:125,q:"I saw the reveal coming, and still."},{m:22,q:"That look. Nobody had said a word yet."}]},
+  {name:"Riya",B:body(X,29,{mv:[[56,3,.5],[76,3,.85],[87,4,.9],[113,4,.45],[13,3,.35]],pu:[[76,3,.8],[88,3,.5]],still:[[99,107],[66,72]]}),view:"The entrance lifts you. The chase keeps you.",says:[{m:76,q:"When he walked in, the whole room changed."}]},
+  {name:"Arjun",B:body(X,53,{mv:[[57,3,.45],[77,3,.8],[86,4,.8],[114,3,.4]],pu:[[77,2.5,.7],[87,2,.4]],still:[[99,107],[66,72]]}),view:"Up at the entrance. Easy after.",says:[{m:86,q:"I did not breathe until they were out."}]},
+  {name:"Kabir",B:body(X,97,{mv:[[12,4,.85],[66,3,.6],[87,5,.8],[46,2,.3]],pu:[[12,3,.6],[66,2,.55],[90,3,.35]],still:[[32,41],[98,132]]}),view:"Awake early. Quiet once they head home.",says:[{m:13,q:"The diner was the best bit, honestly."},{m:126,q:"I did not move. I think I had stopped blinking."}]}]},
+ {id:"whiplash",film:"whiplash",date:"Fri 21 Nov",place:"Dorm, room 4B",people:[
+  {name:"You",you:1,B:body(FILMS.whiplash,5,{mv:[[22,3,.7],[46,3,.85],[95,6,.8]],pu:[[22,3,.6],[96,6,.9]],still:[[31,40],[70,77]]}),view:"Not my tempo. Then Caravan.",says:[{m:35,q:"I did not shift once while he practised."}]},
+  {name:"Dev",B:body(FILMS.whiplash,6,{mv:[[23,3,.75],[45,3,.8],[96,6,.85]],pu:[[23,3,.5],[95,6,.8]],still:[[31,40],[70,77]]}),view:"The slap, and the last ten minutes.",says:[{m:46,q:"The crash. I actually flinched."}]},
+  {name:"Tara",B:body(FILMS.whiplash,8,{mv:[[21,3,.65],[47,3,.9],[94,6,.75]],pu:[[22,3,.55],[97,5,.85]],still:[[31,40],[71,77]]}),view:"Held from the crash to the drums.",says:[{m:96,q:"My hands were sweating by Caravan."}]}]},
+ {id:"lalaland",film:"lalaland",date:"Sun 16 Nov",place:"Coolidge Corner",people:[
+  {name:"You",you:1,B:body(FILMS.lalaland,14,{mv:[[3,3,.6],[42,3,.5],[110,5,.85]],pu:[[115,5,.9]],still:[[55,64],[93,100]]}),view:"The epilogue, and nothing else.",says:[{m:113,q:"The epilogue gets me every single time."}]},
+  {name:"Zoe",B:body(FILMS.lalaland,15,{mv:[[29,4,.8],[67,4,.7],[82,4,.75]],pu:[[82,3,.7],[30,3,.5]],still:[[110,127]]}),view:"The dinner fight. Quiet for the end.",says:[{m:113,q:"I went quiet. I did not want it to end like that."},{m:82,q:"That dinner is the real ending."}]}]},
+ {id:"singstreet",film:"singstreet",date:"Wed 12 Nov",place:"Home",people:[
+  {name:"You",you:1,B:body(FILMS.singstreet,21,{mv:[[43,4,.8],[78,4,.75]],pu:[[44,3,.6],[94,3,.8]],still:[[58,66]]}),view:"Drive It Like You Stole It.",says:[{m:79,q:"For a second it felt like our gig."}]},
+  {name:"Rohan",B:body(FILMS.singstreet,22,{mv:[[44,4,.75],[79,4,.7]],pu:[[45,3,.55],[93,3,.7]],still:[[58,66]]}),view:"The video shoot, then the boat.",says:[{m:94,q:"The boat. I wanted to go with them."}]},
+  {name:"Noor",B:body(FILMS.singstreet,23,{mv:[[11,3,.7],[60,4,.8]],pu:[[11,3,.6],[61,3,.6]],still:[[90,106]]}),view:"Raphina, and Brendan's talk.",says:[{m:60,q:"Brendan is the film, for me."}]},
+  {name:"Ike",B:body(FILMS.singstreet,24,{mv:[[12,3,.65],[59,4,.75]],pu:[[12,3,.5],[60,3,.55]],still:[[90,106]]}),view:"Brendan, mostly.",says:[{m:12,q:"She walks in and I was sold."}]}]}
+];
+return{TP,LEN,pt,tan,thAt,reel,plain,band,body,at,T,FILMS,sceneAt,sceneIdx,wireUp,SPLICES,profile,corr,rng,bump}})();
+
+/* ---------- the World (made up), shared by the House and the Room's Explore ---------- */
+const SCW=(()=>{
+const T=SC.T,NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+const SPL=SC.SPLICES.map(S=>({S,R:SC.wireUp(S)}));
+/* the World: share of shared Watches whose body moved, minute by minute (made up) */
+const WORLD={
+ filmx:{n:1284,b:[[22,2.5,.45],[44,3,.5],[77,3,.62],[86,6,.82],[126,3,.6],[12,3,.22]],q:[[54,62,.05],[65,73,.08],[99,107,.1],[108,122,.14]]},
+ whiplash:{n:2904,b:[[22,3,.72],[46,3,.85],[60,3,.52],[95,6,.9]],q:[[31,40,.06],[70,77,.07]]},
+ lalaland:{n:12410,b:[[3,3,.55],[29,4,.5],[82,4,.62],[116,5,.72]],q:[[93,100,.05]]},
+ singstreet:{n:143,locked:1}};
+const FLOOR=200;
+function share(id){const F=SC.FILMS[id],w=WORLD[id],r=SC.rng(id.length*977+13),L=[];for(let i=0;i<=F.min;i++)L.push(.08+r()*.09);(w.b||[]).forEach(b=>SC.bump(L,...b));(w.q||[]).forEach(([a,b,v])=>{for(let i=a;i<=b&&i<L.length;i++)L[i]=Math.min(L[i],v+r()*.03)});return L}
+const youIn=id=>{if(id==="filmx")return SPL[0].R.P.find(p=>p.you).B;const s=SPL.find(x=>x.S.film===id);return s?s.R.P.find(p=>p.you).B:null};
+function worldRead(id){const F=SC.FILMS[id],B=youIn(id),S=share(id),M=F.min;const y=m=>B.mv[m]+.6*Math.max(0,B.pu[m]);let ym=0;for(let m=0;m<M;m++)ym=Math.max(ym,y(m));
+ const rows=F.scenes.map((c,k)=>{const a=c[0],b=k<F.scenes.length-1?F.scenes[k+1][0]:M;let yp=0,wp=0,mov=0;for(let m=a;m<b;m++){yp=Math.max(yp,y(m)/ym);wp=Math.max(wp,S[m]);if(B.mv[m]>.25)mov++}return{k,name:c[1],a,b,yp,wp,mov}}).filter(r=>r.k>0);
+ const pick=(f,ok)=>{let best=null,bv=-9;rows.forEach(r=>{const v=f(r);if(ok(r)&&v>bv){bv=v;best=r}});return best};
+ const withR=pick(r=>Math.min(r.yp,r.wp),r=>r.yp>=.45&&r.wp>=.45),levelR=pick(r=>r.wp-r.yp,r=>r.wp>=.45&&r.yp<.32),aloneR=pick(r=>r.yp-r.wp,r=>r.yp>=.5&&r.wp<.3);
+ const out=[];
+ if(withR)out.push({r:withR,s:"you and the World",kind:"with"});
+ if(levelR)out.push({r:levelR,s:"the World, not you",kind:"level"});
+ if(aloneR)out.push({r:aloneR,s:`you, and few others${aloneR.mov>=3?` · ${aloneR.mov} min`:""}`,kind:"alone"});
+ /* always three scenes: when a kind has no clear scene, the next scenes that moved the most people fill in */
+ if(out.length<3){const used=new Set(out.map(o=>o.r.k));rows.filter(r=>!used.has(r.k)).sort((p,q)=>q.wp-p.wp).slice(0,3-out.length).forEach(r=>out.push({r,s:r.yp>=.45?"you and the World":r.yp<.32?"the World, not you":"the World, and you a little",kind:"more"}))}
+ out.sort((p,q)=>p.r.a-q.r.a);
+ const sc=s=>s.replace(/^The /,"the ");
+ const own=[levelR,aloneR].filter(Boolean).sort((p,q)=>p.a-q.a).map(r=>sc(r.name));
+ const ow=own.join(" and "),vr=[`At ${ow}, you go your own way.`,`${ow.charAt(0).toUpperCase()+ow.slice(1)}: there you part ways with it.`,`Off on your own at ${ow}.`][[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%3];
+ const head=[withR?`With the World at ${sc(withR.name)}.`:`Rarely with the World.`,own.length?vr:`You stay with it almost all the way.`];
+ return{F,B,S,rows:out,head}}
+return{WORLD,FLOOR,SPL,share,youIn,worldRead}})();
+
+</script>
+<script>
+/* ===== The SpliceReel: everyone's Watch added onto one Reel. Needs reel.js (SC).
+   It is the Room's own Reel (the same spiral, the same length, a minute in the same place), drawn from the group instead of
+   one body: the fray is how many of you moved, the weight is how many pulses rose. Everyone is read against their own calm,
+   so one restless viewer cannot take it over. Every Beat is a row of beads on the tape, one for each of you who had it.
+   Every number here comes from the sample Splices in reel.js. ===== */
+const SPR=(()=>{
+const TP=Math.PI*2,f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const pct=(a,q)=>{const o=[...a].sort((x,y)=>x-y);return o[Math.min(o.length-1,Math.floor(o.length*q))]};
+const smooth=L=>{const K=[1,2,3,2,1];return L.map((v,i)=>{let a=0,n=0;K.forEach((k,j)=>{const q=L[i+j-2];if(q!=null){a+=q*k;n+=k}});return a/n})};
+/* one track read against its own calm and its own peaks, 0..1 */
+const own=L=>{const lo=pct(L,.35),hi=pct(L,.97)||1;return L.map(v=>sm((v-lo)/((hi-lo)||1)))};
+
+function model(R){const F=R.F,M=F.min,P=R.P,n=P.length;
+ const mv=P.map(p=>own(smooth(p.B.mv.map(v=>v||0)))),pu=P.map(p=>own(smooth(p.B.pu.map(v=>Math.max(0,v||0)))));
+ /* the share of you who were up, minute by minute */
+ const share=T=>{const out=[];for(let m=0;m<=M;m++){let s=0;T.forEach(L=>s+=sm((L[m]-.3)/.45));out.push(s/n)}return out};
+ const B={mv:share(mv),pu:share(pu)};
+ /* each person's Beats: their strongest, at least five minutes apart */
+ const beats=[];P.forEach((p,i)=>{const L=mv[i].map((v,m)=>Math.max(v,pu[i][m]*.9)),pk=[];
+  for(let m=1;m<M;m++)if(L[m]>=(R.thr||.5)&&L[m]>=L[m-1]&&L[m]>L[m+1])pk.push({m,v:L[m]});
+  pk.sort((a,b)=>b.v-a.v);const keep=[];pk.forEach(q=>{if(keep.every(k=>Math.abs(k.m-q.m)>=5))keep.push(q)});keep.forEach(q=>beats.push({...q,i}))});
+ /* one Beat for several of you when they fall within three minutes of each other */
+ beats.sort((a,b)=>a.m-b.m);const cl=[];
+ beats.forEach(b=>{const c=[...cl].reverse().find(c=>Math.abs(c.m-b.m)<=3&&!c.who.includes(b.i));
+  if(c){c.who.push(b.i);c.ms.push(b.m);c.m=c.ms.reduce((x,y)=>x+y)/c.ms.length}else cl.push({m:b.m,ms:[b.m],who:[b.i]})});
+ cl.forEach(c=>{c.m=Math.round(c.m);c.scene=SC.sceneAt(F,c.m)[1]});
+ return{F,M,R,P,n,B,mv,pu,beats:cl}}
+
+/* the cassette hub the Reel is wound on, as the Room draws it */
+const HUB=a=>{const RO=48.6,RI=30,RT=25.5,pt=(r,t)=>`${f2(250+r*Math.cos(t))} ${f2(250+r*Math.sin(t))}`;
+ let hole="";for(let k=0;k<6;k++){const t0=a+Math.PI/6+k*Math.PI/3,w=.12;hole+=(k?"L":"M")+pt(RI,t0-Math.PI/6+.02)+`A${RI} ${RI} 0 0 1 `+pt(RI,t0-w)+"L"+pt(RT,t0-w*.55)+`A${RT} ${RT} 0 0 1 `+pt(RT,t0+w*.55)+"L"+pt(RI,t0+w)+`A${RI} ${RI} 0 0 1 `+pt(RI,t0+Math.PI/6-.02)}hole+="Z";
+ const s0=a-.31,s1=a+.04,slot="M"+pt(RO+1,s0)+`A${RO+1} ${RO+1} 0 0 1 `+pt(RO+1,s1)+"L"+pt(RO-7,s1)+`A${RO-7} ${RO-7} 0 0 0 `+pt(RO-7,s0)+"Z";
+ return`<path class="hub" fill-rule="evenodd" d="M${pt(RO,0)}A${RO} ${RO} 0 1 1 ${pt(RO,Math.PI)}A${RO} ${RO} 0 1 1 ${pt(RO,0)}Z${hole}${slot}"/>`};
+
+/* the Reel, 500 x 500, centre 250. o.names(i) gives a viewer's name for the ripple's caption */
+function draw(md,o={}){const {M,B}=md,N=1500,amp=o.amp||10,gap=o.ring||3.8;
+ /* the group's line: the Room's own fray and weight, from the shares */
+ /* the thread runs taut through a Beat's beads, so they sit cleanly on it; the fray carries on either side */
+ const per=SC.LEN/M,step=o.step||9.6,spans=o.noBeads?[]:md.beats.map(c=>({m:c.m,h:((c.who.length-1)/2*step+5)/per}));
+ const damp=m=>{let d=1;spans.forEach(z=>{const x=sm((z.h+.7-Math.abs(m-z.m))/.7);d=Math.min(d,1-.88*x)});return d};
+ let line="",ph=0,cur=null,pts=[];const flush=()=>{if(pts.length>1)line+=`<path d="M${pts.map(p=>f1(p[0])+" "+f1(p[1])).join("L")}" stroke-width="${cur}"/>`;pts=[]};
+ for(let i=0;i<=N;i++){const u=i/N,m=u*M;ph+=.6;const v=SC.at(B.mv,m),p=SC.at(B.pu,m),ex=Math.sin(ph)*amp*Math.pow(Math.max(0,v),1.1)*damp(m),w=(Math.round((1.9+3.6*Math.max(0,p))*2)/2).toFixed(1),q=SC.pt(u,ex);
+  if(cur!==w){const last=pts[pts.length-1];flush();cur=w;if(last)pts.push(last)}pts.push(q)}
+ flush();
+ /* the tape's lead in and lead out, the start arrow and the end block, as in the Room */
+ const L=12,R0=50,G=49,TH=3*TP,rr=th=>R0+G*th/TP,ds=Math.hypot(rr(TH),G/TP);
+ const head=d=>{const a=-Math.PI/2+d/R0;return[250+R0*Math.cos(a),250+R0*Math.sin(a)]},tail=d=>{const th=TH+d/ds,a=-Math.PI/2+th;return[250+rr(th)*Math.cos(a),250+rr(th)*Math.sin(a)]};
+ let hl="",tl="";for(let k=0;k<=10;k++){const a=head(-L+L*k/10),b=tail(L*k/10);hl+=(k?"L":"M")+f1(a[0])+" "+f1(a[1]);tl+=(k?"L":"M")+f1(b[0])+" "+f1(b[1])}
+ const h0=head(-L),h1=head(-L+1),t0=tail(L),t1=tail(L-1),ah=Math.atan2(h1[1]-h0[1],h1[0]-h0[0])*180/Math.PI,at=Math.atan2(t0[1]-t1[1],t0[0]-t1[0])*180/Math.PI;
+ const ends=`<path class="ld" d="${hl}"/><path class="mk" d="M-11.5 -4.6L1 0L-11.5 4.6Z" transform="translate(${f1(h0[0])} ${f1(h0[1])}) rotate(${f1(ah)})"/>`+(o.noTail?"":`<path class="ld" d="${tl}"/><rect class="mk" x="-1" y="-4.5" width="9" height="9" rx="1.4" transform="translate(${f1(t0[0])} ${f1(t0[1])}) rotate(${f1(at)})"/>`);
+ /* the Beats: beads threaded on the tape, one for each of you who had it, so a Beat four of you shared is four beads. Yours is red */
+ const nm=o.names||(i=>md.P[i].you?"You":md.P[i].name),off=o.off||0;
+ const rip=o.noBeads?"":md.beats.map(c=>{const k=c.who.length,who=[...c.who].sort((a,b)=>(md.P[b].you?1:0)-(md.P[a].you?1:0));let g="";
+  who.forEach((i,j)=>{const m=c.m+(j-(k-1)/2)*step/per,q=SC.pt(Math.max(0,Math.min(1,m/M)),off);g+=`<circle class="hd${md.P[i].you?" you":""}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${o.dot||3.7}"/>`});
+  const names=k===md.n?"all "+md.n+" of you":who.map(nm).join(", ");
+  return`<g class="bt" data-n="${k}"><title>${SC.T(c.m)} ${c.scene}: ${names}</title>${g}</g>`}).join("");
+ return`<g class="hubg">${HUB(-Math.PI/2-L/R0)}</g><g class="bl">${line}</g>${ends}<g class="rips">${rip}</g>`}
+
+return{model,draw,HUB}})();
+
+</script>
+<script>
+/* ===== House and Booth: one page, two views behind the header's HOUSE and BOOTH tabs. Plain #name hashes only.
+   House: (none), #house, #splices, #splice-<film>, #world, #world-<film>.
+   Booth: #booth, #ask, #mixtapes, #mix-<n>, #call, #call-<film>.
+   Each view listens for "hbview" on window and handles its own hashes. The header itself is shared/appbar.js. ===== */
+(()=>{
+const V={house:document.getElementById("house"),booth:document.getElementById("booth")};
+const isBooth=h=>/^(booth|ask|mixtapes|mix-[\w-]+|call|call-[\w-]+|critique-[\w-]+|critique|saved)$/.test(h);
+let cur=null;
+function mark(v){document.querySelectorAll(".sc-tabs a").forEach(a=>{const k=a.getAttribute("data-k");if(k==="house"||k==="booth"){if(k===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}})}
+let lastK="",lastT=0;const pos={};
+function route(){const k0=location.hash+"|"+location.pathname,t0=performance.now();if(k0===lastK&&t0-lastT<120)return;lastK=k0;lastT=t0;/* hashchange and popstate both fire for a link: run once */
+ const h=decodeURIComponent(location.hash.replace(/^#/,"")),v=isBooth(h)?"booth":"house",changed=v!==cur,from=cur;
+ const apply=()=>{if(from)pos[from]=scrollY;cur=v;for(const k in V)V[k].hidden=k!==v;
+  document.body.dataset.view=v;mark(v);
+  document.title="Scenapse \u00B7 "+(v==="booth"?"Booth":"House");
+  const place=h.includes("-")||/^(splices|world|ask|mixtapes|call|saved|critique)$/.test(h);
+  if(changed&&!from&&!place)scrollTo(0,0);
+  /* a tab change is a cut, and each tab comes back where it was left */
+  if(changed&&from)scrollTo(0,place?0:(pos[v]||0));
+  dispatchEvent(new CustomEvent("hbview",{detail:{view:v,hash:h,changed}}))};
+ apply()}
+/* the HOUSE and BOOTH tabs change the view in place and slide */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".sc-tabs a");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const k=a.getAttribute("data-k");if(k!=="house"&&k!=="booth")return;e.preventDefault();
+ if(k===cur&&!location.hash.includes("-")){scrollTo({top:0,behavior:"smooth"});if(k==="house"&&location.hash){history.pushState(null,"",location.pathname+location.search);route()}return}
+ history.pushState(null,"",k==="booth"?"#booth":location.pathname+location.search);route()});
+addEventListener("hashchange",route);addEventListener("popstate",route);
+window.hbRoute=()=>{lastK="";route()};
+route();
+})();
+
+</script>
+<script>
+/* ===== House: one deck on the auditorium stage. The Splice rack and the chosen Splice's player.
+   The hero is his Reelview (ReelMini): Us = the SpliceReel with Sync and Cross marks and the Splicecast; World = your peach Reel over the World band.
+   A Sync is a Beat two or more of you had together, or a stretch all of you sat still through.
+   A Cross is a Beat one of you rose at while another sat completely still. We say "still", and never guess why.
+   Every person and number here is a made-up sample (reel.js). ===== */
+(()=>{
+const $=id=>document.getElementById(id),T=SC.T;
+const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"],num=n=>NUM[n]||String(n),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.replace(/^The /,"the ");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const list=a=>a.length<2?a.join(""):a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const SPL=SCW.SPL,IDS=SPL.map(x=>x.S.id),MD={};
+const md=id=>MD[id]||(MD[id]=SPR.model(SPL[IDS.indexOf(id)].R));
+const IC=n=>ScenapseKit.icon(n);
+
+/* ---------- the prop: a cinema auditorium from the back row. Rows of one reusable seat, drawn by code ---------- */
+function seatsProp(host,full){if(!host)return;let seed=full?23:11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const W=1600,H=340,CX=W/2,f=n=>n.toFixed(1);
+ /* back row is largest and cropped by the bottom edge; front rows are smaller, higher on the page and hazier */
+ const rows=[{w:62,top:70,m:.5,bow:20,heads:0},{w:84,top:116,m:.64,bow:26,heads:.34},{w:112,top:176,m:.8,bow:34,heads:.3},{w:150,top:252,m:1,bow:46,heads:.26}];
+ if(full)rows.forEach((R,i)=>{R.heads=[.78,.86,.9,.84][i]});
+ const back=(x,y,w,h)=>{const r=w*.3,dm=h*.07;/* a soft dome: rounded shoulders, a slightly raised middle */
+  return`M${f(x)} ${f(y+h)}V${f(y+r)}Q${f(x)} ${f(y+dm)} ${f(x+r)} ${f(y+dm*.6)}Q${f(x+w/2)} ${f(y-dm)} ${f(x+w-r)} ${f(y+dm*.6)}Q${f(x+w)} ${f(y+dm)} ${f(x+w)} ${f(y+r)}V${f(y+h)}Z`};
+ const roll=(x,y,w,h)=>{const r=w*.3,dm=h*.07,t=h*.3;
+  return`M${f(x)} ${f(y+t)}V${f(y+r)}Q${f(x)} ${f(y+dm)} ${f(x+r)} ${f(y+dm*.6)}Q${f(x+w/2)} ${f(y-dm)} ${f(x+w-r)} ${f(y+dm*.6)}Q${f(x+w)} ${f(y+dm)} ${f(x+w)} ${f(y+r)}V${f(y+t)}Q${f(x+w/2)} ${f(y+t+h*.05)} ${f(x)} ${f(y+t)}Z`};
+ let g="";
+ rows.forEach((R,k)=>{const w=R.w,h=w/1.25,aisle=w*1.05,n=Math.ceil((W/2-aisle/2)/w)+1;let body="",arms="",tops="",heads="";
+  const cxs=[];for(let i=0;i<n;i++){const off=aisle/2+w/2+i*w;cxs.push(CX+off,CX-off)}
+  cxs.sort((a,b)=>a-b).forEach((cx,i,arr)=>{const dx=(cx-CX)/(W/2),y=R.top-R.bow*(1-0)*dx*dx,x=cx-w/2,rot=dx*5;
+   const T=`transform="rotate(${f(rot)} ${f(cx)} ${f(y+h)})"`;
+   body+=`<path class="bk" ${T} d="${back(x,y,w,h+60)}"/>`;
+   tops+=`<path class="rl" ${T} d="${roll(x,y,w,h)}"/>`;
+   const nx=arr[i+1];if(nx!==undefined&&Math.abs(nx-cx-w)<2){const ax=cx+w/2-w*.07,aw=w*.14,ay=y+h*.5;
+    arms+=`<rect class="am" ${T} x="${f(ax)}" y="${f(ay)}" width="${f(aw)}" height="${f(h*.7)}" rx="${f(aw/2)}"/><rect class="cup" ${T} x="${f(ax+aw*.2)}" y="${f(ay-h*.05)}" width="${f(aw*.6)}" height="${f(h*.1)}" rx="${f(aw*.3)}"/>`}
+   if(rnd()<R.heads){const hr=w*.17,hy=y-hr*.7-h*.06+rnd()*h*.05,sw=w*.78,sy=y+h*.05;
+    heads+=`<g class="hd" ${T}><path d="M${f(cx-sw/2)} ${f(sy+h*.5)}V${f(sy+h*.06)}Q${f(cx-sw/2)} ${f(sy-h*.12)} ${f(cx-sw*.2)} ${f(sy-h*.16)}H${f(cx+sw*.2)}Q${f(cx+sw/2)} ${f(sy-h*.12)} ${f(cx+sw/2)} ${f(sy+h*.06)}V${f(sy+h*.5)}Z"/><circle cx="${f(cx)}" cy="${f(hy)}" r="${f(hr)}"/><rect x="${f(cx-hr*.38)}" y="${f(hy+hr*.5)}" width="${f(hr*.76)}" height="${f(hr*.9)}"/></g>`}});
+  g+=`<g class="row" style="--m:${R.m}">${heads}${body}${tops}${arms}</g>`});
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" focusable="false">${g}</svg>`}
+/* World's View: the theatre, every row full */
+(function(){const h=$("h-wvprop");if(h)h.innerHTML='<img class="h-theatre" src="img/house-theatre.webp" alt="" decoding="async">'})();
+/* Splices: one couch, the five of you on it, seen from behind */
+(function couch(){const host=$("h-prop");if(!host)return;
+ host.innerHTML='<i class="h-floor"></i>';
+ /* the couch sits in FRONT of the panel: heads over its lower edge (his ask) */
+ const box=document.createElement("div");box.className="h-couchbox";box.setAttribute("aria-hidden","true");box.innerHTML='<img class="h-couch" src="img/house-couch.webp" alt="" decoding="async">';host.parentElement.appendChild(box);
+ /* the couch faces the screen: centred under the Splice panel, not the page */
+ const fit=()=>{const sc=$("h-screen");if(!sc||!sc.offsetWidth)return;const r=sc.getBoundingClientRect(),p=host.getBoundingClientRect();const v=(r.left+r.width/2-p.left).toFixed(0)+"px";host.style.setProperty("--ccx",v);box.style.setProperty("--ccx",v)};
+ fit();addEventListener("resize",fit);addEventListener("load",fit);if(window.ResizeObserver){const sc=$("h-screen");if(sc)new ResizeObserver(fit).observe(sc)}})();
+
+/* ---------- reading one Splice ---------- */
+function read(m){const {F,M,P,n,mv,pu}=m,L=(i,t)=>Math.max(mv[i][t]||0,.9*(pu[i][t]||0));
+ const stillAt=(i,t)=>{for(let k=t-2;k<=t+2;k++){if(k<0||k>M)continue;if((P[i].B.mv[k]||0)>.05||(P[i].B.pu[k]||0)>.15)return false}return true};
+ const says=(i,a,b)=>(P[i].says||[]).find(q=>q.m>=a&&q.m<=b);
+ let crosses=[],ups=[];
+ m.beats.forEach(c=>{const up=c.who.filter(i=>L(i,c.m)>=.55).sort((a,b)=>a-b),st=P.map((p,i)=>i).filter(i=>!c.who.includes(i)&&stillAt(i,c.m));
+  const v=c.who.reduce((s,i)=>s+L(i,c.m),0)/c.who.length;
+  if(up.length&&st.length)crosses.push({kind:"cross",m:c.m,a:c.m-2,b:c.m+2,scene:c.scene,up,still:st,v});
+  else if(c.who.length>=2)ups.push({kind:"up",m:c.m,a:c.m-2,b:c.m+2,scene:c.scene,who:[...c.who].sort((a,b)=>a-b),v})});
+ /* still together: every one of you without a shift for five minutes or more */
+ const stills=[];let a=-1;for(let t=1;t<=M+1;t++){const all=t<=M&&P.every(p=>(p.B.mv[t]||0)<=.05);if(all&&a<0)a=t;if(!all&&a>=0){if(t-a>=5){const mid=Math.round((a+t-1)/2);stills.push({kind:"still",m:mid,a,b:t-1,len:t-a,scene:SC.sceneAt(F,mid)[1],who:P.map((p,i)=>i)})}a=-1}}
+ /* Crosses: one row for the same people crossing the same way; the one somebody spoke about stays */
+ const key=c=>c.up.join()+"x"+c.still.join(),hasQ=c=>[...c.up,...c.still].some(i=>says(i,c.m-6,c.m+6));
+ const seen={};crosses.sort((p,q)=>(hasQ(q)?1:0)-(hasQ(p)?1:0)||q.v-p.v).forEach(c=>{if(!seen[key(c)])seen[key(c)]=c});
+ crosses=Object.values(seen).slice(0,3).sort((p,q)=>p.m-q.m);
+ ups.sort((p,q)=>q.who.length-p.who.length||q.v-p.v);stills.sort((p,q)=>q.len-p.len);
+ let syncs=ups.slice(0,stills.length?2:3);if(stills.length)syncs.push(stills[0]);syncs.sort((p,q)=>p.m-q.m);
+ /* the display sentence */
+ const nm=i=>P[i].you?"you":P[i].name,N=a=>cap(list(a.map(nm))),all=`All ${num(n)} of you`;
+ const top=ups[0],allUp=ups.length&&ups.every(c=>c.who.length===n);let s1,s2;
+ if(!crosses.length&&allUp)s1=`All ${n} of you, in every Sync.`;
+ else if(top)s1=top.who.length===n?`${cap(low(top.scene))}: all ${n} of you at once.`:`${cap(low(top.scene))}: ${list(top.who.map(nm))}, together.`;
+ else s1=n===2?`Not one Sync between ${list([0,1].map(nm))}.`:`No two of you in sync.`;
+ const rot=[...String(F.id||F.title||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+ if(crosses.length){const c=[...crosses].sort((p,q)=>q.v-p.v)[0],w=list(c.still.map(nm)),sn=low(c.scene);s2=[`At ${sn}, ${w} didn\u2019t budge.`,`${cap(w)} sat out ${sn}.`,`Through ${sn}, ${w} stayed put.`][rot]}
+ else s2=stills.length?`Through ${low(stills[0].scene)}, nobody so much as twitched.`:`No Asyncs${top?"":" either"}.`;
+ return{syncs,crosses,head:[s1,s2],L,stillAt,says}}
+
+
+/* ---------- the player ---------- */
+const SYN=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 13L7.4 3M9.2 13L11.4 3"/></svg>`,CRS=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
+let cur=null,mode="us",RD=null,rows=[],pin=-1,WORLD=null,rm=null,wrows=[],WHEAD=[];
+const reelEl=$("h-reelm"),detail=$("h-detail");
+function mountReel(o){if(!rm)rm=ReelMini.mount(reelEl,o);else rm.update(o)}
+const PH=matchMedia("(max-width:700px)");
+function dock(){const c=$("h-chips");if(detail.previousElementSibling!==c)c.after(detail)}
+function pick(k){pin=k;rm&&rm.mark(k<0?null:k);if(typeof stripMark==="function"&&WIND===2)stripMark(k);document.querySelectorAll("#h-chips .sc-chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===k?"true":"false"));
+ const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,EZ="cubic-bezier(.2,.8,.2,1)";
+ const was=PH.matches&&detail.parentElement&&detail.parentElement.classList.contains("h-grp")&&detail.innerHTML?detail:null;
+ /* the open dialogue folds shut where it was while the new one opens under its row */
+ const shut=el=>{if(!el||RM)return;const g=el.cloneNode(true);g.removeAttribute("id");g.removeAttribute("aria-live");g.classList.add("h-ghost");g.style.height=el.offsetHeight+"px";el.before(g);
+  g.querySelectorAll(".ap-dl,q").forEach(d=>d.animate([{opacity:1},{opacity:0}],{duration:140,easing:"ease-out",fill:"forwards"}));const a=g.animate([{height:el.offsetHeight+"px"},{height:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:260,easing:EZ,fill:"forwards"});a.onfinish=()=>g.remove()};
+ const grow=el=>{if(RM)return;const h=el.offsetHeight;if(!h)return;el.style.overflow="hidden";
+  const a=el.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px"},{height:h+"px"}],{duration:280,easing:EZ});
+  el.querySelectorAll(".ap-dl,q").forEach((d,i)=>d.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:240,delay:70+i*50,easing:EZ,fill:"backwards"}));
+  a.onfinish=a.oncancel=()=>{el.style.overflow=""}};
+ if(k<0){if(was)shut(was);detail.innerHTML="";dock();return}
+ if(was)shut(was);
+ detail.innerHTML=mode==="us"?usDetail(rows[k]):worldDetail(wrows[k]);
+ const cb=document.querySelector(`#h-chips .sc-chip[data-k="${k}"]`);
+ if(PH.matches&&cb){cb.after(detail);grow(detail)}
+ else{dock();if(!RM)detail.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:EZ})}}
+PH.addEventListener&&PH.addEventListener("change",()=>{dock();if(pin>=0)pick(pin)});
+/* V3 phones: the Splice as a script. Action line in the present tense; the line someone said as dialogue. Hidden off phones. */
+function apWho(c){const m=md(cur),P=m.P,nm=i=>P[i].you?"you":P[i].name,one=a=>a.length===1&&!P[a[0]].you;
+ if(c.kind==="cross")return`${cap(list(c.up.map(nm)))} ${one(c.up)?"rises":"rise"}. ${cap(list(c.still.map(nm)))} ${one(c.still)?"stays":"stay"} still.`;
+ if(c.kind==="still")return`${c.who.length===m.n?"All "+num(m.n)+" of you":cap(list(c.who.map(nm)))} still for ${num(c.len)} minutes.`;
+ return c.who.length===m.n?`All ${num(m.n)} of you rise.`:`${cap(list(c.who.map(nm)))} rise together.`}
+function apLine(name,you,q){return`<span class="ap-dl${you?" y":""}"><i class="ap-av" aria-hidden="true">${you?"S":esc(name[0])}</i><span class="tx"><b class="c">${esc(you?"You":name)}</b><span class="d">${esc(q)}</span></span></span>`}
+function usDetail(c){const m=md(cur),P=m.P,nm=i=>P[i].you?"you":P[i].name;let who;
+ if(c.kind==="cross")who=`${list(c.up.map(nm))}, not ${list(c.still.map(nm))}`;
+ else if(c.kind==="still")who=`${c.who.length===m.n?"all "+m.n+" of you":list(c.who.map(nm))} · still · ${c.len} min`;
+ else who=c.who.length===m.n?`all ${m.n} of you`:`${list(c.who.map(nm))}, together`;
+ const inv=c.kind==="cross"?[...c.up,...c.still]:c.who;let q=null,qi=-1;
+ const L=linesFor(c);
+ return`<b>${esc(c.scene)}</b> · ${esc(who)}`+L.map(([i,q])=>`<q>${esc(q.q)}<i>${esc(P[i].you?"You":P[i].name)}</i></q>`).join("")+L.map(([i,q])=>apLine(P[i].name,!!P[i].you,q.q)).join("")}
+function linesFor(c){const inv=c.kind==="cross"?[...c.up,...c.still]:c.who,o=[];for(const i of inv){const s=RD.says(i,c.m-6,c.m+6);if(s)o.push([i,s])}return o}
+function worldDetail(x){const i=x.s.indexOf(". ");return`<b>${esc(x.r.name)}</b> · ${esc(x.s)}`}
+function marksFor(m){return rows.map(c=>({t:Math.min(.98,Math.max(.02,c.m/m.M)),type:c.kind==="cross"?"cross":"sync",label:c.scene}))}
+
+function showSplice(){const {S}=SPL[IDS.indexOf(cur)],m=md(cur),F=m.F;RD=read(m);rows=[...RD.syncs,...RD.crosses];pin=-1;
+ $("h-meta").textContent=`${S.date} · ${S.place}`;$("h-title").textContent=F.title;
+ const ppl=[...S.people].sort((a,b)=>(b.you?1:0)-(a.you?1:0));
+ $("h-cast").innerHTML=ppl.map(p=>`<b tabindex="0" role="img" aria-label="${p.you?"You":esc(p.name)}" data-n="${p.you?"You":esc(p.name)}">${p.you?"S":esc(p.name[0])}</b>`).join("");
+ $("h-open").href=`cassette.html#${F.id}-explore`;$("h-open").setAttribute("data-from-hash","splice-"+F.id);$("h-crit").href="#critique-"+F.id}
+function chipsUs(){const ns=RD.syncs.length,ch=(c,k)=>`<button type="button" class="sc-chip" data-k="${k}" aria-pressed="false" aria-label="${c.kind==="cross"?"Async":"Sync"} at ${T(c.kind==="still"?c.a:c.m)}, ${esc(c.scene)}">${c.kind==="cross"?CRS:SYN}<span class="t">${T(c.kind==="still"?c.a:c.m)}</span><span class="n">${esc(c.scene)}</span><span class="ap-w">${esc(apWho(c))}</span>${(n=>n?`<span class="qn" aria-label="${n} line${n>1?"s":""} said">\u201C<b>${n}</b></span>`:"")(linesFor(c).length)}</button>`;
+ const grp=(ic,t,d,body)=>`<div class="h-grp" role="group" aria-label="${t}"><span class="h-gl">${ic}<b>${t}</b><button type="button" class="sc-i" data-i-title="${t}" data-i="${d}"></button></span>${body}</div>`;
+ dock();$("h-chips").innerHTML=grp(SYN,"Syncs","Beats where two or more of you rose together.",RD.syncs.map((c,k)=>ch(c,k)).join(""))
+ +(RD.crosses.length?grp(CRS,"Asyncs","Beats where one of you rose while another sat completely still.",RD.crosses.map((c,k)=>ch(c,ns+k)).join("")):"")}
+function showWorldChips(){const locked=!!WORLD.locked;dock();
+ $("h-chips").innerHTML=locked?"":wrows.map((x,k)=>`<button type="button" class="sc-chip world" data-k="${k}" aria-pressed="false">${SYN.replace(/<path[^>]*>/,'<circle cx="8" cy="8" r="3.2"/>')}<span class="t">${T(x.r.a)}</span><span class="n">${esc(x.r.name)}</span></button>`).join("")}
+
+$("h-chips").addEventListener("click",e=>{const b=e.target.closest(".sc-chip");if(b){const k=+b.dataset.k;pick(pin===k?-1:k)}});
+$("h-chips").addEventListener("pointerover",e=>{const b=e.target.closest(".sc-chip");if(b&&e.pointerType==="mouse"&&rm)rm.mark(+b.dataset.k)});
+$("h-chips").addEventListener("pointerout",e=>{const b=e.target.closest(".sc-chip");if(b&&!b.contains(e.relatedTarget)&&rm)rm.mark(pin<0?null:pin)});
+
+/* ---------- the World ---------- */
+let OUT=false;try{OUT=localStorage.getItem("scenapse-world")==="0"}catch(e){}
+function loadWorld(){const w=SCW.WORLD[cur];WORLD=w;wrows=[];
+ if(w.locked){WHEAD=["Not enough Watches yet."];$("w-lockn").textContent=`${w.n} of ${SCW.FLOOR}`;return}
+ const R=SCW.worldRead(cur);wrows=R.rows;WHEAD=R.head;$("w-from").textContent=`${w.n.toLocaleString("en-US")} Watches`}
+function priv(){$("w-privb").textContent=OUT?"Put it back":"Keep mine out";$("w-privb").setAttribute("aria-pressed",OUT?"true":"false");
+ $("w-privi").setAttribute("data-i",OUT?"Your Reel is out of the World. Put it back any time.":"Your Reel joins the World as a shape only. No name, no words.")}
+$("w-privb").onclick=()=>{OUT=!OUT;try{localStorage.setItem("scenapse-world",OUT?"0":"1")}catch(e){}priv()};priv();
+
+/* ---------- Us or World ---------- */
+function render(){const w=mode==="world",m=md(cur),F=m.F,locked=w&&WORLD.locked;pin=-1;detail.innerHTML="";dock();
+ $("h-segu").setAttribute("aria-pressed",w?"false":"true");$("h-segw").setAttribute("aria-pressed",w?"true":"false");
+ $("h-cast").hidden=w;$("w-lock").hidden=!locked;$("h-wfoot").hidden=!w;$("w-from").hidden=locked;
+ if(w){const wm=wrows.map(x=>({t:Math.min(.98,Math.max(.02,(x.r.a+x.r.b)/2/F.min)),type:"beat",label:x.r.name}));
+  mountReel({film:F.id||cur,kind:"world",focus:"both",frame:"reels",marks:locked?[]:wm,title:locked?`World Reel for ${F.title}, not open yet`:`Your Reel over the World for ${F.title}`});
+  showWorldChips();$("h-insight").textContent=WHEAD.join(" ")}
+ else{mountReel({film:F.id||cur,kind:"splice",focus:"both",frame:"reels",marks:marksFor(m),title:`The SpliceReel and Splicecast for ${F.title}: ${RD.head.join(" ")}`});
+  chipsUs();$("h-insight").textContent=RD.head.join(" ")}
+ reelEl.firstChild&&reelEl.firstChild.classList.toggle("h-quiet",!!locked);
+ $("h-screen").dataset.mode=mode;setWind(0,true)}
+function setMode(k){mode=k;render()}
+$("h-screen").querySelector(".sc-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b||b.dataset.m===mode)return;setMode(b.dataset.m);try{history.replaceState(null,"",(mode==="world"?"#world-":"#splice-")+cur)}catch(x){}});
+
+/* ---------- the Splice Rack: the Room's cassettes, newest first. The chosen spine and the player are one piece ---------- */
+const LOOK={filmx:{c1:"#5A0F1A",ac:"#FFB08E"},whiplash:{c1:"#1D1916",ac:"#C2A05A"},lalaland:{c1:"#20264A",ac:"#D8B65C"},singstreet:{c1:"#5E5226",ac:"#DCCB8A"}};
+function rack(){$("h-rack").innerHTML=SPL.map(({S})=>{const L=LOOK[S.id],F=SC.FILMS[S.film],others=S.people.filter(p=>!p.you).map(p=>p.name);
+ return`<li><button class="h-spine" type="button" style="--c1:${L.c1};--ac:${L.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(S.id):""}" data-id="${S.id}" aria-pressed="${S.id===cur}" aria-label="${F.title}, a Splice Watch with ${list(others)}"><span class="wl">${IC("splice")}</span><span class="st"><strong>${F.title}</strong><small>${S.date} · ${S.place}</small></span></button></li>`}).join("")}
+/* the open Splice and its tab are one object in the film's own colour: a deep shade of its poster blend with the lights off, a pale tint with them on. Inks are checked against that ground (4.5:1 for words, 3:1 for marks) and fall back to the house inks if they ever miss */
+const deckEl=$("h-deck");
+function tone(id){const P=window.ScenapsePalette?ScenapsePalette.of(id):null;if(!P||!deckEl)return;const on=document.documentElement.classList.contains("lights");
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),hex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,"0")).join("");
+ const hsl=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]};
+ const rgbOf=(h,s,l)=>{const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;const [r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[r+m,g+m,b+m]};
+ const lum=a=>{const f=v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);const [r,g,b]=a.map(f);return .2126*r+.7152*g+.0722*b};
+ const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const [h,s]=hsl(rgb(P[1]));
+ /* phones: the open tab keeps the film's own colour and it runs down through the panel, in both lights; it is only darkened as far as the words need to read */
+/* his ask (Dec 6): desktop too: the box and the open tab take the tab's own colour */
+ if(true){let l=hsl(rgb(P[1]))[2],G=rgb(P[1]);const blush=rgb("#F3E3E0");let n=0;while(cr(blush,G)<6&&n++<40){l-=.01;G=rgbOf(h,s,Math.max(.04,l))}
+  const G2=rgbOf(h,s,Math.min(.9,l+.05)),st=deckEl.style;deckEl.classList.add("h-film");
+  st.setProperty("--a-surface",hex(G));st.setProperty("--a-surface2",hex(G2));st.setProperty("--a-fg","#F3E3E0");st.setProperty("--a-mut","rgba(243,227,224,.78)");
+  st.setProperty("--a-hair","rgba(243,227,224,.16)");st.setProperty("--a-hair2","rgba(243,227,224,.34)");st.setProperty("--a-btn","#F3E3E0");st.setProperty("--a-btnfg","#2A0A10");st.setProperty("--a-ground","#120809");st.setProperty("--a-head","#FFB08E");
+  st.setProperty("--a-u","var(--unspoken)");st.setProperty("--a-s","var(--spoken)");st.setProperty("--a-accent","#E0485A");
+  st.setProperty("--a-sp",cr(rgb("#FFC94D"),G)>=3?"#FFC94D":"#FFE08A");return}
+ deckEl.classList.remove("h-film");["--a-ground","--a-hair2","--a-btn","--a-btnfg","--a-head","--a-u","--a-s","--a-accent"].forEach(k=>deckEl.style.removeProperty(k));
+ const g=on?rgbOf(h,Math.min(.5,s*.62),.925):rgbOf(h,Math.min(.62,s*.8),.115),g2=on?rgbOf(h,Math.min(.5,s*.62),.955):rgbOf(h,Math.min(.62,s*.8),.155);
+ const fg=on?"#2A0A10":"#F3E3E0",mut=on?"#6E4A43":"#CDB9B5",sp=on?"#8A5A00":"#FFC94D";
+ const st=deckEl.style;st.setProperty("--a-surface",hex(g));st.setProperty("--a-surface2",hex(g2));
+ st.setProperty("--a-fg",cr(rgb(fg),g)>=4.5?fg:(on?"#000000":"#FFFFFF"));st.setProperty("--a-mut",cr(rgb(mut),g)>=4.5?mut:fg);
+ st.setProperty("--a-sp",cr(rgb(sp),g)>=3?sp:(on?"#5E3C00":"#FFE08A"));
+ st.setProperty("--a-hair",on?"rgba(42,10,16,.14)":"rgba(243,227,224,.14)")}
+addEventListener("scenapse:lights",()=>{if(cur)tone(cur)});matchMedia("(max-width:900px)").addEventListener("change",()=>{if(cur)tone(cur)});
+function setFilm(id,k){if(!IDS.includes(id))id=IDS[0];const ch=id!==cur;cur=id;tone(id);
+ if(ch){rack();showSplice();loadWorld();const p=$("h-screen");p.classList.remove("swap");void p.offsetWidth;p.classList.add("swap")}
+ if(k)mode=k;if(ch||k)render()}
+$("h-rack").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b||b.dataset.id===cur)return;setFilm(b.dataset.id,mode);try{history.replaceState(null,"",(mode==="world"?"#world-":"#splice-")+b.dataset.id)}catch(x){}
+ const nb=$("h-rack").querySelector('[aria-pressed="true"]');if(nb&&matchMedia("(max-width:900px)").matches)nb.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+addEventListener("hbview",e=>{const {view,hash}=e.detail;if(view!=="house")return;let m;
+ if((m=hash.match(/^splice-([a-z0-9]+)$/)))setFilm(m[1],"us");else if((m=hash.match(/^world-([a-z0-9]+)$/)))setFilm(m[1],"world");
+ else if(hash==="world")setFilm(cur||IDS[0],"world");else setFilm(cur||IDS[0],hash==="splices"||!cur?"us":mode)});
+
+/* ---------- Wind up, Unspool, Rewind. Wound: the two reels wind onto one. Unspooled: the Splice laid out flat,
+   one lane of tape per person on the film's clock, tied together where you rose together (Sync) or split (Async).
+   The World unspools the same way: your lane over the World's. ---------- */
+let WIND=0;const strip=$("h-strip"),windEl=$("h-wind"),figEl=reelEl.parentNode;
+const WBTN={0:`<button type="button" class="sc-btn sm" data-w="1">Wind up</button>`,
+ 1:`<button type="button" class="sc-btn ghost sm" data-w="0">Rewind</button><button type="button" class="sc-btn sm" data-w="2">Unspool</button>`,
+ 2:`<button type="button" class="sc-btn ghost sm wnd-off" data-w="0" disabled aria-disabled="true">Rewind</button><button type="button" class="sc-btn sm" data-w="1">Spool back</button>`};
+function lanes(){const m=md(cur),M=m.M;
+ if(mode==="world"){const B=SCW.youIn(cur),S=SCW.share(cur),y=t=>(B.mv[t]||0)+.6*Math.max(0,B.pu[t]||0);let ym=.001,sm=.001;for(let t=0;t<=M;t++){ym=Math.max(ym,y(t));sm=Math.max(sm,S[t]||0)}
+  return{M,L:[{n:"You",a:"S",me:1,v:t=>y(t)/ym},{n:"World",a:"",w:1,v:t=>(S[t]||0)/sm}],
+   ties:wrows.map((x,k)=>({k,a:x.r.a,b:x.r.b,m:(x.r.a+x.r.b)/2,kind:"span",on:[0,1],off:[]}))}}
+ const P=m.P,ord=P.map((p,i)=>i).sort((a,b)=>(P[b].you?1:0)-(P[a].you?1:0)),pos=i=>ord.indexOf(i);
+ return{M,L:ord.map(i=>({n:P[i].you?"You":P[i].name,a:P[i].you?"S":P[i].name[0],me:!!P[i].you,v:t=>Math.min(1,RD.L(i,t)),q:(P[i].says||[])})),
+  ties:rows.map((c,k)=>c.kind==="cross"?{k,m:c.m,kind:"cross",on:c.up.map(pos),off:c.still.map(pos)}:c.kind==="still"?{k,a:c.a,b:c.b,m:c.m,kind:"still",on:c.who.map(pos),off:[]}:{k,m:c.m,kind:"sync",on:c.who.map(pos),off:[]})}}
+function drawStrip(){const D=lanes(),M=D.M,n=D.L.length,f=v=>v.toFixed(1);
+ const phone=matchMedia("(max-width:700px)").matches;
+ /* a clean score: quiet lanes, each body's rises lit; every Sync or Async is one named band across the lanes */
+ const lab=c=>mode==="world"?((wrows[c.k]&&wrows[c.k].r.name)||""):((rows[c.k]&&rows[c.k].scene)||"");
+ const GL=k=>k==="cross"?"M-3.5 -3.5l7 7M3.5 -3.5l-7 7":k==="span"?"M0 -3.4a3.4 3.4 0 1 0 .01 0Z":"M-2.6 4.4L-.6 -4.4M1 4.4L3 -4.4";
+ const cls=l=>l.me?" me":l.w?" wd":"",RISE=.42;
+ /* a ribbon through the minutes with soft curves (each minute is a control point, the curve runs through the midpoints) */
+ const sm=(P,first)=>{let d=first?`M${f(P[0][0])} ${f(P[0][1])}`:`L${f(P[0][0])} ${f(P[0][1])}`;for(let k=1;k<P.length-1;k++)d+=`Q${f(P[k][0])} ${f(P[k][1])} ${f((P[k][0]+P[k+1][0])/2)} ${f((P[k][1]+P[k+1][1])/2)}`;const e=P[P.length-1];return d+`L${f(e[0])} ${f(e[1])}`};
+ const rib=(a,b)=>sm(a,1)+sm(b.slice().reverse(),0)+"Z";
+ const ties=D.ties.slice().sort((a,b)=>a.m-b.m);let g="",W,H;
+ if(!phone){
+  W=Math.max(560,Math.round(figEl.clientWidth||760));const GX=104,PX=W-GX-16,LH=n>4?38:n>2?44:52,X=t=>GX+PX*t/M;
+  /* labels sit in rows above; one that would touch the last takes the next row */
+  const ends=[],RW=c=>Math.round(lab(c).length*7.1+T(Math.round(c.a!=null?c.a:c.m)).length*6.4+34);const LR={};
+  ties.forEach(c=>{const w=RW(c);let x0=Math.min(W-w-2,Math.max(GX-6,X(c.m)-w/2));let r=0;while(ends[r]!=null&&x0<ends[r]+10)r++;ends[r]=x0+w;LR[c.k]={r,x0,w}});
+  const rowsN=Math.max(1,ends.length),TOP=rowsN*30+18,BOT=TOP+n*LH;H=BOT+30;
+  const Y=i=>TOP+LH*i+LH/2;
+  for(let t=0;t<=M;t+=30)g+=`<path class="hs-tk" d="M${f(X(t))} ${BOT+6}v5"/>${(PX*30/M>=46||t%60===0)?`<text class="hs-k" x="${f(X(t))}" y="${BOT+24}" text-anchor="${t?"middle":"start"}">${T(t)}</text>`:""}`;
+  ties.forEach(c=>{g+=c.a!=null?`<rect class="hs-band" data-i="${c.k}" x="${f(X(c.a)-3)}" y="${TOP-4}" width="${f(Math.max(10,X(c.b)-X(c.a)+6))}" height="${n*LH+8}" rx="6"/>`:`<rect class="hs-band" data-i="${c.k}" x="${f(X(c.m)-8)}" y="${TOP-4}" width="16" height="${n*LH+8}" rx="8"/>`});
+  D.L.forEach((l,i)=>{const y=Y(i),A=LH/2-8,q1=[],q2=[],u1=[],u2=[];for(let t=0;t<=M;t++){const v=l.v(t),w=1+A*v,w2=v>=RISE?w:.01;q1.push([X(t),y-w]);q2.push([X(t),y+w]);u1.push([X(t),y-w2]);u2.push([X(t),y+w2])}
+   g+=`<path class="hs-lane q${cls(l)}" d="${rib(q1,q2)}"/><path class="hs-lane${cls(l)}" d="${rib(u1,u2)}"/>`;
+   g+=`<g class="hs-who${cls(l)}"><circle cx="15" cy="${f(y)}" r="12"/>${l.w?`<g transform="translate(${15-9} ${f(y-9)}) scale(.75)" class="hs-globe"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.3 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.3-3.6-8.5s1-5.9 3.6-8.5z"/></g>`:`<text x="15" y="${f(y+4.2)}" text-anchor="middle" class="hs-in">${esc(l.a)}</text>`}<text x="34" y="${f(y+4.5)}" class="hs-n">${esc(l.n)}</text></g>`});
+  ties.forEach(c=>{const x=X(c.m),L=LR[c.k],ly=12+L.r*30,tm=T(Math.round(c.a!=null?c.a:c.m));
+   let t=`<g class="hs-tie ${c.kind}" data-i="${c.k}" tabindex="0" role="button" aria-label="${c.kind==="cross"?"Async":c.kind==="span"?"Beat":"Sync"} at ${tm}, ${esc(lab(c))}">`;
+   t+=`<rect class="hs-hit" x="${f(L.x0)}" y="${ly-2}" width="${L.w}" height="28"/><rect class="hs-hit" x="${f(x-12)}" y="${ly+24}" width="24" height="${BOT-ly-18}"/>`;
+   t+=`<path class="hs-ld" d="M${f(x)} ${ly+24}V${TOP-4}"/>`;
+   t+=`<g class="hs-lbl" transform="translate(${f(L.x0)} ${ly})"><rect class="hs-pill" width="${L.w}" height="24" rx="12"/><g transform="translate(14 12)"><path class="hs-gl" d="${GL(c.kind)}"/></g><text class="hs-ln" x="26" y="16.5">${esc(lab(c))}</text><text class="hs-t" x="${L.w-10}" y="16.5" text-anchor="end">${tm}</text></g>`;
+   c.on.forEach(i=>{t+=`<circle class="hs-up" cx="${f(x)}" cy="${f(Y(i))}" r="4.5"/>`});c.off.forEach(i=>{t+=`<circle class="hs-st" cx="${f(x)}" cy="${f(Y(i))}" r="4"/>`});
+   g+=t+`</g>`});
+ }else{
+  /* phones: the film runs down the page like a script; one column per person, scenes named on the left */
+  W=Math.max(240,Math.round(figEl.clientWidth||340));const LX=Math.min(124,Math.round(W*.38)),CW=(W-LX-6)/n,PY=Math.max(3.4,Math.min(4.6,560/M)),HEAD=44,Y=t=>HEAD+10+t*PY,CX=i=>LX+CW*(i+.5),A=Math.min(CW/2-5,22);H=Math.round(Y(M)+18);
+  D.L.forEach((l,i)=>{const x=CX(i);g+=`<g class="hs-who${cls(l)}"><title>${esc(l.n)}</title><circle cx="${f(x)}" cy="18" r="13"/>${l.w?`<g transform="translate(${f(x-9)} 9) scale(.75)" class="hs-globe"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.3 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.3-3.6-8.5s1-5.9 3.6-8.5z"/></g>`:`<text x="${f(x)}" y="22.2" text-anchor="middle" class="hs-in">${esc(l.a)}</text>`}</g>`});
+  ties.forEach(c=>{g+=c.a!=null?`<rect class="hs-band" data-i="${c.k}" x="${LX-4}" y="${f(Y(c.a)-3)}" width="${W-LX+2}" height="${f(Math.max(10,(c.b-c.a)*PY+6))}" rx="6"/>`:`<rect class="hs-band" data-i="${c.k}" x="${LX-4}" y="${f(Y(c.m)-8)}" width="${W-LX+2}" height="16" rx="8"/>`});
+  let ly=-1e9;const LY={};ties.forEach(c=>{let y=Math.max(Y(c.m),ly+34);LY[c.k]=y;ly=y});
+  for(let t=30;t<M;t+=30){const y=Y(t);if(!ties.some(c=>Math.abs(LY[c.k]-y)<20))g+=`<text class="hs-k" x="2" y="${f(y+4)}">${T(t)}</text>`;g+=`<path class="hs-tk h" d="M${LX-4} ${f(y)}H${W-2}"/>`}
+  D.L.forEach((l,i)=>{const x=CX(i),q1=[],q2=[],u1=[],u2=[];for(let t=0;t<=M;t++){const v=l.v(t),w=1+A*v,w2=v>=RISE?w:.01,y=Y(t);q1.push([x-w,y]);q2.push([x+w,y]);u1.push([x-w2,y]);u2.push([x+w2,y])}
+   g+=`<path class="hs-lane q${cls(l)}" d="${rib(q1,q2)}"/><path class="hs-lane${cls(l)}" d="${rib(u1,u2)}"/>`});
+  ties.forEach(c=>{const y=Y(c.m),ty=LY[c.k],tm=T(Math.round(c.a!=null?c.a:c.m));
+   let t=`<g class="hs-tie ${c.kind}" data-i="${c.k}" tabindex="0" role="button" aria-label="${c.kind==="cross"?"Async":c.kind==="span"?"Beat":"Sync"} at ${tm}, ${esc(lab(c))}">`;
+   t+=`<rect class="hs-hit" x="0" y="${f(ty-16)}" width="${LX-4}" height="32"/><rect class="hs-hit" x="${LX-4}" y="${f(y-12)}" width="${W-LX+4}" height="24"/>`;
+   if(Math.abs(ty-y)>1)t+=`<path class="hs-ld" d="M${LX-10} ${f(ty)}L${LX-4} ${f(y)}"/>`;
+   t+=`<g transform="translate(9 ${f(ty-7)})"><path class="hs-gl" d="${GL(c.kind)}"/></g><text class="hs-ln" x="20" y="${f(ty-2.5)}">${esc(lab(c))}</text><text class="hs-t" x="20" y="${f(ty+12)}">${tm}</text>`;
+   c.on.forEach(i=>{t+=`<circle class="hs-up" cx="${f(CX(i))}" cy="${f(y)}" r="4.5"/>`});c.off.forEach(i=>{t+=`<circle class="hs-st" cx="${f(CX(i))}" cy="${f(y)}" r="4"/>`});
+   g+=t+`</g>`});
+ }
+ strip.innerHTML=`<svg class="hs${phone?" v":""}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${mode==="world"?"Your Reel unspooled over the World’s":"The Splice unspooled: one lane for each of you on the film’s clock"}">${g}</svg>`;
+ stripMark(pin)}
+function stripMark(k){strip.querySelectorAll(".hs-tie,.hs-band").forEach(e=>e.classList.toggle("on",+e.dataset.i===k));const s=strip.firstChild;if(s)s.classList.toggle("hm",k>=0)}
+/* the unspooled Splice zooms and pans the same way the Cassette's Reel does */
+const ZM=window.ScenapseKit&&ScenapseKit.zoom?ScenapseKit.zoom(strip,()=>strip.firstElementChild,{ui:figEl}):null;
+function setWind(w,quick){WIND=w;const locked=mode==="world"&&WORLD&&WORLD.locked;
+ windEl.hidden=!!locked;windEl.innerHTML=WBTN[w];figEl.dataset.w=w;
+ reelEl.classList.toggle("wound",w>=1);
+ if(w===2){drawStrip();strip.hidden=false;reelEl.hidden=true;strip.classList.remove("in");void strip.offsetWidth;strip.classList.add("in");if(ZM)ZM.on()}
+ else{if(ZM)ZM.off();strip.hidden=true;reelEl.hidden=false;strip.innerHTML=""}
+ if(quick)return;const b=windEl.querySelector("button");if(b&&document.activeElement===document.body)try{b.focus({preventScroll:true})}catch(e){}}
+/* the same control as on the Cassette: the button itself becomes Winding up (reels turning, filling), then Rewind with Unspool growing out of it; Rewind plays it backwards */
+const wBusy=(b,label,ms,back)=>{b.disabled=true;b.innerHTML=(window.ScenapseLoader?ScenapseLoader.html(30,"","sm"):"")+`<span class="wnd-l">${label}</span>`;b.classList.add("wnd-busy");if(back)b.classList.add("wnd-rev","drain");b.style.setProperty("--wd",ms+"ms");b.setAttribute("aria-busy","true")};
+let wT=0;
+windEl.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(!b||b.disabled||windEl.querySelector(".wnd-busy"))return;const w=+b.dataset.w,from=WIND,ms=RMO.matches?60:1150;
+ clearTimeout(wT);
+ if(w===1&&from===0){wBusy(b,"Winding up",ms);reelEl.classList.remove("unw");reelEl.classList.add("wound");
+  wT=setTimeout(()=>{if(!reelEl.classList.contains("wound"))return;setWind(1);const u=windEl.querySelector('[data-w="2"]');if(u){u.classList.add("wnd-out");u.addEventListener("animationend",()=>u.classList.remove("wnd-out"),{once:true})}},ms)}
+ else if(w===0){if(ZM)ZM.off();const o=windEl.querySelector('[data-w="2"],[data-w="1"]');if(from===2){strip.hidden=true;reelEl.hidden=false;strip.innerHTML="";figEl.dataset.w=1;void reelEl.offsetWidth}
+  wBusy(b,"Rewinding",ms,true);if(o)o.classList.add("wnd-in");reelEl.classList.add("unw");void reelEl.offsetWidth;reelEl.classList.remove("wound");wT=setTimeout(()=>{reelEl.classList.remove("unw");setWind(0)},ms)}
+ /* Unspool and Spool back wear the same in-progress state as Wind up while their motion plays */
+ else if(w===2&&from===1&&!RMO.matches){setWind(2);const sb=windEl.querySelector('[data-w="1"]');if(sb){wBusy(sb,"Unspooling",1000);wT=setTimeout(()=>{if(WIND===2)windEl.innerHTML=WBTN[2]},1000)}}
+ else if(w===1&&from===2&&!RMO.matches){wBusy(b,"Spooling back",560,true);strip.classList.add("out");wT=setTimeout(()=>{strip.classList.remove("out");setWind(1)},560)}
+ else{strip.classList.remove("out");setWind(w)}});
+const RMO=matchMedia("(prefers-reduced-motion:reduce)");
+strip.addEventListener("click",e=>{const t=e.target.closest(".hs-tie");if(t){const k=+t.dataset.i;pick(pin===k?-1:k)}});
+strip.addEventListener("keydown",e=>{if(e.code!=="Enter"&&e.code!=="Space")return;const t=e.target.closest(".hs-tie");if(t){e.preventDefault();const k=+t.dataset.i;pick(pin===k?-1:k)}});
+strip.addEventListener("pointerover",e=>{const t=e.target.closest(".hs-tie");if(t&&e.pointerType==="mouse")stripMark(+t.dataset.i)});
+strip.addEventListener("pointerout",e=>{const t=e.target.closest(".hs-tie");if(t&&!t.contains(e.relatedTarget))stripMark(pin)});
+let rsT=0;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(WIND===2)drawStrip()},160)});
+if(!cur)window.hbRoute&&window.hbRoute();
+})();
+
+</script>
+<script>
+/* World's View: five trending films. Each row = poster, title, quiet Watch count, the World's Reel (ReelMini, kind world) and one body line.
+   A row opens in place to a larger World Reel and an Open link. Sample data. */
+(()=>{
+const FILMS=[
+ {id:"obsession",t:"Sinners",y:2025,p:"img/sinners.jpg",pos:"center 20%",n:"2.1k Watches",line:"At the door, nearly every Reel flattens."},
+ {id:"madmax",t:"Mad Max: Fury Road",y:2015,p:"img/p-madmax.jpg",pos:"center 38%",n:"1.8k Watches",line:"From the sandstorm on, the crowd stays up."},
+ {id:"knives",t:"Knives Out",y:2019,p:"img/p-knives.jpg",pos:"center 62%",n:"1.4k Watches",line:"The reading of the will lights up almost everyone."},
+ {id:"spider",t:"Across the Spider-Verse",y:2023,p:"img/p-spider.jpg",pos:"center 55%",n:"1.1k Watches",line:"2 peaks: the opening minutes, then the chase."},
+ {id:"whiplash",t:"Whiplash",y:2014,p:"img/p-whiplash.jpg",pos:"center 30%",n:"960 Watches",line:"Through the final drum solo, the World barely flickers."}];
+const list=document.getElementById("h-wvl");if(!list||!window.ReelMini)return;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const ic=n=>window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon(n):"";
+list.innerHTML=FILMS.map(f=>`<li class="h-wv-it" data-id="${f.id}">
+ <button type="button" class="h-wv-row" aria-expanded="false" aria-controls="h-wvx-${f.id}">
+  <span class="h-wv-ps" style="background-image:url(${f.p});background-position:${f.pos}" aria-hidden="true"></span>
+  <span class="h-wv-hd"><strong>${esc(f.t)}</strong><small>${f.y} · ${f.n}</small></span>
+  <span class="h-wv-rm" aria-hidden="true"></span>
+  <span class="h-wv-ln">${esc(f.line)}</span>
+  <span class="h-wv-ch" aria-hidden="true"></span>
+ </button>
+ <div class="h-wv-x" id="h-wvx-${f.id}" inert><div class="h-wv-xi">
+  <div class="h-wv-big"></div>
+  <p class="h-wv-q">${esc(f.line)}</p>
+  <a class="sc-btn sm" href="cassette.html#${f.id}" data-from="house" data-from-hash="world">Open</a>
+ </div></div></li>`).join("");
+list.querySelectorAll(".h-wv-it").forEach(li=>{const f=FILMS.find(x=>x.id===li.dataset.id);
+ ReelMini.mount(li.querySelector(".h-wv-rm"),{film:f.id,kind:"world",focus:"both",frame:"reels",list:true,title:`Your Reel over the World for ${f.t}`});
+ li.querySelector(".h-wv-ch").innerHTML=ic("open")});
+list.addEventListener("click",e=>{const b=e.target.closest(".h-wv-row");if(!b)return;const li=b.parentNode,on=!li.classList.contains("on");
+ list.querySelectorAll(".h-wv-it.on").forEach(o=>{o.classList.remove("on");o.querySelector(".h-wv-row").setAttribute("aria-expanded","false");o.querySelector(".h-wv-x").inert=true});
+ if(on){const f=FILMS.find(x=>x.id===li.dataset.id),big=li.querySelector(".h-wv-big");
+  if(!big.firstChild)ReelMini.mount(big,{film:f.id,kind:"world",focus:"both",frame:"reels",title:`Your Reel over the World for ${f.t}, larger`});
+  li.classList.add("on");b.setAttribute("aria-expanded","true");li.querySelector(".h-wv-x").inert=false}});
+})();
+
+</script>
+<script>
+/* ===== Booth: Ask (Rack, Splices, World), Mixtapes, Before you watch.
+   Needs reel.js (SC, for the sample Rack's numbers) and shared/reelmini.js (ReelMini: every Reel drawn here is his two-reel Reelview).
+   All people, numbers and words here are made-up samples. ===== */
+(()=>{
+"use strict";
+const root=document.getElementById("booth");
+if(!root||typeof SC==="undefined"||typeof ReelMini==="undefined")return;
+const $=id=>document.getElementById(id);
+const FILMS=SC.FILMS,TT=SC.T;
+const KIT=window.ScenapseKit;
+const ic=n=>KIT?KIT.icon(n):"";
+if(KIT&&KIT.icons)KIT.icons(root);
+
+/* ---------- small helpers ---------- */
+const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const phone=()=>matchMedia("(max-width:640px)").matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
+const NW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+const nw=n=>NW[n]??String(n);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const lc=x=>x.replace(/^The /,"the ");
+const and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const pad2=n=>String(n).padStart(2,"0");
+
+/* ---------- your Rack: the sample cassettes ---------- */
+const SPL=(typeof SCW!=="undefined"&&SCW.SPL)?SCW.SPL.map(x=>({film:x.S.film,P:x.R.P})):SC.SPLICES.map(s=>({film:s.film,P:s.people}));
+const ORDER=SPL.map(s=>s.film),YOU={};
+SPL.forEach(s=>{YOU[s.film]=s.P.find(p=>p.you).B});
+const NF=ORDER.length;
+/* the viewer's own words, made up for the sample: [minute in the film, what they said] */
+const SAID={filmx:[58,"I forgot I was sitting there."],whiplash:[99,"I stopped breathing at the drums."],lalaland:[118,"Don\u2019t say it. Just play it."],singstreet:[47,"Okay. That\u2019s the one."]};
+const HREF=f=>`cassette.html#${f}-retrospect`;
+const sc=(f,m)=>SC.sceneAt(FILMS[f],m)[1];
+const share=(f,a,b)=>[Math.max(0,a/FILMS[f].min),Math.min(1,(b+1)/FILMS[f].min)];
+
+/* ---------- reading the Rack: places and counts only ---------- */
+const argmax=(arr,a,b)=>{let m=a;for(let i=a;i<=b;i++)if(arr[i]>arr[m])m=i;return m};
+function stills(){const o=[];ORDER.forEach(f=>{const F=FILMS[f],B=YOU[f];let a=-1;for(let i=0;i<=F.min+1;i++){const st=i<=F.min&&B.mv[i]<.05&&B.pu[i]<.3;if(st&&a<0)a=i;if(!st&&a>=0){if(i-1-a>=5)o.push({f,a,b:i-1,n:i-1-a});a=-1}}});return o}
+const endings=()=>ORDER.map(f=>{const F=FILMS[f],B=YOU[f],a=F.min-10,m=argmax(B.pu,a,F.min-1);return{f,a,b:F.min-1,m,hit:B.pu[m]>.55}}).filter(e=>e.hit);
+const lag=f=>{const q=SAID[f][0],B=YOU[f],m=argmax(B.pu,q-6,q);return B.pu[m]>.3?{f,q,m,d:q-m}:null};
+const bigmove=f=>{const B=YOU[f],m=argmax(B.mv,2,FILMS[f].min-2);return{f,m,a:m-2,b:m+2}};
+const quoteIn=(f,a,b)=>{const q=SAID[f];return q&&q[0]>=a-1&&q[0]<=b+1?q:null};
+const ST=stills();
+
+/* ---------- one Reel, his way: ReelMini draws every one ---------- */
+const miniSvg=(f,kind,a,b,mark)=>{
+ const o={film:f,kind,frame:"reels",theme:"dark",px:220};
+ if(kind==="splice")o.marks=[{t:((a+b)/2)/FILMS[f].min,type:mark||"sync",label:mark==="cross"?"Async":"Sync"}];
+ else o.lit=share(f,a,b);
+ return ReelMini.svg(o)};
+
+/* ==========================================================
+   1. ASK: three sources, one bar
+   ========================================================== */
+const rowStill=s=>{const q=quoteIn(s.f,s.a,s.b);return{f:s.f,a:s.a,b:s.b,did:`${s.n} min`,quote:q&&q[1]}};
+const rowEnd=e=>{const q=quoteIn(e.f,e.m-1,e.m+4);return{f:e.f,a:e.a,b:e.b,at:e.m,did:`${FILMS[e.f].min-e.m} min from the end`,quote:q&&q[1]}};
+/* the viewer's own line from one Watch, with what the Reel shows around it */
+const rowSaid=f=>{const q=SAID[f],L=lag(f),s=ST.find(x=>x.f===f&&q[0]>=x.a&&q[0]<=x.b);
+ return s?{f,a:s.a,b:s.b,at:q[0],did:`still · ${s.n} min`,quote:q[1]}
+  :L?{f,a:L.m-1,b:q[0]+1,at:q[0],did:`pulse up · ${L.d} min before`,quote:q[1]}
+  :{f,a:q[0]-2,b:q[0]+2,at:q[0],did:"",quote:q[1]}};
+
+function A_still(){
+ if(!ST.length)return{no:1,head:"Nowhere for 5 minutes or more.",sub:"No stretch on your Rack runs that long yet.",rows:[]};
+ const per=ORDER.map(f=>ST.filter(s=>s.f===f).sort((x,y)=>y.n-x.n)[0]).filter(Boolean);
+ const top=Math.max(...ST.map(s=>s.n)),L=ST.filter(s=>s.n===top);
+ const head=`${cap(and(L.map(s=>`${lc(sc(s.f,s.a))} in ${FILMS[s.f].title}`)))}.`;
+ return{head,sub:`${top} minutes${L.length>1?" each":""}, out of ${ST.length} stretch${ST.length>1?"es":""} across your ${NF} Watches.`,rows:per.map(rowStill),
+  ev:{stat:String(top),unit:L.length>1?`minutes each, your ${L.length} longest still stretches`:"minutes, your longest still stretch",line:head}}}
+function A_pulse(){const E=endings();
+ if(!E.length)return{no:1,head:"Nothing stands out near the end of any Watch.",sub:"",rows:[]};
+ const head=`${cap(and(E.map(e=>lc(sc(e.f,e.m)))))}.`;
+ return{head,sub:`Each in the last 10 minutes, in ${E.length} of your ${NF} Watches.`,rows:E.map(rowEnd),ev:{stat:`${E.length} of ${NF}`,unit:"Watches: pulse up in the last 10 minutes",line:head}}}
+function A_said(){
+ const Ls=ORDER.map(lag).filter(Boolean).sort((x,y)=>YOU[y.f].pu[y.m]-YOU[x.f].pu[x.m]),best=Ls[0],f=best?best.f:ORDER[0],q=SAID[f];
+ const gap=best?`${best.d} minute${best.d>1?"s":""}`:"";
+ return{head:`\u201C${q[1]}\u201D`,sub:`${FILMS[f].title}, ${TT(q[0])}.${best?` Your Reel spikes ${gap} before you say it.`:""}`,rows:ORDER.map(rowSaid),
+  ev:{stat:String(ORDER.length),unit:"things you said out loud, one per Watch",line:best?`In ${FILMS[f].title}, your Reel spikes ${gap} before you say it.`:""}}}
+function A_move(){const M=ORDER.map(bigmove),top=M.slice().sort((x,y)=>YOU[y.f].mv[y.m]-YOU[x.f].mv[x.m])[0];
+ return{head:`${sc(top.f,top.m)}, in ${FILMS[top.f].title}.`,sub:`The biggest from each of your ${NF} Watches is below.`,
+  ev:{stat:TT(top.m),unit:`your biggest movement, in ${FILMS[top.f].title}`,line:`${sc(top.f,top.m)}.`},
+  rows:M.map(m=>({f:m.f,a:m.a,b:m.b,at:m.m,did:m===top?"the biggest of all":"biggest in this Watch",quote:null}))}}
+function A_cry(){
+ return{no:1,head:"Crying doesn\u2019t show on a Reel.",sub:"I read your body and your own words, never your face. Here is what you said out loud.",rows:ORDER.map(rowSaid),ev:{line:"Crying doesn\u2019t show on a Reel."}}}
+function A_mix(){return{head:`${MIX.length} tapes, cut from your Rack.`,sub:"",rows:MIX.map((m,i)=>({mix:i})),ev:{stat:String(MIX.length),unit:"Mixtapes, cut from your Rack",line:""}}}
+const none=sub=>()=>({head:"I can\u2019t read that one yet.",sub,rows:[]});
+
+/* Splices: what the people you watched with show, and you could not see from your seat */
+const sp=(f,a,b,mark,did,quote)=>({f,kind:"splice",a,b,at:Math.round((a+b)/2),mark,did,quote});
+const S_sync=()=>({head:"Dev and Tara, 3 times each.",sub:"All of them in Whiplash. Meera once, at the look in Film X.",
+ rows:[sp("whiplash",21,24,"sync","with Dev and Tara"),sp("whiplash",45,48,"sync","with Dev and Tara","Dev: \u201CThe crash. I actually flinched.\u201D"),sp("whiplash",94,98,"sync","with Dev and Tara","Tara: \u201CMy hands were sweating by Caravan.\u201D"),sp("filmx",21,24,"sync","with Meera","Meera: \u201CThat look. Nobody said a word.\u201D")],
+ ev:{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the look in Film X."}});
+const S_split=()=>({head:"The diner in Film X and Raphina in Sing Street.",sub:"Only Kabir was up at the diner. At Raphina, Noor and Ike were, and you and Rohan weren\u2019t.",
+ rows:[sp("filmx",11,14,"cross","Kabir alone","Kabir: \u201CThe diner was the best bit.\u201D"),sp("singstreet",10,13,"cross","Noor and Ike, not you or Rohan","Ike: \u201CShe walks in and I was sold.\u201D")],
+ ev:{stat:"2",unit:"Asyncs, one in Film X and one in Sing Street",line:"The diner in Film X and Raphina in Sing Street."}});
+const S_quiet=()=>({head:"Dev, Tara and Rohan.",sub:"Dev and Tara through Practice in Whiplash; Rohan through Brendan in Sing Street.",
+ rows:[sp("whiplash",31,40,"sync","still · you, Dev and Tara · 10 min"),sp("singstreet",58,66,"sync","still · you and Rohan · 9 min")],
+ ev:{stat:"3",unit:"people go still in the same stretch as you",line:"Dev, Tara and Rohan."}});
+/* World: the crowd, as a quiet band under your own Reel */
+const wd=(f,a,b,did)=>({f,kind:"world",a,b,at:Math.round((a+b)/2),did,quote:null});
+const W_differ=()=>({head:"City of Stars, in La La Land.",sub:"The World\u2019s band fills there while your Reel stays flat.",
+ rows:[wd("lalaland",55,64,"the World, not you")],ev:{stat:TT(60),unit:"in La La Land: the World moves, you stay flat",line:"City of Stars."}});
+const W_rise=()=>({head:"Caravan, in Whiplash.",sub:"The end of La La Land draws the same shape, and the chase in Film X comes close.",
+ rows:[wd("whiplash",93,98,"nearly all of the World"),wd("lalaland",114,118,"nearly all of the World"),wd("filmx",85,88,"most of the World")],
+ ev:{stat:TT(96),unit:"in Whiplash: nearly the whole World rises",line:"Caravan. The end of La La Land has the same shape."}});
+const W_ahead=()=>({head:"Five years later, in La La Land.",sub:"You were up at 1:50, 6 minutes before the World.",
+ rows:[wd("lalaland",108,112,"you first · the World 6 min later")],ev:{stat:"6",unit:"minutes before the World, in La La Land",line:"Five years later, at 1:50."}});
+
+const SRC={
+ rack:{ph:"CritAIque your Rack",icon:"rack",
+  chips:["When do I go still?","Where did my pulse rise?","What did I say out loud?","Where did I move most?","Did I cry?"],
+  rules:[[/\b(cry|cried|crying|tear|tears|sad|sadness|feel|felt|feeling|emotion|emotional|happy|bored|scared|afraid|love|loved|hate|enjoy|like)\b/,A_cry],
+   [/mixtape|tape|cassette.*make|make me/,A_mix],[/still|quiet|freez|motionless|stop moving|calm/,A_still],
+   [/pulse|heart|\brise\b|\brose\b|\bend\b|ending|last ten/,A_pulse],[/said|\bsay\b|spoke|speak|words|quote|talk|told/,A_said],[/\bmov|wiggl|\bmost\b|biggest|restless|shift|fidget/,A_move]],
+  none:none("Your cassettes can answer the questions above."),
+  trace:n=>n?`From ${n} cassette${n>1?"s":""}`:"From your cassettes",
+  why:"Every answer comes only from your own cassettes. Open a card to see the scene."},
+ splices:{ph:"CritAIque your Splices",icon:"splice",
+  chips:["Who do I sync with most?","When did we split?","Who goes quiet like me?"],
+  rules:[[/split|cross|apart|differ|alone|different|odd/,S_split],[/quiet|still|silent|calm|freez/,S_quiet],[/sync|most|with|together|same|rise|rose/,S_sync]],
+  none:none("Your Splices know who you sync with and when you split."),
+  trace:n=>`From ${n} Splice${n>1?"s":""}`,
+  why:"Answers come from the Splices you are in: the group\u2019s bodies and words, set beside yours. Open a card to see the scene."},
+ world:{ph:"CritAIque the World",icon:"world",
+  chips:["Where do I differ from the crowd?","When does everyone rise?","Where am I ahead of the World?"],
+  rules:[[/ahead|first|before|early|lead/,W_ahead],[/differ|crowd|different|apart|odd|alone/,W_differ],[/everyone|rise|rose|all|together|pulse|world/,W_rise]],
+  none:none("The World knows where you part from the crowd and where you get there first."),
+  trace:n=>`From the World, ${n} film${n>1?"s":""}`,
+  why:"Answers come from the World, a crowd of Watchers, set under your own Reel. Open a card to see the scene."}};
+let src="rack",att=null;
+/* ---------- Critique of one attached cassette: evidence from that one film ---------- */
+const HAS_SPLICE=f=>SPL.some(s=>s.film===f&&s.P.length>1);
+const OTHERS=f=>{const s=SPL.find(x=>x.film===f);return s?s.P.filter(p=>!p.you):[]};
+const FQ=f=>{const L=["Where did I go still?","What did my body do that I never said?"];if(HAS_SPLICE(f))L.push("How did I differ from the others?");return L};
+const mk=(f,a,b,did,quote,extra)=>Object.assign({f,a,b,at:Math.round((a+b)/2),did,quote:quote||null},extra||{});
+function F_still(f){const L=ST.filter(s=>s.f===f).sort((x,y)=>y.n-x.n).slice(0,2),F=FILMS[f],mid=s=>Math.round((s.a+s.b)/2);
+ if(!L.length)return{no:1,head:"Nowhere for 5 minutes or more.",sub:`Your Reel for ${F.title} never goes flat that long.`,rows:[]};
+ const t=L[0];
+ const second=L[1]?`Next: ${lc(sc(f,mid(L[1])))}, ${L[1].n} minutes.`:"";
+ return{head:`${sc(f,mid(t))}, ${t.n} minutes.`,sub:second||`The only one in ${F.title}.`,
+  ev:{stat:String(t.n),unit:L[1]?`minutes still, the longest in ${F.title}`:`minutes still, the only stretch in ${F.title}`,line:`${sc(f,mid(t))}.${second?" "+second:""}`},
+  rows:L.map(s=>{const q=quoteIn(f,s.a,s.b);return mk(f,s.a,s.b,`${s.n} min`,q&&q[1])})}}
+function F_body(f){const B=YOU[f],q=SAID[f],F=FILMS[f];
+ const pk=argmax(B.pu,2,F.min-1),mv=bigmove(f),far=m=>Math.abs(m-q[0])>4,rows=[];
+ if(far(pk))rows.push(mk(f,pk-2,pk+2,"pulse up",null,{at:pk}));
+ if(Math.abs(mv.m-pk)>6&&far(mv.m))rows.push(mk(f,mv.a,mv.b,"moved most",null,{at:mv.m}));
+ if(!rows.length)return{head:"Nothing left unsaid.",sub:`What your Reel shows in ${F.title}, you talked about at ${TT(q[0])}.`,rows:[],ev:{line:"Nothing left unsaid."}};
+ const head=`${cap(and(rows.map(r=>lc(sc(f,r.at)))))}.`;
+ return{head,sub:`You spoke once in ${F.title}, at ${TT(q[0])}, during ${lc(sc(f,q[0]))}.`,rows,ev:{stat:String(rows.length),unit:`thing${rows.length>1?"s":""} your body did that you never said`,line:head}}}
+function F_differ(f){const me=YOU[f],o=OTHERS(f);
+ if(!o.length)return{no:1,head:"No one else on this cassette.",sub:"",rows:[]};
+ const F=FILMS[f];let best=2,bd=-1;
+ for(let i=2;i<F.min-1;i++){const m=o.reduce((t,p)=>t+p.B.mv[i],0)/o.length,d=Math.abs(me.mv[i]-m);if(d>bd){bd=d;best=i}}
+ const moved=me.mv[best]>o.reduce((t,p)=>t+p.B.mv[best],0)/o.length;
+ return{head:`${sc(f,best)}, at ${TT(best)}.`,sub:moved?"Your Reel spikes there and theirs stay flat.":"Their Reels spike there and yours stays flat.",
+  rows:[mk(f,best-2,best+2,moved?"you, not the others":"the others, not you",null,{kind:"splice",mark:"cross",at:best})],
+  ev:{stat:TT(best),unit:`in ${F.title}: ${moved?"you spike, they stay flat":"they spike, you stay flat"}`,line:`${sc(f,best)}.`}}}
+function F_answer(q){const f=att.f;q=q.toLowerCase();
+ if(/differ|others|different|apart|group|together|crowd|alone/.test(q)&&HAS_SPLICE(f))return F_differ(f);
+ if(/still|quiet|freez|motionless|calm/.test(q))return F_still(f);
+ if(/body|never said|pulse|heart|move|moved|rose|rise|silent|silence|said|say/.test(q))return F_body(f);
+ return none(`That is beyond what ${FILMS[f].title}\u2019s Reel and your words can show.`)()}
+const answer=q=>{if(att)return F_answer(q);q=q.toLowerCase();const S=SRC[src];for(const[r,f]of S.rules)if(r.test(q))return f();return S.none()};
+
+const NARROW=matchMedia("(max-width:640px)"),shortPh=p=>NARROW.matches?p.replace(/^CritAIque it$/,"Ask about it").replace(/^CritAIque /,"Ask "):p;
+const el={ans:$("b-ans"),hd:$("b-hd"),sub:$("b-sub"),rows:$("b-rows"),trace:$("b-trace"),form:$("b-form"),fld:$("b-fld"),hint:$("b-hint"),live:$("b-live"),qs:$("b-qs"),mic:$("b-mic"),obj:$("b-obj"),lbl:$("b-lbl"),lens:$("b-lens"),goi:$("b-goi"),segs:$("b-src"),att:$("b-att"),sv:$("b-sv")};
+el.goi.innerHTML=ic("open");
+/* a mic note clears itself after a few seconds, or as soon as you type; "Listening" stays while you hold */
+let hintT=0;const hint=t=>{el.hint.textContent=t;clearTimeout(hintT);if(t&&!/^Listening/.test(t))hintT=setTimeout(()=>{if(el.hint.textContent===t)el.hint.textContent=""},6000)};
+el.fld.addEventListener("input",()=>{if(el.hint.textContent&&!/^Listening/.test(el.hint.textContent))hint("")});
+const markCurrent=q=>el.qs.querySelectorAll("button").forEach(b=>{if(b.dataset.go)return;b.setAttribute("aria-pressed",String((b.dataset.q||b.textContent).toLowerCase()===q.trim().toLowerCase()))});
+const chipsNow=()=>att?FQ(att.f):SRC[src].chips;
+function paintChips(){const li=c=>`<li><button class="sc-chip" type="button" aria-pressed="false">${c}</button></li>`;
+ let h=chipsNow().map(li).join("");
+ /* V3 desktop (his comment: the plain list read like a document): the desk under the projector holds question cards.
+    Each card leads with what its answer will show (app-desk.js writes the number in), the first runs full width,
+    and the other two sources sit under "Also ask" as one card each. */
+ if(matchMedia("(min-width:1101px)").matches){const N={rack:"Your Rack",splices:"Your Splices",world:"The World"},cs=chipsNow();
+  h=cs.map((c,i)=>`<li class="b-qt${i===0?" b-qt1":""}"><button class="sc-chip" type="button" aria-pressed="false" data-q="${esc(c)}"${att?"":` data-k="${src}"`}><span class="b-qn" aria-hidden="true">${ic(att?"ask":SRC[src].icon)}</span><span class="b-qq">${c}</span></button></li>`).join("");
+  if(!att){h+=`<li class="b-qh" aria-hidden="true">Also ask</li>`+Object.keys(SRC).filter(k=>k!==src).map(k=>`<li class="b-qo"><button class="sc-chip" type="button" data-go="${k}"><span class="b-qi" aria-hidden="true">${ic(SRC[k].icon)}</span><span class="b-qq">${N[k]}</span><span class="b-qm">${SRC[k].chips.length} questions</span></button></li>`).join("")}}
+ el.qs.innerHTML=h}
+/* what a question will answer, for the desk's cards (head text only; the number comes from the evidence map) */
+window.__hbPreview=(k,q)=>{const S=SRC[k];if(!S)return null;q=String(q).toLowerCase();for(const[r,f]of S.rules)if(r.test(q)){try{return f()}catch(e){return null}}return null};
+
+/* one evidence card: the poster behind, the film's two-reel mini on it, where it was, what happened, what was said */
+const POS={whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",singstreet:"img/p-sing.jpg"};
+const hrefOf=r=>r.kind==="splice"?`#splice-${r.f}`:r.kind==="world"?`#world-${r.f}`:HREF(r.f);
+function row(r,i){
+ const d=`style="--d:${(i||0)*70}ms"`;
+ if(r.mix!==undefined){const m=MIX[r.mix];
+  return `<li class="b-ev" ${d}><a class="b-evc b-nop" href="#mix-${r.mix+1}"><span class="b-evr b-evr-c">${cassetteSvg(20+r.mix,(10+8*m.total/MAXT).toFixed(1),(10+3*m.total/MAXT).toFixed(1),SHELL[r.mix%3]).replace('class="b-csvg"','class="b-cas"')}</span><span class="b-evt"><span class="b-evf b-evm-t">${m.title}</span><span class="b-evm">${m.tracks.length} scenes \u00B7 ${TT(m.total)}</span></span></a></li>`}
+ const F=FILMS[r.f],at=r.at??r.a,p=POS[r.f],k=r.kind||"single";
+ const link=k==="single"?` data-from="booth" data-from-hash="ask"`:"";
+ return `<li class="b-ev" ${d}><a class="b-evc${p?"":" b-nop"}" href="${hrefOf(r)}"${link}${p?` style="--p:url(${p})"`:""}><span class="b-evr">${miniSvg(r.f,k,r.a,r.b,r.mark)}</span><span class="b-evt"><span class="b-evf">${F.title}</span><span class="b-evm">${TT(at)} \u00B7 ${sc(r.f,at)}</span><span class="b-evd">${r.did}</span>${r.quote?`<span class="b-evq">${k==="single"?"\u201C"+esc(r.quote)+"\u201D":esc(r.quote)}</span>`:""}</span></a></li>`}
+const filmsOf=a=>{const s=new Set();a.rows.forEach(r=>{if(r.mix!==undefined)MIX[r.mix].tracks.forEach(t=>s.add(t.f));else s.add(r.f)});return s.size};
+const traceTxt=a=>{const n=filmsOf(a);return `<i class="b-cutmk" aria-hidden="true"></i><span>${SRC[src].trace(n)}</span><button class="sc-i" type="button" data-i-title="Traced" data-i="${esc(SRC[src].why)}"></button>`};
+
+/* the sheet keeps the height of the tallest answer it has shown, so nothing below it jumps */
+let maxH=0,curAns=null,curQ="",warmFor=0;
+const lockH=()=>{el.ans.style.minHeight="";maxH=Math.max(maxH,el.ans.offsetHeight);el.ans.style.minHeight=maxH+"px"};
+function fill(a,q){
+ curAns=a;curQ=q||"";
+ el.ans.classList.toggle("is-no",!!a.no);
+ el.ans.classList.toggle("is-bare",!a.rows.length);
+ el.hd.textContent=a.head;
+ el.sub.textContent=a.sub||"";
+ {const E=a.ev||{};["stat","unit","line"].forEach(k=>{if(E[k])el.ans.dataset[k]=E[k];else delete el.ans.dataset[k]})}
+ el.rows.innerHTML=a.rows.map(row).join("");el.rows.scrollLeft=0;
+ el.trace.innerHTML=a.rows.length?traceTxt(a):"";
+ paintSave(a);
+ lockH()}
+/* every canned answer is laid out once, off screen in time, so the sheet is as tall as the tallest from the start */
+function warm(){
+ if(root.hidden||warmFor===innerWidth)return;warmFor=innerWidth;
+ /* phones let the answer take its own height, so there is nothing to measure there */
+ if(phone())return;
+ /* the tallest answer at this window size, measured once and remembered: opening the Booth again costs nothing */
+ const ck="sc-bh:3:"+innerWidth+"x"+innerHeight;let c=0;try{c=+localStorage.getItem(ck)||0}catch(e){}
+ if(c>0){maxH=c;lockH();return}
+ const keep=src,a0=curAns,q0=curQ,at0=att;maxH=0;
+ att=null;for(const k of Object.keys(SRC)){src=k;SRC[k].chips.forEach(c=>fill(answer(c),c));if(k==="rack")fill(A_cry(),"")}
+ for(const f of ORDER){att={f};FQ(f).forEach(c=>fill(answer(c),c))}
+ att=at0;src=keep;fill(a0,q0);try{localStorage.setItem(ck,String(maxH))}catch(e){}}
+/* the wait: the answer steps out and its own outline stands in (number, lines, cassettes), so the new one lands in place */
+function skel(){
+ const R=el.ans.getBoundingClientRect(),o=[],px=n=>Math.round(n*10)/10;
+ const box=(x,y,w,h,r)=>{const l=Math.max(x,R.left),rt=Math.min(x+w,R.right);if(rt-l<8||h<4)return;o.push(`<i style="left:${px(l-R.left)}px;top:${px(y-R.top)}px;width:${px(rt-l)}px;height:${px(h)}px;border-radius:${r}px"></i>`)};
+ const seen=e=>{if(!e||!e.offsetParent)return false;const c=getComputedStyle(e);return c.visibility!=="hidden"&&+c.opacity>0.05};
+ el.ans.querySelectorAll(".ap-n,.ad-ev .n").forEach(e=>{if(!seen(e))return;const r=e.getBoundingClientRect();box(r.left,r.top+r.height*.12,r.width,r.height*.76,8)});
+ el.ans.querySelectorAll(".ap-u,.ap-l,.ad-ev .u,#b-hd,#b-sub,#b-trace>span").forEach(e=>{if(!seen(e)||!e.textContent.trim())return;
+  const rg=document.createRange(),L=[],tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),rs=[];let tn;
+  while(tn=tw.nextNode()){rg.selectNodeContents(tn);for(const r of rg.getClientRects())rs.push(r)}
+  for(const r of rs){if(r.width<2)continue;const k=L.find(x=>Math.abs(x.t-r.top)<r.height*.5);if(k){k.l=Math.min(k.l,r.left);k.r=Math.max(k.r,r.right)}else L.push({t:r.top,h:r.height,l:r.left,r:r.right})}
+  L.forEach(x=>{const h=Math.max(8,Math.min(16,Math.round(x.h*.52)));box(x.l,x.t+(x.h-h)/2,x.r-x.l,h,h/2)})});
+ el.ans.querySelectorAll(".b-ev").forEach(e=>{const r=e.getBoundingClientRect();box(r.left,r.top,r.width,r.height,22)});
+ return o.join("")}
+let token=0;
+async function ask(q,show){
+ q=(q||"").trim();if(!q)return;
+ const my=++token;boost();
+ markCurrent(q);if(show!==false)el.fld.value=q;
+ el.form.classList.add("is-run");el.ans.classList.add("is-wait");
+ let ld=el.ans.querySelector(".b-load");if(!ld){ld=document.createElement("div");ld.className="b-load";ld.setAttribute("aria-hidden","true");ld.innerHTML=skel();el.ans.appendChild(ld)}
+ el.live.textContent=att?`Reading ${FILMS[att.f].title}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
+ await sleep(900);if(my!==token)return;
+ const a=answer(q);
+ fill(a,q);
+ el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}
+ el.ans.classList.remove("is-in");void el.ans.offsetWidth;el.ans.classList.add("is-in");
+ el.live.textContent=`${a.head} ${a.sub||""}`}
+function paintFirst(){const q=chipsNow()[0];markCurrent(q);fill(answer(q),q);el.live.textContent=""}
+function setSource(k,o={}){
+ if(!SRC[k])return;src=k;token++;
+ el.segs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.src===k)));
+ const S=SRC[k];detach(true);el.fld.placeholder=shortPh(S.ph);el.lbl.textContent=S.ph;el.fld.value="";el.lens.innerHTML=ic(S.icon);
+ el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}hint("");
+ paintChips();
+ if(o.quiet)paintFirst();else ask(chipsNow()[0])}
+
+NARROW.addEventListener&&NARROW.addEventListener("change",()=>{const p=att?"CritAIque it":SRC[src].ph;el.fld.placeholder=shortPh(p)});
+el.qs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go){setSource(b.dataset.go);return}const t=b.dataset.q||b.textContent,k=b.dataset.src;if(k&&k!==src){setSource(k,{quiet:true});ask(t)}else ask(t)});
+el.segs.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.src!==src)setSource(b.dataset.src)});
+/* ---------- the attached cassette: a removable chip inside the field ---------- */
+const TAPE=["#8A1828","#6B1220","#7A1422","#9C2233"];
+const tapeIc=f=>{const c=TAPE[Math.max(0,ORDER.indexOf(f))%TAPE.length];return `<svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="4" fill="${c}"/><rect x="3" y="3" width="28" height="9" rx="2" fill="#F3E3E0"/><rect x="3" y="3" width="28" height="3" fill="#E0485A"/><rect x="10" y="14" width="14" height="5" rx="2.5" fill="#0B0506"/><circle cx="14" cy="16.5" r="1.6" fill="#FFB08E"/><circle cx="20" cy="16.5" r="1.6" fill="#FFB08E"/></svg>`};
+function paintAtt(){
+ if(!att){el.att.hidden=true;el.att.innerHTML="";el.form.classList.remove("has-att");return}
+ const t=FILMS[att.f].title;
+ el.att.innerHTML=`<span class="b-attc">${tapeIc(att.f)}<span class="b-attt">${esc(t)}</span><button class="b-attx" id="b-attx" type="button" aria-label="Remove ${esc(t)} from the Critique"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></span>`;
+ el.att.hidden=false;el.form.classList.add("has-att")}
+function detach(quiet){
+ if(!att)return;att=null;paintAtt();
+ const S=SRC[src];el.fld.placeholder=shortPh(S.ph);el.lbl.textContent=S.ph;
+ if(!quiet){token++;el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}paintChips();ask(S.chips[0],false);el.fld.focus({preventScroll:true})}}
+function attach(f,fromHash){
+ if(!FILMS[f]||!ORDER.includes(f))return;
+ const same=att&&att.f===f;
+ if(src!=="rack"){src="rack";el.segs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.src==="rack")));el.lens.innerHTML=ic("rack")}
+ att={f};paintAtt();
+ const ph="CritAIque it";el.fld.placeholder=shortPh(ph);el.lbl.textContent=ph;el.fld.value="";
+ token++;paintChips();hint("");
+ if(same&&fromHash)return;
+ ask(FQ(f)[0],false)}
+el.att.addEventListener("click",e=>{if(e.target.closest(".b-attx"))detach()});
+el.fld.addEventListener("keydown",e=>{if(e.key==="Backspace"&&att&&!el.fld.value){detach()}});
+el.form.addEventListener("submit",e=>{e.preventDefault();const v=el.fld.value;if(v.trim()){if(matchMedia("(pointer:coarse)").matches)el.fld.blur();ask(v,false)}else el.fld.focus()});
+
+/* hold to talk: the browser's speech recognition where there is one, and a plain line where there is not.
+   A press from the keyboard toggles instead of holding. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard="",listening=false,held=false;
+function micOff(){listening=false;el.mic.setAttribute("aria-pressed","false");if(rec){try{rec.stop()}catch(e){}}}
+function micOn(){
+ if(listening)return;listening=true;el.mic.setAttribute("aria-pressed","true");
+ if(!SR){hint("Hold to talk needs the Scenapse phone app. Here, type your question.");return}
+ heard="";hint("Listening. Let go to send.");
+ rec=new SR();rec.lang="en-US";rec.interimResults=false;
+ rec.onresult=r=>{heard=[...r.results].map(x=>x[0].transcript).join(" ")};rec.onerror=()=>{listening=false;el.mic.setAttribute("aria-pressed","false")};
+ rec.onend=()=>{if(heard){hint("");ask(heard)}else hint("I didn\u2019t catch that. Try again, or type it.")};
+ try{rec.start()}catch(err){hint("The microphone isn\u2019t available here. Type your question.")}}
+el.mic.addEventListener("pointerdown",e=>{e.preventDefault();held=true;micOn()});
+["pointerup","pointercancel","pointerleave"].forEach(t=>el.mic.addEventListener(t,()=>{if(held){held=false;if(listening)micOff()}}));
+el.mic.addEventListener("click",e=>{if(e.detail===0){if(listening)micOff();else micOn()}});
+
+/* ---------- Save: keep an answer in your Room ---------- */
+const CHECK='<svg class="sc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const BOOK='<svg class="sc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>';
+const filmOf=()=>att?att.f:"";
+const isSaved=q=>!!q&&!!(KIT&&KIT.critiques?KIT.critiques():[]).find(c=>c.q===q&&(c.film||"")===filmOf());
+function savedState(on){
+ el.sv.innerHTML=on?`<button class="sc-btn ghost sm b-save" type="button" aria-pressed="true" aria-label="Saved to your Room">${CHECK}<span>Saved</span></button><a class="b-room" href="room.html#criticism" data-from="booth">In your Room</a>`
+  :`<button class="sc-btn ghost sm b-save" type="button" aria-pressed="false">${BOOK}<span>Save</span></button>`}
+function paintSave(a){
+ if(!a||a.no||!a.rows.length||!curQ){el.sv.innerHTML="";return}
+ savedState(isSaved(curQ))}
+addEventListener("storage",e=>{if(e.key==="scenapse-critiques"&&curAns)paintSave(curAns)});
+el.sv.addEventListener("click",e=>{
+ const b=e.target.closest(".b-save");if(!b||b.getAttribute("aria-pressed")==="true"||!curAns||!KIT||!KIT.saveCritique)return;
+ const fs=new Set();curAns.rows.forEach(r=>{if(r.mix!==undefined)MIX[r.mix].tracks.forEach(t=>fs.add(t.f));else fs.add(r.f)});
+ KIT.saveCritique({q:curQ,a:curAns.head,sub:curAns.sub||"",ev:curAns.ev||null,film:filmOf(),films:[...fs],src});
+ savedState(true);el.live.textContent="Saved to your Room"});
+
+/* ---------- the projector: two reels turn slowly, and race for a moment when a question is asked ---------- */
+const reels=[];
+if(!reduced()&&Element.prototype.animate)["b-reel-a","b-reel-b"].forEach((id,i)=>{const n=$(id);if(n)reels.push(n.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:i?15000:11000,iterations:Infinity}))});
+let bt=0;
+function boost(){if(!reels.length)return;reels.forEach(a=>a.updatePlaybackRate(7));clearTimeout(bt);bt=setTimeout(()=>reels.forEach(a=>a.updatePlaybackRate(1)),1500)}
+matchMedia("(prefers-reduced-motion:reduce)").addEventListener("change",e=>{if(e.matches)reels.forEach(a=>a.pause());else reels.forEach(a=>a.play())});
+/* dust, only inside the beam: each mote is placed between the wedge's two edges */
+function dust(){
+ const box=$("b-dusts");if(!box)return;const cs=getComputedStyle(box.closest(".b-lamp"));
+ const t=parseFloat(cs.getPropertyValue("--bt"))||30,b=parseFloat(cs.getPropertyValue("--bb"))||92;
+ let n=7;const r=()=>{n=(n*9301+49297)%233280;return n/233280};let h="";
+ for(let i=0;i<22;i++){const x=8+r()*84,top=50+(t-50)*x/100,bot=50+(b-50)*x/100,y=top+(.12+r()*.76)*(bot-top);
+  h+=`<i style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${r()>.7?3:2}px;--t:${(7+r()*8).toFixed(1)}s;--dl:-${(r()*12).toFixed(1)}s;--o:${(.3+r()*.5).toFixed(2)}"></i>`}
+ box.innerHTML=h}
+dust();
+/* the beam goes on across the card: a soft cone of light from the lens, drawn on the card itself */
+function cone(){
+ const lp=$("b-lens-pt"),bm=root.querySelector(".b-beam"),ob=el.obj;if(!lp||!bm||!ob||root.hidden)return;
+ const cs=getComputedStyle(lp.parentNode),t=parseFloat(cs.getPropertyValue("--bt"))||30,b=parseFloat(cs.getPropertyValue("--bb"))||92;
+ const L=bm.offsetWidth,H=bm.offsetHeight,l=lp.getBoundingClientRect(),o=ob.getBoundingClientRect();
+ if(!L||!o.width)return;
+ const d=a=>Math.atan((a/100-.5)*H/L)*180/Math.PI,a1=d(t),a2=d(b);
+ const mir=cs.transform&&/matrix\(-/.test(cs.transform);
+ const base=mir?270:90,s=mir?base-a2:base+a1,e=mir?base-a1:base+a2;
+ const lit=document.documentElement.classList.contains("lights");
+ const c=lit?"255,255,255":"255,228,216",k=lit?1:.2;
+ ob.style.setProperty("--cone",`conic-gradient(from ${s.toFixed(1)}deg at ${(l.left-o.left).toFixed(0)}px ${(l.top-o.top).toFixed(0)}px,rgba(${c},0) 0deg,rgba(${c},${k}) 3deg,rgba(${c},${k*.55}) ${((e-s)/2).toFixed(1)}deg,rgba(${c},${k}) ${(e-s-3).toFixed(1)}deg,rgba(${c},0) ${(e-s).toFixed(1)}deg,transparent ${(e-s+.1).toFixed(1)}deg)`);
+ ob.style.setProperty("--cx",(l.left-o.left).toFixed(0)+"px");ob.style.setProperty("--cy",(l.top-o.top).toFixed(0)+"px")}
+addEventListener("resize",cone);addEventListener("load",cone);addEventListener("hbview",()=>requestAnimationFrame(cone));
+new MutationObserver(()=>requestAnimationFrame(cone)).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cone);
+
+/* ==========================================================
+   2. MIXTAPES: each one a cassette, its tracks each a film's Reel with the stretch lit
+   ========================================================== */
+const MIX=[
+ {id:"still",title:ST.length>1?`From ${lc(sc(ST[0].f,ST[0].a))} to ${lc(sc(ST[ST.length-1].f,ST[ST.length-1].a))}`:"The long stretches",
+  tracks:ST.map(s=>{const q=quoteIn(s.f,s.a,s.b);return{f:s.f,a:s.a,b:s.b,did:`${s.n} min`,quote:q&&q[1]}})},
+ {id:"before",title:"Before you said it",
+  tracks:ORDER.map(lag).filter(Boolean).map(L=>({f:L.f,a:L.m-1,b:L.q+1,at:L.m,did:`pulse up · ${L.d} min before`,quote:SAID[L.f][1]}))},
+ {id:"last",title:(n=>`${n} ending${n>1?"s":""}`)(endings().length),
+  tracks:endings().map(e=>{const q=quoteIn(e.f,e.m-1,e.m+4);return{f:e.f,a:e.a,b:e.b,at:e.m,did:`${FILMS[e.f].min-e.m} min from the end`,quote:q&&q[1]}})}];
+MIX.forEach(m=>{m.tracks.forEach(t=>{t.n=t.b-t.a+1});m.total=m.tracks.reduce((s,t)=>s+t.n,0);m.nfilms=new Set(m.tracks.map(t=>t.f)).size});
+const MAXT=Math.max(...MIX.map(x=>x.total));
+const mixIndex=k=>{if(/^\d+$/.test(k))return +k-1;return MIX.findIndex(m=>m.id===k)};
+
+const shelf=$("b-shelf"),decksEl=$("b-decks");
+const strip=m=>m.tracks.map((t,k)=>`<span class="b-sg" data-k="${k}" style="--n:${t.n}"><i>${k+1}</i><b></b></span>`).join("");
+const rowMini=t=>ReelMini.svg({film:t.f,kind:"single",lit:share(t.f,t.a,t.b),frame:"reels",px:phone()?84:132});
+
+function trackHtml(t,k){const F=FILMS[t.f],at=t.at??t.a;
+ return `<li class="b-tr" data-k="${k}"><button class="b-trb" type="button" aria-pressed="false"><span class="b-trn">${pad2(k+1)}</span><span class="b-trmini">${rowMini(t)}</span><span class="b-trm"><span class="b-trh"><span class="b-film">${F.title}</span><span class="sc-meta">${TT(at)} \u00B7 ${sc(t.f,at)}</span></span><span class="b-did">${t.did}</span></span></button><a class="b-open" href="${HREF(t.f)}" data-from="booth" data-from-hash="mix-${t.mi||1}" aria-label="Open ${F.title} at ${TT(at)}">${ic("open")}</a></li>`}
+
+const SHELL=[["#8A1828","#5E0F1B"],["#6B1220","#3F0B14"],["#7A1422","#4A0D17"]];
+/* a Mixtape is a cassette: a velvet shell, a hand-labelled paper strip, two packs of tape in the window */
+function cassetteSvg(i,pl,pr,c,blank){
+ if(blank)return `<svg class="b-csvg" viewBox="0 0 320 200" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="317" height="197" rx="16" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M160 78v44M138 100h44" stroke="currentColor" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>`;
+ const[c1,c2]=c;
+ const scr=[[13,13],[307,13],[13,187],[307,187]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#12060A" opacity=".55"/><path d="M${q[0]-2.4} ${q[1]}h4.8" stroke="#F3E3E0" stroke-opacity=".25" stroke-width="1"/>`).join("");
+ return `<svg class="b-csvg" viewBox="0 0 320 200" aria-hidden="true" focusable="false"><defs><linearGradient id="b-g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="b-cp${i}"><rect x="98" y="136" width="124" height="38" rx="19"/></clipPath></defs>
+ <rect width="320" height="200" rx="16" fill="url(#b-g${i})"/><rect x=".75" y=".75" width="318.5" height="198.5" rx="15.5" fill="none" stroke="#F3E3E0" stroke-opacity=".16" stroke-width="1.5"/>
+ <rect x="20" y="14" width="280" height="116" rx="8" fill="#F3E3E0"/><rect x="20" y="14" width="280" height="22" rx="8" fill="#E0485A"/><rect x="20" y="28" width="280" height="8" fill="#E0485A"/><path d="M20 36H300" stroke="#2A0A10" stroke-opacity=".12"/>
+ <path d="M34 104H286M34 118H286" stroke="#2A0A10" stroke-opacity=".16" stroke-width="1"/><text x="32" y="29" font-family="Space Mono,monospace" font-size="10" font-weight="700" fill="#F3E3E0" letter-spacing="1.5">A</text><text x="288" y="29" text-anchor="end" font-family="Space Mono,monospace" font-size="10" fill="#F3E3E0" letter-spacing="1.5" opacity=".9">C60</text>
+ <path d="M58 200L82 150H238L262 200Z" fill="#12060A" opacity=".34"/><circle cx="82" cy="188" r="3" fill="#12060A" opacity=".6"/><circle cx="238" cy="188" r="3" fill="#12060A" opacity=".6"/><circle cx="160" cy="188" r="3" fill="#12060A" opacity=".6"/>${scr}
+ <rect x="98" y="136" width="124" height="38" rx="19" fill="#0B0506"/><g clip-path="url(#b-cp${i})"><circle cx="122" cy="155" r="${pl}" fill="#FFB08E"/><circle cx="198" cy="155" r="${pr}" fill="#FFB08E"/></g>
+ <circle cx="122" cy="155" r="8" fill="#0B0506" stroke="#F3E3E0" stroke-width="1.7"/><circle cx="198" cy="155" r="8" fill="#0B0506" stroke="#F3E3E0" stroke-width="1.7"/><path d="M122 149.5v11M116.5 155h11M198 149.5v11M192.5 155h11" stroke="#F3E3E0" stroke-width="1.2" opacity=".8"/></svg>`}
+function cassetteHtml(m,i,max){
+ const f=m.total/max;
+ return `<button class="b-cs" type="button" data-i="${i}" aria-expanded="false" aria-controls="b-dk-${i}"><span class="b-cbox">${cassetteSvg(i,(10+8*f).toFixed(1),(10+3*f).toFixed(1),SHELL[i%SHELL.length])}<span class="b-lab"><span class="b-lab-t" style="--r:${[-1.4,.9,-.6][i%3]}deg">${m.title}</span></span></span><span class="b-cs-m">${m.tracks.length} scenes \u00B7 ${TT(m.total)}</span></button>`}
+const blankHtml=`<button class="b-cs b-blank" type="button" id="b-blank"><span class="b-cbox">${cassetteSvg(9,0,0,null,true)}<span class="b-lab"><span class="b-lab-t">New tape</span></span></span><span class="b-cs-m">Ask to cut one</span></button>`;
+
+/* the open player sits directly below its cassette: tracks, the lit stretch large, play with a progress strip */
+function deckHtml(m,i){
+ m.tracks.forEach(t=>{t.mi=i+1});
+ return `<div class="b-dk" id="b-dk-${i}" data-i="${i}" role="region" aria-label="${esc(m.title)}" inert><div class="b-jc-body">
+   <ol class="b-tl">${m.tracks.map(trackHtml).join("")}</ol>
+   <div class="b-jc-r"><figure class="b-reel"></figure><p class="sc-meta b-now" aria-live="off"></p></div>
+  </div>
+  <div class="b-deck"><button class="sc-btn b-play" type="button" aria-pressed="false" aria-label="Play ${esc(m.title)}"><svg class="sc-ic" viewBox="0 0 12 12" aria-hidden="true"><path class="b-i-play" fill="currentColor" d="M2 1l9 5-9 5z"/><path class="b-i-pause" fill="currentColor" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><span>Play</span></button><div class="b-strip" role="img" aria-label="Tape of ${m.tracks.length} scenes, ${TT(m.total)} long">${strip(m)}<em class="b-sph" aria-hidden="true"></em></div></div>
+ </div>`}
+
+let cur=-1,pickK=-1,peekK=-1,playing=null;
+const tapes=()=>[...shelf.querySelectorAll(".b-cs:not(.b-blank)")];
+const panel=i=>decksEl.children[i];
+/* the notch: the card's tab points at the cassette or poster that opened it */
+function joinTo(rack,sel){if(!rack||!sel)return;const r=rack.getBoundingClientRect(),b=sel.getBoundingClientRect();
+ rack.style.setProperty("--nx",Math.max(34,Math.min(r.width-34,b.left+b.width/2-r.left)).toFixed(1)+"px")}
+const rackM=$("b-rackm"),rackC=$("b-rackc");
+const joinM=()=>joinTo(rackM,tapes()[cur]);
+const joinC=()=>joinTo(rackC,pen.prog.querySelector('[aria-pressed="true"]'));
+
+function buildShelf(open){stopPlay();shelf.innerHTML=MIX.map((m,i)=>`<li>${cassetteHtml(m,i,MAXT)}</li>`).join("")+`<li>${blankHtml}</li>`;decksEl.innerHTML=MIX.map(deckHtml).join("");
+ [...decksEl.children].forEach((li,i)=>{const t=MIX[i].tracks[0];li._big=ReelMini.mount(li.querySelector(".b-reel"),{film:t.f,kind:"single",lit:share(t.f,t.a,t.b),frame:"reels"});li._shown=0});
+ cur=-1;pickK=peekK=-1;if(open>=0)openMix(open,{instant:true,quiet:true})}
+
+/* what is lit: the track being played, else the one under the pointer, else the one chosen */
+function apply(){
+ const li=panel(cur);if(!li)return;
+ const k=playing?playing.k:peekK>=0?peekK:pickK;
+ if(k>=0)li.setAttribute("data-lit",k);else li.removeAttribute("data-lit");
+ li.querySelectorAll(".b-sg,.b-tr").forEach(e=>e.classList.toggle("on",k>=0&&+e.dataset.k===k));
+ li.querySelectorAll(".b-trb").forEach((b,j)=>b.setAttribute("aria-pressed",j===pickK));
+ const m=MIX[cur],kk=k>=0?k:0,t=m.tracks[kk],at=t.at??t.a;
+ if(li._shown!==kk){li._shown=kk;li._big.update({film:t.f,lit:share(t.f,t.a,t.b)})}
+ li.querySelector(".b-now").textContent=`${kk+1} \u00B7 ${FILMS[t.f].title} \u00B7 ${TT(at)} \u00B7 ${sc(t.f,at)}`}
+
+function openMix(i,o={}){
+ const cs=tapes(),dk=panel(i);if(!cs[i]||!dk)return;
+ stopPlay();
+ if(o.instant)decksEl.classList.add("is-instant");
+ cs.forEach((b,j)=>{const on=j===i;b.setAttribute("aria-expanded",on);b.classList.toggle("is-on",on);const d=panel(j);d.classList.toggle("is-on",on);d.inert=!on});
+ cur=i;pickK=peekK=-1;
+ apply();joinM();if(!o.quiet&&!o.instant&&cs[i].scrollIntoView)cs[i].scrollIntoView({behavior:reduced()?"auto":"smooth",inline:"center",block:"nearest"});
+ if(o.instant){void decksEl.offsetHeight;requestAnimationFrame(()=>decksEl.classList.remove("is-instant"))}
+ return cur}
+
+/* ----- playing a tape: a playhead runs the strip and the Reel steps from film to film, lighting each stretch ----- */
+const SPEED=4.2;/* minutes of tape a second */
+function stopPlay(){
+ if(!playing)return;const p=playing;playing=null;cancelAnimationFrame(p.raf);clearTimeout(p.tm);
+ const li=panel(p.i);if(li){li.classList.remove("is-playing");
+  const b=li.querySelector(".b-play");b.setAttribute("aria-pressed","false");b.querySelector("span").textContent="Play";
+  li.querySelector(".b-sph").classList.remove("is-on")}
+ if(cur>=0)apply()}
+function startPlay(i){
+ stopPlay();const li=panel(i),m=MIX[i];if(!li)return;
+ pickK=peekK=-1;
+ const b=li.querySelector(".b-play");b.setAttribute("aria-pressed","true");b.querySelector("span").textContent="Stop";
+ li.classList.add("is-playing");
+ const sph=li.querySelector(".b-sph"),sgs=[...li.querySelectorAll(".b-sg")];
+ const starts=[];let c=0;m.tracks.forEach(t=>{starts.push(c);c+=t.n});
+ const T=m.total,p=playing={i,k:0,raf:0,tm:0};
+ const at=t=>{
+  let k=0;while(k<m.tracks.length-1&&t>=starts[k+1])k++;
+  const sg=sgs[k],fr=Math.min(1,(t-starts[k])/m.tracks[k].n);
+  sph.style.transform=`translateX(${(sg.offsetLeft+fr*sg.offsetWidth).toFixed(1)}px)`;sph.classList.add("is-on");
+  if(p.k!==k||!p.lit){p.k=k;p.lit=1;apply()}};
+ if(reduced()){ /* no sliding: step from scene to scene */
+  let k=0;
+  const step=()=>{if(playing!==p)return;if(k>=m.tracks.length){stopPlay();return}
+   p.k=k;const sg=sgs[k];sph.style.transform=`translateX(${(sg.offsetLeft+sg.offsetWidth/2).toFixed(1)}px)`;sph.classList.add("is-on");
+   apply();k++;p.tm=setTimeout(step,1600)};
+  step();return}
+ const t0=performance.now();
+ const frame=now=>{if(playing!==p)return;const t=Math.min(T,(now-t0)/1000*SPEED);at(t);if(t>=T){p.tm=setTimeout(()=>{if(playing===p)stopPlay()},700);return}p.raf=requestAnimationFrame(frame)};
+ p.raf=requestAnimationFrame(frame)}
+
+let tapAt=0,stl=0;
+shelf.addEventListener("click",e=>{
+ const h=e.target.closest(".b-cs");if(!h)return;
+ if(h.id==="b-blank"){askForMix();return}
+ tapAt=performance.now();openMix(+h.dataset.i)});
+/* phones: the shelf is swiped, so the cassette that comes to rest at the front is the one whose tracks show below */
+function settleMix(){
+ if(!phone()||root.hidden||performance.now()-tapAt<900)return;
+ const cs=tapes().filter(b=>b.dataset.i!=null);if(!cs.length)return;
+ const s=shelf.getBoundingClientRect(),g=parseFloat(getComputedStyle(shelf).paddingLeft)||0;let best=-1,bd=1e9;
+ if(shelf.scrollLeft>=shelf.scrollWidth-shelf.clientWidth-2){for(const b of cs){const r=b.getBoundingClientRect();if(r.left>=s.left-2&&r.right<=s.right+2)best=+b.dataset.i}}
+ if(best<0)for(const b of cs){const d=Math.abs(b.getBoundingClientRect().left-(s.left+g));if(d<bd){bd=d;best=+b.dataset.i}}
+ if(best>=0&&best!==cur)openMix(best,{quiet:true})}
+shelf.addEventListener("scroll",()=>{clearTimeout(stl);stl=setTimeout(settleMix,140)},{passive:true});
+decksEl.addEventListener("click",e=>{
+ const pl=e.target.closest(".b-play");
+ if(pl){const i=+pl.closest(".b-dk").dataset.i;if(playing&&playing.i===i)stopPlay();else startPlay(i);return}
+ const tb=e.target.closest(".b-trb");
+ if(tb){if(playing)stopPlay();const k=+tb.closest(".b-tr").dataset.k;pickK=pickK===k?-1:k;apply()}});
+decksEl.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||playing)return;const r=e.target.closest(".b-tr");const k=r?+r.dataset.k:-1;if(k!==peekK){peekK=k;if(cur>=0)apply()}});
+decksEl.addEventListener("pointerleave",()=>{if(peekK>=0){peekK=-1;if(cur>=0)apply()}});
+
+function scrollTo2(e,instant){if(e)e.scrollIntoView({behavior:instant||reduced()?"auto":"smooth",block:"start"})}
+function askForMix(){if(src!=="rack")setSource("rack",{quiet:true});const f=el.fld;f.value="Make me a mixtape of ";scrollTo({top:0,behavior:reduced()?"auto":"smooth"});setTimeout(()=>{f.focus({preventScroll:true});f.setSelectionRange(f.value.length,f.value.length)},reduced()?0:450)}
+
+/* ==========================================================
+   3. BEFORE YOU WATCH: a guess, in pencil
+   ========================================================== */
+/* what your own Rack says about each kind of stretch */
+const MARK={
+ talk:()=>{const s=ST.filter(x=>/bar|Brendan|audition/i.test(sc(x.f,x.a)));return`${cap(and(s.map(x=>lc(sc(x.f,x.a)))))}: ${s.length} talk scene${s.length>1?"s":""} where your Reel went flat.`},
+ song:()=>{const s=ST.filter(x=>/song|City of Stars/i.test(sc(x.f,x.a))),n=s.length;return`${n===1?"Once":n===2?"Twice":n+" times"}, music without dialogue draws a straight line on your Reel: ${and(s.map(x=>lc(sc(x.f,x.a))))}.`},
+ loud:()=>{const L=[["whiplash","Caravan"],["singstreet","Drive It Like You Stole It"],["filmx","The chase"]];return`Loud and fast, and your Reel spikes every time: ${and(L.map(x=>lc(x[1])))}.`}};
+const CALLS={
+ obsession:{id:"obsession",title:"Sinners",run:137,marks:[{k:"talk",a:40,b:46,c:"Two people talking"},{k:"song",a:74,b:82,c:"Music, no dialogue"},{k:"loud",a:126,b:132,c:"Gunfire at dawn"}]},
+ madmax:{id:"madmax",title:"Mad Max: Fury Road",run:120,marks:[{k:"song",a:17,b:31,c:"Music, no dialogue"},{k:"loud",a:48,b:63,c:"Fast cuts"},{k:"talk",a:84,b:90,c:"A pause to talk"}]},
+ knives:{id:"knives",title:"Knives Out",run:130,marks:[{k:"talk",a:24,b:30,c:"Interviews"},{k:"song",a:58,b:63,c:"No dialogue"},{k:"loud",a:104,b:109,c:"Music swelling"}]},
+ spider:{id:"spider",title:"Across the Spider-Verse",run:140,marks:[{k:"loud",a:12,b:20,c:"Loud and fast"},{k:"talk",a:52,b:58,c:"Two people talking"},{k:"song",a:96,b:106,c:"Few words"}]}};
+const PO={obsession:"img/sinners.jpg",madmax:"img/p-madmax.jpg",knives:"img/p-knives.jpg",spider:"img/p-spider.jpg"};
+const CK=Object.keys(CALLS);
+let sel="obsession";
+const pen={fig:$("b-pen"),box:$("b-callbox"),lines:$("b-lines"),wire:$("b-wire"),prog:$("b-prog"),rm:null,on:null};
+pen.prog.innerHTML=CK.map(k=>`<li><button class="b-po" type="button" data-k="${k}" aria-pressed="${k===sel}" aria-label="${CALLS[k].title}"><img src="${PO[k]}" alt=""><span class="b-pot"><span class="b-pof">${CALLS[k].title}</span><span class="b-pom">Runs ${TT(CALLS[k].run)}</span></span></button></li>`).join("");
+
+function drawCall(id){
+ const C=CALLS[id];if(!C)return;sel=id;pen.on=null;
+ pen.prog.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===id));
+ pen.lines.innerHTML=C.marks.map((m,i)=>`<li class="b-ln" data-i="${i}"><span class="b-lt">${TT(m.a)} to ${TT(m.b)}</span><span class="b-ld">${m.c}</span><button class="sc-i" type="button" data-i-title="Why" data-i="${esc(MARK[m.k]())}"></button></li>`).join("");
+ /* his pencil Reel: dashed, the three called stretches marked */
+ const o={film:id,kind:"single",pencil:true,frame:"reels",title:`Pencil guess for ${C.title}: ${C.marks.length} stretches marked`,marks:C.marks.map(m=>({t:((m.a+m.b)/2)/C.run,type:"beat",label:m.c}))};
+ if(pen.rm)pen.rm.update(o);else pen.rm=ReelMini.mount(pen.fig,o);
+ pen.wire.href="room.html#wire-"+id;pen.wire.setAttribute("aria-label","WIRE up "+C.title);joinC()}
+pen.prog.addEventListener("click",e=>{const b=e.target.closest("button");if(b)drawCall(b.dataset.k)});
+/* point at a line, and its stretch is the one that lights on the Reel (a tap does the same on touch) */
+const hi=i=>{if(pen.rm)pen.rm.mark(i);pen.lines.querySelectorAll(".b-ln").forEach(e=>e.classList.toggle("dim",i!=null&&e.dataset.i!==String(i)))};
+pen.lines.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const l=e.target.closest(".b-ln");hi(l?+l.dataset.i:null)});
+pen.lines.addEventListener("pointerleave",()=>hi(null));
+pen.lines.addEventListener("click",e=>{if(e.target.closest(".sc-i"))return;const l=e.target.closest(".b-ln");if(!l)return;const i=+l.dataset.i;pen.on=pen.on===i?null:i;hi(pen.on)});
+
+/* ==========================================================
+   Routing: #ask  #mixtapes  #mix-<n>  #call  #call-<id>
+   ========================================================== */
+function go(h,changed){
+ h=h||"";const instant=!!changed;let m;
+ let c;
+ if((c=/^critique-([\w-]+)$/.exec(h))){attach(c[1].replace(/^(splice|world)-/,""),!changed);scrollTo({top:0,behavior:instant||reduced()?"auto":"smooth"})}
+ else if(h==="critique"){detach();scrollTo(0,0)}
+ else if(h==="booth"&&changed)scrollTo(0,0);
+ else if(h==="ask")scrollTo({top:0,behavior:instant||reduced()?"auto":"smooth"});
+ else if(h==="mixtapes")scrollTo2($("b-mixtapes"),instant);
+ else if(h==="call")scrollTo2($("b-call"),instant);
+ else if((m=/^mix-([\w-]+)$/.exec(h))){const i=mixIndex(m[1]);if(i>=0&&i<MIX.length){openMix(i,{instant:true});scrollTo2($("b-mixtapes"),instant)}}
+ else if((m=/^call-([\w-]+)$/.exec(h))){if(CALLS[m[1]]){drawCall(m[1]);scrollTo2($("b-call"),instant)}}}
+
+/* ---------- start ---------- */
+/* the browser jumps to the element named #booth once the page has loaded; the Booth opens at its top */
+addEventListener("load",()=>requestAnimationFrame(()=>{if(!root.hidden&&/^#?booth$/.test(location.hash))scrollTo(0,0)}));
+setSource("rack",{quiet:true});
+buildShelf(0);
+drawCall(sel);
+let wasPhone=phone();
+matchMedia("(max-width:640px)").addEventListener("change",()=>{
+ if(phone()===wasPhone)return;wasPhone=phone();
+ buildShelf(cur);drawCall(sel);warmFor=0;warm()});
+let rz=0;
+const rejoin=()=>{if(!root.hidden){joinM();joinC()}};
+addEventListener("resize",()=>{rejoin();dust();clearTimeout(rz);rz=setTimeout(()=>{warmFor=0;warm()},250)});
+shelf.addEventListener("scroll",joinM,{passive:true});pen.prog.addEventListener("scroll",joinC,{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{rejoin();warmFor=0;warm()});
+addEventListener("load",rejoin);
+addEventListener("hbview",e=>{const d=e.detail;if(d.view==="booth"){go(d.hash,d.changed);rejoin();warm()}else stopPlay()});
+if(!root.hidden){go(location.hash.replace(/^#/,""),true);warm()}
+requestAnimationFrame(cone);
+window.BOOTH={attach,detach,ask,setSource,openMix:i=>openMix(i),selectCall:drawCall,go};
+})();
+
+</script>
+<link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
+<script src="shared/app-phone.js" defer></script>
+<link rel="stylesheet" href="shared/app-desk.css" media="(min-width:641px)">
+<script src="shared/app-desk.js" defer></script>
+</body>
+</html>

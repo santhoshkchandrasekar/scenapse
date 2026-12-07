@@ -1,0 +1,1039 @@
+/* Scenapse V3, phone app layer. Loaded only at max-width 640px, so desktop is untouched.
+   System: 16px margins, 8px grid. Five sizes: 30 page, 22 section, 17 item, 15 body, 13 caption.
+   Belonging comes from tonal surfaces (no hairlines, no shadows, no glow) and tight section rhythm. */
+:root{
+  --a-surface:#1E1113; --a-surface2:#2B181C; --a-hair:transparent; --a-hair2:rgba(243,227,224,.22);
+  --a-r:16px; --a-r-sm:12px; --a-pad:16px; --a-mut:rgba(243,227,224,.66);
+  --p-gap:32px; --p-m:16px;
+}
+:root.lights{
+  --a-surface:#FBF2EC; --a-surface2:#EFD3C8; --a-hair:transparent; --a-hair2:rgba(42,10,16,.24); --a-mut:#6E4A43;
+}
+
+/* ---------- top: no logo band. The page opens on a velvet wash that melts into the room, like an album header ---------- */
+.sc-bar{ background:none!important; box-shadow:none!important }
+.sc-bar::before{ display:none!important }
+.sc-bar .sc-mark{ display:none!important }
+body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.55) 120px,rgba(122,20,34,0) 380px)!important; background-repeat:no-repeat!important }
+
+/* ---------- type ---------- */
+.sc-h{ font-size:22px!important; line-height:1.15!important; letter-spacing:-.02em!important; margin:0 0 12px!important; gap:10px!important }
+.sc-h .sc-ic{ width:20px!important; height:20px!important }
+.sc-stage .sc-h.hero{ font-size:30px!important; letter-spacing:-.03em!important; line-height:1.05!important }
+.sc-tag{ font:500 13px/1 "Instrument Sans",system-ui,sans-serif!important; letter-spacing:0!important; text-transform:none!important; box-shadow:none!important; padding:0!important; height:auto!important; opacity:.7 }
+.sc-app small, .sc-meta, .dk-m, .pl, .cbtn, .dv, .chp .st{ font-family:"Instrument Sans",system-ui,sans-serif!important; text-transform:none!important; letter-spacing:0!important; font-size:13px!important; font-weight:500!important }
+
+/* ---------- section rhythm ---------- */
+.rsec{ margin-top:var(--p-gap)!important }
+
+/* ---------- chips: filters and small choices only ---------- */
+.sc-seg{ background:none!important; box-shadow:none!important; padding:0!important; gap:8px!important; display:flex!important; border-radius:0!important }
+.sc-seg button{ flex:none!important; height:34px!important; padding:0 14px!important; border-radius:99px!important; background:var(--a-surface2)!important; color:var(--a-fg)!important; font:600 14px/1 "Instrument Sans",system-ui,sans-serif!important }
+.sc-seg button[aria-pressed="true"], .sc-seg button[aria-selected="true"]{ background:var(--a-fg)!important; color:var(--a-ground)!important }
+.sc-chip{ min-height:36px!important; padding:0 13px!important; background:var(--a-surface2)!important; box-shadow:none!important; font-size:14px!important }
+.sc-chip.on, .sc-chip[aria-pressed="true"]{ background:var(--a-fg)!important; color:var(--a-ground)!important }
+
+/* ---------- cards ---------- */
+.sc-card{ box-shadow:none!important; border-radius:var(--a-r)!important }
+
+/* ---------- Room: the stage ---------- */
+#v-rack > .sc-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 34%,#1A0A0D 72%,var(--a-ground) 100%)!important; box-shadow:none!important; padding-bottom:8px!important }
+:root.lights #v-rack > .sc-stage{ background:linear-gradient(180deg,#7A1422 0,#9A3A3C 30%,#E3B9AB 66%,var(--a-ground) 100%)!important }
+.room-prop .rp-wall, .room-prop .rp-shelf, .room-prop .rp-skirt, .room-prop .rp-glow{ display:none!important }
+.sc-stage .sc-h.hero{ color:#F3E3E0!important }
+.nxh{ margin-bottom:14px!important }
+.ap-sub{ font:700 17px/1.2 "Instrument Sans",system-ui,sans-serif; letter-spacing:-.01em; color:var(--a-fg); margin:22px 0 10px; }
+#v-rack > .sc-stage .ap-sub{ color:#F3E3E0 }
+:root.lights #v-rack > .sc-stage .ap-sub{ color:#2A0A10 }
+.kas{ filter:none!important }
+
+/* ---------- Room: Rack ---------- */
+.rhead{ display:flex!important; align-items:center!important; gap:10px!important; margin:0 0 12px!important; min-height:0!important; height:auto!important }
+.rhead .sc-h{ margin:0!important; flex:1 }
+.insight{ display:flex!important; gap:10px!important; align-items:flex-start!important; margin:0 0 12px!important; padding:14px 16px!important; border-radius:16px!important; background:var(--ai-wash,var(--a-surface))!important; white-space:normal!important }
+.insight::after{ display:none!important }
+.insight .ins-ic{ margin-top:3px; flex:none }
+.insight .ins-t{ white-space:normal!important; overflow:visible!important; font-size:17px!important; line-height:1.3!important; max-width:none!important; flex:1!important }
+#rslot{ margin:0 0 12px!important }
+.rack{ gap:8px!important }
+.spine{ min-height:60px!important; padding:9px 14px 9px 18px!important; border-radius:10px!important; box-shadow:none!important; gap:14px!important }
+.spine strong{ font-size:17px!important }
+.spine .wl{ width:30px!important; height:30px!important }
+
+/* ---------- Room: CritAIsism ---------- */
+.critsec{ background:none!important; padding:0!important; margin-left:0!important; margin-right:0!important; border-radius:0!important; overflow:visible!important }
+.critsec::before{ display:none!important }
+.critsec .crh{ margin-bottom:12px!important }
+.critsec .crg{ width:auto!important; height:auto!important; background:none!important; box-shadow:none!important }
+.critsec .crg .sc-ic{ width:22px!important; height:22px!important }
+.critsec .crow{ margin:0 -16px!important; padding:0 16px 4px!important; gap:10px!important }
+.crit.sc-card{ background:var(--ai-wash,var(--a-surface)),var(--a-surface)!important; padding:16px!important; border-radius:16px!important }
+.crit .cq{ font-size:22px!important; line-height:1.15!important }
+.crit .ca{ font-size:17px!important; line-height:1.3!important }
+.crit .cf{ border:0!important; padding-top:10px!important; margin-top:10px!important }
+.crit .cbtn{ font-weight:600!important; padding:0 8px!important }
+.cslot.more{ border:0!important; background:var(--a-surface)!important; border-radius:16px!important }
+
+/* ---------- Room: Your Room ---------- */
+.pstrip{ padding:6px 16px 14px!important; border-radius:16px!important; box-shadow:none!important }
+.prow{ border:0!important; padding:10px 0 6px!important; gap:8px!important }
+.pl{ opacity:.75 }
+.pline{ margin-top:8px!important; font-size:15px!important }
+
+/* ---------- pass 3 ---------- */
+#v-rack > .sc-stage{ padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important }
+.nxh{ margin-bottom:6px!important }
+.sc-h{ color:var(--a-fg)!important }
+.sc-h > .sc-ic, .sc-h > svg, .critsec .crg{ color:var(--a-head) }
+.crit.sc-card, .cslot.more{ height:auto!important; min-height:0!important; align-self:stretch }
+.crit .cf{ min-height:0!important }
+.crow{ align-items:stretch!important }
+.crit.sc-card{ display:flex!important; flex-direction:column!important; justify-content:flex-start!important; gap:8px!important }
+.crit .cf{ margin-top:6px!important; padding-top:0!important }
+.crit .ct{ margin-bottom:2px!important }
+
+/* ---------- no lines anywhere: quiet buttons become tonal ---------- */
+:root, :root.lights{ --a-hair2:transparent }
+.sc-btn.ghost{ background:var(--a-surface2)!important; box-shadow:none!important }
+.sc-btn.sm{ height:40px!important }
+.sc-tabs a .sc-tw, .sc-tw{ text-transform:none!important; letter-spacing:0!important; font:700 14px/1 "Instrument Sans",system-ui,sans-serif!important }
+
+/* ---------- House ---------- */
+.h-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 220px,#1A0A0D 420px,var(--a-ground) 640px)!important; box-shadow:none!important; padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important; }
+:root.lights .h-stage{ background:linear-gradient(180deg,#7A1422 0,#9A3A3C 200px,#E3B9AB 420px,var(--a-ground) 640px)!important }
+.h-stage .sc-h{ font-size:30px!important; letter-spacing:-.03em!important; color:#F3E3E0!important; margin-bottom:14px!important }
+.h-spine{ box-shadow:none!important }
+.h-gl b, .h-wv-hd small, .mono, .h-detail q i, .h-winding{ font-family:"Instrument Sans",system-ui,sans-serif!important; text-transform:none!important; letter-spacing:0!important; font-size:13px!important; font-weight:600!important }
+.h-chips .sc-chip{ min-height:44px!important; border-radius:12px!important; background:rgba(0,0,0,.16)!important }
+.h-insight, #h-insight{ font-size:17px!important; line-height:1.3!important }
+.h-wv{ padding-top:8px!important; padding-bottom:16px!important }
+.h-wvl{ padding:4px 14px!important }
+.h-wv-it{ border:0!important }
+.h-wv-hd strong{ font-size:17px!important }
+.h-wv-ln{ font-size:15px!important }
+
+/* ---------- Booth ---------- */
+#booth .b-room, #booth .b-evm, #booth .b-trace, #booth .b-cs-m, #booth .b-pom, #booth .b-lt{ font-family:"Instrument Sans",system-ui,sans-serif!important; text-transform:none!important; letter-spacing:0!important; font-size:13px!important; font-weight:500!important }
+#booth .b-sheet, #booth .b-deck, #booth .b-lines, #booth .b-ln, #booth .b-tr{ border-color:transparent!important }
+#booth .b-ln, #booth .b-tr{ min-height:56px }
+
+/* ---------- Cassette page ---------- */
+.sc-app #card.sc-card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+.sc-app #card .tix,.sc-app #card .line-u,.sc-app #card .rvx-cap,.sc-app #card .tile,.sc-app #card button.bub{background:var(--a-surface)!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
+.sc-app #card button.bub{border-radius:16px 16px 16px 4px!important}
+.sc-app #card .bub.none{box-shadow:none!important;background:none!important;padding-left:0!important}
+.sc-app #card .bub.none q,.sc-app #card .bub.none q b{font:500 13px/1.35 "Instrument Sans",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--a-mut)!important}
+.sc-app .st-top .back span,.sc-app #card .fact dt,.sc-app #card .line-u > b,.sc-app #card .cq > i,.sc-app #card p.cred,.sc-app #card p.k > b,.sc-app #card .th .k{font-family:"Instrument Sans",system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
+.sc-app #card p.cred{font-weight:500!important;color:var(--a-mut)!important}
+.sc-app #card li > time,.sc-app #card .trk .e,.sc-app #card .chips .sc-chip{font-family:"Instrument Sans",system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}
+.sc-app #card li > time,.sc-app #card .trk .e{font-size:13px!important}
+.sc-app #card .chips .sc-chip{font-size:14px!important;font-weight:600!important}
+.sc-app #card .cq.s{border-color:transparent!important}
+.sc-app #card .stub{box-shadow:none!important}
+.sc-app #card .who i:not(.me){background:var(--a-surface2)!important}
+.sc-app .st-top .back{color:var(--a-fg)!important;opacity:.8}
+.sc-app #card .ex{gap:8px!important}
+.sc-app #card .tix + .line-u{margin-top:8px!important}
+
+/* ---------- House and Booth touch-ups ---------- */
+.sc-app #h-deck .sc-btn.ghost,.sc-app #h-open{background:rgba(0,0,0,.18)!important;box-shadow:none!important}
+.sc-app #booth *{border-top-color:transparent!important;border-bottom-color:transparent!important}
+.sc-app #b-stage{box-shadow:none!important}
+
+/* =====================================================================
+   PASS 2: one rhythm, fewer boxes, calmer base
+   margin 16 | heading to content 12 | section to section 36
+   ===================================================================== */
+:root{--ap-m:16px;--ap-hc:12px;--ap-sec:36px;--a-surface:#1B1516!important;--a-surface2:#282021!important}
+:root.lights,:root.lights body{--a-ground:#FAF1EB!important;--bg:#FAF1EB!important;--paper:#FAF1EB!important;--tabfade:#FAF1EB!important;--a-surface:#FFFFFF!important;--a-surface2:#F1E2DA!important}
+:root.lights body{background:#FAF1EB!important}
+
+/* page tops: short clean wash */
+#v-rack > .sc-stage,.h-stage{background:linear-gradient(180deg,#5C101F 0,#4A0E1A 56px,#33101A 128px,#1F0C10 210px,#150A0C 280px,var(--a-ground) 350px)!important}
+:root.lights #v-rack > .sc-stage,:root.lights .h-stage{background:linear-gradient(180deg,#F4C3AF 0,#F6D2C2 90px,#F8E2D7 200px,var(--a-ground) 330px)!important}
+:root.lights .nxh h1,:root.lights .nxh .sc-h,:root.lights .h-stage .sc-h,:root.lights .ap-sub{color:#2A0A10!important}
+
+/* gutters */
+.sc-app .sc-wrap{padding-left:var(--ap-m)!important;padding-right:var(--ap-m)!important}
+
+/* headings: same size, same gap below, same gap above */
+.sc-app .sc-h{font-size:22px!important;line-height:1.15!important;letter-spacing:-.02em!important;margin:0 0 var(--ap-hc)!important;gap:8px!important}
+.sc-app .nxh .sc-h,.sc-app .nxh h1,.sc-app .h-stage h1.sc-h,.sc-app #b-ask-t{font-size:30px!important;letter-spacing:-.03em!important}
+.sc-app .sc-h .sc-tag{font-size:12px!important;opacity:.6;margin-left:2px!important}
+.sc-app .rsec{margin-top:var(--ap-sec)!important}
+.sc-app .sc-sec{padding-top:var(--ap-sec)!important;padding-bottom:0!important}
+.sc-app .rhead{margin-bottom:var(--ap-hc)!important;align-items:center!important}
+.sc-app .rhead .sc-h{margin:0!important}
+
+/* Room top */
+.sc-app .nx{gap:0!important}
+.sc-app .nxh{margin:0 0 var(--ap-hc)!important;padding:0!important;min-height:0!important;height:auto!important}
+.sc-app .ap-sub{margin:28px 0 var(--ap-hc)!important}
+.sc-app .nxs{padding-top:0!important;padding-bottom:0!important}
+#v-rack > .sc-stage{padding-bottom:0!important}
+
+/* ---- crafted: the Rack line as a cassette label ---- */
+.sc-app .insight{background:#F3E3E0 linear-gradient(180deg,#7A1422 0 5px,#F3E3E0 5px 7px,#FFB08E 7px 9px,transparent 9px)!important;border-radius:5px!important;padding:21px 14px 12px!important;margin:0 0 var(--ap-hc)!important;align-items:baseline!important;gap:8px!important}
+.sc-app .insight .ins-ic{color:#B5481F!important;margin-top:0!important;align-self:center}
+.sc-app .insight .ins-t{font:italic 400 22px/1.15 "Instrument Serif",Georgia,serif!important;letter-spacing:0!important;background:none!important;-webkit-text-fill-color:#2A0A10!important;color:#2A0A10!important;padding:0!important}
+:root.lights .sc-app .insight{background:#7A1422 linear-gradient(180deg,#F3E3E0 0 5px,#7A1422 5px 7px,#FFB08E 7px 9px,transparent 9px)!important}
+:root.lights .sc-app .insight .ins-t{-webkit-text-fill-color:#F8E9E4!important;color:#F8E9E4!important}
+:root.lights .sc-app .insight .ins-ic{color:#FFB08E!important}
+
+/* quieter header action */
+.sc-app .rhead .crq{background:none!important;box-shadow:none!important;padding:0!important;height:32px!important;min-height:0!important}
+.sc-app .rhead .crq::before,.sc-app .rhead .crq::after{display:none!important}
+
+/* Rack spines: flat colour, no gloss */
+.sc-app .rack .spine{background:var(--sh-spine)!important;border-radius:8px!important}
+
+/* CritAIsism cards: plain surface */
+.sc-app .crit.sc-card,.sc-app .cslot.more{background:var(--a-surface)!important}
+
+/* Your Room: no box, rows on the ground */
+.sc-app .pstrip.sc-card{background:none!important;padding:0!important;border-radius:0!important}
+.sc-app .prow{padding:0 0 20px!important}
+.sc-app .prow .pl{font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;color:var(--a-mut)!important}
+.sc-app .pline{margin:0!important;padding:0!important}
+
+/* House: World's View as a plain list */
+.sc-app #h-wvl{background:none!important;padding:0!important;border-radius:0!important}
+.sc-app .h-wv-row{padding:0 0 20px!important}
+.sc-app .h-wv{padding-bottom:0!important}
+
+/* House couch: an audience cut out of the foot of the panel */
+.sc-app #h-prop{display:none!important}
+.sc-app .h-stage{padding-bottom:0!important}
+.sc-app .h-stage .sc-wrap{position:relative}
+.sc-app #h-screen{padding-bottom:84px!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+.ap-couch{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;display:block;pointer-events:none;color:var(--a-ground)}
+.ap-couch *{fill:currentColor}
+
+/* Booth: bar and lists on the ground */
+.sc-app #b-stage{background-color:var(--a-ground)!important;padding-bottom:0!important}
+.sc-app #b-obj.sc-card{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+.sc-app #b-ans{background:var(--a-surface)!important;border-radius:16px!important;padding:16px 0 16px!important;margin-top:var(--ap-hc)!important}
+.sc-app #b-ans .b-sh-top,.sc-app #b-ans #b-trace{padding-left:16px!important;padding-right:16px!important}
+.sc-app #b-qs{margin-top:var(--ap-hc)!important;padding-left:0!important}
+.sc-app .b-panel.sc-card{background:none!important;padding:0!important;border-radius:0!important;margin-top:var(--ap-hc)!important}
+.sc-app .b-shelf,.sc-app .b-posters{padding-left:var(--ap-m)!important}
+.ap-couch{z-index:4}
+.sc-app .b-panel::before,.sc-app .b-panel::after,.sc-app .b-decks::before,.sc-app .b-nub,.sc-app .b-shelf li::after{display:none!important}
+.sc-app .b-shelf,.sc-app .b-posters,.sc-app #h-rack{margin-left:calc(-1*var(--ap-m))!important;margin-right:calc(-1*var(--ap-m))!important;padding-left:var(--ap-m)!important}
+.sc-app #h-screen{padding-bottom:104px!important}
+.sc-app .h-wv{padding-top:20px!important}
+
+/* ---- the Rack line as the headline of the Rack (replaces the label strip) ---- */
+.sc-app .insight,:root.lights .sc-app .insight{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:10px 7px!important;background:none!important;border-radius:0!important;padding:8px 0 12px!important;margin:0 0 var(--ap-hc)!important}
+.sc-app .insight .ins-ic,:root.lights .sc-app .insight .ins-ic{color:var(--ai-ink)!important;width:15px!important;height:15px!important}
+.sc-app .insight .ap-cap{font:600 13px/1 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut)}
+.sc-app .insight .ap-cap b{color:var(--ai-ink);font-weight:700}
+.sc-app .insight .ap-cap i{font-style:normal;font-weight:500;color:var(--a-mut);margin-left:4px}
+.sc-app .insight .ins-t,:root.lights .sc-app .insight .ins-t{grid-column:1/-1!important;font:italic 400 38px/1.02 "Instrument Serif",Georgia,serif!important;letter-spacing:-.012em!important;text-wrap:balance;-webkit-text-fill-color:var(--a-fg)!important;color:var(--a-fg)!important;background:none!important}
+
+/* ---- the Rack line is the CritAIque call: press, "Ask CritAIque?", press again ---- */
+.sc-app .rhead #rcrq{display:none!important}
+.ins-ov{display:none!important}
+.sc-app .insight{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+.sc-app .insight:active{transform:scale(.985)}
+.sc-app .insight .ins-t{transition:color .2s,-webkit-text-fill-color .2s}
+.sc-app .insight .ap-ask{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;height:0;margin-top:-10px;padding:0 16px 0 18px;border-radius:999px;background:#C8283E;color:#FFF3EE;font:700 15px/1 "Instrument Sans",system-ui,sans-serif;opacity:0;overflow:hidden;transform:translateY(-6px);transition:height .26s cubic-bezier(.2,.8,.2,1),margin-top .26s cubic-bezier(.2,.8,.2,1),opacity .18s,transform .26s cubic-bezier(.2,.8,.2,1)}
+:root.lights .sc-app .insight .ap-ask{background:#7A1422}
+.sc-app .insight .ap-ask b{font-weight:700;color:#FFD9B8}
+.sc-app .insight.ap-on .ap-ask{height:44px;margin-top:2px;opacity:1;transform:none}
+.sc-app .insight.ap-on .ins-t,:root.lights .sc-app .insight.ap-on .ins-t{-webkit-text-fill-color:var(--ai-ink)!important;color:var(--ai-ink)!important}
+@media (prefers-reduced-motion:reduce){.sc-app .insight,.sc-app .insight .ap-ask{transition:none}}
+.sc-app .insight .ap-cap::after{content:"\203A";margin-left:6px;font-size:16px;line-height:0;color:var(--ai-ink)}
+.sc-app .insight.ap-on .ap-cap::after{opacity:0}
+
+/* =====================================================================
+   PASS 3: stencils. One size per kind of thing, everywhere.
+   page title 30/700 | section 22/700 | sub 17/700 | row title 16/700 | label 13/600 | body 15
+   primary CTA 48 | secondary CTA 40 | chip 36 | info 20 | card radius 16, padding 16
+   ===================================================================== */
+/* CTAs */
+.sc-app .sc-btn,.sc-app #wind2.rvx-btn.main{height:48px!important;min-height:48px!important;padding:0 22px!important;border-radius:999px!important;font:700 15px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important}
+.sc-app .sc-btn.sm,.sc-app .sc-btn.ghost,.sc-app #h-open,.sc-app #h-crit{height:40px!important;min-height:40px!important;padding:0 16px!important;font-size:14px!important}
+.sc-app .st-top #crit{padding:0!important;width:40px!important}
+.sc-app .sc-shk.in-row{width:48px!important;height:48px!important}
+/* chips and filters */
+.sc-app .sc-seg button,.sc-app .sc-chip:not(.h-chips .sc-chip){height:36px!important;min-height:36px!important;padding:0 14px!important;border-radius:999px!important;font:600 14px/1 "Instrument Sans",system-ui,sans-serif!important}
+.sc-app .sc-i{width:20px!important;height:20px!important}
+/* titles */
+.sc-app .sc-h.hero,.sc-app .nxh .sc-h{font-weight:700!important}
+.sc-app .st-top .ttl{font-size:30px!important}
+.sc-app .b-film{font:700 16px/1.2 "Instrument Sans",system-ui,sans-serif!important;font-style:normal!important;letter-spacing:-.005em!important}
+.sc-app .h-wv-hd strong,.sc-app .spine strong{font:700 16px/1.2 "Instrument Sans",system-ui,sans-serif!important}
+.sc-app .h-wv-hd small,.sc-app .spine small,.sc-app .b-trh .sc-meta,.sc-app .b-did,.sc-app .b-cs-m,.sc-app .b-now{font:500 13px/1.35 "Instrument Sans",system-ui,sans-serif!important;color:var(--a-mut)!important;letter-spacing:0!important}
+/* cards */
+.sc-app .b-evc,.sc-app .b-po,.sc-app .crit.sc-card,.sc-app .cslot.more{border-radius:16px!important}
+
+/* ---- header: Ready to WIRE sits top left on every tab; the right is for the lamp or projector ---- */
+.ap-rdy{position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border:0;border-radius:999px;background:rgba(255,255,255,.09);color:#F3E3E0;font:600 13px/1 "Instrument Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.ap-rdy svg{width:15px;height:15px;flex:none}
+.ap-rdy b{font-weight:600}
+.ap-rdy::before{content:"";width:7px;height:7px;border-radius:50%;background:#7BD88F;box-shadow:0 0 0 3px rgba(123,216,143,.18)}
+.ap-rdy.live::before{background:#FF5A6E;box-shadow:0 0 0 3px rgba(255,90,110,.22)}
+:root.lights .ap-rdy{background:rgba(255,255,255,.62);color:#2A0A10}
+:root.lights .ap-rdy::before{background:#1E8E4A;box-shadow:0 0 0 3px rgba(30,142,74,.16)}
+html.imm-ui .ap-rdy{display:none}
+.sc-app #b-stage{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important}
+.sc-app #b-ask-t{min-height:0!important;height:auto!important;align-items:center!important}
+.sc-app .b-top{gap:var(--ap-hc)!important;margin-bottom:var(--ap-hc)!important}
+.sc-app #b-stage .b-lamp{translate:0 -62px}
+
+/* ---- World's View: the seats sit under the list, never behind it ---- */
+.sc-app .h-wv{padding-bottom:128px!important}
+.sc-app .h-wv-row:last-child,.sc-app .h-wv-it:last-child .h-wv-row{padding-bottom:0!important}
+
+/* ---- Mixtapes: one player, then its scenes ---- */
+.sc-app .b-dk.is-on{display:flex!important;flex-direction:column!important}
+.sc-app .b-jc-body{display:contents!important}
+.sc-app .b-jc-r{order:1;display:block!important;background:var(--a-surface)!important;border-radius:16px 16px 0 0!important;padding:16px 16px 0!important;margin:0!important}
+.sc-app .b-jc-r .b-reel{height:112px!important;margin:0!important}
+.sc-app .b-jc-r .b-reel svg{height:100%!important;width:auto!important;max-width:100%!important;display:block;margin:0 auto}
+.sc-app .b-now{margin:12px 0 0!important;text-align:center!important;color:var(--a-fg)!important;font-weight:600!important}
+.sc-app .b-deck{order:2;background:var(--a-surface)!important;border-radius:0 0 16px 16px!important;padding:14px 16px 16px!important;margin:0!important;display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:0 14px!important}
+.sc-app .b-deck .b-play{height:40px!important;min-height:40px!important;padding:0 16px!important;font-size:14px!important}
+.sc-app .b-deck .b-strip{padding-top:16px!important;padding-bottom:0!important}
+.sc-app .b-tl{order:3;margin:20px 0 0!important}
+.sc-app .b-tl::before{content:"Scenes on this tape";display:block;font:600 13px/1 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut);margin:0 0 4px}
+.sc-app .b-trmini{display:none!important}
+.sc-app .b-trn{display:block!important;width:24px!important;font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;font-variant-numeric:tabular-nums;color:var(--a-mut)!important;letter-spacing:0!important}
+.sc-app .b-trb{min-height:56px!important;height:auto!important;padding:8px 0!important;gap:12px!important;align-items:center!important}
+.sc-app .b-tr{min-height:0!important;height:auto!important}
+.sc-app .b-trh{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 8px!important}
+
+.sc-app .b-trb{grid-template-columns:24px minmax(0,1fr)!important;column-gap:12px!important;padding-left:0!important}
+
+/* PASS 3 fixes from measurement */
+.sc-app .sc-bar .ap-rdy{font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;height:32px!important;padding:0 13px 0 10px!important;background:rgba(255,255,255,.09)!important;border-radius:999px!important;color:#F3E3E0!important}
+:root.lights .sc-app .sc-bar .ap-rdy{background:rgba(42,10,16,.06)!important;color:#2A0A10!important}
+.sc-app .b-top{gap:0!important}
+.sc-app #b-qs{margin-left:calc(-1*var(--ap-m))!important;margin-right:calc(-1*var(--ap-m))!important;padding-left:var(--ap-m)!important;padding-right:var(--ap-m)!important}
+.sc-app #b-qs,.sc-app .b-shelf,.sc-app .b-posters,.sc-app .nxs,.sc-app #h-rack,.sc-app .crow,.sc-app .b-evs{scroll-padding-inline:var(--ap-m)!important}
+.sc-app .h-wv{padding-top:var(--ap-sec)!important}
+.sc-app .spine small,:root.lights .sc-app .spine small{color:rgba(255,246,240,.74)!important}
+
+/* =====================================================================
+   PASS 4
+   ===================================================================== */
+:root{--ap-top:calc(env(safe-area-inset-top,0px) + 76px);--ap-hc:8px;
+  --ap-wash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#170A0C 260px,var(--a-ground) 340px)}
+:root.lights{--ap-wash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#F9EBE3 260px,var(--a-ground) 340px)}
+
+/* one top for every tab */
+#v-rack > .sc-stage,.h-stage,.sc-app #b-stage,:root.lights #v-rack > .sc-stage,:root.lights .h-stage,:root.lights .sc-app #b-stage{background:var(--ap-wash)!important;background-color:var(--a-ground)!important;padding-top:var(--ap-top)!important}
+.sc-app #b-stage .b-lamp{translate:0 -44px}
+.ap-rdy{display:none!important}
+
+/* ---- Ready to WIRE ---- */
+.ap-wire{position:absolute;z-index:66;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);border-radius:24px;
+  background:rgba(255,236,230,.09);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);color:#F7EAE6;
+  transition:background-color .3s,box-shadow .3s,border-radius .3s}
+:root.lights .ap-wire{background:rgba(255,255,255,.66);color:#2A0A10}
+.ap-wire.on{background:#24090F;box-shadow:0 24px 48px -20px rgba(0,0,0,.75);border-radius:22px}
+:root.lights .ap-wire.on{background:#FFFDFB;box-shadow:0 24px 48px -22px rgba(42,10,16,.4)}
+.ap-wh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ap-wh:focus-visible{outline:2px solid #FFB08E;outline-offset:2px;border-radius:24px}
+.ap-lt{position:relative;width:8px;height:8px;border-radius:50%;background:#7BD88F;flex:none}
+.ap-lt::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:#7BD88F;opacity:.25;animation:ap-br 2.4s ease-in-out infinite}
+:root.lights .ap-lt,:root.lights .ap-lt::after{background:#1E8E4A}
+.ap-wire.live .ap-lt,.ap-wire.live .ap-lt::after{background:#FF5A6E}
+@keyframes ap-br{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1);opacity:0}}
+.ap-wt{flex:1;font:700 15px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-devs{display:flex;gap:6px;transition:opacity .2s}
+.ap-dev{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,236,230,.1)}
+:root.lights .ap-dev{background:rgba(122,20,34,.08)}
+.ap-dev svg{width:14px;height:14px;padding:0!important;background:none!important;border-radius:0!important;color:currentColor}
+.ap-cv{flex:none;opacity:.7;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ap-wire.on .ap-cv{transform:rotate(180deg)}
+.ap-wire.on .ap-devs{opacity:0}
+.ap-wb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.2,.8,.2,1)}
+.ap-wire.on .ap-wb{grid-template-rows:1fr}
+.ap-wb>div{overflow:hidden;min-height:0}
+.ap-wl{list-style:none;margin:0;padding:2px 8px 10px;display:grid;gap:2px}
+.ap-wl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px;border-radius:14px;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.ap-wire.on .ap-wl li{opacity:1;transform:none}
+.ap-wire.on .ap-wl li:nth-child(2){transition-delay:.04s}
+.ap-wire.on .ap-wl li:nth-child(3){transition-delay:.08s}
+.ap-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#7A1422;color:#F3E3E0}
+.ap-ic svg{width:20px;height:20px;padding:0!important;background:none!important}
+.ap-nm b{display:block;font:600 15px/1.25 "Instrument Sans",system-ui,sans-serif}
+.ap-nm small{display:block;font:500 13px/1.3 "Instrument Sans",system-ui,sans-serif;opacity:.62}
+.ap-wl em{font:600 13px/1 "Instrument Sans",system-ui,sans-serif;font-style:normal;color:#7BD88F;display:inline-flex;align-items:center;gap:6px}
+.ap-wl em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+:root.lights .ap-wl em{color:#1E8E4A}
+.ap-wscrim{position:fixed;inset:0;z-index:65;background:rgba(8,1,3,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+:root.lights .ap-wscrim{background:rgba(42,10,16,.18)}
+html.ap-wire-on .ap-wscrim{opacity:1;pointer-events:auto}
+html.imm-ui .ap-wire{display:none}
+@media (prefers-reduced-motion:reduce){.ap-wb,.ap-wl li,.ap-cv,.ap-lt::after{transition:none;animation:none}}
+
+/* the three dots hold only House lights and Signed in */
+.sc-app .sc-end .sc-rdw{display:none!important}
+.sc-app .sc-end .sc-lseg{border-top:0!important;padding-top:0!important}
+.sc-app .sc-end .sc-who{border-top:0!important}
+
+/* ---- one segmented control (Booth source, Splice Us / World) ---- */
+.sc-app #b-src,.sc-app .h-seg,.sc-app .h-ctl .sc-seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;padding:3px!important;border-radius:12px!important;background:var(--a-surface)!important;width:100%!important}
+.sc-app #b-src button,.sc-app .h-ctl .sc-seg button{height:34px!important;min-height:34px!important;border-radius:9px!important;background:transparent!important;color:var(--a-fg)!important;font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;justify-content:center!important;box-shadow:none!important;padding:0 8px!important}
+.sc-app #b-src button[aria-pressed="true"],.sc-app .h-ctl .sc-seg button[aria-pressed="true"]{background:rgba(255,240,235,.14)!important}
+:root.lights .sc-app #b-src button[aria-pressed="true"],:root.lights .sc-app .h-ctl .sc-seg button[aria-pressed="true"]{background:#FFFFFF!important}
+:root.lights .sc-app #b-src,:root.lights .sc-app .h-ctl .sc-seg{background:rgba(122,20,34,.07)!important}
+.sc-app #h-deck .h-ctl .sc-seg{background:rgba(0,0,0,.2)!important}
+.sc-app #h-deck .h-ctl .sc-seg button{color:#F3E3E0!important}
+.sc-app #h-deck .h-ctl .sc-seg button[aria-pressed="true"]{background:rgba(255,240,235,.18)!important}
+
+/* ---- Booth: one field with send inside it ---- */
+.sc-app #b-form{display:block!important;position:relative!important;margin-top:var(--ap-hc)!important}
+.sc-app #b-form .b-box{height:52px!important;min-height:52px!important;border-radius:26px!important;background:var(--a-surface)!important;box-shadow:none!important;padding:0 100px 0 18px!important}
+:root.lights .sc-app #b-form .b-box{background:#FFFFFF!important}
+.sc-app #b-form .b-lens{display:none!important}
+.sc-app #b-fld{font:500 16px/1 "Instrument Sans",system-ui,sans-serif!important;padding:0!important;height:52px!important}
+.sc-app #b-mic{position:absolute!important;right:54px!important;top:4px!important;width:44px!important;height:44px!important}
+.sc-app #b-go{position:absolute!important;right:6px!important;top:6px!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;justify-content:center!important}
+.sc-app #b-go .b-gt{display:none!important}
+.sc-app #b-go #b-goi,.sc-app #b-go #b-goi svg{display:block!important;width:18px!important;height:18px!important;animation:none!important}
+/* suggestions: quiet prompts */
+.sc-app #b-qs{gap:6px!important;margin-top:10px!important}
+.sc-app #b-qs .sc-chip{height:32px!important;min-height:32px!important;padding:0 12px!important;font:500 13px/1 "Instrument Sans",system-ui,sans-serif!important;background:transparent!important;color:var(--a-mut)!important;box-shadow:inset 0 0 0 1px rgba(255,236,230,.14)!important}
+:root.lights .sc-app #b-qs .sc-chip{box-shadow:inset 0 0 0 1px rgba(42,10,16,.14)!important}
+.sc-app #b-qs .sc-chip[aria-pressed="true"]{color:var(--a-fg)!important;background:var(--a-surface)!important;box-shadow:none!important}
+/* answer: save is an icon, the headline is the highlight */
+.sc-app #b-ans{margin-top:20px!important}
+.sc-app #b-sv{position:absolute!important;right:12px;top:12px;margin:0!important;z-index:2;flex-direction:row-reverse}
+.sc-app #b-ans{position:relative}
+.sc-app #b-sv .b-save{width:40px!important;padding:0!important;justify-content:center!important;background:transparent!important}
+.sc-app #b-sv .b-save span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sc-app #b-sv .b-save[aria-pressed="true"]{color:#FFB08E!important}
+.sc-app #b-sv .b-room{font:600 13px/40px "Instrument Sans",system-ui,sans-serif!important;color:var(--ai-ink)!important;margin-right:4px}
+.sc-app #b-ans .b-sh-top{padding-right:56px!important}
+
+/* ---- AI highlight lines: one style everywhere ---- */
+.sc-app .insight .ins-t,:root.lights .sc-app .insight .ins-t,.sc-app #b-hd,.sc-app #h-insight{font:italic 400 30px/1.06 "Instrument Serif",Georgia,serif!important;letter-spacing:-.01em!important;text-wrap:balance}
+.sc-app #h-insight{font-size:24px!important;text-align:left!important}
+.sc-app #b-hd{-webkit-text-fill-color:currentColor!important;background:none!important;color:var(--a-fg)!important}
+
+/* ---- Splices: tabs that grow out of the panel ---- */
+.sc-app #h-rack{gap:4px!important;align-items:flex-end!important}
+.sc-app .h-spine,.sc-app .h-spine:hover{height:56px!important;width:176px!important;border-radius:14px 14px 0 0!important;background:rgba(255,236,230,.07)!important;color:var(--a-fg)!important;padding:0 12px!important}
+:root.lights .sc-app .h-spine{background:rgba(122,20,34,.07)!important}
+.sc-app .h-spine::before{display:none!important}
+.sc-app .h-spine .wl{width:26px!important;height:26px!important;box-shadow:none!important;background:var(--sh-spine,var(--c1))!important;color:#F3E3E0!important}
+.sc-app .h-spine .wl .sc-ic{width:15px!important;height:15px!important}
+.sc-app .h-spine strong{font:700 15px/1.15 "Instrument Sans",system-ui,sans-serif!important}
+.sc-app .h-spine small{font:500 12px/1.3 "Instrument Sans",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--a-mut)!important}
+.sc-app #h-deck .h-spine[aria-pressed="true"]{height:64px!important;background:var(--a-surface)!important;color:#F3E3E0!important;overflow:visible!important;margin:0!important;padding-bottom:0!important}
+.sc-app #h-deck .h-spine[aria-pressed="true"] small{color:rgba(243,227,224,.74)!important}
+.sc-app #h-deck .h-spine[aria-pressed="true"] .wl{background:rgba(0,0,0,.22)!important;color:var(--a-sp,#FFC94D)!important}
+.sc-app #h-deck .h-spine[aria-pressed="true"]::before,.sc-app #h-deck .h-spine[aria-pressed="true"]::after{content:""!important;display:block!important;position:absolute;bottom:0;top:auto!important;width:14px!important;height:14px!important;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--a-surface) 14px)!important;left:-14px}
+.sc-app #h-deck .h-spine[aria-pressed="true"]::after{left:auto;right:-14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--a-surface) 14px)!important}
+.sc-app #h-screen{border-radius:18px!important}
+.sc-app #h-rack{padding-top:8px!important}
+.sc-app .h-spine{opacity:1!important;filter:none!important}
+.sc-app #b-stage .b-lamp{translate:0 -8px}
+.sc-app #b-stage .b-lamp{translate:0 0}.sc-app #booth,.sc-app #b-stage{--pw:84px!important}.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 70px)!important}
+.sc-app #b-ask-t{min-height:72px!important;margin-top:-4px!important}.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 70px)!important}
+/* bar: the title shrinks before anything spills; devices step aside on narrow screens */
+.ap-wh{min-width:0;overflow:hidden}
+.ap-wt{min-width:0}
+.ap-devs{flex:none}
+@media (max-width:370px){.ap-devs{display:none}}
+/* the pendant hangs from the underside of the bar, never behind it */
+.sc-app .rp-pend{clip-path:inset(calc(env(safe-area-inset-top,0px) + 60px) -40px -40px -40px)}
+.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 76px)!important}
+
+/* the open tab always sits flush on a panel edge: left for every film, right for the last one */
+.sc-app #h-rack{padding-right:var(--ap-m)!important;scroll-snap-type:none!important}
+.sc-app #h-deck.ap-jl .h-spine[aria-pressed="true"]::before{display:none!important}
+.sc-app #h-deck.ap-jr .h-spine[aria-pressed="true"]::after{display:none!important}
+.sc-app #h-deck.ap-jl #h-screen{border-top-left-radius:0!important}
+.sc-app #h-deck.ap-jr #h-screen{border-top-right-radius:0!important}
+
+/* =========================================================
+   PASS 5: the approved phone screens (Dec 6 mockups)
+   spacing steps 4 / 8 / 16 / 24 only; page title rows 48
+   ========================================================= */
+:root{--ap-band:#1C1013;--ap-card2:#2B1B20;--ap-sheet:#1E1215;--ap-link:#FFB08E;--ap-serif:"Instrument Serif",Georgia,serif}
+:root.lights{--ap-band:#F3E5DE;--ap-card2:#FFFFFF;--ap-sheet:#FFF8F4;--ap-link:#B5481F}
+
+/* Room, What's next: one shelf */
+html.ap .nxh{height:48px!important;margin:0 0 8px!important;display:flex!important;align-items:center!important}
+html.ap .nxh .sc-h.hero{margin:0!important}
+html.ap .nxs,html.ap .ap-sub{display:none!important}
+html.ap .ap-shelf{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--ap-m));padding:0 var(--ap-m);scroll-padding-inline:var(--ap-m);scrollbar-width:none}
+html.ap .ap-shelf::-webkit-scrollbar{display:none}
+html.ap .ap-shelf>.kas{flex:none;width:calc(100vw - 60px);scroll-snap-align:start;margin:0!important}
+html.ap .ap-dots{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
+html.ap .ap-dots i{width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.3;transition:width .25s,opacity .25s}
+html.ap .ap-dots i.on{width:18px;opacity:1}
+html.ap #v-rack > .sc-stage{padding-bottom:24px!important}
+html.ap .nextgrid,html.ap .nx{height:auto!important;min-height:0!important}
+
+/* Rack: a band; title, CritAIque card, filter, list */
+html.ap #racksec{margin:0 calc(-1 * var(--ap-m))!important;padding:24px var(--ap-m)!important;background:var(--ap-band)!important}
+html.ap #racksec .rhead{margin:0 0 8px!important;min-height:0!important}
+html.ap #rackh .ap-cnt{font:500 13px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;opacity:.6;margin-left:8px;align-self:baseline}
+html.ap #racksec .insight{display:grid!important;grid-template-columns:14px minmax(0,1fr) 40px!important;grid-template-rows:auto auto auto!important;column-gap:8px!important;row-gap:8px!important;align-items:center!important;
+  padding:16px!important;margin:0 0 16px!important;border-radius:16px!important;border:0!important;
+  background:linear-gradient(120deg,rgba(255,201,160,.13),rgba(255,201,160,.04) 70%),var(--ap-card2)!important;box-shadow:inset 0 0 0 1px rgba(255,201,160,.18)!important;min-height:0!important;height:auto!important}
+:root.lights html.ap #racksec .insight,:root.lights #racksec .insight{box-shadow:inset 0 0 0 1px rgba(181,72,31,.2)!important}
+html.ap #racksec .insight .ins-ic{grid-area:1/1!important;width:14px!important;height:14px!important;margin:0!important;position:static!important}
+html.ap #racksec .insight .ap-cap{grid-area:1/2!important;margin:0!important;font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;opacity:.62;position:static!important}
+html.ap #racksec .insight .ap-cap .ai{font-weight:700}
+html.ap #racksec .insight .ins-t{grid-area:2/1/3/3!important;margin:0!important;white-space:normal!important;font:italic 400 24px/1.1 var(--ap-serif)!important;letter-spacing:-.005em!important;text-wrap:balance;position:static!important;max-width:none!important}
+html.ap #racksec .insight .ap-key{grid-area:1/3/3/4!important;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#FFC9A0;color:#2A0A10;align-self:center}
+:root.lights #racksec .insight .ap-key{background:#7A1422;color:#FFE9DE}
+html.ap #racksec .insight .ap-ask{grid-area:3/1/4/4!important;position:static!important;margin:0!important;display:none!important}
+html.ap #racksec .insight.ap-on .ap-ask{display:flex!important}
+html.ap #racksec .insight::before,html.ap #racksec .insight::after{display:none!important}
+html.ap #racksec #rslot{margin:0 0 16px!important}
+
+/* CritAIsism moves to the Booth as Saved */
+html.ap #criticism{display:none!important}
+
+/* Your Room: a gadgets row, See all opens the sheet */
+html.ap #you{margin:0!important;padding:24px 0!important}
+html.ap #you .ap-yhd{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+html.ap #you .ap-yhd h2{margin:0!important}
+html.ap #you .ap-see{height:36px;padding:0;border:0;background:none;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;color:var(--ap-link);cursor:pointer}
+html.ap #you .pstrip{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+html.ap #you .prow{padding:0!important;margin:0!important}
+html.ap #you .prow ~ .prow,html.ap #you .pline,html.ap #you .prow .pl,html.ap #you .ap-yt{display:none!important}
+html.ap #you .chips{gap:8px!important}
+html.ap #you .ap-yscrim{display:none}
+html.ap.ap-you #you .ap-yscrim{display:block;position:fixed;inset:0;z-index:199;background:rgba(8,1,3,.55)}
+html.ap.ap-you #you .pstrip{position:fixed!important;left:0;right:0;bottom:0;z-index:200;max-height:82svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
+html.ap.ap-you #you .ap-yt{display:grid!important;grid-template-columns:1fr;margin:0 0 16px;cursor:pointer}
+html.ap #you .ap-hdl{display:block;width:36px;height:5px;border-radius:3px;background:currentColor;opacity:.25;margin:0 auto 16px}
+html.ap #you .ap-yt b{font:700 22px/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+html.ap #you .ap-yt small{font:500 13px/1 "Instrument Sans",system-ui,sans-serif;opacity:.6;margin-top:4px}
+html.ap.ap-you #you .prow,html.ap.ap-you #you .pline,html.ap.ap-you #you .prow .pl{display:grid!important}
+html.ap.ap-you #you .prow{gap:8px!important;margin:0 0 16px!important}
+html.ap.ap-you #you .prow .pl{display:block!important;font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;opacity:.6;margin:0!important}
+html.ap.ap-you #you .pline{display:flex!important;margin:0!important}
+html.ap.ap-you .sc-tabs,html.ap.ap-you .sc-more{visibility:hidden}
+@keyframes apSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+html.ap .nxh{width:100%!important;justify-self:stretch!important;justify-content:flex-start!important}
+html.ap #rackh .ap-cnt{align-self:center!important;margin-top:4px}
+html.ap #racksec .insight .ap-cap::after{content:none!important}
+html.ap #you .chp[aria-pressed="true"] .dot{background:#1F9D55!important;box-shadow:none!important}
+html.ap .nxh .sc-h.hero{margin:0 auto 0 0!important;order:-1}
+
+/* House: header row 48, tabs join the panel, panel on the grid, round keys */
+html.ap .h-stage{padding-bottom:24px!important}
+html.ap .h-stage .sc-wrap > h1.sc-h{height:48px!important;margin:0 0 8px!important;align-items:center!important}
+html.ap #h-rack{padding-top:0!important}
+html.ap #h-screen{padding-top:16px!important;gap:16px!important}
+html.ap #h-screen .h-top{display:grid!important;grid-template-columns:minmax(0,1fr) 40px 40px!important;column-gap:8px!important;row-gap:16px!important;align-items:start!important}
+html.ap #h-screen .h-id{grid-area:1/1!important;gap:4px!important;width:auto!important}
+html.ap #h-screen #h-cast{margin:12px 0 0!important}
+html.ap #h-screen .h-ctl{display:contents!important}
+html.ap #h-screen .h-ctl .sc-seg{grid-area:2/1/3/4!important;margin:0!important;width:auto!important}
+html.ap #h-open,html.ap #h-crit{width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border-radius:50%!important;justify-content:center!important;align-self:start!important;font-size:0!important;gap:0!important;background:rgba(0,0,0,.22)!important;box-shadow:none!important}
+html.ap #h-open{grid-area:1/2!important}
+html.ap #h-crit{grid-area:1/3!important}
+html.ap #h-crit .cw{display:none!important}
+html.ap #h-crit > span:first-child{width:18px!important;height:18px!important}
+html.ap #h-open::before{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3E3E0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M9 7h8v8'/%3E%3C/svg%3E") center/18px no-repeat}
+html.ap #h-open > *{display:none!important}
+html.ap #h-chips,html.ap #h-chips .h-grp{gap:8px!important}
+html.ap #h-chips .h-gl{margin:0!important}
+html.ap #h-chips .h-grp + .h-grp{margin-top:8px!important}
+
+/* World's View: a band; rows 16 apart */
+html.ap #worlds-view{background:var(--ap-band)!important;padding-top:24px!important}
+html.ap #worlds-view .sc-wrap > h2.sc-h{margin:0 0 8px!important}
+html.ap #h-wvl{background:none!important;box-shadow:none!important;border:0!important}
+html.ap #h-wvl .h-wv-row{padding:0 0 16px!important;row-gap:8px!important;column-gap:16px!important}
+html.ap #h-wvl .h-wv-rm{margin:0!important}
+
+/* Booth: title row 48 with the projector, a bright Ask field, prompts that wrap */
+html.ap #b-stage{padding-bottom:24px!important}
+html.ap #b-stage .b-top{margin:0 0 8px!important;height:auto!important}
+html.ap #b-ask-t{height:48px!important;min-height:48px!important;margin:0 0 8px!important;align-items:center!important}
+html.ap #b-stage{--pw:56px!important}
+html.ap #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 72px)!important}
+html.ap #b-form{margin:8px 0 0!important}
+html.ap #b-form .b-box{background:#F3E3E0!important;box-shadow:none!important}
+html.ap #b-form .b-fld{color:#2A0A10!important}
+html.ap #b-form .b-fld::placeholder{color:rgba(42,10,16,.6)!important}
+html.ap #b-form .b-caret{background:#7A1422!important}
+html.ap #b-form .b-mic{color:#2A0A10!important}
+:root.lights #b-form .b-box{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(42,10,16,.14)!important}
+html.ap #b-qs{flex-wrap:wrap!important;overflow:visible!important;margin:8px 0 0!important;padding:0!important;gap:8px!important;width:auto!important}
+html.ap #b-qs li{flex:none!important}
+html.ap #b-ans{margin:16px 0 0!important;padding:16px 16px 0!important}
+html.ap #b-ans .b-sh-top{row-gap:8px!important}
+html.ap #b-sub{margin:8px 0 0!important}
+html.ap #b-rows{margin:16px 0 0!important}
+html.ap #b-trace{margin:8px 0 16px!important}
+
+/* Booth sections: Mixtapes band, Saved, Before you watch band */
+html.ap #b-mixtapes,html.ap #b-call{padding-top:24px!important;padding-bottom:24px!important;background:var(--ap-band)!important}
+html.ap #b-mixtapes .sc-wrap > h2.sc-h,html.ap #b-call .sc-wrap > h2.sc-h,html.ap #ap-saved h2.sc-h{margin:0 0 8px!important}
+html.ap #b-shelf,html.ap #b-prog{padding-top:0!important;padding-bottom:0!important}
+
+/* sheets (Mixtape player, Before you watch) */
+html.ap .ap-sheet{display:none!important}
+html.ap .ap-scrim2{display:none}
+html.ap.ap-mix #b-decks.ap-sheet,html.ap.ap-call #b-callbox.ap-sheet{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;z-index:200;max-height:86svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;box-shadow:none!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
+html.ap.ap-mix #b-decks + .ap-scrim2,html.ap.ap-mix .ap-scrim2:has(+ #b-decks),html.ap.ap-call .ap-scrim2:has(+ #b-callbox){display:block;position:fixed;inset:0;z-index:199;background:rgba(8,1,3,.55)}
+html.ap .ap-shtop{display:block;width:100%;height:32px;border:0;background:none;padding:8px 0 0;cursor:pointer;color:inherit}
+html.ap .ap-shtop .ap-hdl{display:block;width:36px;height:5px;border-radius:3px;background:currentColor;opacity:.25;margin:0 auto}
+html.ap.ap-mix .sc-tabs,html.ap.ap-mix .sc-more,html.ap.ap-call .sc-tabs,html.ap.ap-call .sc-more{visibility:hidden}
+
+/* Saved: CritAIsism cards on a shelf */
+html.ap #ap-saved{padding:24px 0!important;background:none}
+html.ap #ap-saved .sc-wrap{padding:0 var(--ap-m)!important}
+html.ap #ap-saved h2 small{font:500 13px/1 "Instrument Sans",system-ui,sans-serif;opacity:.6;margin-left:8px;letter-spacing:0}
+html.ap #ap-saved h2 small .ai{opacity:1}
+html.ap .ap-crow{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1 * var(--ap-m));padding:0 var(--ap-m);scroll-snap-type:x mandatory;scroll-padding-inline:var(--ap-m);scrollbar-width:none}
+html.ap .ap-crow::-webkit-scrollbar{display:none}
+html.ap .ap-crit{flex:none;width:calc(100vw - 92px);scroll-snap-align:start;border-radius:16px;background:var(--ap-card2);padding:16px;display:flex;flex-direction:column;gap:8px}
+:root.lights .ap-crit{box-shadow:inset 0 0 0 1px rgba(42,10,16,.08)}
+html.ap .ap-ct{display:flex;justify-content:space-between;align-items:center;min-height:20px}
+html.ap .ap-src svg,html.ap .ap-src .sc-ic{width:18px;height:18px;opacity:.7}
+html.ap .ap-tag{font:600 12px/1 "Instrument Sans",system-ui,sans-serif;opacity:.55}
+html.ap .ap-crit blockquote{margin:0;font:italic 400 24px/1.1 var(--ap-serif)}
+html.ap .ap-crit p{margin:0;font:700 16px/1.25 "Instrument Sans",system-ui,sans-serif;color:#FFB08E}
+:root.lights .ap-crit p{color:#B5481F}
+html.ap .ap-cf{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+html.ap .ap-cms{display:flex;gap:4px}
+html.ap .ap-cms img,html.ap .ap-cms b{width:24px;height:36px;border-radius:4px;object-fit:cover;display:grid;place-items:center;background:#5A0F1A;color:#FFB08E;font:italic 400 16px/1 var(--ap-serif)}
+html.ap .ap-rm{height:36px;padding:0 4px;border:0;background:none;color:inherit;opacity:.6;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+html.ap .ap-empty{margin:0;opacity:.6;font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif}
+
+html.ap.ap-mix #b-decks.ap-sheet,html.ap.ap-call #b-callbox.ap-sheet{padding-top:32px!important;background-image:linear-gradient(rgba(243,227,224,.25),rgba(243,227,224,.25))!important;background-size:36px 5px!important;background-position:50% 8px!important;background-repeat:no-repeat!important}
+:root.lights.ap-mix #b-decks.ap-sheet,:root.lights.ap-call #b-callbox.ap-sheet{background-image:linear-gradient(rgba(42,10,16,.2),rgba(42,10,16,.2))!important}
+html.ap-mix .sc-bar::after,html.ap-call .sc-bar::after,html.ap-you .sc-bar::after,html.ap-mix .sc-bar::before,html.ap-call .sc-bar::before,html.ap-you .sc-bar::before{display:none!important}
+html.ap .ap-shelf .kas .kt{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1!important;text-wrap:balance}
+html.ap .ap-shelf .kas.ap-k2 .kt{font-size:7.4cqw!important}
+:root.lights #h-rack .h-spine:not([aria-pressed="true"]){color:#2A0A10!important;background:rgba(122,20,34,.09)!important}
+:root.lights #h-rack .h-spine:not([aria-pressed="true"]) strong{color:#2A0A10!important}
+:root.lights #h-rack .h-spine:not([aria-pressed="true"]) small{color:rgba(42,10,16,.62)!important}
+
+/* ===== PASS 6 (Dec 6): flat CritAIque card, one quiet serif, Your things tiles, full-height World's View posters ===== */
+:root{--ap-serif:"Source Serif 4",Georgia,serif}
+html.ap{--serif:"Source Serif 4",Georgia,serif}
+
+/* CritAIque card: flat, no glow, no ring, no round key */
+html.ap #racksec .insight,:root.lights #racksec .insight{background:var(--ap-card2)!important;box-shadow:none!important;border-radius:12px!important;grid-template-columns:14px minmax(0,1fr) 24px!important;column-gap:8px!important}
+html.ap #racksec .insight .ins-t,:root.lights html.ap #racksec .insight .ins-t{font:400 21px/1.25 var(--ap-serif)!important;letter-spacing:0!important;text-wrap:pretty}
+html.ap #racksec .insight .ap-key,:root.lights #racksec .insight .ap-key{width:24px;height:24px;border-radius:0;background:none!important;color:var(--ap-link)!important;margin-left:0}
+
+/* the AI's lines in roman, not italic */
+html.ap #b-hd,html.ap #h-insight{font:400 26px/1.15 var(--ap-serif)!important;letter-spacing:0!important}
+html.ap .ap-crit blockquote{font:400 21px/1.25 var(--ap-serif)!important}
+html.ap .ap-cms b{font:600 15px/1 var(--ap-serif)!important}
+
+/* Your things: four equal tiles on one row */
+html.ap:not(.ap-you) #you #c-gad{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;flex-wrap:nowrap!important}
+html.ap:not(.ap-you) #you #c-gad .chp{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  height:88px!important;min-height:0!important;width:auto!important;min-width:0!important;padding:8px 4px!important;margin:0!important;border:0!important;border-radius:12px!important;
+  background:var(--ap-card2)!important;color:var(--a-fg,#F3E3E0)!important;box-shadow:none!important}
+:root.lights html.ap:not(.ap-you) #you #c-gad .chp,:root.lights #you #c-gad .chp{color:#2A0A10!important}
+html.ap:not(.ap-you) #you #c-gad .chp svg{width:22px!important;height:22px!important;margin:0 0 4px!important;flex:none;opacity:.9}
+html.ap:not(.ap-you) #you #c-gad .chp > span:first-of-type{font:600 13px/1.1 "Instrument Sans",system-ui,sans-serif!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ap:not(.ap-you) #you #c-gad .chp[aria-label^="Smartwatch"] > span:first-of-type{font-size:0!important}
+html.ap:not(.ap-you) #you #c-gad .chp[aria-label^="Smartwatch"] > span:first-of-type::before{content:"Watch";font-size:13px}
+html.ap:not(.ap-you) #you #c-gad .chp .st,html.ap:not(.ap-you) #you #c-gad .chp .dv{display:none!important}
+html.ap:not(.ap-you) #you #c-gad .chp .dot{display:flex!important;align-items:center;gap:4px;width:auto!important;height:12px!important;border-radius:0!important;background:none!important;box-shadow:none!important;opacity:1!important;
+  font:500 12px/1 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut,rgba(243,227,224,.6))}
+:root.lights #you #c-gad .chp .dot{color:rgba(42,10,16,.6)!important}
+html.ap:not(.ap-you) #you #c-gad .chp[aria-pressed="true"] .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:#1F9D55}
+html.ap:not(.ap-you) #you #c-gad .chp[aria-pressed="true"] .dot::after{content:"On"}
+html.ap:not(.ap-you) #you #c-gad .chp[aria-pressed="false"] .dot::after{content:"Pair"}
+html.ap:not(.ap-you) #you #c-gad .chp.pairing .dot::after{content:"Pairing"}
+
+/* World's View: the poster runs the full height of its row */
+html.ap #h-wvl .h-wv-row{grid-template-columns:80px minmax(0,1fr) 24px!important}
+html.ap #h-wvl .h-wv-ps{width:80px!important;aspect-ratio:auto!important;height:auto!important;min-height:120px;align-self:stretch!important;background-position:center!important;background-size:cover!important;box-shadow:none!important}
+
+/* ===== PASS 7 (Dec 6): his six V3 comments ===== */
+/* Ready to WIRE: inner padding, calmer pills */
+.ap-wire{background:rgba(26,8,12,.62)!important;box-shadow:inset 0 0 0 1px rgba(243,227,224,.08)}
+:root.lights .ap-wire{background:rgba(255,255,255,.92)!important;box-shadow:0 8px 24px -14px rgba(42,10,16,.35),inset 0 0 0 1px rgba(42,10,16,.06)}
+.ap-wire.on{background:#24090F!important}
+:root.lights .ap-wire.on{background:#FFFDFB!important}
+.ap-wh{padding:0 16px 0 20px!important;gap:12px!important}
+.ap-devs{gap:8px!important}
+.ap-dev{width:28px!important;height:28px!important;background:rgba(243,227,224,.12)!important;color:#F3E3E0}
+:root.lights .ap-dev{background:#F6E9E3!important;color:#7A1422}
+.ap-cv{opacity:.8}
+
+/* What's next: every cassette the same, no blank-cassette or ready-to-record line */
+html.ap .ap-shelf .kas .kt{font-size:7.4cqw!important}
+html.ap .ap-shelf .kas .recdot{display:none!important}
+html.ap .ap-shelf .kas .kcta{animation:none!important;box-shadow:none!important}
+
+/* Booth: suggestions on one sideways row */
+html.ap #b-qs{flex-wrap:nowrap!important;overflow-x:auto!important;margin:8px calc(-1 * var(--ap-m)) 0!important;padding:0 var(--ap-m)!important;scroll-padding-inline:var(--ap-m);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.ap #b-qs::-webkit-scrollbar{display:none}
+html.ap #b-qs li{flex:none!important}
+html.ap #b-qs .sc-chip{white-space:nowrap!important}
+
+/* Booth answer card: headline, line, scenes, then one footer row (source left, saved right) */
+html.ap #b-ans{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"hd hd" "sub sub" "rows rows" "tr sv";padding:16px 16px 8px!important;row-gap:0!important}
+html.ap #b-ans .b-sh-top{display:contents!important}
+html.ap #b-ans #b-hd{grid-area:hd;margin:0!important;padding:0!important;max-width:none!important}
+html.ap #b-ans #b-sub{grid-area:sub;margin:8px 0 0!important;padding:0!important;max-width:none!important}
+html.ap #b-ans #b-rows{grid-area:rows;margin:16px calc(-1 * var(--ap-m)) 0!important;padding:0 var(--ap-m)!important;scroll-padding-inline:var(--ap-m)}
+html.ap #b-ans #b-trace{grid-area:tr;margin:8px 0 0!important;padding:0!important;height:40px;display:flex!important;align-items:center;gap:8px;min-width:0}
+html.ap #b-ans #b-sv{grid-area:sv;position:static!important;margin:8px -8px 0 0!important;height:40px;display:flex!important;flex-direction:row!important;align-items:center;gap:0}
+html.ap #b-ans #b-sv .b-room{margin:0!important;padding:0 4px!important}
+
+/* Booth shelves: one card system (art, then title and meta under it) */
+html.ap #b-shelf,html.ap #b-prog{gap:16px!important;align-items:flex-start!important}
+html.ap #b-shelf li{width:260px!important;flex:none!important}
+html.ap #b-shelf .b-cs{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:100%!important;padding:0!important;text-align:left!important}
+html.ap #b-shelf .b-cs-m::after,html.ap #b-shelf .b-cs::after{display:none!important}
+html.ap #booth .ap-mct{display:block;margin:8px 0 0;font:600 16px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--a-fg,#F3E3E0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root.lights html.ap #booth .ap-mct,:root.lights #booth .ap-mct{color:#2A0A10}
+html.ap #b-shelf .b-cs-m{display:block!important;margin:4px 0 0!important;padding:0!important;text-align:left!important}
+html.ap #b-prog li{width:160px!important;flex:none!important}
+html.ap #b-prog .b-po{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:auto!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;overflow:visible!important;text-align:left!important}
+html.ap #b-prog .b-po::before,html.ap #b-prog .b-po::after{display:none!important}
+html.ap #b-prog .b-po img{position:static!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:2/3;object-fit:cover;border-radius:12px!important;inset:auto!important}
+html.ap #b-prog .b-pot{position:static!important;display:block!important;padding:0!important;margin:0!important;background:none!important;inset:auto!important}
+html.ap #b-prog .b-pof{display:block!important;margin:8px 0 0!important;font:600 16px/1.2 "Instrument Sans",system-ui,sans-serif!important;color:var(--a-fg,#F3E3E0)!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;text-shadow:none!important}
+:root.lights html.ap #b-prog .b-pof,:root.lights #b-prog .b-pof{color:#2A0A10!important}
+html.ap #b-prog .b-pom{display:block!important;margin:4px 0 0!important;color:var(--a-mut)!important;text-shadow:none!important}
+html.ap #b-sv .b-room{font-size:0!important}
+html.ap #b-sv .b-room::before{content:"In Saved";font:600 13px/40px "Instrument Sans",system-ui,sans-serif}
+html.ap #b-prog .b-po,html.ap #b-prog .b-po img{transform:none!important;scale:none!important}
+html.ap #b-prog .b-pof,html.ap #booth .ap-mct{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;text-wrap:balance}
+
+/* ===== PASS 8 (Dec 6): one page ground, no colour bands; less space under the Splices ===== */
+:root,:root.lights{--ap-band:transparent}
+html.ap #racksec,html.ap #worlds-view,html.ap #b-mixtapes,html.ap #b-call,html.ap #ap-saved,html.ap #you{background:transparent!important}
+html.ap .h-stage{padding-bottom:0!important}
+
+/* ===== PASS 9 (Dec 6, his pick "Evidence first + subtitles"): no serif on phones ===== */
+:root{--ap-serif:"Bricolage Grotesque",system-ui,sans-serif}
+html.ap{--serif:"Bricolage Grotesque",system-ui,sans-serif}
+html.ap #h-insight{font:600 22px/1.25 "Bricolage Grotesque",system-ui,sans-serif!important;letter-spacing:-.01em!important}
+html.ap #b-hd{font:600 22px/1.2 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:-.01em!important}
+html.ap .ap-cms b{font:700 13px/1 "Bricolage Grotesque",system-ui,sans-serif!important}
+
+/* evidence block: the number, what it counts, one plain line */
+html.ap .ap-ev{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+html.ap .ap-ev .ap-n{font:700 48px/.9 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;letter-spacing:0;color:#FFB08E;white-space:nowrap;font-variant-numeric:tabular-nums}
+:root.lights .ap-ev .ap-n{color:#B5481F}
+html.ap .ap-ev .ap-u{font:600 15px/1.3 "Instrument Sans",system-ui,sans-serif;color:var(--a-fg,#F3E3E0);text-wrap:pretty}
+:root.lights .ap-ev .ap-u{color:#2A0A10}
+html.ap .ap-ev .ap-l{grid-column:1/-1;margin:8px 0 0;font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut,rgba(243,227,224,.7));text-wrap:pretty}
+:root.lights .ap-ev .ap-l{color:rgba(42,10,16,.68)}
+html.ap .ap-ev .ap-l:empty{display:none}
+
+/* Rack card */
+html.ap #racksec .insight.ap-evon .ins-t{display:none!important}
+html.ap #racksec .insight .ap-ev{grid-area:2/1/3/3!important;margin:0}
+html.ap #racksec .insight .ap-pr{grid-area:3/1/4/4!important;display:flex;gap:4px;margin:8px 0 0}
+html.ap #racksec .insight .ap-pr img,html.ap #racksec .insight .ap-pr b{width:24px;height:36px;border-radius:4px;object-fit:cover;display:grid;place-items:center;background:#5A0F1A;color:#FFB08E;font:700 13px/1 "Instrument Sans",system-ui,sans-serif}
+html.ap #racksec .insight .ap-ask{grid-area:4/1/5/4!important}
+html.ap #racksec .insight .ap-key{grid-area:2/3/3/4!important;align-self:center}
+
+/* Booth answer */
+html.ap #b-ans .ap-ev{grid-area:hd;margin:0}
+html.ap #b-ans.ap-evon #b-hd,html.ap #b-ans.ap-evon #b-sub{display:none!important}
+html.ap #b-ans:not(.ap-evon) .ap-ev{display:none!important}
+
+/* Saved: question in your words, then the evidence line */
+html.ap .ap-crit blockquote{font:600 17px/1.3 "Instrument Sans",system-ui,sans-serif!important}
+html.ap .ap-crit p{font:500 15px/1.35 "Instrument Sans",system-ui,sans-serif!important;color:var(--a-fg,#F3E3E0)!important}
+:root.lights .ap-crit p{color:#2A0A10!important}
+html.ap .ap-crit p b{font:700 20px/1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;color:#FFB08E;margin-right:4px}
+:root.lights .ap-crit p b{color:#B5481F}
+
+/* your own words: a subtitle at the foot of the scene frame */
+html.ap #booth .b-evc .b-evf{font:700 22px/1.1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important}
+html.ap #booth .b-evc .b-evq{margin:16px -4px 0!important;text-align:center;font:600 16px/1.3 "Instrument Sans",system-ui,sans-serif!important;font-style:normal!important;color:#FFFFFF!important;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 12px rgba(0,0,0,.75);text-wrap:balance}
+html.ap #b-ans{min-height:0!important}
+html.ap #booth .b-sheet.is-no .b-hd::before{font:600 13px/1.3 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:8px!important}
+html.ap .sc-title{font-style:normal!important;font-weight:700!important;letter-spacing:-.02em!important}
+
+/* ===== PASS 10 (Dec 6): four more comments ===== */
+/* Rack card: evidence left, the four Watches fanned on the right */
+html.ap #racksec .insight.ap-evon{grid-template-columns:14px minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:8px!important}
+html.ap #racksec .insight.ap-evon .ap-key{grid-area:1/3/2/4!important;width:24px;height:24px;justify-self:end}
+html.ap #racksec .insight.ap-evon .ap-ev{grid-area:2/1/3/3!important;align-self:center}
+html.ap #racksec .insight.ap-evon .ap-pr{grid-area:2/3/3/4!important;margin:0!important;align-self:center;justify-self:end;display:flex;gap:0;padding-left:8px}
+html.ap #racksec .insight.ap-evon .ap-pr img,html.ap #racksec .insight.ap-evon .ap-pr b{width:40px!important;height:60px!important;border-radius:6px!important;box-shadow:0 0 0 2px var(--ap-card2);font-size:17px!important}
+html.ap #racksec .insight.ap-evon .ap-pr > *+*{margin-left:-20px}
+html.ap #racksec .insight.ap-evon .ap-ask{grid-area:3/1/4/4!important}
+
+/* What's next: Sinners framed on the face and the figure in the door */
+html.ap #wireup{--pos:center!important}
+
+/* lights on: page and section titles in velvet */
+:root.lights.ap .sc-h,:root.lights.ap h1.sc-h,:root.lights.ap h2.sc-h,:root.lights.ap #b-ask-t,:root.lights.ap .ap-yt b,:root.lights.ap .nxh .sc-h{color:#7A1422!important;-webkit-text-fill-color:#7A1422}
+:root.lights.ap .sc-h .ai,:root.lights.ap #b-ask-t .ai{-webkit-text-fill-color:currentColor}
+
+/* World's View: each film in one card, coloured from its own poster, the poster hugged inside */
+html.ap #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2B1B20)}
+html.ap #h-wvl .h-wv-it:last-child{margin-bottom:0}
+html.ap #h-wvl .h-wv-row,html.ap #h-wvl .h-wv-it:last-child .h-wv-row{padding:8px 16px 8px 8px!important;color:#F3E3E0!important;background:none!important}
+html.ap #h-wvl .h-wv-hd{padding-top:8px}
+html.ap #h-wvl .h-wv-ln{padding-bottom:8px;color:rgba(243,227,224,.9)!important}
+html.ap #h-wvl .h-wv-hd strong{color:#F3E3E0!important}
+html.ap #h-wvl .h-wv-hd small{color:rgba(243,227,224,.72)!important}
+html.ap #h-wvl .h-wv-ch{color:rgba(243,227,224,.8)!important}
+html.ap #h-wvl .h-wv-ps{border-radius:8px!important}
+html.ap #h-wvl .h-wv-x .h-wv-q,html.ap #h-wvl .h-wv-x{color:#F3E3E0}
+html.ap #h-wvl .h-wv-it{--rm-u:#FFB08E;--rm-s:#F3E3E0;--rm-w:#CDB9B5;--rm-bg:transparent;--unspoken:#FFB08E;--spoken:#F3E3E0}
+/* Rack card: caption runs the full width, the arrow sits in the top corner */
+html.ap #racksec .insight.ap-evon{position:relative!important}
+html.ap #racksec .insight.ap-evon .ap-cap{grid-area:1/2/2/4!important;padding-right:32px}
+html.ap #racksec .insight.ap-evon .ap-key{position:absolute!important;top:12px;right:12px}
+html.ap #racksec .insight.ap-evon .ap-pr{align-self:end!important}
+html.ap #racksec .insight.ap-evon .ap-key{grid-area:auto!important;top:10px!important;right:12px!important}
+:root.lights.ap .sc-h :is(small,.sc-tag,.ap-cnt){color:rgba(42,10,16,.6)!important;-webkit-text-fill-color:currentColor!important}
+
+/* PASS 11: Your things sheet, gadgets as a settings list (no dark filled chips in lights on) */
+@media (max-width:640px){
+html.ap.ap-you #you #c-gad{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;flex-wrap:nowrap!important}
+html.ap.ap-you #you #c-gad .chp{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:"i n s" "i d s"!important;align-content:center!important;align-items:center!important;column-gap:8px!important;row-gap:4px!important;
+  width:100%!important;min-height:56px!important;height:auto!important;padding:8px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:var(--a-fg,#F3E3E0)!important}
+:root.lights.ap.ap-you #you #c-gad .chp{color:#2A0A10!important}
+html.ap.ap-you #you #c-gad .chp svg{grid-area:i;width:22px!important;height:22px!important;margin:0!important;justify-self:start}
+html.ap.ap-you #you #c-gad .chp > span:first-of-type{grid-area:n;font:600 16px/1.2 "Instrument Sans",system-ui,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.ap.ap-you #you #c-gad .chp .dv{grid-area:d;padding:0!important;margin:0!important;border:0!important;font:500 13px/1.2 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;opacity:.6!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.ap.ap-you #you #c-gad .chp .st{display:none!important}
+html.ap.ap-you #you #c-gad .chp .dot{grid-area:s;display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;opacity:1!important;animation:none!important;
+  font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;color:inherit}
+html.ap.ap-you #you #c-gad .chp .dot::before{content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5}
+html.ap.ap-you #you #c-gad .chp[aria-pressed="true"] .dot::before{background:#1F9D55;box-shadow:none;opacity:1}
+html.ap.ap-you #you #c-gad .chp[aria-pressed="true"] .dot::after{content:"On";opacity:.6}
+html.ap.ap-you #you #c-gad .chp[aria-pressed="false"] .dot::after{content:"Pair";color:var(--ap-link)}
+html.ap.ap-you #you #c-gad .chp.pairing .dot::after{content:"Pairing";color:var(--ap-link)}
+html.ap.ap-you #you #c-gad .chp:not(:has(.dv)){grid-template-areas:"i n s"!important;row-gap:0!important}
+:root.lights.ap.ap-you #you .sc-chip:is(.on,[aria-pressed="true"]):not(#c-gad *){background:#7A1422!important;color:#FFFFFF!important}
+}
+
+/* PASS 12: Cassette page on phones. No empty band above the header; Wind up keeps the reels whole
+   (the 3D camera already frames the window, so no extra CSS zoom on top of it); the action row stays
+   where it is while busy (share.js sets position:relative on the row, which turned V2's sticky "bottom"
+   offset into a 106px jump under the cassette); one full-width, centred progress pill while busy. */
+@media (max-width:640px){
+html.ap:not(.embed) main#cas{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+html.ap:not(.embed) #stage.rv-in:not(.rv-below) #c3d{transform:none!important}
+html.ap #stage:not(.rv-out)~#card .rvx:has(#wind2.wnd-busy) .rvx-acts{bottom:auto!important;top:auto!important}
+html.ap #stage:not(.rv-out)~#card .rvx:has(#wind2.wnd-busy) .rvx-acts .sc-shk{display:none!important}
+html.ap #stage:not(.rv-out)~#card .rvx:has(#wind2.wnd-busy) .rvx-acts #wind2{flex:1 1 auto!important;width:100%!important;justify-content:center!important}
+html.ap #wcap2>span>b{display:none!important}
+html.ap #wcap2>span>em{display:block!important;font:500 13px/1.4 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;font-style:normal!important;color:rgba(243,227,224,.6)!important}
+html.ap #wcap2>span>em::first-letter{text-transform:uppercase}
+html.ap #wcap2>span>em::after{content:"."}
+:root.lights.ap #wcap2>span>em{color:rgba(42,10,16,.6)!important}
+html.ap #stage:not(.rv-out)~#card .rvx-acts:not(:has(#open2[style*="none"])) #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.32)!important}
+:root.lights.ap #stage:not(.rv-out)~#card .rvx-acts:not(:has(#open2[style*="none"])) #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(42,10,16,.28)!important}
+html.ap #card #wcap2:has(>span>em){background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html.ap #wcap2:has(>span>em)::before,html.ap #wcap2:has(>span>em)::after{display:none!important}
+html.ap #stage:not(.rv-out)~#card .rvx-acts #open2{height:48px!important;min-height:48px!important}
+:root.lights.ap #card .rvx-k{color:#7A1422!important}
+}
+
+/* PASS 13: never break a sentence mid-phrase on phones. Evidence lines break only between phrases;
+   headings and short lines balance their lines so no word is left alone. */
+@media (max-width:640px){
+html.ap .ap-ph{display:inline-block;max-width:100%}
+html.ap :is(.sc-h,h1,h2,h3,.ap-ev .ap-l,.insight,#b-hd,#b-sub,.b-sh-top,.ap-crit p,.nxs .kt,.kk,.ap-yt b,.h-wv-it b,#h-insight){text-wrap:balance}
+html.ap :is(p,li,small,.cq,.d,.a){text-wrap:pretty}
+/* Rack card: give the unit line room to keep "your longest stillness" on one line */
+html.ap #racksec .insight.ap-evon .ap-pr > *+*{margin-left:-26px}
+@media (max-width:374px){html.ap #racksec .insight.ap-evon .ap-pr > *+*{margin-left:-30px}html.ap #racksec .insight.ap-evon .ap-ev{column-gap:8px!important}}
+}
+
+/* PASS 14: Screenplay (his go, Dec 6 12:55 PM ET). Phones only.
+   House Splice: each Sync / Async is a scene on a cream script page (heading + time, action, dialogue).
+   Cassette: each unspooled View is a scene beside the tape. Dialogue = one pill, 40px avatar left, name + line,
+   12px to the ink on every side (app-phone.js fits the width and the bottom). Courier Prime replaces Space Mono. */
+@media (max-width:640px){
+html.ap{--mono:"Courier Prime",ui-monospace,monospace}
+html.ap .rvx,html.ap .rvbox{--f-mono:"Courier Prime",ui-monospace,monospace}
+
+/* the dialogue pill, shared */
+html.ap .ap-dl{display:flex!important;align-items:center;gap:12px;width:fit-content;max-width:100%;box-sizing:border-box;padding:12px;border-radius:16px;background:rgba(122,20,34,.07);text-align:left;font-style:normal;white-space:normal}
+html.ap .ap-dl .ap-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#7A1422;color:#F6EFE6;font:700 17px/1 "Instrument Sans",system-ui,sans-serif;font-style:normal;letter-spacing:0}
+html.ap .ap-dl.y .ap-av{background:#FFB08E;color:#2A0A10}
+html.ap .ap-dl .tx{min-width:0;display:block}
+html.ap .ap-dl .c{display:block;margin:0 0 8px;font:700 14px/1 "Instrument Sans",system-ui,sans-serif;color:#7A1422;letter-spacing:0;text-transform:none;text-box:trim-both cap alphabetic}
+html.ap .ap-dl .d{display:block;margin:0;font:400 15px/1.35 "Courier Prime",ui-monospace,monospace;color:inherit;letter-spacing:0;text-transform:none;font-style:normal;text-wrap:pretty;text-box:trim-both cap alphabetic}
+
+/* House: the Splice as a script page */
+html.ap #h-chips .h-grp > .sc-chip{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"n t" "w w"!important;align-items:baseline;column-gap:12px;row-gap:4px;
+  width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:12px 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#F6EFE6!important;color:#1A1012!important;text-align:left!important;font:400 15px/1.4 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;opacity:1!important}
+html.ap #h-chips .h-grp > .sc-chip > svg{display:none!important}
+html.ap #h-chips .h-grp > .sc-chip .n{grid-area:n;font:700 15px/1.3 "Courier Prime",ui-monospace,monospace!important;text-transform:none;letter-spacing:0!important;color:#1A1012!important;white-space:normal!important;overflow:visible!important;opacity:1!important}
+html.ap #h-chips .h-grp > .sc-chip .t{grid-area:t;font:400 15px/1.3 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;color:#8A5A00!important;opacity:1!important}
+html.ap #h-chips .h-grp > .sc-chip .ap-w{display:block!important;grid-area:w;font:400 15px/1.4 "Courier Prime",ui-monospace,monospace;color:#3A2A2C;white-space:normal}
+html.ap #h-chips .h-grp > .sc-chip[aria-pressed="true"] .n{color:#7A1422!important}
+html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail) + .sc-chip{border-top:1px dashed rgba(26,16,18,.18)!important}
+html.ap #h-chips .h-grp > .sc-chip:first-of-type{border-radius:12px 12px 0 0!important}
+html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail):last-child{border-radius:0 0 12px 12px!important}
+html.ap #h-chips .h-grp > .sc-chip:first-of-type:last-child{border-radius:12px!important}
+html.ap #h-chips .h-grp > #h-detail{display:block!important;margin:0!important;padding:0 16px 16px!important;background:#F6EFE6!important;color:#1A1012!important;font-size:0!important;border:0!important;border-radius:0;box-shadow:none!important}
+html.ap #h-chips .h-grp > #h-detail > :not(.ap-dl){display:none!important}
+html.ap #h-chips .h-grp > #h-detail:not(:has(.ap-dl)){display:none!important}
+html.ap #h-chips .h-grp > #h-detail .ap-dl{margin:0 auto;color:#1A1012}
+
+/* Cassette: unspooled Views as scenes beside the tape */
+html.ap .rvbox .rv-tl.v .rv-view .rv-kick{font:700 15px/1.3 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;text-transform:uppercase;color:var(--fg,#F3E3E0)!important}
+html.ap .rvbox .rv-tl.v .rv-view .rv-kick em{font:inherit!important;font-style:normal!important;color:#FFB08E!important;letter-spacing:0!important}
+html.ap .rvbox .rv-tl.v .rv-view > b{display:block;margin-top:4px;font:400 15px/1.4 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;color:var(--fg,#F3E3E0)!important}
+html.ap .rvbox .rv-tl.v .rv-time{font:400 13px/1.55 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important}
+html.ap .rvbox .rv-tl.v .rv-view .ap-dl{margin:12px 0 0;background:rgba(243,227,224,.07);color:#F3E3E0}
+html.ap .rvbox .rv-tl.v .rv-view .ap-dl .c{color:#FFB08E}
+html.ap .rvbox .rv-tl.v .rv-view .ap-dl .ap-av{background:#FFB08E;color:#2A0A10}
+:root.lights.ap .rvbox .rv-tl.v .rv-view .rv-kick,:root.lights.ap .rvbox .rv-tl.v .rv-view > b{color:#1A1012!important}
+:root.lights.ap .rvbox .rv-tl.v .rv-view .rv-kick em{color:#B5481F!important}
+:root.lights.ap .rvbox .rv-tl.v .rv-view .ap-dl{background:rgba(122,20,34,.07);color:#1A1012}
+:root.lights.ap .rvbox .rv-tl.v .rv-view .ap-dl .c{color:#7A1422}
+html.ap #h-chips .h-grp{gap:0!important;row-gap:0!important}
+html.ap #h-chips .h-grp > .h-gl{margin-bottom:8px!important}
+}
+
+/* PASS 15: his five comments (Dec 6 ~12:53 to 1:00 PM ET). Phones only. */
+@media (max-width:640px){
+/* no "Sample" word beside section titles or on saved cards */
+html.ap .sc-h .sc-tag,html.ap .ap-crit .ap-tag,html.ap #ap-saved .sc-tag{display:none!important}
+/* the open tab's pill hugs its icon and word: 20px either side, the other tabs share the rest */
+html.ap .sc-tabs a[aria-current="page"]{flex:0 0 auto!important;width:auto!important;padding:0 20px!important}
+html.ap .sc-tabs a:not([aria-current="page"]){flex:1 1 0!important}
+/* Saved hangs off the CritAIque answer: 16px from the answer card, not 48 */
+html.ap #b-stage:has(+ #ap-saved){padding-bottom:0!important;margin-bottom:0!important}
+html.ap #ap-saved{padding-top:16px!important;margin-top:0!important}
+/* Rack card: the posters run the full height of the evidence (number to the last line) */
+html.ap #racksec .insight.ap-evon .ap-pr{align-self:center!important}
+html.ap #racksec .insight.ap-evon .ap-pr img,html.ap #racksec .insight.ap-evon .ap-pr b{height:var(--ap-prh,72px)!important;width:calc(var(--ap-prh,72px) * 2 / 3)!important;flex:none}
+html.ap #racksec .insight.ap-evon .ap-pr > *+*{margin-left:-36px!important}
+}
+@media (max-width:374px){html.ap #racksec .insight.ap-evon .ap-pr > *+*{margin-left:-40px!important}}
+
+/* PASS 16: premium audit (Dec 6 ~1:30 PM ET). Phones only. Every label in one voice: sentence case, Instrument Sans, no tracking. */
+@media (max-width:640px){
+/* genre labels on the What's next cards, hint titles, the House lights state word */
+html.ap .kk{font:600 13px/1.2 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html.ap .sc-hint b{font:600 13px/1.3 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:4px!important}
+html.ap .sc-lst{font:500 13px/1.2 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin-top:4px!important}
+/* counts beside the Rack filters: on the line at text size, not a superscript */
+html.ap .sc-seg > button > i{font:500 13px/1 "Instrument Sans",system-ui,sans-serif!important;font-style:normal!important;vertical-align:baseline!important;position:static!important;top:auto!important;opacity:.6;margin-left:4px}
+/* Rack row faces: initials readable at 12px */
+html.ap .spine .spx .ws b{width:26px!important;height:26px!important;font:700 12px/1 "Instrument Sans",system-ui,sans-serif!important;margin-left:-6px!important}
+html.ap .spine .spx .ws b:first-child{margin-left:0!important}
+/* House cast: 32px faces, 13px initials, the first face (you) dark ink on peach */
+html.ap #h-cast b{width:32px!important;height:32px!important;font:700 13px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important}
+html.ap #h-cast b:first-child{color:#2A0A10!important}
+/* no "Sample" word anywhere on phones (Cassette cards too) */
+html.ap .sc-smp,html.ap .samp{display:none!important}
+/* tap areas reach 44px without changing what is drawn */
+html.ap .ap-see{min-height:44px!important}
+html.ap .sc-i{position:relative}
+html.ap .sc-i::after{content:"";position:absolute;inset:-12px}
+html.ap :is(#h-crit,#h-open,#b-go,#b-sv .sc-btn.ghost){position:relative}
+html.ap :is(#h-crit,#h-open,#b-go,#b-sv .sc-btn.ghost)::after{content:"";position:absolute;inset:-2px}
+/* contrast: the lit W I R E key and the Saved mark in lights on */
+html.ap:not(.lights) #wire button[aria-current="true"]{background:#B01E34!important}
+:root.lights.ap #b-sv .sc-btn.ghost,:root.lights.ap #b-sv .sc-btn.ghost span{color:#B5481F!important}
+}
+
+/* PASS 17: his three comments (Dec 6 1:16 to 2:01 PM ET). Phones only. */
+@media (max-width:640px){
+/* Cassette page: one clearance at the foot, not three. The page ends 24px above the W I R E dock (above the Spool back pill while unspooled). */
+html.ap body:has(main#cas){padding-bottom:0!important}
+html.ap main#cas{padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))!important}
+html.ap main#cas:has(#stage.rv-out){padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))!important}
+html.ap main#cas #card{margin-bottom:0!important}
+html.ap main#cas:has(#stage.rv-out) #card{min-height:0!important}
+/* World's View: the poster fills its side of the card, edge to edge, no inset */
+html.ap #h-wvl .h-wv-row,html.ap #h-wvl .h-wv-it:last-child .h-wv-row{padding:0 16px 0 0!important}
+html.ap #h-wvl .h-wv-ps{border-radius:0!important;min-height:136px}
+html.ap #h-wvl .h-wv-hd{padding-top:16px!important}
+html.ap #h-wvl .h-wv-ln{padding-bottom:16px!important}
+/* dialogue pill: name to first line = line to line (baseline to cap top, measured in the dialogue's own font) */
+html.ap .ap-dl .c{margin:0!important}
+html.ap .ap-dl .d{margin-top:calc(1.35em - 1cap)!important}
+}
+
+/* PASS 17: the Booth answer stays hidden until its evidence line is in (app-phone.js adds ap-evok) */
+@media (max-width:640px){html.ap #b-ans:not(.ap-evok){visibility:hidden}}
+
+/* V3 phones (his comment): section headers start where a card's border runs straight, not on its curve.
+   Icon and title sit 16px in from the cards below them, the same inset as the content inside those cards. */
+@media (max-width:640px){
+html.ap .sc-h{padding-inline-start:16px}
+}
+
+/* PASS 20 (Dec 6): his couch picture replaces the cut-out heads. The panel closes with its own radius and the couch sits under it, heads behind its lower edge, same as desktop */
+.ap-couch{display:none!important}
+.sc-app #h-prop{display:block!important}
+html.ap .h-stage,.sc-app .h-stage{--sh:136px;padding-bottom:calc(var(--sh)*.62)!important;position:relative;z-index:0}
+.sc-app #h-screen{padding-bottom:40px!important;border-bottom-left-radius:24px!important;border-bottom-right-radius:24px!important}
+/* World's View theatre: sharp top edge, 24px under the last card */
+html.ap section.h-wv.h-wv,.sc-app section.h-wv.h-wv{--sh:150px;padding-bottom:calc(var(--sh) + 24px)!important}
+
+/* House headline spans its card (his Android shot: it sat short-left with the right empty). Balanced phrase blocks made
+   narrow lines; ordinary wrapping fills the width, and pretty wrapping keeps a lone word off the last line. */
+html.ap #h-insight{text-wrap:pretty!important;max-width:none!important;width:100%}
+html.ap #h-insight .ap-ph{display:inline!important}
+@media (max-width:380px){html.ap #h-insight{font-size:min(22px,calc((100vw - 64px) / 14))!important}}
+/* CARD 2 (Dec 6): phone CritAIque card stacks, so text zoom can never squeeze it.
+   Caption row, then the films as a strip across the card, then figure + words at full width. */
+@media (max-width:640px){
+html.ap #racksec .insight.ap-evon{display:grid!important;grid-template-columns:14px minmax(0,1fr) 24px!important;column-gap:8px!important;row-gap:16px!important;align-items:center}
+html.ap #racksec .insight.ap-evon .ap-cap{grid-area:1/2/2/3!important;padding-right:0!important;white-space:normal;line-height:1.25!important}
+html.ap #racksec .insight.ap-evon .ap-key{position:static!important;grid-area:1/3/2/4!important;justify-self:end}
+html.ap #racksec .insight.ap-evon .ap-pr{grid-area:2/1/3/4!important;display:flex!important;gap:4px!important;margin:0!important;padding:0!important;align-self:stretch!important;justify-self:stretch!important}
+html.ap #racksec .insight.ap-evon .ap-pr > :is(img,b),html.ap #racksec .insight.ap-evon .ap-pr > :is(img,b)+:is(img,b){flex:1 1 0!important;min-width:0;width:auto!important;height:80px!important;margin:0!important;border-radius:8px!important;box-shadow:none!important;object-fit:cover;object-position:50% 28%}
+html.ap #racksec .insight.ap-evon .ap-pr > :first-child{border-radius:12px 8px 8px 12px!important}
+html.ap #racksec .insight.ap-evon .ap-pr > :last-child{border-radius:8px 12px 12px 8px!important}
+html.ap #racksec .insight.ap-evon .ap-pr b{display:grid!important;place-items:center;background:#5A0F1A!important;color:#FFB08E!important;font:700 28px/1 "Big Shoulders Display","Instrument Sans",sans-serif!important}
+html.ap #racksec .insight.ap-evon .ap-ev{grid-area:3/1/4/4!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:16px!important;row-gap:8px!important;align-items:center}
+html.ap #racksec .insight.ap-evon .ap-ev .ap-n{font-size:56px!important}
+html.ap #racksec .insight.ap-evon .ap-ev .ap-l{margin:0!important}
+html.ap #racksec .insight.ap-evon .ap-ask{grid-area:4/1/5/4!important}
+}
+@media (max-width:640px){
+html.ap #racksec .insight.ap-evon .ap-pr b[data-t]{font-size:0!important}
+html.ap #racksec .insight.ap-evon .ap-pr b[data-t]::after{content:attr(data-t);font:700 24px/1 "Big Shoulders Display","Instrument Sans",sans-serif;color:#FFB08E;padding:0 4px;text-align:center}
+:root.lights html.ap #racksec .insight.ap-evon .ap-pr b,html.ap.lights #racksec .insight.ap-evon .ap-pr b{background:#7A1422!important}
+}
+/* Watch ticket on phones (Dec 6): the right of the poster holds the kind + When/Where, so nothing sits short-left */
+@media (max-width:640px){
+html.ap .tix{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)!important;column-gap:12px!important;row-gap:16px!important;align-items:start!important}
+html.ap .tix .stub{grid-area:1/1/3/2!important}
+html.ap .tix .tixh{grid-area:1/2/2/4!important;align-self:start!important;flex-wrap:wrap}
+html.ap .tix .facts{display:contents!important}
+html.ap .tix .facts .fact:nth-child(1){grid-area:2/2/3/3!important}
+html.ap .tix .facts .fact:nth-child(2){grid-area:2/3/3/4!important}
+html.ap .tix .facts .fact:nth-child(3){grid-area:3/1/4/3!important}
+html.ap .tix .facts .fact:nth-child(4){grid-area:3/3/4/4!important}
+html.ap .tix .facts .fact:nth-child(n+5){grid-column:1/-1!important}
+html.ap .tix .fact,html.ap .tix .fact dd,html.ap .tix .fact dt{min-width:0}
+}
+/* Cassette page phones: the app bar strip lay over Back and the zoom key (Dec 6) */
+@media (max-width:640px){html.ap:has(main#cas) #appbar{pointer-events:none!important}
+html.ap:has(main#cas) #appbar :is(a,button,input,label,[role=button],[tabindex]){pointer-events:auto}}
+/* AUDIT 2 (Dec 6): Rack filter fits any phone width and bigger text; taps 40+ */
+@media (max-width:640px){
+html.ap #rslot .sc-seg{display:flex!important;width:100%!important;max-width:100%;box-sizing:border-box}
+html.ap #rslot .sc-seg button{flex:1 1 0!important;min-width:0!important;height:40px!important;min-height:40px!important;padding-inline:8px!important;justify-content:center;gap:6px}
+html.ap #rslot .sc-seg button svg{flex:none}
+}
+/* the full-screen key rests while the Reel is unspooled (his ask, Dec 6): the cassette is open on the page then */
+body:has(#stage.rv-out) #xp{opacity:.32!important;pointer-events:none!important;filter:saturate(.4)}
+/* 320-360: Your things labels fit (Extension was cut by 3px) */
+@media (max-width:360px){html.ap:not(.ap-you) #you #c-gad .chp > span:first-of-type{font-size:12px!important;letter-spacing:-.01em!important}}
+/* Splice script: quote mark + count of lines said, beside the time; the closing dialogue folds away */
+html.ap #h-chips .h-grp > .sc-chip{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"n q t" "w w w"!important}
+html.ap #h-chips .h-grp > .sc-chip .qn{grid-area:q;align-self:center;display:inline-flex;align-items:center;gap:2px;margin:0;height:22px;padding:0 8px 0 7px;border-radius:99px;background:rgba(122,20,34,.1);color:#7A1422;font:700 17px/1 "Instrument Sans",system-ui,sans-serif}
+html.ap #h-chips .h-grp > .sc-chip .qn b{font:700 12px/1 "Instrument Sans",system-ui,sans-serif;transform:translateY(-1px)}
+html.ap #h-chips .h-grp > .sc-chip[aria-pressed="true"] .qn{background:#7A1422;color:#F6EFE6}
+html.ap #h-chips .h-grp > .h-ghost{display:block!important;margin:0!important;border-radius:0!important;padding:0 16px 16px;background:#F6EFE6!important;color:#1A1012;font-size:0;border:0;box-sizing:border-box}
+html.ap #h-chips .h-grp > .h-ghost > :not(.ap-dl){display:none!important}
+html.ap #h-chips .h-grp > .h-ghost + .sc-chip{border-top:1px dashed rgba(26,16,18,.18)!important}
+html.ap #h-chips .h-grp > #h-detail{box-sizing:border-box}
+html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px}

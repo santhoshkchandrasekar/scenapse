@@ -1,0 +1,402 @@
+{
+ "model": "gpt-6.2-sol",
+ "provider": "openai",
+ "cases": {
+  "q01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 2936,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1754,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q03": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1610,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q04": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1484,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q05": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1865,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q06": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1407,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q07": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1765,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q08": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1500,
+   "in_tok": 358,
+   "out_tok": 11
+  },
+  "q09": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1653,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q10": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1318,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q11": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1803,
+   "in_tok": 356,
+   "out_tok": 11
+  },
+  "q12": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1352,
+   "in_tok": 360,
+   "out_tok": 11
+  },
+  "q13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1280,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "q14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1277,
+   "in_tok": 355,
+   "out_tok": 11
+  },
+  "q15": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1356,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q16": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1421,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q17": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 2239,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q18": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1665,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q19": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1530,
+   "in_tok": 356,
+   "out_tok": 11
+  },
+  "q20": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1695,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "q21": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1591,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "q22": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1394,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q23": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1588,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q24": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1545,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "q25": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1595,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "q26": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1707,
+   "in_tok": 353,
+   "out_tok": 11
+  },
+  "q27": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1460,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "q28": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1254,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "q29": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1853,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "q30": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 2052,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k01": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1473,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1339,
+   "in_tok": 351,
+   "out_tok": 11
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup"
+   },
+   "raw": "{\"kind\":\"lookup\"}",
+   "ms": 1301,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k04": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1513,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k05": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1661,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "k06": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1844,
+   "in_tok": 357,
+   "out_tok": 11
+  },
+  "k07": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1426,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k08": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1603,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k09": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1679,
+   "in_tok": 350,
+   "out_tok": 11
+  },
+  "k10": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 2026,
+   "in_tok": 349,
+   "out_tok": 11
+  },
+  "k11": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 1286,
+   "in_tok": 352,
+   "out_tok": 11
+  },
+  "k12": {
+   "out": {
+    "kind": "open"
+   },
+   "raw": "{\"kind\":\"open\"}",
+   "ms": 2247,
+   "in_tok": 353,
+   "out_tok": 35
+  },
+  "k13": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1374,
+   "in_tok": 354,
+   "out_tok": 11
+  },
+  "k14": {
+   "out": {
+    "kind": "compare"
+   },
+   "raw": "{\"kind\":\"compare\"}",
+   "ms": 1478,
+   "in_tok": 354,
+   "out_tok": 11
+  }
+ }
+}

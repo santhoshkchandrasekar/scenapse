@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Scenapse Phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--velvet:#7A1422;--red:#C8283E;--red2:#E0485A;--peach:#FFB08E;--ink:#F3E3E0;--muted:#E9B3A6;--ground:#120809;--card:#1C0E10;--line:#3A1D21}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;padding:28px 16px 40px;min-height:100svh;display:flex;flex-direction:column;gap:18px}
+.logo{font:400 28px/1 "Instrument Serif",Georgia,serif}.logo b{font-weight:400;font-style:italic;color:var(--red2)}
+h1{font-size:30px;line-height:1.1;margin:8px 0 0;font-weight:700}
+p{margin:0;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+input{font:inherit;color:var(--ink);background:#0B0506;border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--peach)}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px 18px;cursor:pointer}
+.go{background:var(--red);color:#fff}.go:disabled{opacity:.45}
+.q{background:transparent;color:var(--muted);padding:8px}
+.err{color:var(--red2);min-height:1.2em;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#2A1316;color:var(--muted)}
+.pill.ok{background:var(--velvet);color:var(--peach)}
+.film{font-size:20px;font-weight:700;color:var(--ink)}
+small{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+/* the pocket screen: pure black, one dim line, slow dot */
+#pocket{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pocket .l{color:#3a3a3a;font-size:14px;letter-spacing:.08em;display:flex;align-items:center;gap:10px}
+#pocket .dot{width:8px;height:8px;border-radius:50%;background:#5a1a22;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+#pocket .hold{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));color:#2a2a2a;font-size:12px;padding:18px 26px;border:1px solid #161616;border-radius:999px}
+#pocket .st{color:#262626;font-size:11px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">Scen<b>apse</b></div>
+
+  <section id="vIn">
+    <h1>Sign in on your phone</h1>
+    <p style="margin-top:8px">Use the WatcherName and password from your ticket.</p>
+    <p style="margin-top:8px;font-size:13px">Your phone measures movement only. No sound is recorded or sent.</p>
+    <form class="card" id="fIn" style="margin-top:18px">
+      <label>WatcherName or Email<input id="who" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+      <div class="err" id="eIn"></div>
+      <button class="go" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="vReady" hidden>
+    <div class="row"><h1 id="hi">Ready to WIRE</h1></div>
+    <div class="card">
+      <div class="row"><small>Your film</small><span class="pill" id="filmPill">Waiting</span></div>
+      <div class="film" id="film">Start any film on your laptop.</div>
+      <small id="filmNote">The extension tells your phone when it starts.</small>
+    </div>
+    <div class="card">
+      <p>Put the phone in a snug front pocket, screen facing your leg. Turn on Do Not Disturb. The screen stays black and on until the film ends.</p>
+      <button class="go" id="arm">WIRE up</button>
+      <small id="aNote"></small>
+    </div>
+    <button class="q" id="out">Sign out</button>
+  </section>
+
+  <section id="vDone" hidden>
+    <h1>Recorded</h1>
+    <div class="card"><p id="doneTxt"></p><button class="go" id="again">Back</button></div>
+  </section>
+</main>
+
+<div id="pocket" hidden>
+  <div class="l"><span class="dot"></span>WIREd &middot; Recording</div>
+  <div class="st" id="pst"></div>
+  <div class="hold" id="hold">Press and hold to stop</div>
+</div>
+
+<script>
+(function () {
+  var API = location.origin, KEY = "scenapse-phone";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function view(v) { ["vIn", "vReady", "vDone"].forEach(function (k) { $(k).hidden = k !== v; }); }
+
+  async function api(path, opt) {
+    opt = opt || {}; opt.headers = opt.headers || {};
+    if (S.token) opt.headers.Authorization = "Bearer " + S.token;
+    if (opt.json) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(opt.json); opt.method = opt.method || "POST"; }
+    var r = await fetch(API + path, opt), d = null;
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) { var m = d && (d.error || (d.detail && d.detail[0] && d.detail[0].msg)) || ("Error " + r.status); var er = new Error(m); er.status = r.status; throw er; }
+    return d;
+  }
+  function label() { var u = navigator.userAgent; return /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android phone" : "Phone"; }
+
+  $("fIn").addEventListener("submit", async function (e) {
+    e.preventDefault(); $("eIn").textContent = "";
+    try {
+      var d = await api("/api/signin", { json: { who: $("who").value.trim(), password: $("pw").value, device: "phone", label: label() } });
+      S.token = d.token; S.who = d.viewer.watcher_name; save(); ready();
+    } catch (er) { $("eIn").textContent = er.message; }
+  });
+  $("out").onclick = function () { api("/api/signout", { method: "POST" }).catch(function () {}); S = {}; save(); view("vIn"); };
+  $("again").onclick = function () { ready(); };
+
+  // ---- waiting for a film ----
+  var cur = null, pollT = null;
+  function paintFilm() {
+    var on = cur && cur.open;
+    $("film").textContent = on ? cur.title : "Start any film on your laptop.";
+    $("filmPill").textContent = on ? (cur.playing ? "Playing" : "Paused") : "Waiting";
+    $("filmPill").classList.toggle("ok", !!on);
+    $("filmNote").textContent = on ? "Your laptop has started this Watch." : "The extension tells your phone when it starts.";
+  }
+  async function poll() {
+    try {
+      var d = await api("/api/devices/ping", { method: "POST" });
+      var was = cur; cur = d.current_watch; paintFilm();
+      if (rec.on && was && !cur) endSoon();        // the film ended on the laptop
+    } catch (er) { if (er.status === 401) { S = {}; save(); stopRec(true); view("vIn"); return; } }
+  }
+  function ready() {
+    if (!window.isSecureContext) $("aNote").textContent = "Open this page over https, or the motion sensors stay off.";
+    $("hi").textContent = "Ready to WIRE, " + (S.who || "viewer");
+    view("vReady"); poll(); clearInterval(pollT); pollT = setInterval(poll, 5000);
+  }
+
+  // ---- recording ----
+  var rec = { on: false, rows: [], idx: 0, take: "", chunkStart: 0, total: 0, lock: null, endT: null, hidden: 0 };
+  var f3 = function (v) { return v == null ? "" : (+v).toFixed(3); };
+  function onMotion(e) {
+    var a = e.accelerationIncludingGravity || {}, g = e.acceleration || {}, r = e.rotationRate || {};
+    var t = performance.timeOrigin + e.timeStamp;   // epoch ms of the reading
+    rec.rows.push(Math.round(t) + "," + f3(a.x) + "," + f3(a.y) + "," + f3(a.z) + "," + f3(g.x) + "," + f3(g.y) + "," + f3(g.z) + "," + f3(r.alpha) + "," + f3(r.beta) + "," + f3(r.gamma));
+    rec.total++;
+  }
+  async function flush() {
+    if (!rec.rows.length) return;
+    var rows = rec.rows; rec.rows = [];
+    var start = +rows[0].split(",")[0], end = +rows[rows.length - 1].split(",")[0];
+    var csv = "epoch_ms,ax,ay,az,gx,gy,gz,rot_alpha,rot_beta,rot_gamma\n" + rows.join("\n") + "\n";
+    var fd = new FormData();
+    fd.append("file", new Blob([csv], { type: "text/csv" }), "chunk.csv");
+    fd.append("take", rec.take); fd.append("idx", String(rec.idx++)); fd.append("start_ms", String(start)); fd.append("end_ms", String(end)); fd.append("rows", String(rows.length));
+    if (cur && cur.open) fd.append("watch_id", String(cur.id));
+    for (var i = 0; i < 4; i++) {
+      try { await api("/api/recordings", { method: "POST", body: fd }); return; }
+      catch (er) { await new Promise(function (r) { setTimeout(r, 1500 * (i + 1)); }); }
+    }
+    rec.lost = (rec.lost || 0) + rows.length;
+  }
+  async function wake() { try { if ("wakeLock" in navigator) rec.lock = await navigator.wakeLock.request("screen"); } catch (e) { rec.lock = null; } }
+  document.addEventListener("visibilitychange", function () { if (!rec.on) return; if (document.hidden) rec.hidden++; else wake(); });
+
+  var flushT = null, tickT = null;
+  $("arm").onclick = async function () {
+    try {
+      if (typeof DeviceMotionEvent === "undefined") { $("aNote").textContent = "This browser has no motion sensor access."; return; }
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        var p = await DeviceMotionEvent.requestPermission();
+        if (p !== "granted") { $("aNote").textContent = "Motion access was not allowed. Reload and allow it."; return; }
+      }
+    } catch (er) { $("aNote").textContent = "Could not get motion access: " + er.message; return; }
+    rec.on = true; rec.rows = []; rec.idx = 0; rec.total = 0; rec.hidden = 0; rec.lost = 0;
+    rec.take = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    addEventListener("devicemotion", onMotion); await wake();
+    $("pocket").hidden = false;
+    flushT = setInterval(flush, 30000);
+    tickT = setInterval(function () { $("pst").textContent = rec.total ? "" : "No readings yet"; }, 2000);
+    try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+  };
+  function endSoon() { clearTimeout(rec.endT); rec.endT = setTimeout(function () { stopRec(); }, 15000); }
+  async function stopRec(silent) {
+    if (!rec.on) return; rec.on = false; clearTimeout(rec.endT);
+    removeEventListener("devicemotion", onMotion); clearInterval(flushT); clearInterval(tickT);
+    if (rec.lock) { try { rec.lock.release(); } catch (e) {} rec.lock = null; }
+    $("pocket").hidden = true; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    await flush();
+    if (silent) return;
+    var mins = Math.round(rec.total / 60 / 60);
+    $("doneTxt").textContent = rec.total + " readings sent" + (rec.lost ? " (" + rec.lost + " could not be sent)" : "") +
+      (rec.hidden ? ". The screen went off " + rec.hidden + " time(s), so some of the film is missing." : ".") + " Your Cassette is on its way.";
+    view("vDone");
+  }
+  window.scenapseStop = stopRec;
+  var hT = null;
+  function hs(e) { e.preventDefault(); $("hold").textContent = "Keep holding"; hT = setTimeout(function () { stopRec(); }, 2000); }
+  function he() { clearTimeout(hT); $("hold").textContent = "Press and hold to stop"; }
+  $("hold").addEventListener("touchstart", hs, { passive: false }); $("hold").addEventListener("touchend", he); $("hold").addEventListener("touchcancel", he);
+  $("hold").addEventListener("mousedown", hs); $("hold").addEventListener("mouseup", he);
+
+  if (S.token) ready(); else view("vIn");
+})();
+</script>
+</body>
+</html>

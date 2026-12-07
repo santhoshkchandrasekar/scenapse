@@ -1,0 +1,90 @@
+/* Scenapse app bridge. Only acts inside the Scenapse phone apps (Android through Capacitor, iPhone through its WireRecorder shim); on the web it does nothing.
+   Adds "Record from your pocket" to the Ready to WIRE sheet, and shows a live line while recording. */
+(function () {
+  var C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  var D = document, R = C.Plugins.WireRecorder;
+  D.documentElement.classList.add("sc-app");
+  // The landing page's Download key leads to this app; inside it there is nothing to download.
+  var st = D.createElement("style"); st.textContent = "html.sc-app #getapp{display:none!important}"; D.head.appendChild(st);
+
+  // Status and navigation bar icons follow House lights: light icons on Lights off, dark icons on Lights on.
+  var SB = C.Plugins.SystemBars;
+  function bars() {
+    if (!SB || !SB.setStyle) return;
+    var on = D.documentElement.classList.contains("lights");
+    SB.setStyle({ style: on ? "LIGHT" : "DARK" }).catch(function () { });
+  }
+  bars();
+  new MutationObserver(bars).observe(D.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+  function addRow(tries) {
+    var list = D.querySelector(".ap-wl");
+    if (!list) { if (tries < 40) setTimeout(function () { addRow(tries + 1); }, 150); return; }
+    if (list.querySelector(".ap-rec")) return;
+    // In the app, the sheet's phone row becomes the way into the pocket recorder (no second phone row).
+    var li = [].slice.call(list.children).filter(function (x) { var b = x.querySelector("b"); return b && /phone/i.test(b.textContent); })[0];
+    if (!li) {
+      li = D.createElement("li");
+      li.innerHTML = '<i class="ap-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></i><span class="ap-nm"><b></b><small></small></span><em></em>';
+      list.insertBefore(li, list.firstChild);
+    }
+    li.classList.add("ap-rec");
+    li.setAttribute("role", "link"); li.tabIndex = 0; li.style.cursor = "pointer";
+    li.querySelector("b").textContent = "This phone";
+    var sm = li.querySelector("small"); if (sm) sm.textContent = "Record the Unspoken from your pocket";
+    var em = li.querySelector("em"); if (em) em.textContent = "WIRE up";
+    function go() { location.href = "app-record.html"; }
+    li.addEventListener("click", go);
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { addRow(0); }); else addRow(0);
+
+  // While a recording runs, any page shows a thin line that leads back to the recorder.
+  function live(s) {
+    var b = D.getElementById("ap-live");
+    if (!s || !s.on) { if (b) b.remove(); return; }
+    if (!b) {
+      b = D.createElement("a"); b.id = "ap-live"; b.href = "app-record.html";
+      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:9999;" +
+        "font:500 12px/1 'Instrument Sans',system-ui,sans-serif;letter-spacing:.04em;color:#F3E3E0;background:rgba(18,8,9,.86);" +
+        "border:1px solid rgba(243,227,224,.13);border-radius:999px;padding:7px 12px;text-decoration:none";
+      D.body.appendChild(b);
+    }
+    b.innerHTML = '<span style="color:#FFB08E">\u25CF</span> WIREd \u00B7 Recording';
+  }
+  if (R) {
+    R.status().then(live).catch(function () {});
+    R.addListener("status", live);
+  }
+
+  // Opening the app during an open Watch lands on Watch detected, from any screen (Dec 7 flows).
+  // And a scenapse://join/CODE link (the Splice QR) opens the join screen.
+  if (/app-record\.html$/.test(location.pathname)) return;
+  var S = {}; try { S = JSON.parse(localStorage.getItem("scenapse-app") || "{}"); } catch (e) {}
+  function toRecord(hash) { location.href = "app-record.html" + (hash || ""); }
+  function link(u) {
+    var m = /^scenapse:\/\/join\/([A-Za-z]{4})/.exec(u || "");
+    if (m) toRecord("#join=" + m[1].toUpperCase());
+  }
+  if (R && R.takeLaunchLink) {
+    R.takeLaunchLink().then(function (l) { if (l && l.url) link(l.url); }).catch(function () {});
+    R.addListener("link", function (e) { link(e && e.url); });
+  }
+  if (!S.token || !S.server) return;
+  var busy = false;
+  function check() {
+    if (busy || D.hidden) return;
+    busy = true;
+    fetch(S.server.replace(/\/+$/, "") + "/api/devices/ping", { method: "POST", headers: { Authorization: "Bearer " + S.token } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var w = d && d.current_watch;
+        if (w && w.open && w.needs_arm && (S.dismissed || []).indexOf(w.id) < 0) toRecord();
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  check();
+  setInterval(check, 3000);
+  D.addEventListener("visibilitychange", function () { if (!D.hidden) check(); });
+})();

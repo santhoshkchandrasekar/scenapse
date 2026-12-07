@@ -1,0 +1,186 @@
+/* Scenapse app component layer (full build v1.2). Loaded after scenapse.css on Room, House, Booth and Cassette.
+   One product: every page builds from these parts and does not restyle them locally.
+   Surfaces flip with the lights: off = house dark, on = warm paper. Stages (top driver sections) carry the page's prop. */
+:root{
+  --a-ground:#120809;--a-surface:#1B0E10;--a-surface2:#24141A;--a-fg:#F3E3E0;--a-mut:rgba(243,227,224,.68);
+  --a-hair:rgba(243,227,224,.13);--a-hair2:rgba(243,227,224,.28);--a-accent:#E0485A;--a-btn:#C8283E;--a-btnfg:#F3E3E0;
+  --a-u:var(--unspoken);--a-s:var(--spoken);--a-sp:var(--splice);--a-head:#FFB08E;
+  --a-r:26px;--a-r-sm:14px;--a-wrap:1480px;--a-pad:clamp(18px,2.2vw,30px)
+}
+:root.lights{
+  --a-ground:#F5DDD2;--a-surface:#FBF2EC;--a-surface2:#FFFDFB;--a-fg:#2A0A10;--a-mut:#6E4A43;
+  --a-hair:rgba(42,10,16,.13);--a-hair2:rgba(42,10,16,.3);--a-accent:#B01E34;--a-btn:#7A1422;--a-btnfg:#F7EDE9;
+  --a-u:var(--unspoken-ink);--a-s:var(--spoken-ink);--a-sp:var(--splice-ink);--a-head:#7A1422
+}
+body.sc-app{margin:0;background:var(--a-ground);color:var(--a-fg);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+.sc-wrap{max-width:var(--a-wrap);margin-inline:auto;padding-inline:var(--gutter)}
+
+/* ---- stage: the top driver section of a tab. The prop is its background. ---- */
+.sc-stage{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--bar) + clamp(22px,3vw,40px)) 0 clamp(36px,4.5vw,64px);
+  min-height:min(78svh,760px);color:#F3E3E0;background:#160A0C;box-shadow:inset 0 -1px 0 rgba(255,176,142,.4)}
+:root.lights .sc-stage{color:#2A0A10;background:#F1D6CA}
+.sc-prop{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sc-prop svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc-stage > .sc-wrap{position:relative}
+
+/* ---- heading: icon + one to three words. Same on every page. ---- */
+.sc-h{display:flex;align-items:center;gap:12px;margin:0 0 clamp(14px,1.6vw,22px);font:700 clamp(26px,2.5vw,36px)/1.05 var(--display);letter-spacing:-.028em;color:var(--a-head)}
+.sc-stage .sc-h{color:#FFB08E}
+:root.lights .sc-stage .sc-h{color:#7A1422}
+.sc-h .sc-ic{width:1em;height:1em;flex:none}
+.sc-h .sc-tag,.sc-h .sc-i{margin-left:2px}
+.sc-h .sp{flex:1}
+.sc-sec{padding:clamp(40px,5vw,72px) 0 0}
+.sc-sec:last-of-type{padding-bottom:clamp(56px,7vw,96px)}
+.sc-ic{width:24px;height:24px;display:inline-block;vertical-align:middle;flex:none}
+
+/* ---- buttons ---- */
+.sc-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 24px;border-radius:99px;
+  background:var(--a-btn);color:var(--a-btnfg);font:700 15px/1 var(--display);letter-spacing:-.005em;cursor:pointer;white-space:nowrap;
+  transition:transform .18s var(--ease),background-color .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.sc-btn:active{transform:scale(.97)}
+.sc-btn:focus-visible{outline:2px solid var(--a-head);outline-offset:3px}
+.sc-btn.ghost{background:transparent;color:currentColor;box-shadow:inset 0 0 0 1.5px var(--a-hair2)}
+.sc-btn.sm{height:40px;padding:0 18px;font-size:14px}
+.sc-btn.icon{width:44px;height:44px;padding:0}
+.sc-btn .sc-ic{width:18px;height:18px}
+@media (hover:hover){.sc-btn:hover{filter:brightness(1.08)}.sc-btn.ghost:hover{filter:none;box-shadow:inset 0 0 0 1.5px currentColor}}
+.sc-stage .sc-btn{--a-btn:#C8283E;--a-btnfg:#F3E3E0}
+:root.lights .sc-stage .sc-btn{--a-btn:#7A1422;--a-btnfg:#F7EDE9}
+
+/* ---- chips, tags, segmented ---- */
+.sc-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:99px;
+  font:600 14.5px/1 var(--body);color:var(--a-fg);background:var(--a-surface2);box-shadow:inset 0 0 0 1px var(--a-hair);cursor:pointer;white-space:nowrap;
+  transition:background-color .18s,box-shadow .18s,color .18s}
+.sc-chip[aria-pressed="true"],.sc-chip.on{background:var(--a-fg);color:var(--a-ground);box-shadow:none}
+.sc-chip:focus-visible{outline:2px solid var(--a-head);outline-offset:2px}
+@media (max-width:640px){.sc-chip{min-height:44px}}
+.sc-tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:99px;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--a-mut);box-shadow:inset 0 0 0 1px var(--a-hair2);white-space:nowrap}
+.sc-tag .sc-i{margin:0 -4px 0 0;width:18px;height:18px;box-shadow:none}
+.sc-tag.splice{color:var(--a-sp);box-shadow:inset 0 0 0 1px currentColor}
+.sc-seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--a-surface2);box-shadow:inset 0 0 0 1px var(--a-hair)}
+.sc-seg button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 18px;border-radius:99px;font:700 14px/1 var(--display);color:var(--a-mut);cursor:pointer;transition:background-color .2s,color .2s}
+.sc-seg button[aria-pressed="true"],.sc-seg button[aria-selected="true"]{background:var(--a-fg);color:var(--a-ground)}
+.sc-seg button:focus-visible{outline:2px solid var(--a-head);outline-offset:2px}
+.sc-seg .sc-ic{width:16px;height:16px}
+@media (max-width:640px){.sc-seg button{height:40px}}
+
+/* ---- surfaces ---- */
+.sc-card{background:var(--a-surface);color:var(--a-fg);border-radius:var(--a-r);box-shadow:inset 0 0 0 1px var(--a-hair);padding:var(--a-pad)}
+.sc-stage .sc-card{box-shadow:inset 0 0 0 1px var(--a-hair),0 24px 50px -30px rgba(0,0,0,.55)}
+/* deck: a list and its player in one frame; the selected row runs into the player */
+.sc-deck{display:grid;grid-template-columns:clamp(260px,24vw,330px) minmax(0,1fr);align-items:start}
+.sc-deck > .sc-card{border-radius:0 var(--a-r) var(--a-r) var(--a-r);min-width:0}
+@media (max-width:900px){.sc-deck{grid-template-columns:minmax(0,1fr)}.sc-deck > .sc-card{border-radius:0 0 var(--a-r) var(--a-r)}}
+.sc-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid var(--a-hair)}
+.sc-row:first-child{border-top:0}
+.sc-title{font:400 clamp(30px,3.2vw,46px)/1 var(--serif);font-style:italic;letter-spacing:-.01em;margin:0}
+.sc-meta{font:400 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a-mut)}
+.sc-insight{font:600 clamp(17px,1.5vw,21px)/1.3 var(--display);letter-spacing:-.012em;margin:0;text-wrap:balance}
+.sc-av{display:inline-flex}
+.sc-av b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--mono);background:var(--a-surface2);color:var(--a-fg);box-shadow:0 0 0 1.5px var(--a-surface),inset 0 0 0 1px var(--a-hair2);margin-left:-7px}
+.sc-av b:first-child{margin-left:0;background:var(--a-u);color:#2A0A10;box-shadow:0 0 0 1.5px var(--a-surface)}
+:root.lights .sc-av b:first-child{color:#FFF8F2}
+@media (prefers-reduced-motion:reduce){.sc-btn,.sc-chip,.sc-seg button{transition:none}}
+
+/* the AI inside CritAIque and CritAIsism reads as its own syllable */
+/* the AI's own light: lamp gold through peach to red, the Booth's beam. Used only for CritAIque and CritAIsism */
+:root{--ai-grad:linear-gradient(100deg,#FF8E84,#FFB08E 48%,#FFE2A8);--ai-ink:#FFC9A0;--ai-wash:linear-gradient(120deg,rgba(255,142,132,.16),rgba(255,176,142,.09) 50%,rgba(255,226,168,.15));--ai-ring:linear-gradient(120deg,#FF8E84,#FFB08E 50%,#FFE2A8)}
+:root.lights{--ai-grad:linear-gradient(100deg,#B01E34,#C4501C 52%,#B4780A);--ai-ink:#C4501C;--ai-wash:linear-gradient(120deg,rgba(176,30,52,.10),rgba(255,176,142,.22) 50%,rgba(255,226,168,.42));--ai-ring:linear-gradient(120deg,#B01E34,#D0703A 50%,#D9A63A)}
+.ai{font:inherit;font-style:normal;background:var(--ai-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sc-btn:not(.ghost):not(.crq) .ai{background:none;color:inherit;-webkit-text-fill-color:currentColor;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
+.sc-ic .crq-word{stroke:var(--ai-ink)}
+.sc-btn:not(.ghost):not(.crq) .sc-ic .crq-word{stroke:currentColor}
+/* the CritAIque button: a ring of that light around a soft wash */
+.sc-btn.crq{position:relative;background:var(--ai-wash);color:var(--a-head,inherit);box-shadow:none;isolation:isolate}
+.sc-btn.crq::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--ai-ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:-1}
+.sc-btn.crq:hover{filter:brightness(1.06)}
+
+/* REelVIEW: the Reelview's name as a small mark (same mark as the landing) */
+/* REelVIEW, one treatment everywhere: the display face, RE and VIEW strong, "el" light in the accent (peach on dark, afterglow on paper) */
+.rv-tag{font:700 14px/1 var(--display,"Bricolage Grotesque",system-ui,sans-serif);letter-spacing:-.005em;text-transform:none;white-space:nowrap;color:currentColor;user-select:none}
+.rv-tag i{font-style:normal;font-weight:300;color:#FFB08E}
+:root.lights .rv-tag i{color:#B5481F}
+h1 .rv-tag,h2 .rv-tag,h3 .rv-tag,.rvx-k .rv-tag{font-size:inherit;letter-spacing:inherit}
+
+/* ===== One hover and press behaviour for every control (v1.7). Hover only where a pointer can hover, so nothing sticks on touch ===== */
+.sc-app :is(.sc-chip,.sc-seg button,.spine,.h-spine,.sc-mark){transition:background-color .18s,color .18s,box-shadow .18s,filter .18s,transform .18s,opacity .18s}
+@media (hover:hover){
+  /* quiet controls (outline buttons, chips, segment keys that are not the chosen one): a soft tint of their own ink */
+  .sc-app .sc-btn.ghost:hover,
+  .sc-app .sc-chip:not(.on):not([aria-pressed="true"]):hover,
+  .sc-app .sc-seg button:not([aria-pressed="true"]):not([aria-selected="true"]):hover{background-color:color-mix(in srgb,currentColor 11%,transparent)}
+  .sc-app .sc-btn.ghost:hover{box-shadow:inset 0 0 0 1.5px currentColor}
+  .sc-app .sc-seg button:not([aria-pressed="true"]):not([aria-selected="true"]):hover{color:var(--a-fg)}
+  /* filled controls and coloured objects: they brighten */
+  .sc-app .sc-btn:not(.ghost):hover,
+  .sc-app .sc-chip.on:hover,.sc-app .sc-chip[aria-pressed="true"]:hover,
+  .sc-app .sc-seg button[aria-pressed="true"]:hover,.sc-app .sc-seg button[aria-selected="true"]:hover,
+  .sc-app .spine:hover,.sc-app .h-spine:hover{filter:brightness(1.12)}
+  .sc-app .sc-mark:hover{opacity:.82}
+}
+/* press: everything gives a little, on touch and with a mouse */
+.sc-app :is(.sc-chip,.sc-seg button):active{transform:scale(.96)}
+.sc-app :is(.spine,.h-spine):active{transform:scale(.992)}
+@media (prefers-reduced-motion:reduce){.sc-app :is(.sc-chip,.sc-seg button,.spine,.h-spine):active{transform:none}}
+
+/* ---- one Wind control, the same on the Cassette and on a House Reel: Wind up, then Winding up (two reels turning, the button
+   filling for as long as the wind takes), then Rewind with Unspool growing out of its side; Rewind plays all of it backwards ---- */
+.wnd-busy{position:relative;overflow:hidden;gap:10px;cursor:progress!important;pointer-events:none;display:inline-flex;align-items:center;justify-content:center}
+.wnd-busy .sc-load.sc-load{--scl:currentColor!important;position:relative;z-index:1;opacity:.95}
+.wnd-busy .sc-load svg{stroke-width:4.5}.wnd-busy .sc-load .scl-w{stroke-width:3.5;opacity:.9}.wnd-busy .sc-load .scl-t{stroke-width:3}
+.wnd-busy .wnd-l{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
+.wnd-busy .wnd-l{position:relative;z-index:1}
+.wnd-busy::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.2;transform:scaleX(0);transform-origin:0 50%;animation:wndfill var(--wd,1.2s) linear forwards}
+.wnd-busy.wnd-rev::before{transform:scaleX(1);animation:none}
+.wnd-busy.wnd-rev.drain::before{animation:wndfill var(--wd,1.2s) linear reverse forwards}
+@keyframes wndfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.wnd-out{overflow:hidden;animation:wndout .52s var(--ease,cubic-bezier(.2,.7,.2,1)) both}
+.wnd-in{overflow:hidden;pointer-events:none;animation:wndout .42s var(--ease,cubic-bezier(.2,.7,.2,1)) reverse both}
+@keyframes wndout{from{max-width:0;min-width:0;padding-inline:0;opacity:0;margin-inline-start:-10px}60%{opacity:1}to{max-width:260px;opacity:1;margin-inline-start:0}}
+@media (prefers-reduced-motion:reduce){.wnd-out,.wnd-in{animation-duration:.01s}.wnd-busy::before{animation:none;transform:scaleX(1)}}
+/* a film with no Introspect yet has no REelVIEW: one line, his words, everywhere one would show. INTROSPECT is the way in. */
+.rv-need{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;font:600 14px/1.3 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+.rv-need .rv-in{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:99px;cursor:pointer;font:700 12px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.14em;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;transition:background-color .16s,color .16s,transform .16s;-webkit-tap-highlight-color:transparent}
+.rv-need .rv-in::after{content:"";position:absolute;inset:-9px -4px}
+@media (hover:hover){.rv-need .rv-in:hover{background:color-mix(in srgb,currentColor 16%,transparent)}}
+.rv-need .rv-in:active{transform:scale(.96)}.rv-need .rv-in:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.rv-need.big{font-size:19px;gap:8px 10px}.rv-need.big .rv-in{height:36px;padding:0 16px;font-size:14px}.rv-need.big .rv-tag{font-size:19px}
+@media (max-width:640px){.rv-need.big{font-size:17px}.rv-need.big .rv-tag{font-size:17px}}
+
+/* ---------- v2, touch: every control offers at least a 44px target. Small keys keep their drawn size and grow an unseen halo. ---------- */
+@media (pointer:coarse){
+  #rcrq{min-height:44px}
+  .tile .chips .sc-chip{height:44px!important;min-height:44px}
+  #c-taste button,#h-cast b,a.b-room,[id^="h-wvx-"] a.sc-btn.sm{position:relative}
+  #c-taste button::after{content:"";position:absolute;inset:-6px}
+  #h-cast b::after{content:"";position:absolute;inset:-8px -1px}
+  a.b-room::after{content:"";position:absolute;inset:-16px -8px}
+  [id^="h-wvx-"] a.sc-btn.sm::after{content:"";position:absolute;inset:-15px -6px}
+}
+/* v2, phones, one main action per screen: on a Splice in the House the main action is its Reel (Wind up); Open and CritAIque sit beside each other as the quieter pair */
+@media (max-width:640px){#h-open.sc-btn{background:transparent;color:currentColor;box-shadow:inset 0 0 0 1.5px var(--a-hair2)}}
+/* a control that has no meaning in the present state (Rewind while the Reel is unspooled) */
+.sc-btn.wnd-off,.sc-btn.wnd-off:hover{opacity:.34;pointer-events:none;filter:saturate(.6)}
+/* every page ends the same way: the last section keeps a short breath under its content, and the only other room is what the floating selector needs (body padding on phones) */
+main.hb{padding-bottom:0!important}
+#booth #b-call{padding-bottom:clamp(24px,3vw,44px)}
+@media (max-width:640px){#booth #b-call{padding-bottom:16px}}
+/* TAP40: every control is at least 40px to the finger */
+.sc-seg button,#h-segu,#h-segw{min-height:40px!important}
+.sc-bar .sc-rdy{position:relative}
+.sc-bar .sc-rdy::after{content:"";position:absolute;inset:-3px -2px}
+.sc-chip button{position:relative}
+.sc-chip button::after{content:"";position:absolute;inset:-4px}
+/* Splice tabs 641-1100: date and place wrap instead of cutting */
+@media (min-width:641px) and (max-width:1100px){.h-spine small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance}}
+/* Watch window: no caps or caps tracking; on short screens (phone held sideways) it starts at the top and scrolls */
+.ww *:not(svg):not(svg *){text-transform:none!important;letter-spacing:0!important}
+@media (max-height:560px){.ww{place-items:start center!important;padding-top:56px!important;overscroll-behavior:contain}}
+/* Introspect prompt after a Watch: in the list under the new cassette, right-aligned, not floating over a row */
+.wwpop{position:relative!important;left:auto!important;top:auto!important;transform:none!important;transform-origin:100% 0!important;width:max-content;max-width:100%;margin:8px 0 16px auto;animation:wwpopin .5s cubic-bezier(.2,1.3,.3,1) both,wwglow 1.8s ease-out .5s 3!important}
+@keyframes wwpopin{0%{opacity:0;transform:translateY(-6px) scale(.9)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wwpop{animation:none!important}}
+.wwpop a{font:700 14px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+a.rv-in{text-transform:none!important;letter-spacing:0!important}

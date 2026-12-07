@@ -1,0 +1,210 @@
+{
+ "gemini-3.8-flash": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201chit hardest\u201d is verbatim, and 2 min 34 s of near-stillness without a seat shift supports \u201cheld you.\u201d"
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A reaction without a seat shift followed the message by one second. The viewer did not mention it."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Stillness throughout the six-minute-ten-second fight supports \u201cheld you\u201d until Sakshi leaves. No later mention is recorded."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The pulse peak coincided with a seat shift, and the line does not credit the remix demand for it."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said the stretch \u201cfelt slow\u201d and moved through most of each of the four scenes."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "You were nearly still during Aditya\u2019s return and moved through most of the contest decision."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Stillness throughout Sakshi\u2019s news supports \u201cheld you\u201d; the viewer said Aditya\u2019s return \u201chit hardest\u201d."
+  },
+  "w08": {
+   "verdict": "reject",
+   "code": "state_not_sensed",
+   "why": "The seat shift shows movement, not that you were trying to get comfortable."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Four and a half minutes without a shift supports \u201cheld you.\u201d The viewer did not mention the song."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The viewer said \u201claughed\u201d about KD\u2019s jokes, but the evidence does not tie that laughter to 0:59:18."
+  }
+ },
+ "gemini-4-carbon": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and 2 minutes 34 seconds of stillness without a shift supports \u201cIt held you.\u201d"
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A clean reaction one second after the message, without a seat shift, supports \u201ccaught.\u201d The viewer never mentioned it."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Six minutes and ten seconds of stillness supports \u201cheld you\u201d; no later remark about the scene is recorded."
+  },
+  "w04": {
+   "verdict": "reject",
+   "code": "state_not_sensed",
+   "why": "The seat shift shows movement; the viewer never said they were getting comfortable."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and movement through most of each scene supports the reading that the film kept losing you."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Near-stillness supports both held scenes; movement through most of the contest scene supports \u201clost you.\u201d"
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201cHit hardest\u201d quotes the viewer exactly. Both scenes had very low movement; the viewer never mentioned Sakshi\u2019s news."
+  },
+  "w08": {
+   "verdict": "reject",
+   "code": "state_not_sensed",
+   "why": "The seat shift was recorded, but the viewer never said it was to get comfortable."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Four and a half minutes of stillness supports \u201cheld you.\u201d The viewer did not mention the song."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The reaction is timed to a teasing punchline, but nothing identifies that punchline as one of KD\u2019s jokes."
+  }
+ },
+ "gpt-6.2-astra": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Near stillness supports \u201cheld you,\u201d and the viewer said Aditya\u2019s return \u201chit hardest.\u201d"
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A clean reaction without a seat shift followed the message by one second; the viewer never mentioned it."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Uninterrupted stillness supports \u201cheld,\u201d the scene details match, and the viewer made no recorded comment."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Only the late pulse rise occurred without a seat shift, and the viewer never mentioned the remix deal."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact and covers the stretch; movement through most of each scene supports \u201ckept losing you.\u201d"
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Near-stillness supports \u201cheld\u201d during Aditya\u2019s return; movement through most of the contest decision supports \u201clet you go.\u201d"
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Sakshi\u2019s news went unmentioned, stillness supports \u201cheld,\u201d and the viewer said Aditya\u2019s return \u201chit hardest.\u201d"
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement covered most of the walk, the peak coincided with a seat shift, and the viewer never mentioned it."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Four and a half nearly motionless minutes support \u201cheld you,\u201d and the viewer never mentioned the song."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The timed reaction marks a teasing punchline, but the evidence doesn\u2019t identify it as KD\u2019s joke."
+  }
+ },
+ "gpt-6.2-sol": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said \u201chit hardest\u201d about Aditya\u2019s return, and the scene supports 2:34 without a shift."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "A clean reaction followed the message by one second without a seat shift. The viewer never mentioned it."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer stayed still for all 6 minutes 10 seconds and never mentioned the scene. The film details match."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The 1:12:45 reaction had no seat shift, and the viewer never mentioned the remix deal."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement through most of all four scenes and the viewer\u2019s words \u201cfelt slow\u201d support the reading."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "You were nearly still during Aditya\u2019s return and moved through most of the contest decision."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Aditya\u2019s return spans 2 min 34 s with little movement; \u201chit hardest\u201d quotes the viewer exactly."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Movement through most of the walk supports \u201clet you go\u201d; the shift time and lack of comment match."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Very little movement throughout the song supports \u201cheld you,\u201d and the viewer never mentioned it."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The reaction is timed at 0:59:18, but the viewer identified KD\u2019s jokes only at the scene level."
+  }
+ }
+}

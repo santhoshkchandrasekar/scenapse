@@ -1,0 +1,14 @@
+{
+ "writer": {
+  "n": 10,
+  "clean": 8,
+  "fails": {
+   "w04": [
+    "feeling:comfortable"
+   ],
+   "w08": [
+    "feeling:comfortable"
+   ]
+  }
+ }
+}

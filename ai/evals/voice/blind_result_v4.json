@@ -1,0 +1,9 @@
+{
+ "code": "-.A.B.B.A.C.C.-.D.A",
+ "wins": {
+  "gpt-6.2-astra": 3,
+  "gemini-4-carbon": 1,
+  "gpt-6.2-sol": 3,
+  "gemini-3.8-flash": 1
+ }
+}

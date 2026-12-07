@@ -1,0 +1,586 @@
+"""Splice Watches, the double tap and SpliceCast (added Dec 7 2026, "Map the missing Watch and Splice flows").
+
+The decisions behind it (Santhosh, Dec 7 2026):
+  * A Watch starts when the viewer double taps the phone in their pocket. The phone app reports that
+    as "armed". The extension holds the film until every viewer in the Watch is armed (GET .../go).
+  * A Splice is started from the host's phone on a detected Watch: it shows a QR code and a 4 letter
+    code. Friends scan it, agree once, and their own Watch is created on the same film. The host's
+    laptop keeps the only film clock: every clock event on the host's Watch is copied onto each
+    friend's Watch, so each friend's cassette reads like a normal one.
+  * The film waits for everyone. 30 seconds after the first tap the host may start without someone.
+  * SpliceCast: every viewer holds question cards about the OTHER viewers, written from that person's
+    body data on the film clock. No two viewers hold the same card. A viewer holds a card, asks it
+    out loud, and the phone sends the words (transcribed on the phone: audio never leaves the phone).
+    The answer lands on the answerer's own cassette as Spoken.
+
+Everything here is additive: old phones and extensions that never call these routes work as before.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import math
+import secrets
+from typing import Literal, Optional
+
+from fastapi import Depends, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
+import app as core
+
+CODE_ABC = "ACDEFGHJKLMNPQRTUVWXYZ"     # no B/8, I/1, O/0, S/5: easy to read out loud
+SKIP_AFTER_MS = 30_000                   # the host may start without someone 30 s after the first tap
+MAX_MEMBERS = 8
+CARDS_PER_PERSON = 3
+
+SCHEMA = """
+create table if not exists splices(
+  id integer primary key,
+  code text not null unique,
+  host_viewer_id integer not null references viewers(id),
+  host_watch_id integer not null references watches(id),
+  created_ms integer not null,
+  closed_ms integer
+);
+create table if not exists splice_members(
+  splice_id integer not null references splices(id),
+  viewer_id integer not null references viewers(id),
+  watch_id integer not null references watches(id),
+  role text not null,
+  joined_ms integer not null,
+  consent_ms integer not null,
+  left_ms integer,
+  skipped_ms integer,
+  primary key(splice_id, viewer_id)
+);
+create table if not exists arms(
+  watch_id integer primary key references watches(id),
+  viewer_id integer not null,
+  armed_ms integer not null,
+  how text not null
+);
+create table if not exists sc_cards(
+  id integer primary key,
+  splice_id integer not null references splices(id),
+  asker_id integer not null,
+  target_id integer not null,
+  kind text not null,
+  at_s real,
+  to_s real,
+  text text not null,
+  made_ms integer not null,
+  asked_ms integer
+);
+create table if not exists sc_turns(
+  id integer primary key,
+  splice_id integer not null references splices(id),
+  card_id integer references sc_cards(id),
+  asker_id integer not null,
+  answerer_id integer not null,
+  question_text text not null,
+  answer_text text not null,
+  at_s real,
+  started_ms integer,
+  ended_ms integer,
+  created_ms integer not null
+);
+"""
+
+
+def _init():
+    with core.db() as con:
+        con.executescript(SCHEMA)
+        cols = {r[1] for r in con.execute("pragma table_info(watches)")}
+        if "splice_id" not in cols:
+            con.execute("alter table watches add column splice_id integer")
+        if "clock_watch_id" not in cols:      # a friend's Watch follows the host's film clock
+            con.execute("alter table watches add column clock_watch_id integer")
+    core.SCOPES["phone"] |= {"arm", "go", "splice", "splicecast", "app.web"}
+    core.SCOPES["ext"] |= {"go"}
+
+
+# ---------- request bodies ----------
+
+class Arm(BaseModel):
+    how: Literal["knock", "button"] = "knock"
+
+
+class SpliceStart(BaseModel):
+    watch_id: int
+
+
+class Join(BaseModel):
+    code: str = Field(min_length=4, max_length=8)
+    consent: bool = False
+
+
+class SkipMember(BaseModel):
+    viewer_id: int
+
+
+class Turn(BaseModel):
+    card_id: Optional[int] = None                       # None = a question of their own
+    answerer_id: Optional[int] = None                   # needed when card_id is None
+    question_text: str = Field(default="", max_length=600)
+    answer_text: str = Field(min_length=1, max_length=4000)
+    started_ms: Optional[int] = None
+    ended_ms: Optional[int] = None
+
+
+# ---------- helpers ----------
+
+def _name(con, viewer_id: int) -> str:
+    r = con.execute("select name, watcher_name from viewers where id=?", (viewer_id,)).fetchone()
+    if not r:
+        return "Someone"
+    return (r["name"] or r["watcher_name"]).split()[0]
+
+
+def _splice_of_watch(con, watch_id: int):
+    w = con.execute("select splice_id from watches where id=?", (watch_id,)).fetchone()
+    if not w or w["splice_id"] is None:
+        return None
+    return con.execute("select * from splices where id=?", (w["splice_id"],)).fetchone()
+
+
+def _members(con, s, with_left=False):
+    q = "select * from splice_members where splice_id=?" + ("" if with_left else " and left_ms is null")
+    return con.execute(q + " order by joined_ms", (s["id"],)).fetchall()
+
+
+def _member(con, splice_id: int, viewer_id: int):
+    m = con.execute("select * from splice_members where splice_id=? and viewer_id=? and left_ms is null",
+                    (splice_id, viewer_id)).fetchone()
+    if not m:
+        raise HTTPException(404, "You are not in this Splice.")
+    return m
+
+
+def _go(con, watch_id: int, viewer_id: int) -> dict:
+    """Who has double tapped, who is still to tap, and whether the film may start."""
+    s = _splice_of_watch(con, watch_id)
+    if s:
+        rows = [(m["viewer_id"], m["watch_id"], m["skipped_ms"]) for m in _members(con, s)]
+    else:
+        w = con.execute("select viewer_id from watches where id=?", (watch_id,)).fetchone()
+        rows = [(w["viewer_id"], watch_id, None)]
+    armed, waiting, skipped, first = [], [], [], None
+    for vid, wid, sk in rows:
+        a = con.execute("select armed_ms, how from arms where watch_id=?", (wid,)).fetchone()
+        p = {"viewer_id": vid, "name": _name(con, vid), "you": vid == viewer_id}
+        if a:
+            armed.append(dict(p, armed_ms=a["armed_ms"], how=a["how"]))
+            first = a["armed_ms"] if first is None else min(first, a["armed_ms"])
+        elif sk:
+            skipped.append(p)
+        else:
+            waiting.append(p)
+    t = core.now_ms()
+    return {"release": bool(armed) and not waiting, "armed": armed, "waiting": waiting, "skipped": skipped,
+            "total": len(rows), "first_armed_ms": first,
+            "can_skip": bool(s) and first is not None and bool(waiting) and t - first >= SKIP_AFTER_MS,
+            "skip_after_ms": SKIP_AFTER_MS}
+
+
+def _splice_json(con, s, viewer_id: int) -> dict:
+    hw = con.execute("select title, service, film_ref, ended_ms from watches where id=?", (s["host_watch_id"],)).fetchone()
+    ms = _members(con, s)
+    return {"id": s["id"], "code": s["code"], "join_path": f"/join/{s['code']}",
+            "film": {"title": hw["title"], "service": hw["service"], "film_ref": hw["film_ref"]},
+            "host": {"viewer_id": s["host_viewer_id"], "name": _name(con, s["host_viewer_id"])},
+            "you_are_host": s["host_viewer_id"] == viewer_id,
+            "members": [{"viewer_id": m["viewer_id"], "name": _name(con, m["viewer_id"]), "role": m["role"],
+                         "you": m["viewer_id"] == viewer_id,
+                         "armed": bool(con.execute("select 1 from arms where watch_id=?", (m["watch_id"],)).fetchone()),
+                         "skipped": m["skipped_ms"] is not None} for m in ms],
+            "film_over": hw["ended_ms"] is not None}
+
+
+def _new_code(con) -> str:
+    for _ in range(50):
+        c = "".join(secrets.choice(CODE_ABC) for _ in range(4))
+        if not con.execute("select 1 from splices where code=? and closed_ms is null", (c,)).fetchone():
+            return c
+    raise HTTPException(503, "Could not make a code. Try again.")
+
+
+def _copy_event(con, to_watch: int, e: dict) -> None:
+    con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, from_s, rate, source, confidence) "
+                "values(?,?,?,?,?,?,?,?,?)",
+                (to_watch, e["kind"], e.get("media_s"), e["wall_ms"], "splice", e.get("from_s"), e.get("rate"),
+                 e.get("source") or "extension", e.get("confidence")))
+
+
+# ---------- hooks into app.py ----------
+
+def _on_event(con, watch_id: int, e: dict) -> None:
+    """A film clock event on the host's Watch is copied to every friend in the Splice."""
+    for f in con.execute("select id from watches where clock_watch_id=? and ended_ms is null", (watch_id,)).fetchall():
+        _copy_event(con, f["id"], e)
+        if e["kind"] == "end":
+            con.execute("update watches set ended_ms=? where id=?", (e["wall_ms"], f["id"]))
+
+
+def _follow(con, w) -> Optional[bool]:
+    """A friend's Watch ends when the host's Watch ended (also when the server closed it)."""
+    if "clock_watch_id" not in w.keys() or not w["clock_watch_id"]:
+        return None
+    h = con.execute("select ended_ms from watches where id=?", (w["clock_watch_id"],)).fetchone()
+    if h and h["ended_ms"] is not None:
+        con.execute("update watches set ended_ms=? where id=? and ended_ms is null", (h["ended_ms"], w["id"]))
+        if not con.execute("select 1 from events where watch_id=? and kind='end'", (w["id"],)).fetchone():
+            last = con.execute("select media_s from events where watch_id=? and kind='end'", (w["clock_watch_id"],)).fetchone()
+            _copy_event(con, w["id"], {"kind": "end", "wall_ms": h["ended_ms"], "media_s": last["media_s"] if last else None,
+                                       "source": "server"})
+        return False
+    return None
+
+
+def _current(con, w, d: dict) -> None:
+    a = con.execute("select armed_ms from arms where watch_id=?", (w["id"],)).fetchone()
+    d["armed"] = bool(a)
+    d["needs_arm"] = not a          # the phone shows "Watch detected" until it is armed
+    d["go"] = _go(con, w["id"], w["viewer_id"])
+    s = _splice_of_watch(con, w["id"])
+    d["splice"] = _splice_json(con, s, w["viewer_id"]) if s else None
+    if w["clock_watch_id"]:        # a friend follows the host's WIRE pause too
+        try:
+            r = con.execute("select kind from signals where watch_id=? and kind in ('wire_pause','wire_resume') "
+                            "order by wall_ms desc, id desc limit 1", (w["clock_watch_id"],)).fetchone()
+            d["wire_paused"] = bool(r and r["kind"] == "wire_pause")
+        except Exception:
+            pass
+
+
+def _cassette(con, w, out: dict) -> None:
+    """A Splice cassette says who it was spliced with, and carries this viewer's SpliceCast answers as
+    Spoken (each with who asked it). The friend's film clock is already the host's (copied events)."""
+    s = _splice_of_watch(con, w["id"])
+    if not s:
+        return
+    m = con.execute("select left_ms from splice_members where splice_id=? and viewer_id=?", (s["id"], w["viewer_id"])).fetchone()
+    if m and m["left_ms"] is not None:
+        return
+    out["watch"]["kind"] = "splice"
+    out["watch"]["splice"] = _splice_json(con, s, w["viewer_id"])
+    said = [_turn_json(con, r) for r in con.execute(
+        "select * from sc_turns where splice_id=? and answerer_id=? order by created_ms", (s["id"], w["viewer_id"]))]
+    if said:
+        out["record"]["spoken"] = {"from": "splicecast", "answers": said}
+
+
+def _body(con, w, out: dict) -> None:
+    """record.body: the real movement line for every Watch (single or Splice), 10 s of film per value,
+    read from the phone's motion chunks on this Watch's own film clock (a Splice friend's is the host's,
+    copied). Values = spread of acceleration in m/s^2: near 0 is still. Empty if no phone recorded."""
+    evs = [dict(e) for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (w["id"],))]
+    pos = [e["media_s"] for e in evs if e.get("media_s") is not None]
+    out["record"]["body"] = {"bin_s": 10, "unit": "m/s2 spread", "movement": [[a, round(v, 4)] for a, v in _body_bins(con, w["id"], evs)],
+                             "film_end_s": max(pos) if pos else None}
+
+
+# ---------- SpliceCast cards ----------
+
+def _clock(t: float) -> str:
+    t = int(max(0, t))
+    h, m, s = t // 3600, t // 60 % 60, t % 60
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def _body_bins(con, watch_id: int, host_events: list[dict]) -> list[tuple[float, float]]:
+    """(film second, movement) per 10 s of film, from the phone's motion chunks. Movement = spread of
+    acceleration magnitude in the bin, so stillness reads near zero whatever way the phone sits."""
+    bins: dict[int, list[float]] = {}
+    for c in con.execute("select path from chunks where watch_id=? and coalesce(stream, device)='phone' order by start_ms",
+                         (watch_id,)):
+        try:
+            text = (core.DATA / c["path"]).read_text()
+        except OSError:
+            continue
+        rd = csv.reader(io.StringIO(text))
+        head = next(rd, [])
+        try:
+            it, ix, iy, iz = head.index("epoch_ms"), head.index("ax"), head.index("ay"), head.index("az")
+        except ValueError:
+            continue
+        for row in rd:
+            try:
+                t = int(float(row[it]))
+                g = math.sqrt(float(row[ix]) ** 2 + float(row[iy]) ** 2 + float(row[iz]) ** 2)
+            except (ValueError, IndexError):
+                continue
+            pos = core.media_at(host_events, t)
+            if pos is None:
+                continue
+            bins.setdefault(int(pos // 10), []).append(g)
+    out = []
+    for k, v in sorted(bins.items()):
+        if len(v) < 20:
+            continue
+        mu = sum(v) / len(v)
+        out.append((k * 10.0, math.sqrt(sum((x - mu) ** 2 for x in v) / len(v))))
+    return out
+
+
+def _cards_about(name: str, bins: list[tuple[float, float]]) -> list[dict]:
+    """Up to three questions about one viewer. Facts from the body and the film clock only: when it
+    moved, when it was still. Never a guess at why (the person answers that)."""
+    cards = []
+    if len(bins) >= 12:
+        vals = sorted(b for _, b in bins)
+        med = vals[len(vals) // 2] or 1e-6
+        peaks = []
+        for at, v in sorted(bins, key=lambda x: -x[1]):
+            if v < med * 3:
+                break
+            if all(abs(at - p) >= 180 for p, _ in peaks):
+                peaks.append((at, v))
+            if len(peaks) == 2:
+                break
+        for i, (at, _) in enumerate(sorted(peaks)):
+            line = (f"{name}, around {_clock(at)} your body moved more than almost anywhere else in the film. "
+                    "What was happening for you there?") if i == 0 else \
+                   (f"{name}, at {_clock(at)} you shifted again. Do you remember what was on screen?")
+            cards.append({"kind": "moved", "at_s": at, "to_s": at + 10, "text": line})
+        run, best = None, None          # longest stretch below the median: still
+        for at, v in bins:
+            if v <= med * 2:
+                run = (run[0], at + 10) if run and abs(run[1] - at) < 11 else (at, at + 10)
+                if not best or run[1] - run[0] > best[1] - best[0]:
+                    best = run
+            else:
+                run = None
+        if best and best[1] - best[0] >= 180:
+            cards.append({"kind": "still", "at_s": best[0], "to_s": best[1],
+                          "text": f"{name}, from {_clock(best[0])} to {_clock(best[1])} you barely moved. What was holding you there?"})
+    for line in (f"{name}, which scene would you watch again tonight?",
+                 f"{name}, was there a moment you wanted to say something and didn't?",
+                 f"{name}, what will you remember from this film a year from now?"):
+        if len(cards) >= CARDS_PER_PERSON:
+            break
+        cards.append({"kind": "open", "at_s": None, "to_s": None, "text": line})
+    return cards[:CARDS_PER_PERSON]
+
+
+def _deal(con, s) -> None:
+    """Write the cards once, after the film. Cards about a person are dealt round the others in turn,
+    so no two people hold the same card. AI-written cards replace _cards_about later; dealing stays."""
+    if con.execute("select 1 from sc_cards where splice_id=? limit 1", (s["id"],)).fetchone():
+        return
+    ms = _members(con, s)
+    if len(ms) < 2:
+        return
+    host_events = [dict(e) for e in con.execute(
+        f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (s["host_watch_id"],))]
+    t, turn = core.now_ms(), 0
+    for target in ms:
+        others = [m for m in ms if m["viewer_id"] != target["viewer_id"]]
+        for c in _cards_about(_name(con, target["viewer_id"]), _body_bins(con, target["watch_id"], host_events)):
+            asker = others[turn % len(others)]
+            turn += 1
+            con.execute("insert into sc_cards(splice_id, asker_id, target_id, kind, at_s, to_s, text, made_ms) values(?,?,?,?,?,?,?,?)",
+                        (s["id"], asker["viewer_id"], target["viewer_id"], c["kind"], c["at_s"], c["to_s"], c["text"], t))
+
+
+def _turn_json(con, r) -> dict:
+    return {"id": r["id"], "card_id": r["card_id"], "asker": {"viewer_id": r["asker_id"], "name": _name(con, r["asker_id"])},
+            "answerer": {"viewer_id": r["answerer_id"], "name": _name(con, r["answerer_id"])},
+            "question": r["question_text"], "answer": r["answer_text"], "at_s": r["at_s"],
+            "started_ms": r["started_ms"], "ended_ms": r["ended_ms"]}
+
+
+# ---------- routes ----------
+
+def register(app):
+    _init()
+    core.WATCH_HOOKS.append(_follow)
+    core.CURRENT_HOOKS.append(_current)
+    core.EVENT_HOOKS.append(_on_event)
+    core.CASSETTE_HOOKS.append(_cassette)
+    core.CASSETTE_HOOKS.append(_body)
+
+    @app.post("/api/app/web-token")
+    def app_web_token(me: core.Me = Depends(core.scoped("app.web"))):
+        """The phone app shows the V3 site inside it. Its phone token stays write-only (a leaked one can't
+        read reviews), so the app trades it for a website sign-in for those pages: same rules as signing in
+        on the website (12 hours idle). Call it when the app opens the site; keep the token in memory."""
+        with core.db() as con:
+            return {"token": core.issue_token(con, me.viewer_id, "web", "Scenapse app"), "idle_ms": core.TOKEN_IDLE_MS["web"]}
+
+    @app.get("/join/{code}", response_class=HTMLResponse)
+    def join_page(code: str):
+        """Where the QR code points. On a phone with the app, the app opens on this Splice (app link or
+        scenapse://join/CODE). Without it, the page says how to get the app. Nothing here is personal."""
+        c = "".join(ch for ch in code.upper() if ch in CODE_ABC)[:4]
+        return HTMLResponse(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Join a Splice</title>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#120809;color:#F3E3E0;
+font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}}b{{font-size:40px;letter-spacing:.3em;color:#FFB08E}}
+a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;background:#B01E34;color:#fff;text-decoration:none;font-weight:600}}</style>
+</head><body><main><p>Join this Splice in the Scenapse app</p><b>{c}</b><br>
+<a href="scenapse://join/{c}">Open Scenapse</a><p>No app yet? Ask the host for the download link, then enter the code.</p></main>
+<script>setTimeout(function(){{location.href="scenapse://join/{c}"}},300)</script></body></html>""")
+
+    @app.post("/api/watches/{watch_id}/arm")
+    def arm(watch_id: int, b: Arm = Arm(), me: core.Me = Depends(core.scoped("arm"))):
+        """The double tap in the pocket (or the Start now key): this viewer is ready."""
+        with core.db() as con:
+            w = core.own_watch(con, watch_id, me.viewer_id)
+            if w["ended_ms"] is not None:
+                raise HTTPException(409, "This Watch has ended.")
+            con.execute("insert or ignore into arms(watch_id, viewer_id, armed_ms, how) values(?,?,?,?)",
+                        (watch_id, me.viewer_id, core.now_ms(), b.how))
+            return _go(con, watch_id, me.viewer_id)
+
+    @app.get("/api/watches/{watch_id}/go")
+    def go(watch_id: int, me: core.Me = Depends(core.scoped("go"))):
+        """The extension asks this every second while it holds the film: release = everyone tapped."""
+        with core.db() as con:
+            core.own_watch(con, watch_id, me.viewer_id)
+            return _go(con, watch_id, me.viewer_id)
+
+    @app.post("/api/splices")
+    def start_splice(b: SpliceStart, me: core.Me = Depends(core.scoped("splice"))):
+        with core.db() as con:
+            w = core.own_watch(con, b.watch_id, me.viewer_id)
+            if w["ended_ms"] is not None:
+                raise HTTPException(409, "This Watch has ended.")
+            if w["clock_watch_id"]:
+                raise HTTPException(409, "You joined someone else's Splice. Only the host can share it.")
+            s = _splice_of_watch(con, w["id"])
+            if not s:
+                t = core.now_ms()
+                cur = con.execute("insert into splices(code, host_viewer_id, host_watch_id, created_ms) values(?,?,?,?)",
+                                  (_new_code(con), me.viewer_id, w["id"], t))
+                con.execute("update watches set splice_id=? where id=?", (cur.lastrowid, w["id"]))
+                con.execute("insert into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
+                            "values(?,?,?,?,?,?)", (cur.lastrowid, me.viewer_id, w["id"], "host", t, t))
+                s = con.execute("select * from splices where id=?", (cur.lastrowid,)).fetchone()
+            return _splice_json(con, s, me.viewer_id)
+
+    @app.get("/api/splices/code/{code}")
+    def preview(code: str, me: core.Me = Depends(core.scoped("splice"))):
+        """What the join screen shows before the friend agrees: film, host, who is in."""
+        with core.db() as con:
+            s = con.execute("select * from splices where code=? and closed_ms is null", (code.upper(),)).fetchone()
+            if not s:
+                raise HTTPException(404, "That code isn't open. Ask for the QR again.")
+            d = _splice_json(con, s, me.viewer_id)
+            d.pop("code"), d.pop("join_path")
+            return d
+
+    @app.post("/api/splices/join")
+    def join(b: Join, me: core.Me = Depends(core.scoped("splice"))):
+        with core.db() as con:
+            s = con.execute("select * from splices where code=? and closed_ms is null", (b.code.upper(),)).fetchone()
+            if not s:
+                raise HTTPException(404, "That code isn't open. Ask for the QR again.")
+            hw = con.execute("select * from watches where id=?", (s["host_watch_id"],)).fetchone()
+            if hw["ended_ms"] is not None:
+                raise HTTPException(409, "This film has ended.")
+            old = con.execute("select * from splice_members where splice_id=? and viewer_id=?", (s["id"], me.viewer_id)).fetchone()
+            if old and old["left_ms"] is None:
+                return {"splice": _splice_json(con, s, me.viewer_id), "current_watch": core.current_watch(con, me.viewer_id)}
+            if not b.consent:
+                raise HTTPException(422, "Agree to share your Reel and your SpliceCast words with this Splice first.")
+            if len(_members(con, s)) >= MAX_MEMBERS:
+                raise HTTPException(409, "This Splice is full.")
+            t = core.now_ms()
+            for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
+                core.close_watch(con, w, min(t, core.last_activity(con, w)))
+            cur = con.execute(
+                "insert into watches(viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, "
+                "started_ms, splice_id, clock_watch_id) values(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (me.viewer_id, hw["title"], "", hw["service"], hw["mode"], hw["screen"], "splice", hw["film_ref"],
+                 hw["duration_s"], t, s["id"], hw["id"]))
+            for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (hw["id"],)):
+                _copy_event(con, cur.lastrowid, dict(e))
+            con.execute("insert or replace into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
+                        "values(?,?,?,?,?,?)", (s["id"], me.viewer_id, cur.lastrowid, "friend", t, t))
+            return {"splice": _splice_json(con, s, me.viewer_id), "current_watch": core.current_watch(con, me.viewer_id)}
+
+    @app.get("/api/splices/{splice_id}")
+    def get_splice(splice_id: int, me: core.Me = Depends(core.scoped("splice"))):
+        with core.db() as con:
+            _member(con, splice_id, me.viewer_id)
+            return _splice_json(con, con.execute("select * from splices where id=?", (splice_id,)).fetchone(), me.viewer_id)
+
+    @app.post("/api/splices/{splice_id}/skip")
+    def skip(splice_id: int, b: SkipMember, me: core.Me = Depends(core.scoped("splice"))):
+        """Start without someone: only the host, only 30 s after the first tap."""
+        with core.db() as con:
+            s = con.execute("select * from splices where id=?", (splice_id,)).fetchone()
+            if not s or s["host_viewer_id"] != me.viewer_id:
+                raise HTTPException(403, "Only the host can start without someone.")
+            if not _go(con, s["host_watch_id"], me.viewer_id)["can_skip"]:
+                raise HTTPException(409, "Give everyone 30 seconds to tap first.")
+            con.execute("update splice_members set skipped_ms=? where splice_id=? and viewer_id=? and left_ms is null",
+                        (core.now_ms(), splice_id, b.viewer_id))
+            return _go(con, s["host_watch_id"], me.viewer_id)
+
+    @app.post("/api/splices/{splice_id}/leave")
+    def leave(splice_id: int, me: core.Me = Depends(core.scoped("splice"))):
+        """Leave a Splice: your Reel and SpliceCast words come off it. Your own cassette stays yours."""
+        with core.db() as con:
+            m = _member(con, splice_id, me.viewer_id)
+            if m["role"] == "host":
+                raise HTTPException(409, "The host can't leave their own Splice.")
+            con.execute("update splice_members set left_ms=? where splice_id=? and viewer_id=?",
+                        (core.now_ms(), splice_id, me.viewer_id))
+            con.execute("delete from sc_turns where splice_id=? and (answerer_id=? or asker_id=?)",
+                        (splice_id, me.viewer_id, me.viewer_id))
+            return {"ok": True}
+
+    @app.get("/api/splices/{splice_id}/cards")
+    def cards(splice_id: int, me: core.Me = Depends(core.scoped("splicecast"))):
+        """My SpliceCast cards: questions about the others, open once the film is over."""
+        with core.db() as con:
+            _member(con, splice_id, me.viewer_id)
+            s = con.execute("select * from splices where id=?", (splice_id,)).fetchone()
+            hw = con.execute("select ended_ms from watches where id=?", (s["host_watch_id"],)).fetchone()
+            if hw["ended_ms"] is None:
+                return {"open": False, "cards": []}
+            _deal(con, s)
+            rows = con.execute("select * from sc_cards where splice_id=? and asker_id=? order by target_id, id",
+                               (splice_id, me.viewer_id)).fetchall()
+            return {"open": True, "cards": [
+                {"id": r["id"], "about": {"viewer_id": r["target_id"], "name": _name(con, r["target_id"])},
+                 "kind": r["kind"], "at_s": r["at_s"], "to_s": r["to_s"], "text": r["text"],
+                 "asked": r["asked_ms"] is not None} for r in rows]}
+
+    @app.post("/api/splices/{splice_id}/turns")
+    def add_turn(splice_id: int, b: Turn, me: core.Me = Depends(core.scoped("splicecast"))):
+        """One SpliceCast turn: the question asked and the answer given, as text from the phone."""
+        with core.db() as con:
+            _member(con, splice_id, me.viewer_id)
+            at = None
+            if b.card_id is not None:
+                c = con.execute("select * from sc_cards where id=? and splice_id=? and asker_id=?",
+                                (b.card_id, splice_id, me.viewer_id)).fetchone()
+                if not c:
+                    raise HTTPException(404, "That card isn't yours.")
+                answerer, question, at = c["target_id"], b.question_text or c["text"], c["at_s"]
+                con.execute("update sc_cards set asked_ms=coalesce(asked_ms, ?) where id=?", (core.now_ms(), c["id"]))
+            else:
+                if b.answerer_id is None or not b.question_text:
+                    raise HTTPException(422, "Say who answered and what was asked.")
+                _member(con, splice_id, b.answerer_id)
+                answerer, question = b.answerer_id, b.question_text
+            if answerer == me.viewer_id:
+                raise HTTPException(422, "SpliceCast questions are for the others.")
+            cur = con.execute("insert into sc_turns(splice_id, card_id, asker_id, answerer_id, question_text, answer_text, at_s, "
+                              "started_ms, ended_ms, created_ms) values(?,?,?,?,?,?,?,?,?,?)",
+                              (splice_id, b.card_id, me.viewer_id, answerer, question.strip(), b.answer_text.strip(), at,
+                               b.started_ms, b.ended_ms, core.now_ms()))
+            return _turn_json(con, con.execute("select * from sc_turns where id=?", (cur.lastrowid,)).fetchone())
+
+    @app.get("/api/splices/{splice_id}/turns")
+    def turns(splice_id: int, me: core.Me = Depends(core.scoped("splicecast"))):
+        """Every asked card and its answer, for everyone in the Splice. Cards nobody asked stay hidden."""
+        with core.db() as con:
+            _member(con, splice_id, me.viewer_id)
+            left = {m["viewer_id"] for m in con.execute("select viewer_id from splice_members where splice_id=? and left_ms is not null",
+                                                         (splice_id,))}
+            return [_turn_json(con, r) for r in con.execute("select * from sc_turns where splice_id=? order by created_ms",
+                                                            (splice_id,)) if r["answerer_id"] not in left and r["asker_id"] not in left]

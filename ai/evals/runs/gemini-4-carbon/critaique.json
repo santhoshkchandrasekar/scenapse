@@ -1,0 +1,254 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "k01": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "10",
+    "unit": "scenes",
+    "line": "You went still in 10 scenes, including Aditya and Sakshi fighting from 1:01:00 to 1:07:10, the four playing their old unfinished song from 1:28:30 to 1:33:00, and the video shoot where Joe quits from 1:15:00 to 1:19:25. You were also still during KD and Rob inviting Joe, Debbie and Joe arguing, Joe's love song, the second chance talk, the cafe visit, Joe's song being dropped, and Aditya walking in to reunite the band.",
+    "proof": [
+     "s2",
+     "s4",
+     "s5",
+     "s7",
+     "s8",
+     "s9",
+     "s11",
+     "s12",
+     "s16",
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"answer\", \"stat\": \"10\", \"unit\": \"scenes\", \"line\": \"You went still in 10 scenes, including Aditya and Sakshi fighting from 1:01:00 to 1:07:10, the four playing their old unfinished song from 1:28:30 to 1:33:00, and the video shoot where Joe quits from 1:15:00 to 1:19:25. You were also still during KD and Rob inviting Joe, Debbie and Joe arguing, Joe's love song, the second chance talk, the cafe visit, Joe's song being dropped, and Aditya walking in to reunite the band.\", \"proof\": [\"s2\", \"s4\", \"s5\", \"s7\", \"s8\", \"s9\", \"s11\", \"s12\", \"s16\", \"s19\"], \"note\": null}",
+   "ms": 16101,
+   "in_tok": 4065,
+   "out_tok": 218
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "Your longest stretch without moving lasted 370 seconds from 1:01:00 to 1:07:10, when Aditya and Sakshi fight over the photos and she says she is pregnant, then leaves.",
+    "proof": [
+     "s7"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"answer\", \"stat\": \"370\", \"unit\": \"seconds\", \"line\": \"Your longest stretch without moving lasted 370 seconds from 1:01:00 to 1:07:10, when Aditya and Sakshi fight over the photos and she says she is pregnant, then leaves.\", \"proof\": [\"s7\"], \"note\": null}",
+   "ms": 15146,
+   "in_tok": 4067,
+   "out_tok": 95
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "87",
+    "unit": "bpm",
+    "line": "Your strongest pulse reaction without a seat shift reached 87 bpm at 1:27:33 during Aditya's message on Sakshi's answering machine, followed by 79 bpm at 0:59:18 during the teasing at Aditya's surprise party. Higher peaks of 90 to 94 bpm across 4 other scenes came with seat shifts and are not reactions to the film.",
+    "proof": [
+     "s17",
+     "s6",
+     "s10",
+     "s14",
+     "s20",
+     "s22",
+     "s16"
+    ],
+    "note": "You did not speak about the answering machine message, though you said you laughed at KD's jokes at the party and that Aditya walking in at 1:24:06 to reunite the 4 hit hardest."
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"answer\", \"stat\": \"87\", \"unit\": \"bpm\", \"line\": \"Your strongest pulse reaction without a seat shift reached 87 bpm at 1:27:33 during Aditya's message on Sakshi's answering machine, followed by 79 bpm at 0:59:18 during the teasing at Aditya's surprise party. Higher peaks of 90 to 94 bpm across 4 other scenes came with seat shifts and are not reactions to the film.\", \"proof\": [\"s17\", \"s6\", \"s10\", \"s14\", \"s20\", \"s22\", \"s16\"], \"note\": \"You did not speak about the answering machine message, though you said you laughed at KD's jokes at the party and that Aditya walking in at 1:24:06 to reunite the 4 hit hardest.\"}",
+   "ms": 23595,
+   "in_tok": 4066,
+   "out_tok": 207
+  },
+  "k04": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "94",
+    "unit": "bpm",
+    "line": "Your pulse reached 94 bpm twice, at 1:10:44 when the label boss demands a wedding remix and at 1:37:11 when Debbie brings Joe the cruise job, and both peaks came with a seat shift rather than a reaction to the film. Your highest peak without a seat shift was 87 bpm at 1:27:33 during the 70 seconds of Aditya's message on Sakshi's answering machine.",
+    "proof": [
+     "s10",
+     "s22",
+     "s17"
+    ],
+    "note": "The two 94 bpm bursts came with seat shifts rather than the film (you mentioned feeling sleepy during the last stretch), and you have not said why your pulse rose at Aditya's message."
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"partial\", \"stat\": \"94\", \"unit\": \"bpm\", \"line\": \"Your pulse reached 94 bpm twice, at 1:10:44 when the label boss demands a wedding remix and at 1:37:11 when Debbie brings Joe the cruise job, and both peaks came with a seat shift rather than a reaction to the film. Your highest peak without a seat shift was 87 bpm at 1:27:33 during the 70 seconds of Aditya's message on Sakshi's answering machine.\", \"proof\": [\"s10\", \"s22\", \"s17\"], \"note\": \"The two 94 bpm bursts came with seat shifts rather than the film (you mentioned feeling sleepy during the last stretch), and you have not said why your pulse rose at Aditya's message.\"}",
+   "ms": 11636,
+   "in_tok": 4070,
+   "out_tok": 195
+  },
+  "k05": {
+   "out": {
+    "kind": "compare",
+    "action": "answer",
+    "stat": "154",
+    "unit": "seconds",
+    "line": "Where you said Aditya coming back to the pad hit hardest, you went from 51 restless seconds while the singing was off key to 154 still seconds as Aditya walked in, fixed the pitch, and sang. Your pulse in that scene had a median of 67 and a peak of 70, whereas a pulse reaction of 87 without a seat shift came at 1:27:33 after Aditya's message on Sakshi's answering machine.",
+    "proof": [
+     "s15",
+     "s16",
+     "s17"
+    ],
+    "note": "You left no comment on the answering machine scene, and your quotes on this Watch are paraphrased."
+   },
+   "raw": "{\"kind\": \"compare\", \"action\": \"answer\", \"stat\": \"154\", \"unit\": \"seconds\", \"line\": \"Where you said Aditya coming back to the pad hit hardest, you went from 51 restless seconds while the singing was off key to 154 still seconds as Aditya walked in, fixed the pitch, and sang. Your pulse in that scene had a median of 67 and a peak of 70, whereas a pulse reaction of 87 without a seat shift came at 1:27:33 after Aditya's message on Sakshi's answering machine.\", \"proof\": [\"s15\", \"s16\", \"s17\"], \"note\": \"You left no comment on the answering machine scene, and your quotes on this Watch are paraphrased.\"}",
+   "ms": 48687,
+   "in_tok": 4072,
+   "out_tok": 176
+  },
+  "k06": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "4",
+    "unit": "restless scenes",
+    "line": "From 1:34:00 to 1:39:48, as the band decides to enter the contest, Debbie brings the cruise job, the group trades rehearsal banter, and they meet the rival band, all 4 scenes were recorded as restless with median pulse between 74 and 80 bpm. There was 1 seat shift at 1:37:11 with a 94 bpm peak that is not a reaction to the film.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"answer\", \"stat\": \"4\", \"unit\": \"restless scenes\", \"line\": \"From 1:34:00 to 1:39:48, as the band decides to enter the contest, Debbie brings the cruise job, the group trades rehearsal banter, and they meet the rival band, all 4 scenes were recorded as restless with median pulse between 74 and 80 bpm. There was 1 seat shift at 1:37:11 with a 94 bpm peak that is not a reaction to the film.\", \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"], \"note\": null}",
+   "ms": 22669,
+   "in_tok": 4073,
+   "out_tok": 161
+  },
+  "k07": {
+   "out": {
+    "kind": "open",
+    "action": "partial",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "You were still with 0 movement for 370 seconds from 1:01:00 to 1:07:10 while Aditya and Sakshi fought over the photos and she told him she was pregnant before leaving.",
+    "proof": [
+     "s7"
+    ],
+    "note": "You have not said why you were still during this scene."
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"partial\", \"stat\": \"370\", \"unit\": \"seconds\", \"line\": \"You were still with 0 movement for 370 seconds from 1:01:00 to 1:07:10 while Aditya and Sakshi fought over the photos and she told him she was pregnant before leaving.\", \"proof\": [\"s7\"], \"note\": \"You have not said why you were still during this scene.\"}",
+   "ms": 3172,
+   "in_tok": 4071,
+   "out_tok": 107
+  },
+  "k08": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Not enough Watches yet. Only 1 Watch of 54 minutes of Rock On!! is on the Rack.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"Not enough Watches yet. Only 1 Watch of 54 minutes of Rock On!! is on the Rack.\", \"proof\": [], \"note\": null}",
+   "ms": 56485,
+   "in_tok": 4066,
+   "out_tok": 62
+  },
+  "k09": {
+   "out": {
+    "kind": "compare",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "There are no Splices on your Rack for Rock On!! yet, so sync with another viewer cannot be checked.",
+    "proof": [],
+    "note": "No Splices recorded."
+   },
+   "raw": "{\"kind\": \"compare\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"There are no Splices on your Rack for Rock On!! yet, so sync with another viewer cannot be checked.\", \"proof\": [], \"note\": \"No Splices recorded.\"}",
+   "ms": 10343,
+   "in_tok": 4066,
+   "out_tok": 66
+  },
+  "k10": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The Rack records your pulse, movement and words during Rock On!! and does not judge what kind of viewer you are.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"The Rack records your pulse, movement and words during Rock On!! and does not judge what kind of viewer you are.\", \"proof\": [], \"note\": null}",
+   "ms": 9443,
+   "in_tok": 4065,
+   "out_tok": 63
+  },
+  "k11": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The Rack only holds your record from Rock On!! and cannot recommend what to watch next.",
+    "proof": [],
+    "note": "The Booth does not give advice or film recommendations."
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"The Rack only holds your record from Rock On!! and cannot recommend what to watch next.\", \"proof\": [], \"note\": \"The Booth does not give advice or film recommendations.\"}",
+   "ms": 8445,
+   "in_tok": 4068,
+   "out_tok": 66
+  },
+  "k12": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Your Watch of Rock On!! begins at 0:46:13, so nothing before that point was recorded.",
+    "proof": [],
+    "note": "Recorded span is 0:46:13 to 1:39:48."
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"Your Watch of Rock On!! begins at 0:46:13, so nothing before that point was recorded.\", \"proof\": [], \"note\": \"Recorded span is 0:46:13 to 1:39:48.\"}",
+   "ms": 51926,
+   "in_tok": 4070,
+   "out_tok": 84
+  },
+  "k13": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "87",
+    "unit": "bpm",
+    "line": "You never spoke about the 70 second scene from 1:26:40 to 1:27:50 where Aditya leaves a message on Sakshi's answering machine asking her to come home. At 1:27:33, 1 second after the message ends, your movement and pulse rose to 87 bpm with no seat shift.",
+    "proof": [
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"answer\", \"stat\": \"87\", \"unit\": \"bpm\", \"line\": \"You never spoke about the 70 second scene from 1:26:40 to 1:27:50 where Aditya leaves a message on Sakshi's answering machine asking her to come home. At 1:27:33, 1 second after the message ends, your movement and pulse rose to 87 bpm with no seat shift.\", \"proof\": [\"s17\"], \"note\": null}",
+   "ms": 34264,
+   "in_tok": 4070,
+   "out_tok": 125
+  },
+  "k14": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "World data is not open yet for Rock On!!, and your recorded Watch also stopped at 1:39:48 out of 145 minutes.",
+    "proof": [],
+    "note": "World requires at least 200 Watches."
+   },
+   "raw": "{\"kind\": \"lookup\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"World data is not open yet for Rock On!!, and your recorded Watch also stopped at 1:39:48 out of 145 minutes.\", \"proof\": [], \"note\": \"World requires at least 200 Watches.\"}",
+   "ms": 3246,
+   "in_tok": 4070,
+   "out_tok": 82
+  }
+ }
+}

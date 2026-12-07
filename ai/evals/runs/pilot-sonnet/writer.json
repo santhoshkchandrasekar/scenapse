@@ -1,0 +1,12 @@
+{
+ "w01": {"stat": null, "unit": null, "line": "Aditya walks in. Seat still.", "proof": ["s16"]},
+ "w02": {"stat": "1 s", "unit": "after the message ends", "line": "The message ends. 1 s later, you move.", "proof": ["s17"]},
+ "w03": {"stat": "6 min 10 s", "unit": "without movement in Sakshi's news", "line": "Aditya and Sakshi fight over the photos, she says she is pregnant and leaves. You did not move for the whole scene.", "proof": ["s7"]},
+ "w04": {"stat": null, "unit": null, "line": "The label boss demands a wedding remix and they sign. You changed seat at 1:10:44, and the 94 pulse peak came with that shift.", "proof": ["s10"]},
+ "w05": {"stat": null, "unit": null, "line": "You said \"The last stretch felt slow.\" Across the contest, cruise job, banter and rival band scenes you moved more than half the time.", "proof": ["s21", "s22", "s23", "s24"]},
+ "w06": {"stat": null, "unit": null, "line": "Still for Sakshi's news and Aditya's return; moving through the contest.", "proof": ["s7", "s16", "s21"]},
+ "w07": {"stat": "1", "unit": "Watch on the Rack", "line": "One Watch: still through Sakshi's news and Aditya walking in.", "proof": ["s7", "s16"]},
+ "w08": {"stat": null, "unit": null, "line": "The three walk to the old rehearsal pad with no dialogue. You changed seat at 1:22:57, and the 91 pulse peak came with that shift.", "proof": ["s14"]},
+ "w09": {"stat": "4 min 30 s", "unit": "through the old song", "line": "The four play the old song. You stay still.", "proof": ["s19"]},
+ "w10": {"stat": null, "unit": null, "line": "A quick move at the teasing.", "proof": ["s6"]}
+}

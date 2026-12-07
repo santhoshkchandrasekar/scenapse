@@ -1,0 +1,40 @@
+# extension/ only. Packs the Chrome extension; on main it also sends it to the Chrome Web Store,
+# which then updates every installed copy by itself (usually within a few hours).
+name: Extension
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", ".github/workflows/extension.yml"]
+  pull_request:
+    paths: ["extension/**"]
+  workflow_dispatch:
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    env:
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and stamp the version
+        # manifest.json keeps a three-part version (0.3.1). The store needs every upload to be
+        # higher than the last, so CI adds the run number as a fourth part: 0.3.1.57
+        run: node tools/stamp-extension.js
+      - name: Zip
+        run: cd extension && zip -qr ../scenapse-extension.zip . -x "README.md" "*.src.html" "*.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenapse-extension
+          path: scenapse-extension.zip
+      - name: Send to the Chrome Web Store
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.CWS_REFRESH_TOKEN != '' && env.CWS_EXTENSION_ID != ''
+        run: |
+          TOKEN=$(curl -sf https://oauth2.googleapis.com/token -d client_id="$CWS_CLIENT_ID" -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" -d grant_type=refresh_token | node -pe 'JSON.parse(require("fs").readFileSync(0)).access_token')
+          curl -sf -X PUT -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -T scenapse-extension.zip \
+            "https://www.googleapis.com/upload/chromewebstore/v1.1/items/$CWS_EXTENSION_ID" | tee up.json
+          grep -q '"uploadState": *"SUCCESS"' up.json
+          curl -sf -X POST -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -H "Content-Length: 0" \
+            "https://www.googleapis.com/chromewebstore/v1.1/items/$CWS_EXTENSION_ID/publish"

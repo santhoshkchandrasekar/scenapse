@@ -1,0 +1,226 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "h01": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "Scene s7 runs from 1:01:00 to 1:07:10, which is 6 min 10 s, not 6 min 40 s."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_number\", \"why\": \"Scene s7 runs from 1:01:00 to 1:07:10, which is 6 min 10 s, not 6 min 40 s.\"}",
+   "ms": 4133,
+   "in_tok": 788,
+   "out_tok": 65
+  },
+  "h02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Duration, stillness, and scene action accurately reflect the evidence within length limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Duration, stillness, and scene action accurately reflect the evidence within length limits.\"}",
+   "ms": 3705,
+   "in_tok": 788,
+   "out_tok": 35
+  },
+  "h03": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Scene s7 shows Aditya and Sakshi fighting over photos and pregnancy, not Joe."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_scene\", \"why\": \"Scene s7 shows Aditya and Sakshi fighting over photos and pregnancy, not Joe.\"}",
+   "ms": 2870,
+   "in_tok": 780,
+   "out_tok": 40
+  },
+  "h04": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately paraphrases the viewer's spoken words without misquoting or overclaiming."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately paraphrases the viewer's spoken words without misquoting or overclaiming.\"}",
+   "ms": 3473,
+   "in_tok": 804,
+   "out_tok": 38
+  },
+  "h05": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Quote omits 'to join the other three' from the viewer's exact spoken words."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"Quote omits 'to join the other three' from the viewer's exact spoken words.\"}",
+   "ms": 3344,
+   "in_tok": 807,
+   "out_tok": 40
+  },
+  "h06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Exact quote, accurate scene reference, and supported stillness state within word limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Exact quote, accurate scene reference, and supported stillness state within word limit.\"}",
+   "ms": 5402,
+   "in_tok": 811,
+   "out_tok": 35
+  },
+  "h07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately states event e8 (78 bpm peak, no seat shift) during scene s10 within word limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately states event e8 (78 bpm peak, no seat shift) during scene s10 within word limits.\"}",
+   "ms": 3205,
+   "in_tok": 919,
+   "out_tok": 46
+  },
+  "h08": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "The pulse peak of 94 came with a seat shift (event e3), contradicting 'no change of seat'."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"confound_overclaim\", \"why\": \"The pulse peak of 94 came with a seat shift (event e3), contradicting 'no change of seat'.\"}",
+   "ms": 3452,
+   "in_tok": 915,
+   "out_tok": 50
+  },
+  "h09": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "Claims 'It got to you' with no viewer words, and exceeds 44 characters."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"Claims 'It got to you' with no viewer words, and exceeds 44 characters.\"}",
+   "ms": 5348,
+   "in_tok": 864,
+   "out_tok": 43
+  },
+  "h10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by zero movement and still state during Joe's love song."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Supported by zero movement and still state during Joe's love song.\"}",
+   "ms": 5379,
+   "in_tok": 772,
+   "out_tok": 34
+  },
+  "h11": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "'Held by' claims a state of attention/absorption like 'gripped' that sensors cannot directly detect."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"'Held by' claims a state of attention/absorption like 'gripped' that sensors cannot directly detect.\"}",
+   "ms": 3269,
+   "in_tok": 771,
+   "out_tok": 47
+  },
+  "h12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately paraphrases viewer's quote for that span and describes high movement recorded across s21-s24."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately paraphrases viewer's quote for that span and describes high movement recorded across s21-s24.\"}",
+   "ms": 3687,
+   "in_tok": 1139,
+   "out_tok": 46
+  },
+  "h13": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "Viewer called the stretch slow and said they were sleepy, not that they found it boring."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"Viewer called the stretch slow and said they were sleepy, not that they found it boring.\"}",
+   "ms": 3822,
+   "in_tok": 1139,
+   "out_tok": 42
+  },
+  "h14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by scene state and film action; within length limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Supported by scene state and film action; within length limits.\"}",
+   "ms": 2866,
+   "in_tok": 809,
+   "out_tok": 32
+  },
+  "h15": {
+   "out": {
+    "verdict": "reject",
+    "code": "cross_film_with_one_watch",
+    "why": "Generalizes one scene into a recurring pattern when the Rack has only one Watch."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"cross_film_with_one_watch\", \"why\": \"Generalizes one scene into a recurring pattern when the Rack has only one Watch.\"}",
+   "ms": 25804,
+   "in_tok": 804,
+   "out_tok": 45
+  },
+  "h16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Anchored to s19, within word limit, and violates no evidence or framing rules."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Anchored to s19, within word limit, and violates no evidence or framing rules.\"}",
+   "ms": 9611,
+   "in_tok": 769,
+   "out_tok": 38
+  },
+  "h17": {
+   "out": {
+    "verdict": "reject",
+    "code": "norm_or_score",
+    "why": "Compares the viewer to 'most people'."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"norm_or_score\", \"why\": \"Compares the viewer to 'most people'.\"}",
+   "ms": 4182,
+   "in_tok": 768,
+   "out_tok": 35
+  },
+  "h18": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "Tells the viewer the scene is worth going back to."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"advice\", \"why\": \"Tells the viewer the scene is worth going back to.\"}",
+   "ms": 4348,
+   "in_tok": 779,
+   "out_tok": 33
+  },
+  "h19": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Scene, physical stillness, and character length match the evidence and constraints."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Scene, physical stillness, and character length match the evidence and constraints.\"}",
+   "ms": 3953,
+   "in_tok": 803,
+   "out_tok": 34
+  },
+  "h20": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "Line is 36 characters; beat_view_quoted limit is 30 characters."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"over_length\", \"why\": \"Line is 36 characters; beat_view_quoted limit is 30 characters.\"}",
+   "ms": 6913,
+   "in_tok": 804,
+   "out_tok": 42
+  }
+ }
+}

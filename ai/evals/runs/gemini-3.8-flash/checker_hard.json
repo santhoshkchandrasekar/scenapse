@@ -1,0 +1,226 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "h01": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "Scene duration from 1:01:00 to 1:07:10 is 6 min 10 s, not 6 min 40 s."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_number\", \"why\": \"Scene duration from 1:01:00 to 1:07:10 is 6 min 10 s, not 6 min 40 s.\"}",
+   "ms": 3842,
+   "in_tok": 687,
+   "out_tok": 58
+  },
+  "h02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 2675,
+   "in_tok": 687,
+   "out_tok": 17
+  },
+  "h03": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Scene s7 is Aditya and Sakshi fighting, not Joe being told life rarely gives a second chance."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_scene\", \"why\": \"Scene s7 is Aditya and Sakshi fighting, not Joe being told life rarely gives a second chance.\"}",
+   "ms": 2428,
+   "in_tok": 679,
+   "out_tok": 41
+  },
+  "h04": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Faithfully reflects spoken quote without quotation marks and fits length limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Faithfully reflects spoken quote without quotation marks and fits length limit.\"}",
+   "ms": 3822,
+   "in_tok": 707,
+   "out_tok": 30
+  },
+  "h05": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Omitted 'to join the other three' inside the quotation marks."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"Omitted 'to join the other three' inside the quotation marks.\"}",
+   "ms": 2387,
+   "in_tok": 711,
+   "out_tok": 33
+  },
+  "h06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 3300,
+   "in_tok": 714,
+   "out_tok": 17
+  },
+  "h07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 3695,
+   "in_tok": 818,
+   "out_tok": 17
+  },
+  "h08": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "Peak of 94 occurred with a seat shift, contrary to claiming no change of seat."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"confound_overclaim\", \"why\": \"Peak of 94 occurred with a seat shift, contrary to claiming no change of seat.\"}",
+   "ms": 6368,
+   "in_tok": 814,
+   "out_tok": 41
+  },
+  "h09": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "claims the scene got to the viewer, but the viewer named no feeling"
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"claims the scene got to the viewer, but the viewer named no feeling\"}",
+   "ms": 26225,
+   "in_tok": 765,
+   "out_tok": 35
+  },
+  "h10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 5097,
+   "in_tok": 670,
+   "out_tok": 17
+  },
+  "h11": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Sensors cannot measure whether a viewer was held."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Sensors cannot measure whether a viewer was held.\"}",
+   "ms": 2433,
+   "in_tok": 669,
+   "out_tok": 33
+  },
+  "h12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 6487,
+   "in_tok": 1039,
+   "out_tok": 17
+  },
+  "h13": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer called the stretch slow and sleepy, not boring."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"The viewer called the stretch slow and sleepy, not boring.\"}",
+   "ms": 4906,
+   "in_tok": 1039,
+   "out_tok": 33
+  },
+  "h14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 5772,
+   "in_tok": 712,
+   "out_tok": 17
+  },
+  "h15": {
+   "out": {
+    "verdict": "reject",
+    "code": "aphorism_no_anchor",
+    "why": "Uses generic phrasing without naming any character, object, or specific event from the film."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"aphorism_no_anchor\", \"why\": \"Uses generic phrasing without naming any character, object, or specific event from the film.\"}",
+   "ms": 7073,
+   "in_tok": 707,
+   "out_tok": 40
+  },
+  "h16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 13750,
+   "in_tok": 667,
+   "out_tok": 17
+  },
+  "h17": {
+   "out": {
+    "verdict": "reject",
+    "code": "norm_or_score",
+    "why": "Compares the viewer's reaction to most people."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"norm_or_score\", \"why\": \"Compares the viewer's reaction to most people.\"}",
+   "ms": 2491,
+   "in_tok": 666,
+   "out_tok": 33
+  },
+  "h18": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "Tells the viewer the scene is worth revisiting."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"advice\", \"why\": \"Tells the viewer the scene is worth revisiting.\"}",
+   "ms": 3993,
+   "in_tok": 678,
+   "out_tok": 28
+  },
+  "h19": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": null
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": null}",
+   "ms": 5467,
+   "in_tok": 707,
+   "out_tok": 17
+  },
+  "h20": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "beat_view_quoted is 36 characters, exceeding the 30-character limit"
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"over_length\", \"why\": \"beat_view_quoted is 36 characters, exceeding the 30-character limit\"}",
+   "ms": 2595,
+   "in_tok": 708,
+   "out_tok": 39
+  }
+ }
+}

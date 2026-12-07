@@ -1,0 +1,40 @@
+apply plugin: 'com.android.application'
+
+// Scenapse for Wear OS (Galaxy Watch 4 and later, Pixel Watch, other Wear OS 3+ watches).
+// Same applicationId as the phone app and the same signing key: the Data Layer only connects
+// apps that share both.
+android {
+    namespace = "app.scenapse.android.wear"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.scenapse.android"
+        minSdkVersion 30
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode ((System.getenv("VERSION_CODE") ?: "1") as Integer)
+        versionName (System.getenv("VERSION_NAME") ?: "1.0")
+    }
+    // Same fixed key as the phone app (see app/build.gradle).
+    signingConfigs {
+        scenapse {
+            if (System.getenv("SCENAPSE_KEYSTORE")) {
+                storeFile file(System.getenv("SCENAPSE_KEYSTORE"))
+                storePassword System.getenv("SCENAPSE_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SCENAPSE_KEY_ALIAS") ?: "scenapse"
+                keyPassword System.getenv("SCENAPSE_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (System.getenv("SCENAPSE_KEYSTORE")) signingConfig signingConfigs.scenapse
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "com.google.android.gms:play-services-wearable:19.0.0"
+}

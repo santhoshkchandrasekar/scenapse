@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "Scenapse",
+  "short_name": "Scenapse",
+  "version": "0.3.1",
+  "description": "WIRE a film from your browser. Scenapse keeps the film's clock while your phone, watch and earbuds record how you react.",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Scenapse",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "scripting",
+    "activeTab"
+  ],
+  "optional_host_permissions": [
+    "*://*.netflix.com/*",
+    "*://*.primevideo.com/*",
+    "*://*.amazon.com/*",
+    "*://*.amazon.in/*",
+    "*://*.amazon.co.uk/*",
+    "*://*.disneyplus.com/*",
+    "*://*.max.com/*",
+    "*://*.hbomax.com/*",
+    "*://*.hulu.com/*",
+    "*://tv.apple.com/*",
+    "*://*.youtube.com/*",
+    "*://*.hotstar.com/*",
+    "*://*.mubi.com/*",
+    "*://*.crunchyroll.com/*",
+    "*://*.peacocktv.com/*",
+    "*://*.paramountplus.com/*",
+    "*://app.plex.tv/*",
+    "*://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/connect*",
+        "http://127.0.0.1/connect*",
+        "https://*.trycloudflare.com/connect*",
+        "https://*.ngrok-free.dev/connect*",
+        "https://*.ngrok-free.app/connect*",
+        "https://*.netlify.app/connect*"
+      ],
+      "js": [
+        "content/bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*",
+        "brand/*",
+        "leader/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    }
+  ]
+}

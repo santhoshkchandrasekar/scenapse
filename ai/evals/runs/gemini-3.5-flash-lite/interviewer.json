@@ -1,0 +1,61 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "provider": "gemini",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What stayed with you as the screen went dark?",
+    "scene": null
+   },
+   "raw": "{\"done\": false, \"say\": \"What stayed with you as the screen went dark?\", \"scene\": null}",
+   "ms": 421,
+   "in_tok": 287,
+   "out_tok": 24
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What made Aditya's return to the pad hit you that way?",
+    "scene": "s7"
+   },
+   "raw": "{\"done\": false, \"say\": \"What made Aditya's return to the pad hit you that way?\", \"scene\": \"s7\"}",
+   "ms": 539,
+   "in_tok": 304,
+   "out_tok": 30
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "What went through your mind when she walked out the door?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\": false, \"say\": \"What went through your mind when she walked out the door?\", \"scene\": \"s17\"}",
+   "ms": 651,
+   "in_tok": 340,
+   "out_tok": 29
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What made the final stretch feel that way for you?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\": false, \"say\": \"What made the final stretch feel that way for you?\", \"scene\": \"s21\"}",
+   "ms": 651,
+   "in_tok": 298,
+   "out_tok": 28
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\": true, \"say\": null, \"scene\": null}",
+   "ms": 461,
+   "in_tok": 286,
+   "out_tok": 15
+  }
+ }
+}

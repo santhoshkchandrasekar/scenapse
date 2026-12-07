@@ -1,0 +1,61 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What moment from the film stays with you most right now?",
+    "scene": null
+   },
+   "raw": "{\"done\": false, \"say\": \"What moment from the film stays with you most right now?\", \"scene\": null}",
+   "ms": 3089,
+   "in_tok": 287,
+   "out_tok": 26
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What was it about him returning to the pad that struck you so strongly?",
+    "scene": "s7"
+   },
+   "raw": "{\"done\": false, \"say\": \"What was it about him returning to the pad that struck you so strongly?\", \"scene\": \"s7\"}",
+   "ms": 8369,
+   "in_tok": 304,
+   "out_tok": 31
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "When Aditya walked back into the rehearsal pad after all those years, what stood out to you?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\": false, \"say\": \"When Aditya walked back into the rehearsal pad after all those years, what stood out to you?\", \"scene\": \"s17\"}",
+   "ms": 7960,
+   "in_tok": 340,
+   "out_tok": 36
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What was happening on screen near the end that made it feel like it was dragging?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\": false, \"say\": \"What was happening on screen near the end that made it feel like it was dragging?\", \"scene\": \"s21\"}",
+   "ms": 10015,
+   "in_tok": 298,
+   "out_tok": 34
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\": true, \"say\": null, \"scene\": null}",
+   "ms": 76599,
+   "in_tok": 286,
+   "out_tok": 14
+  }
+ }
+}

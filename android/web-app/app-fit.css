@@ -1,0 +1,13 @@
+/* Scenapse app fit layer (Android app only; the V3 site itself is untouched).
+   Fixes found by the app's screen sweep at 320 to 480 dp, tablets, landscape, both lights, 100% and 125% text. */
+
+/* Your things sheet: on 320-wide phones the sheet grew to its content (343px) and pushed the On / Pair
+   states off screen; with larger text the gadget names vanished. Sheet = screen width; names take the
+   room that is left and wrap rather than disappear. */
+html.ap.ap-you #you .pstrip{width:auto!important;max-width:100vw!important;min-width:0!important}
+html.ap.ap-you #you .pstrip .chips .sc-chip.chp:not(.tg):not(.add){grid-template-columns:40px minmax(0,1fr) auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important}
+html.ap.ap-you #you .pstrip .chips .sc-chip.chp:not(.tg):not(.add)>span:not(.dot){min-width:0;overflow-wrap:anywhere}
+
+/* Cassette Watch side facts (When / Where / With): a value like "Streaming" broke mid-word in its narrow
+   column at 320 + large text. Words never break; app-fit.js shrinks a value that is wider than its column. */
+.facts .fact dd b{overflow-wrap:normal!important;word-break:normal!important}

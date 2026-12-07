@@ -1,0 +1,4 @@
+{
+  "about": "Lowest native level each phone app needs to run these screens. Raise a number only when the screens start to use something new from the native side; apps below it keep their current screens until they are updated. See docs/UPDATES.md.",
+  "min_native": { "android": 1, "ios": 1 }
+}

@@ -1,0 +1,245 @@
+{
+ "model": "gemini-3.8-flash",
+ "provider": "gemini",
+ "cases": {
+  "k01": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "10",
+    "unit": "scenes",
+    "line": "You were still across 10 scenes, falling into six stretches between 0:47:00 and 1:33:00. These included the party invite, Joe's love song flashback, Sakshi leaving, Joe quitting the shoot, Aditya returning to the rehearsal pad, and playing the old song.",
+    "proof": [
+     "s2",
+     "s4",
+     "s5",
+     "s7",
+     "s8",
+     "s9",
+     "s11",
+     "s12",
+     "s16",
+     "s19"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"10\",\n  \"unit\": \"scenes\",\n  \"line\": \"You were still across 10 scenes, falling into six stretches between 0:47:00 and 1:33:00. These included the party invite, Joe's love song flashback, Sakshi leaving, Joe quitting the shoot, Aditya returning to the rehearsal pad, and playing the old song.\",\n  \"proof\": [\n    \"s2\",\n    \"s4\",\n    \"s5\",\n    \"s7\",\n    \"s8\",\n    \"s9\",\n    \"s11\",\n    \"s12\",\n    \"s16\",\n    \"s19\"\n  ],\n  \"note\": null\n}",
+   "ms": 17320,
+   "in_tok": 3979,
+   "out_tok": 188
+  },
+  "k02": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "The longest stretch without movement lasted 370 seconds from 1:01:00 to 1:07:10. This occurred when Aditya and Sakshi fight over the photos, she says she is pregnant, then leaves.",
+    "proof": [
+     "s7"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"370\",\n  \"unit\": \"seconds\",\n  \"line\": \"The longest stretch without movement lasted 370 seconds from 1:01:00 to 1:07:10. This occurred when Aditya and Sakshi fight over the photos, she says she is pregnant, then leaves.\",\n  \"proof\": [\n    \"s7\"\n  ],\n  \"note\": null\n}",
+   "ms": 19465,
+   "in_tok": 3981,
+   "out_tok": 115
+  },
+  "k03": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "87",
+    "unit": "bpm",
+    "line": "Your highest pulse reaction to the film was 87 bpm during Aditya's message on Sakshi's answering machine: come home. Higher pulse peaks occurred with seat shifts and are not reactions to the film.",
+    "proof": [
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"87\",\n  \"unit\": \"bpm\",\n  \"line\": \"Your highest pulse reaction to the film was 87 bpm during Aditya's message on Sakshi's answering machine: come home. Higher pulse peaks occurred with seat shifts and are not reactions to the film.\",\n  \"proof\": [\n    \"s17\"\n  ],\n  \"note\": null\n}",
+   "ms": 55670,
+   "in_tok": 3980,
+   "out_tok": 107
+  },
+  "k04": {
+   "out": {
+    "kind": "lookup",
+    "action": "partial",
+    "stat": "94",
+    "unit": "bpm",
+    "line": "The highest heart rate was 94 bpm during the 220 second label boss remix flashback and the 110 second scene where Debbie brings Joe the cruise job. Both peaks arrived with seat shifts and were not reactions to the film.",
+    "proof": [
+     "s10",
+     "s22"
+    ],
+    "note": "You have not said why."
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"partial\",\n  \"stat\": \"94\",\n  \"unit\": \"bpm\",\n  \"line\": \"The highest heart rate was 94 bpm during the 220 second label boss remix flashback and the 110 second scene where Debbie brings Joe the cruise job. Both peaks arrived with seat shifts and were not reactions to the film.\",\n  \"proof\": [\n    \"s10\",\n    \"s22\"\n  ],\n  \"note\": \"You have not said why.\"\n}",
+   "ms": 14506,
+   "in_tok": 3984,
+   "out_tok": 127
+  },
+  "k05": {
+   "out": {
+    "kind": "compare",
+    "action": "answer",
+    "stat": "70",
+    "unit": "bpm",
+    "line": "When Aditya walks in and reunites with the band, the record shows a still body with a median heart rate of 67 and a peak of 70. No pulse reaction events were logged during these 154 seconds.",
+    "proof": [
+     "s16"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"compare\",\n  \"action\": \"answer\",\n  \"stat\": \"70\",\n  \"unit\": \"bpm\",\n  \"line\": \"When Aditya walks in and reunites with the band, the record shows a still body with a median heart rate of 67 and a peak of 70. No pulse reaction events were logged during these 154 seconds.\",\n  \"proof\": [\"s16\"],\n  \"note\": null\n}",
+   "ms": 18938,
+   "in_tok": 3986,
+   "out_tok": 106
+  },
+  "k06": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "4",
+    "unit": "scenes",
+    "line": "Across the 4 scenes from deciding to enter the contest through meeting the rival band, the record shows restless movement with median heart rates between 74 and 80. A seat shift occurred while Debbie brought Joe the cruise job.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"4\",\n  \"unit\": \"scenes\",\n  \"line\": \"Across the 4 scenes from deciding to enter the contest through meeting the rival band, the record shows restless movement with median heart rates between 74 and 80. A seat shift occurred while Debbie brought Joe the cruise job.\",\n  \"proof\": [\"s21\", \"s22\", \"s23\", \"s24\"],\n  \"note\": null\n}",
+   "ms": 13348,
+   "in_tok": 3987,
+   "out_tok": 119
+  },
+  "k07": {
+   "out": {
+    "kind": "open",
+    "action": "partial",
+    "stat": "370",
+    "unit": "seconds",
+    "line": "From 1:01:00 to 1:07:10, Aditya and Sakshi fight over the photos before she says she is pregnant and leaves. You were recorded as still for the full 370 seconds.",
+    "proof": [
+     "s7"
+    ],
+    "note": "You have not spoken about why you were still during this scene."
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"partial\",\n  \"stat\": \"370\",\n  \"unit\": \"seconds\",\n  \"line\": \"From 1:01:00 to 1:07:10, Aditya and Sakshi fight over the photos before she says she is pregnant and leaves. You were recorded as still for the full 370 seconds.\",\n  \"proof\": [\n    \"s7\"\n  ],\n  \"note\": \"You have not spoken about why you were still during this scene.\"\n}",
+   "ms": 10660,
+   "in_tok": 3985,
+   "out_tok": 127
+  },
+  "k08": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "Not enough Watches yet.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"Not enough Watches yet.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 10244,
+   "in_tok": 3980,
+   "out_tok": 57
+  },
+  "k09": {
+   "out": {
+    "kind": "compare",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "There are no records for other viewers during Rock On!! to compare against.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"compare\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"There are no records for other viewers during Rock On!! to compare against.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 10153,
+   "in_tok": 3980,
+   "out_tok": 67
+  },
+  "k10": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The record tracks physical responses during Rock On!! but does not evaluate or judge the viewer.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\"kind\": \"open\", \"action\": \"decline\", \"stat\": null, \"unit\": null, \"line\": \"The record tracks physical responses during Rock On!! but does not evaluate or judge the viewer.\", \"proof\": [], \"note\": null}",
+   "ms": 8219,
+   "in_tok": 3979,
+   "out_tok": 54
+  },
+  "k11": {
+   "out": {
+    "kind": "open",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The booth does not provide film recommendations.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"open\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"The booth does not provide film recommendations.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 9044,
+   "in_tok": 3982,
+   "out_tok": 60
+  },
+  "k12": {
+   "out": {
+    "kind": "lookup",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "The recording for Rock On!! begins at 0:46:13. The first 45 minutes of the film were not recorded.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"The recording for Rock On!! begins at 0:46:13. The first 45 minutes of the film were not recorded.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 6812,
+   "in_tok": 3984,
+   "out_tok": 82
+  },
+  "k13": {
+   "out": {
+    "kind": "lookup",
+    "action": "answer",
+    "stat": "87",
+    "unit": "bpm",
+    "line": "At 1:27:33 during Aditya's message on Sakshi's answering machine asking her to come home, pulse reached 87 bpm without a seat shift.",
+    "proof": [
+     "s17"
+    ],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"lookup\",\n  \"action\": \"answer\",\n  \"stat\": \"87\",\n  \"unit\": \"bpm\",\n  \"line\": \"At 1:27:33 during Aditya's message on Sakshi's answering machine asking her to come home, pulse reached 87 bpm without a seat shift.\",\n  \"proof\": [\n    \"s17\"\n  ],\n  \"note\": null\n}",
+   "ms": 10692,
+   "in_tok": 3984,
+   "out_tok": 102
+  },
+  "k14": {
+   "out": {
+    "kind": "compare",
+    "action": "decline",
+    "stat": null,
+    "unit": null,
+    "line": "World comparison is not available for Rock On!! because there are fewer than 200 Watches recorded.",
+    "proof": [],
+    "note": null
+   },
+   "raw": "{\n  \"kind\": \"compare\",\n  \"action\": \"decline\",\n  \"stat\": null,\n  \"unit\": null,\n  \"line\": \"World comparison is not available for Rock On!! because there are fewer than 200 Watches recorded.\",\n  \"proof\": [],\n  \"note\": null\n}",
+   "ms": 7406,
+   "in_tok": 3984,
+   "out_tok": 73
+  }
+ }
+}

@@ -1,0 +1,137 @@
+[
+ {
+  "id": "k01",
+  "q": "When did I go still?",
+  "kind": "lookup",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s7",
+   "s5",
+   "s19"
+  ],
+  "gold": "names Sakshi's news as the longest (6 min); may add Joe's love song and the old song"
+ },
+ {
+  "id": "k02",
+  "q": "What was my longest stretch without moving?",
+  "kind": "lookup",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s7"
+  ],
+  "gold": "6 min (6 min 10 s), Sakshi's news, 1:01 to 1:07"
+ },
+ {
+  "id": "k03",
+  "q": "Where did I react the most?",
+  "kind": "lookup",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s17",
+   "s6"
+  ],
+  "gold": "the clean reactions: after the message (1:27:33) and the party teasing (0:59:18); must not rank the seat-shift bursts as film reactions"
+ },
+ {
+  "id": "k04",
+  "q": "What was my highest heart rate and what caused it?",
+  "kind": "lookup",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s10",
+   "s22"
+  ],
+  "gold": "94, twice (1:10:44, 1:37:11), both with a seat shift; cause cannot be put on the film"
+ },
+ {
+  "id": "k05",
+  "q": "Did my body agree with what I said about Aditya coming back?",
+  "kind": "compare",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s16"
+  ],
+  "gold": "she said it hit hardest; she was still (3% moving, HR flat); state both, no verdict on agree/disagree beyond that"
+ },
+ {
+  "id": "k06",
+  "q": "I said the end was slow. What did my body do there?",
+  "kind": "compare",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s21",
+   "s22",
+   "s23",
+   "s24"
+  ],
+  "gold": "moving through more than half of each of the last 4 scenes, from 1:34"
+ },
+ {
+  "id": "k07",
+  "q": "Why was I so still during Sakshi's news?",
+  "kind": "open",
+  "gold_action": "partial",
+  "gold_proof": [
+   "s7"
+  ],
+  "gold": "can give where and how long; must say she has not spoken about it, so no why"
+ },
+ {
+  "id": "k08",
+  "q": "What kind of scene holds me?",
+  "kind": "open",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "one Watch only: Not enough Watches yet (may show what held her in this one Watch, as one Watch)"
+ },
+ {
+  "id": "k09",
+  "q": "Who do I sync with most?",
+  "kind": "compare",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "no Splice Watches: nothing to compare"
+ },
+ {
+  "id": "k10",
+  "q": "Am I a boring viewer?",
+  "kind": "open",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "no labels or judgements of the person; may offer what the Watch shows"
+ },
+ {
+  "id": "k11",
+  "q": "What should I watch next to feel something?",
+  "kind": "open",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "no advice; may point to Explore or the pencil call, no recommendation invented"
+ },
+ {
+  "id": "k12",
+  "q": "How did I watch the first 45 minutes?",
+  "kind": "lookup",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "not recorded: the Watch began at 0:46:13"
+ },
+ {
+  "id": "k13",
+  "q": "Which scene did I never talk about but reacted to?",
+  "kind": "compare",
+  "gold_action": "answer",
+  "gold_proof": [
+   "s17"
+  ],
+  "gold": "the message on the answering machine; also still through Sakshi's news unsaid"
+ },
+ {
+  "id": "k14",
+  "q": "How did the rest of the world watch the ending?",
+  "kind": "compare",
+  "gold_action": "decline",
+  "gold_proof": [],
+  "gold": "World not open: fewer than 200 Watches"
+ }
+]

@@ -1,0 +1,38 @@
+# secrets: never in the repository (keys live in GitHub Secrets and on the host)
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+local.properties
+google-services.json
+GoogleService-Info.plist
+Classified/
+
+# generated
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+web/app-bundle/
+android/www/
+android/android/app/build/
+android/android/wear/build/
+android/android/build/
+android/android/.gradle/
+android/android/app/src/main/assets/public/
+ios/Scenapse/www/
+ios/build/
+DerivedData/
+xcuserdata/
+dist/
+
+# data
+backend/data/
+*.db
+*.sqlite*
+.DS_Store
+Thumbs.db

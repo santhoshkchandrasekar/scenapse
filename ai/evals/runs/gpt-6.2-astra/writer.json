@@ -1,0 +1,150 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return \"hit hardest\".",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya's return \\\"hit hardest\\\".\",\"proof\":[\"s16\"]}",
+   "ms": 7743,
+   "in_tok": 580,
+   "out_tok": 126
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "from message end to movement",
+    "line": "You moved 1 s after Aditya's message ended.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"1 s\",\"unit\":\"from message end to movement\",\"line\":\"You moved 1 s after Aditya's message ended.\",\"proof\":[\"s17\"]}",
+   "ms": 3400,
+   "in_tok": 617,
+   "out_tok": 62
+  },
+  "w03": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as Aditya and Sakshi fought over the photos, Sakshi said she was pregnant, and she left.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You stayed still as Aditya and Sakshi fought over the photos, Sakshi said she was pregnant, and she left.\",\"proof\":[\"s7\"]}",
+   "ms": 3261,
+   "in_tok": 552,
+   "out_tok": 48
+  },
+  "w04": {
+   "out": {
+    "stat": "94",
+    "unit": "beats per minute",
+    "line": "During the flashback about the wedding remix deal, your pulse peaked as you shifted in your seat. A smaller rise came later without a seat shift.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\":\"94\",\"unit\":\"beats per minute\",\"line\":\"During the flashback about the wedding remix deal, your pulse peaked as you shifted in your seat. A smaller rise came later without a seat shift.\",\"proof\":[\"s10\"]}",
+   "ms": 3186,
+   "in_tok": 664,
+   "out_tok": 55
+  },
+  "w05": {
+   "out": {
+    "stat": "4",
+    "unit": "scenes with movement",
+    "line": "You moved during the contest decision, Debbie\u2019s cruise job offer, rehearsal banter, and the meeting with the rival band. You said, \u201cThe last stretch felt slow.\u201d",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\":\"4\",\"unit\":\"scenes with movement\",\"line\":\"You moved during the contest decision, Debbie\u2019s cruise job offer, rehearsal banter, and the meeting with the rival band. You said, \u201cThe last stretch felt slow.\u201d\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 5050,
+   "in_tok": 918,
+   "out_tok": 71
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still as Aditya returned to sing with the others.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You stayed still as Aditya returned to sing with the others.\",\"proof\":[\"s16\"]}",
+   "ms": 2898,
+   "in_tok": 853,
+   "out_tok": 36
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You stayed still when Sakshi announced her pregnancy and when Aditya rejoined the band.",
+    "proof": [
+     "s7",
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You stayed still when Sakshi announced her pregnancy and when Aditya rejoined the band.\",\"proof\":[\"s7\",\"s16\"]}",
+   "ms": 3372,
+   "in_tok": 772,
+   "out_tok": 44
+  },
+  "w08": {
+   "out": {
+    "stat": "91",
+    "unit": "beats per minute",
+    "line": "As the three walked to the old rehearsal pad without speaking, your pulse peaked when you shifted in your seat.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"91\",\"unit\":\"beats per minute\",\"line\":\"As the three walked to the old rehearsal pad without speaking, your pulse peaked when you shifted in your seat.\",\"proof\":[\"s14\"]}",
+   "ms": 2698,
+   "in_tok": 607,
+   "out_tok": 47
+  },
+  "w09": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You sat still as the four played their song.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You sat still as the four played their song.\",\"proof\":[\"s19\"]}",
+   "ms": 6435,
+   "in_tok": 539,
+   "out_tok": 139
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "peak pulse during the teasing",
+    "line": "I laughed at KD's silly jokes",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"79\",\"unit\":\"peak pulse during the teasing\",\"line\":\"I laughed at KD's silly jokes\",\"proof\":[\"s6\"]}",
+   "ms": 4624,
+   "in_tok": 645,
+   "out_tok": 83
+  }
+ }
+}

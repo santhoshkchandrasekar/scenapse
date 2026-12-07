@@ -1,0 +1,61 @@
+{
+ "model": "gpt-5.4-mini",
+ "provider": "openai",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What stood out to you most?",
+    "scene": null
+   },
+   "raw": "{\"done\":false,\"say\":\"What stood out to you most?\",\"scene\":null}",
+   "ms": 690,
+   "in_tok": 286,
+   "out_tok": 25
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What on screen made Aditya coming back to the pad hit hardest?",
+    "scene": "s7"
+   },
+   "raw": "{\"done\":false,\"say\":\"What on screen made Aditya coming back to the pad hit hardest?\",\"scene\":\"s7\"}",
+   "ms": 823,
+   "in_tok": 302,
+   "out_tok": 33
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "What on screen made that hit hardest?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"What on screen made that hit hardest?\",\"scene\":\"s17\"}",
+   "ms": 738,
+   "in_tok": 340,
+   "out_tok": 27
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What stood out on screen while it dragged for you?",
+    "scene": null
+   },
+   "raw": "{\"done\":false,\"say\":\"What stood out on screen while it dragged for you?\",\"scene\":null}",
+   "ms": 728,
+   "in_tok": 296,
+   "out_tok": 35
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\": true, \"say\": null, \"scene\": null}",
+   "ms": 709,
+   "in_tok": 285,
+   "out_tok": 21
+  }
+ }
+}

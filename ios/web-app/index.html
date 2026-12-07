@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scenapse</title>
+<style>html,body{margin:0;height:100%;background:#120809}html.lights,html.lights body{background:#FAF1EB}</style>
+<script>
+try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}
+// App start: the Room. A link to the landing page with a section hash (e.g. #home) still reaches it.
+location.replace(location.hash ? "landing.html" + location.hash : "room.html");
+</script></head><body></body></html>

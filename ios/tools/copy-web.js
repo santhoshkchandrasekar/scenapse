@@ -1,0 +1,33 @@
+// Builds www/ from the V3 site plus the app-only files in web-app/.
+//   node tools/copy-web.js [path-to-v3-site]
+// Default V3 path: ../Full Build V3/site (laptop) or the project copy. Run it on the Mac or the laptop whenever the V3 site changes; Xcode then bundles Scenapse/www.
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..");
+const candidates = [process.argv[2], process.env.SCENAPSE_V3,
+  path.join(root, "v3-site"), "/mnt/project-files/scenapse/full-build-v3/site", path.join(root, "..", "Full Build V3", "site"), path.join(root, "..", "Netlify Deploy", "site")].filter(Boolean);
+const src = candidates.find(p => fs.existsSync(path.join(p, "room.html")));
+if (!src) { console.error("V3 site not found. Pass its folder: node tools/copy-web.js <folder with room.html>"); process.exit(1); }
+const www = path.join(root, "Scenapse", "www");
+fs.rmSync(www, { recursive: true, force: true });
+fs.cpSync(src, www, { recursive: true });
+
+// The landing page keeps its 12 s opening for the web; the app opens on the Room.
+fs.renameSync(path.join(www, "index.html"), path.join(www, "landing.html"));
+for (const f of fs.readdirSync(path.join(root, "web-app"))) fs.cpSync(path.join(root, "web-app", f), path.join(www, f), { recursive: true });
+
+// Add the fit layer and the app bridge to every page (after the V3 phone layer, so the bridge can find the Ready to WIRE sheet).
+const tag = '<script src="app-fit.js" defer></script><script src="app-bridge.js" defer></script>';
+let n = 0;
+for (const f of fs.readdirSync(www)) {
+  if (!f.endsWith(".html") || f === "index.html" || f === "app-record.html") continue;
+  const p = path.join(www, f); let s = fs.readFileSync(p, "utf8");
+  s = s.split('"index.html#home"').join('"landing.html#home"');
+  // app-early.js first (it supplies speech recognition before the page looks for it), app-fit.css last in the head.
+  const early = '<script src="app-early.js"></script>';
+  if (!s.includes(early)) s = /<head[^>]*>/i.test(s) ? s.replace(/<head[^>]*>/i, m => m + early) : early + "\n" + s;
+  const css = '<link rel="stylesheet" href="app-fit.css">';
+  if (!s.includes(css)) s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "\n</head>") : css + "\n" + s;
+  if (!s.includes(tag)) { s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tag + "\n</body>") : s + "\n" + tag + "\n"; n++; }
+  fs.writeFileSync(p, s);
+}
+console.log("www built from " + src + ", bridge added to " + n + " pages");

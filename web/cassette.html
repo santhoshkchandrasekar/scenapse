@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+<title>Cassette · Scenapse</title>
+<meta name="theme-color" content="#120809">
+<script>
+/* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
+/* the landing sample always sits in the landing's own dark velvet, whatever the house lights are */
+try{if(localStorage.getItem("scenapse-lights")==="1"&&!/^#(embed|filmx-sample)$/.test(location.hash))document.documentElement.classList.add("lights")}catch(e){}
+if(/^#(embed|filmx-sample)$/.test(location.hash))document.documentElement.classList.add("embed");
+if(/[?&]g=velvet/.test(location.search))document.documentElement.classList.add("g-velvet");
+/* phones open a cassette full screen (landscape cassette); a link that names a chapter goes straight to the page */
+window.__PHQ="(max-width:640px) and (orientation:portrait),(orientation:landscape) and (max-height:500px) and (max-width:940px)";
+try{var __h=location.hash.slice(1).toLowerCase();if(!/^(embed|filmx-sample)$/.test(__h)&&!/-(watch|introspect|retrospect|explore)$/.test(__h)&&matchMedia(window.__PHQ).matches)document.documentElement.classList.add("imm","imm-ui")}catch(e){}
+window.__scVT=null;addEventListener("pagereveal",function(e){window.__scVT=e.viewTransition||null});
+</script>
+<link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
+<style>/* the landing sample never scrolls inside itself (Safari let it slide about 100px, taking the keys with it) */html.embed,html.embed body{overflow:hidden!important;overscroll-behavior:none}</style>
+</head>
+<body class="sc-app"><!--sc-cover--><style>#sc-cover,.sc-loadpage{position:fixed;inset:0;z-index:2000;overflow:hidden;background:#120809;transition:opacity .18s ease}:root.lights #sc-cover,:root.lights .sc-loadpage{background:#F5DDD2}.sc-loadpage.out{opacity:0;pointer-events:none}#sc-cover i,.sc-loadpage i{position:absolute;display:block;background:rgba(243,227,224,.085);animation:sccv 1.3s ease-in-out infinite alternate}#sc-cover i.c,.sc-loadpage i.c{background:rgba(243,227,224,.04);animation:none}#sc-cover i.p,.sc-loadpage i.p,#sc-cover i.o,.sc-loadpage i.o{background:rgba(243,227,224,.1)}:root.lights #sc-cover i,:root.lights .sc-loadpage i{background:rgba(90,15,26,.085)}:root.lights #sc-cover i.c,:root.lights .sc-loadpage i.c{background:rgba(90,15,26,.04)}@media (max-width:640px){#sc-cover,.sc-loadpage{background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.55) 120px,rgba(122,20,34,0) 380px);background-repeat:no-repeat}:root.lights #sc-cover,:root.lights .sc-loadpage{background:#FAF1EB}}@keyframes sccv{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){#sc-cover i,.sc-loadpage i{animation:none}}html{background:#120809}:root.lights{background:#F5DDD2}:root.embed,:root.embed #sc-cover{background:transparent}</style><div id="sc-cover" data-sk="cassette" role="status" aria-label="Loading"></div><script>window.__skB={"cassette":{"360":{"h":780,"b":[[0,73,360,549,0,"b",0],[12,706,336,62,31,"p",1]]},"390":{"h":844,"b":[[0,82,390,595,0,"b",0],[12,766,366,66,32,"p",1]]},"430":{"h":932,"b":[[0,95,430,656,0,"b",0],[12,854,406,66,32,"p",1]]},"768":{"h":1024,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[265,4,234,48,24,"c",0],[269,8,118,40,20,"p",0],[574,10,52,36,18,"p",0],[714,10,36,36,18,"o",0],[24,81,50,8,4,"t",0],[94,74,129,20,8,"t",0],[615,65,127,40,20,"p",0],[11,116,746,489,0,"b",0],[12,946,744,66,32,"p",1],[26,619,716,312,26,"c",0]]},"1024":{"h":768,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[393,4,234,48,24,"c",0],[397,8,118,40,20,"p",0],[722,10,160,36,18,"p",0],[970,10,36,36,18,"o",0],[40,81,50,8,4,"t",0],[110,74,131,20,8,"t",0],[855,65,127,40,20,"p",0],[210,116,604,396,0,"b",0],[366,516,293,54,27,"p",0],[42,588,940,294,26,"c",0]]},"1280":{"h":800,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[521,4,234,48,24,"c",0],[525,8,118,40,20,"p",0],[978,10,160,36,18,"p",0],[1226,10,36,36,18,"o",0],[168,81,50,8,4,"t",0],[238,74,147,20,8,"t",0],[983,65,127,40,20,"p",0],[314,116,653,428,0,"b",0],[494,548,293,54,27,"p",0],[170,620,940,297,26,"c",0]]},"1440":{"h":900,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[601,4,234,48,24,"c",0],[605,8,118,40,20,"p",0],[1138,10,160,36,18,"p",0],[1386,10,36,36,18,"o",0],[248,81,50,8,4,"t",0],[318,74,149,20,8,"t",0],[1063,65,127,40,20,"p",0],[317,116,805,528,0,"b",0],[574,648,293,54,27,"p",0],[250,720,940,297,26,"c",0]]},"1920":{"h":1080,"b":[[14,15,180,9,5,"t",0],[14,32,130,9,5,"t",0],[841,4,234,48,24,"c",0],[845,8,118,40,20,"p",0],[1618,10,160,36,18,"p",0],[1866,10,36,36,18,"o",0],[488,81,50,8,4,"t",0],[558,74,149,20,8,"t",0],[1303,65,127,40,20,"p",0],[420,116,1080,708,0,"b",0],[814,828,293,54,27,"p",0],[490,900,940,297,26,"c",0]]}}};(function(){var c=document.getElementById("sc-cover");if(!c)return;var p=c.getAttribute("data-sk");if(p==="house"&&/^#(booth|ask|mixtapes|mix-|call|critique|saved)/.test(location.hash))p="booth";if(/(^|-)embed$|filmx-sample/.test(location.hash.slice(1)))return;var W=innerWidth,H=innerHeight,s=null,f=1,m=null,k,d,best=9;try{m=JSON.parse(localStorage.getItem("sc-sk:"+p)||"null")}catch(e){}if(m&&m[W])s=m[W];if(!s){m=(window.__skB||{})[p]||{};for(k in m){d=Math.abs(k-W)/k;if(d<best){best=d;s=m[k];f=W/k}}}if(!s)return;var h="",b=s.b,i,x,l,w;for(i=0;i<b.length;i++){x=b[i];w=x[5]==="o"?x[2]:Math.round(x[2]*f);l=x[5]==="o"?Math.round(x[0]*f+(x[2]*f-x[2])/2):Math.round(x[0]*f);h+='<i class="'+x[5]+'" style="left:'+l+'px;top:'+(x[6]?H-(s.h-x[1]):x[1])+'px;width:'+w+'px;height:'+x[3]+'px;border-radius:'+x[4]+'px"></i>'}c.innerHTML=h})();</script><!--/sc-cover-->
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/scenapse.css">
+<link rel="stylesheet" href="shared/app.css">
+<link rel="stylesheet" href="shared/reelview.css">
+<style>
+/* CASSETTE. One whole object on the wall, the deck's transport keys under it, the inlay card under them.
+   Cassette, keys and card share one column (card width = cassette width, face-on); nothing overlaps or fades into anything else.
+   Lights off: house dark. Lights on: the Room's warm paper wall, with the cassette's own soft shadow. */
+:root{
+  color-scheme:dark;
+  --ground:#120809;--pool:rgba(255,176,142,.075);
+  --tx:#F3E3E0;--mut:rgba(243,227,224,.7);--acc:#E0485A;--un:#FFB08E;--sp:#F3E3E0;--spl:var(--splice);
+  --card:#1B0E10;--glass:linear-gradient(180deg,rgba(243,227,224,.07),rgba(243,227,224,.025));--cring:inset 0 0 0 1px rgba(243,227,224,.13),inset 0 1px 0 rgba(255,255,255,.12);
+  --well:rgba(10,4,5,.5);--line:rgba(243,227,224,.16);--btn:#C8283E;--btn-fg:#F3E3E0;--focus:#F3E3E0;--chip:rgba(243,227,224,.1);--chip-ring:rgba(243,227,224,.5);
+  --sink:#FFC94D;
+  --s-tx:#F3E3E0;--s-mut:rgba(243,227,224,.74);
+  --pill:#1A0B0E;--pill-ring:rgba(243,227,224,.2);--pill-tx:rgba(243,227,224,.74);--pill-on:#C8283E;--pill-on-tx:#F3E3E0;
+  --win-bg:#2A1317;--win-ink:rgba(243,227,224,.7);
+  --dock:76px;--px:.04;--py:.07;
+}
+:root.lights{
+  color-scheme:light;
+  --ground:#F1D6CA;--pool:rgba(255,246,240,.7);
+  --tx:#2A0A10;--mut:#6E4A43;--acc:#B01E34;--un:#B5481F;--sp:#2A0A10;--spl:var(--splice-ink);
+  --card:#FBF2EC;--glass:none;--cring:inset 0 0 0 1px rgba(122,20,34,.09);
+  --well:#F5DDD2;--line:rgba(42,10,16,.2);--btn:#7A1422;--btn-fg:#F7EDE9;--focus:#7A1422;--chip:#F5DDD2;--chip-ring:rgba(42,10,16,.4);
+  --sink:#8A5A00;
+  --s-tx:#2A0A10;--s-mut:#6E4A43;
+  --pill:#3A0A12;--pill-ring:rgba(255,176,142,.55);--pill-tx:rgba(243,227,224,.8);--pill-on:#F3E3E0;--pill-on-tx:#7A1422;
+  --win-bg:#EDD8CE;--win-ink:#6E4A43;
+}
+:root.lights.g-velvet{--ground:#7A1422;--pool:rgba(255,176,142,.12);--s-tx:#F3E3E0;--s-mut:rgba(243,227,224,.8)}
+*{box-sizing:border-box}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body.sc-app{margin:0;background:var(--ground);color:var(--tx);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;min-height:100svh}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520px at 50% 330px,var(--pool),transparent 72%) no-repeat}
+
+/* the column: cassette width, face-on. Everything on the page lines up to it. */
+.col{width:min(calc(100% - 2*var(--gutter)),77svh,780px);margin-inline:auto}
+
+/* ---------- title row ---------- */
+.st-top{display:flex;align-items:center;gap:6px;min-height:52px;padding-top:6px;min-width:0}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-left:-10px;padding:0 14px 0 8px;border-radius:99px;flex:none;color:var(--s-mut);text-decoration:none;font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;transition:color .2s,background-color .2s}
+.back:hover{color:var(--s-tx);background:color-mix(in srgb,var(--s-tx) 9%,transparent)}
+.back svg{width:14px;height:14px}
+.ttl{display:flex;align-items:baseline;gap:12px;min-width:0;font-weight:400;flex:1}
+.ttl #title{font:italic 400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--s-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ttl small{flex:none;font:400 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--s-mut)}
+#crit{flex:none;margin-right:0;color:var(--s-tx);--a-hair2:color-mix(in srgb,var(--s-tx) 38%,transparent)}
+#crit .ci{display:inline-flex}#crit .sc-ic{width:18px;height:18px}
+
+/* ---------- stage: a fixed box, reserved before WebGL is ready; every pose is fitted whole inside it ---------- */
+#stage{position:relative;z-index:2;isolation:isolate;margin-top:8px;width:calc(100%/(1 - var(--px)));margin-left:calc(-100%*var(--px)/(2*(1 - var(--px))));aspect-ratio:1.525;
+  transition:none}
+/* desktops: the whole cassette block takes the room the window gives it, so the reels read and the card breathes; the stage is
+   sized from the window (still whole inside the first screen), the column under it is wider. Phones and tablets keep their layout. */
+@media (min-width:1000px) and (min-height:620px){
+  html:not(.embed) .col{width:min(calc(100% - 2*var(--gutter)),940px)}
+  /* the Wind control is one pill, centred, in reach on the first screen in every state; it settles into the card when the card is in view */
+  .rvx.rvx .rvx-acts{position:sticky;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:40;align-self:center;width:auto;margin:16px 0 0;padding:6px;flex-wrap:nowrap;justify-content:center;border-radius:99px;background:var(--card);box-shadow:var(--cring),0 18px 40px -12px rgba(8,1,3,.75)}
+  .rvx.rvx .rvx-acts{order:1;margin:2px 0 16px}.rvx.rvx .rvx-cap{order:2;margin-top:0}
+  .rvx.rvx .rvx-acts .rvx-btn{flex:none;height:46px;padding:0 24px;font-size:15px;min-width:150px}
+  html:not(.embed) #stage{--sw:min(1160px,100vw - 96px,(100svh - 372px)*1.525);width:var(--sw);margin-left:calc((100% - var(--sw))/2)}
+}
+#c3d{position:absolute;inset:0;opacity:0;transition:opacity .28s ease}
+#c3d.ready{opacity:1}
+#c3d:focus-visible{outline-offset:-4px}
+#stage.rv-out:not(.rv-keep) #c3d{visibility:hidden}
+#stage>.rvbox{position:absolute!important;transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease)}
+/* the same silhouette, in the same box, until the canvas has drawn */
+.ph{position:absolute;left:50%;top:50%;width:calc(100% * (1 - var(--px)));aspect-ratio:1.574;translate:-50% -50%;border-radius:3.6%/5.7%;background:var(--ph,#7A1422);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 22px 28px -22px rgba(0,0,0,.55);transition:opacity .28s ease;pointer-events:none}
+.ph.thin{aspect-ratio:4}
+:root.lights .ph{background:#F3E3E0;box-shadow:inset 0 0 0 1px rgba(122,20,34,.08),0 22px 28px -20px rgba(122,20,34,.45)}
+#c3d.ready~.ph,#stage.ready .ph{opacity:0}
+
+/* ---------- W I R E: the deck's transport keys, in the gap between the cassette and its card ---------- */
+#wire{position:relative;z-index:5;width:max-content;max-width:100%;margin:4px auto 18px;display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-ring),0 12px 22px -12px rgba(30,2,8,.6)}
+#wire button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;height:44px;padding:0;border-radius:99px;color:var(--pill-tx);transition:background-color .3s,color .3s,padding .3s var(--ease)}
+#wire b{font:700 18px/1 var(--display);width:44px;text-align:center;flex:none}
+#wire span{display:none;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+#wire button:hover{color:#fff}
+#wire button[aria-current="true"]{background:var(--pill-on);color:var(--pill-on-tx);padding:0 18px 0 0}
+#wire button[aria-current="true"] span{display:block}
+#wire button:focus-visible{outline-color:#F3E3E0;outline-offset:-3px}
+:root.lights #wire button:focus-visible{outline-color:#FFB08E}
+
+/* ---------- the inlay card: its own surface, a straight crisp top edge ---------- */
+#card{position:relative;container-type:inline-size;width:100%;margin:0 auto clamp(36px,6vw,72px);
+  padding:clamp(16px,2.6vw,28px);border-radius:var(--a-r);background:var(--glass),var(--card);box-shadow:var(--cring),0 28px 40px -30px rgba(8,1,3,.6);color:var(--tx);min-height:200px}
+:root.lights #card{box-shadow:var(--cring),0 26px 38px -28px rgba(122,20,34,.5)}
+#chapters{position:relative}
+.chap{animation:chin .4s var(--ease) both}
+#card.pre .chap{animation:none;opacity:0}
+@keyframes chin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* shared bits */
+.k{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.k .sc-i{margin-left:6px;width:20px;height:20px}
+.who{display:flex}
+.who i{display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border-radius:50%;font:700 12px/1 var(--display);font-style:normal;color:var(--tx);background:var(--card);box-shadow:0 0 0 1.5px var(--chip-ring);position:relative}
+.who i:first-child{margin-left:0}
+.who i.me{background:var(--un);color:#2A0A10;box-shadow:0 0 0 1.5px var(--card)}
+.who.am i{box-shadow:0 0 0 1.5px var(--spl)}
+.who.am i.me{box-shadow:0 0 0 1.5px var(--card)}
+
+/* W: the ticket */
+.tix{display:grid;grid-template-columns:116px 0 minmax(0,1fr);gap:0 26px;align-items:stretch;padding:16px;border-radius:20px;background:var(--well);position:relative}
+.stub{position:relative;align-self:center;aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center;color:#F3E3E0;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.stub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stub em{font:italic 400 26px/1 var(--serif);padding:10px;text-wrap:balance}
+.perf{border-left:2px dashed var(--line);margin-block:2px}
+.tixr{display:grid;gap:16px;align-content:center;min-width:0}
+.tixh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+@media (min-height:1010px) and (min-width:1100px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fact{display:grid;gap:7px;align-content:start;min-width:0}
+.fact dt{display:flex;align-items:center;gap:7px;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.fact dt svg{width:16px;height:16px;flex:none}
+.fact dd{display:grid;gap:3px;min-width:0}
+.fact b{font:700 17px/1.2 var(--display);letter-spacing:-.012em;overflow-wrap:anywhere}
+.fact small{font:400 14px/1.35 var(--body);color:var(--mut)}
+.fact .devs{display:flex;gap:10px;color:var(--un)}
+.fact .devs svg{width:26px;height:26px}
+
+/* I: your words, pinned to their minutes */
+.trk{position:relative;height:44px;margin:0 10px 6px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:2px;background:var(--line)}
+.trk .pin{position:absolute;top:0;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center}
+.trk .pin::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sp);box-shadow:0 0 0 4px var(--card);transition:transform .25s var(--ease),background-color .25s}
+.trk .pin.none::before{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--mut),0 0 0 4px var(--card)}
+.trk .pin[aria-pressed="true"]::before{transform:scale(1.5);background:var(--un)}
+.trk .pin:hover::before{transform:scale(1.4)}
+.trk .e{position:absolute;top:34px;font:400 11px/1 var(--mono);color:var(--mut);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.talk{display:grid;gap:10px;margin-top:20px}
+.talk li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;align-items:start}
+.talk time{padding-top:18px;font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--mut);text-align:right}
+.bub{display:block;width:100%;text-align:left;padding:14px 20px 15px;border-radius:24px 24px 24px 6px;background:var(--well);transition:box-shadow .25s,background-color .25s}
+.bub q{display:block;quotes:"\201C" "\201D";font:italic 400 clamp(22px,2.6vw,29px)/1.15 var(--serif);color:var(--sp);text-wrap:balance}
+.bub:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+.bub[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px var(--un)}
+.bub.none q{font:400 12px/1.2 var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);quotes:none}
+.bub.none q b{display:block;margin-top:6px;font-weight:400;color:var(--mut);opacity:.8}
+.bub.none{background:none;box-shadow:inset 0 0 0 1.5px var(--line);cursor:default;padding:12px 18px}
+.more{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 6px 2px 20px}
+.more p{font:400 15px/1.4 var(--body);color:var(--mut);min-width:0}
+.more p b{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--un);display:block;margin-bottom:5px}
+
+/* R: the Reelview's chapter, under the cassette */
+#rv-chapter{display:block}
+#rv-chapter:empty{min-height:56px}
+.rvx{display:flex!important;flex-direction:column;align-items:center}
+.rvx-k,.rvbill{display:none}
+.rvx-acts{order:1;margin-top:0}
+.rvx-cap{order:2;width:100%;margin-top:20px}
+.rvx .bl{order:3}
+.rvx-btn{white-space:nowrap;height:52px;padding:0 34px;font-size:17px;min-width:150px}
+.rvx-btn:disabled{opacity:1;cursor:progress}
+.rvx .rvx-acts{transition:box-shadow .3s}
+#stage.rv-out~#card .rvx-acts,.rvx:has(#wind2.wnd-busy) .rvx-acts{position:sticky;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:40;margin:0;padding:6px;flex-wrap:nowrap;border-radius:99px;background:var(--card);box-shadow:var(--cring),0 18px 40px -12px rgba(8,1,3,.75)}
+#stage.rv-out~#card .rvx-btn,.rvx:has(#wind2.wnd-busy) .rvx-btn{height:46px;padding:0 24px;font-size:15px;min-width:0}
+.cred{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:22px;font:400 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;flex-wrap:wrap}
+
+/* E: the Splice and the World */
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{display:grid;grid-template-columns:clamp(120px,40%,176px) minmax(0,1fr);gap:6px 14px;align-items:center;padding:14px 16px 14px 8px;border-radius:22px;background:var(--well);min-width:0}
+.tile>svg{display:block;width:100%;height:auto;aspect-ratio:1;overflow:visible}
+.tile .tb{display:grid;gap:12px;justify-items:start;min-width:0}
+.tile .k b{font-weight:400;color:var(--spl)}
+/* the two halves are one layout: head (mark, name, i, who), Reel beside three times, one line, one button; rows line up across both */
+.ex{grid-template-rows:auto auto auto auto}
+.tile{grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:clamp(112px,40%,168px) minmax(0,1fr);gap:12px 16px;padding:16px 18px 18px}
+.tile .th{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.tile .th .k{display:inline-flex;align-items:center;gap:8px}
+.tile .th .k>svg{width:18px;height:18px;flex:none;color:var(--spl)}
+.tile .th .tn{color:var(--tx);white-space:nowrap}
+#e-world .th .k>svg,#e-world .k b{color:var(--world)}
+.tile .chips{flex-direction:column;align-items:flex-start;gap:8px}
+.tile .say{grid-column:1/-1;margin:0}
+.tile .say:empty{display:block}
+.tile>.sc-btn{grid-column:1/-1;justify-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .sc-chip{min-height:36px;padding:0 12px;gap:7px;font:400 12px/1 var(--mono);letter-spacing:.04em}
+.chips .sc-chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.say{min-height:2.7em;font:600 15px/1.35 var(--body);color:var(--tx);text-wrap:balance}
+.say:empty{display:none}
+svg .bl{fill:none;stroke:var(--spl);stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+svg .ld{fill:none;stroke:var(--spl);stroke-width:1.9;stroke-linecap:round}
+svg .mk{fill:var(--spl)}
+svg .hub{fill:var(--tx);fill-opacity:.16;stroke:var(--tx);stroke-opacity:.45;stroke-width:1.1;stroke-linejoin:round}
+.r-mark{transition:opacity .3s}
+.r-mark .u{fill:none;stroke:var(--well);stroke-width:7.5;stroke-linecap:round}
+.r-mark .g{fill:none;stroke:var(--tx);stroke-width:2.5;stroke-linecap:round}
+svg.lit .r-mark:not(.on){opacity:.28}
+.whub .hub{fill:var(--tx);fill-opacity:.13;stroke:none}
+.wplain{color:var(--tx);opacity:.28}
+.wv{--rv-pale:var(--tx)}
+.wv .band path{fill:var(--world);fill-opacity:.45}
+
+/* the Reelview in the window: W lights the Unspoken (left reel), I the Spoken (right reel), R both */
+[data-focus] svg g.fade,[data-focus] svg .ru,[data-focus] svg .uqs,[data-focus] svg .exR,[data-focus] svg .exP,[data-focus] svg .rx,[data-focus] svg .tpR,[data-focus] svg .tpL,[data-focus] svg .spl{transition:opacity .35s var(--ease)}
+[data-focus="u"] svg g.fade,[data-focus="s"] svg .ru,[data-focus="s"] svg .uqs{opacity:.28}
+[data-focus="u"] svg .exR,[data-focus="u"] svg .exP,[data-focus="u"] svg .rx,[data-focus="u"] svg .tpR,[data-focus="u"] svg .tpL,[data-focus="u"] svg .spl,
+[data-focus="s"] svg .exR,[data-focus="s"] svg .exP,[data-focus="s"] svg .rx,[data-focus="s"] svg .tpR,[data-focus="s"] svg .tpL,[data-focus="s"] svg .spl{opacity:.3}
+/* the window: deep warm wine-brown with the lights off, smoked paper with the lights on; ReelMini follows the lights by itself, only its ground is set */
+[data-focus]{--rm-bg:var(--win-bg);color:var(--win-ink)}
+.line-u{display:grid;gap:6px;margin-top:16px;padding:12px 18px 13px;border-radius:20px;background:var(--well)}
+.line-u b{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--un)}
+.line-u p{font:600 16px/1.35 var(--body);color:var(--un);text-wrap:balance}
+.samp{display:flex;justify-content:center;padding:6px 0 2px}
+
+/* nothing to open */
+.na{display:grid;justify-items:center;gap:16px;padding:14px 0 6px;text-align:center}
+.na p{font:600 16px/1.35 var(--body);color:var(--mut)}
+
+/* phones: the dock */
+@media (max-width:999.98px){
+  main{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom,0px) + 20px)}
+  #wire{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));top:auto;transform:none;z-index:50;width:auto;max-width:none;margin:0;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border-radius:32px;box-shadow:inset 0 0 0 1px var(--pill-ring),0 30px 20px 34px var(--ground)}
+  #wire button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;height:auto;border-radius:26px}
+  #wire b{font-size:19px;width:auto}
+  #wire span{display:block;font-size:11px;letter-spacing:.06em;font-weight:400}
+  #wire button[aria-current="true"]{padding:0}
+  #card{margin-top:14px}
+  #stage.rv-out~#card .rvx-acts,.rvx:has(#wind2.wnd-busy) .rvx-acts{bottom:calc(var(--dock) + 30px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:380px){#wire{padding:4px;gap:2px}#wire span{letter-spacing:0}}
+@media (max-width:640px){#crit{width:44px;height:44px;padding:0}#crit .cl{display:none}#crit .sc-ic{width:20px;height:20px}}
+@media (max-width:900px){
+  .ex{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .tix{grid-template-columns:64px minmax(0,1fr);gap:16px 14px;padding:14px}
+  .perf{display:none}
+  .tixr{display:contents}
+  .stub{grid-row:1;grid-column:1;align-self:start}
+  .tixh{grid-row:1;grid-column:2;align-self:center;align-content:center}
+  .facts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .stub em{font-size:15px;padding:6px}
+  .talk li{grid-template-columns:40px minmax(0,1fr);gap:0 8px}
+  .talk time{font-size:11px}
+  .bub{padding:12px 16px 13px}
+  .more{padding-left:10px}
+  .tile{grid-template-columns:112px minmax(0,1fr);padding:14px;gap:6px 14px}
+  .ttl small{display:none}
+  .cred{letter-spacing:.02em;gap:2px 4px}
+}
+
+/* ---------- phones: W I R E keys (letter over a short word, equal cells, nothing touches) ---------- */
+@media (max-width:999.98px){
+  #wire button{gap:5px;min-height:54px;padding:0 2px;min-width:0}
+  #wire b{font-size:20px;line-height:1}
+  #wire span{font:600 11px/1 var(--body);letter-spacing:.01em;text-transform:none}
+  #wire button:not([aria-current="true"]) span{opacity:.82}
+}
+
+/* ---------- R: the Retrospect card. One title; the Unspoken and the Spoken as a labelled pair; one control row; the rest quiet ---------- */
+.rvx{align-items:stretch;text-align:left}
+.rvx .rvx-k{display:block;order:0;margin:0 0 14px;font:700 clamp(22px,6vw,26px)/1.1 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--tx)}
+.rvx .rvx-cap{order:1;margin-top:0}
+.rvx .rvx-acts{order:2;width:100%;margin-top:14px;flex-wrap:nowrap;justify-content:stretch}
+.rvx .rvx-acts .rvx-btn{flex:1 1 0;min-width:0;padding:0 14px}
+.rvx .bl{order:3}
+.rvx .rvx-cap:has(.cq){display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;background:var(--well);overflow:hidden}
+.rvx .cq{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l m" "q q";justify-items:start;align-items:center;gap:10px 12px;padding:14px 16px 16px;text-align:left;left:0!important}
+.rvx .cq.s{border-top:1px solid var(--line)}
+.rvx .cq i{grid-area:l;display:inline-flex;align-items:center;gap:8px;font:700 11px/1 var(--mono);letter-spacing:.14em}
+.rvx .cq i::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.rvx .cq.s i{color:var(--rv-fg)}
+.rvx .cq.s i::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.rvx .cq small{grid-area:m;justify-self:end;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--rv-mut);white-space:nowrap}
+.rvx .cq q{grid-area:q;max-width:none;text-wrap:pretty}
+.rvx .cq.u q{font:600 19px/1.28 var(--f-display);letter-spacing:-.015em}
+.rvx .cq.s q{font:italic 400 25px/1.12 "Instrument Serif",Georgia,serif}
+.rvx .rvx-cap:not(:has(.cq)){display:block;text-align:left;line-height:1.7;letter-spacing:.1em;padding:2px 2px 0}
+#stage.rv-out~#card .rvx-acts,.rvx:has(#wind2.wnd-busy) .rvx-acts{align-self:center;width:auto}
+#stage.rv-out~#card .rvx-acts .rvx-btn,.rvx:has(#wind2.wnd-busy) .rvx-acts .rvx-btn{flex:none}
+.cred{justify-content:flex-start;text-align:left;margin-top:18px;opacity:.85}
+@media (max-width:640px){.cred{flex-wrap:nowrap;letter-spacing:.03em}.cred .sc-i{flex:none}}
+@container (min-width:540px){
+  .rvx .rvx-cap:has(.cq){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rvx .cq{padding:16px 20px 20px}
+  .rvx .cq.s{border-top:0;border-left:1px solid var(--line)}
+  .rvx .cq.u q{font-size:21px}
+  .rvx .cq.s q{font-size:28px}
+  .rvx .rvx-acts{justify-content:center}
+  .rvx .rvx-acts .rvx-btn{flex:0 0 auto;min-width:168px}
+}
+
+/* ---------- phones: the cassette fills the screen (landscape cassette on a tall phone), the page is one swipe-free step below ---------- */
+#dn,.xp{display:none}
+@media (max-width:640px) and (orientation:portrait),(orientation:landscape) and (max-height:500px) and (max-width:940px){
+  :root{--ez:cubic-bezier(.32,.72,0,1)}
+  .xp{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--s-tx);transition:opacity .4s var(--ez) .15s,background-color .2s}
+  .xp svg{width:20px;height:20px}
+  .xp:hover{background:color-mix(in srgb,var(--s-tx) 9%,transparent)}
+  .sc-bar{transition:transform .7s var(--ez)}
+  .st-top{transition:transform .7s var(--ez)}
+  html.imm-ui .sc-bar{transform:translateY(-112%)}
+  html.imm-ui .st-top{transform:translateY(calc(-1*var(--bar)))}
+  html.imm-ui .xp{opacity:0;pointer-events:none;transition-delay:0s}
+  html.imm-ui{overflow:hidden;overscroll-behavior:none}
+  html.imm,html.imm body{height:100svh;overflow:hidden}
+  html.imm #card{visibility:hidden}
+  html.imm #stage{position:fixed;z-index:2;left:50%;top:calc(var(--it) + (100svh - var(--it) - var(--ib))/2);width:var(--Lw);height:calc(var(--Lw)/1.525);margin:0;aspect-ratio:auto;transform:translate(-50%,-50%) rotate(var(--rot))}
+  html.imm #c3d,html.imm #c3d *{touch-action:none!important}
+  #dn{display:grid;place-items:center;position:fixed;z-index:51;left:50%;margin-left:-24px;width:48px;height:48px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 66px);border-radius:50%;color:var(--pill-tx);background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-ring),0 10px 18px -10px rgba(30,2,8,.7);
+    opacity:0;pointer-events:none;transform:translateY(18px);transition:opacity .45s var(--ez),transform .7s var(--ez)}
+  #dn svg{width:22px;height:22px;animation:dnbob 2.2s ease-in-out infinite}
+  html.imm-ui #dn{opacity:1;pointer-events:auto;transform:none}
+  #dn:hover{color:#fff}
+  #dn:focus-visible{outline-color:#F3E3E0;outline-offset:3px}
+  :root.lights #dn:focus-visible{outline-color:#FFB08E}
+}
+@keyframes dnbob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(2.5px)}}
+@media (max-width:640px) and (orientation:portrait){
+  :root{--it:58px;--ib:calc(max(12px,env(safe-area-inset-bottom,0px)) + 132px);--rot:90deg;--Lw:min(calc(100svh - var(--it) - var(--ib)),152.5vw)}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:940px){
+  :root{--it:52px;--ib:calc(max(10px,env(safe-area-inset-bottom,0px)) + 76px);--rot:0deg;--Lw:min(calc((100svh - var(--it) - var(--ib))*1.525),calc(100vw - 24px))}
+  .st-top{margin-inline:calc(50% - 50vw + var(--gutter))}
+  #crit{width:44px;height:44px;padding:0}#crit .cl{display:none}#crit .sc-ic{width:20px;height:20px}
+  .ttl small{display:none}
+  #wire{left:50%;right:auto;width:min(440px,calc(100vw - 150px));transform:translateX(-50%)}
+  #dn{left:auto;right:max(14px,env(safe-area-inset-right,0px));margin:0;bottom:max(12px,env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){#dn svg{animation:none}.sc-bar,.st-top,#dn,.xp{transition:none!important}}
+
+/* ---------- embed: the cassette alone (the landing's "Can I hold one?") ---------- */
+.ew{display:none}
+html.embed,html.embed.lights{color-scheme:dark}
+html.embed,html.embed body{background:transparent}
+html.embed #appbar,html.embed #card,html.embed .st-top,html.embed #wire,html.embed .ph{display:none!important}
+html.embed main{padding:0;min-height:0;background:none}
+html.embed .col{width:100%}
+html.embed #stage{width:100%;margin:0;aspect-ratio:auto;height:100svh;min-height:0;background:none}
+html.embed #c3d{inset:0 0 62px 0}
+html.embed .ew{display:flex;position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;gap:2px;padding:5px;border-radius:99px;background:linear-gradient(180deg,rgba(243,227,224,.1),rgba(243,227,224,.04));box-shadow:inset 0 0 0 1px rgba(243,227,224,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+html.embed .ew button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:700 17px/1 var(--display);color:rgba(243,227,224,.78);transition:background-color .6s,color .6s}
+html.embed .ew button:hover{color:#F3E3E0}
+html.embed .ew button[aria-current="true"]{background:#C8283E;color:#F3E3E0}
+html.embed.lights .ew button[aria-current="true"]{background:#F3E3E0;color:#7A1422}
+html.embed .ew button:focus-visible{outline-color:#F3E3E0}
+@media (prefers-reduced-motion:reduce){#c3d,.ph,#wire button{transition:none}.chap{animation:none}#card.pre .chap{opacity:1}}
+
+/* the Wind control sits on the card's own grid (his comment): one centred row between the head and the columns, the same gap above and below,
+   the same place in every state (Wind up, Winding up, Rewind + Unspool). It never floats, so it casts nothing on the words. */
+#card#card .rvx.rvx .rvx-acts{position:static;order:1;align-self:center;width:auto;margin:4px auto 18px;padding:0;gap:10px;flex-wrap:nowrap;justify-content:center;background:none;box-shadow:none;border-radius:0}
+#card#card .rvx.rvx .rvx-acts .rvx-btn{flex:none;height:46px;padding:0 24px;font-size:15px;min-width:168px;box-shadow:none}
+#card#card .rvx.rvx .rvx-cap{order:2;margin-top:0}
+@media (max-width:640px){#card#card .rvx.rvx .rvx-acts{width:100%;margin:0 0 14px}#card#card .rvx.rvx .rvx-acts .rvx-btn{flex:1 1 0;min-width:0;height:52px;padding:0 12px;font-size:16px}}
+.rv-none{display:grid;place-items:center;padding:26px 0 22px;text-align:center}
+
+/* the embed's REelVIEW card (his screenshot: the head sat on the frame's edge and the unspooled Reel was cut off). The card is a real card with the
+   page's padding, its top always in view under the cassette, and the frame scrolls to hold the Views and the unspooled Reel. Only on the R key. */
+html.embed{--embc:0px}html.embed.emb-r{--embc:132px}
+html.embed #stage{height:calc(100svh - var(--embc));transition:height .45s cubic-bezier(.2,.7,.2,1)}
+html.embed body>.rvx{display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 32px),940px);margin:0 auto 16px;padding:20px 26px 20px;border-radius:24px;background:#1A0B0E;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0}
+html.embed:not(.emb-r) body>.rvx{display:none!important}
+html.embed body>.rvx .rvx-k{order:0}
+html.embed body>.rvx.rvx .rvx-acts{position:static;order:1;align-self:center;width:auto;margin:10px auto 20px;padding:0;gap:10px;flex-wrap:nowrap;justify-content:center;background:none;box-shadow:none;border-radius:0}
+html.embed body>.rvx.rvx .rvx-acts .rvx-btn{flex:none;height:46px;padding:0 24px;font-size:15px;min-width:168px;box-shadow:none}
+html.embed body>.rvx.rvx .rvx-cap{order:2;margin-top:0}
+html.embed body>.rvx>*{order:3}html.embed body>.rvx>.rvx-k{order:0}html.embed body>.rvx>.rvx-acts{order:1}html.embed body>.rvx>.rvx-cap{order:2}
+@media (max-width:640px){html.embed.emb-r{--embc:124px}html.embed body>.rvx{width:calc(100% - 20px);margin-bottom:10px;padding:14px 14px 16px;border-radius:20px}
+ html.embed body>.rvx.rvx .rvx-acts{width:100%;margin:10px 0 16px}html.embed body>.rvx.rvx .rvx-acts .rvx-btn{flex:1 1 0;min-width:0;height:48px;padding:0 12px}}
+@media (prefers-reduced-motion:reduce){html.embed #stage{transition:none}}
+
+/* Wind up pushes in further than the camera alone (his ask: "see the reels bigger"): the cassette is scaled about its window and the stage crops it */
+#stage.rv-in:not(.rv-below){overflow:clip;border-radius:22px}
+#c3d{transition:opacity .28s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+#stage.rv-in:not(.rv-below) #c3d{transform:scale(1.7);transform-origin:50% 69%}
+@media (max-width:640px){#stage.rv-in:not(.rv-below) #c3d{transform:scale(1.6)}}
+html.embed #stage.rv-in:not(.rv-below){border-radius:0}html.embed #stage.rv-in:not(.rv-below) #c3d{transform:scale(1.62);transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){#c3d{transition:none}}
+/* Rewind rests while the Reel is unspooled */
+.rvx-btn.wnd-off{opacity:.46;pointer-events:none;filter:saturate(.6)}
+/* the Reel drops out of the cassette */
+/* the tape leaves through the cassette's lower edge in one eased move and settles as the strip; Spool back is the same move backwards */
+#stage>.rvbox.rv-drop{transform-origin:50% 0;animation:rvdrop 1.15s cubic-bezier(.22,.8,.24,1) both}
+#stage>.rvbox.rv-lift{transform-origin:50% 0;animation:rvlift .64s cubic-bezier(.76,0,.78,.2) both}
+@keyframes rvdrop{0%{transform:translateY(calc(-1*var(--rvdy,160px))) scale(.34);opacity:0}14%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes rvlift{0%{transform:none;opacity:1}86%{opacity:1}100%{transform:translateY(calc(-1*var(--rvdy,160px))) scale(.34);opacity:0}}
+/* the cassette stays for Wind up and Unspool. On phones the unspooled Reel is drawn out below it. */
+.rvw-ghost{position:absolute;inset:0;opacity:.3;pointer-events:none}.rvw-ghost svg{display:block;width:1060px;height:500px}
+html.embed #stage{--rv-gap:70px}
+html.embed #stage.rv-below .ew{bottom:auto;top:calc(var(--c3h) + 4px)}
+/* the sample card is a dark card in both lights, so its inks are the dark set */
+html.embed.lights body>.rvx{--rv-fg:#F3E3E0;--rv-mut:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-kick:#E0485A;--rv-bill:rgba(243,227,224,.46);--rv-billn:rgba(243,227,224,.82);--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;--rv-line:rgba(243,227,224,.13);--rv-card:rgba(243,227,224,.05);--rv-field:rgba(243,227,224,.07)}
+html.embed.lights .rvbox{color:#F3E3E0;--rvw:#F3E3E0;--rvred:#FFB08E;--rvcard:#1D1214;--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--soft:rgba(243,227,224,.86);--rv-u:#FFB08E;--rv-s:#F3E3E0;--rv-n:#B9A4A0;--rv-pen:#8d7c7f;--rv-bg:#2A1317;--rv-hi:#FFE6D2;--rv-hi2:#FFF6EE}
+html.embed.lights .rvbox .rv-tl .bl.on{--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;color:#F3E3E0}
+html.embed body>.rvx .rvx-k,html.embed body>.rvx .rvx-k .rv-tag{color:#F3E3E0}html.embed body>.rvx .rvx-k .rv-tag i{color:#FFB08E}
+/* unspooled in the sample frame: Rewind and Spool back ride along at the foot of the frame, so the way back is never scrolled away */
+html.embed body:has(#stage.rv-below)>.rvx{position:sticky;bottom:10px;z-index:9;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14),0 -18px 36px -18px rgba(8,1,3,.8)}
+html.embed body:has(#stage.rv-below)>.rvx>:not(.rvx-acts){display:none!important}
+html.embed body:has(#stage.rv-below)>.rvx{width:max-content;max-width:calc(100% - 20px);padding:8px;border-radius:999px}
+html.embed body:has(#stage.rv-below)>.rvx.rvx .rvx-acts{margin:0;width:auto}
+html.embed body:has(#stage.rv-below)>.rvx.rvx .rvx-acts .rvx-btn{flex:none;min-width:132px;height:44px}
+/* the sample frame on R looks like W, I and E (his ask, Dec 6): the cassette keeps its full size and place, the W I R E keys stay put,
+   and the Wind control floats as one pill just above the keys. Unspooled, the Reel is drawn below as before. */
+html.embed.emb-r{--embc:0px!important}
+html.embed.emb-r #stage.rv-in:not(.rv-below) #c3d{transform:scale(var(--embz,1));transform-origin:50% var(--embo,40%)}
+@media (max-width:640px){html.embed.emb-r{--embz:1.12;--embo:46%}}
+html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx{position:fixed;left:50%;bottom:calc(var(--ewt,66px) + 10px);transform:translateX(-50%);z-index:9;margin:0;width:max-content;max-width:calc(100% - 20px);padding:8px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14),0 18px 36px -18px rgba(8,1,3,.8)}
+html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx>:not(.rvx-acts){position:absolute!important;left:0;top:0;width:100%;max-height:100%;overflow:hidden;visibility:hidden;pointer-events:none}
+html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts{margin:0;width:auto}
+html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{flex:none;min-width:132px;height:44px}
+@media (min-width:641px){html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx{bottom:9px;left:calc(50% + 112px);transform:none}}
+/* phones: the share key owns the right end of the head row; the Wind row starts on its own line below it, in every state */
+@media (max-width:640px){
+ #card>.sc-shk{top:16px;right:16px;width:44px;height:44px}
+ #card .rvx>.rvx-k{box-sizing:border-box;min-height:44px;padding:9px 56px 0 0}
+ /* v2: an opened cassette is a page you step into (Back takes you out), so its W I R E keys own the foot of the screen.
+    The Room / House / Booth selector rests here; the three dots stay on the keys' row. */
+ .sc-bar .sc-tabs{display:none}.sc-bar::after{content:none}
+ html:not(.imm):not(.imm-ui) #wire{right:calc(max(12px,env(safe-area-inset-right,0px)) + var(--tabh,50px) + 10px);bottom:var(--tabb,12px)}
+ .sc-bar .sc-more{bottom:calc(var(--tabb,12px) + 8px)}
+ .sc-bar .sc-end{bottom:calc(var(--tabb,12px) + 76px)}
+ html:not(.imm):not(.imm-ui) body{padding-bottom:calc(var(--tabb,12px) + 86px)}
+ /* while the Reel winds or spools, the Unspoken and Spoken pair stays in its place, dimmed, so the card never shows a hole */
+ #card .rvx:has(#wind2:disabled) .rvx-cap,#card .rvx:has(#open2:disabled) .rvx-cap{opacity:.38}
+ /* unspooled, the tape runs a long way down the page: Rewind and Spool back ride along just above the W I R E keys, so the way back is always under the thumb */
+ html:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts{position:fixed!important;z-index:49;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--tabb,12px) + 76px);width:auto;margin:0;padding:6px;gap:6px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-ring),0 12px 22px -12px rgba(30,2,8,.6)}
+ html:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts .rvx-btn{height:46px}
+ /* the pill is the dock's own dark ground in both lights, so Rewind takes the dock's ink there and never goes dark on dark */
+ html:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts #wind2{color:var(--pill-tx)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--pill-ring)!important}
+ html:not(.embed) body:has(#stage.rv-below) #card .chap{animation:none!important;transform:none!important}
+ html:not(.embed):not(.imm):not(.imm-ui) body:has(#stage.rv-below){padding-bottom:calc(var(--tabb,12px) + 150px)}
+ /* Explore: the Splice and the World halves are one layout that fills the card: Reel centred, the three times as one even row, the line, the button */
+ .ex{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .tile{grid-row:auto;grid-template-rows:none;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+ .tile>svg{width:min(70%,232px);justify-self:center}
+ .tile .tb{justify-items:stretch}
+ .tile .chips{flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px;width:100%}
+ .tile .chips>*{flex:1 1 0;min-width:0;justify-content:center}
+ .tile .chips:empty{display:none}
+ .tile .say{text-align:center;text-wrap:balance}
+ .tile>.sc-btn{justify-self:center}
+}
+/* phones: each W I R E key is as wide as its own word plus room either side, so the highlight always holds Introspect and Retrospect whole */
+@media (max-width:640px){
+  #wire#wire{display:flex;gap:2px}
+  #wire#wire button{flex:1 1 auto;min-width:44px;padding:0 10px}
+  #wire#wire span{letter-spacing:0}
+}
+@media (max-width:380px){#wire#wire button{padding:0 7px}}
+@media (max-width:340px){#wire#wire button{padding:0 5px}#wire#wire span{font-size:10px}}
+/* share is the last key of the R card's action row: round, icon only, same height and ring as Rewind */
+#card .rvx-acts>.sc-shk.in-row{position:static;flex:none!important;width:46px;height:46px;min-width:0;background:transparent;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px var(--a-hair2,rgba(243,227,224,.28))}
+#card .rvx-acts>.sc-shk.in-row svg{width:18px;height:18px}
+@media (max-width:640px){#card .rvx-acts>.sc-shk.in-row{width:52px;height:52px}}
+html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:46px;height:46px;color:var(--pill-tx);box-shadow:inset 0 0 0 1px var(--pill-ring)}
+@media (hover:hover){#card .rvx-acts>.sc-shk.in-row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
+</style>
+
+<script src="shared/loader.js" data-cover></script>
+<script>window.ScenapseLoader&&ScenapseLoader.hold()</script>
+<header id="appbar" data-page="room"></header>
+
+<main id="cas" data-film="filmx">
+  <div class="col">
+    <div class="st-top">
+      <a class="back" id="back" href="room.html#rack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span>Rack</span></a>
+      <h1 class="ttl"><span id="title">Film X</span><small>Cassette</small></h1>
+      <a class="sc-btn ghost sm" id="crit" href="house.html#critique-filmx" aria-label="Critique"><span class="ci"></span><span class="cl"><span class="cw">Crit<b class="ai">AI</b>que</span></span></a>
+      <button type="button" class="xp" id="xp" aria-label="Open the cassette full screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-5.5 5.5M3 17l5.5-5.5"/></svg></button>
+    </div>
+    <section id="stage" aria-label="Cassette">
+      <div id="c3d"></div>
+      <div class="ph" id="ph" aria-hidden="true"></div>
+      <div class="ew" id="ew" role="group" aria-label="Turn the cassette">
+        <button type="button" data-k="w" aria-label="Watch, the top edge" aria-current="true">W</button>
+        <button type="button" data-k="i" aria-label="Introspect, side A">I</button>
+        <button type="button" data-k="r" aria-label="Retrospect, side B">R</button>
+        <button type="button" data-k="e" aria-label="Explore, the bottom edge">E</button>
+      </div>
+    </section>
+
+    <nav id="wire" aria-label="W I R E">
+      <button type="button" data-k="w" aria-current="false"><b>W</b><span>Watch</span></button>
+      <button type="button" data-k="i"><b>I</b><span>Introspect</span></button>
+      <button type="button" data-k="r"><b>R</b><span>Retrospect</span></button>
+      <button type="button" data-k="e"><b>E</b><span>Explore</span></button>
+    </nav>
+
+    <button type="button" id="dn" aria-label="Show the details"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5 10 13l5.5-5.5"/></svg></button>
+
+    <div id="card" class="sc-card pre">
+      <div id="chapters">
+        <section class="chap" data-face="top"></section>
+        <section class="chap" data-face="a" hidden></section>
+        <section class="chap" data-face="b" hidden></section>
+        <section class="chap" data-face="bottom" hidden></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="shared/kit.js"></script>
+<script src="shared/share.js"></script>
+<script>/* the app bar marks the tab this cassette was opened from (Rack opens in Room, a Splice in House, a Critique in Booth) */
+try{var __b=ScenapseKit.back();document.getElementById("appbar").setAttribute("data-page",__b.page==="house"||__b.page==="booth"?__b.page:"room")}catch(e){}</script>
+<script src="shared/appbar.js"></script>
+<script src="shared/reelmini.js"></script>
+<script src="shared/palette.js"></script>
+<script src="shared/watches.js"></script>
+<script src="shared/live.js"></script>
+<script src="shared/introspect.js"></script>
+<script src="shared/splicecast.js"></script>
+<script src="shared/reel.js"></script>
+<script src="shared/splicereel.js"></script>
+<script src="shared/sidea.js"></script>
+<script src="shared/cassette3d.js"></script>
+<script>window.Scenapse3D||document.write('<script src="shared/cassette3d-stub.js"><\/script>')</script>
+<script>/* the Reelview engine plays one film a page: the one this page opened on, when it is a recorded Watch */
+try{(function(){var m=location.hash.slice(1).toLowerCase().match(/^([a-z0-9]+)/),d=m&&window.ScenapseIntro&&ScenapseIntro.reelData(m[1]);if(d)window.SCREEL_DATA=d})()}catch(e){}</script>
+<script src="shared/reelview.js"></script>
+<script>window.SCReel||document.write('<script src="shared/screel-stub.js"><\/script>')</script>
+<script>
+(function(){
+"use strict";
+var D=document,root=D.documentElement;
+function $(s,r){return(r||D).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var RM=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+function lightsOn(){return root.classList.contains("lights")}
+function and(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+var ARROW='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+function info(t,txt){return'<button class="sc-i" data-i-title="'+esc(t)+'" data-i="'+esc(txt)+'"></button>'}
+function origin(){try{return window.ScenapseKit.back()}catch(e){return{page:"room",href:"room.html#rack",label:"Rack"}}}
+
+/* ---------- the cassettes this page can open (Film X is the one with a full sample) ---------- */
+var SPLICE_I="Everyone watched on their own phone. Their Reels are added onto one.";
+var SINGLE_I="You, a phone and a smartwatch. Nothing else in the room recorded.";
+var FILMS={
+ filmx:{id:"filmx",t:"Film X",sample:true,kind:"splice",date:"Sat 29 Nov",time:"8:10 PM",place:"Riya's place",min:132,shell:"#7A1422",dur:"2 h 12 min",
+  who:["S","M","R","A","K"],withN:["Meera","Riya","Arjun","Kabir"],dev:true},
+ rockon:{id:"rockon",t:"Rock On!!",kind:"single",date:"25 Nov",time:"9:50 PM",place:"Streaming",placeS:"Netflix",shell:"#12343B",poster:"img/p-rockon.jpg",dur:"53 min 35 s",dev:true},
+ whiplash:{id:"whiplash",t:"Whiplash",kind:"splice",date:"Fri 21 Nov",place:"Dorm, room 4B",min:107,shell:"#1D1916",poster:"img/p-whiplash.jpg",dur:"1 h 47 min",withN:["Dev","Tara"]},
+ lalaland:{id:"lalaland",t:"La La Land",kind:"splice",date:"Sun 16 Nov",place:"Coolidge Corner",min:128,shell:"#20264A",poster:"img/p-lalaland.jpg",dur:"2 h 8 min",withN:["Zoe"]},
+ almost:{id:"almost",t:"Almost Famous",kind:"single",date:"Sat 8 Nov",place:"Home",shell:"#6B3420",poster:"img/p-almost.jpg"},
+ singstreet:{id:"singstreet",t:"Sing Street",kind:"splice",date:"Wed 12 Nov",place:"Home",min:106,shell:"#5E5226",poster:"img/p-sing.jpg",dur:"1 h 46 min",withN:["Rohan","Noor","Ike"]},
+ llewyn:{id:"llewyn",t:"Inside Llewyn Davis",kind:"single",date:"Sun 2 Nov",place:"Home",shell:"#36423F",poster:"img/p-llewyn.jpg"}
+};
+/* a Watch recorded in the Room: its cassette opens here like any other */
+var WSX=window.ScenapseWatches;
+function watchFilm(w){return{id:w.id,t:w.t,kind:"single",date:w.date,time:w.time,place:w.mode||"Streaming",placeS:w.service,min:w.min,shell:w.c1,poster:w.p,dur:WSX.dur(w.watched||w.min)+" watched",dev:w.worn!==false,watch:true}}
+if(WSX)try{WSX.list().forEach(function(w){if(!FILMS[w.id])FILMS[w.id]=watchFilm(w)})}catch(e){}
+if(window.ScenapseLive)try{ScenapseLive.cassette(FILMS)}catch(e){}
+var intro=null;
+function hm(min){var h=Math.floor(min/60),m=min%60;return h+" h "+(m?m+" min":"")}
+function runtime(f){return f.min?hm(f.min).trim():""}
+function topPrint(f){return[f.t,f.date,f.place].filter(Boolean).join(" · ").toUpperCase()}
+var BAND={w:{side:"W",name:"WATCH",line:"The body, recorded"},i:{side:"A",name:"INTROSPECT",line:"Your words, after the film"},r:{side:"B",name:"RETROSPECT",line:"Your REelVIEW"}};
+function labelFor(f,k){
+  return{title:f.t,
+   top:{text:topPrint(f)},
+   a:BAND.i,
+   b:k==="i"?BAND.r:(BAND[k]||BAND.r),
+   bottom:{text:f.kind==="splice"?"EXPLORE · SPLICE · WORLD":"EXPLORE · WORLD"}};
+}
+
+/* ---------- Film X: the Spoken answers (each is tied to the minute it was about) ---------- */
+var TALK=[
+ {q:"Which scene hit hardest?",a:"That look across the table.",at:"0:21",m:21,scene:"The look"},
+ {q:"Was there a stretch where you lost track of the room?",a:"I forgot I was sitting there at all, honestly.",at:"0:58",m:58,scene:"The song"},
+ {q:"Did the ending surprise you?",a:"I knew before she said it.",at:"2:07",m:127,scene:"The reveal"}];
+var UNSAID=[{at:"1:17",m:77,scene:"The entrance"},{at:"1:52",m:112,scene:"The goodbye"}];
+
+var K={w:{name:"watch",face:"top"},i:{name:"introspect",face:"a"},r:{name:"retrospect",face:"b"},e:{name:"explore",face:"bottom"}};
+var FACE2K={top:"w",a:"i",b:"r",bottom:"e"};
+var KEYS=["w","i","r","e"];
+
+var IC={
+ when:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ where:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+ with:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.2.1 3.7 1.6 4.2 4.3"/></svg>',
+ rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 18.4h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ watch:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.2 6.6l.6-3.6h4.4l.6 3.6M9.2 17.4l.6 3.6h4.4l.6-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.4" stroke="currentColor" stroke-width="1.5"/><path d="M12 10.2v2.1l1.5 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function fact(ic,k,body){return'<div class="fact"><dt>'+IC[ic]+k+'</dt><dd>'+body+'</dd></div>'}
+function renderW(f){
+  var stub=f.poster?'<img src="'+esc(f.poster)+'" alt="Poster of '+esc(f.t)+'" decoding="async">':'<em>'+esc(f.t)+'</em>';
+  var stubBg=f.poster?'':' style="background:'+f.shell+'"';
+  var when=fact("when","When","<b>"+esc(f.date)+"</b>"+(f.time||f.dur?"<small>"+esc([f.time,f.dur].filter(Boolean).join(" · "))+"</small>":""));
+  var where=fact("where","Where","<b>"+esc(f.place)+"</b>"+(f.placeS?"<small>"+esc(f.placeS)+"</small>":""));
+  var withB;
+  if(f.who)withB='<span class="who" aria-hidden="true">'+f.who.map(function(x,i){return'<i'+(i?"":' class="me"')+'>'+esc(x)+"</i>"}).join("")+'</span><small>'+esc(and(f.withN))+'</small>';
+  else if(f.withN)withB='<b>'+esc(and(f.withN))+'</b>';
+  else withB="<b>Just you</b>";
+  var recB=f.dev?'<span class="devs" aria-hidden="true">'+IC.phone+IC.watch+'</span><small>Phone and watch</small>':"";
+  var rows=when+where+fact("with","With",withB)+(f.dev?fact("rec","Recorded by",recB):"");
+  var kind=f.kind==="splice"?'<span class="sc-tag">Splice Watch'+info("Splice Watch",SPLICE_I)+'</span>':'<span class="sc-tag">Single Watch'+info("Single Watch",SINGLE_I)+'</span>';
+  var smp=f.sample?'<span class="sc-tag sc-smp">Sample'+info("Sample","A made-up film with a made-up Reel. Movement, pulse and words are illustrative.")+'</span>':"";
+  var un=f.sample?'<div class="line-u"><b>Unspoken</b><p>Up and down through the whole goodbye.</p></div>':"";
+  return'<div class="tix"><div class="stub"'+stubBg+'>'+stub+'</div><div class="perf"></div><div class="tixr"><div class="tixh">'+kind+smp+'</div><dl class="facts">'+rows+'</dl></div></div>'+un;
+}
+function renderI(f){
+  var M=132,pins=TALK.map(function(t,i){return'<button type="button" class="pin" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(t.at+", "+t.scene)+'" style="left:'+(t.m/M*100).toFixed(2)+'%"></button>'}).join("")+
+    UNSAID.map(function(t){return'<span class="pin none" aria-hidden="true" style="left:'+(t.m/M*100).toFixed(2)+'%"></span>'}).join("");
+  var ends='<span class="e" style="left:0">0:00</span><span class="e" style="left:100%">2:12</span>';
+  var items=TALK.map(function(t,i){
+    return'<li data-i="'+i+'"><time>'+esc(t.at)+'</time><div><button type="button" class="bub" aria-expanded="false" aria-controls="mo'+i+'"><q>'+esc(t.a)+'</q></button>'+
+      '<div class="more" id="mo'+i+'" hidden><p><b>'+esc(t.scene)+'</b>'+esc(t.q)+'</p><button type="button" class="sc-btn ghost sm" data-go="r">On the Reel</button></div></div></li>';
+  }).join("")+UNSAID.map(function(t){return'<li><time>'+esc(t.at)+'</time><div class="bub none"><q>Nothing said<b>'+esc(t.scene)+'</b></q></div></li>'}).join("");
+  return'<div class="trk" role="group" aria-label="Your answers on the timeline">'+pins+ends+'</div><ol class="talk">'+items+'</ol>';
+}
+function renderNA(f,k){
+  var what={i:"answers",r:"Reel",e:"Splice or World"}[k];
+  return'<div class="na"><p>'+esc(f.t)+' has no '+what+' here.</p><a class="sc-btn" data-from="'+origin().page+'" href="cassette.html#filmx-'+K[k].name+'">Open Film X</a></div>';
+}
+/* the Splice, read the way the House reads it: Syncs and Crosses marked on the tape (a double tick, an x) */
+var NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+function numw(n){return NUMW[n]||String(n)}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function f1(v){return v.toFixed(1)}
+var GL={sync:"M-6.5 8L-.5 -8M.5 8L6.5 -8",cross:"M-6 -6L6 6M-6 6L6 -6"};
+function spliceOf(id){return SCW.SPL.filter(function(x){return x.S.film===id})[0]||null}
+function readSplice(m){
+  var M=m.M,P=m.P,n=m.n,mv=m.mv,pu=m.pu,F=m.F;
+  var L=function(i,t){return Math.max(mv[i][t]||0,.9*(pu[i][t]||0))};
+  var stillAt=function(i,t){for(var k=t-2;k<=t+2;k++){if(k<0||k>M)continue;if((P[i].B.mv[k]||0)>.05||(P[i].B.pu[k]||0)>.15)return false}return true};
+  var says=function(i,a,b){return(P[i].says||[]).filter(function(q){return q.m>=a&&q.m<=b})[0]};
+  var crosses=[],ups=[],idx=P.map(function(p,i){return i});
+  m.beats.forEach(function(c){
+    var up=c.who.filter(function(i){return L(i,c.m)>=.55}).sort(function(a,b){return a-b});
+    var st=idx.filter(function(i){return c.who.indexOf(i)<0&&stillAt(i,c.m)});
+    var v=c.who.reduce(function(s,i){return s+L(i,c.m)},0)/c.who.length;
+    if(up.length&&st.length)crosses.push({kind:"cross",m:c.m,scene:c.scene,up:up,still:st,v:v});
+    else if(c.who.length>=2)ups.push({kind:"up",m:c.m,scene:c.scene,who:c.who.slice().sort(function(a,b){return a-b}),v:v});
+  });
+  /* still together: every one of you without a shift for five minutes or more */
+  var stills=[],a=-1;
+  for(var t=1;t<=M+1;t++){
+    var all=t<=M&&P.every(function(p){return(p.B.mv[t]||0)<=.05});
+    if(all&&a<0)a=t;
+    if(!all&&a>=0){if(t-a>=5){var mid=Math.round((a+t-1)/2);stills.push({kind:"still",m:mid,a:a,b:t-1,len:t-a,scene:SC.sceneAt(F,mid)[1],who:idx.slice()})}a=-1}
+  }
+  /* Crosses: one row for the same people crossing the same way; the one somebody spoke about stays */
+  var key=function(c){return c.up.join()+"x"+c.still.join()},hasQ=function(c){return c.up.concat(c.still).some(function(i){return says(i,c.m-6,c.m+6)})};
+  var seen={},order=[];
+  crosses.sort(function(p,q){return(hasQ(q)?1:0)-(hasQ(p)?1:0)||q.v-p.v}).forEach(function(c){if(!seen[key(c)]){seen[key(c)]=1;order.push(c)}});
+  ups.sort(function(p,q){return q.who.length-p.who.length||q.v-p.v});stills.sort(function(p,q){return q.len-p.len});
+  /* the mini shows two Syncs (the widest, or the widest and the longest stillness) and up to two Crosses */
+  var syncs=stills.length?ups.slice(0,1).concat(stills.slice(0,1)):ups.slice(0,2);
+  var rows=syncs.concat(order.slice(0,2)).sort(function(p,q){return(p.kind==="still"?p.a:p.m)-(q.kind==="still"?q.a:q.m)});
+  return rows;
+}
+function nmOf(m,i){return m.P[i].you?"You":m.P[i].name}
+function whoH(m,ix){return and(ix.map(function(i){return"<b>"+esc(nmOf(m,i))+"</b>"}))}
+function rowText(m,c){
+  var nm=function(i){return m.P[i].you?"you":m.P[i].name},L=function(ix){return and(ix.map(nm))};
+  var al=c.kind!=="cross"&&c.who.length===m.n,allw="all "+m.n+" of you",p;
+  if(c.kind==="cross")p=c.scene+" · "+L(c.up)+", not "+L(c.still);
+  else if(c.kind==="still")p=c.scene+" · "+(al?allw:L(c.who))+" · still · "+c.len+" min";
+  else p=c.scene+" · "+(al?allw:L(c.who)+", together");
+  return{h:esc(p),p:p};
+}
+function markAt(m,c,k){
+  var u=c.m/m.M,p=SC.pt(u),d=SC.tan(u)*180/Math.PI,g=c.kind==="cross"?GL.cross:GL.sync;
+  return'<g class="r-mark" data-k="'+k+'" transform="translate('+f1(p[0])+" "+f1(p[1])+") rotate("+f1(d)+') scale(1.55)"><path class="u" d="'+g+'"/><path class="g" d="'+g+'"/></g>';
+}
+function renderE(f){
+  var sp=spliceOf(f.id),R=sp.R,md=SPR.model(R),F=R.F,W=SCW.WORLD[f.id],locked=!!(W&&W.locked);
+  var from=origin().page;
+  var rows=readSplice(md),title=esc(F.title);
+  var worldN=W?W.n.toLocaleString("en-US"):"0";
+  var marks=rows.map(function(c,k){return markAt(md,c,k)}).join("");
+  var chips=rows.map(function(c,k){var g=c.kind==="cross"?GL.cross:GL.sync;
+    return'<button type="button" class="sc-chip" data-k="'+k+'" aria-pressed="'+(k===0?"true":"false")+'" data-say="'+esc(rowText(md,c).p)+'"><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="'+g+'"/></svg>'+SC.T(c.kind==="still"?c.a:c.m)+'</button>'}).join("");
+  var aria="The SpliceReel of "+F.title+": "+cap(numw(md.n))+" Reels added onto one.";
+  var avs='<span class="who am" role="img" aria-label="'+esc(md.P.map(function(p){return nmOf(md,md.P.indexOf(p))}).join(", "))+'">'+md.P.map(function(p){return'<i'+(p.you?' class="me"':"")+' title="'+esc(p.you?"You":p.name)+'">'+esc(p.you?"S":p.name.charAt(0))+'</i>'}).join("")+'</span>';
+  var splice='<article class="tile" id="e-splice"><header class="th"><p class="k">'+(window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon("splice"):"")+'<b>Splice</b>'+info("Splice","Your Reel and everyone else’s, added onto one. A Sync is where you rose together. An Async is where some rose and others sat still.")+'</p>'+avs+'</header><svg viewBox="40 40 420 420" role="img" aria-label="'+esc(aria)+'">'+SPR.draw(md,{noBeads:true})+'<g class="marks">'+marks+'</g></svg>'+
+    '<div class="chips">'+chips+'</div><p class="say" aria-live="polite">'+esc(rows.length?rowText(md,rows[0]).p:"")+'</p>'+
+    '<a class="sc-btn sm" data-from="'+from+'" href="house.html#splice-'+f.id+'">Open Splice '+ARROW+'</a></article>';
+  var world;
+  if(locked){
+    world='<article class="tile" id="e-world"><header class="th"><p class="k">'+(window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon("world"):"")+'<b>World</b>'+info("World","Your Reel over everyone who shared a Watch of this film. It opens at "+SCW.FLOOR+" shared Watches.")+'</p><span class="k tn">'+W.n+' of '+SCW.FLOOR+'</span></header><svg class="wv" viewBox="40 40 420 420" role="img" aria-label="The World’s View of '+title+' is not open yet."><g class="whub">'+SPR.HUB(-Math.PI/2)+'</g><g class="wplain">'+SC.plain({w:2,col:"currentColor"})+'</g></svg>'+
+      '<div class="chips"></div><p class="say">Opens at '+SCW.FLOOR+' Watches.</p><a class="sc-btn ghost sm" data-from="'+from+'" href="house.html#world-'+f.id+'">Open World '+ARROW+'</a></article>';
+  }else{
+    var wr=SCW.worldRead(f.id),share=SCW.share(f.id);
+    var band=SC.band(F,share,{col:"currentColor",op:1,hw:9.5,N:480});
+    var reel=SC.reel(F,wr.B,{col:"var(--un)",N:900,s:.74,basePx:1.45,ampPx:1.5,wavePx:8,markPx:6});
+    var wch=wr.rows.map(function(x,k){return'<button type="button" class="sc-chip" data-k="'+k+'" aria-pressed="'+(k===0?"true":"false")+'" data-say="'+esc(x.r.name+" · "+x.s)+'">'+SC.T(x.r.a)+'</button>'}).join("");
+    world='<article class="tile" id="e-world"><header class="th"><p class="k">'+(window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon("world"):"")+'<b>World</b>'+info("World","Your Reel over everyone who shared a Watch of this film. The grey band is the share of them who moved.")+'</p><span class="k tn">'+worldN+' Watches</span></header><svg class="wv" viewBox="40 40 420 420" role="img" aria-label="Your Reel of '+title+' in peach, laid over the crowd as a muted band."><g class="whub">'+SPR.HUB(-Math.PI/2)+'</g><g class="band" style="color:var(--world)">'+band+'</g>'+reel+'</svg>'+
+      '<div class="chips">'+wch+'</div><p class="say" aria-live="polite">'+esc(wr.rows.length?wr.rows[0].r.name+" · "+wr.rows[0].s:"")+'</p>'+
+      '<a class="sc-btn sm" data-from="'+from+'" href="house.html#world-'+f.id+'">Open World '+ARROW+'</a></article>';
+  }
+  return'<div class="ex">'+splice+world+'</div>';
+}
+
+/* ---------- state ---------- */
+var mini=null,film=null,cur=null,at={face:"rest"},c=null,reel=null,ready=false,secs={};
+
+function parseHash(h){
+  h=String(h||"").replace(/^#/,"").toLowerCase();
+  if(h==="embed"||h==="filmx-sample")return{embed:true,film:"filmx",k:null};
+  var m=h.match(/^([a-z0-9]+)(?:-(watch|introspect|retrospect|explore))?$/);
+  if(!m||!FILMS[m[1]])return{film:"filmx",k:null,bad:h!==""};
+  var k=null;if(m[2])for(var i=0;i<4;i++)if(K[KEYS[i]].name===m[2])k=KEYS[i];
+  return{film:m[1],k:k};
+}
+function setHash(){try{history.replaceState(null,"","#"+film.id+(cur?"-"+K[cur].name:""))}catch(e){}}
+
+/* ---------- the cassette ---------- */
+var PAD={x:.04,y:.07,dy:.02};   /* the same numbers as --px and --py in the CSS: the cassette is fitted whole inside the reserved box */
+function makeCassette(f,face,k0){
+  var host=$("#c3d"),emb=root.classList.contains("embed");host.innerHTML="";host.classList.remove("ready");
+  var ph=$("#ph");if(ph){ph.style.setProperty("--ph",f.shell);ph.classList.toggle("thin",face==="top"||face==="entry"||face==="bottom")}
+  var BLD=window.ScenapsePalette?ScenapsePalette.of(f.id):null;if(ph&&BLD)ph.style.setProperty("--ph",BLD[1]);
+  var o={film:f.id,shell:f.shell,shellOn:"#F3E3E0",blend:BLD,lights:lightsOn(),face:face||"rest",interactive:true,label:labelFor(f,k0||"w")};
+  if(!emb){o.pad=PAD;o.edgePitch=87}
+  /* v2: the cassette is two WebGL layers drawn every frame; phones with little memory (or Data Saver on) draw it at a lower pixel ratio */
+  try{var lowDev=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+    if(lowDev&&matchMedia("(pointer:coarse)").matches)o.pixelRatio=Math.min(window.devicePixelRatio||1,1.5)}catch(e){}
+  /* no WebGL: a still picture of this film's own cassette, current label, both lights */
+  o.fallback="img/fb/"+f.id+"-off.webp";o.fallbackOn="img/fb/"+f.id+"-on.webp";window.__scOpts=o;
+  c=Scenapse3D.cassette(host,o);
+  rootFix();
+  setSlot(k0||"w",true);
+  requestAnimationFrame(function(){host.classList.add("ready");$("#stage").classList.add("ready");window.ScenapseLoader&&ScenapseLoader.done()});
+  return c;
+}
+/* Films without Reel data: the shared static drawer (ReelMini) in the slot; it inks itself with the lights; only its ground is set (see [data-focus]) */
+function miniReel(f,k){
+  var slot=c.slot;mini=null;
+  if(window.ReelMini){
+    slot.innerHTML="";
+    try{mini=ReelMini.mount(slot,{film:f.id,kind:f.kind,focus:focusOf(k),frame:"full"});
+      var sv=slot.querySelector("svg");if(sv){sv.setAttribute("width","1060");sv.setAttribute("height","500");sv.style.display="block"}
+      if(c.refreshBack){c.refreshBack();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){c&&c.refreshBack&&c.refreshBack()},200)})}return}catch(e){mini=null}
+  }
+  /* HOOK(ReelMini): shared/reelmini.js was not available when this was built; bare hubs until it is */
+  var hub=SPR.HUB(-Math.PI/2).replace('class="hub"','fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-opacity=".45" stroke-width="1.1" stroke-linejoin="round"');
+  slot.innerHTML='<svg viewBox="0 0 1060 500" width="1060" height="500" style="display:block" aria-hidden="true"><g>'+hub+'</g><g transform="translate(560 0)">'+hub+'</g></svg>';
+  if(c.refreshBack)c.refreshBack();
+}
+/* W is the thin face (the top edge, the Watch line printed on it, no Reel in view), I the window with the Spoken lit,
+   R the window with both lit, E the bottom edge. The window is never cropped: every pose is whole inside the stage box. */
+var seq=0;
+function isWin(k){return k==="i"||k==="r"}
+function faceOf(k){return k==="w"?"top":k==="e"?"bottom":k==="i"?"a":"b"}
+function focusOf(k){return k==="i"?"s":k==="w"?"u":"both"}
+function setFocus(k){var f=focusOf(k);if(c&&c.slot)c.slot.setAttribute("data-focus",f);if(mini&&mini.focus)try{mini.focus(f)}catch(e){}if(intro)try{intro.chapter(k)}catch(e){}if(k==="i"&&c&&c.refreshBack)setTimeout(function(){try{c.refreshBack()}catch(e){}},80)}
+/* the Reel is only in view on the window face */
+function setSlot(k,now){
+  if(!c||!c.slot)return;var st=c.slot.style,on=k==="r";
+  st.transition=now||RM.matches?"none":on?"opacity .3s ease .3s":"opacity .12s ease";
+  st.opacity=on?"1":"0";
+}
+function turn(k,prevK,ms){
+  var my=++seq,face=faceOf(k),t={};if(RM.matches)t.ms=0;else if(ms)t.ms=ms;
+  c.setLabel(labelFor(film,k));setSlot(k);
+  at={face:face};c.turnTo(face,t);
+}
+
+/* Wound up, the Reel leaves the shell as a flat box at the window's place and size; here it then opens out to the width of the stage,
+   about the same centre, so the wound Reel has the room it needs (the box animates; the picture never jumps). */
+function watchBox(){
+  var st=$("#stage"),box=st.querySelector(".rvbox");if(!box)return;
+  /* unspooled, the Reel can be zoomed and panned; any Rewind or Spool back first returns it to the full view */
+  if(window.ScenapseKit&&ScenapseKit.zoom){
+    var op=$("#open2"),zm=ScenapseKit.zoom(st,function(){return box.classList.contains("on")?box:(st.querySelector(".rvw")||box)},{stick:true}),zs=function(){/Spool back/.test(op.textContent)&&box.classList.contains("on")?zm.on():zm.off()};
+    if(op){new MutationObserver(zs).observe(op,{childList:true,characterData:true,subtree:true});
+      D.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#wind2,#open2"))zm.off()},true)}
+  }
+  var grow=function(){
+    if(!box.classList.contains("on")||box.dataset.grown==="1")return;
+    var sr=st.getBoundingClientRect(),w0=box.offsetWidth,h0=box.offsetHeight;if(!w0)return;
+    var tw=Math.min(sr.width*.95,980),k=tw/w0;if(k<1.04)return;
+    box.dataset.grown="1";
+    box.style.left=((parseFloat(box.style.left)||0)-(tw-w0)/2)+"px";box.style.top=((parseFloat(box.style.top)||0)-(h0*k-h0)/2)+"px";box.style.width=tw+"px";
+  };
+  new MutationObserver(function(){if(!box.classList.contains("on"))box.dataset.grown="";requestAnimationFrame(function(){requestAnimationFrame(grow)})}).observe(box,{attributes:true,attributeFilter:["class"]});
+  addEventListener("resize",function(){box.dataset.grown="";setTimeout(grow,80)});
+}
+
+/* ---------- chapter swap ---------- */
+function show(k){Object.keys(secs).forEach(function(x){secs[x].hidden=x!==k})}
+var bare=false;
+function railCurrent(k){
+  if(bare)k=null;
+  $$("#wire button,#ew button").forEach(function(b){b.setAttribute("aria-current",b.dataset.k===k?"true":"false")});
+}
+function go(k,o){
+  o=o||{};
+  if(!k||!secs[k])k="w";
+  if(!o.auto){bare=false}
+  var prev=cur;
+  if(k!==prev){
+    show(k);
+    cur=k;
+    if(reel){if(prev==="r")reel.activate(false);if(k==="r")reel.activate(true)}
+    if(c)c.setInteractive(k!=="r"||!reel||reel.state==="rest");
+  }
+  railCurrent(k);
+  /* R carries the share key (a picture of this REelVIEW, wound or unwound); it sits in the card's free corner, nothing moves for it */
+  if(window.ScenapseShare&&film){var row=$("#card .rvx-acts"),sk=$("#card .sc-shk")||ScenapseShare.button(row||$("#card"),function(){return film?{id:film.id,title:film.t,kind:film.kind}:null},row?"in-row":"on-paper");if(sk)sk.hidden=k!=="r"||!!$("#card .rv-none")}
+  if(c){setFocus(k);if(o.fromDrag){at={face:faceOf(k)};c.setLabel(labelFor(film,k));setSlot(k)}else if(!o.noTurn)turn(k,prev)}
+  if(o.hash!==false)setHash();
+  if(!o.instant&&!o.fromDrag&&window.scrollY>4)window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});
+}
+
+/* ---------- one film on the page ---------- */
+function setBack(){
+  var b=origin(),a=$("#back");a.setAttribute("href",b.href);a.querySelector("span").textContent=b.label;
+}
+function mountFilm(id,k0){
+  var f=FILMS[id];
+  if(reel){try{reel.activate(false);reel.dispose()}catch(e){}reel=null}
+  if(c){try{c.dispose()}catch(e){}c=null}
+  mini=null;film=f;cur=null;ready=false;intro=null;
+  root.setAttribute("data-film",id);$("#cas").setAttribute("data-film",id);
+  D.title=f.t+" · Cassette · Scenapse";
+  $("#title").textContent=f.t;
+  setBack();
+  var cr=$("#crit");cr.setAttribute("href","house.html#critique-"+id);cr.querySelector(".ci").innerHTML=window.ScenapseKit?ScenapseKit.icon("ask"):"";
+  KEYS.forEach(function(k){var s=secs[k];s.removeAttribute("id");s.setAttribute("aria-label",K[k].name.charAt(0).toUpperCase()+K[k].name.slice(1))});
+  /* the ids (filmx-watch ...) are set once the page has loaded: a section that already has its id makes the browser scroll on arrival */
+  var setIds=function(){KEYS.forEach(function(k){if(film&&film.id===id)secs[k].id=id+"-"+K[k].name})};
+  if(D.readyState==="complete")setIds();else addEventListener("load",function(){setTimeout(setIds,0)},{once:true});
+  secs.w.innerHTML=renderW(f);
+  if(f.sample){
+    secs.i.innerHTML=renderI(f);
+    secs.r.innerHTML='<div id="rv-chapter"></div><p class="cred">12 scenes · 5 beats · 3 arcs · 2 h 12 min'+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>';
+    secs.e.innerHTML=renderE(f);
+  }else{
+    secs.i.innerHTML=f.watch?'<div id="intro"></div>':renderNA(f,"i");
+    var XD=window.SCREEL_DATA&&SCREEL_DATA.id===id?SCREEL_DATA:null;
+    secs.r.innerHTML=XD?'<div id="rv-chapter"></div><p class="cred">'+esc(XD.counts)+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>':f.watch?'<div class="rv-none"><p class="rv-need big">Complete <button type="button" class="rv-in" data-go="i" aria-label="Introspect">INTROSPECT</button> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span></p></div><p class="cred">Movement by your phone'+(f.dev?", pulse by your smartwatch":"")+', words by you'+info("Your Reel","Left reel: what your body did, minute by minute. Right reel: what you said, pinned where it belongs.")+'</p>':'<div class="samp"><span class="sc-tag sc-smp">Sample'+info("Sample","A sample Reel. The real one is drawn from your own Watch.")+'</span></div>';
+    secs.e.innerHTML=spliceOf(f.id)?renderE(f):renderNA(f,"e");
+  }
+  /* arrival, one rule: a face with the reels showing and its key lit (R), unless the link names a chapter */
+  var k=k0||(isImm()?"w":"r"),face=faceOf(k),from=k==="w"?"entry":"top",imm0=!k0&&isImm();
+  at={face:from};
+  makeCassette(f,from,imm0?"r":k);
+  if(f.sample){try{reel=SCReel.mount({slot:c.slot,chapter:$("#rv-chapter"),cassette:c,lights:lightsOn()});reel.activate(k==="r");watchBox()}catch(e){reel=null}}
+  else if(window.SCREEL_DATA&&SCREEL_DATA.id===id&&$("#rv-chapter")){
+    try{reel=SCReel.mount({slot:c.slot,chapter:$("#rv-chapter"),cassette:c,lights:lightsOn()});reel.activate(k==="r");watchBox()}catch(e){reel=null;miniReel(f,k)}
+    if(window.ScenapseIntro)intro=ScenapseIntro.mount({host:$("#intro"),id:f.id,redraw:function(){return null},done:function(){go("r")}});
+  }
+  else miniReel(f,k);
+  if(f.watch&&mini&&window.ScenapseIntro){
+    intro=ScenapseIntro.mount({host:$("#intro"),id:f.id,
+      redraw:function(o){try{mini.update(o)}catch(e){}var sv=c&&c.slot?c.slot.querySelector("svg"):null;if(sv){sv.setAttribute("width","1060");sv.setAttribute("height","500");sv.style.display="block"}if(c&&c.refreshBack)try{c.refreshBack()}catch(e){}return sv},
+      done:function(){location.hash="#"+f.id+"-retrospect";location.reload()}});
+  }
+  c.on("face",function(fc){
+    if(!ready||!fc||fc==="rest"||fc==="entry")return;
+    if(fc===at.face)return;
+    /* the viewer dragged the cassette: the top edge is Watch, the bottom edge Explore, a face is the window */
+    if(fc==="bottom"){if(cur!=="e")go("e",{fromDrag:true});else at={face:fc};return}
+    if(fc==="top"){if(cur!=="w")go("w",{fromDrag:true});else at={face:fc};return}
+    /* Side A is Introspect, Side B is Retrospect: turning the cassette over turns the page with it */
+    if(fc==="a"){if(cur!=="i")go("i",{fromDrag:true});else at={face:fc};return}
+    if(fc==="b"){if(cur!=="r")go("r",{fromDrag:true});else at={face:fc};return}
+    at={face:fc};
+  });
+  c.setInteractive(k!=="r"||!reel||reel.state==="rest");
+  setFocus(k);
+  bare=false;go(k,{instant:true,noTurn:true,hash:!!k0,auto:true});railCurrent(k);
+  /* full-screen arrival: the cassette shows its face (the Reel in the window), no key lit until the viewer turns it */
+  if(imm0){bare=true;railCurrent(null);$$("#wire button,#ew button").forEach(function(b){b.setAttribute("aria-current",b.dataset.k==="r"?"true":"false")});setFocus("r");c.setLabel(labelFor(f,"r"));setSlot("r",true)}
+  ready=true;
+  opening(imm0?"r":k);
+}
+/* The opening: the page rises in as the next window (shared view transition); the cassette settles from the Rack's top-edge pose
+   to its chapter in one move (about 600 ms), and the card's content fades up 120 ms after it starts. Nothing in the layout moves. */
+function opening(k){
+  var card=$("#card"),done=function(){card.classList.remove("pre")},my=++seq;
+  if(RM.matches){at={face:faceOf(k)};c.turnTo(faceOf(k),{ms:0});done();return}
+  var start=function(){
+    if(my!==seq||!c)return;
+    at={face:faceOf(k)};c.turnTo(faceOf(k),{ms:620});setTimeout(done,120);
+  };
+  var vt=window.__scVT;
+  if(vt&&vt.ready)vt.ready.then(start,start);else setTimeout(start,60);
+  setTimeout(done,1500);
+}
+
+/* ---------- the embed: the cassette alone ---------- */
+function mountEmbed(){
+  var f=FILMS.filmx;film=f;
+  D.title="Film X · Cassette";
+  makeCassette(f,"b","r");
+  var chapter=D.createElement("div");chapter.hidden=true;D.body.appendChild(chapter);
+  try{reel=SCReel.mount({slot:c.slot,chapter:chapter,cassette:c,lights:lightsOn()})}catch(e){reel=null}
+  var cur0="r";railCurrent("r");at={face:"b"};setFocus("r");
+  function embR(){root.classList.toggle("emb-r",cur0==="r")}embR();
+  $$("#ew button").forEach(function(b){b.addEventListener("click",function(){var k=b.dataset.k,p=cur0;if(k===p)return;cur0=k;embR();if(reel){if(p==="r")reel.activate(false);if(k==="r")reel.activate(true)}railCurrent(k);setFocus(k);turn(k,p)})});
+  c.on("face",function(fc){
+    /* Side A is Introspect, Side B is Retrospect, the edges Watch and Explore: the tab follows the turn */
+    var k=FACE2K[fc]||null;
+    if(!k||k===cur0)return;
+    var p0=cur0;cur0=k;embR();if(reel){if(p0==="r")reel.activate(false);if(k==="r")reel.activate(true)}at={face:fc};railCurrent(k);setFocus(k);setSlot(k);c.setLabel(labelFor(f,k));
+  });
+}
+
+/* ---------- lights ---------- */
+addEventListener("message",function(e){var d=e&&e.data;if(d&&(d.scenapseLights===1||d.scenapseLights===0))window.postMessage({scenapseLights:d.scenapseLights===1},"*")});
+function themeMeta(on){var m=D.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",on?"#7A1422":"#120809")}
+function onLights(on){themeMeta(on);if(c)c.setLights(on);if(reel&&reel.setLights)reel.setLights(on)}
+var lastLights=lightsOn();
+window.addEventListener("scenapse:lights",function(e){var on=e&&e.detail?!!e.detail.on:lightsOn();lastLights=on;onLights(on)});
+new MutationObserver(function(){var on=lightsOn();if(on!==lastLights){lastLights=on;onLights(on)}}).observe(root,{attributes:true,attributeFilter:["class"]});
+
+/* ---------- routing ---------- */
+function route(first){
+  var h=location.hash,p=parseHash(h);
+  if(p.embed)return;
+  if(p.bad||(h===""&&first)){try{history.replaceState(null,"","#filmx")}catch(e){}}
+  if(!film||film.id!==p.film){mountFilm(p.film,p.k);if(!first)window.scrollTo(0,0)}
+  else if(p.k)go(p.k);
+}
+
+function lightK(tile,k){var sv=$("svg",tile);if(!sv||tile.id!=="e-splice")return;sv.classList.toggle("lit",k!=null);$$(".r-mark",tile).forEach(function(g){g.classList.toggle("on",k!=null&&+g.getAttribute("data-k")===k)})}
+function pick(i){
+  $$("#chapters .bub[aria-controls]").forEach(function(b){var on=+b.closest("li").dataset.i===i&&b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",on?"true":"false");$("#"+b.getAttribute("aria-controls")).hidden=!on});
+  $$("#chapters .pin[data-i]").forEach(function(p){var m=$("#mo"+p.dataset.i);p.setAttribute("aria-pressed",String(!!m&&!m.hidden))});
+}
+/* ---------- phones: the immersive cassette ----------
+   Layout and pose are two different things here. In `imm` the stage is a real, crisp box (landscape cassette, turned 90deg by CSS on a tall phone).
+   Minimise and expand are one transform timeline on the stage (FLIP): the layout is switched while the stage is dressed in the other pose,
+   then the transform eases to none, so nothing jumps at either end. Transform and opacity only. */
+var PHQ=matchMedia(window.__PHQ||"(max-width:640px) and (orientation:portrait)"),PORT=matchMedia("(orientation:portrait)");
+var DUR=720,EZ="cubic-bezier(.32,.72,0,1)",busy=false,paintSoon=false;
+window.__imm=function(){return{busy:busy,imm:isImm(),y:window.scrollY}};
+function isImm(){return root.classList.contains("imm")}
+function rotDeg(){return PORT.matches?90:0}
+function settle(){busy=false;paintSoon=true}
+/* the engine sizes its canvas from its root's rect; a rect is a transformed box, the canvas needs the layout box */
+function rootFix(){
+  var r=$("#c3d .s3d-root");if(!r||r.__fx)return;r.__fx=1;
+  r.getBoundingClientRect=function(){var w=r.offsetWidth,h=r.offsetHeight;return{x:0,y:0,left:0,top:0,right:w,bottom:h,width:w,height:h}};
+}
+function hostFix(){
+  var host=$("#c3d");if(!host||host.__fx)return;host.__fx=1;
+  /* turned 90deg on a tall phone, a drag along the screen is a drag along the cassette: hand the engine rotated coordinates */
+  var fwd=false;
+  ["pointerdown","pointermove","pointerup","pointercancel"].forEach(function(t){
+    host.addEventListener(t,function(e){
+      if(fwd||!e.isTrusted||!isImm()||!PORT.matches||(cur==="r"&&e.target&&e.target.closest&&e.target.closest(".rvw,.rvbox")))return;
+      e.stopImmediatePropagation();
+      fwd=true;try{($(".s3d-root",host)||host).dispatchEvent(new PointerEvent(t,{pointerId:e.pointerId,pointerType:"mouse",isPrimary:true,button:e.button,buttons:e.buttons,clientX:e.clientY,clientY:-e.clientX,bubbles:true,cancelable:true}))}catch(x){}fwd=false;
+    },true);
+  });
+}
+/* a resize clears the canvas; draw the new size in the same frame so the swap never flashes (made after the engine's own observer, so it runs after it) */
+function hostPaint(){
+  var host=$("#c3d");
+  if(window.ResizeObserver)new ResizeObserver(function(){if(paintSoon&&c&&c._composite){paintSoon=false;try{c._composite()}catch(e){}}}).observe(host);
+}
+/* leaving full screen with no key lit: the page is the Watch chapter, so the cassette turns to its top edge while it shrinks */
+function toChapter(){
+  if(!bare||!c)return;bare=false;railCurrent(cur);setFocus(cur);c.setLabel(labelFor(film,cur));setSlot(cur);
+  at={face:faceOf(cur)};c.turnTo(faceOf(cur),RM.matches?{ms:0}:{ms:DUR});
+}
+/* full screen from a thin-edge chapter (Watch, Explore): the cassette turns to show its face, no key lit */
+function toFace(){
+  if(!c||bare||(cur!=="w"&&cur!=="e"))return;
+  bare=true;railCurrent(null);setFocus("r");c.setLabel(labelFor(film,"r"));setSlot("r");at={face:"b"};c.turnTo("b",RM.matches?{ms:0}:{ms:DUR});
+}
+function minimise(){
+  if(busy||!isImm())return;
+  var st=$("#stage"),card=$("#card"),a=st.getBoundingClientRect(),Lw=st.offsetWidth,rot=rotDeg();
+  if(RM.matches||!st.animate){root.classList.remove("imm","imm-ui");toChapter();window.scrollTo(0,0);settle();return}
+  busy=true;paintSoon=true;   /* the canvas is redrawn in the same frame it is resized: no blank frame on the way down */
+  root.classList.remove("imm","imm-ui");
+  toChapter();
+  var b=st.getBoundingClientRect(),s=Lw/st.offsetWidth,dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
+  var an=st.animate([{transform:"translate("+dx+"px,"+dy+"px) rotate("+rot+"deg) scale("+s+")"},{transform:"none"}],{duration:DUR,easing:EZ});
+  card.animate([{transform:"translateY(56px)",opacity:0},{transform:"none",opacity:1}],{duration:DUR,easing:EZ,fill:"backwards"});
+  window.__immAnim=an;
+  an.finished.then(settle,settle);
+}
+function expand(){
+  if(busy||isImm()||!PHQ.matches)return;
+  var st=$("#stage"),card=$("#card");if(st.classList.contains("rv-out"))return;
+  busy=true;
+  var go=function(){
+    var a=st.getBoundingClientRect();
+    root.classList.add("imm");var b=st.getBoundingClientRect(),Lw=st.offsetWidth;root.classList.remove("imm");
+    var s=Lw/st.offsetWidth,dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),rot=rotDeg();
+    if(RM.matches||!st.animate){root.classList.add("imm","imm-ui");toFace();settle();return}
+    root.classList.add("imm-ui");toFace();
+    var an=st.animate([{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) rotate("+rot+"deg) scale("+s+")"}],{duration:DUR,easing:EZ,fill:"forwards"});
+    var ca=card.animate([{transform:"none",opacity:1},{transform:"translateY(56px)",opacity:0}],{duration:DUR,easing:EZ,fill:"forwards"});
+    window.__immAnim=an;
+    an.finished.then(function(){paintSoon=true;root.classList.add("imm");an.cancel();ca.cancel();settle()},settle);
+  };
+  if(window.scrollY>4){window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});var t0=performance.now(),w=function(){if(window.scrollY<2||performance.now()-t0>900)go();else requestAnimationFrame(w)};requestAnimationFrame(w)}
+  else go();
+}
+function initImm(){
+  $("#dn").addEventListener("click",minimise);
+  $("#xp").addEventListener("click",expand);
+  /* swipe up on the dock, or the wheel, is the same step as the arrow */
+  var y0=null;
+  D.addEventListener("touchstart",function(e){y0=isImm()&&e.target.closest&&e.target.closest("#dn,#wire")?e.touches[0].clientY:null},{passive:true});
+  D.addEventListener("touchend",function(e){if(y0!=null&&e.changedTouches[0].clientY<y0-36)minimise();y0=null},{passive:true});
+  addEventListener("wheel",function(e){if(isImm()&&e.deltaY>24)minimise()},{passive:true});
+  /* a tap on the small cassette itself opens it full screen again */
+  var st=$("#stage"),d0=null;
+  st.addEventListener("pointerdown",function(e){d0=!isImm()&&PHQ.matches&&e.target.tagName==="CANVAS"?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
+  st.addEventListener("pointerup",function(e){if(d0&&Math.hypot(e.clientX-d0.x,e.clientY-d0.y)<8&&performance.now()-d0.t<400)expand();d0=null});
+  var lv=function(){if(!PHQ.matches){root.classList.remove("imm","imm-ui");busy=false}};
+  PHQ.addEventListener?PHQ.addEventListener("change",lv):PHQ.addListener(lv);
+}
+function init(){
+  try{history.scrollRestoration="manual"}catch(e){}
+  themeMeta(lightsOn());
+  if(root.classList.contains("embed")){mountEmbed();return}
+  var cs=$$("#chapters>.chap");secs={w:cs[0],i:cs[1],r:cs[2],e:cs[3]};
+  $$("#wire button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.k)})});
+  D.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return;
+    var t=e.target;if(t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable))return;
+    var k=String(e.key||"").toLowerCase();if(KEYS.indexOf(k)>=0){e.preventDefault();go(k)}
+  });
+  /* Wind up / Unspool bring the cassette back into view */
+  D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#wind2,#open2");if(b&&window.scrollY>4)window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"})},true);
+  D.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".bub[aria-controls],.pin[data-i]");
+    if(b){var i=b.dataset.i!=null?+b.dataset.i:+b.closest("li").dataset.i;pick(i);return}
+    var g=e.target.closest&&e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
+    /* E: a chip says what happened there and lights its mark */
+    var ch=e.target.closest&&e.target.closest(".chips button");
+    if(ch){var tile=ch.closest(".tile"),world=tile.id==="e-world",was=ch.getAttribute("aria-pressed")==="true";
+      $$(".chips button",tile).forEach(function(x){x.setAttribute("aria-pressed","false")});
+      var on=!(was&&world);if(on)ch.setAttribute("aria-pressed","true");
+      var s=$(".say",tile);if(s)s.textContent=on?ch.dataset.say:"";
+      lightK(tile,on?+ch.dataset.k:null)}
+  });
+  addEventListener("hashchange",function(){
+    var p=parseHash(location.hash);if(p.embed)return;
+    if(film&&film.id!==p.film){location.reload();return}
+    window.scrollTo(0,0);route(false);
+  });
+  initImm();hostFix();
+  route(true);
+  hostPaint();paintSoon=false;
+  var t0=$("#e-splice");if(t0)lightK(t0,0);var t1=$("#e-world");if(t1&&$(".chips button",t1))lightK(t1,0);
+  window.scrollTo(0,0);
+}
+init();
+})();
+</script>
+<link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
+<script src="shared/app-phone.js" defer></script>
+<link rel="stylesheet" href="shared/app-desk.css" media="(min-width:641px)">
+<script src="shared/app-desk.js" defer></script>
+<script>(function(){var R=document.documentElement;if(!R.classList.contains("embed"))return;var e=document.getElementById("ew");if(!e)return;
+function up(){var r=e.getBoundingClientRect();if(r.height)R.style.setProperty("--ewt",Math.round(innerHeight-r.top)+"px")}
+up();addEventListener("resize",up);if(window.ResizeObserver)new ResizeObserver(up).observe(e);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(up)})();</script>
+</body>
+</html>

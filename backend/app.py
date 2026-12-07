@@ -1,0 +1,1057 @@
+"""Scenapse backend (course build).
+
+One small FastAPI server that:
+  * signs viewers up and in with their ViewerName (or email) and password,
+  * records which devices have checked in (phone, browser extension, smartwatch),
+  * receives Watch events from the browser extension (start, play, pause, seek, end),
+  * receives the phone's motion recording in chunks,
+  * hands out a Review Cassette (one JSON per Watch) for the analysis engine,
+  * serves the landing page (live check-in) and the phone recorder page.
+
+Run:  python -m uvicorn app:app --reload --port 8000
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+import logging
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Literal, Optional
+
+from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+HERE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("SCENAPSE_DATA", HERE / "data"))
+DB_PATH = DATA / "scenapse.db"
+REC_DIR = DATA / "recordings"
+# The landing page lives next to this folder on Santhosh's laptop ("Project\Landing Page").
+LANDING_DIR = Path(os.environ.get("SCENAPSE_LANDING", HERE.parent / "Landing Page"))
+EXT_DIR = Path(os.environ.get("SCENAPSE_EXTENSION", HERE.parent / "Extension"))
+
+DEVICE_KINDS = ("phone", "ext", "watch", "web")
+# Film clock. Running: start, play, resume. Stopped: pause, stall (buffering), end.
+# seek moves the clock (from_s -> media_s) without changing running/stopped. sync is an anchor
+# (media_s at wall_ms) sent every minute by the extension, or by the phone when it hears the film.
+EVENT_KINDS = ("start", "play", "resume", "pause", "stall", "seek", "sync", "end")
+log = logging.getLogger("scenapse")
+RUNNING, STOPPED = {"start", "play", "resume"}, {"pause", "stall", "end"}
+CLOCK_SOURCES = ("extension", "subtitle", "fingerprint", "manual", "server")
+REACTION_KINDS = ("laugh", "gasp", "scream", "cry", "applause", "talk", "movement", "still", "pulse_rise", "pulse_drop")
+WATCHER_RE = re.compile(r"^[A-Za-z0-9_.]{3,20}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+ONLINE_S = 90  # a device counts as "connected now" if it pinged in the last 90 s
+
+SCHEMA = """
+create table if not exists viewers(
+  id integer primary key,
+  name text not null,
+  watcher_name text not null unique collate nocase,
+  email text not null unique collate nocase,
+  pw_hash text not null,
+  taste text not null default '{}',
+  created_ms integer not null
+);
+create table if not exists tokens(
+  token_hash text primary key,
+  viewer_id integer not null references viewers(id),
+  device text not null,
+  label text not null default '',
+  created_ms integer not null,
+  last_seen_ms integer not null
+);
+create table if not exists device_status(
+  token_hash text primary key,
+  viewer_id integer not null,
+  device text not null,
+  state text not null default '{}',
+  updated_ms integer not null
+);
+create table if not exists skips(
+  viewer_id integer not null, device text not null,
+  primary key(viewer_id, device)
+);
+create table if not exists watches(
+  id integer primary key,
+  viewer_id integer not null references viewers(id),
+  title text not null,
+  url text not null default '',
+  service text not null default '',
+  mode text not null default 'streaming',
+  screen text not null default 'browser',
+  identified_by text not null default 'extension',
+  film_ref text,
+  duration_s real,
+  started_ms integer not null,
+  ended_ms integer
+);
+create table if not exists events(
+  id integer primary key,
+  watch_id integer not null references watches(id),
+  kind text not null,
+  media_s real,
+  wall_ms integer not null,
+  device text not null,
+  from_s real,
+  rate real,
+  source text not null default 'extension',
+  confidence real
+);
+create table if not exists reactions(
+  id integer primary key,
+  watch_id integer not null references watches(id),
+  kind text not null,
+  source text not null,
+  wall_ms integer not null,
+  length_ms integer,
+  strength real,
+  device text not null
+);
+create table if not exists outbox(
+  id integer primary key,
+  viewer_id integer not null references viewers(id),
+  pseq integer not null,
+  type text not null,
+  v integer not null default 1,
+  watch_id integer,
+  slot text,
+  version text,
+  at integer not null,
+  data text,
+  unique(viewer_id, pseq)
+);
+create table if not exists chunks(
+  id integer primary key,
+  viewer_id integer not null references viewers(id),
+  watch_id integer references watches(id),
+  device text not null,
+  take text not null,
+  idx integer not null,
+  start_ms integer not null,
+  end_ms integer not null,
+  rows integer not null,
+  path text not null,
+  unique(take, idx)
+);
+"""
+
+
+def now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+@contextmanager
+def db():
+    con = sqlite3.connect(DB_PATH)
+    con.row_factory = sqlite3.Row
+    con.execute("pragma foreign_keys = on")
+    try:
+        yield con
+        con.commit()
+    finally:
+        con.close()
+
+
+def init_db() -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    REC_DIR.mkdir(parents=True, exist_ok=True)
+    with db() as con:
+        con.executescript(SCHEMA)
+        # databases made by version 0.1 lack the newer columns
+        for table, col, decl in [("watches", "screen", "text not null default 'browser'"),
+                                 ("watches", "identified_by", "text not null default 'extension'"),
+                                 ("watches", "film_ref", "text"), ("events", "from_s", "real"), ("events", "rate", "real"),
+                                 ("events", "source", "text not null default 'extension'"), ("events", "confidence", "real"),
+                                 # v0.3: idempotent ingest. seq per device (per stream for chunks), schema v, device clock
+                                 ("events", "seq", "integer"), ("events", "v", "integer not null default 0"),
+                                 ("events", "offset_ms", "integer"), ("events", "rtt_ms", "integer"),
+                                 ("chunks", "stream", "text"), ("chunks", "seq", "integer"), ("chunks", "v", "integer not null default 0"),
+                                 ("chunks", "sha256", "text"), ("chunks", "offset_ms", "integer"), ("chunks", "rtt_ms", "integer")]:
+            if col not in {r[1] for r in con.execute(f"pragma table_info({table})")}:
+                con.execute(f"alter table {table} add column {col} {decl}")
+        con.execute("create unique index if not exists events_once on events(watch_id, device, seq) where seq is not null")
+        # seq counts per uploading device and stream, whatever Watch the chunk lands on (stray chunks have none)
+        con.execute("drop index if exists chunks_once")
+        con.execute("create unique index if not exists chunks_seq on chunks(viewer_id, device, stream, seq) where seq is not null")
+        con.execute("create index if not exists chunks_sha on chunks(viewer_id, sha256)")
+
+
+# ---------- passwords and tokens (standard library only) ----------
+
+def hash_pw(pw: str) -> str:
+    salt = secrets.token_bytes(16)
+    dk = hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)
+    return "scrypt$" + salt.hex() + "$" + dk.hex()
+
+
+def check_pw(pw: str, stored: str) -> bool:
+    try:
+        _, salt, dk = stored.split("$")
+        got = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1)
+        return hmac.compare_digest(got.hex(), dk)
+    except ValueError:
+        return False
+
+
+def sha(s: str) -> str:
+    return hashlib.sha256(s.encode()).hexdigest()
+
+
+def issue_token(con, viewer_id: int, device: str, label: str) -> str:
+    tok = secrets.token_urlsafe(32)
+    t = now_ms()
+    con.execute(
+        "insert into tokens(token_hash, viewer_id, device, label, created_ms, last_seen_ms) values(?,?,?,?,?,?)",
+        (sha(tok), viewer_id, device, label[:60], t, t),
+    )
+    if device != "web":
+        con.execute("delete from skips where viewer_id=? and device=?", (viewer_id, device))
+    return tok
+
+
+class Me(BaseModel):
+    viewer_id: int
+    device: str
+    token_hash: str
+
+
+# Sign-ins expire after a stretch of no use: 30 days for devices, 12 hours for the website.
+TOKEN_IDLE_MS = {"web": 12 * 3600_000, "ext": 30 * 86400_000, "phone": 30 * 86400_000, "watch": 30 * 86400_000}
+
+# What each kind of sign-in may do. The website (web) may do everything; the others only their job,
+# so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
+SCOPES = {
+    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack"},
+    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions"},
+    "watch": {"signout", "ping", "time", "watch.current", "recordings"},
+}
+
+
+def auth(authorization: Optional[str] = Header(default=None)) -> Me:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(401, "Sign in first.")
+    th = sha(authorization.split(" ", 1)[1].strip())
+    with db() as con:
+        row = con.execute("select viewer_id, device, last_seen_ms from tokens where token_hash=?", (th,)).fetchone()
+        if not row:
+            raise HTTPException(401, "Your sign in has expired. Sign in again.")
+        if now_ms() - row["last_seen_ms"] > TOKEN_IDLE_MS.get(row["device"], TOKEN_IDLE_MS["web"]):
+            con.execute("delete from tokens where token_hash=?", (th,))
+            raise HTTPException(401, "Your sign in has expired. Sign in again.")
+        con.execute("update tokens set last_seen_ms=? where token_hash=?", (now_ms(), th))
+    return Me(viewer_id=row["viewer_id"], device=row["device"], token_hash=th)
+
+
+def scoped(scope: str):
+    """A route dependency: signed in, and this kind of sign-in is allowed to do `scope`."""
+    def dep(authorization: Optional[str] = Header(default=None)) -> Me:
+        me = auth(authorization)
+        if me.device != "web" and scope not in SCOPES.get(me.device, set()):
+            raise HTTPException(403, "This device can't do that. Open Scenapse on the website.")
+        return me
+    return dep
+
+
+# ---------- rate limits (in memory: one server process) ----------
+_HITS: dict = {}
+
+
+def limit(key: str, n: int, per_s: int) -> None:
+    t = time.time()
+    q = [x for x in _HITS.get(key, []) if t - x < per_s]
+    if len(q) >= n:
+        _HITS[key] = q
+        raise HTTPException(429, "Too many tries. Wait a minute and try again.")
+    q.append(t)
+    _HITS[key] = q
+    if len(_HITS) > 20000:
+        _HITS.clear()
+
+
+def client_ip(request) -> str:
+    return (request.client.host if request and request.client else "?")
+
+
+# ---------- request bodies ----------
+
+class SignUp(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    viewer_name: str = ""
+    watcher_name: str = ""            # old name for viewer_name
+    email: str
+    password: str = Field(min_length=8, max_length=200)
+    device: Literal["phone", "ext", "watch", "web"] = "web"
+    label: str = ""
+
+
+class SignIn(BaseModel):
+    who: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=1, max_length=200)
+    device: Literal["phone", "ext", "watch", "web"] = "web"
+    label: str = ""
+
+
+class Taste(BaseModel):
+    genres: list[str] = []
+    where: list[str] = []
+    directors: list[str] = []
+    actors: list[str] = []
+    gadgets: list[str] = []
+
+
+class Skip(BaseModel):
+    device: Literal["phone", "ext", "watch", "earbuds"]
+
+
+class WatchStart(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    url: str = Field(default="", max_length=2000)
+    service: str = Field(default="", max_length=60)
+    mode: Literal["streaming", "theatre"] = "streaming"
+    screen: Literal["browser", "tv", "theatre"] = "browser"
+    identified_by: Literal["extension", "audio", "manual"] = "extension"
+    film_ref: Optional[str] = Field(default=None, max_length=80)   # e.g. "tmdb:14160", once known
+    duration_s: Optional[float] = None
+    media_s: Optional[float] = None
+    wall_ms: Optional[int] = None
+
+
+class WatchEvent(BaseModel):
+    kind: Literal["start", "play", "resume", "pause", "stall", "seek", "sync", "end"]
+    media_s: Optional[float] = None
+    wall_ms: Optional[int] = None
+    from_s: Optional[float] = None          # seek only: where the film was before the skip
+    rate: Optional[float] = Field(default=None, gt=0, le=16)
+    source: Literal["extension", "subtitle", "fingerprint", "manual"] = "extension"
+    confidence: Optional[float] = Field(default=None, ge=0, le=1)   # audio sync only
+    seq: Optional[int] = Field(default=None, ge=1)    # per device; a retried event with the same seq is ignored
+    v: int = Field(default=0, ge=0, le=1)             # schema version; 0 = sent before seq existed
+    clock: Optional[dict] = None                      # {offset_ms, rtt_ms} measured against /api/time
+
+
+class Reaction(BaseModel):
+    kind: Literal["laugh", "gasp", "scream", "cry", "applause", "talk", "movement", "still", "pulse_rise", "pulse_drop"]
+    source: Literal["room_audio", "motion", "pulse"]
+    wall_ms: int
+    length_ms: Optional[int] = Field(default=None, ge=0, le=600000)
+    strength: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class Reactions(BaseModel):
+    items: list[Reaction] = Field(max_length=2000)
+
+
+# ---------- app ----------
+
+app = FastAPI(title="Scenapse backend", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # bearer tokens, no cookies, so any origin is safe to allow
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+init_db()
+
+
+def viewer_json(row) -> dict:
+    return {
+        "id": row["id"], "name": row["name"], "viewer_name": row["watcher_name"],
+        "watcher_name": row["watcher_name"],     # old name, kept for apps not yet updated
+        "email": row["email"], "taste": json.loads(row["taste"] or "{}"),
+    }
+
+
+def devices_for(con, viewer_id: int) -> dict:
+    t = now_ms()
+    out = {}
+    skipped = {r["device"] for r in con.execute("select device from skips where viewer_id=?", (viewer_id,))}
+    for kind in ("phone", "ext", "watch"):
+        r = con.execute(
+            "select label, created_ms, last_seen_ms from tokens where viewer_id=? and device=? "
+            "order by last_seen_ms desc limit 1", (viewer_id, kind)).fetchone()
+        if r:
+            out[kind] = {"state": "ready", "label": r["label"], "checked_in_ms": r["created_ms"],
+                         "last_seen_ms": r["last_seen_ms"], "online": t - r["last_seen_ms"] < ONLINE_S * 1000}
+        else:
+            out[kind] = {"state": "skipped" if kind in skipped else "missing"}
+    out["ready_to_wire"] = out["phone"]["state"] == "ready" and out["ext"]["state"] == "ready" and \
+        out["watch"]["state"] in ("ready", "skipped")
+    # Live state (added Dec 6 for the extension's Ready to WIRE pill). Additive: older readers ignore it.
+    # The phone app may say what it is doing in its ping; otherwise it is read from the chunks arriving.
+    live = {"recording": False, "streams": [], "gadgets": {}}
+    st = con.execute("select state, updated_ms from device_status where viewer_id=? and device='phone' "
+                     "order by updated_ms desc limit 1", (viewer_id,)).fetchone()
+    if st and t - st["updated_ms"] < 30_000:
+        d = json.loads(st["state"] or "{}")
+        live = {"recording": bool(d.get("recording")), "streams": d.get("streams") or [], "gadgets": d.get("gadgets") or {}}
+    recent = {r["device"] for r in con.execute(
+        "select distinct coalesce(stream, device) as device from chunks where viewer_id=? and end_ms>?", (viewer_id, t - 75_000))}
+    if "phone" in recent:
+        live["recording"] = True
+    live["streams"] = sorted(set(live["streams"]) | recent)
+    if out["phone"]["state"] == "ready":
+        out["phone"]["recording"] = live["recording"]
+    if "watch" in live["streams"] or live["gadgets"].get("watch"):
+        out["watch"].update({"state": "ready", "online": True, "via": "phone"})
+    eb = "earbuds" in live["streams"] or live["gadgets"].get("earbuds")
+    out["earbuds"] = {"state": "ready", "online": True, "via": "phone"} if eb else \
+        {"state": "skipped" if "earbuds" in skipped else "missing"}
+    return out
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "time_ms": now_ms()}
+
+
+@app.post("/api/signup")
+def signup(b: SignUp, request: Request):
+    limit(f"ip:{client_ip(request)}:signup", 20, 3600)          # campus networks share one address
+    invite = os.environ.get("SCENAPSE_INVITE", "")
+    if invite and not secrets.compare_digest(b.invite or "", invite):
+        raise HTTPException(403, "Scenapse is invite only for now. Ask the team for a code.")
+    wn, em = (b.viewer_name or b.watcher_name).strip(), b.email.strip()
+    if not WATCHER_RE.match(wn):
+        raise HTTPException(422, "Pick a ViewerName: 3 to 20 letters, numbers, dots or underscores.")
+    if not EMAIL_RE.match(em):
+        raise HTTPException(422, "That email does not look right.")
+    with db() as con:
+        if con.execute("select 1 from viewers where watcher_name=?", (wn,)).fetchone():
+            raise HTTPException(409, "That ViewerName is taken. Try another.")
+        if con.execute("select 1 from viewers where email=?", (em,)).fetchone():
+            raise HTTPException(409, "That email already has a ticket. Sign in instead.")
+        cur = con.execute(
+            "insert into viewers(name, watcher_name, email, pw_hash, created_ms) values(?,?,?,?,?)",
+            (b.name.strip(), wn, em, hash_pw(b.password), now_ms()))
+        tok = issue_token(con, cur.lastrowid, b.device, b.label)
+        row = con.execute("select * from viewers where id=?", (cur.lastrowid,)).fetchone()
+        return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
+
+
+@app.post("/api/signin")
+def signin(b: SignIn, request: Request):
+    who = b.who.strip()
+    limit(f"ip:{client_ip(request)}:signin", 30, 300)
+    limit(f"who:{who.lower()}:signin", 10, 900)
+    with db() as con:
+        row = con.execute("select * from viewers where watcher_name=? or email=?", (who, who)).fetchone()
+        if not row or not check_pw(b.password, row["pw_hash"]):
+            raise HTTPException(401, "That ViewerName and password do not match.")
+        tok = issue_token(con, row["id"], b.device, b.label)
+        return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
+
+
+@app.post("/api/signout")
+def signout(me: Me = Depends(auth)):
+    with db() as con:
+        con.execute("delete from tokens where token_hash=?", (me.token_hash,))
+    return {"ok": True}
+
+
+@app.get("/api/me")
+def me_info(me: Me = Depends(scoped("me"))):
+    with db() as con:
+        row = con.execute("select * from viewers where id=?", (me.viewer_id,)).fetchone()
+        cur = current_watch(con, me.viewer_id)
+        return {"viewer": viewer_json(row), "device": me.device,
+                "devices": devices_for(con, me.viewer_id), "current_watch": cur}
+
+
+@app.post("/api/me/taste")
+def save_taste(b: Taste, me: Me = Depends(scoped("me"))):
+    with db() as con:
+        con.execute("update viewers set taste=? where id=?", (b.model_dump_json(), me.viewer_id))
+    return {"ok": True}
+
+
+class PingState(BaseModel):
+    """Optional: what the device is doing right now. An empty ping (older apps) still works."""
+    recording: Optional[bool] = None
+    watch_id: Optional[int] = None
+    streams: list[Literal["phone", "watch", "earbuds"]] = Field(default=[], max_length=3)   # streams being recorded now
+    gadgets: dict[str, bool] = Field(default={}, max_length=6)   # e.g. {"watch": true, "earbuds": false}: connected now
+
+
+@app.post("/api/devices/ping")
+def ping(b: Optional[PingState] = Body(default=None), me: Me = Depends(scoped("ping"))):
+    # auth() already refreshed last_seen; answer with what the device needs to know.
+    with db() as con:
+        sweep(con, me.viewer_id)
+        if b is not None:
+            con.execute("insert or replace into device_status(token_hash, viewer_id, device, state, updated_ms) values(?,?,?,?,?)",
+                        (me.token_hash, me.viewer_id, me.device, b.model_dump_json(), now_ms()))
+        return {"devices": devices_for(con, me.viewer_id), "current_watch": current_watch(con, me.viewer_id)}
+
+
+@app.post("/api/devices/skip")
+def skip(b: Skip, me: Me = Depends(scoped("skip"))):
+    with db() as con:
+        con.execute("insert or ignore into skips(viewer_id, device) values(?,?)", (me.viewer_id, b.device))
+        return {"devices": devices_for(con, me.viewer_id)}
+
+
+# ---------- Watches ----------
+
+EVENT_COLS = "kind, media_s, wall_ms, device, from_s, rate, source, confidence"
+
+
+def clean(d: dict) -> dict:
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def watch_json(con, w, full=False) -> dict:
+    d = {k: w[k] for k in w.keys() if k != "viewer_id"}
+    d["open"] = w["ended_ms"] is None
+    if full:
+        d["events"] = [clean(dict(e)) for e in con.execute(
+            f"select {EVENT_COLS}, seq, v, offset_ms, rtt_ms from events where watch_id=? order by wall_ms, id", (w["id"],))]
+        d["phone_chunks"] = [dict(c) for c in con.execute(
+            "select take, idx, start_ms, end_ms, rows from chunks where watch_id=? order by take, idx", (w["id"],))]
+        d["summary"] = summarize(d["events"])
+    return d
+
+
+# Other modules (splice_api) add to the open Watch without changing these routes.
+WATCH_HOOKS: list = []      # (con, watch_row) -> False if the hook closed it
+CURRENT_HOOKS: list = []    # (con, watch_row, dict) -> adds fields
+EVENT_HOOKS: list = []      # (con, watch_id, event dict) after a new film clock event is stored
+CASSETTE_HOOKS: list = []   # (con, watch_row, cassette dict) -> adds fields
+
+
+def current_watch(con, viewer_id: int):
+    w = con.execute("select * from watches where viewer_id=? and ended_ms is null order by started_ms desc limit 1",
+                    (viewer_id,)).fetchone()
+    if not w:
+        return None
+    for h in WATCH_HOOKS:       # e.g. a Splice friend's Watch closes when the host's film ends
+        if h(con, w) is False:
+            return current_watch(con, viewer_id)
+    evs = [dict(e) for e in con.execute(f"select {EVENT_COLS} from events where watch_id=? order by wall_ms, id", (w["id"],))]
+    d = watch_json(con, w)
+    d["playing"] = clock_running(evs)
+    d["last_event"] = clean(evs[-1]) if evs else None
+    d["media_now_s"] = media_at(evs, now_ms())
+    try:      # the viewer paused WIREing: phones and watches show it and may stop sampling
+        r = con.execute("select kind from signals where watch_id=? and kind in ('wire_pause','wire_resume') "
+                        "order by wall_ms desc, id desc limit 1", (w["id"],)).fetchone()
+        d["wire_paused"] = bool(r and r["kind"] == "wire_pause")
+    except sqlite3.OperationalError:
+        d["wire_paused"] = False
+    for h in CURRENT_HOOKS:     # additive fields (Splice, arming); older readers ignore them
+        h(con, w, d)
+    return d
+
+
+def clock_running(events: list[dict]) -> bool:
+    run = False
+    for e in events:
+        if e["kind"] in RUNNING:
+            run = True
+        elif e["kind"] in STOPPED:
+            run = False
+    return run
+
+
+def media_at(events: list[dict], wall_ms: int) -> Optional[float]:
+    """The film second on screen at a wall-clock moment, or None if the film was paused, buffering,
+    not started or over. Every phone or watch reading is placed on the film with this."""
+    run, anchor, rate = False, None, 1.0
+    for e in events:
+        if e["wall_ms"] > wall_ms:
+            break
+        if e.get("rate"):
+            rate = e["rate"]
+        if e["kind"] in RUNNING:
+            run = True
+        elif e["kind"] in STOPPED:
+            run = False
+        if e.get("media_s") is not None:
+            anchor = (e["wall_ms"], e["media_s"])
+    if not run or anchor is None:
+        return None
+    return round(anchor[1] + (wall_ms - anchor[0]) / 1000 * rate, 2)
+
+
+def summarize(events: list[dict]) -> dict:
+    """Wall-clock spans when the film was actually on screen, plus pauses, buffering and skips."""
+    spans, pauses, stalls, skips = [], [], [], []
+    run_from, stop = None, None
+    for e in events:
+        k = e["kind"]
+        if k in RUNNING:
+            if stop is not None:
+                (stalls if stop["kind"] == "stall" else pauses).append(
+                    {"from_ms": stop["wall_ms"], "to_ms": e["wall_ms"], "at_s": stop.get("media_s"),
+                     "length_s": round((e["wall_ms"] - stop["wall_ms"]) / 1000, 1)})
+                stop = None
+            if run_from is None:
+                run_from = e
+        elif k in STOPPED:
+            if run_from is not None:
+                spans.append({"from_ms": run_from["wall_ms"], "to_ms": e["wall_ms"],
+                              "media_from_s": run_from.get("media_s"), "media_to_s": e.get("media_s")})
+                run_from = None
+            if k != "end":
+                stop = e
+        elif k == "seek":
+            if run_from is not None:   # close the span at the jump, open a new one after it
+                spans.append({"from_ms": run_from["wall_ms"], "to_ms": e["wall_ms"],
+                              "media_from_s": run_from.get("media_s"), "media_to_s": e.get("from_s")})
+                run_from = e
+            if e.get("from_s") is not None and e.get("media_s") is not None:
+                skips.append({"wall_ms": e["wall_ms"], "from_s": e["from_s"], "to_s": e["media_s"],
+                              "direction": "forward" if e["media_s"] > e["from_s"] else "back",
+                              "length_s": round(abs(e["media_s"] - e["from_s"]), 1)})
+    played = sum(s["to_ms"] - s["from_ms"] for s in spans) / 1000
+    return {"played_s": round(played, 1), "spans": spans, "pauses": pauses, "stalls": stalls, "skips": skips,
+            "skipped_forward_s": round(sum(x["length_s"] for x in skips if x["direction"] == "forward"), 1),
+            "rewatched_s": round(sum(x["length_s"] for x in skips if x["direction"] == "back"), 1)}
+
+
+@app.post("/api/watches")
+def start_watch(b: WatchStart, me: Me = Depends(scoped("watch.start"))):
+    t = b.wall_ms if b.wall_ms is not None else now_ms()
+    with db() as con:
+        sweep(con, me.viewer_id)
+        # a reload or a second tab of the same film rejoins its open Watch (active in the last 15 minutes)
+        for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
+            if w["title"].strip().lower() == b.title.strip().lower() and now_ms() - last_activity(con, w) < REJOIN_MS:
+                return current_watch(con, me.viewer_id)
+        # one open Watch at a time: close any other left open, at its own last activity (not at this start)
+        for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
+            close_watch(con, w, min(t, last_activity(con, w)))
+        cur = con.execute(
+            "insert into watches(viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, started_ms) "
+            "values(?,?,?,?,?,?,?,?,?,?)",
+            (me.viewer_id, b.title.strip(), b.url, b.service, b.mode, b.screen, b.identified_by, b.film_ref, b.duration_s, t))
+        src = {"extension": "extension", "audio": "subtitle", "manual": "manual"}[b.identified_by]
+        con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
+                    (cur.lastrowid, "start", b.media_s, t, me.device, src))
+        return current_watch(con, me.viewer_id)
+
+
+REJOIN_MS = 15 * 60_000
+STALE_MS = 20 * 60_000
+
+
+def last_activity(con, w) -> int:
+    """The latest sign of life for a Watch: a film clock event, a viewing signal, a body chunk, or a
+    ping from a device that says it is recording this Watch."""
+    vals = [w["started_ms"]]
+    for q in ("select max(wall_ms) from events where watch_id=? and device!='server'",
+              "select max(end_ms) from chunks where watch_id=?",
+              "select max(wall_ms) from signals where watch_id=?"):
+        try:
+            v = con.execute(q, (w["id"],)).fetchone()[0]
+        except sqlite3.OperationalError:
+            v = None
+        if v:
+            vals.append(v)
+    for r in con.execute("select state, updated_ms from device_status where viewer_id=?", (w["viewer_id"],)):
+        try:
+            st = json.loads(r["state"] or "{}")
+        except ValueError:
+            continue
+        if st.get("watch_id") == w["id"]:
+            vals.append(r["updated_ms"])
+    return max(vals)
+
+
+def close_watch(con, w, at: int) -> None:
+    """Server-side close (left open, or replaced by a new Watch). The end event carries the film
+    position we can vouch for, so seen ranges stop where the evidence stops, not at zero."""
+    evs = [dict(e) for e in con.execute(f"select {EVENT_COLS} from events where watch_id=? and wall_ms<=? order by wall_ms, id", (w["id"], at))]
+    pos = media_at(evs, at) if evs else None
+    con.execute("update watches set ended_ms=? where id=? and ended_ms is null", (at, w["id"]))
+    con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
+                (w["id"], "end", pos, at, "server", "server"))
+
+
+def sweep(con, viewer_id: int) -> None:
+    """Close Watches with no sign of life for 20 minutes, at their last activity."""
+    for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (viewer_id,)).fetchall():
+        last = last_activity(con, w)
+        if now_ms() - last > STALE_MS:
+            close_watch(con, w, last)
+
+
+def own_watch(con, watch_id: int, viewer_id: int):
+    w = con.execute("select * from watches where id=? and viewer_id=?", (watch_id, viewer_id)).fetchone()
+    if not w:
+        raise HTTPException(404, "No such Watch.")
+    return w
+
+
+@app.post("/api/watches/{watch_id}/events")
+def add_event(watch_id: int, b: WatchEvent, me: Me = Depends(scoped("watch.events"))):
+    t = b.wall_ms if b.wall_ms is not None else now_ms()
+    with db() as con:
+        w = own_watch(con, watch_id, me.viewer_id)
+        if w["ended_ms"] is not None:
+            raise HTTPException(409, "This Watch has ended.")
+        if b.kind in ("seek", "sync") and b.media_s is None:
+            raise HTTPException(422, "A seek or sync needs media_s.")
+        off, rtt = _clock(b.clock)
+        cur = con.execute(f"insert or ignore into events(watch_id, {EVENT_COLS}, seq, v, offset_ms, rtt_ms) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          (watch_id, b.kind, b.media_s, t, me.device, b.from_s, b.rate, b.source, b.confidence, b.seq, b.v, off, rtt))
+        if cur.rowcount == 0:
+            return {"ok": True, "duplicate": True}
+        if b.kind == "end":
+            con.execute("update watches set ended_ms=? where id=?", (t, watch_id))
+        for h in EVENT_HOOKS:
+            h(con, watch_id, {"kind": b.kind, "media_s": b.media_s, "wall_ms": t, "from_s": b.from_s, "rate": b.rate,
+                              "source": b.source, "confidence": b.confidence})
+        return {"ok": True}
+
+
+@app.post("/api/watches/{watch_id}/reactions")
+def add_reactions(watch_id: int, b: Reactions, me: Me = Depends(scoped("reactions"))):
+    """Reaction moments found ON the device (a laugh or gasp in the room, a burst of movement, a pulse
+    rise). Only the moment, kind and strength arrive here: the server has no way to receive audio."""
+    with db() as con:
+        own_watch(con, watch_id, me.viewer_id)
+        con.executemany("insert into reactions(watch_id, kind, source, wall_ms, length_ms, strength, device) values(?,?,?,?,?,?,?)",
+                        [(watch_id, r.kind, r.source, r.wall_ms, r.length_ms, r.strength, me.device) for r in b.items])
+        return {"ok": True, "added": len(b.items)}
+
+
+@app.get("/api/watches")
+def list_watches(me: Me = Depends(scoped("watch.read"))):
+    with db() as con:
+        return [watch_json(con, w) for w in con.execute(
+            "select * from watches where viewer_id=? order by started_ms desc", (me.viewer_id,))]
+
+
+@app.get("/api/watches/current")
+def get_current(me: Me = Depends(scoped("watch.current"))):
+    with db() as con:
+        return {"current_watch": current_watch(con, me.viewer_id)}
+
+
+@app.get("/api/watches/{watch_id}")
+def get_watch(watch_id: int, me: Me = Depends(scoped("watch.read"))):
+    with db() as con:
+        return watch_json(con, own_watch(con, watch_id, me.viewer_id), full=True)
+
+
+# ---------- phone recording ----------
+
+@app.post("/api/recordings")
+async def upload_chunk(
+    file: UploadFile = File(...),
+    take: str = Form(..., min_length=6, max_length=40),
+    idx: int = Form(..., ge=0),
+    start_ms: int = Form(...),
+    end_ms: int = Form(...),
+    rows: int = Form(..., ge=0),
+    watch_id: Optional[int] = Form(default=None),
+    # The phone app also relays other body sources it records: a Bluetooth heart-rate sensor or the
+    # Wear OS app ("watch"), and earbud head movement ("earbuds"). Default: the signed-in device.
+    source: Optional[Literal["phone", "watch", "earbuds"]] = Form(default=None),
+    # v1 uploaders send seq (per device, per stream) and their clock; v0 uploaders send neither
+    seq: Optional[int] = Form(default=None, ge=1),
+    v: int = Form(default=0, ge=0, le=1),
+    clock_offset_ms: Optional[int] = Form(default=None),
+    clock_rtt_ms: Optional[int] = Form(default=None, ge=0),
+    me: Me = Depends(scoped("recordings")),
+):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", take):
+        raise HTTPException(422, "Bad take id.")
+    body = await file.read(8 * 1024 * 1024 + 1)          # never read more than the cap
+    if len(body) > 8 * 1024 * 1024:
+        raise HTTPException(413, "Chunk too large.")
+    # Sensor numbers only. Audio never leaves the phone, so anything that is not a CSV of readings is refused.
+    if not body.startswith(b"epoch_ms,"):
+        raise HTTPException(415, "Only sensor readings (CSV starting with epoch_ms) are accepted.")
+    with db() as con:
+        if watch_id is not None and not con.execute("select 1 from watches where id=? and viewer_id=?", (watch_id, me.viewer_id)).fetchone():
+            # an unknown Watch (database reset, another account): never refuse the readings, place them by time
+            log.warning("chunk for unknown watch %s from viewer %s: attaching by time", watch_id, me.viewer_id)
+            watch_id = None
+        if watch_id is None:
+            # attach to whichever Watch was open when this chunk was recorded
+            w = con.execute("select id from watches where viewer_id=? and started_ms<=? and (ended_ms is null or ended_ms>=?) "
+                            "order by started_ms desc limit 1", (me.viewer_id, end_ms, start_ms)).fetchone()
+            watch_id = w["id"] if w else None
+        stream, digest = source or me.device, hashlib.sha256(body).hexdigest()
+        # Retries never count twice. v1: (watch, device, stream, seq). v0: the same take and chunk index,
+        # or the same bytes already stored for this viewer.
+        if seq is not None:
+            hit = con.execute("select sha256 from chunks where viewer_id=? and device=? and stream=? and seq=?",
+                              (me.viewer_id, me.device, stream, seq)).fetchone()
+            dup = hit and hit["sha256"] == digest
+            if hit and not dup:
+                # Same seq, different bytes: a reinstalled app, a second phone or restored prefs reused the
+                # counter. That is a collision, not a resend: keep the chunk (seq cleared), never drop it.
+                log.warning("chunk seq collision viewer=%s device=%s stream=%s seq=%s take=%s idx=%s",
+                            me.viewer_id, me.device, stream, seq, take, idx)
+                seq = None
+            if not dup:
+                dup = con.execute("select 1 from chunks where viewer_id=? and sha256=?", (me.viewer_id, digest)).fetchone()
+        else:
+            dup = con.execute("select 1 from chunks where (take=? and idx=? and sha256=?) or (viewer_id=? and sha256=?)",
+                              (take, idx, digest, me.viewer_id, digest)).fetchone()
+        if dup:
+            return {"ok": True, "watch_id": watch_id, "duplicate": True}
+        other = con.execute("select viewer_id from chunks where take=? and idx=?", (take, idx)).fetchone()
+        if other and other["viewer_id"] != me.viewer_id:
+            take = f"v{me.viewer_id}-{take}"[:60]          # take ids are global: never overwrite another viewer's row
+        folder = REC_DIR / str(me.viewer_id) / take
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{idx:05d}.csv"
+        path.write_bytes(body)
+        con.execute("insert or replace into chunks(viewer_id, watch_id, device, take, idx, start_ms, end_ms, rows, path, "
+                    "stream, seq, v, sha256, offset_ms, rtt_ms) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (me.viewer_id, watch_id, me.device, take, idx, start_ms, end_ms, rows, str(path.relative_to(DATA)),
+                     stream, seq, v, digest, clock_offset_ms, clock_rtt_ms))
+        if watch_id is not None:
+            recording_progress(con, me.viewer_id, watch_id)
+    return {"ok": True, "watch_id": watch_id}
+
+
+# ---------- outbox: what the app tells clients (agents insert rows, this server delivers them) ----------
+# Event ids are a per-profile sequence, so a client resumes from the last id it saw.
+# Payload: {type, v, watch_id, slot, version, at} plus optional data.
+
+OUTBOX_TYPES = {"recording.progress", "cassette.ready", "view.updated"}
+
+
+def publish(con, viewer_id: int, type: str, watch_id: Optional[int] = None, slot: Optional[str] = None,
+            version: Optional[str] = None, data: Optional[dict] = None, v: int = 1) -> int:
+    """Insert one outbox row inside the caller's own transaction. Agent graphs call this as part of
+    their publish step, so the row exists only if their write committed."""
+    if type not in OUTBOX_TYPES:
+        raise ValueError("Unknown outbox type: " + type)
+    n = con.execute("select coalesce(max(pseq), 0) + 1 from outbox where viewer_id=?", (viewer_id,)).fetchone()[0]
+    con.execute("insert into outbox(viewer_id, pseq, type, v, watch_id, slot, version, at, data) values(?,?,?,?,?,?,?,?,?)",
+                (viewer_id, n, type, v, watch_id, slot, version, now_ms(), json.dumps(data) if data is not None else None))
+    return n
+
+
+PROGRESS_EVERY_MS = 5000
+
+
+def recording_progress(con, viewer_id: int, watch_id: int) -> None:
+    """recording.progress for a Watch, at most once every 5 s: per device and stream, the chunks
+    received, when it was last heard from and the gaps so far (holes between chunks over 2 s)."""
+    last = con.execute("select at from outbox where viewer_id=? and type='recording.progress' and watch_id=? order by pseq desc limit 1",
+                       (viewer_id, watch_id)).fetchone()
+    if last and now_ms() - last["at"] < PROGRESS_EVERY_MS:
+        return
+    per = {}
+    for c in con.execute("select coalesce(stream, device) as s, start_ms, end_ms from chunks where watch_id=? order by s, start_ms", (watch_id,)):
+        d = per.setdefault(c["s"], {"chunks": 0, "last_seen_ms": 0, "gaps": [], "_end": None})
+        if d["_end"] is not None and c["start_ms"] - d["_end"] > 2000:
+            d["gaps"].append({"from_ms": d["_end"], "to_ms": c["start_ms"]})
+        d["chunks"] += 1
+        d["_end"] = max(d["_end"] or 0, c["end_ms"])
+        d["last_seen_ms"] = max(d["last_seen_ms"], c["end_ms"])
+    for d in per.values():
+        d.pop("_end")
+    publish(con, viewer_id, "recording.progress", watch_id=watch_id, data={"streams": per})
+
+
+def outbox_json(r) -> dict:
+    o = {"id": r["pseq"], "type": r["type"], "v": r["v"], "watch_id": r["watch_id"], "slot": r["slot"],
+         "version": r["version"], "at": r["at"]}
+    if r["data"]:
+        o["data"] = json.loads(r["data"])
+    return o
+
+
+@app.get("/v1/events")
+def outbox_events(after: int = 0, limit: int = 100, me: Me = Depends(scoped("outbox"))):
+    """Everything published for this profile after the cursor, oldest first. Poll with the returned cursor."""
+    limit = max(1, min(limit, 500))
+    with db() as con:
+        rows = con.execute("select * from outbox where viewer_id=? and pseq>? order by pseq limit ?",
+                           (me.viewer_id, after, limit)).fetchall()
+    ev = [outbox_json(r) for r in rows]
+    return {"events": ev, "cursor": ev[-1]["id"] if ev else after}
+
+
+def _clock(c: Optional[dict]):
+    if not isinstance(c, dict):
+        return None, None
+    def num(x, lo, hi):
+        return int(x) if isinstance(x, (int, float)) and lo <= x <= hi else None
+    return num(c.get("offset_ms"), -7 * 86400_000, 7 * 86400_000), num(c.get("rtt_ms"), 0, 60_000)
+
+
+# ---------- Review Cassette (shared data format for the analysis engine) ----------
+
+@app.get("/api/watches/{watch_id}/cassette")
+def cassette(watch_id: int, me: Me = Depends(scoped("cassette"))):
+    """Everything recorded for one Watch, in one JSON. Playback (the Retrospect) is filled in later by the engine."""
+    with db() as con:
+        w = own_watch(con, watch_id, me.viewer_id)
+        full = watch_json(con, w, full=True)
+        v = con.execute("select watcher_name from viewers where id=?", (me.viewer_id,)).fetchone()
+        files = [{"device": c["stream"] or c["device"], "uploader": c["device"], "take": c["take"], "idx": c["idx"], "start_ms": c["start_ms"],
+                  "end_ms": c["end_ms"], "rows": c["rows"], "path": c["path"],
+                  "seq": c["seq"], "v": c["v"], "offset_ms": c["offset_ms"], "rtt_ms": c["rtt_ms"]}
+                 for c in con.execute("select * from chunks where watch_id=? order by take, idx", (watch_id,))]
+        reacts = [clean(dict(r)) for r in con.execute(
+            "select kind, source, wall_ms, length_ms, strength, device from reactions where watch_id=? order by wall_ms", (watch_id,))]
+    for r in reacts:
+        r["media_s"] = media_at(full["events"], r["wall_ms"])   # None = it happened during a pause
+    syncs = [e for e in full["events"] if e["kind"] in ("sync", "seek", "start")]
+    out = {
+        "format": "scenapse.cassette/0.2",
+        "watch": {"id": w["id"], "viewer": v["watcher_name"], "mode": w["mode"], "screen": w["screen"],
+                  "film": {"title": w["title"], "ref": w["film_ref"], "identified_by": w["identified_by"],
+                           "service": w["service"], "url": w["url"], "duration_s": w["duration_s"]},
+                  "started_ms": w["started_ms"], "ended_ms": w["ended_ms"]},
+        "record": {
+            "film_clock": full["events"],          # extension in a browser; subtitle/fingerprint matches on TV or in a theatre
+            "clock_quality": {"anchors": len(syncs),
+                              "by_source": {s: sum(1 for e in full["events"] if e.get("source") == s) for s in CLOCK_SOURCES
+                                            if any(e.get("source") == s for e in full["events"])}},
+            "played": full["summary"],             # spans, pauses, buffering, skips on the wall clock
+            "unspoken": {"phone": [f for f in files if f["device"] == "phone"],
+                         "watch": [f for f in files if f["device"] == "watch"],
+                         "earbuds": [f for f in files if f["device"] == "earbuds"],
+                         "reactions": reacts},     # moments only, already placed on the film
+            "spoken": None,                        # Introspect answers, later
+            # How the Watch went around the film (extension): tab switches, volume, fullscreen, leaving and
+            # coming back, breaks, plus the pre-film trivia and questions answered while the film info loaded.
+            "context": extension_api.context_for(watch_id, full["events"]),
+        },
+        "playback": None,                          # the Retrospect, written by the engine
+    }
+    with db() as con:
+        for h in CASSETTE_HOOKS:                   # e.g. the Splice and its SpliceCast answers
+            h(con, w, out)
+    return out
+
+
+# ---------- pages ----------
+
+RECORD_PAGE = HERE / "pages" / "record.html"
+LIVE_JS = HERE / "pages" / "live.js"
+
+
+def landing_file() -> Optional[Path]:
+    for name in ("index.html", "scenapse-landing.html"):
+        p = LANDING_DIR / name
+        if p.exists():
+            return p
+    return None
+
+# The landing page is owned by the design thread and changes often, so the live hooks are added
+# here, at serve time, instead of being edited into the file. Each hook names an exact line of the
+# ticket counter script; if the page changes and a line is missing, the page is served as is
+# (still working, in its simulated mode) and the missing hook is logged.
+LIVE_HOOKS = [
+    ('var ROOM="room.html",NEWKEY="scenapse-welcome";',
+     'var ROOM="room.html",NEWKEY="scenapse-welcome";\n  var LV=window.scenapseLive||null;if(LV)setTimeout(LV.ready,0);'),
+    ('$("inErr").textContent="";enter(false,w.value.trim())});',
+     '$("inErr").textContent="";if(LV){LV.signin(w.value.trim(),p.value).then(function(){enter(false,w.value.trim())},function(er){$("inErr").textContent=er.message})}else enter(false,w.value.trim())});'),
+    ('  $("upF").addEventListener("submit",function(e){e.preventDefault();if(valid())go(1)});',
+     '  function made(){if(!LV||LV.token())return Promise.resolve();return LV.signup({name:$("upName").value.trim(),watcher_name:$("upWho").value.trim(),email:$("upMail").value.trim(),password:$("upPw").value}).catch(function(er){$("upErr").textContent=er.message;throw er})}\n'
+     '  function toTaste(){if(valid())made().then(function(){go(1)},function(){})}\n'
+     '  function saveTaste(){if(LV)LV.taste({genres:picked("gGen"),where:picked("gOn"),gadgets:picked("gGad")})}\n'
+     '  $("upF").addEventListener("submit",function(e){e.preventDefault();toTaste()});'),
+    ('$("ctrNext").onclick=function(){if(step===0){if(valid())go(1)}else if(step===1){if(',
+     '$("ctrNext").onclick=function(){if(step===0){toTaste()}else if(step===1){saveTaste();if('),
+    ('$("ctrSkip").onclick=function(){if(step===1){if(',
+     '$("ctrSkip").onclick=function(){if(step===1){saveTaste();if('),
+    ('act(k,w);', 'act(k,w);if(LV){LV.get(k,row(k));return}'),
+    ('  function skip(k){dev[k]=3;',
+     '  window.scenapseCheckIn=function(k,label){if(dev[k]===2)return;dev[k]=2;var r=row(k);r.classList.remove("skip");r.classList.add("ready");var lh=r.querySelector(".live-hint");if(lh)lh.remove();var s=el("span","stamp in","Ready to WIRE");act(k,s);if(label)r.querySelector("small").textContent="Checked in from "+label+".";paint();foot();if(ready())$("pvStamp").classList.add("in")};\n'
+     '  window.scenapseSkip=function(k){skip(k)};\n'
+     '  function skip(k){dev[k]=3;if(LV)LV.skip(k);'),
+]
+
+
+def live_patch(html: str) -> str:
+    missing = [a[:60] for a, _ in LIVE_HOOKS if html.count(a) != 1]
+    if missing:
+        print("Scenapse: landing page changed, live check-in is off. Missing:", missing)
+        return html
+    for a, b in LIVE_HOOKS:
+        html = html.replace(a, b)
+    return html.replace("</body>", '<script src="/live.js"></script></body>', 1) if "</body>" in html \
+        else html + '<script src="/live.js"></script>'
+
+
+@app.get("/", response_class=HTMLResponse)
+def landing():
+    p = landing_file()
+    if not p:
+        return HTMLResponse(f"<p>Scenapse backend is running. Landing page not found in {LANDING_DIR}.</p>")
+    html = live_patch(p.read_text(encoding="utf-8"))
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/live.js")
+def live_js():
+    return FileResponse(LIVE_JS, media_type="text/javascript", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/record", response_class=HTMLResponse)
+def record_page():
+    return FileResponse(RECORD_PAGE, media_type="text/html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/download/extension.zip")
+def extension_zip():
+    import io
+    import zipfile
+    if not EXT_DIR.exists():
+        raise HTTPException(404, "Extension folder not found.")
+    # only what the extension ships: no leftovers, notes, keys or editor files that sit in the folder
+    top = {"manifest.json", "background.js", "sites.js", "README.md"}
+    dirs = {"content": {".js"}, "popup": {".html", ".css", ".js"}, "leader": {".webm"}, "icons": {".png"},
+            "fonts": {".woff2", ".ttf"}, "brand": {".png", ".svg", ".jpg", ".webp"}}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(EXT_DIR.rglob("*")):
+            rel = f.relative_to(EXT_DIR)
+            if not f.is_file() or f.is_symlink() or any(x.startswith(".") for x in rel.parts) or f.name.endswith(".src.html"):
+                continue
+            ok = (len(rel.parts) == 1 and rel.name in top) or \
+                 (len(rel.parts) >= 2 and rel.parts[0] in dirs and f.suffix.lower() in dirs[rel.parts[0]])
+            if ok:
+                z.write(f, Path("scenapse-extension") / rel)
+    return Response(buf.getvalue(), media_type="application/zip",
+                        headers={"Content-Disposition": 'attachment; filename="scenapse-extension.zip"'})
+
+
+@app.get("/api/qr.svg")
+def qr_svg(d: str):
+    """QR code so the phone can open the recorder by pointing its camera at the laptop."""
+    import qrcode
+    import qrcode.image.svg
+    if len(d) > 500:
+        raise HTTPException(422, "Too long.")
+    img = qrcode.make(d, image_factory=qrcode.image.svg.SvgPathFillImage, box_size=10, border=1)
+    return Response(img.to_string(), media_type="image/svg+xml")
+
+
+@app.exception_handler(HTTPException)
+async def http_error(_, exc: HTTPException):
+    return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+
+
+# Extension routes (sign-in handoff, Rack previews, film finder, viewing signals). Must come before the
+# catch-all static mount below.
+import extension_api  # noqa: E402
+extension_api.register(app)
+# Splice Watches, arming (the double tap) and SpliceCast (added Dec 7 2026, "Map the missing Watch and Splice flows").
+import splice_api  # noqa: E402
+splice_api.register(app)
+
+# Everything else in the landing folder (room.html, posters, sound) is served as is.
+if LANDING_DIR.exists():
+    app.mount("/", StaticFiles(directory=LANDING_DIR), name="landing")

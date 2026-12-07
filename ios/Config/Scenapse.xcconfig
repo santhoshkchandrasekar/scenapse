@@ -1,0 +1,14 @@
+// Scenapse build settings shared by the iPhone app and the Apple Watch app.
+//
+// BUNDLE_PREFIX is the app's identity with Apple. If Xcode says it is "not available" or
+// "cannot be registered", change it to something only you use, for example
+//   BUNDLE_PREFIX = com.yourname.scenapse
+// The watch app follows it automatically (BUNDLE_PREFIX.watchkitapp).
+BUNDLE_PREFIX = app.scenapse.ios
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Host the app pulls newer screens from, without https:// (empty = live updates off).
+// Example: SCENAPSE_HOST = scenapse.fly.dev
+SCENAPSE_HOST =

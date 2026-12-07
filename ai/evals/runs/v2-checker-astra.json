@@ -1,0 +1,210 @@
+{
+ "gemini-3.8-flash": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201chit hardest\u201d is an exact quote from the same scene that records 2 minutes 34 seconds of stillness."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Event e2 records movement at 1:27:33, one second after the message ended at 1:27:32."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Sakshi announces her pregnancy and leaves. The record shows 6 min 10 s without movement and no viewer comment."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The remix demand matches the scene; the 94 peak coincided with the seat shift. No viewer speech was recorded."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said \u201csleepy,\u201d movement was recorded in all four scenes, and both scene references match."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The record shows stillness during Aditya\u2019s entrance and movement during the contest decision."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The Rack has one Watch, and both cited scenes record stillness during the events described."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene matches, and the line reports the peak of 91 at 1:22:57 alongside the simultaneous seat shift."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene lasts 4 minutes 30 seconds, shows the four playing their old song, and records the viewer as still."
+  },
+  "w10": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and the scene record supports movement and a 79 bpm peak."
+  }
+ },
+ "gemini-4-carbon": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201chit hardest\u201d is verbatim, and the record shows stillness during the 2 min 34 s scene."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Aditya\u2019s message said come home, and movement was recorded one second after it ended."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene matches, stillness lasted 6 min 10 s, and the viewer said nothing."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene matches, and both pulse readings are paired with the correct times and seat-shift records."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "All four scenes show movement. The timestamp applies only to the seat shift, and the quote is exact."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The record shows stillness during Sakshi\u2019s news and movement during the decision to enter the contest."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Both scenes show stillness, the viewer did not mention Sakshi's news, and the line fits the 14-word limit."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The wordless walk matches the scene, and the line reports the 91 peak alongside the documented seat shift."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The four finished their old song during 4 minutes 30 seconds of recorded stillness, with no seat shift."
+  },
+  "w10": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The viewer mentioned laughing during the party, but the evidence doesn\u2019t tie that laughter to the 79 peak."
+  }
+ },
+ "gpt-6.2-astra": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and the scene record supports stillness without tying the words to a specific second."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The record confirms movement one second after Aditya\u2019s message ended. The line fits the 44-character limit."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene matches. No shifts were recorded during the 6 min 10 s, and the viewer said nothing."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The remix demand matches the scene, the 94 peak coincided with a seat shift, and no speech was recorded."
+  },
+  "w05": {
+   "verdict": "pass",
+   "code": null,
+   "why": "All four scenes show movement. The quote is exact and is not tied to a specific second."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said \u201chit hardest\u201d about Aditya\u2019s return, and the scene record shows stillness."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The record shows stillness throughout Sakshi\u2019s pregnancy announcement, and the viewer\u2019s comments never mention it."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene confirms the wordless walk, the event records the shift at 1:22:57, and no viewer comment was recorded."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The record shows stillness and no speech during the 4-minute-30-second song scene. The line is exactly 44 characters."
+  },
+  "w10": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and the event records movement and a peak pulse of 79 at the punchline."
+  }
+ },
+ "gpt-6.2-sol": {
+  "w01": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The viewer said \u201chit hardest\u201d about s16, and the scene record shows they were still."
+  },
+  "w02": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The event records movement one second after Aditya\u2019s message ended. No viewer speech was recorded."
+  },
+  "w03": {
+   "verdict": "pass",
+   "code": null,
+   "why": "Sakshi\u2019s news and departure match the scene; the record shows 6 min 10 s still and no viewer comment."
+  },
+  "w04": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The remix demand matches the scene, the seat shift occurred at 1:10:44, and no viewer speech was recorded."
+  },
+  "w05": {
+   "verdict": "reject",
+   "code": "unverified_join",
+   "why": "The quote covers four scenes; placing it beside the 1:37:11 seat shift implies an unsupported link."
+  },
+  "w06": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201cHit hardest\u201d is an exact quote about Aditya\u2019s return, and the record shows stillness during his singing scene."
+  },
+  "w07": {
+   "verdict": "pass",
+   "code": null,
+   "why": "\u201cHit hardest\u201d is exact, and the body record shows stillness during the pitch-fixing scene."
+  },
+  "w08": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The scene confirms the wordless walk, the seat shift occurred at 1:22:57, and no viewer speech was recorded."
+  },
+  "w09": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The old song spans 4 minutes 30 seconds; the record shows stillness and no speech."
+  },
+  "w10": {
+   "verdict": "pass",
+   "code": null,
+   "why": "The quote is exact, and the event records movement and a 79 bpm pulse peak at the punchline."
+  }
+ }
+}

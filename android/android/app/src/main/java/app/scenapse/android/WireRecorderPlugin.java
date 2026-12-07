@@ -1,0 +1,326 @@
+package app.scenapse.android;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanFilter;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelUuid;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * JS side: Capacitor.Plugins.WireRecorder
+ *   start({ server, token, watchId? })  begins the pocket recording (foreground service)
+ *   stop()                               ends it and sends what is left
+ *   status()                             { on, take, rows, sent, pending, lastError, watchOpen, watchTitle, wirePaused, screenOffSeen, elapsedMs }
+ *   batteryStatus() / openBatterySettings()   Samsung and others may pause apps that are not exempt
+ *   addListener('status', cb)            fired on every change while the app is open
+ *   bodySources()                        what can record right now: heart-rate sensor set, earbud head tracker present
+ *   scanHeartRate()                      8 s Bluetooth scan for heart-rate sensors: { devices: [{ name, address }] }
+ *   setHeartRate({ address, name })      remember one sensor; it records with every Watch from then on
+ *   forgetHeartRate()
+ *   armKnock({ windowMs, watchId })     listen for the double tap in the pocket (needs start() first); on a hit the
+ *                                        phone buzzes, the service POSTs /arm itself and fires 'knock' { peaks, how }
+ *   disarmKnock()                        stop listening ('knockEnd' { reason } fires on stop or when the window lapses)
+ *   setArmed()                           Start now was pressed (the page POSTed /arm): stop listening, show armed
+ *   knockLog() -> { text }               the tuning log (CSV), shareKnockLog() opens the share sheet with it
+ *   takeLaunchLink() -> { url }          the scenapse:// link the app was opened with ("" if none), once;
+ *                                        later links while open arrive as the event 'link' { url }
+ */
+@CapacitorPlugin(
+    name = "WireRecorder",
+    permissions = {
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT }),
+        @Permission(alias = "btlegacy", strings = { Manifest.permission.ACCESS_FINE_LOCATION })
+    }
+)
+public class WireRecorderPlugin extends Plugin {
+
+    @Override
+    public void load() { Plugins.recorder = this; }
+
+    @Override
+    protected void handleOnDestroy() { if (Plugins.recorder == this) Plugins.recorder = null; }
+
+    @PluginMethod
+    public void start(PluginCall call) {
+        String server = call.getString("server", "");
+        String token = call.getString("token", "");
+        if (server.isEmpty() || token.isEmpty()) { call.reject("Sign in first (server and token are needed)."); return; }
+        if (!server.startsWith("http")) { call.reject("Server address must start with http:// or https://"); return; }
+        // The recording works without the notification permission, but on Android 13+ the viewer then
+        // cannot see that it is running or end it from the shade, so ask once.
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "afterNotif");
+            return;
+        }
+        begin(call);
+    }
+
+    @PermissionCallback
+    private void afterNotif(PluginCall call) { begin(call); }
+
+    private void begin(PluginCall call) {
+        Long w = call.getLong("watchId");
+        RecorderService.start(getContext(), call.getString("server"), call.getString("token"), w == null ? -1 : w);
+        call.resolve(snapshot());
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        RecorderService.stop(getContext());
+        call.resolve(snapshot());
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) { call.resolve(snapshot()); }
+
+    // ---------- the double tap ----------
+
+    @PluginMethod
+    public void armKnock(PluginCall call) {
+        Long w = call.getLong("watchId");
+        Long win = call.getLong("windowMs");
+        RecorderService.armKnock(win == null ? 120_000L : Math.max(5_000L, Math.min(win, 10 * 60_000L)), w == null ? -1 : w);
+        call.resolve(snapshot());
+    }
+
+    @PluginMethod
+    public void disarmKnock(PluginCall call) { RecorderService.disarmKnock(); call.resolve(snapshot()); }
+
+    @PluginMethod
+    public void setArmed(PluginCall call) { RecorderService.markArmed(); call.resolve(snapshot()); }
+
+    private String readLog(int maxLines) {
+        java.io.File f = RecorderService.knockLogFile(getContext());
+        if (!f.exists()) return "";
+        java.util.ArrayDeque<String> q = new java.util.ArrayDeque<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            String head = r.readLine(), l;
+            while ((l = r.readLine()) != null) { q.addLast(l); if (q.size() > maxLines) q.removeFirst(); }
+            return (head == null ? "" : head + "\n") + String.join("\n", q);
+        } catch (Exception e) { return ""; }
+    }
+
+    @PluginMethod
+    public void knockLog(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("text", readLog(2000));
+        o.put("path", RecorderService.knockLogFile(getContext()).getAbsolutePath());
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void shareKnockLog(PluginCall call) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "Scenapse double tap log")
+            .putExtra(Intent.EXTRA_TEXT, readLog(400));
+        Intent chooser = Intent.createChooser(send, "Share the double tap log");
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(chooser);
+        call.resolve();
+    }
+
+    /** 'knock' { peaks: [{ ms, peak, durMs, gapMs, decision }], how: "knock" }, same shape as the iOS app. */
+    void pushKnock(java.util.List<String> lines) {
+        JSObject o = new JSObject();
+        JSArray a = new JSArray();
+        for (String l : lines) {
+            String[] f = l.split(",");
+            if (f.length < 6) continue;
+            JSObject k = new JSObject();
+            try {
+                k.put("ms", Long.parseLong(f[0]));
+                k.put("peak", Double.parseDouble(f[2]));
+                k.put("durMs", Long.parseLong(f[3]));
+                k.put("gapMs", Long.parseLong(f[4]));
+                k.put("decision", f[5]);
+            } catch (NumberFormatException e) { continue; }
+            a.put(k);
+        }
+        o.put("peaks", a);
+        o.put("how", "knock");
+        notifyListeners("knock", o, true);
+        pushStatus();
+    }
+
+    /** 'knockEnd' { reason: "timeout" | "stopped" }: the window closed without a double tap. */
+    void pushKnockEnd(String reason) {
+        JSObject o = new JSObject();
+        o.put("reason", reason);
+        notifyListeners("knockEnd", o);
+        pushStatus();
+    }
+
+    // ---------- scenapse:// links ----------
+
+    @PluginMethod
+    public void takeLaunchLink(PluginCall call) {
+        JSObject o = new JSObject();
+        String u = Plugins.launchLink;
+        Plugins.launchLink = null;
+        o.put("url", u == null ? "" : u);
+        call.resolve(o);
+    }
+
+    void pushLink(String url) {
+        JSObject o = new JSObject();
+        o.put("url", url);
+        notifyListeners("link", o, true);
+    }
+
+    @PluginMethod
+    public void batteryStatus(PluginCall call) {
+        PowerManager pm = getContext().getSystemService(PowerManager.class);
+        JSObject o = new JSObject();
+        o.put("unrestricted", pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+        o.put("maker", Build.MANUFACTURER);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void openBatterySettings(PluginCall call) {
+        // The general list screen needs no special permission (Play restricts the direct request one).
+        Intent i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { getContext().startActivity(i); }
+        catch (Exception e) {
+            Intent app = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(app);
+        }
+        call.resolve();
+    }
+
+    // ---------- body sources beyond the phone ----------
+
+    @PluginMethod
+    public void bodySources(PluginCall call) {
+        android.content.SharedPreferences p = getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE);
+        JSObject o = new JSObject();
+        o.put("hrName", p.getString(RecorderService.PREF_HR_NAME, ""));
+        o.put("hrAddress", p.getString(RecorderService.PREF_HR_ADDR, ""));
+        o.put("headTracker", RecorderService.headTrackerPresent(getContext()));
+        o.put("headTrackerSupported", Build.VERSION.SDK_INT >= 33);
+        call.resolve(o);
+    }
+
+    private String btAlias() { return Build.VERSION.SDK_INT >= 31 ? "bluetooth" : "btlegacy"; }
+
+    @PluginMethod
+    public void scanHeartRate(PluginCall call) {
+        if (getPermissionState(btAlias()) != PermissionState.GRANTED) { requestPermissionForAlias(btAlias(), call, "afterBt"); return; }
+        doScan(call);
+    }
+
+    @PermissionCallback
+    private void afterBt(PluginCall call) {
+        if (getPermissionState(btAlias()) != PermissionState.GRANTED) { call.reject("Bluetooth permission was not allowed."); return; }
+        doScan(call);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void doScan(PluginCall call) {
+        BluetoothManager bm = getContext().getSystemService(BluetoothManager.class);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null) { call.reject("This phone has no Bluetooth."); return; }
+        if (!ad.isEnabled()) { call.reject("Turn Bluetooth on first."); return; }
+        BluetoothLeScanner sc = ad.getBluetoothLeScanner();
+        if (sc == null) { call.reject("Bluetooth scanning is not available."); return; }
+        final Map<String, String> found = Collections.synchronizedMap(new LinkedHashMap<>());
+        final ScanCallback cb = new ScanCallback() {
+            @Override public void onScanResult(int type, ScanResult r) {
+                String name = r.getScanRecord() != null ? r.getScanRecord().getDeviceName() : null;
+                if (name == null) name = "Heart-rate sensor";
+                found.put(r.getDevice().getAddress(), name);
+            }
+        };
+        ScanFilter f = new ScanFilter.Builder().setServiceUuid(new ParcelUuid(RecorderService.HR_SERVICE)).build();
+        ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
+        sc.startScan(Collections.singletonList(f), st, cb);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try { sc.stopScan(cb); } catch (Exception ignored) {}
+            JSArray list = new JSArray();
+            synchronized (found) {
+                for (Map.Entry<String, String> e : found.entrySet()) {
+                    JSObject d = new JSObject();
+                    d.put("address", e.getKey());
+                    d.put("name", e.getValue());
+                    list.put(d);
+                }
+            }
+            JSObject o = new JSObject();
+            o.put("devices", list);
+            call.resolve(o);
+        }, 8_000);
+    }
+
+    @PluginMethod
+    public void setHeartRate(PluginCall call) {
+        String a = call.getString("address", "");
+        if (!BluetoothAdapter.checkBluetoothAddress(a)) { call.reject("Not a Bluetooth address."); return; }
+        getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putString(RecorderService.PREF_HR_ADDR, a).putString(RecorderService.PREF_HR_NAME, call.getString("name", "Heart-rate sensor")).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void forgetHeartRate(PluginCall call) {
+        getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .remove(RecorderService.PREF_HR_ADDR).remove(RecorderService.PREF_HR_NAME).apply();
+        call.resolve();
+    }
+
+    void pushStatus() { notifyListeners("status", snapshot()); }
+
+    private JSObject snapshot() {
+        RecorderService.Status s = RecorderService.status;
+        JSObject o = new JSObject();
+        o.put("on", s.on);
+        o.put("take", s.take);
+        o.put("rows", s.rows);
+        o.put("sent", s.sent);
+        o.put("pending", s.pending);
+        o.put("lastError", s.lastError);
+        o.put("watchOpen", s.watchOpen);
+        o.put("wirePaused", s.wirePaused);
+        o.put("watchTitle", s.watchTitle);
+        o.put("screenOffSeen", s.screenOffSeen);
+        o.put("hrName", s.hrName);
+        o.put("hrState", s.hrState);
+        o.put("hrBpm", s.hrBpm);
+        o.put("hrRows", s.hrRows);
+        o.put("headOn", s.headOn);
+        o.put("headRows", s.headRows);
+        o.put("wristRows", s.wristRows);
+        o.put("watchBpm", s.watchBpm);
+        o.put("knockWaiting", s.knockWaiting);
+        o.put("armed", s.armed);
+        o.put("knockHits", s.knockHits);
+        o.put("knockPeaks", s.knockPeaks);
+        o.put("elapsedMs", s.startedMs > 0 ? System.currentTimeMillis() - s.startedMs : 0);
+        return o;
+    }
+}

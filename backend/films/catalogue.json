@@ -1,0 +1,44 @@
+{
+  "about": "Local film notes for the film finder, used when TMDB / OpenSubtitles / Claude keys are not set. Every trivia line carries its source. Add a film by adding an entry; put subtitle files in films/<key>/ (key = slug-year, e.g. rock-on-2008).",
+  "films": [
+    {
+      "title": "Rock On!!", "aliases": ["Rock On"], "year": 2008, "runtime_s": 8700,
+      "poster": "/film-art/rock-on-2008.jpg",
+      "overview": "Four friends who once had a rock band meet again ten years after it broke up.",
+      "trivia": [
+        {"fact": "Rock On!! was Farhan Akhtar's first film as an actor.", "source_url": "https://en.wikipedia.org/wiki/Rock_On!!", "source": "en.wikipedia.org"},
+        {"fact": "Abhishek Kapoor directed it.", "source_url": "https://en.wikipedia.org/wiki/Rock_On!!", "source": "en.wikipedia.org"},
+        {"fact": "The songs are by the trio Shankar, Ehsaan and Loy.", "source_url": "https://en.wikipedia.org/wiki/Rock_On!!", "source": "en.wikipedia.org"},
+        {"fact": "It won the National Film Award for Best Feature Film in Hindi.", "source_url": "https://en.wikipedia.org/wiki/Rock_On!!", "source": "en.wikipedia.org"},
+        {"fact": "Arjun Rampal won the National Film Award for Best Supporting Actor for his role.", "source_url": "https://en.wikipedia.org/wiki/Rock_On!!", "source": "en.wikipedia.org"}
+      ]
+    },
+    {
+      "title": "Sintel", "aliases": ["Sintel - Open Movie by Blender Foundation", "Sintel Open Movie"], "year": 2010, "runtime_s": 888,
+      "overview": "A young woman searches for the baby dragon she raised.",
+      "trivia": [
+        {"fact": "Sintel is the Blender Foundation's third open movie, made under the code name Durian.", "source_url": "https://en.wikipedia.org/wiki/Sintel", "source": "en.wikipedia.org"},
+        {"fact": "Colin Levy directed it.", "source_url": "https://en.wikipedia.org/wiki/Sintel", "source": "en.wikipedia.org"},
+        {"fact": "It was made in Blender and released under a Creative Commons Attribution licence.", "source_url": "https://en.wikipedia.org/wiki/Sintel", "source": "en.wikipedia.org"}
+      ]
+    },
+    {
+      "title": "Tears of Steel", "aliases": ["Tears of Steel - Blender Foundation"], "year": 2012, "runtime_s": 734,
+      "overview": "In a future Amsterdam, scientists try to save the world from robots.",
+      "trivia": [
+        {"fact": "Tears of Steel is the Blender Foundation's fourth open movie, code name Mango.", "source_url": "https://en.wikipedia.org/wiki/Tears_of_Steel", "source": "en.wikipedia.org"},
+        {"fact": "It was shot with live actors in Amsterdam to test Blender's visual effects tools.", "source_url": "https://en.wikipedia.org/wiki/Tears_of_Steel", "source": "en.wikipedia.org"},
+        {"fact": "Ian Hubert directed it.", "source_url": "https://en.wikipedia.org/wiki/Tears_of_Steel", "source": "en.wikipedia.org"}
+      ]
+    },
+    {
+      "title": "The Conjuring", "aliases": ["Conjuring"], "year": 2013, "runtime_s": 6720,
+      "overview": "Paranormal investigators help a family terrorised in their farmhouse.",
+      "trivia": [
+        {"fact": "James Wan directed The Conjuring.", "source_url": "https://en.wikipedia.org/wiki/The_Conjuring", "source": "en.wikipedia.org"},
+        {"fact": "Patrick Wilson and Vera Farmiga play the real investigators Ed and Lorraine Warren.", "source_url": "https://en.wikipedia.org/wiki/The_Conjuring", "source": "en.wikipedia.org"},
+        {"fact": "The story is set in 1971, at the Perron family's farmhouse in Rhode Island.", "source_url": "https://en.wikipedia.org/wiki/The_Conjuring", "source": "en.wikipedia.org"}
+      ]
+    }
+  ]
+}

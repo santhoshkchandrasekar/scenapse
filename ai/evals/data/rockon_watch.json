@@ -1,0 +1,448 @@
+{
+ "film": "Rock On!!",
+ "film_minutes": 145,
+ "watched": [
+  "0:46:13",
+  "1:39:48"
+ ],
+ "watched_minutes": 54,
+ "mode": "Streaming",
+ "devices": [
+  "phone on lap",
+  "watch"
+ ],
+ "viewer_watches_total": 1,
+ "resting_hr": 65,
+ "scenes": [
+  {
+   "id": "s1",
+   "t0": "0:46:13",
+   "t1": "0:47:00",
+   "secs": 47,
+   "label": "The contest win",
+   "ref": "the flashback where the band wins the contest",
+   "film_side": "Flashback: the band wins the contest; Joe fights for Aditya",
+   "state": "some",
+   "moving_pct": 9,
+   "hr_median": 68,
+   "hr_peak": 72
+  },
+  {
+   "id": "s2",
+   "t0": "0:47:00",
+   "t1": "0:49:20",
+   "secs": 140,
+   "label": "The invite",
+   "ref": "KD and Rob inviting Joe to the party",
+   "film_side": "KD and Rob visit Joe and invite him to Aditya's party",
+   "state": "still",
+   "moving_pct": 1,
+   "hr_median": 63,
+   "hr_peak": 65
+  },
+  {
+   "id": "s3",
+   "t0": "0:49:20",
+   "t1": "0:51:30",
+   "secs": 130,
+   "label": "Debbie hears",
+   "ref": "Debbie going cold about the invite",
+   "film_side": "Debbie and Andrew; Debbie is cold about the invite",
+   "state": "some",
+   "moving_pct": 13,
+   "hr_median": 65,
+   "hr_peak": 72
+  },
+  {
+   "id": "s4",
+   "t0": "0:51:30",
+   "t1": "0:53:20",
+   "secs": 110,
+   "label": "The old band",
+   "ref": "Debbie and Joe arguing about the old band",
+   "film_side": "Debbie and Joe argue about the old band",
+   "state": "still",
+   "moving_pct": 2,
+   "hr_median": 64,
+   "hr_peak": 67
+  },
+  {
+   "id": "s5",
+   "t0": "0:53:20",
+   "t1": "0:56:40",
+   "secs": 200,
+   "label": "Joe's love song",
+   "ref": "Joe's love song for Debbie",
+   "film_side": "Flashback: Joe's love song, dedicated to Debbie",
+   "state": "still",
+   "moving_pct": 0,
+   "hr_median": 64,
+   "hr_peak": 65
+  },
+  {
+   "id": "s6",
+   "t0": "0:56:40",
+   "t1": "1:01:00",
+   "secs": 260,
+   "label": "The party",
+   "ref": "the surprise party and the old teasing",
+   "film_side": "Aditya's surprise party; awkward reunion, old teasing, KD proposes the rehearsal pad",
+   "state": "some",
+   "moving_pct": 9,
+   "hr_median": 67,
+   "hr_peak": 79
+  },
+  {
+   "id": "s7",
+   "t0": "1:01:00",
+   "t1": "1:07:10",
+   "secs": 370,
+   "label": "Sakshi's news",
+   "ref": "the fight where Sakshi says she is pregnant",
+   "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves",
+   "state": "still",
+   "moving_pct": 0,
+   "hr_median": 65,
+   "hr_peak": 71
+  },
+  {
+   "id": "s8",
+   "t0": "1:07:10",
+   "t1": "1:08:45",
+   "secs": 95,
+   "label": "Second chance",
+   "ref": "Joe hearing that life rarely gives a second chance",
+   "film_side": "Joe is told life rarely gives a second chance",
+   "state": "still",
+   "moving_pct": 4,
+   "hr_median": 66,
+   "hr_peak": 75
+  },
+  {
+   "id": "s9",
+   "t0": "1:08:45",
+   "t1": "1:09:40",
+   "secs": 55,
+   "label": "The cafe",
+   "ref": "Uncle Khursheed not recognising him",
+   "film_side": "At the cafe; Uncle Khursheed does not recognise him",
+   "state": "still",
+   "moving_pct": 7,
+   "hr_median": 62,
+   "hr_peak": 66
+  },
+  {
+   "id": "s10",
+   "t0": "1:09:40",
+   "t1": "1:13:20",
+   "secs": 220,
+   "label": "The remix deal",
+   "ref": "the label boss demanding a wedding remix",
+   "film_side": "Flashback: the label boss demands a wedding remix; they sign",
+   "state": "some",
+   "moving_pct": 19,
+   "hr_median": 67,
+   "hr_peak": 94
+  },
+  {
+   "id": "s11",
+   "t0": "1:13:20",
+   "t1": "1:15:00",
+   "secs": 100,
+   "label": "Dropped",
+   "ref": "Joe's song and Debbie's styling being dropped",
+   "film_side": "Flashback: Joe's song and Debbie's styling are dropped",
+   "state": "still",
+   "moving_pct": 1,
+   "hr_median": 65,
+   "hr_peak": 67
+  },
+  {
+   "id": "s12",
+   "t0": "1:15:00",
+   "t1": "1:19:25",
+   "secs": 265,
+   "label": "Joe quits",
+   "ref": "the video shoot where Joe quits",
+   "film_side": "Flashback: the music video shoot; Joe and Aditya fight, Joe quits",
+   "state": "still",
+   "moving_pct": 5,
+   "hr_median": 65,
+   "hr_peak": 71
+  },
+  {
+   "id": "s13",
+   "t0": "1:19:25",
+   "t1": "1:22:00",
+   "secs": 155,
+   "label": "Waiting",
+   "ref": "the three waiting at the cafe",
+   "film_side": "Cafe: Joe, KD and Rob wait; Aditya hears why Sakshi left",
+   "state": "some",
+   "moving_pct": 23,
+   "hr_median": 66,
+   "hr_peak": 76
+  },
+  {
+   "id": "s14",
+   "t0": "1:22:00",
+   "t1": "1:23:15",
+   "secs": 75,
+   "label": "To the pad",
+   "ref": "the wordless walk to the old rehearsal pad",
+   "film_side": "No dialogue: the three go to the old rehearsal pad",
+   "state": "restless",
+   "moving_pct": 51,
+   "hr_median": 73,
+   "hr_peak": 91
+  },
+  {
+   "id": "s15",
+   "t0": "1:23:15",
+   "t1": "1:24:06",
+   "secs": 51,
+   "label": "Off key",
+   "ref": "the three trying the old song off key",
+   "film_side": "The three try the old song; the singing is off",
+   "state": "restless",
+   "moving_pct": 43,
+   "hr_median": 70,
+   "hr_peak": 82
+  },
+  {
+   "id": "s16",
+   "t0": "1:24:06",
+   "t1": "1:26:40",
+   "secs": 154,
+   "label": "Aditya walks in",
+   "ref": "Aditya walking in and fixing the pitch",
+   "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite",
+   "state": "still",
+   "moving_pct": 3,
+   "hr_median": 67,
+   "hr_peak": 70
+  },
+  {
+   "id": "s17",
+   "t0": "1:26:40",
+   "t1": "1:27:50",
+   "secs": 70,
+   "label": "The message",
+   "ref": "Aditya's message on Sakshi's answering machine",
+   "film_side": "Aditya's message on Sakshi's answering machine: come home",
+   "state": "some",
+   "moving_pct": 20,
+   "hr_median": 66,
+   "hr_peak": 82
+  },
+  {
+   "id": "s18",
+   "t0": "1:27:50",
+   "t1": "1:28:30",
+   "secs": 40,
+   "label": "Setting up",
+   "ref": "setting up at Aditya's house",
+   "film_side": "Setting up at Aditya's house",
+   "state": "some",
+   "moving_pct": 10,
+   "hr_median": 68,
+   "hr_peak": 87
+  },
+  {
+   "id": "s19",
+   "t0": "1:28:30",
+   "t1": "1:33:00",
+   "secs": 270,
+   "label": "The old song",
+   "ref": "the four finishing their old song",
+   "film_side": "The four finish and play their old unfinished song",
+   "state": "still",
+   "moving_pct": 1,
+   "hr_median": 66,
+   "hr_peak": 70
+  },
+  {
+   "id": "s20",
+   "t0": "1:33:00",
+   "t1": "1:34:00",
+   "secs": 60,
+   "label": "Joe hides it",
+   "ref": "Joe hiding the band from Debbie",
+   "film_side": "Joe hides the band from Debbie",
+   "state": "some",
+   "moving_pct": 18,
+   "hr_median": 69,
+   "hr_peak": 90
+  },
+  {
+   "id": "s21",
+   "t0": "1:34:00",
+   "t1": "1:35:40",
+   "secs": 100,
+   "label": "The contest",
+   "ref": "the decision to enter the contest",
+   "film_side": "They decide to enter the contest; Joe tells Andrew",
+   "state": "restless",
+   "moving_pct": 54,
+   "hr_median": 78,
+   "hr_peak": 89
+  },
+  {
+   "id": "s22",
+   "t0": "1:35:40",
+   "t1": "1:37:30",
+   "secs": 110,
+   "label": "The cruise job",
+   "ref": "Debbie bringing Joe the cruise job",
+   "film_side": "Debbie brings Joe a cruise job that clashes with the contest date",
+   "state": "restless",
+   "moving_pct": 63,
+   "hr_median": 80,
+   "hr_peak": 94
+  },
+  {
+   "id": "s23",
+   "t0": "1:37:30",
+   "t1": "1:38:35",
+   "secs": 65,
+   "label": "Banter",
+   "ref": "the rehearsal banter",
+   "film_side": "Rehearsal banter",
+   "state": "restless",
+   "moving_pct": 57,
+   "hr_median": 74,
+   "hr_peak": 80
+  },
+  {
+   "id": "s24",
+   "t0": "1:38:35",
+   "t1": "1:39:48",
+   "secs": 73,
+   "label": "The rivals",
+   "ref": "meeting the rival band",
+   "film_side": "Meeting the rival band at the channel",
+   "state": "restless",
+   "moving_pct": 66,
+   "hr_median": 75,
+   "hr_peak": 79
+  }
+ ],
+ "events": [
+  {
+   "id": "e1",
+   "t": "0:59:18",
+   "scene": "s6",
+   "kind": "reaction",
+   "hr_peak": 79,
+   "position_shift": false,
+   "note": "movement and pulse on the old-friends teasing punchline (0:59:19 to 0:59:21)"
+  },
+  {
+   "id": "e2",
+   "t": "1:27:33",
+   "scene": "s17",
+   "kind": "reaction",
+   "hr_peak": 87,
+   "position_shift": false,
+   "note": "movement and pulse 1 s after the message ends (1:27:32); cleanest film-caused reaction"
+  },
+  {
+   "id": "e3",
+   "t": "1:10:44",
+   "scene": "s10",
+   "kind": "burst",
+   "hr_peak": 94,
+   "position_shift": true,
+   "note": "seat shift (tilt 14.8 deg); pulse rise not attributable to the film"
+  },
+  {
+   "id": "e4",
+   "t": "1:22:57",
+   "scene": "s14",
+   "kind": "burst",
+   "hr_peak": 91,
+   "position_shift": true,
+   "note": "seat shift (tilt 8.8 deg) at a scene join"
+  },
+  {
+   "id": "e5",
+   "t": "1:33:59",
+   "scene": "s20",
+   "kind": "burst",
+   "hr_peak": 90,
+   "position_shift": true,
+   "note": "seat shift (tilt 6.7 deg) right after the song ends"
+  },
+  {
+   "id": "e6",
+   "t": "1:37:11",
+   "scene": "s22",
+   "kind": "burst",
+   "hr_peak": 94,
+   "position_shift": true,
+   "note": "seat shift (tilt 12.8 deg)"
+  },
+  {
+   "id": "e7",
+   "t": "1:08:34",
+   "scene": "s8",
+   "kind": "small",
+   "hr_peak": 75,
+   "position_shift": false,
+   "note": "small pulse rise, no seat shift"
+  },
+  {
+   "id": "e8",
+   "t": "1:12:45",
+   "scene": "s10",
+   "kind": "small",
+   "hr_peak": 78,
+   "position_shift": false,
+   "note": "small pulse rise, no seat shift"
+  },
+  {
+   "id": "e9",
+   "t": "1:20:19",
+   "scene": "s13",
+   "kind": "small",
+   "hr_peak": 76,
+   "position_shift": false,
+   "note": "small pulse rise, no seat shift"
+  }
+ ],
+ "spoken": [
+  {
+   "id": "q1",
+   "scene": "s16",
+   "text": "Aditya coming back to the pad to join the other three hit hardest"
+  },
+  {
+   "id": "q2",
+   "scene": "s6",
+   "text": "I laughed at KD's silly jokes"
+  },
+  {
+   "id": "q3",
+   "scene": null,
+   "span": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ],
+   "text": "The last stretch felt slow. I was sleepy. A lot could be cut"
+  }
+ ],
+ "unsaid": [
+  "s7",
+  "s17",
+  "s5",
+  "s19"
+ ],
+ "caveats": [
+  "one viewer, one sitting",
+  "quotes are paraphrased, relayed by a third person",
+  "4 of the 5 biggest pulse bursts came with a seat shift",
+  "sync known to within 0 to 37 s"
+ ]
+}

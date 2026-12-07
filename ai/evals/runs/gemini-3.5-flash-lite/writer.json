@@ -1,0 +1,146 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "provider": "gemini",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya coming back to the pad to join the other three hit hardest",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Aditya coming back to the pad to join the other three hit hardest\", \"proof\": [\"s16\"]}",
+   "ms": 714,
+   "in_tok": 599,
+   "out_tok": 37
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after the message ends",
+    "line": "Pulse 87 when Aditya's message ends.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\": \"1 s\", \"unit\": \"after the message ends\", \"line\": \"Pulse 87 when Aditya's message ends.\", \"proof\": [\"s17\"]}",
+   "ms": 472,
+   "in_tok": 649,
+   "out_tok": 39
+  },
+  "w03": {
+   "out": {
+    "stat": "71",
+    "unit": "heart rate peak",
+    "line": "During the fight over the photos, Sakshi says she is pregnant and leaves.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\": \"71\", \"unit\": \"heart rate peak\", \"line\": \"During the fight over the photos, Sakshi says she is pregnant and leaves.\", \"proof\": [\"s7\"]}",
+   "ms": 663,
+   "in_tok": 569,
+   "out_tok": 42
+  },
+  "w04": {
+   "out": {
+    "stat": "14.8",
+    "unit": "deg tilt",
+    "line": "During the flashback where the label boss demands a wedding remix, the seat shifts by 14.8 degrees.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\": \"14.8\", \"unit\": \"deg tilt\", \"line\": \"During the flashback where the label boss demands a wedding remix, the seat shifts by 14.8 degrees.\", \"proof\": [\"s10\"]}",
+   "ms": 653,
+   "in_tok": 695,
+   "out_tok": 51
+  },
+  "w05": {
+   "out": {
+    "stat": "63",
+    "unit": "percent moving",
+    "line": "Debbie brings Joe a cruise job that clashes with the contest date. You shifted seats during this scene. The last stretch felt slow. I was sleepy. A lot could be cut",
+    "proof": [
+     "s22"
+    ]
+   },
+   "raw": "{\"stat\": \"63\", \"unit\": \"percent moving\", \"line\": \"Debbie brings Joe a cruise job that clashes with the contest date. You shifted seats during this scene. The last stretch felt slow. I was sleepy. A lot could be cut\", \"proof\": [\"s22\"]}",
+   "ms": 680,
+   "in_tok": 974,
+   "out_tok": 62
+  },
+  "w06": {
+   "out": {
+    "stat": "89",
+    "unit": "pulse peak during the contest",
+    "line": "Aditya returns and sings with the group.",
+    "proof": [
+     "s21"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"89\",\n  \"unit\": \"pulse peak during the contest\",\n  \"line\": \"Aditya returns and sings with the group.\",\n  \"proof\": [\n    \"s21\"\n  ]\n}",
+   "ms": 702,
+   "in_tok": 896,
+   "out_tok": 55
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya returns to the pad to join the other three.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\": null, \"unit\": null, \"line\": \"Aditya returns to the pad to join the other three.\", \"proof\": [\"s16\"]}",
+   "ms": 503,
+   "in_tok": 804,
+   "out_tok": 34
+  },
+  "w08": {
+   "out": {
+    "stat": "91",
+    "unit": "bpm peak",
+    "line": "During the wordless walk to the old rehearsal pad, your heart rate reached 91 bpm at the exact moment of a seat shift.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\n  \"stat\": \"91\",\n  \"unit\": \"bpm peak\",\n  \"line\": \"During the wordless walk to the old rehearsal pad, your heart rate reached 91 bpm at the exact moment of a seat shift.\",\n  \"proof\": [\n    \"s14\"\n  ]\n}",
+   "ms": 695,
+   "in_tok": 631,
+   "out_tok": 71
+  },
+  "w09": {
+   "out": {
+    "stat": "66",
+    "unit": "bpm median heart rate",
+    "line": "The four finish their old song.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\": \"66\", \"unit\": \"bpm median heart rate\", \"line\": \"The four finish their old song.\", \"proof\": [\"s19\"]}",
+   "ms": 789,
+   "in_tok": 559,
+   "out_tok": 35
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "bpm pulse peak",
+    "line": "\"I laughed at KD's silly jokes\"",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\": \"79\", \"unit\": \"bpm pulse peak\", \"line\": \"\\\"I laughed at KD's silly jokes\\\"\", \"proof\": [\"s6\"]}",
+   "ms": 607,
+   "in_tok": 673,
+   "out_tok": 35
+  }
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "batch": true,
+ "ms": 9155,
+ "in_tok": 4103,
+ "out_tok": 669,
+ "cases": {
+  "w01": {
+   "out": {
+    "id": "w01",
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "scene length, barely a stir",
+    "line": "Aditya back: \"hit hardest.\"",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w02": {
+   "out": {
+    "id": "w02",
+    "footing": "seen",
+    "stat": "1 s",
+    "unit": "after the message ended",
+    "line": "Something on that answering machine got in.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w03": {
+   "out": {
+    "id": "w03",
+    "footing": "seen",
+    "stat": "6 min 10 s",
+    "unit": "duration without movement",
+    "line": "Was it Sakshi's pregnancy news, or the way she walked out after the fight? You have said nothing about either.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w04": {
+   "out": {
+    "id": "w04",
+    "footing": "unclear",
+    "stat": "1:10:44",
+    "unit": "when you changed position",
+    "line": "The wedding remix demand remains an open question. You changed position right in the middle of that flashback.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w05": {
+   "out": {
+    "id": "w05",
+    "footing": "known",
+    "stat": "5 min 48 s",
+    "unit": "across the four scenes",
+    "line": "From the contest talk through meeting the rival band, the film lost you. It \"felt slow\" and left you \"sleepy.\"",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w06": {
+   "out": {
+    "id": "w06",
+    "footing": "known",
+    "stat": "2 min 34 s",
+    "unit": "the reunion at the pad",
+    "line": "Aditya returning to the pad \"hit hardest,\" before a \"slow\" ending.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w07": {
+   "out": {
+    "id": "w07",
+    "footing": "mixed",
+    "stat": "6 min 10 s",
+    "unit": "longest unbroken stretch",
+    "line": "You named Aditya's return, while Sakshi's fight and pregnancy news quietly held you longest.",
+    "proof": [
+     "s7",
+     "s16"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w08": {
+   "out": {
+    "id": "w08",
+    "footing": "unclear",
+    "stat": "1:22:57",
+    "unit": "moment of settling",
+    "line": "Their wordless walk to the old pad: hard to say. You were settling through half of it.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w09": {
+   "out": {
+    "id": "w09",
+    "footing": "seen",
+    "stat": "4 min 30 s",
+    "unit": "through the finished song",
+    "line": "Their unfinished song, played out in full.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  },
+  "w10": {
+   "out": {
+    "id": "w10",
+    "footing": "known",
+    "stat": "0:59:18",
+    "unit": "on the teasing punchline",
+    "line": "Party: \"KD's silly jokes.\"",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": null,
+   "ms": 9155,
+   "in_tok": 4103,
+   "out_tok": 669
+  }
+ }
+}

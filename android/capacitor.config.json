@@ -1,0 +1,20 @@
+{
+  "appId": "app.scenapse.android",
+  "appName": "Scenapse",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#120809"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  },
+  "backgroundColor": "#120809"
+}

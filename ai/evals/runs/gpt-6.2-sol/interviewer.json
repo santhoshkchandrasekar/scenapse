@@ -1,0 +1,61 @@
+{
+ "model": "gpt-6.2-sol",
+ "provider": "openai",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What\u2019s on your mind now that the film is over?",
+    "scene": null
+   },
+   "raw": "{\"done\":false,\"say\":\"What\u2019s on your mind now that the film is over?\",\"scene\":null}",
+   "ms": 1670,
+   "in_tok": 286,
+   "out_tok": 30
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What stood out to you when Aditya came back to the pad?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"What stood out to you when Aditya came back to the pad?\",\"scene\":\"s17\"}",
+   "ms": 2729,
+   "in_tok": 302,
+   "out_tok": 92
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "What about the scene with Aditya back at the pad hit hardest for you?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"What about the scene with Aditya back at the pad hit hardest for you?\",\"scene\":\"s17\"}",
+   "ms": 2347,
+   "in_tok": 340,
+   "out_tok": 86
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What about what was on screen near the end made it feel drawn out?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\":false,\"say\":\"What about what was on screen near the end made it feel drawn out?\",\"scene\":\"s21\"}",
+   "ms": 2104,
+   "in_tok": 296,
+   "out_tok": 67
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\":true,\"say\":null,\"scene\":null}",
+   "ms": 1461,
+   "in_tok": 285,
+   "out_tok": 19
+  }
+ }
+}

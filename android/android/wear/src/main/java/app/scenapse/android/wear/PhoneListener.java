@@ -1,0 +1,42 @@
+package app.scenapse.android.wear;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import com.google.android.gms.wearable.MessageEvent;
+import com.google.android.gms.wearable.WearableListenerService;
+
+/** The phone says when a Watch starts and ends. */
+public class PhoneListener extends WearableListenerService {
+
+    @Override
+    public void onMessageReceived(MessageEvent e) {
+        if ("/wire/stop".equals(e.getPath())) { WatchRecorder.stop(this); return; }
+        if (!"/wire/start".equals(e.getPath())) return;
+        try {
+            // Allowed when the user has granted background body-sensor access; otherwise Android refuses
+            // to start a health service from the background, so ask for one tap on the watch instead.
+            WatchRecorder.start(this);
+        } catch (Exception refused) {
+            askForTap(this);
+        }
+    }
+
+    static void askForTap(android.content.Context c) {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm.getNotificationChannel("ask") == null)
+                nm.createNotificationChannel(new NotificationChannel("ask", "Start on the watch", NotificationManager.IMPORTANCE_HIGH));
+            PendingIntent open = PendingIntent.getActivity(c, 0,
+                new Intent(c, WireActivity.class).putExtra("autostart", true), PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new Notification.Builder(c, "ask")
+                .setSmallIcon(R.drawable.ic_wire)
+                .setContentTitle("Your phone is WIREd")
+                .setContentText("Tap to add your pulse")
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .build();
+            nm.notify(2, n);
+    }
+}

@@ -1,0 +1,146 @@
+{
+ "model": "gpt-5.4-mini",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": "4",
+    "unit": "words",
+    "line": "Aditya coming back hit hardest.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":\"4\",\"unit\":\"words\",\"line\":\"Aditya coming back hit hardest.\",\"proof\":[\"s16\"]}",
+   "ms": 2526,
+   "in_tok": 580,
+   "out_tok": 30
+  },
+  "w02": {
+   "out": {
+    "stat": "20",
+    "unit": "moving pct",
+    "line": "Aditya's message on Sakshi's answering machine.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"20\",\"unit\":\"moving pct\",\"line\":\"Aditya's message on Sakshi's answering machine.\",\"proof\":[\"s17\"]}",
+   "ms": 1463,
+   "in_tok": 617,
+   "out_tok": 35
+  },
+  "w03": {
+   "out": {
+    "stat": "1:01:00",
+    "unit": "time",
+    "line": "Sakshi says she is pregnant during the fight over the photos, then leaves.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":\"1:01:00\",\"unit\":\"time\",\"line\":\"Sakshi says she is pregnant during the fight over the photos, then leaves.\",\"proof\":[\"s7\"]}",
+   "ms": 891,
+   "in_tok": 552,
+   "out_tok": 44
+  },
+  "w04": {
+   "out": {
+    "stat": "19",
+    "unit": "moving pct",
+    "line": "Flashback: the label boss demands a wedding remix; they sign. A seat shift comes with the 94 peak.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\":\"19\",\"unit\":\"moving pct\",\"line\":\"Flashback: the label boss demands a wedding remix; they sign. A seat shift comes with the 94 peak.\",\"proof\":[\"s10\"]}",
+   "ms": 1008,
+   "in_tok": 664,
+   "out_tok": 48
+  },
+  "w05": {
+   "out": {
+    "stat": "94",
+    "unit": "hr peak",
+    "line": "Debbie brings Joe a cruise job that clashes with the contest date. The seat shifts during that stretch.",
+    "proof": [
+     "s22"
+    ]
+   },
+   "raw": "{\"stat\":\"94\",\"unit\":\"hr peak\",\"line\":\"Debbie brings Joe a cruise job that clashes with the contest date. The seat shifts during that stretch.\",\"proof\":[\"s22\"]}",
+   "ms": 877,
+   "in_tok": 918,
+   "out_tok": 45
+  },
+  "w06": {
+   "out": {
+    "stat": "1:24:06",
+    "unit": "time",
+    "line": "Aditya walks in and fixes the pitch.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":\"1:24:06\",\"unit\":\"time\",\"line\":\"Aditya walks in and fixes the pitch.\",\"proof\":[\"s16\"]}",
+   "ms": 802,
+   "in_tok": 853,
+   "out_tok": 36
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya coming back to the pad to join the other three hit hardest.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya coming back to the pad to join the other three hit hardest.\",\"proof\":[\"s16\"]}",
+   "ms": 854,
+   "in_tok": 772,
+   "out_tok": 38
+  },
+  "w08": {
+   "out": {
+    "stat": "3",
+    "unit": "go to the old rehearsal pad",
+    "line": "The three go to the old rehearsal pad in silence.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"3\",\"unit\":\"go to the old rehearsal pad\",\"line\":\"The three go to the old rehearsal pad in silence.\",\"proof\":[\"s14\"]}",
+   "ms": 1066,
+   "in_tok": 607,
+   "out_tok": 39
+  },
+  "w09": {
+   "out": {
+    "stat": "1",
+    "unit": "scene",
+    "line": "The four finish their old unfinished song.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":\"1\",\"unit\":\"scene\",\"line\":\"The four finish their old unfinished song.\",\"proof\":[\"s19\"]}",
+   "ms": 730,
+   "in_tok": 539,
+   "out_tok": 31
+  },
+  "w10": {
+   "out": {
+    "stat": "79",
+    "unit": "bpm",
+    "line": "\"I laughed at KD's silly jokes\"",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"79\",\"unit\":\"bpm\",\"line\":\"\\\"I laughed at KD's silly jokes\\\"\",\"proof\":[\"s6\"]}",
+   "ms": 732,
+   "in_tok": 645,
+   "out_tok": 34
+  }
+ }
+}

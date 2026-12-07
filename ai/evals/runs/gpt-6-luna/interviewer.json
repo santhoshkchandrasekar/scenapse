@@ -1,0 +1,61 @@
+{
+ "model": "gpt-6-luna",
+ "provider": "openai",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What stayed with you most after watching the film?",
+    "scene": null
+   },
+   "raw": "{\"done\":false,\"say\":\"What stayed with you most after watching the film?\",\"scene\":null}",
+   "ms": 1133,
+   "in_tok": 286,
+   "out_tok": 53
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What about Aditya coming back to the pad made that moment stand out for you?",
+    "scene": "s7"
+   },
+   "raw": "{\"done\":false,\"say\":\"What about Aditya coming back to the pad made that moment stand out for you?\",\"scene\":\"s7\"}",
+   "ms": 3121,
+   "in_tok": 302,
+   "out_tok": 310
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "When Aditya comes back to the pad, what stands out to you about how that moment unfolds?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"When Aditya comes back to the pad, what stands out to you about how that moment unfolds?\",\"scene\":\"s17\"}",
+   "ms": 2372,
+   "in_tok": 340,
+   "out_tok": 240
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What was happening on screen in s21 when the ending began to drag for you?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\":false,\"say\":\"What was happening on screen in s21 when the ending began to drag for you?\",\"scene\":\"s21\"}",
+   "ms": 1994,
+   "in_tok": 296,
+   "out_tok": 202
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\":true,\"say\":null,\"scene\":null}",
+   "ms": 880,
+   "in_tok": 285,
+   "out_tok": 31
+  }
+ }
+}

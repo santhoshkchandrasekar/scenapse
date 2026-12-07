@@ -1,0 +1,12 @@
+{
+ "w01": {"stat": null, "unit": null, "line": "Aditya walks in, fixes pitch.", "proof": ["s16"]},
+ "w02": {"stat": "1 s", "unit": "after the message ends", "line": "Aditya's message ends. 1 s later you moved.", "proof": ["s17"]},
+ "w03": {"stat": null, "unit": null, "line": "Aditya and Sakshi fight over the photos. She says she is pregnant, then leaves. You did not move.", "proof": ["s7"]},
+ "w04": {"stat": "94", "unit": "peak, during a seat shift", "line": "Flashback: the label boss demands a wedding remix, and they sign. Your pulse peaked at 94 during a seat shift.", "proof": ["s10"]},
+ "w05": {"stat": null, "unit": null, "line": "From the contest to the rivals you kept moving, and you said the last stretch felt slow.", "proof": ["s21", "s22", "s23", "s24"]},
+ "w06": {"stat": null, "unit": null, "line": "Still through Sakshi's news; moving from the contest on.", "proof": ["s7", "s21"]},
+ "w07": {"stat": "1", "unit": "Watch on the Rack", "line": "Still for Sakshi's news; still when Aditya walks in.", "proof": ["s7", "s16"]},
+ "w08": {"stat": "91", "unit": "peak, during a seat shift", "line": "The three walk to the old rehearsal pad with no dialogue. You changed seat during the walk, with pulse at 91.", "proof": ["s14"]},
+ "w09": {"stat": null, "unit": null, "line": "Still as the four finish their old song.", "proof": ["s19"]},
+ "w10": {"stat": null, "unit": null, "line": "KD's silly jokes: you laughed.", "proof": ["s6"]}
+}

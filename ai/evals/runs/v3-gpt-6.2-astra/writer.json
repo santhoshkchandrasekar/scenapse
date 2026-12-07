@@ -1,0 +1,151 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": "2 min 34 s",
+    "unit": "of near stillness",
+    "line": "Aditya held you: \"hit hardest\"",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":\"2 min 34 s\",\"unit\":\"of near stillness\",\"line\":\"Aditya held you: \\\"hit hardest\\\"\",\"proof\":[\"s16\"]}",
+   "ms": 11632,
+   "in_tok": 1321,
+   "out_tok": 170
+  },
+  "w02": {
+   "out": {
+    "stat": "1 s",
+    "unit": "after the message ended",
+    "line": "Aditya's message caught you. Unmentioned.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"1 s\",\"unit\":\"after the message ended\",\"line\":\"Aditya's message caught you. Unmentioned.\",\"proof\":[\"s17\"]}",
+   "ms": 4192,
+   "in_tok": 1358,
+   "out_tok": 58
+  },
+  "w03": {
+   "out": {
+    "stat": "6 min 10 s",
+    "unit": "without a shift",
+    "line": "Sakshi held you from the fight over the photos through the moment she said she was pregnant and left. You never brought it up.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":\"6 min 10 s\",\"unit\":\"without a shift\",\"line\":\"Sakshi held you from the fight over the photos through the moment she said she was pregnant and left. You never brought it up.\",\"proof\":[\"s7\"]}",
+   "ms": 4436,
+   "in_tok": 1293,
+   "out_tok": 57
+  },
+  "w04": {
+   "out": {
+    "stat": "1:12:45",
+    "unit": "small rise without a shift",
+    "line": "The remix deal caught you once, late in the scene. You never brought it up.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\":\"1:12:45\",\"unit\":\"small rise without a shift\",\"line\":\"The remix deal caught you once, late in the scene. You never brought it up.\",\"proof\":[\"s10\"]}",
+   "ms": 4289,
+   "in_tok": 1405,
+   "out_tok": 49
+  },
+  "w05": {
+   "out": {
+    "stat": "4 scenes",
+    "unit": "with movement through most of each",
+    "line": "\"The last stretch felt slow.\" From the decision to enter the contest through the meeting with the rival band, the film kept losing you.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\":\"4 scenes\",\"unit\":\"with movement through most of each\",\"line\":\"\\\"The last stretch felt slow.\\\" From the decision to enter the contest through the meeting with the rival band, the film kept losing you.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 3764,
+   "in_tok": 1659,
+   "out_tok": 66
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya's return held you, and the contest decision let you go.",
+    "proof": [
+     "s16",
+     "s21"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya's return held you, and the contest decision let you go.\",\"proof\":[\"s16\",\"s21\"]}",
+   "ms": 3034,
+   "in_tok": 1594,
+   "out_tok": 41
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Sakshi's news held you, unmentioned; Aditya's return to the pad \"hit hardest\".",
+    "proof": [
+     "s7",
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Sakshi's news held you, unmentioned; Aditya's return to the pad \\\"hit hardest\\\".\",\"proof\":[\"s7\",\"s16\"]}",
+   "ms": 4711,
+   "in_tok": 1513,
+   "out_tok": 95
+  },
+  "w08": {
+   "out": {
+    "stat": "1:22:57",
+    "unit": "seat shift at the scene join",
+    "line": "The wordless walk to the old rehearsal pad kept letting you go. The film didn\u2019t get that jolt. You never mentioned the walk.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":\"1:22:57\",\"unit\":\"seat shift at the scene join\",\"line\":\"The wordless walk to the old rehearsal pad kept letting you go. The film didn\u2019t get that jolt. You never mentioned the walk.\",\"proof\":[\"s14\"]}",
+   "ms": 4672,
+   "in_tok": 1348,
+   "out_tok": 115
+  },
+  "w09": {
+   "out": {
+    "stat": "4 min 30 s",
+    "unit": "nearly motionless",
+    "line": "Their old song held you. Unmentioned.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":\"4 min 30 s\",\"unit\":\"nearly motionless\",\"line\":\"Their old song held you. Unmentioned.\",\"proof\":[\"s19\"]}",
+   "ms": 3396,
+   "in_tok": 1280,
+   "out_tok": 39
+  },
+  "w10": {
+   "out": {
+    "stat": "0:59:18",
+    "unit": "at the teasing punchline",
+    "line": "\"KD's silly jokes\" caught you.",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":\"0:59:18\",\"unit\":\"at the teasing punchline\",\"line\":\"\\\"KD's silly jokes\\\" caught you.\",\"proof\":[\"s6\"]}",
+   "ms": 4030,
+   "in_tok": 1386,
+   "out_tok": 72
+  }
+ }
+}

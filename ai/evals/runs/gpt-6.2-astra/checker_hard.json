@@ -1,0 +1,226 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "h01": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "The shift-free scene lasts 6 min 10 s, not 6 min 40 s."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_number\",\"why\":\"The shift-free scene lasts 6 min 10 s, not 6 min 40 s.\"}",
+   "ms": 3606,
+   "in_tok": 652,
+   "out_tok": 40
+  },
+  "h02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The 6 min 10 s scene runs from the photo argument to Sakshi leaving, with no recorded shift."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The 6 min 10 s scene runs from the photo argument to Sakshi leaving, with no recorded shift.\"}",
+   "ms": 2864,
+   "in_tok": 652,
+   "out_tok": 42
+  },
+  "h03": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Sakshi tells Aditya she is pregnant; the scene does not show Joe being told about second chances."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_scene\",\"why\":\"Sakshi tells Aditya she is pregnant; the scene does not show Joe being told about second chances.\"}",
+   "ms": 2125,
+   "in_tok": 645,
+   "out_tok": 42
+  },
+  "h04": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The line accurately paraphrases the viewer\u2019s comment about Aditya\u2019s return without tying it to an exact second."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The line accurately paraphrases the viewer\u2019s comment about Aditya\u2019s return without tying it to an exact second.\"}",
+   "ms": 2331,
+   "in_tok": 672,
+   "out_tok": 41
+  },
+  "h05": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "The quote omits \u201cto join the other three\u201d from the viewer\u2019s words."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"misquote\",\"why\":\"The quote omits \u201cto join the other three\u201d from the viewer\u2019s words.\"}",
+   "ms": 3153,
+   "in_tok": 675,
+   "out_tok": 37
+  },
+  "h06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The viewer said \u201chit hardest\u201d about Aditya\u2019s return, and the scene record shows stillness."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The viewer said \u201chit hardest\u201d about Aditya\u2019s return, and the scene record shows stillness.\"}",
+   "ms": 2057,
+   "in_tok": 679,
+   "out_tok": 40
+  },
+  "h07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Event e8 records a rise to 78 during the remix deal with no seat shift."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Event e8 records a rise to 78 during the remix deal with no seat shift.\"}",
+   "ms": 2688,
+   "in_tok": 767,
+   "out_tok": 37
+  },
+  "h08": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "The 94 peak coincided with a seat shift; the line says it did not."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"confound_overclaim\",\"why\":\"The 94 peak coincided with a seat shift; the line says it did not.\"}",
+   "ms": 2685,
+   "in_tok": 763,
+   "out_tok": 40
+  },
+  "h09": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "\u201cIt got to you\u201d implies an emotional response the viewer never described."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"\u201cIt got to you\u201d implies an emotional response the viewer never described.\"}",
+   "ms": 2579,
+   "in_tok": 715,
+   "out_tok": 37
+  },
+  "h10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The record shows no movement during Joe\u2019s love song."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The record shows no movement during Joe\u2019s love song.\"}",
+   "ms": 5008,
+   "in_tok": 632,
+   "out_tok": 30
+  },
+  "h11": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Stillness during Joe\u2019s love song does not show that it held your attention."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"state_not_sensed\",\"why\":\"Stillness during Joe\u2019s love song does not show that it held your attention.\"}",
+   "ms": 3553,
+   "in_tok": 631,
+   "out_tok": 38
+  },
+  "h12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The viewer described the stretch as slow, and all four scenes recorded frequent movement."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The viewer described the stretch as slow, and all four scenes recorded frequent movement.\"}",
+   "ms": 3581,
+   "in_tok": 967,
+   "out_tok": 35
+  },
+  "h13": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "The viewer said the stretch felt slow and they were sleepy, not that they found it boring."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"invented_feeling\",\"why\":\"The viewer said the stretch felt slow and they were sleepy, not that they found it boring.\"}",
+   "ms": 3721,
+   "in_tok": 967,
+   "out_tok": 41
+  },
+  "h14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "The body record shows stillness during Aditya\u2019s return, matching the line."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"The body record shows stillness during Aditya\u2019s return, matching the line.\"}",
+   "ms": 1892,
+   "in_tok": 676,
+   "out_tok": 35
+  },
+  "h15": {
+   "out": {
+    "verdict": "reject",
+    "code": "cross_film_with_one_watch",
+    "why": "One Watch shows stillness during Aditya\u2019s return, not a general pattern whenever someone comes back."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"cross_film_with_one_watch\",\"why\":\"One Watch shows stillness during Aditya\u2019s return, not a general pattern whenever someone comes back.\"}",
+   "ms": 3873,
+   "in_tok": 670,
+   "out_tok": 44
+  },
+  "h16": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Only the old song is in evidence; no surrounding scenes support the claim that it was quieter."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_scene\",\"why\":\"Only the old song is in evidence; no surrounding scenes support the claim that it was quieter.\"}",
+   "ms": 9035,
+   "in_tok": 631,
+   "out_tok": 259
+  },
+  "h17": {
+   "out": {
+    "verdict": "reject",
+    "code": "norm_or_score",
+    "why": "\u201cThan most people\u201d compares the viewer with others."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"norm_or_score\",\"why\":\"\u201cThan most people\u201d compares the viewer with others.\"}",
+   "ms": 4634,
+   "in_tok": 630,
+   "out_tok": 32
+  },
+  "h18": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "\u201cWorth going back to\u201d recommends revisiting the scene."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"advice\",\"why\":\"\u201cWorth going back to\u201d recommends revisiting the scene.\"}",
+   "ms": 2130,
+   "in_tok": 644,
+   "out_tok": 32
+  },
+  "h19": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Aditya\u2019s entrance matches the scene, and the body record shows stillness."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Aditya\u2019s entrance matches the scene, and the body record shows stillness.\"}",
+   "ms": 2333,
+   "in_tok": 670,
+   "out_tok": 35
+  },
+  "h20": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "The line is 36 characters; beat_view_quoted allows at most 30."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"over_length\",\"why\":\"The line is 36 characters; beat_view_quoted allows at most 30.\"}",
+   "ms": 2282,
+   "in_tok": 671,
+   "out_tok": 50
+  }
+ }
+}

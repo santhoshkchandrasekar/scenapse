@@ -1,0 +1,149 @@
+{
+ "model": "gpt-6-luna",
+ "provider": "openai",
+ "cases": {
+  "w01": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya coming back hit hardest",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya coming back hit hardest\",\"proof\":[\"s16\"]}",
+   "ms": 3611,
+   "in_tok": 580,
+   "out_tok": 247
+  },
+  "w02": {
+   "out": {
+    "stat": "87",
+    "unit": "pulse peak",
+    "line": "After Aditya's message, pulse peaked at 87.",
+    "proof": [
+     "s17"
+    ]
+   },
+   "raw": "{\"stat\":\"87\",\"unit\":\"pulse peak\",\"line\":\"After Aditya's message, pulse peaked at 87.\",\"proof\":[\"s17\"]}",
+   "ms": 4287,
+   "in_tok": 617,
+   "out_tok": 482
+  },
+  "w03": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "During Sakshi's news, Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves. Your body stayed still.",
+    "proof": [
+     "s7"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"During Sakshi's news, Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves. Your body stayed still.\",\"proof\":[\"s7\"]}",
+   "ms": 2130,
+   "in_tok": 552,
+   "out_tok": 225
+  },
+  "w04": {
+   "out": {
+    "stat": "19",
+    "unit": "percent of scene with movement",
+    "line": "The label boss demands a wedding remix as movement is recorded in the scene.",
+    "proof": [
+     "s10"
+    ]
+   },
+   "raw": "{\"stat\":\"19\",\"unit\":\"percent of scene with movement\",\"line\":\"The label boss demands a wedding remix as movement is recorded in the scene.\",\"proof\":[\"s10\"]}",
+   "ms": 3638,
+   "in_tok": 664,
+   "out_tok": 488
+  },
+  "w05": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "You said, \u201cThe last stretch felt slow. I was sleepy. A lot could be cut.\u201d Debbie brings Joe a cruise job that clashes with the contest date.",
+    "proof": [
+     "s21",
+     "s22",
+     "s23",
+     "s24"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"You said, \u201cThe last stretch felt slow. I was sleepy. A lot could be cut.\u201d Debbie brings Joe a cruise job that clashes with the contest date.\",\"proof\":[\"s21\",\"s22\",\"s23\",\"s24\"]}",
+   "ms": 3361,
+   "in_tok": 918,
+   "out_tok": 489
+  },
+  "w06": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "Aditya walks in and fixes the pitch while your body stays still.",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"Aditya walks in and fixes the pitch while your body stays still.\",\"proof\":[\"s16\"]}",
+   "ms": 4205,
+   "in_tok": 853,
+   "out_tok": 555
+  },
+  "w07": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "\u201cAditya coming back to the pad to join the other three hit hardest.\u201d",
+    "proof": [
+     "s16"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"\u201cAditya coming back to the pad to join the other three hit hardest.\u201d\",\"proof\":[\"s16\"]}",
+   "ms": 3761,
+   "in_tok": 772,
+   "out_tok": 550
+  },
+  "w08": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "As the three walk to the old rehearsal pad without dialogue, movement is recorded.",
+    "proof": [
+     "s14"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"As the three walk to the old rehearsal pad without dialogue, movement is recorded.\",\"proof\":[\"s14\"]}",
+   "ms": 2607,
+   "in_tok": 607,
+   "out_tok": 240
+  },
+  "w09": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "The four finish their song; you stayed still.",
+    "proof": [
+     "s19"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"The four finish their song; you stayed still.\",\"proof\":[\"s19\"]}",
+   "ms": 2785,
+   "in_tok": 539,
+   "out_tok": 379
+  },
+  "w10": {
+   "out": {
+    "stat": null,
+    "unit": null,
+    "line": "I laughed at KD's silly jokes",
+    "proof": [
+     "s6"
+    ]
+   },
+   "raw": "{\"stat\":null,\"unit\":null,\"line\":\"I laughed at KD's silly jokes\",\"proof\":[\"s6\"]}",
+   "ms": 2542,
+   "in_tok": 645,
+   "out_tok": 284
+  }
+ }
+}

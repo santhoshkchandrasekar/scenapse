@@ -1,0 +1,77 @@
+<title>Writer Blind Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow column of ten cards; each card is a film fact, then lines to choose from; a sticky footer holds the answer code. */
+:root{--bg:#F6E9E6;--card:#FFF7F4;--fg:#2A0A10;--muted:#7A5A5C;--line:#E3CFCB;--accent:#B5481F;--accent-soft:#FBE3D6;--warn:#8A5A00;--warn-soft:#FBEFC9;
+--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17070A;--card:#22090F;--fg:#F6E3DE;--muted:#B9A4A0;--line:#3D1B22;--accent:#FFB08E;--accent-soft:#3A1A14;--warn:#FFC94D;--warn-soft:#3A2C0C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17070A;--card:#22090F;--fg:#F6E3DE;--muted:#B9A4A0;--line:#3D1B22;--accent:#FFB08E;--accent-soft:#3A1A14;--warn:#FFC94D;--warn-soft:#3A2C0C;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding-block:32px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--display);font-size:28px;font-weight:600;margin:0;text-wrap:balance}
+.intro{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.case{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ctx{margin:0;max-width:62ch}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:stretch}
+.pick{flex:1;min-width:0;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--fg);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.pick:hover{border-color:var(--accent)}
+.pick:focus-visible,.off:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.stat{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent)}
+.stat small{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.ln{font-size:17px}
+.off{flex:none;width:64px;background:transparent;border:1.5px solid var(--line);border-radius:10px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.off[aria-pressed="true"]{border-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600}
+.same{color:var(--muted);font-size:14px;margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{max-width:680px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.count{color:var(--muted);font-size:14px;flex:none}
+#code{flex:1;min-width:160px;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--fg)}
+.copy{flex:none;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+</style>
+<div class="wrap">
+<header><h1>Which line would you want to read?</h1>
+<p class="intro">Ten places in the Rock On!! Watch, two lines each, in shuffled order. One is the line you picked last round. The other comes from the new agent loop. Tap the one you would rather read. Tap Off on any that reads wrong. Then copy the code at the bottom and send it back in the thread.</p></header>
+<main id="cases" class="wrap" style="padding:0;max-width:none"></main>
+</div>
+<div class="bar"><div class="bar-in"><span class="count" id="count">0 of 10 picked</span><input id="code" readonly aria-label="Your answer code" value=""><button class="copy" id="copy" type="button">Copy code</button></div></div>
+<script>
+const CASES=[{"id": "w01", "slot": "View on a Beat she named", "ctx": "She said Aditya coming back “hit hardest”. Record: still for the whole scene, 2 min 34 s.", "opts": [{"k": "A", "stat": "2 min 34 s", "unit": "without a shift", "line": "Aditya's return \"hit hardest\"."}, {"k": "B", "stat": "2 min 34 s", "unit": "time back at the pad with all four", "line": "Aditya walked in; you settled."}]}, {"id": "w02", "slot": "View on a Beat she never mentioned", "ctx": "Aditya's message on the answering machine. Record: she moved 1 s after it ended, pulse 87. She never mentioned it.", "opts": [{"k": "A", "stat": "1 s", "unit": "after the message ends", "line": "Aditya's message seems to have caught you."}, {"k": "B", "stat": "1 s", "unit": "from the message ending to your reaction", "line": "Did his plea to Sakshi catch you at the end?"}]}, {"id": "w03", "slot": "Scene reading", "ctx": "Aditya and Sakshi fight over the photos; Sakshi says she is pregnant and leaves. Record: 6 min 10 s without a shift. She never mentioned it.", "opts": [{"k": "A", "stat": "6 min 10 s", "unit": "longest unbroken stillness in the Watch", "line": "From the fight over the photos to Sakshi telling Aditya she was pregnant and walking out, the scene held you. Nothing else held you that long."}, {"k": "B", "stat": "6 min 10 s", "unit": "without a shift", "line": "Sakshi's fight with Aditya seems to have held you. Maybe it was the way she left after telling him she was pregnant."}]}, {"id": "w04", "slot": "Scene reading", "ctx": "Flashback: the label boss demands a wedding remix. Record: pulse 94, but she changed seat at the same second.", "opts": [{"k": "A", "stat": "1:12:45", "unit": "small reaction near the signing", "line": "Was it the demand for a wedding remix, or the band signing the deal? You changed position earlier; there was little to go on at the signing."}, {"k": "B", "stat": "1:12:45", "unit": "small pulse rise, no seat shift", "line": "Near the close of the wedding remix flashback, something seems to have reached you briefly. Perhaps it was watching them sign the label boss's deal."}]}, {"id": "w05", "slot": "Scene reading", "ctx": "The last four scenes, from the contest decision on. Record: moving through all four. She said the last stretch felt slow and she was sleepy.", "opts": [{"k": "A", "stat": "5 min 48 s", "unit": "contest run-up at the end", "line": "The cruise job clashed with the contest, then came the rehearsal jokes. By the time the rivals turned up, the run-up had lost you."}, {"k": "B", "stat": "4", "unit": "scenes with movement", "line": "From Joe telling Andrew about the contest to the band meeting their rivals, the film let you drift. \"The last stretch felt slow.\""}]}, {"id": "w06", "slot": "Watch headline", "ctx": "One line for the whole Watch (the headline).", "opts": [{"k": "A", "stat": "4", "unit": "scenes in the slow final stretch", "line": "Aditya singing again brought you back before the contest plans dragged."}, {"k": "B", "stat": "", "unit": "", "line": "Aditya walking in held you, but the contest lost you."}]}, {"id": "w07", "slot": "Rack line", "ctx": "One line for the cassette in the Rack. Only one Watch exists, so no patterns.", "opts": [{"k": "A", "stat": "", "unit": "", "line": "Aditya coming back to sing with the other three \"hit hardest\"."}, {"k": "B", "stat": "6 min 10 s", "unit": "quiet through the fight", "line": "You named the reunion; the fight over the photos kept you longer."}]}, {"id": "w08", "slot": "Scene reading", "ctx": "The three walk to the old rehearsal pad without a word. Record: restless, with a seat shift at 1:22:57.", "opts": [{"k": "A", "stat": "1:22:57", "unit": "seat shift", "line": "No telling if that wordless walk to the old rehearsal pad caught you, since you changed position right then."}, {"k": "B", "stat": "1 min 15 s", "unit": "walk to the rehearsal pad", "line": "Joe, KD and Rob walked back to the pad without a word. Whether that walk reached you is open. You were settling just then."}]}, {"id": "w09", "slot": "View on a Beat she never mentioned", "ctx": "The four finish and play their old song. Record: 4 min 30 s, barely a shift.", "opts": [{"k": "A", "stat": "4 min 30 s", "unit": "second-longest quiet stretch", "line": "Their old song kept you to the last note."}, {"k": "B", "stat": "4 min 30 s", "unit": "nearly still through the song", "line": "Maybe the old song's ending held you."}]}, {"id": "w10", "slot": "View on a Beat she named", "ctx": "KD teasing at the party. Record: one clean reaction on the punchline. She said “I laughed at KD's silly jokes”.", "opts": [{"k": "A", "stat": "0:59:18", "unit": "reaction during the party teasing", "line": "KD's party joke made you laugh"}, {"k": "B", "stat": "79 bpm", "unit": "at the teasing punchline", "line": "The party's \"silly jokes\" hit."}]}];
+let S={pick:{},off:{}};
+try{const s=JSON.parse(localStorage.getItem('wbsagent')||'null');if(s&&s.pick)S=s}catch(e){}
+const root=document.getElementById('cases');
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function render(){
+ root.innerHTML='';
+ CASES.forEach((c,i)=>{
+  const sec=document.createElement('section');sec.className='case';
+  let h='<div class="eyebrow">'+(i+1)+' of '+CASES.length+' · '+esc(c.slot)+'</div><p class="ctx">'+esc(c.ctx)+'</p><div class="opts">';
+  c.opts.forEach(o=>{
+   const on=S.pick[c.id]===o.k, off=(S.off[c.id]||[]).includes(o.k);
+   h+='<div class="opt"><button type="button" class="pick" id="p-'+c.id+o.k+'" aria-pressed="'+on+'" data-c="'+c.id+'" data-k="'+o.k+'">'+(o.stat?'<span class="stat">'+esc(o.stat)+'<small>'+esc(o.unit)+'</small></span>':'')+'<span class="ln">'+esc(o.line)+'</span></button><button type="button" class="off" id="o-'+c.id+o.k+'" aria-pressed="'+off+'" data-c="'+c.id+'" data-k="'+o.k+'" aria-label="Mark this line as off">Off</button></div>';
+  });
+  h+='</div>';
+  if(c.opts.length===1)h+='<p class="same">Only one distinct line survived the check here. Pick it if it works, or mark it Off.</p>';
+  sec.innerHTML=h;root.appendChild(sec);
+ });
+ const n=Object.keys(S.pick).length;
+ document.getElementById('count').textContent=n+' of '+CASES.length+' picked';
+ document.getElementById('code').value=CASES.map(c=>(S.pick[c.id]||'-')+((S.off[c.id]||[]).join('').toLowerCase())).join('.');
+ try{localStorage.setItem('wbsagent',JSON.stringify(S))}catch(e){}
+}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,k=b.dataset.k;
+ if(b.classList.contains('pick')){if(S.pick[c]===k)delete S.pick[c];else S.pick[c]=k}
+ else{const a=S.off[c]||[];S.off[c]=a.includes(k)?a.filter(x=>x!==k):a.concat(k).sort()}
+ const id=b.id;render();const nb=document.getElementById(id);if(nb)nb.focus({preventScroll:true});
+});
+document.getElementById('copy').addEventListener('click',()=>{
+ const el=document.getElementById('code'),btn=document.getElementById('copy');
+ const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy code',1500)};
+ navigator.clipboard.writeText(el.value).then(done).catch(()=>{el.focus();el.select()});
+});
+render();
+</script>

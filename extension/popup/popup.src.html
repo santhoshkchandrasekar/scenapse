@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scenapse</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<!-- The popup is drawn as a cassette: a shell with four screws, the label holding everything, and the
+     tape window at the foot whose reels turn while a film is WIREd. -->
+<div class="shell" id="shell">
+  <i class="screw tl"></i><i class="screw tr"></i>
+  <div class="label">
+    <header class="top">
+      <!--MARK-->
+      <div class="end">
+        <button class="lsw" id="lights" type="button" role="switch" aria-checked="false" aria-label="House lights" title="House lights">
+          <svg viewBox="0 0 60 30" aria-hidden="true"><defs><linearGradient id="beamg" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".5" stop-color="currentColor" stop-opacity=".38"/><stop offset=".92" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="beam" d="M27 17.5L0 7v21z" fill="url(#beamg)"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="reel"><circle cx="37" cy="7" r="5"/><path d="M37 2v10M32 7h10" stroke-width="1.1"/></g><g class="reel"><circle cx="49.5" cy="7" r="5"/><path d="M49.5 2v10M44.5 7h10" stroke-width="1.1"/></g><rect x="32" y="13.5" width="22" height="11" rx="2.2"/><path d="M32 16.5l-5-2.2v8.6l5-2.2"/><path d="M37 24.5v3M49 24.5v3"/></g></svg>
+        </button>
+        <span class="me" id="me" hidden></span>
+      </div>
+    </header>
+    <div class="scroll">
+
+    <!-- first run, or signed out -->
+    <section id="vOut" hidden>
+      <h1>WIRE films from your browser</h1>
+      <p class="sub">Scenapse keeps the film's clock here while your phone, watch and earbuds record how you react. Make one account and every device follows it.</p>
+      <div class="stack">
+        <button class="btn" id="up">Create an account</button>
+        <button class="ghost" id="in">Sign in</button>
+      </div>
+      <p class="waiting" id="waitSite" hidden><span class="spin"></span>Finish on the Scenapse tab. This page updates by itself.</p>
+      <details class="srv"><summary>Server address</summary><input id="server" spellcheck="false" aria-label="Scenapse server address"></details>
+    </section>
+
+    <!-- signed in -->
+    <section id="vIn" hidden>
+      <!-- the film being WIREd leads; everything else steps back while it runs -->
+      <div class="now" id="now" hidden>
+        <div class="nowh"><span class="lt live" id="nowLt"></span><span id="nowState">WIREd</span><span class="tc" id="nowClock"></span></div>
+        <b class="nowt fn" id="nowTitle"></b>
+        <p class="nowsub" id="nowSub"></p>
+        <div class="acts">
+          <button class="btn sm" id="wirePause"><svg viewBox="0 0 16 16" id="pIc"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><span id="pTx">Pause WIREing</span></button>
+          <button class="ghost sm" id="wireStop"><svg viewBox="0 0 16 16"><path d="M8 3.5l4.5 5h-9z"/><path d="M3.5 12.5h9"/></svg>Stop WIREing</button>
+        </div>
+        <button class="see" id="nowSee">See what it has recorded<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg></button>
+      </div>
+
+      <div class="wire" id="wire">
+        <button class="wh" id="ready" aria-expanded="false" aria-controls="wb">
+          <span class="lt" id="lt"></span><b class="wt" id="rT">Checking</b><span class="hdevs" id="hdevs"></span>
+          <svg class="cv" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <div class="wb" id="wb"><div><ul class="wl" id="devs"></ul></div></div>
+      </div>
+
+      <div id="lists">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab" id="tRack" aria-selected="true">Rack<span class="n" id="nRack"></span></button>
+          <button role="tab" class="tab" id="tStream" aria-selected="false">Streaming<span class="n" id="nStream"></span></button>
+        </div>
+
+        <div id="pRack" class="pane">
+          <ul class="spines" id="rack"></ul>
+          <p class="empty" id="rackEmpty" hidden>Your Rack is empty. WIRE your first film and its cassette lands here.</p>
+          <button class="ghost more" id="rackAll">Open Scenapse</button>
+        </div>
+
+        <div id="pStream" class="pane" hidden>
+          <p class="cap">Scenapse asks to WIRE up only on the sites you switch on.</p>
+          <ul class="wl sites" id="sites"></ul>
+          <button class="link" id="addSite" hidden></button>
+          <label class="minrow"><span>Ask for videos longer than</span>
+            <select id="min"><option value="1">1 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="40">40 min</option></select>
+          </label>
+        </div>
+      </div>
+
+      <!-- one Watch: what it recorded so far, or in full -->
+      <div id="detail" class="detail" hidden>
+        <button class="back" id="back"><svg viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></svg>Rack</button>
+        <div id="dBody"></div>
+      </div>
+
+      <footer><span id="whoLine"></span><button class="lnk" id="out">Sign out</button></footer>
+    </section>
+    </div>
+  </div>
+  <!-- the foot of the cassette: tape window and its two reels -->
+  <div class="foot" aria-hidden="true">
+    <i class="screw bl"></i>
+    <div class="window">
+      <svg class="hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/></svg>
+      <span class="tape"></span>
+      <svg class="hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2"/></svg>
+    </div>
+    <i class="screw br"></i>
+  </div>
+</div>
+<script src="../sites.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

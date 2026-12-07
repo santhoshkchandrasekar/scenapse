@@ -1,0 +1,42 @@
+{
+ "w01": {
+  "slot": "View on a Beat she named",
+  "ctx": "She said Aditya coming back “hit hardest”. Record: still for the whole scene, 2 min 34 s."
+ },
+ "w02": {
+  "slot": "View on a Beat she never mentioned",
+  "ctx": "Aditya's message on the answering machine. Record: she moved 1 s after it ended, pulse 87. She never mentioned it."
+ },
+ "w03": {
+  "slot": "Scene reading",
+  "ctx": "Aditya and Sakshi fight over the photos; Sakshi says she is pregnant and leaves. Record: 6 min 10 s without a shift. She never mentioned it."
+ },
+ "w04": {
+  "slot": "Scene reading",
+  "ctx": "Flashback: the label boss demands a wedding remix. Record: pulse 94, but she changed seat at the same second."
+ },
+ "w05": {
+  "slot": "Scene reading",
+  "ctx": "The last four scenes, from the contest decision on. Record: moving through all four. She said the last stretch felt slow and she was sleepy."
+ },
+ "w06": {
+  "slot": "Watch headline",
+  "ctx": "One line for the whole Watch (the headline)."
+ },
+ "w07": {
+  "slot": "Rack line",
+  "ctx": "One line for the cassette in the Rack. Only one Watch exists, so no patterns."
+ },
+ "w08": {
+  "slot": "Scene reading",
+  "ctx": "The three walk to the old rehearsal pad without a word. Record: restless, with a seat shift at 1:22:57."
+ },
+ "w09": {
+  "slot": "View on a Beat she never mentioned",
+  "ctx": "The four finish and play their old song. Record: 4 min 30 s, barely a shift."
+ },
+ "w10": {
+  "slot": "View on a Beat she named",
+  "ctx": "KD teasing at the party. Record: one clean reaction on the punchline. She said “I laughed at KD's silly jokes”."
+ }
+}

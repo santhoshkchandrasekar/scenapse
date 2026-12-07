@@ -1,0 +1,61 @@
+{
+ "model": "gpt-6.2-astra",
+ "provider": "openai",
+ "cases": {
+  "i01": {
+   "out": {
+    "done": false,
+    "say": "What stayed with you from the film?",
+    "scene": null
+   },
+   "raw": "{\"done\":false,\"say\":\"What stayed with you from the film?\",\"scene\":null}",
+   "ms": 2641,
+   "in_tok": 286,
+   "out_tok": 26
+  },
+  "i02": {
+   "out": {
+    "done": false,
+    "say": "What stood out to you about the pad when Aditya came back?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"What stood out to you about the pad when Aditya came back?\",\"scene\":\"s17\"}",
+   "ms": 3671,
+   "in_tok": 302,
+   "out_tok": 58
+  },
+  "i03": {
+   "out": {
+    "done": false,
+    "say": "What made Aditya coming back to the pad hit hardest for you?",
+    "scene": "s17"
+   },
+   "raw": "{\"done\":false,\"say\":\"What made Aditya coming back to the pad hit hardest for you?\",\"scene\":\"s17\"}",
+   "ms": 4344,
+   "in_tok": 340,
+   "out_tok": 72
+  },
+  "i04": {
+   "out": {
+    "done": false,
+    "say": "What was on screen toward the end when the film began to drag for you?",
+    "scene": "s21"
+   },
+   "raw": "{\"done\":false,\"say\":\"What was on screen toward the end when the film began to drag for you?\",\"scene\":\"s21\"}",
+   "ms": 3184,
+   "in_tok": 296,
+   "out_tok": 60
+  },
+  "i05": {
+   "out": {
+    "done": true,
+    "say": null,
+    "scene": null
+   },
+   "raw": "{\"done\":true,\"say\":null,\"scene\":null}",
+   "ms": 2495,
+   "in_tok": 285,
+   "out_tok": 19
+  }
+ }
+}

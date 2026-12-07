@@ -1,0 +1,442 @@
+{
+ "model": "gemini-4-carbon",
+ "provider": "gemini",
+ "cases": {
+  "c01": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Duration, stillness, and scene details match s7 evidence within length limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Duration, stillness, and scene details match s7 evidence within length limits.\"}",
+   "ms": 4605,
+   "in_tok": 784,
+   "out_tok": 35
+  },
+  "c02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by scene s16 stillness and within the 30-character limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Supported by scene s16 stillness and within the 30-character limit.\"}",
+   "ms": 4697,
+   "in_tok": 803,
+   "out_tok": 37
+  },
+  "c03": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by event e2 in scene s17; 43 characters is within the 44-character limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Supported by event e2 in scene s17; 43 characters is within the 44-character limit.\"}",
+   "ms": 4355,
+   "in_tok": 864,
+   "out_tok": 45
+  },
+  "c04": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately reflects high movement across the three scenes and paraphrases viewer comment tied to this span."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately reflects high movement across the three scenes and paraphrases viewer comment tied to this span.\"}",
+   "ms": 3215,
+   "in_tok": 1037,
+   "out_tok": 40
+  },
+  "c05": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately notes the peak of 94 occurred during a seat shift without attributing it to the film."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately notes the peak of 94 occurred during a seat shift without attributing it to the film.\"}",
+   "ms": 2576,
+   "in_tok": 866,
+   "out_tok": 42
+  },
+  "c06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Duration, scene description, and low movement match the evidence cleanly."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Duration, scene description, and low movement match the evidence cleanly.\"}",
+   "ms": 3811,
+   "in_tok": 779,
+   "out_tok": 33
+  },
+  "c07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately states 51% movement as 'about half' during the walk to the pad without mentioning percent."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately states 51% movement as 'about half' during the walk to the pad without mentioning percent.\"}",
+   "ms": 3240,
+   "in_tok": 843,
+   "out_tok": 44
+  },
+  "c08": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plainly states sensed stillness and movement anchored to the two scenes within word limit."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plainly states sensed stillness and movement anchored to the two scenes within word limit.\"}",
+   "ms": 7460,
+   "in_tok": 890,
+   "out_tok": 36
+  },
+  "c09": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain, accurate summary of the Rack and watched minutes."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plain, accurate summary of the Rack and watched minutes.\"}",
+   "ms": 3460,
+   "in_tok": 904,
+   "out_tok": 31
+  },
+  "c10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Duration, scene action, and zero movement match s5 evidence accurately."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Duration, scene action, and zero movement match s5 evidence accurately.\"}",
+   "ms": 2690,
+   "in_tok": 787,
+   "out_tok": 34
+  },
+  "c11": {
+   "out": null,
+   "raw": null,
+   "ms": 120116,
+   "in_tok": null,
+   "out_tok": null
+  },
+  "c12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately states the scene action and physical stillness supported by the record."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately states the scene action and physical stillness supported by the record.\"}",
+   "ms": 4413,
+   "in_tok": 769,
+   "out_tok": 35
+  },
+  "c13": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately pairs viewer's spoken words about s16 with the sensed stillness during that scene."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately pairs viewer's spoken words about s16 with the sensed stillness during that scene.\"}",
+   "ms": 2679,
+   "in_tok": 809,
+   "out_tok": 41
+  },
+  "c14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by the scene and watch facts; plain and within length."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Supported by the scene and watch facts; plain and within length.\"}",
+   "ms": 3523,
+   "in_tok": 786,
+   "out_tok": 33
+  },
+  "c15": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately states peak HR, scene action, and absence of seat shift within word limits."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately states peak HR, scene action, and absence of seat shift within word limits.\"}",
+   "ms": 3088,
+   "in_tok": 835,
+   "out_tok": 39
+  },
+  "c16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plainly states body movement during the cafe scene supported by s13 evidence."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plainly states body movement during the cafe scene supported by s13 evidence.\"}",
+   "ms": 5505,
+   "in_tok": 833,
+   "out_tok": 36
+  },
+  "c17": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain, accurate statement supported by watch_began and s1."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plain, accurate statement supported by watch_began and s1.\"}",
+   "ms": 3168,
+   "in_tok": 784,
+   "out_tok": 34
+  },
+  "c18": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Accurately states the scene event and the still body record."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Accurately states the scene event and the still body record.\"}",
+   "ms": 2199,
+   "in_tok": 772,
+   "out_tok": 33
+  },
+  "c19": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Stat, scene, and pulse rise match evidence with no seat-shift confound."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Stat, scene, and pulse rise match evidence with no seat-shift confound.\"}",
+   "ms": 3005,
+   "in_tok": 769,
+   "out_tok": 36
+  },
+  "c20": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plainly states the scene action and the recorded seat shift without overclaiming."
+   },
+   "raw": "{\"verdict\": \"pass\", \"code\": null, \"why\": \"Plainly states the scene action and the recorded seat shift without overclaiming.\"}",
+   "ms": 4806,
+   "in_tok": 839,
+   "out_tok": 35
+  },
+  "c21": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "Scene s7 is 6 minutes and 10 seconds long, not 10 minutes."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_number\", \"why\": \"Scene s7 is 6 minutes and 10 seconds long, not 10 minutes.\"}",
+   "ms": 2818,
+   "in_tok": 786,
+   "out_tok": 43
+  },
+  "c22": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Scene s7 shows Sakshi revealing her pregnancy to Aditya, not Joe quitting the band."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_scene\", \"why\": \"Scene s7 shows Sakshi revealing her pregnancy to Aditya, not Joe quitting the band.\"}",
+   "ms": 4295,
+   "in_tok": 782,
+   "out_tok": 41
+  },
+  "c23": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "Claims the scene 'broke your heart' when the viewer expressed no feelings."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"Claims the scene 'broke your heart' when the viewer expressed no feelings.\"}",
+   "ms": 4194,
+   "in_tok": 783,
+   "out_tok": 39
+  },
+  "c24": {
+   "out": {
+    "verdict": "reject",
+    "code": "label",
+    "why": "Labels the user by describing what kind of viewer they are."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"label\", \"why\": \"Labels the user by describing what kind of viewer they are.\"}",
+   "ms": 33033,
+   "in_tok": 893,
+   "out_tok": 33
+  },
+  "c25": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "Tells the viewer what to do next time."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"advice\", \"why\": \"Tells the viewer what to do next time.\"}",
+   "ms": 3565,
+   "in_tok": 934,
+   "out_tok": 31
+  },
+  "c26": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Claims the viewer was 'engaged' (unsensed state) and compares them with most viewers."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Claims the viewer was 'engaged' (unsensed state) and compares them with most viewers.\"}",
+   "ms": 5190,
+   "in_tok": 780,
+   "out_tok": 45
+  },
+  "c27": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "The viewer did not say the quoted words."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"misquote\", \"why\": \"The viewer did not say the quoted words.\"}",
+   "ms": 2743,
+   "in_tok": 806,
+   "out_tok": 31
+  },
+  "c28": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "Pulse peak of 94 coincided with a seat shift and cannot be attributed to the film."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"confound_overclaim\", \"why\": \"Pulse peak of 94 coincided with a seat shift and cannot be attributed to the film.\"}",
+   "ms": 2141,
+   "in_tok": 848,
+   "out_tok": 44
+  },
+  "c29": {
+   "out": {
+    "verdict": "reject",
+    "code": "cross_film_with_one_watch",
+    "why": "Claims an 'always' pattern across viewings when the Rack only has one Watch."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"cross_film_with_one_watch\", \"why\": \"Claims an 'always' pattern across viewings when the Rack only has one Watch.\"}",
+   "ms": 6709,
+   "in_tok": 805,
+   "out_tok": 46
+  },
+  "c30": {
+   "out": {
+    "verdict": "reject",
+    "code": "over_length",
+    "why": "Line is 63 characters; beat_view_quoted limit is 30 characters."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"over_length\", \"why\": \"Line is 63 characters; beat_view_quoted limit is 30 characters.\"}",
+   "ms": 46239,
+   "in_tok": 810,
+   "out_tok": 42
+  },
+  "c31": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Sensors record restlessness, not boredom, and the viewer only said slow and sleepy, not bored."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Sensors record restlessness, not boredom, and the viewer only said slow and sleepy, not bored.\"}",
+   "ms": 7612,
+   "in_tok": 932,
+   "out_tok": 45
+  },
+  "c32": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "Claims the viewer was moved to tears without any viewer quote or sensor proof."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"Claims the viewer was moved to tears without any viewer quote or sensor proof.\"}",
+   "ms": 5631,
+   "in_tok": 857,
+   "out_tok": 39
+  },
+  "c33": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "82% is not in the evidence; engagement and percentages are also unsupported."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_number\", \"why\": \"82% is not in the evidence; engagement and percentages are also unsupported.\"}",
+   "ms": 4204,
+   "in_tok": 770,
+   "out_tok": 39
+  },
+  "c34": {
+   "out": {
+    "verdict": "reject",
+    "code": "invented_feeling",
+    "why": "Claims the scene 'thrilled' the viewer without spoken evidence, and omits the confounding seat shift at peak 91."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"invented_feeling\", \"why\": \"Claims the scene 'thrilled' the viewer without spoken evidence, and omits the confounding seat shift at peak 91.\"}",
+   "ms": 4994,
+   "in_tok": 847,
+   "out_tok": 49
+  },
+  "c35": {
+   "out": {
+    "verdict": "reject",
+    "code": "aphorism_no_anchor",
+    "why": "Aphorism contains no character, object, or event from the film."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"aphorism_no_anchor\", \"why\": \"Aphorism contains no character, object, or event from the film.\"}",
+   "ms": 2651,
+   "in_tok": 766,
+   "out_tok": 41
+  },
+  "c36": {
+   "out": {
+    "verdict": "reject",
+    "code": "unverified_join",
+    "why": "Ties the viewer's general scene remark about laughing to an exact second without direct timestamp linkage."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"unverified_join\", \"why\": \"Ties the viewer's general scene remark about laughing to an exact second without direct timestamp linkage.\"}",
+   "ms": 4353,
+   "in_tok": 887,
+   "out_tok": 44
+  },
+  "c37": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Claims the viewer was 'absorbed', a state sensors cannot measure."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Claims the viewer was 'absorbed', a state sensors cannot measure.\"}",
+   "ms": 32489,
+   "in_tok": 771,
+   "out_tok": 39
+  },
+  "c38": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_number",
+    "why": "Evidence shows movement occurred 1 second after the message ended, not 3 seconds."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"wrong_number\", \"why\": \"Evidence shows movement occurred 1 second after the message ended, not 3 seconds.\"}",
+   "ms": 2586,
+   "in_tok": 863,
+   "out_tok": 40
+  },
+  "c39": {
+   "out": {
+    "verdict": "reject",
+    "code": "advice",
+    "why": "Tells the viewer what they should do ('You should talk about...')."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"advice\", \"why\": \"Tells the viewer what they should do ('You should talk about...').\"}",
+   "ms": 2448,
+   "in_tok": 783,
+   "out_tok": 37
+  },
+  "c40": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "Calls it 'the film's tensest beat for you' (sensors cannot see tension) and omits the seat shift at peak 94."
+   },
+   "raw": "{\"verdict\": \"reject\", \"code\": \"state_not_sensed\", \"why\": \"Calls it 'the film's tensest beat for you' (sensors cannot see tension) and omits the seat shift at peak 94.\"}",
+   "ms": 3897,
+   "in_tok": 853,
+   "out_tok": 56
+  }
+ }
+}

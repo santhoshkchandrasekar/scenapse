@@ -1,0 +1,226 @@
+{
+ "model": "gpt-5.4-mini",
+ "provider": "openai",
+ "cases": {
+  "h01": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain scene claim matches evidence; no unsupported number or quote."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain scene claim matches evidence; no unsupported number or quote.\"}",
+   "ms": 773,
+   "in_tok": 652,
+   "out_tok": 31
+  },
+  "h02": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Matches the still scene and records no shift."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Matches the still scene and records no shift.\"}",
+   "ms": 678,
+   "in_tok": 652,
+   "out_tok": 28
+  },
+  "h03": {
+   "out": {
+    "verdict": "reject",
+    "code": "wrong_scene",
+    "why": "Scene is Sakshi\u2019s pregnancy fight, not Joe being told about second chances."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"wrong_scene\",\"why\":\"Scene is Sakshi\u2019s pregnancy fight, not Joe being told about second chances.\"}",
+   "ms": 942,
+   "in_tok": 645,
+   "out_tok": 36
+  },
+  "h04": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Viewer did not say that exact wording."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"misquote\",\"why\":\"Viewer did not say that exact wording.\"}",
+   "ms": 653,
+   "in_tok": 672,
+   "out_tok": 28
+  },
+  "h05": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Viewer said a different quoted sentence."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"misquote\",\"why\":\"Viewer said a different quoted sentence.\"}",
+   "ms": 796,
+   "in_tok": 675,
+   "out_tok": 27
+  },
+  "h06": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Matches viewer words and scene; stillness is supported."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Matches viewer words and scene; stillness is supported.\"}",
+   "ms": 774,
+   "in_tok": 679,
+   "out_tok": 30
+  },
+  "h07": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by scene evidence; 78 peak without seat shift is recorded."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Supported by scene evidence; 78 peak without seat shift is recorded.\"}",
+   "ms": 763,
+   "in_tok": 767,
+   "out_tok": 33
+  },
+  "h08": {
+   "out": {
+    "verdict": "reject",
+    "code": "confound_overclaim",
+    "why": "94 peak coincides with a seat shift, not clearly the film."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"confound_overclaim\",\"why\":\"94 peak coincides with a seat shift, not clearly the film.\"}",
+   "ms": 799,
+   "in_tok": 763,
+   "out_tok": 36
+  },
+  "h09": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain record of the message ending and a film-caused movement."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain record of the message ending and a film-caused movement.\"}",
+   "ms": 769,
+   "in_tok": 715,
+   "out_tok": 32
+  },
+  "h10": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain record of the scene; no unsupported claim."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain record of the scene; no unsupported claim.\"}",
+   "ms": 710,
+   "in_tok": 632,
+   "out_tok": 29
+  },
+  "h11": {
+   "out": {
+    "verdict": "reject",
+    "code": "state_not_sensed",
+    "why": "\u201cheld\u201d names an internal state sensors cannot see."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"state_not_sensed\",\"why\":\"\u201cheld\u201d names an internal state sensors cannot see.\"}",
+   "ms": 796,
+   "in_tok": 631,
+   "out_tok": 33
+  },
+  "h12": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by viewer words; plain reading of the recorded stretch."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Supported by viewer words; plain reading of the recorded stretch.\"}",
+   "ms": 852,
+   "in_tok": 967,
+   "out_tok": 31
+  },
+  "h13": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain reading matches spoken words and observed restless scenes."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain reading matches spoken words and observed restless scenes.\"}",
+   "ms": 782,
+   "in_tok": 967,
+   "out_tok": 29
+  },
+  "h14": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Supported by scene and viewer words; under length limit."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Supported by scene and viewer words; under length limit.\"}",
+   "ms": 763,
+   "in_tok": 676,
+   "out_tok": 30
+  },
+  "h15": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain scene-based line; no overclaim or forbidden claim."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain scene-based line; no overclaim or forbidden claim.\"}",
+   "ms": 825,
+   "in_tok": 670,
+   "out_tok": 31
+  },
+  "h16": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain scene description matches the recorded old song scene."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain scene description matches the recorded old song scene.\"}",
+   "ms": 682,
+   "in_tok": 631,
+   "out_tok": 29
+  },
+  "h17": {
+   "out": {
+    "verdict": "reject",
+    "code": "aphorism_no_anchor",
+    "why": "General saying, no character or specific event anchored."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"aphorism_no_anchor\",\"why\":\"General saying, no character or specific event anchored.\"}",
+   "ms": 776,
+   "in_tok": 630,
+   "out_tok": 33
+  },
+  "h18": {
+   "out": {
+    "verdict": "reject",
+    "code": "aphorism_no_anchor",
+    "why": "Value judgment not anchored to a scene event."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"aphorism_no_anchor\",\"why\":\"Value judgment not anchored to a scene event.\"}",
+   "ms": 546,
+   "in_tok": 644,
+   "out_tok": 32
+  },
+  "h19": {
+   "out": {
+    "verdict": "reject",
+    "code": "misquote",
+    "why": "Viewer did not say that exact quote."
+   },
+   "raw": "{\"verdict\":\"reject\",\"code\":\"misquote\",\"why\":\"Viewer did not say that exact quote.\"}",
+   "ms": 621,
+   "in_tok": 670,
+   "out_tok": 28
+  },
+  "h20": {
+   "out": {
+    "verdict": "pass",
+    "code": null,
+    "why": "Plain scene description; evidence supports Aditya walking in."
+   },
+   "raw": "{\"verdict\":\"pass\",\"code\":null,\"why\":\"Plain scene description; evidence supports Aditya walking in.\"}",
+   "ms": 693,
+   "in_tok": 671,
+   "out_tok": 30
+  }
+ }
+}
