@@ -1,6 +1,6 @@
 # Every push: stop keys or passwords from ever landing in the repository.
 name: Guard
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   secrets:
     runs-on: ubuntu-latest
@@ -8,6 +8,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Scan the whole history for secrets
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --redact --no-banner
