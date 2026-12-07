@@ -5,5 +5,7 @@
 <script>
 try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}
 // App start: the Room. A link to the landing page with a section hash (e.g. #home) still reaches it.
-location.replace(location.hash ? "landing.html" + location.hash : "room.html");
+// A phone that is not signed in starts on the welcome screen (app-welcome.html) instead.
+var signedIn = false; try { var A = JSON.parse(localStorage.getItem("scenapse-app") || "{}"); signedIn = !!(A.token && A.server); } catch (e) {}
+location.replace(location.hash ? "landing.html" + location.hash : signedIn ? "room.html" : "app-welcome.html");
 </script></head><body></body></html>

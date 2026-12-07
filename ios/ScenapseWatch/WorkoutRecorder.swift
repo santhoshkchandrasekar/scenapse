@@ -8,7 +8,16 @@ import WatchConnectivity
 /// them, and wrist motion at 50 Hz for the AI core's wrist reactions (jolt, hand to face, clap,
 /// tapping along). Every 30 s each stream becomes a CSV file that goes to the iPhone as a
 /// WatchConnectivity file transfer. A file is deleted only once the transfer has finished.
-/// The workout is discarded at the end, so nothing is added to Activity or Workouts.
+/// The workout is discarded at the end, so nothing is added to Workouts. (A running workout session
+/// does count toward the Activity rings; Apple offers no way to read pulse this often without one.)
+///
+/// Built to lose nothing (Dec 7 2026 hardening):
+///   - chunks are numbered by one counter that never restarts, so a watch app that crashed and came
+///     back can never overwrite an earlier chunk on the server.
+///   - a write that fails keeps the readings in memory for the next try.
+///   - if the watch app crashes mid-Watch, watchOS relaunches it and the session is recovered
+///     (recover()); if the session ends by itself while the Watch is still on, a new one starts.
+///   - the session is mirrored to the iPhone, which keeps the iPhone app recording behind a locked screen.
 final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
     static let shared = WorkoutRecorder()
 
@@ -24,6 +33,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
     private var hrQuery: HKAnchoredObjectQuery?
     private var starting = false
     private var lastPulseSent = Date.distantPast
+    private var restarts: [Date] = []    // sessions that ended by themselves and were started again
 
     private let mm = CMMotionManager()
     private let q = DispatchQueue(label: "app.scenapse.watch", qos: .userInitiated)
@@ -38,7 +48,12 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
     // touched on q only
     private let hr = CSVStream(source: "watch", suffix: "-whr", header: WireCSV.hrHeader)
     private let wrist = CSVStream(source: "watch", suffix: "-wrist", header: WireCSV.wristHeader)
-    private var idx = 0
+    /// One counter for every chunk this watch ever writes. It survives restarts, so no number is used twice.
+    private func nextIdx() -> Int {
+        let n = UserDefaults.standard.integer(forKey: "chunkIdx")
+        UserDefaults.standard.set(n + 1, forKey: "chunkIdx")
+        return n
+    }
 
     static let outDir: URL = {
         let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -83,22 +98,48 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
         }
         let b = s.associatedWorkoutBuilder()
         b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: cfg)
+        let t0 = Date()
         s.delegate = self
         b.delegate = self
-        session = s
-        builder = b
-        let t0 = Date()
         s.startActivity(with: t0)
         b.beginCollection(withStart: t0) { _, _ in }
+        attach(session: s, builder: b, from: t0, fresh: true)
+    }
+
+    /// After a crash watchOS relaunches the app and calls handleActiveWorkoutRecovery: take the
+    /// running session back and carry on recording.
+    func recover() {
+        store.recoverActiveWorkoutSession { session, _ in
+            DispatchQueue.main.async {
+                guard let s = session, !self.on else { return }
+                let b = s.associatedWorkoutBuilder()
+                b.dataSource = HKLiveWorkoutDataSource(healthStore: self.store, workoutConfiguration: s.workoutConfiguration)
+                s.delegate = self
+                b.delegate = self
+                self.attach(session: s, builder: b, from: Date(), fresh: false)
+            }
+        }
+    }
+
+    /// Main queue. Everything that hangs off a running session: pulse query, wrist motion, the 30 s timer.
+    private func attach(session s: HKWorkoutSession, builder b: HKLiveWorkoutBuilder, from t0: Date, fresh: Bool) {
+        session = s
+        builder = b
+        // Mirror the session to the iPhone: iOS wakes the iPhone app and keeps it able to record
+        // when the phone locks. Harmless when the iPhone app is not there.
+        s.startMirroringToCompanionDevice { _, _ in }
         startHeartRate(from: t0)
 
         on = true
         note = ""
-        bpm = 0
-        startedAt = t0
-        q.async {
-            self.hr.reset()
-            self.wrist.reset()
+        if fresh { bpm = 0 }
+        startedAt = startedAt ?? t0
+        UserDefaults.standard.set(true, forKey: "wantOn")
+        if fresh {
+            q.async {
+                self.hr.reset()
+                self.wrist.reset()
+            }
         }
         if mm.isAccelerometerAvailable {
             mm.accelerometerUpdateInterval = 0.02   // 50 Hz, as on Wear OS
@@ -128,8 +169,16 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
 
     func stop() {
         guard on else { return }
-        on = false
+        UserDefaults.standard.set(false, forKey: "wantOn")
+        halt()
         startedAt = nil
+        PhoneLink.shared.sendState(false)
+    }
+
+    /// Main queue. Stops the sensors and the session and saves what is in memory.
+    private func halt() {
+        guard on else { return }
+        on = false
         mm.stopAccelerometerUpdates()
         if let qy = hrQuery { store.stop(qy) }
         hrQuery = nil
@@ -144,7 +193,24 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
             self.flush()
             DispatchQueue.main.async { self.sendPending() }
         }
-        PhoneLink.shared.sendState(false)
+    }
+
+    /// Main queue. The session ended or failed without anyone asking (watchOS took it away, another
+    /// workout app started). The Watch is still on: save what we have and start a new session, at
+    /// most 3 times in 10 minutes so a session that cannot run does not loop.
+    private func endedByItself(_ why: String) {
+        let wanted = UserDefaults.standard.bool(forKey: "wantOn")
+        halt()
+        restarts = restarts.filter { Date().timeIntervalSince($0) < 600 }
+        guard wanted, restarts.count < 3 else {
+            startedAt = nil
+            if wanted { note = "The watch stopped recording: " + why }
+            UserDefaults.standard.set(false, forKey: "wantOn")
+            PhoneLink.shared.sendState(false)
+            return
+        }
+        restarts.append(Date())
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.begin() }
     }
 
     // MARK: pulse
@@ -187,11 +253,12 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
     /// idx _ suffix _ start _ end _ rows .csv
     private func flush() {
         for s in [hr, wrist] where s.rows > 0 {
-            let name = "\(String(format: "%05d", idx))_\(s.suffix)_\(s.start)_\(s.end)_\(s.rows).csv"
-            idx += 1
-            let data = (s.header + s.body).data(using: .utf8) ?? Data()
-            try? data.write(to: WorkoutRecorder.outDir.appendingPathComponent(name), options: .atomic)
-            s.reset()
+            guard let data = (s.header + s.body).data(using: .utf8) else { continue }
+            let name = "\(String(format: "%05d", nextIdx()))_\(s.suffix)_\(s.start)_\(s.end)_\(s.rows).csv"
+            // written whole or not at all; if the watch's storage refuses, the readings stay in memory for the next try
+            if (try? data.write(to: WorkoutRecorder.outDir.appendingPathComponent(name), options: .atomic)) != nil {
+                s.reset()
+            }
         }
     }
 
@@ -222,14 +289,13 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
                         from fromState: HKWorkoutSessionState, date: Date) {
         if toState == .ended || toState == .stopped {
-            DispatchQueue.main.async { if self.session === workoutSession { self.stop() } }
+            DispatchQueue.main.async { if self.session === workoutSession { self.endedByItself("the workout session ended") } }
         }
     }
 
     func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
         DispatchQueue.main.async {
-            self.note = "The watch stopped recording: " + error.localizedDescription
-            if self.session === workoutSession { self.stop() }
+            if self.session === workoutSession { self.endedByItself(error.localizedDescription) }
         }
     }
 

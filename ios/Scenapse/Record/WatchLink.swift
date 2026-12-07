@@ -107,7 +107,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
               let idx = (m[WireLink.idx] as? NSNumber)?.intValue,
               let start = (m[WireLink.startMs] as? NSNumber)?.int64Value,
               let end = (m[WireLink.endMs] as? NSNumber)?.int64Value,
-              let rows = (m[WireLink.rows] as? NSNumber)?.intValue else { return }
+              let rows = (m[WireLink.rows] as? NSNumber)?.intValue else {
+            Recorder.park(file.fileURL)   // the watch has let go of it: set it aside, never drop it
+            return
+        }
         lock.lock(); lastPulse = Date(); lock.unlock()
         Recorder.shared.acceptWatchChunk(file: file.fileURL, suffix: suffix, idx: idx, start: start, end: end, rows: rows)
     }

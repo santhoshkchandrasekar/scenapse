@@ -1,0 +1,154 @@
+"""Download pages: one address per thing a visitor can install.
+
+  /get             picks by device: Android phone -> the app, iPhone -> the app, anything else -> everything
+  /get/extension   the Chrome extension (zip from this server + how to load it)
+  /get/android     the Android app and the Wear OS watch app (APK files from this server)
+  /get/ios         the iPhone app (not installable from a website; says so)
+
+Every button, QR code and slide points at these addresses and never at a store or a file. When a
+store listing goes live, set its link in an environment variable and the same address sends people
+there instead; nothing on the site or in print has to change:
+
+  SCENAPSE_STORE_EXTENSION   Chrome Web Store link
+  SCENAPSE_STORE_ANDROID     Google Play link
+  SCENAPSE_STORE_IOS         TestFlight or App Store link
+
+APK files are served from SCENAPSE_DOWNLOADS (default: a "downloads" folder next to backend/):
+scenapse.apk and scenapse-watch.apk. A missing file shows "Coming soon" instead of a broken link.
+"""
+from __future__ import annotations
+
+import html
+import os
+from pathlib import Path
+
+from fastapi import HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+
+import app as core
+
+DOWNLOADS = Path(os.environ.get("SCENAPSE_DOWNLOADS", core.HERE.parent / "downloads"))
+APKS = {"scenapse.apk": "Scenapse.apk", "scenapse-watch.apk": "Scenapse-watch.apk"}
+
+
+def _store(kind: str) -> str:
+    url = os.environ.get("SCENAPSE_STORE_" + kind.upper(), "").strip()
+    return url if url.startswith("https://") else ""
+
+
+def _apk(name: str):
+    f = DOWNLOADS / name
+    return f if f.is_file() else None
+
+
+def _size(f: Path) -> str:
+    return f"{f.stat().st_size / 1_048_576:.0f} MB"
+
+
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#120809">
+<title>Get Scenapse</title><link rel="icon" href="/icons/favicon-32.png"><link rel="stylesheet" href="/shared/fonts.css">
+<style>
+*{box-sizing:border-box}html{background:#120809;color:#F3E3E0;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:400 1rem/1.5 "Instrument Sans",system-ui,sans-serif;
+  background:radial-gradient(120% 70% at 50% -10%,#7A1422 0,#3a0a12 38%,#120809 72%) no-repeat #120809;
+  padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{max-width:920px;margin:0 auto}
+a.home{display:inline-block;color:#F3E3E0;text-decoration:none;font:300 1.35rem/1 "Urbanist",system-ui,sans-serif;letter-spacing:.01em;margin-bottom:clamp(28px,7vw,64px)}
+a.home b{font-weight:300;color:#FFB08E}
+h1{font:700 clamp(2rem,7vw,3.4rem)/1.02 "Bagnard Sans","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+p.sub{margin:0 0 clamp(24px,5vw,44px);color:#E9B3A6;max-width:34em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+section{background:#1c0d0f;border-radius:20px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px}
+h2{font:700 1.3rem/1.15 "Bagnard Sans","Bricolage Grotesque",system-ui,sans-serif;margin:0}
+section p{margin:0;color:#E9B3A6;font-size:.95rem}
+ol{margin:0;padding-left:1.2em;color:#F3E3E0;font-size:.95rem;display:grid;gap:6px}
+code{font:400 .9em "Courier Prime",ui-monospace,monospace;background:#2a1215;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:#C8283E;color:#fff;
+  font-weight:600;text-decoration:none;align-self:flex-start;white-space:nowrap}
+.btn:focus-visible,a.home:focus-visible{outline:2px solid #FFB08E;outline-offset:3px}
+.btn.two{background:none;box-shadow:inset 0 0 0 1.5px #F3E3E0;color:#F3E3E0}
+.soon{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #5c2a30;color:#E9B3A6;align-self:flex-start}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+small{color:#b98a80;font-size:.82rem}
+@media (prefers-reduced-motion:no-preference){section{animation:up .5s both}section:nth-child(2){animation-delay:.06s}section:nth-child(3){animation-delay:.12s}
+  @keyframes up{from{opacity:0;transform:translateY(10px)}}}
+</style></head><body><main>
+<a class="home" href="/" aria-label="Scenapse home">scen<b>apse</b></a>
+<h1>__TITLE__</h1><p class="sub">__SUB__</p><div class="grid">__CARDS__</div>
+</main></body></html>"""
+
+
+def _card_extension() -> str:
+    return """<section id="extension"><h2>Browser extension</h2>
+<p>Keeps your Watch in step with the film on your laptop. Chrome, Edge, Brave or Arc.</p>
+<div class="row"><a class="btn" href="/download/extension.zip" download>Download the extension</a></div>
+<ol><li>Unzip the file. You get a folder named <code>scenapse-extension</code>.</li>
+<li>Open <code>chrome://extensions</code> and switch on Developer mode, top right.</li>
+<li>Press Load unpacked and pick that folder.</li>
+<li>Press the Scenapse button in the toolbar and sign in.</li></ol>
+<small>Installed this way it does not update by itself. Come back here for a newer one.</small></section>"""
+
+
+def _card_android() -> str:
+    phone, watch = _apk("scenapse.apk"), _apk("scenapse-watch.apk")
+    if not phone:
+        return """<section id="android"><h2>Android app</h2><p>Records your Watch from your pocket.</p>
+<span class="soon">Coming soon</span></section>"""
+    w = '<a class="btn two" href="/download/scenapse-watch.apk" download>Watch app</a>' if watch else ""
+    tail = " The watch app installs the same way on a Wear OS watch." if watch else ""
+    return f"""<section id="android"><h2>Android app</h2>
+<p>Records your Watch from your pocket. Android 8 or newer, {_size(phone)}.</p>
+<div class="row"><a class="btn" href="/download/scenapse.apk" download>Download for Android</a>{w}</div>
+<ol><li>Open this page on your Android phone and press Download.</li>
+<li>Open the file. Android asks once to allow installs from your browser: allow it.</li>
+<li>Press Install, then open Scenapse and sign in.</li></ol>
+<small>Updating later: download again and install over it. Nothing is lost.{tail}</small></section>"""
+
+
+def _card_ios() -> str:
+    return """<section id="ios"><h2>iPhone app</h2>
+<p>Apple only allows installs through TestFlight or the App Store, and Scenapse is not there yet.</p>
+<span class="soon">Coming soon</span>
+<small>Until then, the website works in Safari for everything except recording in your pocket.</small></section>"""
+
+
+CARDS = {"extension": _card_extension, "android": _card_android, "ios": _card_ios}
+TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
+          "android": ("Scenapse for Android", "Straight from this site, no store needed."),
+          "ios": ("Scenapse for iPhone", "Not available to install yet."),
+          "all": ("Get Scenapse", "The app records your Watch. The extension keeps it in step with the film.")}
+
+
+def _page(kinds: list, key: str) -> HTMLResponse:
+    title, sub = TITLES[key]
+    body = PAGE.replace("__TITLE__", html.escape(title)).replace("__SUB__", html.escape(sub)) \
+               .replace("__CARDS__", "".join(CARDS[k]() for k in kinds))
+    return HTMLResponse(body, headers={"Cache-Control": "no-store"})
+
+
+def register(app) -> None:
+    @app.get("/get", response_class=HTMLResponse)
+    def get_any(request: Request):
+        ua = request.headers.get("user-agent", "").lower()
+        if "android" in ua:
+            return RedirectResponse("/get/android", status_code=302)
+        if "iphone" in ua or "ipad" in ua:
+            return RedirectResponse("/get/ios", status_code=302)
+        return _page(["extension", "android", "ios"], "all")
+
+    @app.get("/get/{kind}", response_class=HTMLResponse)
+    def get_one(kind: str):
+        if kind not in CARDS:
+            raise HTTPException(404, "Nothing to get at this address.")
+        store = _store(kind)
+        if store:
+            return RedirectResponse(store, status_code=302)
+        return _page([kind], kind)
+
+    @app.get("/download/{name}")
+    def download_apk(name: str):
+        if name not in APKS or not _apk(name):
+            raise HTTPException(404, "This download is not available yet.")
+        return FileResponse(DOWNLOADS / name, media_type="application/vnd.android.package-archive",
+                            filename=APKS[name], headers={"Cache-Control": "no-store"})

@@ -22,8 +22,8 @@ Add Harrish and Pradyuman under Settings > Collaborators so they can pull and pu
 
 In the repository: Settings > Secrets and variables > Actions.
 
-- Secret `FLY_API_TOKEN`: on the laptop run `fly tokens create deploy -a <app name>` and paste the result.
-- Variable (Variables tab) `SCENAPSE_HOST`: the public host without `https://`, for example `scenapse.fly.dev`.
+- Secret `FLY_API_TOKEN`: on the laptop run `fly tokens create deploy -a scenapse` and paste the result.
+- Variable (Variables tab) `SCENAPSE_HOST`: `scenapse.fly.dev`
 
 ## 4. Android signing key (once, keep it forever)
 

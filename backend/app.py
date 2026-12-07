@@ -1051,6 +1051,9 @@ extension_api.register(app)
 # Splice Watches, arming (the double tap) and SpliceCast (added Dec 7 2026, "Map the missing Watch and Splice flows").
 import splice_api  # noqa: E402
 splice_api.register(app)
+# Download pages (/get, /get/extension, /get/android, /get/ios) and APK files served from this site.
+import get_api  # noqa: E402
+get_api.register(app)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():

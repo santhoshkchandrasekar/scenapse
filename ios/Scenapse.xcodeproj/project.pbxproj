@@ -7,49 +7,53 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		01E03D508C68CDEF7DCB394E /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05251AB1A1A882CF2E0CBC1B /* PhoneLink.swift */; };
-		07EC933599C41014CA56A7F9 /* HeadMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = B47233F7768AE7EE6DA835F0 /* HeadMotion.swift */; };
-		327AC689DE3742531AFCF08C /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7AD4B9D631FA180F9905F95 /* Recorder.swift */; };
-		3433801DD2EC0B5EC9B3ED9E /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CE49FCB062AC09DD7F1535D /* WatchLink.swift */; };
-		3A58D90426DAE76A1C528254 /* WireShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = C68A6063F3FBE43532203FB6 /* WireShared.swift */; };
-		40E20479BF30D94338B0933A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2F107772177DE930C036B117 /* Assets.xcassets */; };
-		4B31659E590A1787C0B8CBAF /* PocketView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1649C6678A025587EF99F778 /* PocketView.swift */; };
-		4D1C3902E80E5ADD255317F7 /* WebShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3724B7D72A10167D17597D /* WebShell.swift */; };
-		5323AFAC224765F1160524BE /* ScenapseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5D4CF6334A0490B03DB740 /* ScenapseApp.swift */; };
-		5AC75DD77B51BDF948A35911 /* www in Resources */ = {isa = PBXBuildFile; fileRef = 93C2FD3043A86B589EF34BBF /* www */; };
-		7D4375ED844A2B574908418E /* HeartRateStrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C9C32A7BBB96230B140EB1 /* HeartRateStrap.swift */; };
-		82526EC3E17BE40E930C4003 /* WireShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = C68A6063F3FBE43532203FB6 /* WireShared.swift */; };
-		8A562C559A34FD21A3FFD6F0 /* WireSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F344EDA32E41A2DBC79E89D /* WireSpeech.swift */; };
-		8ABCF762D25FC941C45F9F2C /* KnockDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCF2CE525B8E6C2A13392F2 /* KnockDetector.swift */; };
-		A290168C15A24224A4548EBD /* WorkoutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 712E2C4818F2D260B61C1902 /* WorkoutRecorder.swift */; };
-		A9E116CC41EAEF1B70E18F0E /* Uploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B47EDF57B3ECE40EEBDFB2 /* Uploader.swift */; };
-		AED3D5EBED238BFFB730F2B3 /* ChunkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A0CD285530B16A1A374E37 /* ChunkStore.swift */; };
-		B9516F6FD4F27EEE0BC088B3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1933DCC9B313EEE12C51FD1C /* Assets.xcassets */; };
-		C098BBADFA74CFD4499A7B91 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D76AE46131646131816AD6 /* Keychain.swift */; };
-		D04BB18B1B15192F9DD4DFEE /* ScenapseWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 9CEB5C8DF729228C6B2C22AA /* ScenapseWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		D185899B7CE6F3FC4E8C0468 /* AppSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2064CD105B60D3A1DCA31C7 /* AppSchemeHandler.swift */; };
-		F3C3DC9F4B5BEA5E1ED9645D /* ScenapseWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60039D58AAF934E24DC8BBA /* ScenapseWatchApp.swift */; };
-		F622E3B934740544B0CE3D29 /* WireBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE011FA136A0672B5CD53D82 /* WireBridge.swift */; };
+		105425D6495B791D60798684 /* StayAwakePhoneWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F867DE482271DC92BB163C /* StayAwakePhoneWorkout.swift */; };
+		17822CB2F340DBE41B09A8FD /* StayAwake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2420138932CE7FCA830ED238 /* StayAwake.swift */; };
+		1AA832CDD6950588DE1502B0 /* Uploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4ED61809A12B71352E82877 /* Uploader.swift */; };
+		3414290C8471CDE62096DFAF /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C3AA1BA6E60936602E6763D /* Recorder.swift */; };
+		4F86332FD170C5EADCA73F79 /* ChunkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DC86AAA90C7CBAA1CC4ED9 /* ChunkStore.swift */; };
+		639F58E2C2717873F842E848 /* ScenapseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65E04833249FB7B6919B7DD /* ScenapseApp.swift */; };
+		7166BF23766FDA58242D3F17 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC5DEFCE0347E82828C46A5 /* WatchLink.swift */; };
+		71B21DD7847A82248E47200B /* WireShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74911AAD4D2EB12FE2DB0CBE /* WireShared.swift */; };
+		763392421862B99686166889 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B801E5FABFD60F083C7A00BF /* Assets.xcassets */; };
+		790E5230554EA4172537D01C /* WebShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F74002DBC4A743075A4373 /* WebShell.swift */; };
+		7B5CD8470BB51792E46AC9EB /* HeadMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1865430EBDB722573D93D40A /* HeadMotion.swift */; };
+		984887151C733764E20019F9 /* WireSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33FD7737BD73B56C102193B5 /* WireSpeech.swift */; };
+		98E6195573C5FB9AE67B0090 /* www in Resources */ = {isa = PBXBuildFile; fileRef = 8CD5944BA9ACECD86F6898B5 /* www */; };
+		A3F36AB808F1ADCC81676A42 /* PocketView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB4981CDBE8B994B1BAF769 /* PocketView.swift */; };
+		AF1180C88FF03B068A1C9020 /* WireBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBC59AA22CCF764B9B5D9AF /* WireBridge.swift */; };
+		AFAD827585FF25BFC623C2BE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5C2CE909F50AC8EB845B7962 /* Assets.xcassets */; };
+		C7F753BD3B0BDABA15F69B88 /* ScenapseWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 3AFDCA5F25A8D75E34109D45 /* ScenapseWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D8533C91738416F191958734 /* WireShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74911AAD4D2EB12FE2DB0CBE /* WireShared.swift */; };
+		DD0AD9536492BBD207A92D6F /* WorkoutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA4BE8D53263D0ECFF371A5 /* WorkoutRecorder.swift */; };
+		DD0FB67D0ED5C248CA2C849E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A9EC2655768576732B9B4E /* Keychain.swift */; };
+		E2B1CF3CED8096A2424069ED /* HeartRateStrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA49495C9454CB04B3A0D786 /* HeartRateStrap.swift */; };
+		E6B2DB08032570588368A27D /* ScenapseWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1649925932275B358E8C358C /* ScenapseWatchApp.swift */; };
+		EB439F75C3080EBF72F65E94 /* Backfill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B86BD2D54D8555869C55EC0 /* Backfill.swift */; };
+		EEB46CF5AE6EB013729B5E00 /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49E40F6596F495E1AB17ED3 /* PhoneLink.swift */; };
+		F0716BCEA21940D7DB6A6622 /* KnockDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D263F1B0CA5DE3AF9AEB284 /* KnockDetector.swift */; };
+		F9A51B9D50810A05DF9F4F62 /* AppSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F645137A39ADB08BC8C3001 /* AppSchemeHandler.swift */; };
+		FD8970007B89D93E3B43B977 /* Durable.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5B162458C7074BD4CE5E927 /* Durable.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		B2FBCD99C44F2721DD14D865 /* PBXContainerItemProxy */ = {
+		A7081388109C832AE5B46EB6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = DFB731B8DB0D0FABE795A79B /* Project object */;
+			containerPortal = 0DEA90E5797F3CDD34B3325B /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = F154F26455C71A02616165BE;
+			remoteGlobalIDString = 82529ECEF106EE92FE91B4FB;
 			remoteInfo = ScenapseWatch;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		D6031AA27796CE73A8E3353A /* Embed Watch Content */ = {
+		EB8803317F34857265D9A9A5 /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				D04BB18B1B15192F9DD4DFEE /* ScenapseWatch.app in Embed Watch Content */,
+				C7F753BD3B0BDABA15F69B88 /* ScenapseWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -57,45 +61,49 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		04A0CD285530B16A1A374E37 /* ChunkStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChunkStore.swift; sourceTree = "<group>"; };
-		05251AB1A1A882CF2E0CBC1B /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
-		0F344EDA32E41A2DBC79E89D /* WireSpeech.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireSpeech.swift; sourceTree = "<group>"; };
-		1649C6678A025587EF99F778 /* PocketView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PocketView.swift; sourceTree = "<group>"; };
-		1933DCC9B313EEE12C51FD1C /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		1BB1DEAE39CA2C0A7E30995C /* ScenapseWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ScenapseWatch.entitlements; sourceTree = "<group>"; };
-		1CE49FCB062AC09DD7F1535D /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
-		26C9C32A7BBB96230B140EB1 /* HeartRateStrap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeartRateStrap.swift; sourceTree = "<group>"; };
-		2F107772177DE930C036B117 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		3F0B0D041C328998221C05EB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		434B7A08FF7C3A7BA68E2841 /* Scenapse.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Scenapse.entitlements; sourceTree = "<group>"; };
-		44D76AE46131646131816AD6 /* Keychain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
-		712E2C4818F2D260B61C1902 /* WorkoutRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutRecorder.swift; sourceTree = "<group>"; };
-		93C2FD3043A86B589EF34BBF /* www */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
-		974C1616467AA3B8FEB6C4FA /* Scenapse.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Scenapse.xcconfig; path = Config/Scenapse.xcconfig; sourceTree = "<group>"; };
-		9CEB5C8DF729228C6B2C22AA /* ScenapseWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScenapseWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		9F3724B7D72A10167D17597D /* WebShell.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebShell.swift; sourceTree = "<group>"; };
-		A7B47EDF57B3ECE40EEBDFB2 /* Uploader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
-		B47233F7768AE7EE6DA835F0 /* HeadMotion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeadMotion.swift; sourceTree = "<group>"; };
-		BE011FA136A0672B5CD53D82 /* WireBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireBridge.swift; sourceTree = "<group>"; };
-		BF5D4CF6334A0490B03DB740 /* ScenapseApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScenapseApp.swift; sourceTree = "<group>"; };
-		C2064CD105B60D3A1DCA31C7 /* AppSchemeHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSchemeHandler.swift; sourceTree = "<group>"; };
-		C2514AF41454179B696B5277 /* Scenapse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scenapse.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		C68A6063F3FBE43532203FB6 /* WireShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireShared.swift; sourceTree = "<group>"; };
-		CBCF2CE525B8E6C2A13392F2 /* KnockDetector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KnockDetector.swift; sourceTree = "<group>"; };
-		D7AD4B9D631FA180F9905F95 /* Recorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
-		E073EAEB7A9B7E0374CAC7A2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F60039D58AAF934E24DC8BBA /* ScenapseWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScenapseWatchApp.swift; sourceTree = "<group>"; };
+		061584EEC82370CD3D09A21E /* Scenapse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scenapse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0B86BD2D54D8555869C55EC0 /* Backfill.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Backfill.swift; sourceTree = "<group>"; };
+		1649925932275B358E8C358C /* ScenapseWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScenapseWatchApp.swift; sourceTree = "<group>"; };
+		1865430EBDB722573D93D40A /* HeadMotion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeadMotion.swift; sourceTree = "<group>"; };
+		1AF65711F6D6FA3C29D9E98C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2420138932CE7FCA830ED238 /* StayAwake.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StayAwake.swift; sourceTree = "<group>"; };
+		33FD7737BD73B56C102193B5 /* WireSpeech.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireSpeech.swift; sourceTree = "<group>"; };
+		3784C55E224BAB57E7A9CD1B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3AFDCA5F25A8D75E34109D45 /* ScenapseWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScenapseWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3CA4BE8D53263D0ECFF371A5 /* WorkoutRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutRecorder.swift; sourceTree = "<group>"; };
+		4BBC59AA22CCF764B9B5D9AF /* WireBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireBridge.swift; sourceTree = "<group>"; };
+		4C3AA1BA6E60936602E6763D /* Recorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
+		4F645137A39ADB08BC8C3001 /* AppSchemeHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSchemeHandler.swift; sourceTree = "<group>"; };
+		5C2CE909F50AC8EB845B7962 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6D263F1B0CA5DE3AF9AEB284 /* KnockDetector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KnockDetector.swift; sourceTree = "<group>"; };
+		72A9EC2655768576732B9B4E /* Keychain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		74911AAD4D2EB12FE2DB0CBE /* WireShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WireShared.swift; sourceTree = "<group>"; };
+		7FC5DEFCE0347E82828C46A5 /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		8CD5944BA9ACECD86F6898B5 /* www */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
+		A521785F2C64D1A0349B6480 /* ScenapseWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ScenapseWatch.entitlements; sourceTree = "<group>"; };
+		A8F74002DBC4A743075A4373 /* WebShell.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebShell.swift; sourceTree = "<group>"; };
+		AA32831D6AE8E93405D37DE1 /* Scenapse.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Scenapse.xcconfig; path = Config/Scenapse.xcconfig; sourceTree = "<group>"; };
+		AA49495C9454CB04B3A0D786 /* HeartRateStrap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeartRateStrap.swift; sourceTree = "<group>"; };
+		B1F867DE482271DC92BB163C /* StayAwakePhoneWorkout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StayAwakePhoneWorkout.swift; sourceTree = "<group>"; };
+		B801E5FABFD60F083C7A00BF /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BFB4981CDBE8B994B1BAF769 /* PocketView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PocketView.swift; sourceTree = "<group>"; };
+		C5B162458C7074BD4CE5E927 /* Durable.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Durable.swift; sourceTree = "<group>"; };
+		D0DC86AAA90C7CBAA1CC4ED9 /* ChunkStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChunkStore.swift; sourceTree = "<group>"; };
+		D49E40F6596F495E1AB17ED3 /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
+		D4ED61809A12B71352E82877 /* Uploader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
+		D65E04833249FB7B6919B7DD /* ScenapseApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScenapseApp.swift; sourceTree = "<group>"; };
+		F4261EF391917E038C920D1C /* Scenapse.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Scenapse.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		2B5BFACEE96C2EA7AA815B8D /* Frameworks */ = {
+		C2006DDE463A289CECF876DF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		561565237F5D288CCABC0D3F /* Frameworks */ = {
+		E839E4A4F6E51FC0EBBCDD39 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -105,120 +113,124 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0D5A352BE7B8756937AB5A3B /* Record */ = {
+		08C3FFBAF4957A4A1F7D1248 /* Record */ = {
 			isa = PBXGroup;
 			children = (
-				04A0CD285530B16A1A374E37 /* ChunkStore.swift */,
-				B47233F7768AE7EE6DA835F0 /* HeadMotion.swift */,
-				26C9C32A7BBB96230B140EB1 /* HeartRateStrap.swift */,
-				44D76AE46131646131816AD6 /* Keychain.swift */,
-				CBCF2CE525B8E6C2A13392F2 /* KnockDetector.swift */,
-				D7AD4B9D631FA180F9905F95 /* Recorder.swift */,
-				A7B47EDF57B3ECE40EEBDFB2 /* Uploader.swift */,
-				1CE49FCB062AC09DD7F1535D /* WatchLink.swift */,
+				0B86BD2D54D8555869C55EC0 /* Backfill.swift */,
+				D0DC86AAA90C7CBAA1CC4ED9 /* ChunkStore.swift */,
+				C5B162458C7074BD4CE5E927 /* Durable.swift */,
+				1865430EBDB722573D93D40A /* HeadMotion.swift */,
+				AA49495C9454CB04B3A0D786 /* HeartRateStrap.swift */,
+				72A9EC2655768576732B9B4E /* Keychain.swift */,
+				6D263F1B0CA5DE3AF9AEB284 /* KnockDetector.swift */,
+				4C3AA1BA6E60936602E6763D /* Recorder.swift */,
+				2420138932CE7FCA830ED238 /* StayAwake.swift */,
+				B1F867DE482271DC92BB163C /* StayAwakePhoneWorkout.swift */,
+				D4ED61809A12B71352E82877 /* Uploader.swift */,
+				7FC5DEFCE0347E82828C46A5 /* WatchLink.swift */,
 			);
 			name = Record;
 			path = Record;
 			sourceTree = "<group>";
 		};
-		1B68611B9EB9A3EF61132695 /* Shared */ = {
+		119D11AD4705861863304C01 /* ScenapseWatch */ = {
 			isa = PBXGroup;
 			children = (
-				C68A6063F3FBE43532203FB6 /* WireShared.swift */,
+				5C2CE909F50AC8EB845B7962 /* Assets.xcassets */,
+				1AF65711F6D6FA3C29D9E98C /* Info.plist */,
+				D49E40F6596F495E1AB17ED3 /* PhoneLink.swift */,
+				A521785F2C64D1A0349B6480 /* ScenapseWatch.entitlements */,
+				1649925932275B358E8C358C /* ScenapseWatchApp.swift */,
+				3CA4BE8D53263D0ECFF371A5 /* WorkoutRecorder.swift */,
 			);
-			name = Shared;
-			path = Shared;
+			name = ScenapseWatch;
+			path = ScenapseWatch;
 			sourceTree = "<group>";
 		};
-		32E03887CD6B282C8A0ED024 /* Web */ = {
-			isa = PBXGroup;
-			children = (
-				C2064CD105B60D3A1DCA31C7 /* AppSchemeHandler.swift */,
-				9F3724B7D72A10167D17597D /* WebShell.swift */,
-				BE011FA136A0672B5CD53D82 /* WireBridge.swift */,
-				0F344EDA32E41A2DBC79E89D /* WireSpeech.swift */,
-			);
-			name = Web;
-			path = Web;
-			sourceTree = "<group>";
-		};
-		584977BF444038309D7E2EB3 = {
-			isa = PBXGroup;
-			children = (
-				E265D0CEE81C5C9D0BD5A653 /* Frameworks */,
-				BACDF7ACFF08874E9CD9F36E /* Products */,
-				92E69F87059212B2FB86460F /* Scenapse */,
-				F1CD03E9C9CE61D7569D017A /* ScenapseWatch */,
-				974C1616467AA3B8FEB6C4FA /* Scenapse.xcconfig */,
-			);
-			sourceTree = "<group>";
-		};
-		92E69F87059212B2FB86460F /* Scenapse */ = {
-			isa = PBXGroup;
-			children = (
-				E6179D3CE2A6B83F6194A500 /* App */,
-				0D5A352BE7B8756937AB5A3B /* Record */,
-				1B68611B9EB9A3EF61132695 /* Shared */,
-				32E03887CD6B282C8A0ED024 /* Web */,
-				2F107772177DE930C036B117 /* Assets.xcassets */,
-				E073EAEB7A9B7E0374CAC7A2 /* Info.plist */,
-				434B7A08FF7C3A7BA68E2841 /* Scenapse.entitlements */,
-				93C2FD3043A86B589EF34BBF /* www */,
-			);
-			name = Scenapse;
-			path = Scenapse;
-			sourceTree = "<group>";
-		};
-		BACDF7ACFF08874E9CD9F36E /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				C2514AF41454179B696B5277 /* Scenapse.app */,
-				9CEB5C8DF729228C6B2C22AA /* ScenapseWatch.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		E265D0CEE81C5C9D0BD5A653 /* Frameworks */ = {
+		18CC61215E27AF8024443342 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		E6179D3CE2A6B83F6194A500 /* App */ = {
+		2DBFA162B5A7F036A84FFAB9 /* Web */ = {
 			isa = PBXGroup;
 			children = (
-				1649C6678A025587EF99F778 /* PocketView.swift */,
-				BF5D4CF6334A0490B03DB740 /* ScenapseApp.swift */,
+				4F645137A39ADB08BC8C3001 /* AppSchemeHandler.swift */,
+				A8F74002DBC4A743075A4373 /* WebShell.swift */,
+				4BBC59AA22CCF764B9B5D9AF /* WireBridge.swift */,
+				33FD7737BD73B56C102193B5 /* WireSpeech.swift */,
+			);
+			name = Web;
+			path = Web;
+			sourceTree = "<group>";
+		};
+		38F2CC0DD84EE0AAC6D06E1F = {
+			isa = PBXGroup;
+			children = (
+				18CC61215E27AF8024443342 /* Frameworks */,
+				82C7E436EC58BED86D7767F7 /* Products */,
+				9BC6E9B62533E9FC3F5AF338 /* Scenapse */,
+				119D11AD4705861863304C01 /* ScenapseWatch */,
+				AA32831D6AE8E93405D37DE1 /* Scenapse.xcconfig */,
+			);
+			sourceTree = "<group>";
+		};
+		82C7E436EC58BED86D7767F7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				061584EEC82370CD3D09A21E /* Scenapse.app */,
+				3AFDCA5F25A8D75E34109D45 /* ScenapseWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9BC6E9B62533E9FC3F5AF338 /* Scenapse */ = {
+			isa = PBXGroup;
+			children = (
+				F3B4CE7B48843095C7EC1AFF /* App */,
+				08C3FFBAF4957A4A1F7D1248 /* Record */,
+				BFED7D2BAE9D48A51F476406 /* Shared */,
+				2DBFA162B5A7F036A84FFAB9 /* Web */,
+				B801E5FABFD60F083C7A00BF /* Assets.xcassets */,
+				3784C55E224BAB57E7A9CD1B /* Info.plist */,
+				F4261EF391917E038C920D1C /* Scenapse.entitlements */,
+				8CD5944BA9ACECD86F6898B5 /* www */,
+			);
+			name = Scenapse;
+			path = Scenapse;
+			sourceTree = "<group>";
+		};
+		BFED7D2BAE9D48A51F476406 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				74911AAD4D2EB12FE2DB0CBE /* WireShared.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F3B4CE7B48843095C7EC1AFF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BFB4981CDBE8B994B1BAF769 /* PocketView.swift */,
+				D65E04833249FB7B6919B7DD /* ScenapseApp.swift */,
 			);
 			name = App;
 			path = App;
 			sourceTree = "<group>";
 		};
-		F1CD03E9C9CE61D7569D017A /* ScenapseWatch */ = {
-			isa = PBXGroup;
-			children = (
-				1933DCC9B313EEE12C51FD1C /* Assets.xcassets */,
-				3F0B0D041C328998221C05EB /* Info.plist */,
-				05251AB1A1A882CF2E0CBC1B /* PhoneLink.swift */,
-				1BB1DEAE39CA2C0A7E30995C /* ScenapseWatch.entitlements */,
-				F60039D58AAF934E24DC8BBA /* ScenapseWatchApp.swift */,
-				712E2C4818F2D260B61C1902 /* WorkoutRecorder.swift */,
-			);
-			name = ScenapseWatch;
-			path = ScenapseWatch;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		F154F26455C71A02616165BE /* ScenapseWatch */ = {
+		82529ECEF106EE92FE91B4FB /* ScenapseWatch */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AB01015136DE03E948FC17F2 /* Build configuration list for PBXNativeTarget "ScenapseWatch" */;
+			buildConfigurationList = 2D0D76D4A1A5A9C747A2DE84 /* Build configuration list for PBXNativeTarget "ScenapseWatch" */;
 			buildPhases = (
-				2476BAFAD972CD79EE7E4A83 /* Sources */,
-				2B5BFACEE96C2EA7AA815B8D /* Frameworks */,
-				8BCE6E427ED53307BB363827 /* Resources */,
+				EA0AA63B565E0CB4C8DEAD27 /* Sources */,
+				C2006DDE463A289CECF876DF /* Frameworks */,
+				C54E2F644C58738EF7EFD651 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -226,47 +238,47 @@
 			);
 			name = ScenapseWatch;
 			productName = ScenapseWatch;
-			productReference = 9CEB5C8DF729228C6B2C22AA /* ScenapseWatch.app */;
+			productReference = 3AFDCA5F25A8D75E34109D45 /* ScenapseWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
-		FBB36311460129B10AAFCD03 /* Scenapse */ = {
+		99FFAF71BDA649B5F8FE1FAE /* Scenapse */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CB121FE2237682703C582887 /* Build configuration list for PBXNativeTarget "Scenapse" */;
+			buildConfigurationList = EED3CE6BB4D9FD5CF147DD7D /* Build configuration list for PBXNativeTarget "Scenapse" */;
 			buildPhases = (
-				1AD61439F0889A4FB0897A5C /* Sources */,
-				561565237F5D288CCABC0D3F /* Frameworks */,
-				414A79EB9D71D0545B73D032 /* Resources */,
-				D6031AA27796CE73A8E3353A /* Embed Watch Content */,
+				56A9A9A58BF0B760330485ED /* Sources */,
+				E839E4A4F6E51FC0EBBCDD39 /* Frameworks */,
+				6EEBCA336A82192F832144BB /* Resources */,
+				EB8803317F34857265D9A9A5 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				0632E7377D68783EE2AEA6FF /* PBXTargetDependency */,
+				FFFD47C03310E989C4181C39 /* PBXTargetDependency */,
 			);
 			name = Scenapse;
 			productName = Scenapse;
-			productReference = C2514AF41454179B696B5277 /* Scenapse.app */;
+			productReference = 061584EEC82370CD3D09A21E /* Scenapse.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		DFB731B8DB0D0FABE795A79B /* Project object */ = {
+		0DEA90E5797F3CDD34B3325B /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					F154F26455C71A02616165BE = {
+					82529ECEF106EE92FE91B4FB = {
 						CreatedOnToolsVersion = 16.0;
 					};
-					FBB36311460129B10AAFCD03 = {
+					99FFAF71BDA649B5F8FE1FAE = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
-			buildConfigurationList = 5B08BF707211F62C037F367B /* Build configuration list for PBXProject "Scenapse" */;
+			buildConfigurationList = 826CD7FF46A24F7BE6252B05 /* Build configuration list for PBXProject "Scenapse" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -274,153 +286,92 @@
 				en,
 				Base,
 			);
-			mainGroup = 584977BF444038309D7E2EB3;
+			mainGroup = 38F2CC0DD84EE0AAC6D06E1F;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = BACDF7ACFF08874E9CD9F36E /* Products */;
+			productRefGroup = 82C7E436EC58BED86D7767F7 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				FBB36311460129B10AAFCD03 /* Scenapse */,
-				F154F26455C71A02616165BE /* ScenapseWatch */,
+				99FFAF71BDA649B5F8FE1FAE /* Scenapse */,
+				82529ECEF106EE92FE91B4FB /* ScenapseWatch */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		414A79EB9D71D0545B73D032 /* Resources */ = {
+		6EEBCA336A82192F832144BB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				40E20479BF30D94338B0933A /* Assets.xcassets in Resources */,
-				5AC75DD77B51BDF948A35911 /* www in Resources */,
+				763392421862B99686166889 /* Assets.xcassets in Resources */,
+				98E6195573C5FB9AE67B0090 /* www in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8BCE6E427ED53307BB363827 /* Resources */ = {
+		C54E2F644C58738EF7EFD651 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B9516F6FD4F27EEE0BC088B3 /* Assets.xcassets in Resources */,
+				AFAD827585FF25BFC623C2BE /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1AD61439F0889A4FB0897A5C /* Sources */ = {
+		56A9A9A58BF0B760330485ED /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D185899B7CE6F3FC4E8C0468 /* AppSchemeHandler.swift in Sources */,
-				AED3D5EBED238BFFB730F2B3 /* ChunkStore.swift in Sources */,
-				07EC933599C41014CA56A7F9 /* HeadMotion.swift in Sources */,
-				7D4375ED844A2B574908418E /* HeartRateStrap.swift in Sources */,
-				C098BBADFA74CFD4499A7B91 /* Keychain.swift in Sources */,
-				8ABCF762D25FC941C45F9F2C /* KnockDetector.swift in Sources */,
-				4B31659E590A1787C0B8CBAF /* PocketView.swift in Sources */,
-				327AC689DE3742531AFCF08C /* Recorder.swift in Sources */,
-				5323AFAC224765F1160524BE /* ScenapseApp.swift in Sources */,
-				A9E116CC41EAEF1B70E18F0E /* Uploader.swift in Sources */,
-				3433801DD2EC0B5EC9B3ED9E /* WatchLink.swift in Sources */,
-				4D1C3902E80E5ADD255317F7 /* WebShell.swift in Sources */,
-				F622E3B934740544B0CE3D29 /* WireBridge.swift in Sources */,
-				3A58D90426DAE76A1C528254 /* WireShared.swift in Sources */,
-				8A562C559A34FD21A3FFD6F0 /* WireSpeech.swift in Sources */,
+				F9A51B9D50810A05DF9F4F62 /* AppSchemeHandler.swift in Sources */,
+				EB439F75C3080EBF72F65E94 /* Backfill.swift in Sources */,
+				4F86332FD170C5EADCA73F79 /* ChunkStore.swift in Sources */,
+				FD8970007B89D93E3B43B977 /* Durable.swift in Sources */,
+				7B5CD8470BB51792E46AC9EB /* HeadMotion.swift in Sources */,
+				E2B1CF3CED8096A2424069ED /* HeartRateStrap.swift in Sources */,
+				DD0FB67D0ED5C248CA2C849E /* Keychain.swift in Sources */,
+				F0716BCEA21940D7DB6A6622 /* KnockDetector.swift in Sources */,
+				A3F36AB808F1ADCC81676A42 /* PocketView.swift in Sources */,
+				3414290C8471CDE62096DFAF /* Recorder.swift in Sources */,
+				639F58E2C2717873F842E848 /* ScenapseApp.swift in Sources */,
+				17822CB2F340DBE41B09A8FD /* StayAwake.swift in Sources */,
+				105425D6495B791D60798684 /* StayAwakePhoneWorkout.swift in Sources */,
+				1AA832CDD6950588DE1502B0 /* Uploader.swift in Sources */,
+				7166BF23766FDA58242D3F17 /* WatchLink.swift in Sources */,
+				790E5230554EA4172537D01C /* WebShell.swift in Sources */,
+				AF1180C88FF03B068A1C9020 /* WireBridge.swift in Sources */,
+				71B21DD7847A82248E47200B /* WireShared.swift in Sources */,
+				984887151C733764E20019F9 /* WireSpeech.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2476BAFAD972CD79EE7E4A83 /* Sources */ = {
+		EA0AA63B565E0CB4C8DEAD27 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				01E03D508C68CDEF7DCB394E /* PhoneLink.swift in Sources */,
-				F3C3DC9F4B5BEA5E1ED9645D /* ScenapseWatchApp.swift in Sources */,
-				82526EC3E17BE40E930C4003 /* WireShared.swift in Sources */,
-				A290168C15A24224A4548EBD /* WorkoutRecorder.swift in Sources */,
+				EEB46CF5AE6EB013729B5E00 /* PhoneLink.swift in Sources */,
+				E6B2DB08032570588368A27D /* ScenapseWatchApp.swift in Sources */,
+				D8533C91738416F191958734 /* WireShared.swift in Sources */,
+				DD0AD9536492BBD207A92D6F /* WorkoutRecorder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		0632E7377D68783EE2AEA6FF /* PBXTargetDependency */ = {
+		FFFD47C03310E989C4181C39 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = ScenapseWatch;
-			target = F154F26455C71A02616165BE /* ScenapseWatch */;
-			targetProxy = B2FBCD99C44F2721DD14D865 /* PBXContainerItemProxy */;
+			target = 82529ECEF106EE92FE91B4FB /* ScenapseWatch */;
+			targetProxy = A7081388109C832AE5B46EB6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		2E7A9F4DD89651031D794478 /* Release */ = {
+		02DF69E47BAD395E48DF2184 /* Release */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Scenapse/Scenapse.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_PREVIEWS = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Scenapse/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX)";
-				PRODUCT_NAME = Scenapse;
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		511A0E355D947354FEF6EE5D /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Scenapse/Scenapse.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_PREVIEWS = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Scenapse/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX)";
-				PRODUCT_NAME = Scenapse;
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		9B7D36B1BC90B2232306CD11 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 974C1616467AA3B8FEB6C4FA /* Scenapse.xcconfig */;
+			baseConfigurationReference = AA32831D6AE8E93405D37DE1 /* Scenapse.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -477,9 +428,102 @@
 			};
 			name = Release;
 		};
-		BE6EA002DE959E06CE1394E5 /* Debug */ = {
+		2B61D971EBACA55C24DFDF97 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 974C1616467AA3B8FEB6C4FA /* Scenapse.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Scenapse/Scenapse.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Scenapse/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX)";
+				PRODUCT_NAME = Scenapse;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		2EF770F14E63B29B0A1B6620 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ScenapseWatch/ScenapseWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScenapseWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).watchkitapp";
+				PRODUCT_NAME = ScenapseWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7FCE82597349FEF23A294413 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Scenapse/Scenapse.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Scenapse/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX)";
+				PRODUCT_NAME = Scenapse;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B8067F39239D6E47F5120AF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA32831D6AE8E93405D37DE1 /* Scenapse.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -543,7 +587,7 @@
 			};
 			name = Debug;
 		};
-		E66D17B015DC4F55BA810DA2 /* Debug */ = {
+		F11CBA2153FD6A466D63F13D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -570,65 +614,37 @@
 			};
 			name = Debug;
 		};
-		FC40ABC2F65138B24DF7BA0F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = ScenapseWatch/ScenapseWatch.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_PREVIEWS = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ScenapseWatch/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).watchkitapp";
-				PRODUCT_NAME = ScenapseWatch;
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "watchos watchsimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				VALIDATE_PRODUCT = YES;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		5B08BF707211F62C037F367B /* Build configuration list for PBXProject "Scenapse" */ = {
+		2D0D76D4A1A5A9C747A2DE84 /* Build configuration list for PBXNativeTarget "ScenapseWatch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				BE6EA002DE959E06CE1394E5 /* Debug */,
-				9B7D36B1BC90B2232306CD11 /* Release */,
+				F11CBA2153FD6A466D63F13D /* Debug */,
+				2EF770F14E63B29B0A1B6620 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AB01015136DE03E948FC17F2 /* Build configuration list for PBXNativeTarget "ScenapseWatch" */ = {
+		826CD7FF46A24F7BE6252B05 /* Build configuration list for PBXProject "Scenapse" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				E66D17B015DC4F55BA810DA2 /* Debug */,
-				FC40ABC2F65138B24DF7BA0F /* Release */,
+				B8067F39239D6E47F5120AF2 /* Debug */,
+				02DF69E47BAD395E48DF2184 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CB121FE2237682703C582887 /* Build configuration list for PBXNativeTarget "Scenapse" */ = {
+		EED3CE6BB4D9FD5CF147DD7D /* Build configuration list for PBXNativeTarget "Scenapse" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				511A0E355D947354FEF6EE5D /* Debug */,
-				2E7A9F4DD89651031D794478 /* Release */,
+				7FCE82597349FEF23A294413 /* Debug */,
+				2B61D971EBACA55C24DFDF97 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = DFB731B8DB0D0FABE795A79B /* Project object */;
+	rootObject = 0DEA90E5797F3CDD34B3325B /* Project object */;
 }

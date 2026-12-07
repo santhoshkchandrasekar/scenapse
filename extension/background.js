@@ -5,8 +5,10 @@
 importScripts("sites.js");
 
 // v3 = the Scenapse website the extension links to (V3, published as an Artifact until it has its own address)
-var V3 = "https://claude.ai/artifact/8qWJDetyZ2TBwL3tDTyNho";
-var DEFAULTS = { server: "http://localhost:8000", site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false };
+// Scenapse is hosted: site and server share one address. Both stay settable for local development.
+var LIVE = "https://scenapse.fly.dev";
+var V3 = LIVE;
+var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
 var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
@@ -153,7 +155,7 @@ var handlers = {
   },
   rack: function () { return api("/api/rack?limit=9"); },
   openSite: async function (m) {
-    // The website is V3. While it lives as an Artifact it has one address and no deep links.
+    // The website is V3, served by the same host as the server. An Artifact link (old setting) has no deep links.
     var c = await cfg(), v3 = c.v3 || V3;
     if (/claude\.ai\/artifact\//.test(v3)) { chrome.tabs.create({ url: v3 }); return { ok: true }; }
     var p = typeof m.path === "string" && /^\/(?!\/)[\w\-./?=&#%]*$/.test(m.path) ? m.path : "/room.html";
@@ -320,4 +322,12 @@ chrome.runtime.onInstalled.addListener(function (d) {
   badge(); syncScripts();
   // first run: ask "sign in or create an account" in a tab, the same screen the toolbar button shows
   if (d.reason === "install") chrome.tabs.create({ url: "popup/popup.html?welcome=1" });
+  // 0.3.2 moved the default from a local server to the hosted one. A copy still on the old default
+  // (localhost:8000 or the V3 artifact link) follows it; the sign-in belonged to the old server, so it is cleared.
+  if (d.reason === "update") chrome.storage.local.get(["server", "v3"]).then(function (c) {
+    var ch = {};
+    if (c.server === "http://localhost:8000") { ch.server = LIVE; ch.token = ""; ch.who = ""; ch.name = ""; }
+    if (/claude\.ai\/artifact\//.test(c.v3 || "")) ch.v3 = LIVE;
+    if (Object.keys(ch).length) chrome.storage.local.set(ch).then(function () { statusCache = { at: 0, d: null }; badge(); });
+  });
 });

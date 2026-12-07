@@ -89,6 +89,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
 .taplog{font:400 12px/1.5 var(--mono);color:var(--muted);opacity:.7;white-space:pre-wrap;margin:16px 0 0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.listen .dot{animation:none;opacity:.6}}
 </style>
+<script src="app-config.js" onerror="this.remove()"></script>
 </head>
 <body>
 <div class="top"><a class="back" href="room.html"><span aria-hidden="true">&larr;</span> Room</a><span class="pill" id="who" hidden></span></div>
@@ -98,7 +99,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   <p class="sub">Your iPhone records the Unspoken from your pocket. Motion only, never audio.</p>
   <form id="fIn" class="card" autocomplete="on">
     <label for="srv">Scenapse server</label>
-    <input id="srv" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….trycloudflare.com" enterkeyhint="next">
+    <input id="srv" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://scenapse.fly.dev" enterkeyhint="next">
     <label for="u">ViewerName or email</label>
     <input id="u" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next">
     <label for="pw">Password</label>
@@ -200,6 +201,8 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var VIEWS = ["vIn", "vReady", "vDetect", "vSplice", "vJoin", "vDone"], now = "";
   function view(v) {
+    // Signed out inside the app: the welcome screen holds the sign-in now (app-welcome.html).
+    if (v === "vIn" && native) { location.replace("app-welcome.html#signin"); return; }
     now = v;
     VIEWS.forEach(function (k) { $(k).hidden = k !== v; });
     $("who").textContent = S.who || ""; $("who").hidden = !S.who;
@@ -234,11 +237,11 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
   // ---- sign in ----
-  $("srv").value = S.server || "";
+  $("srv").value = S.server || window.SCENAPSE_SERVER || "";
   $("fIn").addEventListener("submit", async function (e) {
     e.preventDefault(); $("eIn").textContent = "";
     var srv = $("srv").value.trim().replace(/\/+$/, "");
-    if (!/^https:\/\//.test(srv)) { $("eIn").textContent = "The server address starts with https:// (the tunnel address from the laptop)."; return; }
+    if (!/^https:\/\//.test(srv)) { $("eIn").textContent = "The server address starts with https://"; return; }
     S.server = srv; S.token = null;
     $("inBtn").disabled = true;
     try {

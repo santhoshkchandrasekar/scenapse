@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Scenapse · House</title>
+<title>Scenapse</title>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
@@ -1130,7 +1130,7 @@ function route(){const k0=location.hash+"|"+location.pathname,t0=performance.now
  const h=decodeURIComponent(location.hash.replace(/^#/,"")),v=isBooth(h)?"booth":"house",changed=v!==cur,from=cur;
  const apply=()=>{if(from)pos[from]=scrollY;cur=v;for(const k in V)V[k].hidden=k!==v;
   document.body.dataset.view=v;mark(v);
-  document.title="Scenapse \u00B7 "+(v==="booth"?"Booth":"House");
+  document.title="Scenapse";
   const place=h.includes("-")||/^(splices|world|ask|mixtapes|call|saved|critique)$/.test(h);
   if(changed&&!from&&!place)scrollTo(0,0);
   /* a tab change is a cut, and each tab comes back where it was left */

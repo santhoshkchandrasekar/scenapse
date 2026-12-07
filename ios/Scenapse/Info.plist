@@ -33,7 +33,11 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Scenapse runs a short workout session on your Apple Watch during a film so the watch can measure your pulse. The workout is not saved.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Scenapse records head movement from your AirPods during a film. Motion only, never audio.</string>
+	<string>Scenapse records movement during a film: your iPhone in your pocket, and head movement from your AirPods. Motion only, never audio.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Scenapse connects to a heart-rate strap you choose, to record your pulse during a film.</string>
 	<key>NSMicrophoneUsageDescription</key>

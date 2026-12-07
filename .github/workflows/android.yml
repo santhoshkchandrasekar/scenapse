@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -67,3 +68,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "android-$VERSION_NAME" out/*.apk --title "Android $VERSION_NAME" --notes "Install over the existing app. No uninstall needed."
+      - name: Put the new apps on the site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.SIGNING_B64 != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site-and-backend.yml --ref main

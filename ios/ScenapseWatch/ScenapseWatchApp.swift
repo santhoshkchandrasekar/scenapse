@@ -8,6 +8,11 @@ final class WatchDelegate: NSObject, WKApplicationDelegate {
         WorkoutRecorder.shared.authorize()   // the first open asks for Health access, so a later WIRE up starts at once
     }
 
+    /// The app crashed during a Watch and watchOS has started it again: take the workout session back.
+    func handleActiveWorkoutRecovery() {
+        WorkoutRecorder.shared.recover()
+    }
+
     /// WIRE up on the iPhone launches this app with a workout configuration (HealthKit startWatchApp).
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) {
         DispatchQueue.main.async { WorkoutRecorder.shared.start() }

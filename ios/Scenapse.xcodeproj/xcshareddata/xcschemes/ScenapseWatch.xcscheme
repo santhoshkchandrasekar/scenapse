@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F154F26455C71A02616165BE"
+               BlueprintIdentifier = "82529ECEF106EE92FE91B4FB"
                BuildableName = "ScenapseWatch.app"
                BlueprintName = "ScenapseWatch"
                ReferencedContainer = "container:Scenapse.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F154F26455C71A02616165BE"
+            BlueprintIdentifier = "82529ECEF106EE92FE91B4FB"
             BuildableName = "ScenapseWatch.app"
             BlueprintName = "ScenapseWatch"
             ReferencedContainer = "container:Scenapse.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F154F26455C71A02616165BE"
+            BlueprintIdentifier = "82529ECEF106EE92FE91B4FB"
             BuildableName = "ScenapseWatch.app"
             BlueprintName = "ScenapseWatch"
             ReferencedContainer = "container:Scenapse.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F154F26455C71A02616165BE"
+            BlueprintIdentifier = "82529ECEF106EE92FE91B4FB"
             BuildableName = "ScenapseWatch.app"
             BlueprintName = "ScenapseWatch"
             ReferencedContainer = "container:Scenapse.xcodeproj">

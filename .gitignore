@@ -36,3 +36,6 @@ backend/data/
 *.sqlite*
 .DS_Store
 Thumbs.db
+
+# served downloads are fetched at deploy time
+downloads/*.apk

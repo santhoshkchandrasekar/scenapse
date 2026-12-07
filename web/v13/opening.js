@@ -321,9 +321,9 @@ function moveFall(){if(!fall||!FG)return;if(FG.sig!==fsig()){placeFall();return}
   var lt=es(seg(p,0,.35));fall.style.setProperty("--cu",UNC);fall.style.setProperty("--cs",SPC);fall.style.setProperty("--csh",SHC);fall.classList.toggle("landed",p>=.999)}
 
 /* one scroll on page one carries the viewer to page two (and back up from the top of page two) */
-var SN=null;
+var SN=null,GE=-1e9,TS=-1e9;
 function go(to,dd){if(SN)return;var from=scrollY;if(Math.abs(to-from)<2)return;var d=dd||(to>from?1500:1150),s=0;
-  function step(now){if(!s)s=now;var q=Math.min(1,(now-s)/d),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;scrollTo({top:from+(to-from)*e,behavior:"instant"});if(q<1)SN=requestAnimationFrame(step);else SN=null}
+  function step(now){if(!s)s=now;var q=Math.min(1,(now-s)/d),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;scrollTo({top:from+(to-from)*e,behavior:"instant"});if(fall||J)move();if(q<1)SN=requestAnimationFrame(step);else{SN=null;GE=performance.now()}}
   SN=requestAnimationFrame(step)}
 function setupSnap(){
   function down(){return scrollY<stTop()-2}
@@ -337,8 +337,8 @@ function setupSnap(){
   addEventListener("wheel",function(e){if(SN){e.preventDefault();return}
     if(Math.abs(e.deltaY)<1)return;if(snap(e.deltaY>0?1:-1))e.preventDefault()},{passive:false});
   var ty=null;
-  addEventListener("touchstart",function(e){ty=e.touches[0].clientY},{passive:true});
-  addEventListener("touchmove",function(e){if(SN){e.preventDefault();return}if(ty===null)return;var dy=ty-e.touches[0].clientY;
+  addEventListener("touchstart",function(e){ty=SN?null:e.touches[0].clientY;TS=performance.now()},{passive:true});
+  addEventListener("touchmove",function(e){if(SN||performance.now()-GE<350){e.preventDefault();return}if(ty===null||TS<GE){if(e.cancelable&&(down()||up2()||upAt()||down2()!==null))e.preventDefault();return}var dy=ty-e.touches[0].clientY;
     var zd=down()||down2()!==null,zu=up2()||upAt();
     if(zd&&dy>0){e.preventDefault();if(dy>22){ty=null;snap(1)}}else if(zu&&dy<0){e.preventDefault();if(dy<-22){ty=null;snap(-1)}}},{passive:false});
   addEventListener("keydown",function(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
@@ -353,7 +353,7 @@ function setupSnap(){
       if(y>1&&y<a-1){lo=0;hi=a}else if(T!==null&&y>a+1&&y<T-1){lo=a;hi=T}
       else{at=y<=1?0:Math.abs(y-a)<=1?1:T!==null&&Math.abs(y-T)<=14?2:null;rz=false;dir=0;return}
       /* after the screen changed size, go back to the stop the viewer was resting on; otherwise on to where the scroll was heading */
-      var fing=performance.now()-lt<1600,to=rz&&at!==null?[0,a,T][at]:fing&&dir>0?hi:fing&&dir<0?lo:(y-lo<hi-y?lo:hi);rz=false;dir=0;go(to,Math.max(380,Math.min(1100,Math.abs(to-y)*1.7)))}
+      var fing=performance.now()-lt<1600&&TS>GE,to=rz&&at!==null?[0,a,T][at]:fing&&dir>0?hi:fing&&dir<0?lo:(y-lo<hi-y?lo:hi);rz=false;dir=0;go(to,Math.max(380,Math.min(1100,Math.abs(to-y)*1.7)))}
     function arm(){clearTimeout(stl);stl=setTimeout(settle,180)}
     addEventListener("scroll",function(){var y=scrollY;if(!SN&&Math.abs(y-ly)>.5)dir=y>ly?1:-1;ly=y;arm()},{passive:true});
     addEventListener("touchstart",function(){held=true;rz=false;lt=performance.now();clearTimeout(stl)},{passive:true});

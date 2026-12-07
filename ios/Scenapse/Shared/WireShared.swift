@@ -39,10 +39,34 @@ enum WireCSV {
         return String(format: "%.3f", locale: posix, v)
     }
 
+    private static let anchorLock = NSLock()
+    private static var anchor = 0.0          // wall-clock seconds at boot, as last measured
+    private static var reanchors = 0
+
+    /// How many times the clock under the readings had to be measured again (the device slept, or
+    /// the wall clock was corrected). For the recording diary.
+    static var reanchorCount: Int {
+        anchorLock.lock(); defer { anchorLock.unlock() }
+        return reanchors
+    }
+
     /// Wall-clock milliseconds for a Core Motion timestamp (seconds since boot).
+    /// The boot-to-wall-clock offset is measured once and reused, so readings 10 ms apart stay
+    /// exactly 10 ms apart. Core Motion's clock stops while the device sleeps, so when the measured
+    /// offset has moved by more than half a second (a sleep, or a wall-clock correction) it is
+    /// measured again.
     static func epochMs(sinceBoot t: TimeInterval) -> Int64 {
-        let bootToEpoch = Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime
-        return Int64(((t + bootToEpoch) * 1000).rounded())
+        let live = Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime
+        anchorLock.lock()
+        if anchor == 0 {
+            anchor = live
+        } else if abs(live - anchor) > 0.5 {
+            anchor = live
+            reanchors += 1
+        }
+        let a = anchor
+        anchorLock.unlock()
+        return Int64(((t + a) * 1000).rounded())
     }
 
     static func nowMs() -> Int64 { Int64((Date().timeIntervalSince1970 * 1000).rounded()) }
