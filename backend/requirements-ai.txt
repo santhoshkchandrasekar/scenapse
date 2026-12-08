@@ -1,0 +1,5 @@
+# The AI worker only (ai_worker.py). The web server itself never imports these, so it stays small.
+# Versions are the ones the tests in backend/tests_ai passed with on Dec 7 2026 (Python 3.13).
+langgraph==1.2.25
+langchain-openai==1.8.8
+langchain-google-genai==4.5.4

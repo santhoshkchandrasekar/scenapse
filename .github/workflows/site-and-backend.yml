@@ -16,8 +16,12 @@ on:
       - "ios/web-app/**"
       - "ios/tools/copy-web.js"
       - "extension/**"
+      - "ai/agents/**"
+      - "ai/evals/prompts/**"
       - "downloads/**"
       - "tools/**"
+      - "ios/Scenapse/Web/**"
+      - "android/android/app/src/main/java/**"
       - "Dockerfile"
       - "start.sh"
       - "fly.toml"
@@ -27,10 +31,16 @@ on:
       - "web/**"
       - "backend/**"
       - "contracts/**"
+      - "ai/agents/**"
+      - "ai/evals/prompts/**"
       - "android/web-app/**"
       - "ios/web-app/**"
       - "tools/**"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if a freeze is on or a Watch is in progress (type yes)"
+        required: false
 env:
   SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
 concurrency:
@@ -49,17 +59,31 @@ jobs:
       - run: pip install -r backend/requirements.txt pytest httpx
       - name: Backend tests
         run: cd backend && SCENAPSE_DATA="$RUNNER_TEMP/data" python -m pytest -q tests
+      - name: AI flows with a stand-in model (no keys, no network)
+        run: |
+          pip install -r backend/requirements-ai.txt
+          for t in test_flow test_reader test_splice test_extras; do
+            SCENAPSE_DATA="$RUNNER_TEMP/ai-$t" python backend/tests_ai/$t.py
+          done
       - name: API contract (older apps must keep working)
         run: python tools/api_contract.py check
+      - name: Database contract (the live database must survive this code)
+        run: python tools/schema_contract.py check
+      - name: Native contract (screens only call what installed apps have)
+        run: python tools/native_contract.py check
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: Live-update bundles build
         run: node tools/build-app-bundle.js
-      - name: Site smoke test (every page, phone and desktop, plus the app's screens)
+      - name: Live-update bundles check (hashes, screens, no laptop addresses)
+        run: python tools/bundle_check.py
+      - name: Site smoke test (every page and app screen, in Chrome, Safari and Firefox engines; the guard reports)
+        env:
+          BROWSERS: chromium,webkit,firefox
         run: |
           npm i --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit firefox
           node tools/site-smoke.js
   deploy:
     needs: test
@@ -69,18 +93,37 @@ jobs:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - name: Is hosting set up?
+      - name: Is hosting set up, and is deploying allowed right now?
         id: ready
+        env:
+          FREEZE: ${{ vars.DEPLOY_FREEZE }}
+          FORCE: ${{ inputs.force }}
         run: |
-          if [ -n "$FLY_API_TOKEN" ] && [ -f fly.toml ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::Deploy skipped: add the FLY_API_TOKEN secret and fly.toml (docs/SETUP.md)."; fi
+          if [ -z "$FLY_API_TOKEN" ] || [ ! -f fly.toml ]; then
+            echo "::notice::Deploy skipped: add the FLY_API_TOKEN secret and fly.toml (docs/SETUP.md)."; exit 0; fi
+          # Demo days: set the repository variable DEPLOY_FREEZE to 1 and nothing reaches the live site until it is removed.
+          if [ "$FREEZE" = "1" ] && [ "$FORCE" != "yes" ]; then
+            echo "::warning::Deploy skipped: DEPLOY_FREEZE is on. The change is merged and will go live with the first deploy after the freeze."; exit 0; fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: Wait for Watches in progress (a deploy restarts the server for a few seconds)
+        if: steps.ready.outputs.ok == 'true' && env.SCENAPSE_HOST != '' && inputs.force != 'yes'
+        run: |
+          for i in $(seq 1 30); do
+            N=$(curl -sf --max-time 20 "https://$SCENAPSE_HOST/api/health/deep" | python3 -c "import json,sys; print(json.load(sys.stdin)['checks'].get('active_watches', 0))" 2>/dev/null || echo 0)
+            if [ "$N" = "0" ]; then echo "No Watch in progress."; exit 0; fi
+            echo "$N Watch(es) in progress. Waiting a minute ($i of 30)."; sleep 60
+          done
+          echo "::error::A Watch has been in progress for 30 minutes. Deploy held. Re-run this workflow when it ends, or run it by hand with force = yes."
+          exit 1
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.ok == 'true'
         with:
           node-version: 24
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
-        run: node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+        run: |
+          node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+          REQUIRE_HOST=1 python3 tools/bundle_check.py
       - name: Fetch the latest signed Android apps for /get/android
         if: steps.ready.outputs.ok == 'true'
         env:
@@ -96,12 +139,29 @@ jobs:
           ls -la downloads
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.ready.outputs.ok == 'true'
+      - name: Remember what is live now (the way back)
+        if: steps.ready.outputs.ok == 'true'
+        id: prev
+        run: |
+          PREV=$(flyctl machine list --json 2>/dev/null | python3 -c "import json,sys; m=json.load(sys.stdin); print((m[0].get('config') or {}).get('image','') if m else '')" 2>/dev/null || true)
+          echo "image=$PREV" >> "$GITHUB_OUTPUT"
+          echo "Live before this deploy: ${PREV:-unknown}"
       - name: Deploy
         if: steps.ready.outputs.ok == 'true'
         # --ha=false: exactly one machine, always (the volume and SQLite are single-writer)
         run: flyctl deploy --remote-only --ha=false
-      - name: Live check (sign-up, a Watch, a three-person Splice on the real host)
+      - name: Live check (go or no-go, then sign-up, a Watch, a three-person Splice on the real host)
         if: steps.ready.outputs.ok == 'true' && env.SCENAPSE_HOST != ''
+        id: live
         run: |
           pip install requests
-          python tools/e2e_live.py "https://$SCENAPSE_HOST"
+          python tools/preflight.py "https://$SCENAPSE_HOST" --full
+      - name: Roll back (the new version failed its live check)
+        if: failure() && steps.live.conclusion == 'failure' && steps.prev.outputs.image != ''
+        env:
+          PREV: ${{ steps.prev.outputs.image }}
+        run: |
+          echo "::error::The new version failed on the live host. Putting back $PREV."
+          flyctl deploy --image "$PREV" --ha=false
+          sleep 10
+          python tools/preflight.py "https://$SCENAPSE_HOST" || echo "::error::The previous version is back but still not healthy: see docs/RUNBOOK.md."

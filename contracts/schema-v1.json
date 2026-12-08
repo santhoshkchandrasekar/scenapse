@@ -1,0 +1,1042 @@
+{
+ "about": "The database as the last recorded release left it. tools/schema_contract.py builds this, runs the current code on it, and checks nothing is missing. Do not edit by hand.",
+ "sql": [
+  "CREATE TABLE arms(\n  watch_id integer primary key references watches(id),\n  viewer_id integer not null,\n  armed_ms integer not null,\n  how text not null\n)",
+  "CREATE TABLE captions(\n  id integer primary key,\n  watch_id integer not null,\n  media_s real not null,\n  text text not null\n)",
+  "CREATE TABLE chunks(\n  id integer primary key,\n  viewer_id integer not null references viewers(id),\n  watch_id integer references watches(id),\n  device text not null,\n  take text not null,\n  idx integer not null,\n  start_ms integer not null,\n  end_ms integer not null,\n  rows integer not null,\n  path text not null, stream text, seq integer, v integer not null default 0, sha256 text, offset_ms integer, rtt_ms integer,\n  unique(take, idx)\n)",
+  "CREATE TABLE device_status(\n  token_hash text primary key,\n  viewer_id integer not null,\n  device text not null,\n  state text not null default '{}',\n  updated_ms integer not null\n)",
+  "CREATE TABLE events(\n  id integer primary key,\n  watch_id integer not null references watches(id),\n  kind text not null,\n  media_s real,\n  wall_ms integer not null,\n  device text not null,\n  from_s real,\n  rate real,\n  source text not null default 'extension',\n  confidence real\n, seq integer, v integer not null default 0, offset_ms integer, rtt_ms integer)",
+  "CREATE TABLE ext_codes(\n  code_hash text primary key,\n  viewer_id integer not null,\n  created_ms integer not null,\n  used integer not null default 0\n)",
+  "CREATE TABLE films(\n  key text primary key,\n  title text not null,\n  year integer,\n  runtime_s real,\n  kind text not null default 'film',\n  poster text,\n  overview text,\n  tmdb_id integer,\n  imdb_id text,\n  status text not null,\n  steps text not null,\n  trivia text not null default '[]',\n  questions text not null default '[]',\n  subtitle_path text,\n  script_url text,\n  created_ms integer not null,\n  updated_ms integer not null\n)",
+  "CREATE TABLE outbox(\n  id integer primary key,\n  viewer_id integer not null references viewers(id),\n  pseq integer not null,\n  type text not null,\n  v integer not null default 1,\n  watch_id integer,\n  slot text,\n  version text,\n  at integer not null,\n  data text,\n  unique(viewer_id, pseq)\n)",
+  "CREATE TABLE prewatch(\n  id integer primary key,\n  watch_id integer not null,\n  kind text not null,\n  prompt text not null,\n  answer text,\n  wall_ms integer not null\n)",
+  "CREATE TABLE reactions(\n  id integer primary key,\n  watch_id integer not null references watches(id),\n  kind text not null,\n  source text not null,\n  wall_ms integer not null,\n  length_ms integer,\n  strength real,\n  device text not null\n)",
+  "CREATE TABLE sc_cards(\n  id integer primary key,\n  splice_id integer not null references splices(id),\n  asker_id integer not null,\n  target_id integer not null,\n  kind text not null,\n  at_s real,\n  to_s real,\n  text text not null,\n  made_ms integer not null,\n  asked_ms integer\n)",
+  "CREATE TABLE sc_turns(\n  id integer primary key,\n  splice_id integer not null references splices(id),\n  card_id integer references sc_cards(id),\n  asker_id integer not null,\n  answerer_id integer not null,\n  question_text text not null,\n  answer_text text not null,\n  at_s real,\n  started_ms integer,\n  ended_ms integer,\n  created_ms integer not null\n)",
+  "CREATE TABLE signals(\n  id integer primary key,\n  watch_id integer not null,\n  kind text not null,\n  wall_ms integer not null,\n  media_s real,\n  value real,\n  length_ms integer,\n  device text not null\n, seq integer, offset_ms integer, rtt_ms integer)",
+  "CREATE TABLE skips(\n  viewer_id integer not null, device text not null,\n  primary key(viewer_id, device)\n)",
+  "CREATE TABLE splice_members(\n  splice_id integer not null references splices(id),\n  viewer_id integer not null references viewers(id),\n  watch_id integer not null references watches(id),\n  role text not null,\n  joined_ms integer not null,\n  consent_ms integer not null,\n  left_ms integer,\n  skipped_ms integer,\n  primary key(splice_id, viewer_id)\n)",
+  "CREATE TABLE splices(\n  id integer primary key,\n  code text not null unique,\n  host_viewer_id integer not null references viewers(id),\n  host_watch_id integer not null references watches(id),\n  created_ms integer not null,\n  closed_ms integer\n)",
+  "CREATE TABLE tokens(\n  token_hash text primary key,\n  viewer_id integer not null references viewers(id),\n  device text not null,\n  label text not null default '',\n  created_ms integer not null,\n  last_seen_ms integer not null\n)",
+  "CREATE TABLE viewers(\n  id integer primary key,\n  name text not null,\n  watcher_name text not null unique collate nocase,\n  email text not null unique collate nocase,\n  pw_hash text not null,\n  taste text not null default '{}',\n  created_ms integer not null\n)",
+  "CREATE TABLE watches(\n  id integer primary key,\n  viewer_id integer not null references viewers(id),\n  title text not null,\n  url text not null default '',\n  service text not null default '',\n  mode text not null default 'streaming',\n  screen text not null default 'browser',\n  identified_by text not null default 'extension',\n  film_ref text,\n  duration_s real,\n  started_ms integer not null,\n  ended_ms integer\n, splice_id integer, clock_watch_id integer)"
+ ],
+ "tables": {
+  "arms": {
+   "armed_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "how": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   }
+  },
+  "captions": {
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "media_s": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "real"
+   },
+   "text": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "chunks": {
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "end_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "idx": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "offset_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "path": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "rows": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "rtt_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "seq": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "sha256": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "start_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "stream": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "take": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "v": {
+    "default": "0",
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "device_status": {
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "state": {
+    "default": "'{}'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "token_hash": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "text"
+   },
+   "updated_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "events": {
+   "confidence": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "from_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "kind": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "media_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "offset_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "rate": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "rtt_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "seq": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "source": {
+    "default": "'extension'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "v": {
+    "default": "0",
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "wall_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "ext_codes": {
+   "code_hash": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "text"
+   },
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "used": {
+    "default": "0",
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "films": {
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "imdb_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "key": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "text"
+   },
+   "kind": {
+    "default": "'film'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "overview": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "poster": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "questions": {
+    "default": "'[]'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "runtime_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "script_url": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "status": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "steps": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "subtitle_path": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "title": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "tmdb_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "trivia": {
+    "default": "'[]'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "updated_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "year": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "outbox": {
+   "at": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "data": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "pseq": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "slot": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "type": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "v": {
+    "default": "1",
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "version": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "prewatch": {
+   "answer": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "kind": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "prompt": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "wall_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "reactions": {
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "kind": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "length_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "source": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "strength": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "wall_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "sc_cards": {
+   "asked_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "asker_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "at_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "kind": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "made_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "splice_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "target_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "text": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "to_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   }
+  },
+  "sc_turns": {
+   "answer_text": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "answerer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "asker_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "at_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "card_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "ended_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "question_text": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "splice_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "started_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "signals": {
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "kind": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "length_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "media_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "offset_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "rtt_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "seq": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "value": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "wall_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "skips": {
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": true,
+    "type": "text"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": true,
+    "type": "integer"
+   }
+  },
+  "splice_members": {
+   "consent_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "joined_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "left_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "role": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "skipped_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "splice_id": {
+    "default": null,
+    "notnull": true,
+    "pk": true,
+    "type": "integer"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": true,
+    "type": "integer"
+   },
+   "watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "splices": {
+   "closed_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "code": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "host_viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "host_watch_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   }
+  },
+  "tokens": {
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "device": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "label": {
+    "default": "''",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "last_seen_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "token_hash": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "text"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  },
+  "viewers": {
+   "created_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "email": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "name": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "pw_hash": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "taste": {
+    "default": "'{}'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "watcher_name": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   }
+  },
+  "watches": {
+   "clock_watch_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "duration_s": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "real"
+   },
+   "ended_ms": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "film_ref": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "text"
+   },
+   "id": {
+    "default": null,
+    "notnull": false,
+    "pk": true,
+    "type": "integer"
+   },
+   "identified_by": {
+    "default": "'extension'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "mode": {
+    "default": "'streaming'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "screen": {
+    "default": "'browser'",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "service": {
+    "default": "''",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "splice_id": {
+    "default": null,
+    "notnull": false,
+    "pk": false,
+    "type": "integer"
+   },
+   "started_ms": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   },
+   "title": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "url": {
+    "default": "''",
+    "notnull": true,
+    "pk": false,
+    "type": "text"
+   },
+   "viewer_id": {
+    "default": null,
+    "notnull": true,
+    "pk": false,
+    "type": "integer"
+   }
+  }
+ }
+}

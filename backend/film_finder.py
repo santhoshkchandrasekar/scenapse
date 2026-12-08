@@ -259,8 +259,10 @@ def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
             if (FILMS_DIR / key).exists() else None
         if sub:
             put("subtitles", "done", "English, from the library", subtitle_path=str(sub.relative_to(FILMS_DIR)))
-        elif os.environ.get("OPENSUBTITLES_KEY") and info.get("tmdb_id"):
-            put("subtitles", *_opensubtitles(key, info["tmdb_id"]))
+        elif os.environ.get("OPENSUBTITLES_KEY") and (info.get("tmdb_id") or kind == "film"):
+            # by TMDB id when TMDB matched the film, else by title and year (no TMDB token needed)
+            put("subtitles", *_opensubtitles(key, info.get("tmdb_id"), title=info.get("title", title),
+                                             year=info.get("year") or year, runtime_s=info.get("runtime_s") or duration_s))
         else:
             put("subtitles", "missing", "No source connected")
 
@@ -303,25 +305,62 @@ def fmt_runtime(s: float) -> str:
     return f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
 
 
-def _opensubtitles(key: str, tmdb_id: int) -> tuple[str, str]:
+def _last_cue_s(text: str) -> Optional[int]:
+    t = re.findall(r"(\d+):(\d\d):(\d\d)[.,]\d{1,3}\s*-->", text)
+    return max(int(h) * 3600 + int(m) * 60 + int(s) for h, m, s in t) if t else None
+
+
+def _opensubtitles(key: str, tmdb_id: Optional[int] = None, title: Optional[str] = None, year: Optional[int] = None,
+                   runtime_s: Optional[float] = None) -> tuple[str, str]:
+    """English subtitles from OpenSubtitles: by TMDB id, else by title and year. Hearing-impaired files first (their sound
+    cues mark scenes), then the most downloaded. A file whose last line falls far outside the film's running time is the
+    wrong cut and is passed over (at most 3 downloads: the free quota is small)."""
     h = {"Api-Key": os.environ["OPENSUBTITLES_KEY"]}
     try:
-        q = urllib.parse.urlencode({"tmdb_id": tmdb_id, "languages": "en", "hearing_impaired": "include", "order_by": "download_count"})
-        data = _http("https://api.opensubtitles.com/api/v1/subtitles?" + q, h).get("data", [])
+        q = {"languages": "en", "hearing_impaired": "include", "order_by": "download_count", "type": "movie"}
+        if tmdb_id:
+            q["tmdb_id"] = tmdb_id
+        else:
+            q["query"] = title
+            if year:
+                q["year"] = year
+        data = _http("https://api.opensubtitles.com/api/v1/subtitles?" + urllib.parse.urlencode(q), h).get("data", [])
+        if not tmdb_id and title:          # a text search also returns near titles: keep only the film asked for
+            want = norm(title)
+
+            def same(d):
+                fd = d["attributes"].get("feature_details") or {}
+                names = {norm(re.sub(r"^\d{4}\s*-\s*", "", n or "")) for n in (fd.get("title"), fd.get("movie_name"))}
+                try:
+                    near = not year or not fd.get("year") or abs(int(fd["year"]) - int(year)) <= 1
+                except (TypeError, ValueError):
+                    near = True
+                return want in names and near
+            data = [d for d in data if same(d)]
         if not data:
             return "missing", "None in English"
         data.sort(key=lambda d: (not d["attributes"].get("hearing_impaired"), -d["attributes"].get("download_count", 0)))
-        att = data[0]["attributes"]
-        fid = att["files"][0]["file_id"]
-        link = _http("https://api.opensubtitles.com/api/v1/download", {**h, "Content-Type": "application/json"},
-                     json.dumps({"file_id": fid}).encode())["link"]
-        folder = FILMS_DIR / key
-        folder.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(link, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            (folder / "subtitles.srt").write_bytes(r.read())
-        _save(key, subtitle_path=f"{key}/subtitles.srt")
-        return "done", "English, with sound cues" if att.get("hearing_impaired") else "English"
+        for d in data[:3]:
+            att = d["attributes"]
+            if not att.get("files"):
+                continue
+            link = _http("https://api.opensubtitles.com/api/v1/download", {**h, "Content-Type": "application/json"},
+                         json.dumps({"file_id": att["files"][0]["file_id"]}).encode())["link"]
+            req = urllib.request.Request(link, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = r.read(3_000_001)
+            if len(body) > 3_000_000:              # not a subtitle file
+                continue
+            last = _last_cue_s(body.decode("utf-8", "replace"))
+            if runtime_s and last and (last > runtime_s + 180 or last < runtime_s - 30 * 60):
+                log.info("film finder: subtitle file ends at %ss, film runs %ss: another cut, next file", last, runtime_s)
+                continue
+            folder = FILMS_DIR / key
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "subtitles.srt").write_bytes(body)
+            _save(key, subtitle_path=f"{key}/subtitles.srt")
+            return "done", "English, with sound cues" if att.get("hearing_impaired") else "English"
+        return "missing", "No file matched this cut"
     except Exception as e:
         log.warning("film finder: OpenSubtitles failed: %s", e)
         return "missing", "Service did not answer"

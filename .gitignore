@@ -39,3 +39,6 @@ Thumbs.db
 
 # served downloads are fetched at deploy time
 downloads/*.apk
+
+# run outputs of the agents stay local
+ai/agents/runs/

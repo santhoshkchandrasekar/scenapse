@@ -1,6 +1,8 @@
 # Scenapse on Fly.io: one small Machine, one volume. Fits in the Free plan ($5 of usage a month), always on.
 app = "scenapse"
 primary_region = "ewr"
+# The AI worker loads its libraries on first use; swap keeps the 256 MB machine from running out.
+swap_size_mb = 512
 
 [build]
 

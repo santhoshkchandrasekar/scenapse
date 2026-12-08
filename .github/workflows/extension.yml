@@ -4,7 +4,7 @@ name: Extension
 on:
   push:
     branches: [main]
-    paths: ["extension/**", ".github/workflows/extension.yml"]
+    paths: ["extension/**", "tools/extension-smoke.js", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
   pull_request:
     paths: ["extension/**"]
   workflow_dispatch:
@@ -22,6 +22,15 @@ jobs:
         # manifest.json keeps a three-part version (0.3.1). The store needs every upload to be
         # higher than the last, so CI adds the run number as a fourth part: 0.3.1.57
         run: node tools/stamp-extension.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Smoke test (loads in Chromium, popup draws, survives a service worker shutdown)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          node tools/extension-smoke.js
+          rm -rf node_modules
       - name: Zip
         run: cd extension && zip -qr ../scenapse-extension.zip . -x "README.md" "*.src.html" "*.py"
       - uses: actions/upload-artifact@v4

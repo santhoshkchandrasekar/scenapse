@@ -48,6 +48,18 @@ def upload(phone, watch_id, t0, t1, bursts, take):
     assert r.json()["watch_id"] == watch_id
 
 
+def voice_problems(q):
+    """The shared voice gate when ai-core sits next to the backend, else its question rules in short."""
+    import pathlib, re
+    for up in pathlib.Path(__file__).resolve().parents:
+        if (up / "ai-core" / "agents" / "voice_gate.py").exists():
+            sys.path.insert(0, str(up / "ai-core" / "agents"))
+            import voice_gate
+            return voice_gate.check_question(q)
+    bad = re.search(r"\b(body|moved|still|shift\w*|moments?)\b|\d", q, re.I)
+    return [bad.group(0)] if bad or q.count("?") != 1 else []
+
+
 def test_single_watch_double_tap():
     ext, phone = person("Ana Solo", "ana.solo")
     w = c.post("/api/watches", json={"title": "Sintel", "media_s": 0}, headers=H(ext)).json()
@@ -125,7 +137,8 @@ def test_splice_end_to_end():
     about_dev = [x for h in hands.values() for x in h if x["about"]["name"] == "Dev"]
     moved = sorted(x["at_s"] for x in about_dev if x["kind"] == "moved")
     assert len(moved) == 2 and abs(moved[0] - 120) <= 20 and abs(moved[1] - 540) <= 20, about_dev
-    assert any("2:" in x["text"] for x in about_dev)
+    for x in texts:                                                        # Santhosh's voice rules: no body, no digits, one open question
+        assert voice_problems(x) == [], (x, voice_problems(x))
     still = [x for h in hands.values() for x in h if x["kind"] == "still"]
     assert still, "a long still stretch should become a card"
 
@@ -141,6 +154,22 @@ def test_splice_end_to_end():
     assert free["answerer"]["name"] == "Santhosh"
     assert len(c.get(f"/api/splices/{sp['id']}/turns", headers=H(d_ph)).json()) == 2
     assert c.get(f"/api/splices/{sp['id']}/cards", headers=H(s_ph)).json()["cards"][0]["asked"] in (True, False)
+
+    # the agents' questions arrive later: every unasked card is swapped for them, the asked one stays
+    ids = {x["about"]["name"]: x["about"]["viewer_id"] for h in hands.values() for x in h}
+    sid = t["asker"]["viewer_id"]
+    ai = [{"asker_id": sid, "target_id": ids["Dev"], "text": "Dev, what did the last scene leave you with?"},
+          {"asker_id": ids["Dev"], "target_id": ids["Tara"], "text": "Tara, which line stayed with you?"},
+          {"asker_id": ids["Tara"], "target_id": sid, "text": "Santhosh, what would you change about the ending?"}]
+    real, splice_api._ai_questions = splice_api._ai_questions, (lambda con, s: ai)
+    try:
+        now = {n: c.get(f"/api/splices/{sp['id']}/cards", headers=H(tk)).json()["cards"] for n, tk in
+               [("S", s_ph), ("D", d_ph), ("T", t_ph)]}
+    finally:
+        splice_api._ai_questions = real
+    assert [x["text"] for x in now["D"]] == ["Tara, which line stayed with you?"]
+    assert {x["text"] for x in now["S"]} == {card["text"], "Dev, what did the last scene leave you with?"}
+    assert [x["asked"] for x in now["S"] if x["text"] == card["text"]] == [True]
 
     web = c.post("/api/signin", json={"who": "dev.r", "password": "longenough"}).json()["token"]
     cas = c.get(f"/api/watches/{dev_w['id']}/cassette", headers=H(web)).json()

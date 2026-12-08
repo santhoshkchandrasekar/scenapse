@@ -1,0 +1,125 @@
+{
+ "title": "Tears of Steel",
+ "aliases": [
+  "Tears of Steel - Blender Foundation",
+  "Tears of Steel Open Movie"
+ ],
+ "year": 2012,
+ "runtime_s": 734,
+ "built": "2026-11-21 (field test map); JSON 2026-12-07",
+ "source": "English captions of the Blender Foundation upload (youtube R6MlUcmOul8, 12:14) plus 16 checked frames: /mnt/project-files/enthra/field-test/tears-of-steel-scene-map.md",
+ "timing": "dialogue exact to the second; boundaries without dialogue good to about 5 s",
+ "coverage": [
+  [
+   0,
+   734
+  ]
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "t0": "0:00:00",
+   "t1": "0:00:50",
+   "label": "The bridge",
+   "ref": "the breakup on the bridge",
+   "film_side": "Thom and Celia break up on a bridge in old Amsterdam."
+  },
+  {
+   "id": "s2",
+   "t0": "0:00:50",
+   "t1": "0:01:57",
+   "label": "Future Amsterdam",
+   "ref": "the first look at future Amsterdam",
+   "film_side": "A robot's memory is synced. Years later, a ship hangs over a wrecked Amsterdam, seen through a sniper's sights."
+  },
+  {
+   "id": "s3",
+   "t0": "0:01:57",
+   "t1": "0:03:11",
+   "label": "The sniper and Thom",
+   "ref": "the quiet talk with the sniper",
+   "film_side": "A quiet talk between the sniper and an older Thom, who says the past was not his fault."
+  },
+  {
+   "id": "s4",
+   "t0": "0:03:11",
+   "t1": "0:04:10",
+   "label": "Robot Celia appears",
+   "ref": "the scramble when robot Celia appears",
+   "film_side": "A countdown and a scramble, then the robot Celia appears and the crew spots her."
+  },
+  {
+   "id": "s5",
+   "t0": "0:04:10",
+   "t1": "0:04:52",
+   "label": "Before the take",
+   "ref": "the set-up before the take",
+   "film_side": "The crew gets ready for the take, with no dialogue."
+  },
+  {
+   "id": "s6",
+   "t0": "0:04:52",
+   "t1": "0:06:13",
+   "label": "The re-enactment",
+   "ref": "the re-enactment of the breakup",
+   "film_side": "The crew restages the old breakup on the bridge to reach Celia. Thom fumbles his lines until someone calls cut."
+  },
+  {
+   "id": "s7",
+   "t0": "0:06:13",
+   "t1": "0:06:50",
+   "label": "Celia confronts Thom",
+   "ref": "Celia's confrontation with Thom",
+   "film_side": "The robot Celia confronts Thom, tells him he broke her heart and threatens to crush him. He apologises."
+  },
+  {
+   "id": "s8",
+   "t0": "0:06:50",
+   "t1": "0:07:10",
+   "label": "Out of time",
+   "ref": "the call that they are out of time",
+   "film_side": "The crew calls it a good ad-lib, then realises they are out of time."
+  },
+  {
+   "id": "s9",
+   "t0": "0:07:10",
+   "t1": "0:08:38",
+   "label": "The battle",
+   "ref": "the battle with the robots",
+   "film_side": "A battle with the robots, almost without dialogue, until someone calls to abort."
+  },
+  {
+   "id": "s10",
+   "t0": "0:08:38",
+   "t1": "0:09:19",
+   "label": "Celia accepts",
+   "ref": "the ending where Celia accepts",
+   "film_side": "Thom tells Celia the world has changed and maybe they can change too. She accepts, and her memory overwrite completes."
+  },
+  {
+   "id": "s11",
+   "t0": "0:09:19",
+   "t1": "0:09:48",
+   "label": "The coda",
+   "ref": "the coda",
+   "film_side": "A closing exchange about the lesson to be learned."
+  },
+  {
+   "id": "s12",
+   "t0": "0:09:48",
+   "t1": "0:11:46",
+   "label": "Credits",
+   "ref": "the credits",
+   "film_side": "The end credits.",
+   "credits": true
+  },
+  {
+   "id": "s13",
+   "t0": "0:11:46",
+   "t1": "0:12:14",
+   "label": "After the credits",
+   "ref": "the scene after the credits",
+   "film_side": "A short scene with robots after the credits, then black."
+  }
+ ]
+}

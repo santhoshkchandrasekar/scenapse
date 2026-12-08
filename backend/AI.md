@@ -1,0 +1,168 @@
+# Scenapse AI routes (contract for V3, the apps and the extension)
+
+Version: Dec 7 2026. Everything here is additive to `contracts/api-v1.json`. Code: `ai_api.py` (routes), `ai_adapter.py`
+(recordings to agent inputs), `ai_runner.py` + `ai_worker.py` (the agents run in their own process), `ai_store.py` (tables).
+The agents themselves live in `ai/agents` (their own `API.md` describes them).
+
+## Rules that hold for every route
+
+- Sign-in: a website token (`Authorization: Bearer ...`). The phone apps trade their token at `POST /api/app/web-token`,
+  as live.js already does. Phone, watch and extension tokens get 403.
+- Nothing here blocks for long. Slow work is a job: the route answers with a `status`, the result arrives later.
+  Either poll the same GET every 3 to 5 s while the status is `queued`, `running`, `thinking` or `reading_film`,
+  or follow `GET /v1/events?after=<cursor>` and re-read when an event names the slot (table at the end).
+- A line is shown only if it cleared every check. A line that did not is **never sent**: you get a count (`withheld`),
+  not the text. Show nothing in that place. Never fall back to sample text in live mode: a sample line would be read as
+  the viewer's own.
+- Every line object has the same shape: `{line, stat, unit, footing, overdub}`. `line` holds no numbers and no sensor
+  words; the measurement is `stat` + `unit` (a duration, a count or a film-clock time), meant for the small tag.
+  `footing` is `known | seen | said | mixed | unclear`. `overdub: true` means the line is a reading of the body with no
+  words from the viewer behind it: show the Overdub affordance there.
+- AI off (no keys, switched off, or a provider out of credit): statuses read `off`, `POST /api/booth/asks` answers 503
+  with a sentence to show. `GET /api/ai/status` says why: `{on, why: on|off|no_keys|agents_missing|no_credit|fake, worker, caps}`.
+- Daily caps per viewer (429 with a sentence to show): 6 REelVIEWs, 40 Introspect questions, 30 Booth asks, 10 each of
+  Room line, Splice lines, Mixtapes, calls, and 4 film reads.
+
+## After a Watch: Introspect, then the REelVIEW
+
+```
+Watch ends
+  POST /api/watches/{id}/introspect/next        -> question 1, at once ("What stayed with you?")
+  POST /api/watches/{id}/introspect/answer      {n, answer, declined}   -> the next question, or done
+  ... at most 5 questions; two empty answers in a row end it ...
+  POST /api/watches/{id}/introspect/end         {skipped}                (the viewer closes it, or skips it)
+The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
+  GET  /api/watches/{id}/reelview               -> status + playback
+```
+
+**Introspect object** (all four routes return it):
+
+```
+{watch_id, status: not_started | open | thinking | done | skipped, done: bool, of_at_most: 5, ai,
+ turn:  {n, question, about, answer, declined, answered} | null,      // the question on screen now
+ turns: [same, oldest first]}
+```
+
+- `about` is the scene the question is about (a scene label), or null for question 1. Show it small above the question.
+- `answer` takes the viewer's words exactly as typed or spoken (up to 2000 characters). Send `declined: true` with an
+  empty answer for "pass".
+- `POST answer` waits up to 20 s for the next question. If it returns `status: "thinking"` with `turn: null`, poll
+  `GET /api/watches/{id}/introspect` (or wait for `view.updated`, slot `introspect`).
+- Repeating a POST is safe (double taps, retries): nothing is asked or stored twice.
+- 409 "The Watch is still running." if the Watch has not ended.
+
+**REelVIEW object** (`GET` and `POST /api/watches/{id}/reelview`):
+
+```
+{watch_id, status, playback | null, version | null, ai, retry_at_ms?, error?, queued?, why_not?}
+```
+
+| status | meaning | show |
+|---|---|---|
+| `recording` | the Watch is still running | nothing yet |
+| `waiting_introspect` | the Introspect has not ended | the Introspect |
+| `reading_film` | the film's scene map is being read from its subtitles | "Reading the film" |
+| `queued`, `running` | being written | "Writing" |
+| `ready` | every line cleared | playback |
+| `partial` | some lines were withheld; they are tried once more at `retry_at_ms` | playback as it is |
+| `updating` | a newer version is being written (an Overdub, or the retry) | current playback |
+| `no_scenes` | no scene map and no subtitle file for this film | "No scene map for this film yet" |
+| `no_body`, `no_recorded_scenes` | no phone recording, or none during mapped scenes | "Nothing was recorded" |
+| `failed` | the job failed (`error`: timeout, no_credit, provider, worker) | a retry button: `POST` the same path |
+| `off` | AI is off | nothing |
+| `none` | nothing written yet (a cap was reached, or the job was never queued) | a button: `POST` the same path |
+
+`POST` writes it again only if something changed (new words, a new recording): otherwise `queued: false`,
+`why_not: "unchanged"`.
+
+**playback** (also at `cassette.playback` in `GET /api/watches/{id}/cassette`), `format: "scenapse.reelview/1"`:
+
+```
+{format, version, made_ms,
+ film:  {title, minutes, watched: [from, to]},            // film-clock strings "H:MM:SS"
+ head:  line | null,                                      // the cassette's headline
+ rack_line: line | null,                                  // only on a viewer's first Watch
+ beats: [{id, kind: "quoted" | "unsaid", at_s, t, scene_id, scene, words, ...line}],
+ scenes:[{id, t, t0_s, t1_s, label, film_side, reading: {id, span, ...line} | null}],
+ spoken:[{scene_id, words}],                              // the viewer's own words, placed on scenes
+ withheld: 0,                                             // lines not shown
+ notes: [...],                                            // plain caveats to show small ("no pulse recorded")
+ by: {version, rewrites}}
+```
+
+- A `quoted` beat carries the viewer's `words` (exact) plus the line written beside them. An `unsaid` beat is a place the
+  body marked and the viewer never mentioned: `words` is null.
+- `scenes` lists every scene that was watched and recorded, in order; at most a few carry a `reading`.
+- `film_side` may be null or empty (a stretch without dialogue in a film mapped from subtitles): show the label only.
+- The cassette's `record.spoken` is now `{from: "introspect", answers: [{n, question, answer, scenes}]}` for a single Watch.
+
+**Overdub**: `POST /api/watches/{id}/overdub {line_id, words}` where `line_id` is a beat's or reading's `id`. The words
+are kept exactly, that place and the headline are written again, and the status goes `updating` then `ready`.
+It returns `{ok, queued, why_not}`.
+
+## Booth
+
+- `POST /api/booth/asks {question, scope: "watch" | "rack", watch_id?}` waits up to 30 s, then returns the ask.
+  `scope: "watch"` is the Booth attached to one cassette and needs `watch_id`.
+- `GET /api/booth/asks/{id}`, `GET /api/booth/asks?saved=true`, `POST /api/booth/asks/{id}/save {saved}`.
+
+```
+{id, question, scope, watch_id, status: queued | running | answered | withheld | failed, saved, created_ms, done_ms,
+ answer: {action: answer | partial | decline, line, stat, unit, evidence: [...], note} | null}
+```
+
+`decline` is a real answer (it says what is missing): show it. `withheld` means the answer did not clear the checks:
+show "The Booth has nothing it can stand behind for that one." Evidence cards: `[{scene, scene_id, at}]` for a Watch,
+`[{film, scene, what}]` for the Rack. 422 when there is nothing to ask about yet (no scene map, empty Rack).
+
+- `GET /api/booth/mixtapes` -> `{status: too_few | queued | ready | off, watches, tapes: [{id: still | before | last,
+  title, title_by, basis, tracks: [{film, title, a, b, at, scene, did, quote}]}]}` (a, b, at in film minutes: V3's MIX
+  shape). Needs two Watches of mapped films.
+- `GET /api/booth/call?film_ref=scn:<key>` (or `?title=`) -> `{status: reading_film | no_scenes | too_few | watched |
+  queued | ready | off, marks: [{k: talk | song | loud, a, b, c, basis: {held_in, of, places}}], reason}` (V3's CALLS
+  shape). Marks appear only when a kind of scene has held this viewer in two films or more, on a Rack of at least 3
+  Watches. Otherwise `marks` is empty and `reason` says why: show the empty state, never a guess.
+
+## Room and House
+
+- `GET /api/rack/line` -> `{status: too_few | queued | ready | withheld | off, watches, line: {line, stat, unit,
+  evidence} | null}`. With one Watch, use that Watch's `playback.rack_line`.
+- `GET /api/splices/{id}/lines` (members only) -> `{status: recording | no_scenes | queued | ready | partial | off,
+  version, lines: {headline: line, syncs: [{at, line}], asyncs: [{at, line}], splicecast: [{for, about, question}]}}`.
+  Written per member: "You" is the caller. In `splicecast`, `for` asks the question and `about` is who it is meant for.
+  The host's lines are written by themselves within about a minute of the film ending. On the server,
+  `ai_api.splicecast_questions(con, splice_row)` returns those questions as `[{asker_id, target_id, text}]` (empty until
+  they exist) for dealing SpliceCast cards.
+
+## Events (`GET /v1/events`)
+
+| type | slot | when | then read |
+|---|---|---|---|
+| `view.updated` | `introspect` | a question was asked, answered, or the Introspect ended | `GET .../introspect` |
+| `cassette.ready` | `reelview` | a REelVIEW version was stored (`data.final`, `data.withheld`) | `GET .../reelview` |
+| `view.updated` | `booth` | an ask finished (`data.ask_id`, `data.status`) | `GET /api/booth/asks/{id}` |
+| `view.updated` | `booth.mixtapes`, `booth.call` | Mixtapes or a call were stored | the same GET |
+| `view.updated` | `rack.line` | the Room line was stored | `GET /api/rack/line` |
+| `view.updated` | `splice.lines` | Splice lines were stored (`data.splice_id`) | `GET /api/splices/{id}/lines` |
+
+## Which films work
+
+A film needs a scene map. Three ship in `films/scenes/` (Tears of Steel whole film, Rock On from 0:46 to 1:40, The
+Conjuring around its 12 jump scares). For any other film the film finder fetches English subtitles (OpenSubtitles, by
+title and year), and the Film Reader turns them into a scene map once, as soon as a Watch of that film starts. That map
+then serves every viewer. With no subtitle file the status is `no_scenes` and the AI stays quiet for that film.
+
+## Server settings
+
+| variable | default | meaning |
+|---|---|---|
+| `OPENAI_API_KEY`, `GEMINI_API_KEY` | none | both needed, else AI is off (`no_keys`) |
+| `OPENSUBTITLES_KEY` | none | lets the film finder fetch subtitles |
+| `SCENAPSE_AGENTS` | `../ai/agents` | where the agents folder is |
+| `SCENAPSE_AI` | on | `off` switches all AI off |
+| `SCENAPSE_AI_IDLE_S` | 600 | the worker process exits after this long with no work |
+| `SCENAPSE_AI_PER_HOUR` | 150 | jobs per hour for the whole server |
+| `SCENAPSE_AI_FAKE` | unset | `1` uses a stand-in model (tests) |
+
+Cost: `python ai_usage.py 7` prints jobs, model calls, tokens and known dollars per kind of work for the last 7 days.
+Tests: `tests_ai/README.md`.

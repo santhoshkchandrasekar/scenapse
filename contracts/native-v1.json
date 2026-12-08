@@ -1,0 +1,92 @@
+{
+  "about": "What each native level of the phone apps promises to the screens: methods the screens may call and events they may wait for. Written by tools/native_contract.py update. Never edit a shipped level by hand.",
+  "levels": {
+    "1": {
+      "android": {
+        "WireRecorder": {
+          "events": [
+            "knock",
+            "knockEnd",
+            "link",
+            "status"
+          ],
+          "methods": [
+            "armKnock",
+            "batteryStatus",
+            "bodySources",
+            "disarmKnock",
+            "forgetHeartRate",
+            "healthLog",
+            "knockLog",
+            "openBatterySettings",
+            "requestBatteryExemption",
+            "scanHeartRate",
+            "setArmed",
+            "setHeartRate",
+            "shareHealthLog",
+            "shareKnockLog",
+            "start",
+            "status",
+            "stop",
+            "takeLaunchLink"
+          ]
+        },
+        "WireSpeech": {
+          "events": [
+            "end",
+            "error",
+            "result"
+          ],
+          "methods": [
+            "abort",
+            "available",
+            "start",
+            "stop"
+          ]
+        }
+      },
+      "ios": {
+        "WireRecorder": {
+          "events": [
+            "knock",
+            "knockEnd",
+            "link",
+            "status"
+          ],
+          "methods": [
+            "armKnock",
+            "batteryStatus",
+            "bodySources",
+            "disarmKnock",
+            "forgetHeartRate",
+            "knockLog",
+            "openBatterySettings",
+            "openSettings",
+            "scanHeartRate",
+            "setArmed",
+            "setHeartRate",
+            "shareKnockLog",
+            "start",
+            "status",
+            "stop",
+            "takeLaunchLink",
+            "watchStatus"
+          ]
+        },
+        "WireSpeech": {
+          "events": [
+            "end",
+            "error",
+            "result"
+          ],
+          "methods": [
+            "abort",
+            "available",
+            "start",
+            "stop"
+          ]
+        }
+      }
+    }
+  }
+}
