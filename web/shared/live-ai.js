@@ -66,6 +66,8 @@ var PLAIN = { no_scenes: "No scene map for this film yet", no_body: "Nothing was
 var pollT = 0, last = null;
 function stateHTML(v) {
  var s = v.status;
+ if (s === "waiting_phone") return '<div class="lai-build" role="status">' + REELS + '<p class="rv-need big">Waiting for your phone</p><p class="lai-small">Your REelVIEW is built as soon as the recording arrives. It will be on your Rack when it is ready.</p></div>';
+ if (v.later && (s === "off" || s === "none" || s === "no_scenes" || s === "failed")) return '<div class="lai-build" role="status">' + REELS + '<p class="rv-need big">Your <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span> is being built</p><p class="lai-small">' + (s === "off" ? CANNOT + " " : "") + 'It will be on your Rack when it is ready.</p></div>';
  if (WAIT[s]) return '<div class="lai-build" role="status">' + REELS + '<p class="rv-need big">Your <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span> is being built</p><p class="lai-stage lai-wait">' + WAIT[s] + '<i></i><i></i><i></i></p><p class="lai-small">This takes a few minutes. It will be on your Rack when it is ready.</p></div>';
  if (PLAIN[s]) return '<p class="rv-need big">' + PLAIN[s] + "</p>";
  if (s === "failed") return '<p class="rv-need big">' + (v.error === "no_credit" || v.error === "provider" ? CANNOT : "The REelVIEW could not be written.") + '</p><p><button type="button" class="sc-btn lai-again">Try again</button></p>';
@@ -80,6 +82,14 @@ function paint(v) {
  box.__lai = h; box.innerHTML = h;
  var b = box.querySelector(".lai-again");
  if (b) b.onclick = function () { b.disabled = true; L.api("/api/watches/" + v.watch_id + "/reelview", { method: "POST" }).then(function () { check(v.watch_id); }, function (e) { box.__lai = ""; box.innerHTML = '<p class="rv-need big">' + esc(e.message) + "</p>"; }); };
+}
+/* once per cassette, under its REelVIEW: who wrote it */
+function aiLine(wid) {
+ if (!(W.SCREEL_DATA && W.SCREEL_DATA.live && W.SCREEL_DATA.wid === wid)) return;
+ var sec = D.getElementById("sec-r"), c = sec && sec.querySelector(".cred"); if (!c || sec.querySelector(".lai-by")) return;
+ var p = D.createElement("p"); p.className = "lai-by"; p.textContent = "Written by AI from your Watch. It can be wrong.";
+ p.style.cssText = "margin:8px 0 0;font:400 13.5px/1.45 var(--body);color:var(--mut)";
+ c.parentNode.insertBefore(p, c.nextSibling);
 }
 function busyTyping() { var a = D.activeElement; return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !!a.value; }
 function check(wid) {
@@ -96,7 +106,8 @@ function check(wid) {
    if (seen !== mark && !busyTyping()) { try { W.sessionStorage.setItem(k, mark); } catch (x) {} location.reload(); return v; }
   }
   if (!pb) paint(v);
-  var s = v.status, wait = WAIT[s] ? 4000 : s === "waiting_introspect" ? 9000 : s === "partial" && v.retry_at_ms ? Math.max(5000, Math.min(600000, v.retry_at_ms - Date.now() + 4000)) : 0;
+  aiLine(wid);
+  var s = v.status, wait = WAIT[s] ? 4000 : s === "waiting_introspect" ? 9000 : s === "waiting_phone" ? 15000 : v.later && !pb ? 30000 : s === "partial" && v.retry_at_ms ? Math.max(5000, Math.min(600000, v.retry_at_ms - Date.now() + 4000)) : 0;
   var ow = odWatch(wid, v); if (ow) wait = wait ? Math.min(wait, ow) : ow;
   if (wait && !D.hidden) pollT = setTimeout(function () { check(wid); }, wait);
   return v;
@@ -222,6 +233,6 @@ function hook() {
 hook();
 var here = widOf(pageFilm());
 if (here && /cassette\.html/.test(location.pathname)) L.ready(function () { css(); check(here); });
-D.addEventListener("visibilitychange", function () { if (!D.hidden && here && last && (WAIT[last.status] || last.status === "waiting_introspect")) check(here); });
+D.addEventListener("visibilitychange", function () { if (!D.hidden && here && last && (WAIT[last.status] || last.status === "waiting_introspect" || last.status === "waiting_phone" || last.later)) check(here); });
 W.ScenapseLiveAI = { reelData: reelData, check: check, overdub: overdub, tag: tag };
 })(window);

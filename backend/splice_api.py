@@ -20,10 +20,12 @@ from __future__ import annotations
 import csv
 import io
 import math
+import os
 import secrets
+import time
 from typing import Literal, Optional
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -96,6 +98,8 @@ def _init():
             con.execute("alter table watches add column splice_id integer")
         if "clock_watch_id" not in cols:      # a friend's Watch follows the host's film clock
             con.execute("alter table watches add column clock_watch_id integer")
+        if "removed_ms" not in {r[1] for r in con.execute("pragma table_info(splice_members)")}:
+            con.execute("alter table splice_members add column removed_ms integer")     # the host took this person out
     core.SCOPES["phone"] |= {"arm", "go", "splice", "splicecast", "app.web"}
     core.SCOPES["ext"] |= {"go"}
 
@@ -191,10 +195,35 @@ def _splice_json(con, s, viewer_id: int) -> dict:
             "host": {"viewer_id": s["host_viewer_id"], "name": _name(con, s["host_viewer_id"])},
             "you_are_host": s["host_viewer_id"] == viewer_id,
             "members": [{"viewer_id": m["viewer_id"], "name": _name(con, m["viewer_id"]), "role": m["role"],
-                         "you": m["viewer_id"] == viewer_id,
+                         "you": m["viewer_id"] == viewer_id, "joined_ms": m["joined_ms"],
                          "armed": bool(con.execute("select 1 from arms where watch_id=?", (m["watch_id"],)).fetchone()),
                          "skipped": m["skipped_ms"] is not None} for m in ms],
             "film_over": hw["ended_ms"] is not None}
+
+
+# A code is 4 letters so it can be read across a room, which also makes it guessable. So wrong codes are counted:
+# 8 in 10 minutes per viewer, 40 per address (a dorm shares one). Right codes cost nothing. At that rate the whole
+# space takes one account about half a year, and the host sees every join and can remove it.
+CODE_MISSES, CODE_MISSES_ADDR, CODE_MISS_S = 8, 40, 600
+APP_WEB_LIFE_MS = int(float(os.environ.get("SCENAPSE_APP_WEB_TOKEN_MIN", "60")) * 60_000)
+
+
+def _miss_keys(me, request) -> list:
+    return [(f"splice-code:v:{me.viewer_id}", CODE_MISSES), (f"splice-code:ip:{core.client_ip(request)}", CODE_MISSES_ADDR)]
+
+
+def _code_gate(me, request) -> None:
+    """Refuse before looking the code up, so a locked-out guesser learns nothing from the answer."""
+    t = time.time()
+    for key, n in _miss_keys(me, request):
+        if len([x for x in core._HITS.get(key, []) if t - x < CODE_MISS_S]) >= n:
+            raise HTTPException(429, "Too many wrong codes. Wait ten minutes, or scan the QR.")
+
+
+def _code_miss(me, request) -> None:
+    t = time.time()
+    for key, _ in _miss_keys(me, request):
+        core._HITS[key] = [x for x in core._HITS.get(key, []) if t - x < CODE_MISS_S] + [t]
 
 
 def _new_code(con) -> str:
@@ -435,8 +464,14 @@ def register(app):
         """The phone app shows the V3 site inside it. Its phone token stays write-only (a leaked one can't
         read reviews), so the app trades it for a website sign-in for those pages: same rules as signing in
         on the website (12 hours idle). Call it when the app opens the site; keep the token in memory."""
+        if me.device == "web":
+            raise HTTPException(403, "Only the Scenapse app can ask for this.")
         with core.db() as con:
-            return {"token": core.issue_token(con, me.viewer_id, "web", "Scenapse app"), "idle_ms": core.TOKEN_IDLE_MS["web"]}
+            # one at a time per phone sign-in, an hour at most, gone when the phone signs out: a leaked phone token can
+            # no longer be turned into a website sign-in that outlives it
+            con.execute("delete from tokens where parent_hash=?", (me.token_hash,))
+            tok = core.issue_token(con, me.viewer_id, "web", "Scenapse app", parent_hash=me.token_hash, life_ms=APP_WEB_LIFE_MS)
+            return {"token": tok, "idle_ms": APP_WEB_LIFE_MS, "expires_ms": core.now_ms() + APP_WEB_LIFE_MS}
 
     @app.get("/join/{code}", response_class=HTMLResponse)
     def join_page(code: str):
@@ -490,21 +525,25 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
             return _splice_json(con, s, me.viewer_id)
 
     @app.get("/api/splices/code/{code}")
-    def preview(code: str, me: core.Me = Depends(core.scoped("splice"))):
+    def preview(code: str, request: Request, me: core.Me = Depends(core.scoped("splice"))):
         """What the join screen shows before the friend agrees: film, host, who is in."""
+        _code_gate(me, request)
         with core.db() as con:
             s = con.execute("select * from splices where code=? and closed_ms is null", (code.upper(),)).fetchone()
             if not s:
+                _code_miss(me, request)
                 raise HTTPException(404, "That code isn't open. Ask for the QR again.")
             d = _splice_json(con, s, me.viewer_id)
             d.pop("code"), d.pop("join_path")
             return d
 
     @app.post("/api/splices/join")
-    def join(b: Join, me: core.Me = Depends(core.scoped("splice"))):
+    def join(b: Join, request: Request, me: core.Me = Depends(core.scoped("splice"))):
+        _code_gate(me, request)
         with core.db() as con:
             s = con.execute("select * from splices where code=? and closed_ms is null", (b.code.upper(),)).fetchone()
             if not s:
+                _code_miss(me, request)
                 raise HTTPException(404, "That code isn't open. Ask for the QR again.")
             hw = con.execute("select * from watches where id=?", (s["host_watch_id"],)).fetchone()
             if hw["ended_ms"] is not None:
@@ -512,6 +551,8 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
             old = con.execute("select * from splice_members where splice_id=? and viewer_id=?", (s["id"], me.viewer_id)).fetchone()
             if old and old["left_ms"] is None:
                 return {"splice": _splice_json(con, s, me.viewer_id), "current_watch": core.current_watch(con, me.viewer_id)}
+            if old and old["removed_ms"] is not None:
+                raise HTTPException(403, "The host took you out of this Splice.")
             if not b.consent:
                 raise HTTPException(422, "Agree to share your Reel and your SpliceCast words with this Splice first.")
             if len(_members(con, s)) >= MAX_MEMBERS:
@@ -528,6 +569,9 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
                 _copy_event(con, cur.lastrowid, dict(e))
             con.execute("insert or replace into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
                         "values(?,?,?,?,?,?)", (s["id"], me.viewer_id, cur.lastrowid, "friend", t, t))
+            # the host is told of every join (members[].joined_ms shows it on the phone; this reaches the website too)
+            core.publish(con, s["host_viewer_id"], "view.updated", watch_id=s["host_watch_id"], slot="splice.members",
+                         data={"splice_id": s["id"], "joined": {"viewer_id": me.viewer_id, "name": _name(con, me.viewer_id)}})
             return {"splice": _splice_json(con, s, me.viewer_id), "current_watch": core.current_watch(con, me.viewer_id)}
 
     @app.get("/api/splices/{splice_id}")
@@ -548,6 +592,25 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
             con.execute("update splice_members set skipped_ms=? where splice_id=? and viewer_id=? and left_ms is null",
                         (core.now_ms(), splice_id, b.viewer_id))
             return _go(con, s["host_watch_id"], me.viewer_id)
+
+    @app.post("/api/splices/{splice_id}/remove")
+    def remove(splice_id: int, b: SkipMember, me: core.Me = Depends(core.scoped("splice"))):
+        """The host takes someone out (a stranger who guessed the code, a wrong tap). Their Reel and SpliceCast words
+        come off the Splice, they see nothing more of it, and the code will not let them back in."""
+        with core.db() as con:
+            s = con.execute("select * from splices where id=?", (splice_id,)).fetchone()
+            if not s or s["host_viewer_id"] != me.viewer_id:
+                raise HTTPException(403, "Only the host can take someone out.")
+            if b.viewer_id == me.viewer_id:
+                raise HTTPException(409, "The host can't leave their own Splice.")
+            m = _member(con, splice_id, b.viewer_id)
+            t = core.now_ms()
+            con.execute("update splice_members set left_ms=?, removed_ms=? where splice_id=? and viewer_id=?", (t, t, splice_id, b.viewer_id))
+            con.execute("delete from sc_turns where splice_id=? and (answerer_id=? or asker_id=?)", (splice_id, b.viewer_id, b.viewer_id))
+            w = con.execute("select * from watches where id=? and ended_ms is null", (m["watch_id"],)).fetchone()
+            if w:
+                core.close_watch(con, w, min(t, core.last_activity(con, w)))
+            return _splice_json(con, s, me.viewer_id)
 
     @app.post("/api/splices/{splice_id}/leave")
     def leave(splice_id: int, me: core.Me = Depends(core.scoped("splice"))):

@@ -22,7 +22,10 @@
   }
   function poll() {
     if (!tok) return;
-    call("/api/me").then(function (d) { check(d.devices); }).catch(function () {});
+    // An answer that was asked for with another account's sign-in (this tab made a new account while the request was
+    // on its way) is dropped: the last person's devices must never stamp the new person's rows.
+    var asked = tok;
+    call("/api/me").then(function (d) { if (asked === tok) check(d.devices); }).catch(function () {});
   }
   function startPolling() { clearInterval(pollT); pollT = setInterval(poll, 2000); poll(); }
 
@@ -114,6 +117,7 @@
     },
     // A new account starts clean: nothing the last account's devices checked in carries over.
     signup: function (b) { b.device = "web"; return call("/api/signup", b).then(function (d) { keep(d.token); seen = {}; appPhone = false; startPolling(); appPhoneToken(b.viewer_name || b.watcher_name, b.password); return d; }); },
+    rename: function (w) { return call("/api/me/viewer-name", { viewer_name: w }); },
     signin: function (who, pw) { return call("/api/signin", { who: who, password: pw, device: "web" }).then(function (d) { keep(d.token); return d; }); },
     taste: function (t) { if (tok) call("/api/me/taste", t).catch(function () {}); },
     skip: function (k) { if (tok) call("/api/devices/skip", { device: k }).catch(function () {}); },
@@ -146,7 +150,7 @@
         hint(row, [el2]);
       } else if (k === "watch") {
         if (window.scenapseSkip) window.scenapseSkip("watch");
-        row.querySelector("small").textContent = "The watch app is not built yet. Skipped for now.";
+        row.querySelector("small").textContent = "Pairs through the phone app. Skipped for now.";
       }
     }
   };

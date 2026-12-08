@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Support · Scenapse</title>
+<meta name="description" content="Get help or send feedback to the Scenapse team.">
+<meta name="theme-color" content="#120809">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<script>(function(){var l=null;try{l=localStorage.getItem("scenapse-lights")}catch(e){}
+var on=l==="1"||(l===null&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
+if(on)document.documentElement.setAttribute("data-lights","on")})();</script>
+<script>(function(){try{var m=location.hash.match(/(?:^#|&)wt=([A-Za-z0-9_-]{20,200})/);
+if(m){sessionStorage.setItem("scenapse-web-token",m[1]);history.replaceState(null,"",location.pathname+location.search)}
+var a=new URLSearchParams(location.search).get("app")||sessionStorage.getItem("scenapse-app");
+var back={android:"https://localhost/app-record.html",ios:"scenapse://app/app-record.html"}[a];if(!back)return;sessionStorage.setItem("scenapse-app",a);
+document.addEventListener("DOMContentLoaded",function(){var n=document.querySelector("header.top nav");if(!n)return;
+var l=document.createElement("a");l.href=back;l.textContent="Back to Scenapse";l.className="btn ghost";l.style.minHeight="40px";n.insertBefore(l,n.firstChild);
+var h=document.querySelector("header.top a.home");if(h)h.href=back})}catch(e){}})();</script>
+<style>
+@font-face{font-family:"Sc Text";src:url(/fonts/instrument-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Sc Display";src:url(/fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#120809;--card:#1B0D0F;--fg:#F3E3E0;--muted:#C9B1AD;--line:rgba(243,227,224,.16);--accent:#FF8E9B;--btn:#C8283E;--btn-fg:#FFF4F2;--ok:#8FD6A8;--bad:#FF9C8A;--field:#0A0405}
+:root[data-lights="on"]{--bg:#F5DDD2;--card:#FBF2EC;--fg:#2A0A10;--muted:#5E3D37;--line:rgba(42,10,16,.2);--accent:#A31A2E;--btn:#B01E34;--btn-fg:#FFF4F2;--ok:#17603A;--bad:#A3210F;--field:#FFFDFB}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Sc Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:0 max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px;border-radius:8px;z-index:9}
+header.top{max-width:720px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+header.top a.home{font:700 20px/1 "Sc Display",system-ui,sans-serif;letter-spacing:.01em;color:var(--fg);text-decoration:none}
+header.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;justify-content:flex-end}
+@media (max-width:430px){header.top nav{gap:12px;font-size:14px}}
+main{max-width:720px;margin:0 auto}
+h1{font:700 clamp(30px,6vw,44px)/1.08 "Sc Display",system-ui,sans-serif;margin:40px 0 8px;letter-spacing:-.01em}
+h2{font:700 22px/1.25 "Sc Display",system-ui,sans-serif;margin:40px 0 8px}
+h3{font-size:17px;margin:24px 0 4px}
+p,li{max-width:68ch}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lede{font-size:19px;color:var(--fg)}
+.muted{color:var(--muted);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.draft{border-left:4px solid var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:650}
+.scroll{overflow-x:auto}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px}
+textarea{min-height:140px;resize:vertical}
+button,.btn{font:650 16px/1 "Sc Text",system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid transparent;background:var(--btn);color:var(--btn-fg);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+button[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.check{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;align-items:start;margin:14px 0;font-weight:400}
+.check input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--btn)}
+.check b{font-weight:650}.check span{grid-column:2;color:var(--muted);font-size:15px}
+.msg{min-height:1.6em;margin:12px 0 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+footer{max-width:720px;margin:56px auto 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="/" aria-label="Scenapse home">Scenapse</a>
+<nav aria-label="Help and legal"><a href="/account">Account</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>
+<main id="main">
+
+<h1>Support</h1>
+<p class="lede">Tell us what broke, what confused you, or what you wish Scenapse did. The builder reads every message.</p>
+<form id="f" class="card" novalidate>
+<label for="kind">What is it about?</label>
+<select id="kind"><option value="bug">Something is broken</option><option value="idea">An idea or a wish</option><option value="privacy">My data or privacy</option><option value="other">Something else</option></select>
+<label for="text">Your message</label>
+<textarea id="text" required maxlength="4000" aria-describedby="hint"></textarea>
+<p class="muted" id="hint">For a bug: what you did, what you expected, and what happened. No passwords, please.</p>
+<div id="cwrap"><label for="contact">Email, if you want an answer</label><input id="contact" type="email" autocomplete="email"></div>
+<div class="row"><button type="submit" id="send">Send</button></div>
+<p class="msg" id="m" role="status" aria-live="polite"></p>
+</form>
+<h2>Quick answers</h2>
+<h3>I forgot my password</h3><p><a href="/reset">Reset it here.</a></p>
+<h3>I want a copy of my data, or to delete my account</h3><p>Both are in <a href="/account">Account</a>. If you cannot sign in, write to us from your account's email address.</p>
+<h3>What exactly is recorded?</h3><p>Motion readings, and your pulse if you connect a watch, during a Watch only. Never sound or video. The <a href="/privacy">Privacy Policy</a> lists everything.</p>
+<h3>Write to us directly</h3><p><a href="{{SUPPORT_HREF}}">{{SUPPORT_EMAIL}}</a></p>
+
+</main>
+<footer><span>Scenapse, a student project at Northeastern University</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><a href="{{SUPPORT_HREF}}">Contact</a></footer>
+<script>var KEY="scenapse-web-token";
+function tok(){try{return sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch(e){return null}}
+function keep(t){try{sessionStorage.setItem(KEY,t)}catch(e){}}
+function drop(){try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(e){}}
+async function call(path,body,method){var h={"Content-Type":"application/json"};if(tok())h.Authorization="Bearer "+tok();
+ var r=await fetch(path,{method:method||(body?"POST":"GET"),headers:h,body:body?JSON.stringify(body):undefined});
+ var d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok){var er=new Error((d&&(d.error||(d.detail&&d.detail[0]&&d.detail[0].msg)))||"Something went wrong ("+r.status+"). Try again.");er.status=r.status;throw er}
+ return d}
+function say(id,text,kind){var m=document.getElementById(id);m.textContent=text;m.className="msg "+(kind||"")}
+function $(id){return document.getElementById(id)}
+if(tok())$("cwrap").hidden=true;
+var q=new URLSearchParams(location.search);if(q.get("kind"))$("kind").value=q.get("kind");
+$("f").addEventListener("submit",function(e){e.preventDefault();var t=$("text").value.trim();
+ if(t.length<2){say("m","Write a few words first.","bad");$("text").focus();return}
+ $("send").disabled=true;say("m","Sending\u2026");
+ call("/api/feedback",{text:t,kind:$("kind").value,contact:$("contact").value.trim(),page:(q.get("from")||document.referrer||"").slice(0,200),surface:q.get("surface")||"web"})
+ .then(function(){$("f").reset();say("m","Sent. Thank you.","ok")},function(er){say("m",er.message,"bad")}).then(function(){$("send").disabled=false})});</script>
+</body>
+</html>

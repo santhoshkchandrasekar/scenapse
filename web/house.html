@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<script src="shared/guard.js"></script>
+<meta name="scenapse-build" content="V3 seq 99">
+<script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
@@ -766,7 +767,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 </style>
 
 <script src="shared/loader.js" data-cover></script>
-<script src="shared/tabs.js"></script>
+<script src="shared/tabs.js"></script><script src="shared/swipe.js"></script>
 <header id="appbar" data-page="house"></header>
 <main class="hb">
 <div class="view" id="house" aria-label="House">
@@ -919,7 +920,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 </main>
 <script src="shared/appbar.js"></script>
 <script src="shared/kit.js"></script>
-<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
+<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
 <script>
 /* Scenapse Reels for the House and the Booth.
    The spiral is the Reelview's own: r = 50 + 49·θ/2π, three turns, starting at the top,

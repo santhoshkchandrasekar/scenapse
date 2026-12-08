@@ -8,7 +8,7 @@ importScripts("sites.js");
 // Scenapse is hosted: site and server share one address. Both stay settable for local development.
 var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
-var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false };
+var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
 var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
@@ -22,11 +22,30 @@ async function api(path, opt) {
   var r = await fetch(base(c) + path, { method: opt.method || (opt.body ? "POST" : "GET"), headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
   var d = null; try { d = await r.json(); } catch (e) {}
   if (!r.ok) {
-    if (r.status === 401 && c.token && !opt.noAuth) { await chrome.storage.local.set({ token: "" }); badge(); }
-    var e = new Error((d && (d.error || (d.detail && d.detail[0] && d.detail[0].msg))) || "Server said " + r.status); e.status = r.status; throw e;
+    // 401 = the token was revoked (password reset, signed out everywhere, account deleted): sign out cleanly
+    if (r.status === 401 && c.token && !opt.noAuth) await droppedOut();
+    var e = new Error((d && (d.error || (typeof d.detail === "string" && d.detail) || (d.detail && d.detail[0] && d.detail[0].msg))) || "Server said " + r.status);
+    e.status = r.status; e.code = (d && (d.code || (d.detail && d.detail.code))) || ""; throw e;
   }
   return d;
 }
+
+async function droppedOut() {
+  await chrome.storage.local.set({ token: "", who: "", name: "", consent: null }); await setSess({ live: null });
+  statusCache = { at: 0, d: null }; alertCount = 0; badge();
+  chrome.runtime.sendMessage({ scenapseSignedOut: true }).catch(function () {});
+}
+
+// Consent: the website holds the choices; the extension only asks whether the needed ones are done.
+// A server without the account module answers 404: treat that as done, so nothing is blocked.
+async function checkConsent() {
+  var ok = true;
+  try { var d = await api("/api/me/consent"); ok = !(d && d.complete === false); }
+  catch (e) { if (e.status === 401) return null; ok = true; }
+  await chrome.storage.local.set({ consent: { complete: ok, at: Date.now() } });
+  return ok;
+}
+function consentErr() { var e = new Error("Finish setting up on Scenapse"); e.status = 403; e.code = "consent_needed"; return e; }
 
 // ---------- clock: measured against the server, never trusted ----------
 // Eight round trips, keep the one with the shortest round trip: offset = server - midpoint.
@@ -81,22 +100,28 @@ function flush() {
 async function badge() {
   var c = await cfg(), s = await sess();
   var off = s.live && s.live.wireOff;
-  var text = !c.token ? "" : s.live ? (off ? "OFF" : s.live.playing ? "REC" : "II") : "";
+  // a WIREd film always wins the badge; otherwise a quiet count of ready cassettes (the Rack alert, never a notification)
+  var text = !c.token ? "" : s.live ? (off ? "OFF" : s.live.playing ? "REC" : "II") : alertCount ? String(alertCount) : "";
   chrome.action.setBadgeText({ text: text });
-  chrome.action.setBadgeBackgroundColor({ color: off ? "#6E4A43" : s.live && s.live.playing ? "#C8283E" : "#7A1422" });
+  chrome.action.setBadgeBackgroundColor({ color: off ? "#6E4A43" : s.live && s.live.playing ? "#C8283E" : !s.live && alertCount ? "#B5481F" : "#7A1422" });
   try { chrome.action.setBadgeTextColor({ color: "#FFFFFF" }); } catch (e) {}
 }
 
-var statusCache = { at: 0, d: null };
+var statusCache = { at: 0, d: null }, alertCount = 0;
 async function status(force) {
   var c = await cfg();
-  if (!c.token) return { signedIn: false, server: base(c) };
+  if (!c.token) { alertCount = 0; return { signedIn: false, server: base(c) }; }
   if (!force && statusCache.d && Date.now() - statusCache.at < 2500) return statusCache.d;
   var s = await sess();
   // the ping doubles as the Watch heartbeat, so a Watch with the film paused for a long break stays open
   var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null } });
   if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) { await setSess({ live: null }); s.live = null; badge(); }
-  statusCache = { at: Date.now(), d: { signedIn: true, who: c.who, name: c.name, server: base(c), site: siteBase(c), devices: d.devices, watch: d.current_watch, live: s.live } };
+  // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
+  var alerts = Array.isArray(d.alerts) ? d.alerts.slice(0, 5) : [];
+  if (alerts.length !== alertCount) { alertCount = alerts.length; badge(); }
+  var cs = (await cfg()).consent;
+  if (!cs || Date.now() - cs.at > 300000 || (cs.complete === false && Date.now() - cs.at > 15000)) { await checkConsent(); cs = (await cfg()).consent; }
+  statusCache = { at: Date.now(), d: { signedIn: true, consent: !(cs && cs.complete === false), who: c.who, name: c.name, server: base(c), site: siteBase(c), devices: d.devices, watch: d.current_watch, live: s.live, alerts: alerts } };
   return statusCache.d;
 }
 
@@ -107,7 +132,7 @@ function label() {
 
 var handlers = {
   status: function (m) { return status(m.force); },
-  config: async function () { var c = await cfg(); return { server: base(c), site: siteBase(c), v3: c.v3 || V3, minMinutes: c.minMinutes, signedIn: !!c.token, who: c.who, name: c.name, lights: !!c.lights }; },
+  config: async function () { var c = await cfg(); return { server: base(c), site: siteBase(c), v3: c.v3 || V3, minMinutes: c.minMinutes, signedIn: !!c.token, who: c.who, name: c.name, lights: !!c.lights, consent: !(c.consent && c.consent.complete === false) }; },
   setLights: async function (m) { await chrome.storage.local.set({ lights: !!m.on }); return { ok: true }; },
   // the Rack: what one Watch recorded so far, for the popup's detail view
   summary: function (m) { return api("/api/watches/" + encodeURIComponent(+m.id) + "/summary"); },
@@ -139,6 +164,7 @@ var handlers = {
     var viewerName = d.viewer.viewer_name || d.viewer.watcher_name || "";
     await chrome.storage.local.set({ token: d.token, who: viewerName, name: d.viewer.name });
     statusCache = { at: 0, d: null }; badge(); syncClock(); flush();
+    await checkConsent();
     chrome.runtime.sendMessage({ scenapseSignedIn: true }).catch(function () {});
     return { ok: true, who: viewerName };
   },
@@ -151,7 +177,7 @@ var handlers = {
   },
   signout: async function () {
     try { await api("/api/signout", { method: "POST" }); } catch (e) {}
-    await chrome.storage.local.set({ token: "", who: "", name: "" }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
     return { ok: true };
   },
   rack: function () { return api("/api/rack?limit=9"); },
@@ -190,8 +216,13 @@ var handlers = {
   arm: async function (m, sender) {
     // Yes, WIRE up: open the Watch now (the film is held), so the phone can see it and start.
     syncClock();
-    var w = await api("/api/watches", { body: { title: m.title, url: m.url, service: m.service, duration_s: m.duration_s, media_s: m.media_s,
-      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null } });
+    // no Watch until the needed consent is in; check again first, the viewer may have just finished it
+    var cs = (await cfg()).consent;
+    if (cs && cs.complete === false && !(await checkConsent())) throw consentErr();
+    var w;
+    try { w = await api("/api/watches", { body: { title: m.title, url: m.url, service: m.service, duration_s: m.duration_s, media_s: m.media_s,
+      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null } }); }
+    catch (e) { if (e.code === "consent_needed") { await chrome.storage.local.set({ consent: { complete: false, at: Date.now() } }); statusCache = { at: 0, d: null }; } throw e; }
     await api("/api/watches/" + w.id + "/events", { body: await stamp({ kind: "pause", media_s: m.media_s, wall_ms: await serverNow(m.wall_ms) + 1, source: "extension" }) });
     var live = { id: w.id, tab: sender.tab && sender.tab.id, title: m.title, key: m.key, service: m.service, playing: false, armed: true };
     await setSess({ live: live }); statusCache = { at: 0, d: null }; badge();
@@ -269,7 +300,7 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (PRIVATE[m.sc] && !(sender && sender.url && sender.url.indexOf(OWN) === 0)) { reply({ error: "Not allowed here." }); return; }
   var run = function () { return Promise.resolve(handlers[m.sc](m, sender)); };
   var p = SERIAL[m.sc] ? (chain = chain.then(run, run)) : run();
-  p.then(reply, function (e) { reply({ error: e.message || String(e) }); });
+  p.then(reply, function (e) { reply({ error: e.message || String(e), status: e.status || 0, code: e.code || "" }); });
   return true;
 });
 

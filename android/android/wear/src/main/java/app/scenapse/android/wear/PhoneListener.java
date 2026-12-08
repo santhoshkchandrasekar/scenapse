@@ -20,6 +20,9 @@ public class PhoneListener extends WearableListenerService {
             return;
         }
         if (!"/wire/start".equals(e.getPath())) return;
+        // the phone adds "pulse=0" when the viewer declined pulse: the watch then records motion only
+        boolean pulse = !new String(e.getData(), java.nio.charset.StandardCharsets.UTF_8).contains("pulse=0");
+        WatchRecorder.setPulse(this, pulse);
         WatchRecorder.heard();
         if (WatchRecorder.on) return;   // the phone repeats start every 30 s as a heartbeat
         try {

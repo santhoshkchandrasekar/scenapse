@@ -54,6 +54,12 @@ input:focus{box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.55)}
 .noext a{color:var(--blush)}
 body.done .ok{display:block}body.done .form,body.done .seg{display:none}
 [hidden]{display:none!important}
+.cns{display:grid;gap:2px;margin:4px 0 2px}
+.cn{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;text-align:left;cursor:pointer}
+.cn input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:#C8283E}
+.cn b{display:block;font-weight:600;font-size:14px;line-height:1.35}.cn b em{font-style:normal;font-weight:500;font-size:12px;opacity:.6;margin-left:4px}
+.cn small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;opacity:.72}
+.cn a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -75,6 +81,7 @@ body.done .ok{display:block}body.done .form,body.done .seg{display:none}
       <label><span id="whoLbl">ViewerName or email</span><input id="who" autocomplete="username" spellcheck="false" autocapitalize="off" required></label>
       <label id="lMail" hidden>Email<input id="mail" type="email" autocomplete="email"></label>
       <label>Password<input id="pw" type="password" autocomplete="current-password" required minlength="1"></label>
+      <div class="cns" id="cns" hidden></div>
       <p class="err" id="err" role="alert"></p>
       <button class="pri" id="go" type="submit">Sign in</button>
     </form>
@@ -129,7 +136,22 @@ body.done .ok{display:block}body.done .form,body.done .seg{display:none}
     $("name").required = $("mail").required = u;
     $("go").textContent = u ? "Create account" : "Sign in";
     $("err").textContent = "";
+    showConsent();
   }
+  // Create account asks the consent choices here (from /api/legal); nothing is pre-ticked.
+  // An older server without /api/legal leaves the block hidden and sign-up works as before.
+  var LEGAL = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function showConsent() {
+    var box = $("cns"); box.hidden = !up || !LEGAL; if (box.hidden || box.firstChild) return;
+    box.innerHTML = LEGAL.consents.map(function (c) {
+      var t = esc(c.title);
+      if (c.id === "terms") t = t.replace("Privacy Policy", '<a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>').replace("Terms", '<a href="/terms" target="_blank" rel="noopener">Terms</a>');
+      return '<label class="cn"><input type="checkbox" data-c="' + esc(c.id) + '"><span><b>' + t + (c.required ? "" : ' <em>optional</em>') + "</b><small>" + esc(c.text) + "</small></span></label>";
+    }).join("");
+  }
+  function grants() { var g = {}; [].forEach.call(document.querySelectorAll("#cns input"), function (i) { g[i.dataset.c] = i.checked; }); return g; }
+  fetch("/api/legal").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.consents) { LEGAL = d; showConsent(); } }).catch(function () {});
   $("tIn").onclick = function () { mode(false); };
   $("tUp").onclick = function () { mode(true); };
   mode(up);
@@ -140,11 +162,14 @@ body.done .ok{display:block}body.done .form,body.done .seg{display:none}
   }).catch(function () { tok = null; });
 
   $("f").addEventListener("submit", async function (e) {
-    e.preventDefault(); $("err").textContent = ""; $("go").disabled = true;
+    e.preventDefault(); $("err").textContent = "";
+    if (up && LEGAL) { var g0 = grants(); if (!g0.terms || !g0.age18) { $("err").textContent = "Tick the two needed boxes to continue."; return; } }
+    $("go").disabled = true;
     try {
       var d = up ? await call("/api/signup", { name: $("name").value.trim(), viewer_name: $("who").value.trim(), email: $("mail").value.trim(), password: $("pw").value, device: "web", label: "Scenapse site" })
                  : await call("/api/signin", { who: $("who").value.trim(), password: $("pw").value, device: "web", label: "Scenapse site" });
       tok = d.token; try { sessionStorage.setItem(KEY, tok); } catch (x) {}
+      if (up && LEGAL) { try { await call("/api/me/consent", { grants: grants(), version: LEGAL.version, surface: "extension" }, tok); } catch (x) {} }
       await link(tok);
       setTimeout(function () { if (!document.body.classList.contains("done")) { $("go").disabled = false; if (!extHere) $("noext").style.display = "block"; } }, 2500);
     } catch (x) { $("err").textContent = x.message; $("go").disabled = false; }

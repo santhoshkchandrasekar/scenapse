@@ -16,5 +16,10 @@
       "style": "DARK"
     }
   },
-  "backgroundColor": "#120809"
+  "backgroundColor": "#120809",
+  "server": {
+    "allowNavigation": [
+      "scenapse.fly.dev"
+    ]
+  }
 }

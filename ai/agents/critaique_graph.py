@@ -4,7 +4,11 @@ python3 critaique_graph.py "question"  answers one question"""
 import json,os,re,sys,time,collections
 from typing import TypedDict
 from langchain_core.tools import tool
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 from langgraph.graph import StateGraph,START,END
 from langgraph.prebuilt import create_react_agent
 import reelview_graph as R
@@ -67,7 +71,7 @@ def classify(st):
     m=llm('classify').invoke([SystemMessage(CLASSIFY),HumanMessage(json.dumps(dict(q=st['q'])))])
     k=(R.pj(R.text(m)) or {}).get('kind'); return dict(kind=k if k in('lookup','compare','open') else 'open',round=0)
 def booth(st):
-    ag=create_react_agent(llm(st['kind']),TOOLS,prompt=BOOTH.format(kind=st['kind']))
+    ag=create_react_agent(llm(st['kind']),TOOLS,prompt=BOOTH.format(kind=st['kind'])+_VG.GUARD)
     msg=st['q'] if not st.get('issues') else json.dumps(dict(question=st['q'],your_answer=st['out'],sent_back_because=st['issues'],instruction='Rewrite the answer so every objection is met. Same JSON shape.'))
     o=ag.invoke({"messages":[HumanMessage(msg)]},{"recursion_limit":40})
     calls=sum(len(getattr(m,'tool_calls',None) or []) for m in o['messages'])

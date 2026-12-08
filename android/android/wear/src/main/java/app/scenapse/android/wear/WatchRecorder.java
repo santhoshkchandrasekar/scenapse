@@ -160,6 +160,7 @@ public class WatchRecorder extends Service implements SensorEventListener {
         if (hrS == null) hrS = sm.getDefaultSensor(Sensor.TYPE_HEART_RATE);
         accS = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         if (hrS == null) lastNote = "No heart-rate sensor on this watch";
+        if (!pulseOk(this)) { hrS = null; lastNote = "Pulse is off (your choice). Recording motion only."; }
         register();
         h.postDelayed(tick, FLUSH_MS);
         h.postDelayed(watchdog, 5_000);
@@ -379,6 +380,9 @@ public class WatchRecorder extends Service implements SensorEventListener {
         if (lock != null && lock.isHeld()) lock.release();
         super.onDestroy();
     }
+
+    static boolean pulseOk(Context c) { return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("pulse", true); }
+    static void setPulse(Context c, boolean on) { c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("pulse", on).apply(); }
 
     static void start(Context c) { c.startForegroundService(new Intent(c, WatchRecorder.class).setAction(ACTION_START)); }
     static void stop(Context c) { c.startService(new Intent(c, WatchRecorder.class).setAction(ACTION_STOP)); }

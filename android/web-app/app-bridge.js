@@ -1,12 +1,28 @@
-/* Scenapse app bridge. Only acts inside the Android app (Capacitor); on the web it does nothing.
+/* Scenapse app bridge. Only acts inside the Scenapse phone apps (Android through Capacitor, iPhone through its WireRecorder shim); on the web it does nothing.
    Adds "Record from your pocket" to the Ready to WIRE sheet, and shows a live line while recording. */
 (function () {
+  var D = document;
+  // Inside the app there is nothing to download: the landing's Download key and its "On your phone" column
+  // (Download for Android, Use it on iPhone, App coming soon, QR) are hidden; "In your browser" stays.
+  function appOnly() {
+    D.documentElement.classList.add("sc-app");
+    var st = D.createElement("style");
+    st.textContent = "html.sc-app #getapp{display:none!important}html.sc-app #getit .dl-g:has(.dl-store),html.sc-app #iosx{display:none!important}";
+    D.head.appendChild(st);
+  }
   var C = window.Capacitor;
+  // The landing also opens inside the app's welcome screen ("What is Scenapse") as a frame of the same origin,
+  // where the native shim may or may not be injected (Android injects Capacitor into frames too): the parent page
+  // says whether this is the app, and the frame only hides the download bits, never polls or redirects itself.
+  // (Only the landing: the Room and House tab frames still run the full bridge.)
+  if (window.parent !== window && /landing\.html$/.test(location.pathname)) {
+    var P = null; try { P = window.parent.Capacitor; } catch (e) { }
+    if (P && P.isNativePlatform && P.isNativePlatform()) appOnly();
+    return;
+  }
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-  var D = document, R = C.Plugins.WireRecorder;
-  D.documentElement.classList.add("sc-app");
-  // The landing page's Download key leads to this app; inside it there is nothing to download.
-  var st = D.createElement("style"); st.textContent = "html.sc-app #getapp{display:none!important}"; D.head.appendChild(st);
+  var R = C.Plugins.WireRecorder;
+  appOnly();
 
   // Status and navigation bar icons follow House lights: light icons on Lights off, dark icons on Lights on.
   var SB = C.Plugins.SystemBars;
@@ -76,7 +92,11 @@
     if (busy || D.hidden) return;
     busy = true;
     fetch(S.server.replace(/\/+$/, "") + "/api/devices/ping", { method: "POST", headers: { Authorization: "Bearer " + S.token } })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        // a revoked token (password reset, account deleted): the recorder page stops, forgets it and goes to sign-in
+        if (r.status === 401 && window.top === window && !/app-record|app-welcome/.test(location.pathname)) { location.replace("app-record.html"); return null; }
+        return r.ok ? r.json() : null;
+      })
       .then(function (d) {
         var w = d && d.current_watch;
         if (w && w.open && w.needs_arm && (S.dismissed || []).indexOf(w.id) < 0) toRecord();

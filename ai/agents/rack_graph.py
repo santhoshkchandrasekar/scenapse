@@ -5,7 +5,11 @@ python3 rack_graph.py booth "question" one question"""
 import json,os,re,sys,time,collections
 from typing import TypedDict
 from langchain_core.tools import tool
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 from langgraph.graph import StateGraph,START,END
 from langgraph.prebuilt import create_react_agent
 import reelview_graph as R, rack as K
@@ -77,7 +81,7 @@ def classify(st):
     m=llm('classify').invoke([SystemMessage(CLASSIFY),HumanMessage(json.dumps(dict(q=st['q'])))])
     k=(R.pj(R.text(m)) or {}).get('kind'); return dict(kind=k if k in('lookup','compare','open') else 'open',round=0)
 def booth(st):
-    ag=create_react_agent(llm(st['kind']),TOOLS,prompt=BOOTH.format(kind=st['kind']))
+    ag=create_react_agent(llm(st['kind']),TOOLS,prompt=BOOTH.format(kind=st['kind'])+_VG.GUARD)
     msg=st['q'] if not st.get('issues') else json.dumps(dict(question=st['q'],your_answer=st['out'],sent_back_because=st['issues'],instruction='Rewrite so every objection is met. Same JSON shape.'))
     o=ag.invoke({"messages":[HumanMessage(msg)]},{"recursion_limit":40})
     return dict(out=R.pj(R.text(o['messages'][-1])) or {},calls=st.get('calls',0)+sum(len(getattr(m,'tool_calls',None) or []) for m in o['messages']))
@@ -134,7 +138,7 @@ def splice_lines(film):
     M=K.splice_marks(film)
     return write('House: the lines for one Splice Watch',M,{"headline":{"stat":"","unit":"","line":"one sentence about the group"},"syncs":[{"at":"clock time from the facts","line":"scene and who, a few words"}],"asyncs":[{"at":"","line":""}],
         "splicecast":[{"for":"the person who holds this question and asks it","about":"the person or people it is meant for","question":"one question, under 22 words"}]},
-        "This is a group, so the film acts on named people. headline: the widest Sync if there is one, else the clearest Async. syncs and asyncs: one line each for the marks in the facts, no more than given. An Async line names who the scene caught and who it passed by, by name (shape: The letter caught Kabir and passed Arjun by.); never 'landed differently' or 'in a different way'. splicecast: one question per person in the Splice, each meant for someone else, no two alike. Build questions from Asyncs first (two people, same scene, different evening), then from things a person said, then from a Sync. A question asks what it was like for them; it never tells anyone what they felt or did (no 'as you went quiet', no 'before you flinched'), never says who was right, and never reports a body reading to the group. A question may pick up words a person said, only as their own words.")
+        "This is a group, so the film acts on named people. headline: the widest Sync if there is one, else the clearest Async. syncs and asyncs: one line each for the marks in the facts, no more than given. An Async line names who the scene caught and who it passed by, by name (shape: The letter caught Kabir and passed Arjun by.); never 'landed differently' or 'in a different way'. splicecast: one question per person in the Splice, each meant for someone else, no two alike. Build questions from Asyncs first (two people, same scene, different evening), then from things a person said, then from a Sync. A question asks what it was like for them; it never tells anyone what they felt or did (no 'as you went quiet', no 'before you flinched'), never says who was right, and never reports a body reading to the group. A question may pick up words a person said, only as their own words. People listed in no_words have said nothing yet: write their lines from where the film caught them or passed them by, exactly as for anyone else, and never mention that they have not spoken; a question meant for them is built from an Async or a Sync.")
 if __name__=='__main__':
     K.bind(K.sample())
     mode=sys.argv[1] if len(sys.argv)>1 else 'booth'

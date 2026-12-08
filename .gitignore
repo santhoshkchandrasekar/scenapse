@@ -42,3 +42,4 @@ downloads/*.apk
 
 # run outputs of the agents stay local
 ai/agents/runs/
+backend/films/resolved-only-*/

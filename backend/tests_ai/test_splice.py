@@ -61,6 +61,11 @@ def until(fn, what, secs=30):
     raise AssertionError("timed out: " + what)
 
 
+def q1(sql, *a):
+    with core.db() as con:
+        return con.execute(sql, a).fetchone()
+
+
 c = TestClient(core.app)
 t0 = int(time.time() * 1000) - 30 * 60_000
 who = [person(c, e, n, b, s, t0) for e, n, b, s in PEOPLE]
@@ -102,4 +107,57 @@ with core.db() as con:
     j = con.execute("select * from ai_jobs where kind='splice_lines' order by id limit 1").fetchone()
     o = con.execute("select work from ai_outputs where slot='splice.lines' limit 1").fetchone()
     print("job:", j["status"], j["error_code"], "| withheld in work:", (S.jload(o["work"], {}) or {}).get("withheld") if o and o["work"] else None)
+
+# ---- released to everyone together (the waiting rule) ----
+def alerts(h):
+    return [(a["kind"], a["splice_id"]) for a in c.get("/api/alerts", headers=h).json()["alerts"]]
+
+assert all(("splice_ready", sid) in alerts(h) for h in (H, HB, HC)), "the first Splice was released when all three had lines: everyone is told"
+assert sum(1 for a in alerts(HB) if a == ("splice_ready", sid)) == 1, "one alert, never two"
+ai_api.SPLICE_MEMBER_AFTER_MS = ai_api.SPLICE_CUTOFF_MS = 10 ** 12        # a Splice still inside its waiting time
+with core.db() as con:
+    sid2 = con.execute("insert into splices(code, host_viewer_id, host_watch_id, created_ms) values(?,?,?,?)", ("TESTSP2", hv, hw, t0)).lastrowid
+    for (_, w, v), role in zip(who, ("host", "member", "member")):
+        con.execute("insert into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) values(?,?,?,?,?,?)", (sid2, v, w, role, t0, t0))
+r = c.get(f"/api/splices/{sid2}/lines", headers=H).json(); print("second Splice, host asks:", r)
+assert r["status"] == "building" and r["lines"] is None and r["of"] == 3
+until(lambda: q1("select 1 from ai_outputs where slot='splice.lines' and splice_id=? and viewer_id=?", sid2, hv), "host's lines stored")
+r = c.get(f"/api/splices/{sid2}/lines", headers=H).json(); print("host's lines are written but held:", r)
+assert r["status"] == "building" and r["lines"] is None and r["ready"] == 1, "nobody sees theirs early"
+assert ("splice_ready", sid2) not in alerts(H), "no alert before the release"
+with core.db() as con:
+    qs = ai_api.splicecast_questions(con, con.execute("select * from splices where id=?", (sid2,)).fetchone())
+    print("SpliceCast questions are not held (the room is live):", len(qs))
+assert c.post(f"/api/splices/{sid2}/release", headers=HB).status_code == 404, "only the host releases"
+r = c.post(f"/api/splices/{sid2}/release", headers=H).json(); print("host releases:", r)
+assert r["ok"] and r["why"] == "host"
+r = c.get(f"/api/splices/{sid2}/lines", headers=H).json(); print("host after release:", r["status"])
+assert r["status"] in ("ready", "partial") and r["lines"] is not None and r["released_ms"]
+assert all(("splice_ready", sid2) in alerts(h) for h in (H, HB, HC)), "everyone is told at the same time, also those whose lines are still being written"
+r = until(lambda: (lambda x: x if x["status"] in ("ready", "partial") else None)(c.get(f"/api/splices/{sid2}/lines", headers=HC).json()), "Cara's lines fill in after the release")
+print("Cara after release:", r["status"])
+r = c.post("/api/alerts/seen", headers=HC, json={"splice_id": sid2}).json()
+assert ("splice_ready", sid2) not in [(a["kind"], a["splice_id"]) for a in r["alerts"]], "opening it clears it"
+_, wc, vc = who[2]                                                        # Cara says something only now: her own lines are written again
+until(lambda: not q1("select 1 from ai_jobs where kind='splice_lines' and status in ('queued','running')"), "quiet")
+n0 = q1("select count(*) from ai_jobs where kind='splice_lines' and splice_id=? and viewer_id=?", sid2, vc)[0]
+nb = q1("select count(*) from ai_jobs where kind='splice_lines' and splice_id=? and viewer_id<>?", sid2, vc)[0]
+with core.db() as con:
+    con.execute("insert or ignore into ai_introspect(watch_id, viewer_id, status, started_ms) values(?,?,'open',?)", (wc, vc, core.now_ms()))
+    con.execute("delete from ai_turns where watch_id=?", (wc,))
+    con.execute("insert into ai_turns(watch_id, viewer_id, n, question, answer, declined, asked_ms, answered_ms) values(?,?,?,?,?,0,?,?)",
+                (wc, vc, 1, "What stayed with you?", "The bridge scene, all of it", core.now_ms(), core.now_ms()))
+    ai_api._refill_splice_lines(con, con.execute("select * from watches where id=?", (wc,)).fetchone())
+assert q1("select count(*) from ai_jobs where kind='splice_lines' and splice_id=? and viewer_id=?", sid2, vc)[0] == n0 + 1, "her lines are written again with her words"
+assert q1("select count(*) from ai_jobs where kind='splice_lines' and splice_id=? and viewer_id<>?", sid2, vc)[0] == nb, "nobody else's change"
+assert q1("select count(*) from ai_alerts where kind='splice_ready' and splice_id=? and viewer_id=?", sid2, vc)[0] == 1, "and no second alert"
+print("Cara's words fill in after her Introspect: one more job for her, none for the others")
+ai_api.SPLICE_CUTOFF_MS = 0                                               # the cut-off: everyone gets what stands
+with core.db() as con:
+    sid3 = con.execute("insert into splices(code, host_viewer_id, host_watch_id, created_ms) values(?,?,?,?)", ("TESTSP3", hv, hw, t0)).lastrowid
+    for (_, w, v), role in zip(who, ("host", "member", "member")):
+        con.execute("insert into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) values(?,?,?,?,?,?)", (sid3, v, w, role, t0, t0))
+    rel = ai_api._maybe_release(con, con.execute("select * from splices where id=?", (sid3,)).fetchone())
+print("third Splice at its cut-off:", rel)
+assert rel and rel["why"] == "cutoff"
 print("ALL OK")

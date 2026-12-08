@@ -3,7 +3,11 @@ Code cuts the film where the talking stops; a model names each scene and says wh
 Subtitles carry speech only, so every scene is marked source "dialogue" and silent stretches come out as source "silence" with no description:
 the Writer may name those by time, never by invented action. Fetching the file is the backend's job (film library, then OpenSubtitles)."""
 import json,re
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 import reelview_graph as R
 MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'),arcs=('gemini','gemini-3.8-flash'))
 GAP=6; MIN=45; MAX=420; SILENT=90
@@ -78,6 +82,9 @@ def add_arcs(scenes):
         for s in scenes: s.pop('arc',None)
         return 'arc numbers failed the check'
     return None
+def _film(cues):
+    """A scene's subtitle lines inside a film fence; the lines cannot close it."""
+    return ['[[film]]']+[re.sub(r'\[{2,}|\]{2,}',lambda m:m.group(0)[0],c['text']) for c in cues]+['[[/film]]']
 def read_film(srt_text,title,runtime_min=None,check=True):
     """-> {scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[...]}. Scenes whose description did not clear the check keep their time span with film_side null."""
     cues=parse(srt_text); blocks=cut(cues,runtime_min*60 if runtime_min else None)
@@ -85,7 +92,7 @@ def read_film(srt_text,title,runtime_min=None,check=True):
     for n,b in enumerate(blocks): b['id']=f's{n+1}'
     talk=[b for b in blocks if b['cues']]; named={}
     for i in range(0,len(talk),25):
-        part=[dict(id=b['id'],start=clock(b['a']),end=clock(b['b']),lines=[c['text'] for c in b['cues']]) for b in talk[i:i+25]]
+        part=[dict(id=b['id'],start=clock(b['a']),end=clock(b['b']),lines=_film(b['cues'])) for b in talk[i:i+25]]
         d=R.pj(R.text(R.llm('reader','filmreader',MODELS['reader']).invoke([SystemMessage(READ),HumanMessage(json.dumps(dict(film=title,scenes=part)))]))) or {}
         for s in d.get('scenes',[]):
             if s.get('id'): named[s['id']]=s
@@ -100,7 +107,7 @@ def read_film(srt_text,title,runtime_min=None,check=True):
             elif len((s.get('film_side') or '').split())>26: iss='code: description too long'
             else:
                 try:
-                    v=R.pj(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=[c['text'] for c in b['cues']],description=s.get('film_side'),label=s.get('label'))))]))) or {}
+                    v=R.pj(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=_film(b['cues']),description=s.get('film_side'),label=s.get('label'))))]))) or {}
                     if v.get('verdict')=='revise': iss='second reader: '+str(v.get('objection'))
                 except Exception as e: iss='unchecked: second reader unreachable'
             if iss:

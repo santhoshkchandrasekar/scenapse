@@ -82,6 +82,9 @@ public class RecorderService extends Service implements SensorEventListener {
     public static final String EXTRA_WATCH = "watchId";
 
     static final String PREFS = "scenapse-recorder";
+    static final int CONSENT_NEEDED = 4031;          // postChunk's code for a 403 whose body says consent_needed
+    static final String PREF_PULSE = "pulseOk";      // the viewer's pulse consent: off means no heart-rate strap and a motion-only watch
+    static boolean pulseOk(Context c) { return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(PREF_PULSE, true); }
     static final String PREF_HR_ADDR = "hrAddress";
     static final String PREF_HR_NAME = "hrName";
 
@@ -120,6 +123,7 @@ public class RecorderService extends Service implements SensorEventListener {
         int sent;
         int pending;
         String lastError = "";
+        boolean consentNeeded;   // the server answered 403 consent_needed: chunks wait on the phone until the consent step is done
         boolean watchOpen;
         boolean wirePaused;      // the viewer paused WIREing on the laptop (film plays on; server drops that span)
         String watchTitle = "";
@@ -442,7 +446,7 @@ public class RecorderService extends Service implements SensorEventListener {
         if (!s.armed && knockUntil > System.currentTimeMillis()) h.post(this::knockOn);
         startHead();
         if (canBle()) io.post(this::connectHr);
-        WearBridge.tellWatch(this, WearBridge.PATH_START, s.take);
+        WearBridge.tellWatch(this, WearBridge.PATH_START, s.take + (pulseOk(this) ? "" : "\npulse=0"));
 
         io.postDelayed(syncTick, SYNC_MS);
         io.postDelayed(flushTick, FLUSH_MS);
@@ -505,7 +509,7 @@ public class RecorderService extends Service implements SensorEventListener {
             if (System.currentTimeMillis() - sess.startedMs > MAX_RUN_MS) { finish("too long"); return; } // no film runs this long
             if (lock != null && !lock.isHeld()) { lock.acquire(4 * 60 * 60 * 1000L); health.add(System.currentTimeMillis(), "wakelock-reacquired", ""); }
             // a heartbeat for the watch: starts it if the first message was missed, and tells it the phone is still recording
-            WearBridge.tellWatch(RecorderService.this, WearBridge.PATH_START, status.take);
+            WearBridge.tellWatch(RecorderService.this, WearBridge.PATH_START, status.take + (pulseOk(RecorderService.this) ? "" : "\npulse=0"));
             net.post(RecorderService.this::uploadPending);
             if (!getSystemService(PowerManager.class).isInteractive()) status.screenOffSeen = true;
             Plugins.emit();
@@ -854,7 +858,7 @@ public class RecorderService extends Service implements SensorEventListener {
 
     /** Called by the watchdog. A sensor that is connected but silent, or lost for too long, gets a fresh connection. */
     private void watchHr(long nowUp) {
-        if (hrAddress().isEmpty() || !canBle()) return;
+        if (hrAddress().isEmpty() || !canBle() || !pulseOk(this)) return;
         boolean on = "on".equals(status.hrState);
         if (on && nowUp - lastHrAt > HR_SILENT_MS) {
             health.add(System.currentTimeMillis(), "hr-silent", (nowUp - lastHrAt) + " ms; reconnecting");
@@ -993,6 +997,19 @@ public class RecorderService extends Service implements SensorEventListener {
 
     // ---------- chunks on disk ----------
 
+    /** The account's tokens were all revoked: chunks waiting to upload can never go, so they are dropped
+     *  (spec consumer-ready/specs/apps-android-ios.md item 6). Returns how many files went. */
+    static int dropPending(Context ctx) {
+        int n = 0;
+        File d = new File(ctx.getFilesDir(), "wire-out");
+        for (File dir : new File[] { d, new File(d, "rejected") }) {
+            File[] fs = dir.listFiles((x, name) -> name.endsWith(".csv"));
+            if (fs != null) for (File f : fs) if (f.delete()) n++;
+        }
+        status.pending = 0; status.consentNeeded = false; status.lastError = "";
+        return n;
+    }
+
     private File outDir() {
         File d = new File(getFilesDir(), "wire-out");
         if (!d.exists()) d.mkdirs();
@@ -1014,7 +1031,8 @@ public class RecorderService extends Service implements SensorEventListener {
             if (n == null) { park(f); continue; }   // not a name we wrote: set it aside, never delete
             try {
                 int code = postChunk(server, token, f, n.take, String.valueOf(n.idx), String.valueOf(n.start), String.valueOf(n.end), String.valueOf(n.rows), n.wid, n.source, n.seq);
-                if (code == 200) { f.delete(); status.sent++; if (isUploadNote(status.lastError)) status.lastError = ""; }
+                if (code == 200) { f.delete(); status.sent++; status.consentNeeded = false; if (isUploadNote(status.lastError)) status.lastError = ""; }
+                else if (code == CONSENT_NEEDED) { status.consentNeeded = true; status.lastError = "Finish the consent step in Scenapse. Your recording is kept on the phone."; break; }
                 else if (code == 401) { status.lastError = "Signed out. Sign in again; your recording is kept on the phone."; break; }
                 else if (code >= 400 && code < 500 && code != 408 && code != 429) {
                     // Never delete a recording. Park it and retry later without the Watch id (the server attaches by time).
@@ -1034,7 +1052,7 @@ public class RecorderService extends Service implements SensorEventListener {
     }
 
     private static boolean isUploadNote(String e) {
-        return e.startsWith("Offline") || e.startsWith("Server busy") || e.startsWith("Server refused") || e.startsWith("Signed out");
+        return e.startsWith("Finish the consent") || e.startsWith("Offline") || e.startsWith("Server busy") || e.startsWith("Server refused") || e.startsWith("Signed out");
     }
 
     private boolean park(File f) {
@@ -1063,7 +1081,7 @@ public class RecorderService extends Service implements SensorEventListener {
             try {
                 int code = postChunk(server, token, f, n.take, String.valueOf(n.idx), String.valueOf(n.start), String.valueOf(n.end), String.valueOf(n.rows), -1, n.source, n.seq);
                 if (code == 200) { f.delete(); status.sent++; }
-                else if (code == 401 || code >= 500 || code == 408 || code == 429) break;
+                else if (code == CONSENT_NEEDED || code == 401 || code >= 500 || code == 408 || code == 429) break;
             } catch (Exception ex) { break; }
         }
     }
@@ -1145,6 +1163,16 @@ public class RecorderService extends Service implements SensorEventListener {
         c.setFixedLengthStreamingMode(body.size());
         try (OutputStream o = c.getOutputStream()) { body.writeTo(o); }
         int code = c.getResponseCode();
+        if (code == 403) {   // consent enforcement: keep the chunk, it goes once the consent step is done
+            try (InputStream es = c.getErrorStream()) {
+                if (es != null) {
+                    ByteArrayOutputStream eb = new ByteArrayOutputStream();
+                    byte[] t = new byte[2048]; int k;
+                    while ((k = es.read(t)) > 0 && eb.size() < 8192) eb.write(t, 0, k);
+                    if (eb.toString("UTF-8").contains("consent_needed")) code = CONSENT_NEEDED;
+                }
+            } catch (Exception ignored) { }
+        }
         c.disconnect();
         return code;
     }
@@ -1178,6 +1206,7 @@ public class RecorderService extends Service implements SensorEventListener {
             }
             c.disconnect();
             JSONObject d = new JSONObject(bo.toString("UTF-8"));
+            Alerts.handle(this, d);   // "Your REelVIEW is ready": only when the viewer opted in (server and client both check)
             JSONObject w = d.optJSONObject("current_watch");
             boolean open = w != null && w.optBoolean("open", true);
             status.watchOpen = open;

@@ -62,7 +62,7 @@ jobs:
       - name: AI flows with a stand-in model (no keys, no network)
         run: |
           pip install -r backend/requirements-ai.txt
-          for t in test_flow test_reader test_splice test_extras; do
+          for t in test_flow test_reader test_splice test_extras test_waiting test_caps; do
             SCENAPSE_DATA="$RUNNER_TEMP/ai-$t" python backend/tests_ai/$t.py
           done
       - name: API contract (older apps must keep working)

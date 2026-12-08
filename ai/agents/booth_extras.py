@@ -2,7 +2,11 @@
 Code chooses every track and every mark from the Viewer history; a model only writes a Mixtape's title and sorts scenes into kinds.
 Nothing here predicts a feeling: a pencil mark says "a kind of scene that has held you before sits here", with the count behind it."""
 import json,re
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 import reelview_graph as R, rack as K, rack_graph as G
 MODELS=dict(title=('openai','gpt-6.2-astra'),kinds=('gemini','gemini-3.5-flash-lite'),reader=('gemini','gemini-3.8-flash'))
 def llm(k): return R.llm(k,'extras',MODELS[k])

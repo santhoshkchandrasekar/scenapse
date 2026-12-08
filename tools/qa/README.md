@@ -8,7 +8,7 @@ Every test here was written from a confirmed bug. Each fails on the code as it w
 | `node ext-stop.test.js <extension folder>` | X2 Stop WIREing from the popup ends the Watch when the film tab's script is idle. Run again with `FILM_LIVE=1` for the live-tab case | Node only |
 | `node ext-popup.test.js <extension folder>` | X1 status line never cut, X3 popup never taller than 600 px | Node, Playwright with Chromium |
 
-Run one website test alone with a third argument: `signin`, `boothSaved`, `rackOpen`, `sampleWind`, `cassetteBack`.
+Run one website test alone with a third argument: `signin`, `boothSaved`, `rackOpen`, `samplePick`, `cassetteBack`.
 
 ## CI wiring (repo: web/, extension/, .github/workflows/)
 
