@@ -2,7 +2,12 @@
 .github
 android
 ios
-ai
+ai/*
+!ai/agents
+!ai/evals
+ai/evals/*
+!ai/evals/prompts
+ai/agents/runs
 docs
 contracts
 tools
@@ -11,6 +16,7 @@ tools
 **/*.pyc
 **/.venv
 **/data
+!ai/agents/data
 **/tests
 **/*.zip
 backups

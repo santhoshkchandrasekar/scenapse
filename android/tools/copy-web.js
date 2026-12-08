@@ -30,4 +30,14 @@ for (const f of fs.readdirSync(www)) {
   if (!s.includes(tag)) { s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tag + "\n</body>") : s + "\n" + tag + "\n"; n++; }
   fs.writeFileSync(p, s);
 }
+// The guard goes first on every screen, app-only ones included: a script error on a phone reaches the team
+// (web/shared/guard.js). Pages from the site already carry the line.
+for (const f of fs.readdirSync(www)) {
+  if (!f.endsWith(".html")) continue;
+  const p = path.join(www, f); let s = fs.readFileSync(p, "utf8");
+  if (s.includes("shared/guard.js")) continue;
+  const g = '<script src="shared/guard.js"></script>';
+  s = /<head[^>]*>/i.test(s) ? s.replace(/<head[^>]*>/i, m => m + g) : g + "\n" + s;
+  fs.writeFileSync(p, s);
+}
 console.log("www built from " + src + ", bridge added to " + n + " pages");

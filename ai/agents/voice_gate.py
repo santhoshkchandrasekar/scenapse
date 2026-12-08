@@ -1,0 +1,172 @@
+"""One voice gate for every line Scenapse shows. Pure Python, no model: the graphs, the AI worker and the server all import it,
+so a line is checked the same way wherever it is written and once more before the server stores it.
+
+Santhosh's rules (Dec 7 2026, four blind rounds):
+  1  Reviewer, not translator. Sensor words and digits stay out of the line. The measurement lives only in the tag
+     (stat + unit): a duration, a count or a film-clock time. Never a percent, never a pulse rate.
+  2  Certainty matches evidence. Every line carries a footing: known, seen, said, mixed or unclear.
+  3  No first person.
+  4  No stamped hedges. Each hedge word appears in at most one line of a cassette; doubt is carried by sentence shape.
+  5  A guessed line (footing seen, mixed or unclear) is answered through the Overdub, so it must carry overdub = true.
+  6  The viewer's exact words. Anything in quote marks must be words the viewer said, exactly.
+House style kept from earlier rounds: no dashes; "moment" is Momento's word; Sync and Async, never "cross".
+Questions (Introspect, SpliceCast) never mention the body, ask one open question, and stay under 24 words.
+
+Word lists are the union of reelview_graph.BAN, rack_graph.BAN and introspect_graph.BODY as of Dec 7 2026, 6:20 PM ET.
+The graphs should take their lists from here, so the lists exist once (this file is pure Python: the server imports it).
+Every issue names its rule, so a writer can act on it and a log can count them.
+"""
+from __future__ import annotations
+
+import re
+
+VERSION = "voice-gate/2"
+FOOTINGS = ("known", "seen", "said", "mixed", "unclear")
+GUESSED = ("seen", "mixed", "unclear")
+
+SENSOR = (r"moved|moving|shifted|shift|still|stillness|seat|pulse|heart|heartbeat|reading|readings|body|sensor|sensors|record|recorded|"
+          r"seconds?|minutes?|hours?|bpm|stirred|stir|fidget\w*|motionless|restless|twitch\w*|reactions?|reacted|reacts?|"
+          r"position|settl\w*|movement|flinch\w*|jolt\w*|jump\w*|quiet")
+RETIRED = r"moments?|cross|crosses|crossed"
+STYLE_SPLICE = r"differently|different"            # "landed differently" says nothing about the film
+HEDGES = ["seems", "seemed", "maybe", "perhaps", "might", "may", "possibly", "probably", "likely", "apparently",
+          "looks like", "looked like", "hard to say"]
+VERBS = ["held", "kept", "stopped", "caught", "reached", "got through", "pulled", "stayed", "lost", "drift", "went by", "slid"]
+FIRST = r"\b(I|I'm|I've|I'd|I'll|me|my|mine|we|we're|we've|we'd|us|our|ours)\b"
+BODY_Q = (r"\b(still|stillness|pulse|heart|moved|moving|shift|shifted|jolt|jump|jumped|restless|body|react|reacted|reaction|"
+          r"quiet|seemed|looked|noticed|stood out|fidget|twitch|sensor|record|recorded|tensed|flinch)\w*\b")
+YES_NO = r"\s*(did|do|does|was|were|is|are|have|has|had|can|could|would|will|should|shall)\b"
+
+
+def _norm_quotes(s: str) -> str:
+    return (s or "").replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
+
+
+def outside_quotes(s: str) -> str:
+    return re.sub(r'"[^"]*"', " ", _norm_quotes(s))
+
+
+def quotes(s: str) -> list[str]:
+    return re.findall(r'"([^"]+)"', _norm_quotes(s))
+
+
+def words(s: str) -> int:
+    return len(re.findall(r"[\w']+", s or ""))
+
+
+def _plain(s: str) -> str:
+    return re.sub(r"\s+", " ", _norm_quotes(s).lower()).strip(" .,!?;:")
+
+
+def _blank_names(s: str, names) -> str:
+    for n in sorted({n for n in names or () if n}, key=len, reverse=True):
+        s = re.sub(re.escape(n), " NAME ", s, flags=re.I)
+    return s
+
+
+def check_tag(stat, unit) -> list[str]:
+    """Rule 1 for the tag: a duration, a count or a film-clock time with a plain unit."""
+    iss = []
+    st, un = str(stat or "").strip(), str(unit or "").strip()
+    if re.search(r"%|percent|bpm|beats?\b|pulse|heart", f"{st} {un}", re.I):
+        iss.append("rule 1: the tag must be a duration, a count or a film-clock time, never a percent or a pulse rate")
+    if st and not re.search(r"\d", st):
+        iss.append("rule 1: the tag's stat has no number")
+    if st and not un and not re.fullmatch(r"\d{1,2}:\d{2}(:\d{2})?|\d+ min( \d+ s)?|\d+ s", st):
+        iss.append("rule 1: a stat needs a unit that says what it counts")
+    if len(un) > 45:
+        iss.append("rule 1: the unit is over 45 characters")
+    return iss
+
+
+def check_line(line: str, *, kind: str = "cassette", stat=None, unit=None, footing=None, overdub=None,
+               spoken=(), names=(), max_chars=None, max_words=None) -> list[str]:
+    """One line the viewer reads. kind: cassette | rack | splice | booth. spoken: the viewer's own words (for rule 6).
+    names: scene labels, film titles and people's names, blanked before the word checks (a scene called "Still Water" is fine)."""
+    iss = []
+    s = _norm_quotes(line or "").strip()
+    if not s:
+        return ["empty line"]
+    out = _blank_names(outside_quotes(s), names)
+    m = re.search(r"\b(" + SENSOR + r")\b|at rest", out, re.I)
+    if m:
+        iss.append(f'rule 1: measurement word in the line: "{m.group(0)}" (it belongs in the tag)')
+    if re.search(r"\d", out):
+        iss.append("rule 1: a number in the line (it belongs in the tag)")
+    iss += check_tag(stat, unit)
+    if kind == "cassette" and footing is not None and footing not in FOOTINGS:
+        iss.append(f"rule 2: footing must be one of {', '.join(FOOTINGS)}")
+    if re.search(FIRST, out):
+        iss.append("rule 3: first person")
+    if kind == "cassette" and footing in GUESSED and overdub is False:
+        iss.append("rule 5: a guessed line must offer the Overdub")
+    said = " ".join(_plain(x) for x in spoken or ())
+    for q in quotes(s):
+        if _plain(q) and _plain(q) not in said:
+            iss.append(f'rule 6: quoted words the viewer did not say: "{q}"')
+    m = re.search(r"\b(" + RETIRED + r")\b", out, re.I)
+    if m:
+        iss.append(f'style: retired word "{m.group(0)}" (Sync and Async; never "moment")')
+    if kind in ("splice", "rack"):
+        m = re.search(r"\b(" + STYLE_SPLICE + r")\b", out, re.I)
+        if m:
+            iss.append(f'style: "{m.group(0)}" says nothing about the film')
+    if re.search(r"[—–]|--", outside_quotes(s)):
+        iss.append("style: dash")
+    if max_chars and len(s) > max_chars:
+        iss.append(f"limit: {len(s)} characters, the slot holds {max_chars}")
+    if max_words and words(s) > max_words:
+        iss.append(f"limit: {words(s)} words, the slot holds {max_words}")
+    return iss
+
+
+def check_set(lines: list[dict]) -> dict:
+    """Rules across one cassette (or one set shown together): [{id, line}] -> {id: [issues]}.
+    Rule 4: a hedge word in at most one line. Style: a verb at most twice, no two lines opening with the same two words."""
+    iss: dict = {}
+
+    def add(i, msg):
+        iss.setdefault(i, []).append(msg)
+    L = [(x["id"], outside_quotes(x.get("line") or "")) for x in lines if x.get("line")]
+    for h in HEDGES:
+        ids = [i for i, s in L if re.search(r"\b" + re.escape(h) + r"\b", s, re.I)]
+        for i in ids[1:]:
+            add(i, f'rule 4: "{h}" is already used in another line')
+    for v in VERBS:
+        ids = [i for i, s in L if re.search(r"\b" + re.escape(v), s, re.I)]
+        for i in ids[2:]:
+            add(i, f'style: the verb "{v}" is already used twice')
+    seen: dict = {}
+    for i, s in L:
+        k = " ".join(s.lower().split()[:2])
+        if k in seen:
+            add(i, f'style: opens with the same words as another line ("{k}")')
+        else:
+            seen[k] = i
+    return iss
+
+
+def check_question(q: str, *, asked=()) -> list[str]:
+    """An interview question (Introspect, SpliceCast): never the body, one open question, short, no first person."""
+    iss = []
+    s = _norm_quotes(q or "").strip()
+    if not s:
+        return ["empty question"]
+    m = re.search(BODY_Q, s, re.I)
+    if m:
+        iss.append(f'question: reports or hints at the body: "{m.group(0)}"')
+    if s.count("?") != 1:
+        iss.append("question: exactly one question")
+    if re.match(YES_NO, s, re.I):
+        iss.append("question: a yes or no question")
+    if re.search(FIRST, outside_quotes(s)):
+        iss.append("rule 3: first person")
+    if re.search(r"\d", outside_quotes(s)):
+        iss.append("question: a number (name what happens on screen instead)")
+    if words(s) > 24:
+        iss.append(f"question: {words(s)} words, the limit is 24")
+    if re.search(r"[—–]|--", s):
+        iss.append("style: dash")
+    if _plain(s) in {_plain(a) for a in asked or ()}:
+        iss.append("question: already asked")
+    return iss

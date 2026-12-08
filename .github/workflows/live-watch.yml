@@ -1,0 +1,28 @@
+# Once a day, and whenever someone presses "Run workflow": is the live Scenapse healthy?
+# Daily it only reads (server, clock, disk, pages, downloads, live-update bundles, AI spend, problems devices reported).
+# Pressed by hand it also walks sign-up, a Watch and a three-person Splice, which makes four test viewers.
+# A failure emails the repository owner (GitHub's default for failed runs).
+# About one minute a day of the free Actions allowance. Minute-by-minute "is it up" is the uptime monitor's job
+# (docs/RUNBOOK.md): this is the deeper daily look.
+name: Live watch
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 8:17 in the morning, US Eastern (winter)
+  workflow_dispatch:
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
+      SCENAPSE_OPS_TOKEN: ${{ secrets.SCENAPSE_OPS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Go or no-go
+        run: |
+          if [ -z "$SCENAPSE_HOST" ]; then echo "::notice::SCENAPSE_HOST is not set: nothing to check."; exit 0; fi
+          pip install -q requests
+          python tools/preflight.py "https://$SCENAPSE_HOST" ${{ github.event_name == 'workflow_dispatch' && '--full' || '' }}

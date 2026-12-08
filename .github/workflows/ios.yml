@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Native contract (screens only call what this app has)
+        run: python3 tools/native_contract.py check
       - name: Web screens into the app
         run: PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
       - name: Compile (no signing)

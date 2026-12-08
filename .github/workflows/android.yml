@@ -38,6 +38,14 @@ jobs:
           (cd web && python3 -m http.server 8791 >/dev/null 2>&1 &) ; sleep 1
           javac -d "$RUNNER_TEMP/lu" android/android/app/src/main/java/app/scenapse/android/LiveUpdate.java android/tools/test/LiveUpdateTest.java
           java -cp "$RUNNER_TEMP/lu" LiveUpdateTest http://localhost:8791/app-bundle/android web/app-bundle/android
+      - name: Recorder durability tests (journal, chunk names, resume after a kill, gap meter, health log)
+        run: |
+          D=android/android/app/src/main/java/app/scenapse/android
+          javac -d "$RUNNER_TEMP/du" $D/Journal.java $D/Session.java $D/GapMeter.java $D/HealthLog.java $D/ChunkName.java android/tools/test/DurableTest.java
+          java -cp "$RUNNER_TEMP/du" app.scenapse.android.DurableTest | tee "$RUNNER_TEMP/durable.txt"
+          tail -1 "$RUNNER_TEMP/durable.txt" | grep -q "ALL PASS"
+      - name: Native contract (screens only call what this app has)
+        run: python3 tools/native_contract.py check
       - name: Double-tap detector test
         run: |
           javac -d "$RUNNER_TEMP/kn" android/android/app/src/main/java/app/scenapse/android/Knock.java android/tools/test/KnockTest.java

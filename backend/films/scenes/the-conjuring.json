@@ -1,0 +1,171 @@
+{
+ "title": "The Conjuring",
+ "aliases": [
+  "Conjuring"
+ ],
+ "year": 2013,
+ "runtime_s": 6720,
+ "built": "2026-11-21 (scare map); JSON 2026-12-07",
+ "source": "wheresthejump.com/jump-scares-in-the-conjuring-2013 (read Nov 21 2026), paraphrased: /mnt/project-files/enthra/field-test/conjuring-scare-map.md",
+ "timing": "each scene is the 30 s either side of a listed jump scare; the cut is not stated, streams may differ by a few seconds",
+ "coverage": [
+  [
+   186,
+   246
+  ],
+  [
+   1942,
+   2002
+  ],
+  [
+   2196,
+   2256
+  ],
+  [
+   2320,
+   2380
+  ],
+  [
+   2408,
+   2468
+  ],
+  [
+   2530,
+   2590
+  ],
+  [
+   4018,
+   4078
+  ],
+  [
+   4330,
+   4390
+  ],
+  [
+   4709,
+   4750
+  ],
+  [
+   4750,
+   4791
+  ],
+  [
+   4800,
+   4860
+  ],
+  [
+   5083,
+   5143
+  ]
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "t0": "0:03:06",
+   "t1": "0:04:06",
+   "label": "The opening bang",
+   "ref": "the bang at the start",
+   "film_side": "A jump scare: Two girls are startled by a loud bang.",
+   "cue": "0:03:36"
+  },
+  {
+   "id": "s2",
+   "t0": "0:32:22",
+   "t1": "0:33:22",
+   "label": "The bedroom door",
+   "ref": "the slamming bedroom door",
+   "film_side": "A jump scare: A girl's bedroom door slams.",
+   "cue": "0:32:52"
+  },
+  {
+   "id": "s3",
+   "t0": "0:36:36",
+   "t1": "0:37:36",
+   "label": "The falling paintings",
+   "ref": "the falling paintings",
+   "film_side": "A jump scare: Carolyn searches the house; a loud bang and the paintings fall.",
+   "cue": "0:37:06"
+  },
+  {
+   "id": "s4",
+   "t0": "0:38:40",
+   "t1": "0:39:40",
+   "label": "The basement door",
+   "ref": "the basement door",
+   "film_side": "A jump scare: The basement door slams in Carolyn's face.",
+   "cue": "0:39:10"
+  },
+  {
+   "id": "s5",
+   "t0": "0:40:08",
+   "t1": "0:41:08",
+   "label": "The clap in the basement",
+   "ref": "the clap in the basement",
+   "film_side": "A jump scare: Hands clap behind Carolyn in the basement.",
+   "cue": "0:40:38"
+  },
+  {
+   "id": "s6",
+   "t0": "0:42:10",
+   "t1": "0:43:10",
+   "label": "On top of the wardrobe",
+   "ref": "the figure on the wardrobe",
+   "film_side": "A jump scare: A figure is crouched on top of a girl's wardrobe.",
+   "cue": "0:42:40"
+  },
+  {
+   "id": "s7",
+   "t0": "1:06:58",
+   "t1": "1:07:58",
+   "label": "The washing line",
+   "ref": "the sheet on the washing line",
+   "film_side": "A jump scare: A sheet blows off the washing line and wraps around a figure.",
+   "cue": "1:07:28"
+  },
+  {
+   "id": "s8",
+   "t0": "1:12:10",
+   "t1": "1:13:10",
+   "label": "The voice behind Roger",
+   "ref": "the voice that shouts at Roger",
+   "film_side": "A jump scare: A woman's voice shouts at Roger as he leaves a room.",
+   "cue": "1:12:40"
+  },
+  {
+   "id": "s9",
+   "t0": "1:18:29",
+   "t1": "1:19:10",
+   "label": "The music box",
+   "ref": "the music box",
+   "film_side": "A jump scare: Lorraine moves the music box and an old woman is behind it.",
+   "cue": "1:18:59"
+  },
+  {
+   "id": "s10",
+   "t0": "1:19:10",
+   "t1": "1:19:51",
+   "label": "Legs by the table",
+   "ref": "the legs beside the table",
+   "film_side": "A jump scare: Legs drop beside the table Lorraine is hiding under.",
+   "cue": "1:19:21"
+  },
+  {
+   "id": "s11",
+   "t0": "1:20:00",
+   "t1": "1:21:00",
+   "label": "Nancy's hair",
+   "ref": "Nancy's hair being pulled",
+   "film_side": "A jump scare: Nancy's hair is pulled upward.",
+   "cue": "1:20:30"
+  },
+  {
+   "id": "s12",
+   "t0": "1:24:43",
+   "t1": "1:25:43",
+   "label": "Pulled in bed",
+   "ref": "the child pulled in bed",
+   "film_side": "A jump scare: A child is pulled in bed.",
+   "cue": "1:25:13"
+  }
+ ]
+}

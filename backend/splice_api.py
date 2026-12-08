@@ -324,8 +324,8 @@ def _body_bins(con, watch_id: int, host_events: list[dict]) -> list[tuple[float,
 
 
 def _cards_about(name: str, bins: list[tuple[float, float]]) -> list[dict]:
-    """Up to three questions about one viewer. Facts from the body and the film clock only: when it
-    moved, when it was still. Never a guess at why (the person answers that)."""
+    """Up to three questions about one viewer, placed by the body and the film clock (when it moved, when it
+    was still) but never saying so: the question names only the place in the film (at_s, to_s) and asks why."""
     cards = []
     if len(bins) >= 12:
         vals = sorted(b for _, b in bins)
@@ -339,9 +339,9 @@ def _cards_about(name: str, bins: list[tuple[float, float]]) -> list[dict]:
             if len(peaks) == 2:
                 break
         for i, (at, _) in enumerate(sorted(peaks)):
-            line = (f"{name}, around {_clock(at)} your body moved more than almost anywhere else in the film. "
-                    "What was happening for you there?") if i == 0 else \
-                   (f"{name}, at {_clock(at)} you shifted again. Do you remember what was on screen?")
+            # Voice rules (Dec 7): never the body, one open question, no digits. The film clock rides on at_s as the card's tag.
+            line = f"{name}, what was going on for you at this point in the film?" if i == 0 else \
+                   f"{name}, what was on screen for you at this point?"
             cards.append({"kind": "moved", "at_s": at, "to_s": at + 10, "text": line})
         run, best = None, None          # longest stretch below the median: still
         for at, v in bins:
@@ -353,9 +353,9 @@ def _cards_about(name: str, bins: list[tuple[float, float]]) -> list[dict]:
                 run = None
         if best and best[1] - best[0] >= 180:
             cards.append({"kind": "still", "at_s": best[0], "to_s": best[1],
-                          "text": f"{name}, from {_clock(best[0])} to {_clock(best[1])} you barely moved. What was holding you there?"})
+                          "text": f"{name}, what do you remember of this stretch of the film?"})
     for line in (f"{name}, which scene would you watch again tonight?",
-                 f"{name}, was there a moment you wanted to say something and didn't?",
+                 f"{name}, what did you want to say during the film and kept to yourself?",
                  f"{name}, what will you remember from this film a year from now?"):
         if len(cards) >= CARDS_PER_PERSON:
             break
@@ -363,17 +363,47 @@ def _cards_about(name: str, bins: list[tuple[float, float]]) -> list[dict]:
     return cards[:CARDS_PER_PERSON]
 
 
+def _ai_questions(con, s) -> list[dict]:
+    """The agents' SpliceCast questions (ai_api, checked by the voice gate there), or [] while unwritten or with AI off."""
+    try:
+        import ai_api
+        return [q for q in ai_api.splicecast_questions(con, s) or [] if q.get("text")]
+    except Exception:
+        return []
+
+
 def _deal(con, s) -> None:
-    """Write the cards once, after the film. Cards about a person are dealt round the others in turn,
-    so no two people hold the same card. AI-written cards replace _cards_about later; dealing stays."""
-    if con.execute("select 1 from sc_cards where splice_id=? limit 1", (s["id"],)).fetchone():
+    """Write the cards after the film. Cards about a person are dealt round the others in turn, so no two
+    people hold the same card. The agents' questions win: if they arrive after the code cards were dealt,
+    every unasked code card is swapped for them (asked cards keep their turns)."""
+    have = con.execute("select kind, asked_ms from sc_cards where splice_id=?", (s["id"],)).fetchall()
+    if any(r["kind"] == "ai" for r in have):
         return
     ms = _members(con, s)
     if len(ms) < 2:
         return
+    ids = {m["viewer_id"] for m in ms}
+    t = core.now_ms()
+    ai = [q for q in _ai_questions(con, s)
+          if q["asker_id"] in ids and q["target_id"] in ids and q["asker_id"] != q["target_id"]]
+    if ai:
+        con.execute("delete from sc_cards where splice_id=? and asked_ms is null", (s["id"],))
+        asked = {(r["asker_id"], r["target_id"], r["text"]) for r in con.execute(
+            "select asker_id, target_id, text from sc_cards where splice_id=?", (s["id"],))}
+        seen = set()
+        for q in ai:
+            k = q["text"].strip().lower()
+            if k in seen or (q["asker_id"], q["target_id"], q["text"]) in asked:
+                continue
+            seen.add(k)
+            con.execute("insert into sc_cards(splice_id, asker_id, target_id, kind, at_s, to_s, text, made_ms) values(?,?,?,?,?,?,?,?)",
+                        (s["id"], q["asker_id"], q["target_id"], "ai", q.get("at_s"), q.get("to_s"), q["text"], t))
+        return
+    if have:
+        return
     host_events = [dict(e) for e in con.execute(
         f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (s["host_watch_id"],))]
-    t, turn = core.now_ms(), 0
+    turn = 0
     for target in ms:
         others = [m for m in ms if m["viewer_id"] != target["viewer_id"]]
         for c in _cards_about(_name(con, target["viewer_id"]), _body_bins(con, target["watch_id"], host_events)):

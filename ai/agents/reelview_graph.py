@@ -11,14 +11,24 @@ from langgraph.graph import StateGraph,START,END
 from langgraph.prebuilt import create_react_agent
 
 HERE=os.path.dirname(os.path.abspath(__file__)); EV=os.path.join(HERE,'..','evals')
-W=json.load(open(os.path.join(EV,'data','rockon_watch.json')))
-SC={s['id']:s for s in W['scenes']}; ORDER=[s['id'] for s in W['scenes']]
-CFG=dict(analyst=('gemini','gemini-4-carbon'),writer=('openai','gpt-6.2-astra'),checker=('gemini','gemini-4-carbon'),max_rounds=2)
-for _r in ('analyst','writer','checker'):
-    if os.environ.get(_r.upper()): CFG[_r]=tuple(os.environ[_r.upper()].split(':'))
-def llm(role):
-    p,m=CFG[role]
-    return ChatOpenAI(model=m,timeout=180) if p=='openai' else ChatGoogleGenerativeAI(model=m,google_api_key=os.environ['GEMINI_API_KEY'],timeout=180)
+from ctx import Bound
+W=Bound('watch'); SC=Bound('scenes'); ORDER=Bound('order')
+def bind(watch):
+    """Bind one Watch (the shape of evals/data/rockon_watch.json) for the current call."""
+    W.set(watch); SC.set({s['id']:s for s in watch['scenes']}); ORDER.set([s['id'] for s in watch['scenes']])
+def rockon(): return json.load(open(os.path.join(EV,'data','rockon_watch.json')))
+TIMEOUT=int(os.environ.get('SCENAPSE_AI_TIMEOUT_S','120'))
+CFG=dict(analyst=('openai','gpt-6.2-sol'),writer=('openai','gpt-6.2-astra'),checker=('gemini','gemini-3.8-flash'),max_rounds=2)
+def model_for(graph,role,default):
+    """Model ids come from the environment: SCENAPSE_MODEL_<GRAPH>_<ROLE>=provider:model (for example SCENAPSE_MODEL_REELVIEW_ANALYST=openai:gpt-6.2-sol)."""
+    v=os.environ.get(f'SCENAPSE_MODEL_{graph}_{role}'.upper()) or (os.environ.get(role.upper()) if graph=='reelview' else None)
+    return tuple(v.split(':',1)) if v else tuple(default)
+def llm(role,graph='reelview',default=None):
+    p,m=model_for(graph,role,default or CFG[role])
+    if os.environ.get('SCENAPSE_AI_FAKE'):
+        import fake; return fake.Fake(role=role,graph=graph)
+    import usage; cb=[usage.Meter(graph,role,m)]
+    return ChatOpenAI(model=m,timeout=TIMEOUT,max_retries=2,callbacks=cb) if p=='openai' else ChatGoogleGenerativeAI(model=m,google_api_key=os.environ['GEMINI_API_KEY'],timeout=TIMEOUT,max_retries=2,callbacks=cb)
 def text(msg):
     c=msg.content
     return c if isinstance(c,str) else ''.join(p.get('text','') if isinstance(p,dict) else str(p) for p in c)
@@ -33,7 +43,7 @@ def dur(n): return f"{n//60} min {n%60} s" if n>=60 and n%60 else (f"{n//60} min
 # ---------- tools the Analyst can call (all read-only, all code) ----------
 @tool
 def get_scene(scene_id:str)->str:
-    """One scene: what happens on screen, how long it runs, and the record for it (state, share of time with movement, pulse median and peak)."""
+    """One scene: what happens on screen, how long it runs, and the record for it (state, share of time with movement, pulse median and peak). When the Watch has no resting pulse, the pulse numbers are beats above this viewer's own resting level, not a rate; they may be missing."""
     s=SC.get(scene_id); 
     return json.dumps(dict(s,duration=dur(s['secs']))) if s else 'no such scene'
 @tool
@@ -46,11 +56,11 @@ def compare_to_watch(scene_id:str)->str:
     """Where this scene sits in the whole Watch: rank by stillness length, by movement share and by pulse, out of all recorded scenes."""
     if scene_id not in SC: return 'no such scene'
     s=SC[scene_id]; still=sorted([x for x in W['scenes'] if x['state']=='still'],key=lambda x:-x['secs'])
-    mv=sorted(W['scenes'],key=lambda x:-x['moving_pct']); hr=sorted(W['scenes'],key=lambda x:-x['hr_median'])
+    mv=sorted(W['scenes'],key=lambda x:-x['moving_pct']); hr=sorted(W['scenes'],key=lambda x:-(x.get('hr_median') or 0)); has_hr=any(x.get('hr_median') for x in W['scenes'])
     return json.dumps(dict(scenes_recorded=len(ORDER),state=s['state'],
         still_rank=(still.index(s)+1 if s in still else None),still_scenes=len(still),longest_still=dict(id=still[0]['id'],label=still[0]['label'],duration=dur(still[0]['secs'])),
         movement_rank=mv.index(s)+1,watch_median_movement=sorted(x['moving_pct'] for x in W['scenes'])[len(ORDER)//2],
-        pulse_rank=hr.index(s)+1,resting_pulse=W['resting_hr']))
+        pulse_rank=(hr.index(s)+1 if has_hr else None),resting_pulse=W.get('resting_hr')))
 @tool
 def events_in(scene_id:str)->str:
     """Timed events inside a scene: reactions and pulse bursts, each flagged if it came with a seat shift (a seat shift means the film cannot be credited)."""
@@ -77,7 +87,7 @@ You are working from an Analyst's readings, and the Analyst has done the thinkin
 - Keep the footing the Analyst gave.
 - The point of a line usually sits in `stands_out`, `ruled_out` or `candidates`. A reading that says "longest in the Watch", "dropped from restless to quiet as he walked in" or "not drowsiness, the sleepy scenes looked different" is handing you the line. Use it.
 - On seen, mixed or unclear footing, build the question or the pair of alternatives from `candidates`.
-- The line is about the film and the viewer, in a reviewer's words. These are measurement words too and stay out of the line: stirred, stir, fidgeted, fidgeting, motionless, at rest, restless. Say what the film did (held, kept, stopped, caught, reached, got through, lost you, let you drift) or ask.
+- The line is about the film and the viewer, in a reviewer's words. These are measurement words too and stay out of the line: stirred, stir, fidgeted, fidgeting, motionless, at rest, restless, reacted, reaction, went quiet, changed position, settling, movement. Never report what the viewer did in their seat; say what the film did, or ask. Say what the film did (held, kept, stopped, caught, reached, got through, lost you, let you drift) or ask.
 - When the viewer named a place themselves, their exact words stand in the line, in quote marks, with the place in the film named beside them. Do not top, correct or outdo what they said; at most add one quiet observation after it.
 - A Beat View (the two short slots) is a statement, never a question.
 - A line that only restates the tag is dead and will be sent back.
@@ -99,9 +109,10 @@ pattern: claims something across films with one Watch
 dead: says nothing a viewer would care to read (a bare restatement of the tag). The viewer's own quoted words with the place in the film named is NOT dead
 Otherwise pass. Do not send a line back for being interpretive when the evidence points that way."""
 
-BAN=r"\b(moved|shifted|still|stillness|seat|pulse|heart|reading|body|sensor|record|seconds|minutes|bpm|stirred|stir|fidgeted|fidgeting|motionless|restless)\b|at rest|\d"
-HEDGE=['seems','seemed','maybe','perhaps','might','may','looks like','hard to say']
-VERB=['held','kept','stopped','caught','reached','got through','pulled','stayed','lost','drift','went by','slid']
+import voice_gate as V
+BAN=rf"\b({V.SENSOR}|{V.RETIRED})\b|at rest|\d"      # word lists live once, in voice_gate.py
+HEDGE=V.HEDGES
+VERB=V.VERBS
 def nq(l): return re.sub(r'"[^"]*"','',l or '')
 def words(s): return len(re.findall(r"[\w'’]+",s or ''))
 def code_gate(targets,lines):
@@ -120,7 +131,7 @@ def code_gate(targets,lines):
         for q in re.findall(r'"([^"]+)"',s):
             if q.strip(' .,').lower() not in spoken.lower(): iss[t['id']].append(f'quoted words not said by the viewer: "{q}"')
         if re.search(r'percent|%|bpm|beats per',(str(l.get('stat') or '')+' '+str(l.get('unit') or '')),re.I): iss[t['id']].append('the tag must be a duration, a count or a time on the film clock: no percent and no pulse rate')
-        if l.get('stat') and not any(str(n) in json.dumps(W) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
+        if l.get('stat') and not any(str(n) in json.dumps(W.cur()) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
     for w in HEDGE:
         ids=[l['id'] for l in lines if re.search(r'\b'+w+r'\b',nq(l.get('line')),re.I)]
         for i in ids[1:]: iss[i].append(f'"{w}" is already used in another line of this cassette')
@@ -164,7 +175,7 @@ def review(st:S):
         ids=[p for p in (l.get('proof') or []) if p in SC] or [s['id'] for s in T[i]['scenes']]
         ev=dict(slot=T[i]['slot'],line=l,scenes=[SC[p] for p in ids],events=[e for e in W['events'] if e['scene'] in ids],viewer_words=[q for q in W['spoken'] if q.get('scene') in ids or set(ids)&set(q.get('span') or [])],watches_on_rack=W['viewer_watches_total'],reading=st['readings'].get(i))
         try: v=pj(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))]))) or {}
-        except Exception as e: v={'verdict':'pass','objection':None,'error':str(e)[:80]}
+        except Exception as e: v={'verdict':'revise','code':'unchecked','objection':'the second reader could not be reached, so this line is not cleared: '+str(e)[:120]}
         if v.get('verdict')=='revise': iss[i].append(f"second reader ({v.get('code')}): {v.get('objection')}"); n+=1
     return dict(issues=dict(iss),trace=log(st,'review',round=st['round'],code_flags=sum(1 for v in iss.values() for x in v if x.startswith('code')),reader_flags=n,lines_sent_back=len(iss)))
 
@@ -190,7 +201,7 @@ g.add_conditional_edges('review',route,{'revise':'revise','done':'finish'}); g.a
 graph=g.compile()
 
 if __name__=='__main__':
-    targets=json.load(open(os.path.join(EV,'tasks','writer.json')))
+    bind(rockon()); targets=json.load(open(os.path.join(EV,'tasks','writer.json')))
     targets=[{k:t.get(k) for k in('id','slot','max_chars','max_words','scenes')} for t in targets]
     t0=time.time(); reuse=json.load(open(sys.argv[2]))['readings'] if len(sys.argv)>2 else None
     out=graph.invoke(dict(targets=targets,trace=[],**(dict(readings=reuse) if reuse else {})),{"recursion_limit":40})

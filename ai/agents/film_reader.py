@@ -1,0 +1,94 @@
+"""Film Reader: a subtitle file in, a scene map out (the `scenes` a Watch needs before any line can be written about it).
+Code cuts the film where the talking stops; a model names each scene and says what happens in it, from the dialogue alone; code checks the result.
+Subtitles carry speech only, so every scene is marked source "dialogue" and silent stretches come out as source "silence" with no description:
+the Writer may name those by time, never by invented action. Fetching the file is the backend's job (film library, then OpenSubtitles)."""
+import json,re
+from langchain_core.messages import SystemMessage,HumanMessage
+import reelview_graph as R
+MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'))
+GAP=6; MIN=45; MAX=420; SILENT=90
+def parse(srt):
+    """SRT or VTT text -> [{a, b, text}] in seconds, tags and sound cues removed."""
+    cues=[]
+    for m in re.finditer(r'(\d+):(\d\d):(\d\d)[.,](\d{1,3})\s*-->\s*(\d+):(\d\d):(\d\d)[.,](\d{1,3})[^\n]*\n(.*?)(?=\n\s*\n|\Z)',srt.replace('\r',''),re.S):
+        g=m.groups(); a=int(g[0])*3600+int(g[1])*60+int(g[2]); b=int(g[4])*3600+int(g[5])*60+int(g[6])
+        t=re.sub(r'<[^>]+>|\{[^}]+\}|\[[^\]]*\]|\([^)]*\)|♪[^♪]*♪|♪','',g[8]); t=re.sub(r'\s+',' ',t).strip(' -')
+        if re.search(r'\w',t): cues.append(dict(a=a,b=max(b,a+1),text=t))
+    return sorted(cues,key=lambda c:c['a'])
+def clock(s): return f"{s//3600}:{s%3600//60:02d}:{s%60:02d}"
+def cut(cues,runtime_s=None):
+    """Blocks of talk split at pauses; short blocks join the nearer neighbour; long ones split at their widest pause; long silences become their own block."""
+    if not cues: return []
+    blocks=[[cues[0]]]
+    for c in cues[1:]:
+        (blocks.append([c]) if c['a']-blocks[-1][-1]['b']>=GAP else blocks[-1].append(c))
+    span=lambda b:b[-1]['b']-b[0]['a']
+    i=0
+    while i<len(blocks):                      # split long blocks at the widest pause
+        b=blocks[i]
+        if span(b)>MAX and len(b)>3:
+            k=max(range(1,len(b)),key=lambda j:(b[j]['a']-b[j-1]['b'],-abs(j-len(b)/2)))
+            blocks[i:i+1]=[b[:k],b[k:]]
+        else: i+=1
+    i=0
+    while len(blocks)>1 and i<len(blocks):    # join short blocks to the nearer neighbour
+        b=blocks[i]
+        if span(b)<MIN:
+            left=b[0]['a']-blocks[i-1][-1]['b'] if i>0 else 10**9; right=blocks[i+1][0]['a']-b[-1]['b'] if i+1<len(blocks) else 10**9
+            if min(left,right)>SILENT: i+=1; continue
+            if left<=right: blocks[i-1:i+1]=[blocks[i-1]+b]; i=max(i-1,0)
+            else: blocks[i:i+2]=[b+blocks[i+1]]
+        else: i+=1
+    out=[];prev=0
+    for b in blocks:
+        if b[0]['a']-prev>=SILENT: out.append(dict(a=prev,b=b[0]['a'],cues=[]))
+        out.append(dict(a=b[0]['a'],b=b[-1]['b'],cues=b)); prev=b[-1]['b']
+    if runtime_s and runtime_s-prev>=SILENT: out.append(dict(a=prev,b=runtime_s,cues=[]))
+    return out
+READ="""You are the Film Reader. You get a film's title and a run of scenes cut from its subtitle file: for each, an id, its start and end on the film clock, and every line spoken in it. Name each scene and say what happens in it, from the dialogue alone.
+Return JSON only: {"scenes":[{"id","label","ref","film_side","same_as_previous"}]}
+- label: 2 to 4 plain words a viewer would recognise the scene by ("The phone message"). No spoilers beyond what is said in the scene.
+- ref: the scene as a phrase that can sit in a sentence ("the message on the answering machine").
+- film_side: one sentence, at most 22 words, on what happens, using only what the lines establish: who speaks if a name is said, what is said, asked, decided, revealed. Never describe action, looks, music, camera or setting unless a line states it. If the lines do not make clear what is happening, say what is talked about and nothing more.
+- same_as_previous: true only when this run plainly continues the same conversation as the one before it.
+- Use the names the dialogue uses. Never use what you may know about this film from elsewhere. No dashes."""
+CHECK="""You check a scene description written from subtitles alone. You get the lines spoken and the description. Return JSON only: {"verdict":"pass"|"revise","objection": one sentence or null}. Send it back if it states anything the lines do not establish (an action, a place, a look, a person not named in the lines, an event from elsewhere in the film), or if it misstates what is said. Otherwise pass."""
+def read_film(srt_text,title,runtime_min=None,check=True):
+    """-> {scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[...]}. Scenes whose description did not clear the check keep their time span with film_side null."""
+    cues=parse(srt_text); blocks=cut(cues,runtime_min*60 if runtime_min else None)
+    if not blocks: raise ValueError('no subtitle cues found')
+    for n,b in enumerate(blocks): b['id']=f's{n+1}'
+    talk=[b for b in blocks if b['cues']]; named={}
+    for i in range(0,len(talk),25):
+        part=[dict(id=b['id'],start=clock(b['a']),end=clock(b['b']),lines=[c['text'] for c in b['cues']]) for b in talk[i:i+25]]
+        d=R.pj(R.text(R.llm('reader','filmreader',MODELS['reader']).invoke([SystemMessage(READ),HumanMessage(json.dumps(dict(film=title,scenes=part)))]))) or {}
+        for s in d.get('scenes',[]):
+            if s.get('id'): named[s['id']]=s
+    withheld=[]
+    if check:
+        ck=R.llm('checker','filmreader',MODELS['checker'])
+        def one(b):
+            s=named.get(b['id'])
+            if not s: return dict(id=b['id'],why='no description came back')
+            iss=None
+            if re.search(r'[—–]|--',json.dumps(s,ensure_ascii=False)): iss='code: dash'
+            elif len((s.get('film_side') or '').split())>26: iss='code: description too long'
+            else:
+                try:
+                    v=R.pj(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=[c['text'] for c in b['cues']],description=s.get('film_side'),label=s.get('label'))))]))) or {}
+                    if v.get('verdict')=='revise': iss='second reader: '+str(v.get('objection'))
+                except Exception as e: iss='unchecked: second reader unreachable'
+            if iss:
+                was=s.get('film_side'); s['film_side']=None; return dict(id=b['id'],why=iss,was=was)
+        import contextvars
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as ex:          # eight checks at a time keeps a two hour film to a few minutes
+            withheld=[x for x in ex.map(lambda b:contextvars.copy_context().run(one,b),talk) if x]
+    scenes=[]
+    for b in blocks:
+        s=named.get(b['id']) or {}
+        if b['cues'] and s.get('same_as_previous') and scenes and scenes[-1]['source']=='dialogue' and b['b']-R.secs(scenes[-1]['t0'])<=MAX*1.5:
+            scenes[-1].update(t1=clock(b['b']),secs=b['b']-R.secs(scenes[-1]['t0'])); continue
+        scenes.append(dict(id=b['id'],t0=clock(b['a']),t1=clock(b['b']),secs=b['b']-b['a'],label=s.get('label') if b['cues'] else None,ref=s.get('ref') if b['cues'] else None,
+                           film_side=s.get('film_side') if b['cues'] else None,source='dialogue' if b['cues'] else 'silence'))
+    return dict(film=title,scenes=scenes,cues=len(cues),withheld=withheld)

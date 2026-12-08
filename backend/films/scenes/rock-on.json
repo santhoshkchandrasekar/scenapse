@@ -1,0 +1,211 @@
+{
+ "title": "Rock On!!",
+ "aliases": [
+  "Rock On"
+ ],
+ "year": 2008,
+ "runtime_s": 8700,
+ "built": "2026-11-25 (field test); JSON 2026-12-07",
+ "source": "hand-made during the Rock On field test (ai-core/evals/data/rockon_watch.json, enthra/field-test/rock-on/rock-on-scene-map.md)",
+ "timing": "good to a few seconds inside the mapped stretch",
+ "coverage": [
+  [
+   2773,
+   5988
+  ]
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "t0": "0:46:13",
+   "t1": "0:47:00",
+   "label": "The contest win",
+   "ref": "the flashback where the band wins the contest",
+   "film_side": "Flashback: the band wins the contest; Joe fights for Aditya"
+  },
+  {
+   "id": "s2",
+   "t0": "0:47:00",
+   "t1": "0:49:20",
+   "label": "The invite",
+   "ref": "KD and Rob inviting Joe to the party",
+   "film_side": "KD and Rob visit Joe and invite him to Aditya's party"
+  },
+  {
+   "id": "s3",
+   "t0": "0:49:20",
+   "t1": "0:51:30",
+   "label": "Debbie hears",
+   "ref": "Debbie going cold about the invite",
+   "film_side": "Debbie and Andrew; Debbie is cold about the invite"
+  },
+  {
+   "id": "s4",
+   "t0": "0:51:30",
+   "t1": "0:53:20",
+   "label": "The old band",
+   "ref": "Debbie and Joe arguing about the old band",
+   "film_side": "Debbie and Joe argue about the old band"
+  },
+  {
+   "id": "s5",
+   "t0": "0:53:20",
+   "t1": "0:56:40",
+   "label": "Joe's love song",
+   "ref": "Joe's love song for Debbie",
+   "film_side": "Flashback: Joe's love song, dedicated to Debbie"
+  },
+  {
+   "id": "s6",
+   "t0": "0:56:40",
+   "t1": "1:01:00",
+   "label": "The party",
+   "ref": "the surprise party and the old teasing",
+   "film_side": "Aditya's surprise party; awkward reunion, old teasing, KD proposes the rehearsal pad"
+  },
+  {
+   "id": "s7",
+   "t0": "1:01:00",
+   "t1": "1:07:10",
+   "label": "Sakshi's news",
+   "ref": "the fight where Sakshi says she is pregnant",
+   "film_side": "Aditya and Sakshi fight over the photos; she says she is pregnant, then leaves"
+  },
+  {
+   "id": "s8",
+   "t0": "1:07:10",
+   "t1": "1:08:45",
+   "label": "Second chance",
+   "ref": "Joe hearing that life rarely gives a second chance",
+   "film_side": "Joe is told life rarely gives a second chance"
+  },
+  {
+   "id": "s9",
+   "t0": "1:08:45",
+   "t1": "1:09:40",
+   "label": "The cafe",
+   "ref": "Uncle Khursheed not recognising him",
+   "film_side": "At the cafe; Uncle Khursheed does not recognise him"
+  },
+  {
+   "id": "s10",
+   "t0": "1:09:40",
+   "t1": "1:13:20",
+   "label": "The remix deal",
+   "ref": "the label boss demanding a wedding remix",
+   "film_side": "Flashback: the label boss demands a wedding remix; they sign"
+  },
+  {
+   "id": "s11",
+   "t0": "1:13:20",
+   "t1": "1:15:00",
+   "label": "Dropped",
+   "ref": "Joe's song and Debbie's styling being dropped",
+   "film_side": "Flashback: Joe's song and Debbie's styling are dropped"
+  },
+  {
+   "id": "s12",
+   "t0": "1:15:00",
+   "t1": "1:19:25",
+   "label": "Joe quits",
+   "ref": "the video shoot where Joe quits",
+   "film_side": "Flashback: the music video shoot; Joe and Aditya fight, Joe quits"
+  },
+  {
+   "id": "s13",
+   "t0": "1:19:25",
+   "t1": "1:22:00",
+   "label": "Waiting",
+   "ref": "the three waiting at the cafe",
+   "film_side": "Cafe: Joe, KD and Rob wait; Aditya hears why Sakshi left"
+  },
+  {
+   "id": "s14",
+   "t0": "1:22:00",
+   "t1": "1:23:15",
+   "label": "To the pad",
+   "ref": "the wordless walk to the old rehearsal pad",
+   "film_side": "No dialogue: the three go to the old rehearsal pad"
+  },
+  {
+   "id": "s15",
+   "t0": "1:23:15",
+   "t1": "1:24:06",
+   "label": "Off key",
+   "ref": "the three trying the old song off key",
+   "film_side": "The three try the old song; the singing is off"
+  },
+  {
+   "id": "s16",
+   "t0": "1:24:06",
+   "t1": "1:26:40",
+   "label": "Aditya walks in",
+   "ref": "Aditya walking in and fixing the pitch",
+   "film_side": "Aditya walks in, fixes the pitch and sings; the four reunite"
+  },
+  {
+   "id": "s17",
+   "t0": "1:26:40",
+   "t1": "1:27:50",
+   "label": "The message",
+   "ref": "Aditya's message on Sakshi's answering machine",
+   "film_side": "Aditya's message on Sakshi's answering machine: come home"
+  },
+  {
+   "id": "s18",
+   "t0": "1:27:50",
+   "t1": "1:28:30",
+   "label": "Setting up",
+   "ref": "setting up at Aditya's house",
+   "film_side": "Setting up at Aditya's house"
+  },
+  {
+   "id": "s19",
+   "t0": "1:28:30",
+   "t1": "1:33:00",
+   "label": "The old song",
+   "ref": "the four finishing their old song",
+   "film_side": "The four finish and play their old unfinished song"
+  },
+  {
+   "id": "s20",
+   "t0": "1:33:00",
+   "t1": "1:34:00",
+   "label": "Joe hides it",
+   "ref": "Joe hiding the band from Debbie",
+   "film_side": "Joe hides the band from Debbie"
+  },
+  {
+   "id": "s21",
+   "t0": "1:34:00",
+   "t1": "1:35:40",
+   "label": "The contest",
+   "ref": "the decision to enter the contest",
+   "film_side": "They decide to enter the contest; Joe tells Andrew"
+  },
+  {
+   "id": "s22",
+   "t0": "1:35:40",
+   "t1": "1:37:30",
+   "label": "The cruise job",
+   "ref": "Debbie bringing Joe the cruise job",
+   "film_side": "Debbie brings Joe a cruise job that clashes with the contest date"
+  },
+  {
+   "id": "s23",
+   "t0": "1:37:30",
+   "t1": "1:38:35",
+   "label": "Banter",
+   "ref": "the rehearsal banter",
+   "film_side": "Rehearsal banter"
+  },
+  {
+   "id": "s24",
+   "t0": "1:38:35",
+   "t1": "1:39:48",
+   "label": "The rivals",
+   "ref": "meeting the rival band",
+   "film_side": "Meeting the rival band at the channel"
+  }
+ ]
+}

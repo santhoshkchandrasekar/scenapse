@@ -152,7 +152,7 @@ def now_ms() -> int:
 
 @contextmanager
 def db():
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=15)
     con.row_factory = sqlite3.Row
     con.execute("pragma foreign_keys = on")
     try:
@@ -292,6 +292,7 @@ class SignUp(BaseModel):
     password: str = Field(min_length=8, max_length=200)
     device: Literal["phone", "ext", "watch", "web"] = "web"
     label: str = ""
+    invite: str = ""                  # only read when the host sets SCENAPSE_INVITE
 
 
 class SignIn(BaseModel):
@@ -1054,6 +1055,12 @@ splice_api.register(app)
 # Download pages (/get, /get/extension, /get/android, /get/ios) and APK files served from this site.
 import get_api  # noqa: E402
 get_api.register(app)
+# AI: REelVIEW, Introspect, Booth, Room line, Splice lines (ai_api.py; the agents run in a separate worker process).
+import ai_api  # noqa: E402
+ai_api.register(app)
+# Safeguards: problem reports from devices, crash capture, deep health, disk guard (guard_api.py).
+import guard_api  # noqa: E402
+guard_api.register(app)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():

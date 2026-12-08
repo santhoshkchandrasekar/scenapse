@@ -2,6 +2,36 @@
  "GET /": {
   "params": {}
  },
+ "GET /api/ai/status": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/booth/asks": {
+  "params": {
+   "authorization": false,
+   "limit": false,
+   "saved": false
+  }
+ },
+ "GET /api/booth/asks/{ask_id}": {
+  "params": {
+   "ask_id": true,
+   "authorization": false
+  }
+ },
+ "GET /api/booth/call": {
+  "params": {
+   "authorization": false,
+   "film_ref": false,
+   "title": false
+  }
+ },
+ "GET /api/booth/mixtapes": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/films/{key}": {
   "params": {
    "authorization": false,
@@ -11,9 +41,18 @@
  "GET /api/health": {
   "params": {}
  },
+ "GET /api/health/deep": {
+  "params": {}
+ },
  "GET /api/me": {
   "params": {
    "authorization": false
+  }
+ },
+ "GET /api/ops/problems": {
+  "params": {
+   "authorization": false,
+   "limit": false
   }
  },
  "GET /api/qr.svg": {
@@ -25,6 +64,11 @@
   "params": {
    "authorization": false,
    "limit": false
+  }
+ },
+ "GET /api/rack/line": {
+  "params": {
+   "authorization": false
   }
  },
  "GET /api/splices/code/{code}": {
@@ -40,6 +84,12 @@
   }
  },
  "GET /api/splices/{splice_id}/cards": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "GET /api/splices/{splice_id}/lines": {
   "params": {
    "authorization": false,
    "splice_id": true
@@ -77,6 +127,18 @@
   }
  },
  "GET /api/watches/{watch_id}/go": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /api/watches/{watch_id}/introspect": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "GET /api/watches/{watch_id}/reelview": {
   "params": {
    "authorization": false,
    "watch_id": true
@@ -140,6 +202,17 @@
    "authorization": false
   }
  },
+ "POST /api/booth/asks": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/booth/asks/{ask_id}/save": {
+  "params": {
+   "ask_id": true,
+   "authorization": false
+  }
+ },
  "POST /api/devices/ping": {
   "params": {
    "authorization": false
@@ -167,6 +240,9 @@
   "params": {
    "authorization": false
   }
+ },
+ "POST /api/problems": {
+  "params": {}
  },
  "POST /api/recordings": {
   "params": {
@@ -235,6 +311,30 @@
    "watch_id": true
   }
  },
+ "POST /api/watches/{watch_id}/introspect/answer": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/introspect/end": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/introspect/next": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/overdub": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
  "POST /api/watches/{watch_id}/prewatch": {
   "params": {
    "authorization": false,
@@ -242,6 +342,12 @@
   }
  },
  "POST /api/watches/{watch_id}/reactions": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/reelview": {
   "params": {
    "authorization": false,
    "watch_id": true
