@@ -132,7 +132,9 @@ def jload(s, default=None):
 
 def used_today(con, viewer_id: int, kind: str) -> int:
     day = int(time.time() // 86400) * 86400_000
-    return con.execute("select count(*) from ai_jobs where viewer_id=? and kind=? and created_ms>=? and status!='cancelled'",
+    # The server's own retry of withheld places (payload.auto) is not the viewer's doing and does not use up their day.
+    return con.execute("select count(*) from ai_jobs where viewer_id=? and kind=? and created_ms>=? and status!='cancelled' "
+                       "and payload not like '%\"auto\": true%' and payload not like '%\"auto\":true%'",
                        (viewer_id, kind, day)).fetchone()[0]
 
 

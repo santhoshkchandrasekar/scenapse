@@ -10,7 +10,8 @@ Santhosh's rules (Dec 7 2026, four blind rounds):
   5  A guessed line (footing seen, mixed or unclear) is answered through the Overdub, so it must carry overdub = true.
   6  The viewer's exact words. Anything in quote marks must be words the viewer said, exactly.
 House style kept from earlier rounds: no dashes; "moment" is Momento's word; Sync and Async, never "cross".
-Questions (Introspect, SpliceCast) never mention the body, ask one open question, and stay under 24 words.
+Questions (Introspect, SpliceCast) never mention the body, ask one open question, stay within 20 words, and no two open alike.
+Tags: stat is a number with its time unit, a count or a film-clock time; unit is two or three plain words (never a measuring word).
 
 Word lists are the union of reelview_graph.BAN, rack_graph.BAN and introspect_graph.BODY as of Dec 7 2026, 6:20 PM ET.
 The graphs should take their lists from here, so the lists exist once (this file is pure Python: the server imports it).
@@ -20,7 +21,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = "voice-gate/2"
+VERSION = "voice-gate/3"
 FOOTINGS = ("known", "seen", "said", "mixed", "unclear")
 GUESSED = ("seen", "mixed", "unclear")
 
@@ -35,6 +36,9 @@ VERBS = ["held", "kept", "stopped", "caught", "reached", "got through", "pulled"
 FIRST = r"\b(I|I'm|I've|I'd|I'll|me|my|mine|we|we're|we've|we'd|us|our|ours)\b"
 BODY_Q = (r"\b(still|stillness|pulse|heart|moved|moving|shift|shifted|jolt|jump|jumped|restless|body|react|reacted|reaction|"
           r"quiet|seemed|looked|noticed|stood out|fidget|twitch|sensor|record|recorded|tensed|flinch)\w*\b")
+TAG_WORDS = (r"stillness|still|movement|moving|moved|response|responses|reaction\w*|reacted|duration|pulse|heart|body|sensor\w*|"
+             r"reading|readings|record\w*|position|shift\w*|approximate|approx|gap")      # a unit names the place or the thing counted
+BRUSH_OFF = r"(pass|skip|no|nope|nah|nothing|nothing else|nothing really|not much|not really|none|idk|dunno|i don'?t know|don'?t know|can'?t remember|i don'?t remember|don'?t remember|no idea|n/?a|\.+|-+)"
 YES_NO = r"\s*(did|do|does|was|were|is|are|have|has|had|can|could|would|will|should|shall)\b"
 
 
@@ -74,9 +78,30 @@ def check_tag(stat, unit) -> list[str]:
         iss.append("rule 1: the tag's stat has no number")
     if st and not un and not re.fullmatch(r"\d{1,2}:\d{2}(:\d{2})?|\d+ min( \d+ s)?|\d+ s", st):
         iss.append("rule 1: a stat needs a unit that says what it counts")
-    if len(un) > 45:
-        iss.append("rule 1: the unit is over 45 characters")
+    if len(un) > 30 or words(un) > 4:
+        iss.append("rule 1: the unit is two or three plain words naming the place or the thing counted (at most 4 words, 30 characters)")
+    m = re.search(r"\b(" + TAG_WORDS + r")\b", un, re.I)
+    if m:
+        iss.append(f'rule 1: the unit uses a measuring word ("{m.group(0)}"); name the place or the thing counted instead')
+    m = re.fullmatch(r"(\d+) s", st)
+    if m and int(m.group(1)) < 10:
+        iss.append("rule 1: a stat of a few seconds means nothing to a viewer; give the film-clock time or leave the tag empty")
     return iss
+
+
+def brush_off(answer: str) -> bool:
+    """An answer that gives the interviewer nothing: a pass, a blank, 'not much'."""
+    a = _plain(answer)
+    return not a or bool(re.fullmatch(BRUSH_OFF, a, re.I))
+
+
+def introspect_over(turns, max_questions: int = 5) -> bool:
+    """Stop asking: the limit is reached, or two answers since the opening question gave nothing (they need not be in a row)."""
+    turns = list(turns or ())
+    if len(turns) >= max_questions:
+        return True
+    low = sum(1 for t in turns if t.get("declined") or brush_off(t.get("a") or ""))
+    return len(turns) >= 2 and low >= 2
 
 
 def check_line(line: str, *, kind: str = "cassette", stat=None, unit=None, footing=None, overdub=None,
@@ -113,6 +138,8 @@ def check_line(line: str, *, kind: str = "cassette", stat=None, unit=None, footi
             iss.append(f'style: "{m.group(0)}" says nothing about the film')
     if re.search(r"[—–]|--", outside_quotes(s)):
         iss.append("style: dash")
+    if quotes(s) and words(_blank_names(outside_quotes(s), names).replace("NAME", "x")) < 4:
+        iss.append("rule 6: the line is only the viewer's words re-wrapped; say what the film did at that place, in the line's own words")
     if max_chars and len(s) > max_chars:
         iss.append(f"limit: {len(s)} characters, the slot holds {max_chars}")
     if max_words and words(s) > max_words:
@@ -163,8 +190,17 @@ def check_question(q: str, *, asked=()) -> list[str]:
         iss.append("rule 3: first person")
     if re.search(r"\d", outside_quotes(s)):
         iss.append("question: a number (name what happens on screen instead)")
-    if words(s) > 24:
-        iss.append(f"question: {words(s)} words, the limit is 24")
+    if words(s) > 20:
+        iss.append(f"question: {words(s)} words, the limit is 20")
+    m = re.search(r"\b(" + RETIRED + r")\b", outside_quotes(s), re.I)
+    if m:
+        iss.append(f'style: retired word "{m.group(0)}" (never "moment")')
+    prev = [_plain(a) for a in asked or ()]
+    op = " ".join(_plain(s).split()[:3])
+    if op and any(" ".join(p.split()[:3]) == op for p in prev):
+        iss.append(f'question: opens like an earlier question ("{op}"); open another way')
+    if re.search(r"\blike (for you|watching|seeing|hearing)\b|\bwas it like\b", _plain(s)) and any(re.search(r"\blike (for you|watching|seeing|hearing)\b|\bwas it like\b", p) for p in prev):
+        iss.append('question: "what was it like" has been asked already; ask another way')
     if re.search(r"[—–]|--", s):
         iss.append("style: dash")
     if _plain(s) in {_plain(a) for a in asked or ()}:

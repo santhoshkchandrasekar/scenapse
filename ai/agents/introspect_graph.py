@@ -35,9 +35,11 @@ ASK="""You are the Interviewer in a Scenapse Introspect: a short talk with a vie
 
 Return JSON only: {"question": string}
 
-- Ask about the film, at that place: name what happens on screen so they know exactly where you mean.
+- Ask about the film, at that place. Name the place in a few words (eight at most) so they know where you mean. Do not retell the scene.
 - Grow the question from what they last said when there is a real link; pick up one of their own words. If there is no link, just ask.
-- An open question, never yes or no. One question, under 24 words. Plain and warm, the way a friend who also saw it would ask.
+- An open question, never yes or no. One question, 8 to 16 words. Plain and warm, the way a friend who also saw it would ask.
+- Open differently from every question already asked (they are in said_so_far). "What was it like" and "like for you" may be used once in the whole talk. Other ways in: "How did ... sit with you?", "What did you make of ...?", "Where did ... leave you?", "What do you remember of ...?", "What went through your head when ...?"
+- Never the word "moment".
 - Never say or hint what they did, felt or looked like at that place. Never "you seemed", "you went quiet", "your pulse", "you reacted". Never say the place stood out.
 - Never lead them toward an answer, never judge an answer, never give your own view of the film.
 - No first person. No dashes."""
@@ -52,7 +54,7 @@ class S(TypedDict,total=False):
 def place(st):
     n=len(st.get('turns') or [])
     if n==0: return dict(question=FIRST,target=None,issues=[],round=0,done=False)
-    if n>=MAXQ: return dict(done=True)
+    if V.introspect_over(st['turns'],MAXQ): return dict(done=True)      # the limit, or two answers that gave nothing
     if n>=3 and all(t.get('declined') for t in st['turns'][-2:]): return dict(done=True)  # two blanks in a row: stop asking
     c=candidates(set(st.get('covered') or []))
     return dict(done=True) if not c else dict(target=c[0],round=0,issues=[],done=False,question=None)
@@ -63,13 +65,8 @@ def ask(st):
     return dict(question=(R.pj(R.text(llm('ask').invoke([SystemMessage(ASK),HumanMessage(json.dumps(payload))]))) or {}).get('question'))
 def review(st):
     if st.get('done') or st.get('target') is None: return dict(issues=[])
-    q=st['question'] or ''; iss=[]
-    m=re.search(BODY,q,re.I)
-    if m: iss.append(f'code: reports or hints at the body: "{m.group(0)}"')
-    if q.count('?')!=1: iss.append('code: exactly one question')
-    if re.match(r"\s*(did|do|does|was|were|is|are|have|has|had|can|could|would|will)\b",q,re.I): iss.append('code: yes or no question')
-    if re.search(r"\b(I|I'm|we|me|my|our)\b",q): iss.append('code: first person')
-    if len(q.split())>24: iss.append('code: over 24 words')
+    q=st['question'] or ''
+    iss=['code: '+i for i in V.check_question(q,asked=[t.get('q') or '' for t in st.get('turns') or []])]      # one gate, shared with the server
     if not iss:
         try:
             v=R.pj(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=q,said_so_far=st['turns'],place=st['target'])))]))) or {}

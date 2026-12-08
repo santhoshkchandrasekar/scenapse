@@ -17,6 +17,8 @@ def reply(graph,role,messages):
         ids=[c['id'] for c in d.get('cases',[])] or [c['id'] for c in d.get('sent_back',[])]
         return dict(lines=[dict(id=i,footing='seen',stat=None,unit=None,line='The scene kept you.' if n==0 else f'Placeholder line {chr(97+n)}.',proof=[]) for n,i in enumerate(ids)])
     if graph=='filmreader' and role=='reader': return dict(scenes=[dict(id=s['id'],label='A talk',ref='the talk',film_side='Two people talk.',same_as_previous=False) for s in d.get('scenes',[])])
+    if role=='arcs':
+        ids=[s['id'] for s in d.get('scenes',[])]; return dict(arc_starts=[ids[0],ids[len(ids)//3],ids[2*len(ids)//3]] if len(ids)>=6 else [],why=[])
     if role in('checker','reader'): return dict(verdict='pass',code=None,objection=None)
     if role=='classify': return dict(kind='lookup')
     if role in('lookup','compare','open'): return dict(action='decline',stat=None,unit=None,line='Nothing on the Rack answers that yet.',evidence=[],proof=[],note=None)

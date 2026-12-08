@@ -85,6 +85,21 @@ jobs:
           npm i --no-save playwright
           npx playwright install --with-deps chromium webkit firefox
           node tools/site-smoke.js
+      - name: Sign-up gadgets step in a real browser (second account in one tab, phone and extension links)
+        timeout-minutes: 5
+        env:
+          PW_CHANNEL: chromium
+        run: |
+          cd backend
+          SCENAPSE_DATA="$RUNNER_TEMP/gadgets" SCENAPSE_LANDING="$GITHUB_WORKSPACE/web" python -m uvicorn app:app --port 8013 &
+          sleep 6
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tests/gadgets_live.js http://127.0.0.1:8013
+      - name: Regression tests from the QA sweep (reported, not yet blocking)
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          pip install pillow
+          node tools/qa/web-regress.js web
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

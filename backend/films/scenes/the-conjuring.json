@@ -58,6 +58,7 @@
    5143
   ]
  ],
+ "arcs_note": "By story, not position. Arc 1 (s1 to s6): the prologue and the family's first nights in the house, up to the wardrobe. Arc 2 (s7 to s12): the Warrens investigate. Arc 3 (the exorcism) holds none of the mapped scares. Tagged from the scare list and general knowledge of the film, not from a full scene map.",
  "scenes": [
   {
    "id": "s1",
@@ -66,7 +67,8 @@
    "label": "The opening bang",
    "ref": "the bang at the start",
    "film_side": "A jump scare: Two girls are startled by a loud bang.",
-   "cue": "0:03:36"
+   "cue": "0:03:36",
+   "arc": 1
   },
   {
    "id": "s2",
@@ -75,7 +77,8 @@
    "label": "The bedroom door",
    "ref": "the slamming bedroom door",
    "film_side": "A jump scare: A girl's bedroom door slams.",
-   "cue": "0:32:52"
+   "cue": "0:32:52",
+   "arc": 1
   },
   {
    "id": "s3",
@@ -84,7 +87,8 @@
    "label": "The falling paintings",
    "ref": "the falling paintings",
    "film_side": "A jump scare: Carolyn searches the house; a loud bang and the paintings fall.",
-   "cue": "0:37:06"
+   "cue": "0:37:06",
+   "arc": 1
   },
   {
    "id": "s4",
@@ -93,7 +97,8 @@
    "label": "The basement door",
    "ref": "the basement door",
    "film_side": "A jump scare: The basement door slams in Carolyn's face.",
-   "cue": "0:39:10"
+   "cue": "0:39:10",
+   "arc": 1
   },
   {
    "id": "s5",
@@ -102,7 +107,8 @@
    "label": "The clap in the basement",
    "ref": "the clap in the basement",
    "film_side": "A jump scare: Hands clap behind Carolyn in the basement.",
-   "cue": "0:40:38"
+   "cue": "0:40:38",
+   "arc": 1
   },
   {
    "id": "s6",
@@ -111,7 +117,8 @@
    "label": "On top of the wardrobe",
    "ref": "the figure on the wardrobe",
    "film_side": "A jump scare: A figure is crouched on top of a girl's wardrobe.",
-   "cue": "0:42:40"
+   "cue": "0:42:40",
+   "arc": 1
   },
   {
    "id": "s7",
@@ -120,7 +127,8 @@
    "label": "The washing line",
    "ref": "the sheet on the washing line",
    "film_side": "A jump scare: A sheet blows off the washing line and wraps around a figure.",
-   "cue": "1:07:28"
+   "cue": "1:07:28",
+   "arc": 2
   },
   {
    "id": "s8",
@@ -129,7 +137,8 @@
    "label": "The voice behind Roger",
    "ref": "the voice that shouts at Roger",
    "film_side": "A jump scare: A woman's voice shouts at Roger as he leaves a room.",
-   "cue": "1:12:40"
+   "cue": "1:12:40",
+   "arc": 2
   },
   {
    "id": "s9",
@@ -138,7 +147,8 @@
    "label": "The music box",
    "ref": "the music box",
    "film_side": "A jump scare: Lorraine moves the music box and an old woman is behind it.",
-   "cue": "1:18:59"
+   "cue": "1:18:59",
+   "arc": 2
   },
   {
    "id": "s10",
@@ -147,7 +157,8 @@
    "label": "Legs by the table",
    "ref": "the legs beside the table",
    "film_side": "A jump scare: Legs drop beside the table Lorraine is hiding under.",
-   "cue": "1:19:21"
+   "cue": "1:19:21",
+   "arc": 2
   },
   {
    "id": "s11",
@@ -156,7 +167,8 @@
    "label": "Nancy's hair",
    "ref": "Nancy's hair being pulled",
    "film_side": "A jump scare: Nancy's hair is pulled upward.",
-   "cue": "1:20:30"
+   "cue": "1:20:30",
+   "arc": 2
   },
   {
    "id": "s12",
@@ -165,7 +177,8 @@
    "label": "Pulled in bed",
    "ref": "the child pulled in bed",
    "film_side": "A jump scare: A child is pulled in bed.",
-   "cue": "1:25:13"
+   "cue": "1:25:13",
+   "arc": 2
   }
  ]
 }

@@ -159,6 +159,8 @@ function mount(o) {
    inp.onkeydown = function (e) { if (e.key === "Enter" && inp.value.trim()) answer(inp.value.trim()); };
    send.onclick = function () { if (inp.value.trim()) answer(inp.value.trim()); };
    mic.onclick = function () { listening ? stopMic() : startMic(inp, mic, send); };
+   /* no speech recognition here (some in-app browsers): the mic is not offered, typing stays */
+   if (!(root.SpeechRecognition || root.webkitSpeechRecognition)) { mic.style.display = "none"; inp.placeholder = "Type your answer"; inp.style.paddingLeft = "20px"; }
   }
   if (skip) skip.onclick = function () { answer(""); };
   if (goB) goB.onclick = function () { if (o.done) o.done(); };
@@ -194,7 +196,7 @@ function mount(o) {
   var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
   if (!SR) { hint("No mic in this browser. Type instead."); return; }
   try {
-   rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+   rec = new SR(); rec.lang = document.documentElement.lang || navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
    rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); };
    rec.onerror = function (e) { hint(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The mic is blocked here. Type instead." : e.error === "no-speech" ? "Nothing heard. Try again, or type." : "The mic did not work. Type instead."); };
    rec.onend = function () { listening = false; mic.classList.remove("live"); mic.setAttribute("aria-pressed", "false"); if (host.querySelector(".in-hint") && host.querySelector(".in-hint").textContent === "Listening") hint(""); };
@@ -225,7 +227,7 @@ function reelData(id) {
   BRIEF = { jolt: ["A flinch.", "A quick recoil.", "One sharp jolt."], pulse: ["Your heart picks up.", "A quicker heartbeat.", "Your heartbeat quickens."], move: ["You fidget.", "You readjust.", "Some wriggling."], still: ["Barely a twitch.", "Hardly a fidget.", "You sit tight."], even: ["An even stretch.", "Nothing sharp here.", "A smooth line."] },
   TAG = { jolt: "jolt", pulse: "pulse up", move: "busy", still: "still", even: "even" };
  function beatView(q, brief) {
-  if (q.type === "still") return String(q.n) + (brief ? " minutes, no twitch." : " minutes without a twitch" + (q.scene === "The opening minutes" ? ", right at the start." : (q.late ? ", late in " : " in ") + q.ref + "."));
+  if (q.type === "still") return brief ? "Nothing pulled you away." : q.scene === "The opening minutes" ? "Nothing pulled you away, right from the start." : (q.late ? "Late in " : "In ") + q.ref + ", nothing pulled you away.";   /* the count lives in the tag, never in the line */
   if (brief) return pick(BRIEF[q.type], "b" + q.type);
   var ev = pick(EV[q.type], "e" + q.type), at = pick(AT, "at").replace("%s", q.ref);
   return (turn.lead = (turn.lead || 0) + 1) % 2 ? ev + " " + at + "." : at.charAt(0).toUpperCase() + at.slice(1) + ", " + ev.charAt(0).toLowerCase() + ev.slice(1) + ".";

@@ -63,8 +63,17 @@ public class WireSpeechPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The language asked for (the page passes navigator.language); a bad or unsupported tag falls back to en-US. */
+    private String lang = "en-US";
+
+    static String cleanLang(String l) {
+        if (l == null) return "en-US";
+        l = l.trim().replace('_', '-');
+        return l.matches("[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*") ? l : "en-US";
+    }
+
     private void begin(PluginCall call) {
-        final String lang = call.getString("lang", "en-US");
+        lang = cleanLang(call.getString("lang", "en-US"));
         main.post(() -> {
             if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
                 JSObject e = new JSObject();
@@ -75,18 +84,22 @@ public class WireSpeechPlugin extends Plugin {
                 call.resolve();
                 return;
             }
-            release();
-            sr = SpeechRecognizer.createSpeechRecognizer(getContext());
-            sr.setRecognitionListener(new Listener());
-            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            sr.startListening(i);
+            listen(lang);
             call.resolve();
         });
+    }
+
+    private void listen(String l) {
+        release();
+        sr = SpeechRecognizer.createSpeechRecognizer(getContext());
+        sr.setRecognitionListener(new Listener());
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, l);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        sr.startListening(i);
     }
 
     /** Let go: finish and deliver what was heard. */
@@ -120,6 +133,8 @@ public class WireSpeechPlugin extends Plugin {
             release();
         }
         @Override public void onError(int code) {
+            // 12 = ERROR_LANGUAGE_NOT_SUPPORTED, 13 = ERROR_LANGUAGE_UNAVAILABLE (Android 12+): try once more in en-US.
+            if ((code == 12 || code == 13) && !"en-US".equals(lang)) { lang = "en-US"; main.post(() -> listen("en-US")); return; }
             JSObject e = new JSObject();
             e.put("code", code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "no-speech"
                 : code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed" : "error-" + code);

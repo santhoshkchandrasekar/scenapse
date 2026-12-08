@@ -256,10 +256,12 @@ function mk() {
   '<button class="r" type="button" data-r="pause">Pause film</button><button class="r" type="button" data-r="skip">Skip 10 min</button><button class="r" type="button" data-r="end">End film</button></div></div>';
  el.setAttribute("aria-labelledby", "ww-t");
  D.body.appendChild(el);
- var xh = function () { S && S.s === "live" ? hide() : close(); };
+ /* opened from the Booth's "Before you watch": closing an unstarted card goes back there, not into the Room */
+ var home = function () { var u = window.__scWireBack; if (!u) return; window.__scWireBack = null; (window.__scNav || function (x) { location.href = x; })(u); };
+ var xh = function () { var rdy = S && S.s === "ready"; S && S.s === "live" ? hide() : close(); if (rdy) home(); };
  $(".ww-x").onclick = xh;
  buildPhone(xh);
- $(".ww-scrim").onclick = function () { if (el.classList.contains("quiet")) { el._quiet(0); el._quiet(4200); return; } if (S && S.s === "live") hide(); else if (S && S.s === "ready") close(); };
+ $(".ww-scrim").onclick = function () { if (el.classList.contains("quiet")) { el._quiet(0); el._quiet(4200); return; } if (S && S.s === "live") hide(); else if (S && S.s === "ready") { close(); home(); } };
  $(".ww-under").addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (!b || !S || S.s !== "live") return; ({ pause: pause, skip: skip, end: function () { finish(true); } })[b.getAttribute("data-r")](); });
  /* quiet mode: pointer off the window (or a still touch screen) for a moment while live */
  var qT = 0, quiet = function (ms) { clearTimeout(qT); qT = 0; if (!ms) { el.classList.remove("quiet"); return; } qT = setTimeout(function () { qT = 0; if (S && S.s === "live" && !el.hidden && !el.querySelector(".ww-ask")) { el.classList.add("quiet"); if (isPh()) flipTo(false); } }, ms); };

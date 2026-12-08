@@ -83,7 +83,8 @@ The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
  head:  line | null,                                      // the cassette's headline
  rack_line: line | null,                                  // only on a viewer's first Watch
  beats: [{id, kind: "quoted" | "unsaid", at_s, t, scene_id, scene, words, ...line}],
- scenes:[{id, t, t0_s, t1_s, label, film_side, reading: {id, span, ...line} | null}],
+ scenes:[{id, t, t0_s, t1_s, label, film_side, arc?, reading: {id, span, ...line} | null}],
+ arcs:  [{n, t0_s, t1_s, scene_ids}] | null,              // the film's arcs, only when the scene map names them
  spoken:[{scene_id, words}],                              // the viewer's own words, placed on scenes
  withheld: 0,                                             // lines not shown
  notes: [...],                                            // plain caveats to show small ("no pulse recorded")
@@ -93,6 +94,11 @@ The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
 - A `quoted` beat carries the viewer's `words` (exact) plus the line written beside them. An `unsaid` beat is a place the
   body marked and the viewer never mentioned: `words` is null.
 - `scenes` lists every scene that was watched and recorded, in order; at most a few carry a `reading`.
+- `arcs` is null unless the film's scene map gives every scene an arc number (`arc`, 1-based, never going backwards).
+  When it is null, cut the film yourself (the page uses the scenes nearest 30% and 70%). When it is set, each scene also
+  carries `arc`, and `arcs[i].scene_ids` lists only scenes that were watched and recorded. `n` is the film's own arc
+  number: a list may start above 1 or hold a single arc (a Watch or a map that covers part of the film), so never assume
+  three and never renumber.
 - `film_side` may be null or empty (a stretch without dialogue in a film mapped from subtitles): show the label only.
 - The cassette's `record.spoken` is now `{from: "introspect", answers: [{n, question, answer, scenes}]}` for a single Watch.
 
@@ -112,12 +118,14 @@ It returns `{ok, queued, why_not}`.
 ```
 
 `decline` is a real answer (it says what is missing): show it. `withheld` means the answer did not clear the checks:
-show "The Booth has nothing it can stand behind for that one." Evidence cards: `[{scene, scene_id, at}]` for a Watch,
-`[{film, scene, what}]` for the Rack. 422 when there is nothing to ask about yet (no scene map, empty Rack).
+show "The Booth has nothing it can stand behind for that one." Evidence cards: `[{scene, scene_id, at, at_s, watch_id}]` for a Watch
+(`at` is a film-clock string "H:MM:SS", the start of that scene; `at_s` is the same in seconds),
+`[{film, scene, what, watch_id}]` for the Rack (`film` is the title; `watch_id` is the Watch that stands for that film on
+the Rack, the latest one, or null if the title matched none: then show the card without a link). 422 when there is nothing to ask about yet (no scene map, empty Rack).
 
 - `GET /api/booth/mixtapes` -> `{status: too_few | queued | ready | off, watches, tapes: [{id: still | before | last,
-  title, title_by, basis, tracks: [{film, title, a, b, at, scene, did, quote}]}]}` (a, b, at in film minutes: V3's MIX
-  shape). Needs two Watches of mapped films.
+  title, title_by, basis, tracks: [{film, title, a, b, at, scene, did, quote, watch_id}]}]}` (a, b, at in film minutes: V3's MIX
+  shape; `watch_id` is the Watch the track was cut from). Needs two Watches of mapped films.
 - `GET /api/booth/call?film_ref=scn:<key>` (or `?title=`) -> `{status: reading_film | no_scenes | too_few | watched |
   queued | ready | off, marks: [{k: talk | song | loud, a, b, c, basis: {held_in, of, places}}], reason}` (V3's CALLS
   shape). Marks appear only when a kind of scene has held this viewer in two films or more, on a Rack of at least 3

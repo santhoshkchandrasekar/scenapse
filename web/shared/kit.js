@@ -93,7 +93,8 @@
   var PAGES = {
     room: { href: 'room.html#rack', label: 'Rack' },
     house: { href: 'house.html', label: 'House' },
-    booth: { href: 'house.html#booth', label: 'Booth' }
+    booth: { href: 'house.html#booth', label: 'Booth' },
+    landing: { href: 'index.html#sample', label: 'Back' }
   };
   function setFrom(page, hash) {
     try { sessionStorage.setItem(KEY, JSON.stringify({ p: page, h: hash || '' })); } catch (e) { }
@@ -191,7 +192,10 @@
     try { localStorage.setItem(CKEY, JSON.stringify(a.slice(0, 24))); } catch (e) { }
     return c;
   }
-  function removeCritique(id) { var a = critiques().filter(function (x) { return x.id !== id; }); try { localStorage.setItem(CKEY, JSON.stringify(a)); } catch (e) { } return a; }
+  /* browsers send "storage" only to other tabs: the Booth repaints its Save key on that event, so a removal on this page announces itself here too */
+  function removeCritique(id) { var a = critiques().filter(function (x) { return x.id !== id; }); try { localStorage.setItem(CKEY, JSON.stringify(a)); } catch (e) { }
+    try { dispatchEvent(new StorageEvent("storage", { key: CKEY })); } catch (e) { }
+    return a; }
   /* ---- zoom: any unspooled Reel can be zoomed and panned. view = the box that clips, target = what is scaled (CSS transform: SVG and
      type are redrawn sharp at the new size). Pinch, the wheel over the Reel, the keys of the little pill (shown only once zoomed, never on phones), double tap or double click;
      drag to pan once zoomed; one finger still scrolls the page at rest, and at the top or bottom edge of a zoomed Reel. ---- */

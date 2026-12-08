@@ -51,6 +51,7 @@ def test_android_serves_the_apk_when_present():
     f = c.get("/download/scenapse.apk")
     assert f.status_code == 200 and f.headers["content-type"] == "application/vnd.android.package-archive"
     assert "Scenapse.apk" in f.headers["content-disposition"]
+    assert c.head("/download/scenapse.apk").status_code == 200      # link checkers and curl -I ask this way
     (d / "scenapse-watch.apk").write_bytes(b"PK" + b"0" * 1_500_000)
     assert "/download/scenapse-watch.apk" in c.get("/get/android").text
 
@@ -66,7 +67,8 @@ def test_only_known_files_and_pages():
 
 def test_iphone_is_honest():
     r = make().get("/get/ios")
-    assert "Coming soon" in r.text and "TestFlight" in r.text
+    assert "App coming soon" in r.text and "Add to Home Screen" in r.text and 'href="/record"' in r.text
+    assert "except recording" not in r.text          # the old line contradicted the steps
 
 
 def test_a_store_link_takes_over_the_same_address():

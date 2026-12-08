@@ -88,10 +88,14 @@ You are working from an Analyst's readings, and the Analyst has done the thinkin
 - The point of a line usually sits in `stands_out`, `ruled_out` or `candidates`. A reading that says "longest in the Watch", "dropped from restless to quiet as he walked in" or "not drowsiness, the sleepy scenes looked different" is handing you the line. Use it.
 - On seen, mixed or unclear footing, build the question or the pair of alternatives from `candidates`.
 - The line is about the film and the viewer, in a reviewer's words. These are measurement words too and stay out of the line: stirred, stir, fidgeted, fidgeting, motionless, at rest, restless, reacted, reaction, went quiet, changed position, settling, movement. Never report what the viewer did in their seat; say what the film did, or ask. Say what the film did (held, kept, stopped, caught, reached, got through, lost you, let you drift) or ask.
-- When the viewer named a place themselves, their exact words stand in the line, in quote marks, with the place in the film named beside them. Do not top, correct or outdo what they said; at most add one quiet observation after it.
-- A Beat View (the two short slots) is a statement, never a question.
+- When the viewer named a place themselves, do not top, correct or outdo what they said. Their words are never the whole line: a line that is only their quote, re-wrapped, is thrown away.
+- beat_view_quoted: the page prints the viewer's own words beside this line, so the line carries NO quote marks. In its few words it says what the film did at that place: the character or event, and a verb. ("Celia turned on Thom.")
+- watch_headline: one sentence about the whole Watch, with a verb of its own: where the film held longest, where it lost them, or what it did at the place they named. It may fold in up to five of their exact words in quote marks, never more, never alone.
+- A question inside a line is only ever about the viewer: which of two things on screen caught them. Never ask what happens in the story, never pose the film's own question ("Could the plan work?").
+- Saying a scene held or kept the viewer is fine when the reading shows it. Saying WHO or WHAT inside the scene held them is a guess: offer it as one of two candidates or leave it out.
+- A Beat View (the two short slots) is a statement, never a question, and a whole small sentence, never a label with a colon.
 - A line that only restates the tag is dead and will be sent back.
-- Take proof from the reading. The tag (stat and unit) is a duration ("6 min 10 s"), a count ("4 scenes") or a time on the film clock ("1:27:33"), with a unit in plain words under 45 characters. Never a percent, never a pulse rate. If the reading has none of those, stat and unit are null."""
+- Take proof from the reading. The tag (stat and unit) is a duration ("6 min 10 s"), a count ("4 scenes") or a time on the film clock ("1:27:33"), with a unit of two or three plain words that names the place or the thing counted ("the battle", "scenes", "film clock"), never a measuring word (stillness, movement, response, reaction, duration). A stat of under ten seconds is not a tag: give the film-clock time or null. Never a percent, never a pulse rate. If the reading has none of those, stat and unit are null."""
 
 REVISE="""Some of your lines were sent back. For each, you get the line, the objections (from a code check and from a second reader), and the reading. Rewrite ONLY those lines so every objection is answered, keeping everything else about the voice. Do not defend the old line. Return JSON only: {"lines":[{"id","footing","stat","unit","line","proof"}]} with just the rewritten lines. The other lines of the cassette are included so you do not repeat their words or shapes."""
 
@@ -106,6 +110,8 @@ confound: credits the film with a peak that came with a seat shift
 unverified_join: ties the viewer's words to an exact second the evidence does not
 label_advice_norm: labels the person, advises, compares with others, scores
 pattern: claims something across films with one Watch
+plot_question: asks the viewer what happens in the story, or poses the film's own question, instead of asking which thing on screen caught them
+who_held: states as fact which character or detail inside a scene held the viewer when the evidence only shows that the scene did (two candidates or a question is fine)
 dead: says nothing a viewer would care to read (a bare restatement of the tag). The viewer's own quoted words with the place in the film named is NOT dead
 Otherwise pass. Do not send a line back for being interpretive when the evidence points that way."""
 
@@ -132,6 +138,11 @@ def code_gate(targets,lines):
             if q.strip(' .,').lower() not in spoken.lower(): iss[t['id']].append(f'quoted words not said by the viewer: "{q}"')
         if re.search(r'percent|%|bpm|beats per',(str(l.get('stat') or '')+' '+str(l.get('unit') or '')),re.I): iss[t['id']].append('the tag must be a duration, a count or a time on the film clock: no percent and no pulse rate')
         if l.get('stat') and not any(str(n) in json.dumps(W.cur()) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
+        iss[t['id']]+=[x for x in V.check_tag(l.get('stat'),l.get('unit')) if x not in iss[t['id']]]
+        if t['slot']=='beat_view_quoted' and '"' in V._norm_quotes(s): iss[t['id']].append('a quoted Beat View carries no quote marks: the page prints their words beside it; say what the film did there')
+        if V.quotes(s) and V.words(V.outside_quotes(s))<4: iss[t['id']].append("the line is only the viewer's words re-wrapped; say what the film did at that place")
+        if t['slot'].startswith('beat_view') and re.match(r"^[^.?!]{1,24}:",s): iss[t['id']].append('a Beat View is a small sentence, not a label with a colon')
+        if not iss[t['id']]: del iss[t['id']]
     for w in HEDGE:
         ids=[l['id'] for l in lines if re.search(r'\b'+w+r'\b',nq(l.get('line')),re.I)]
         for i in ids[1:]: iss[i].append(f'"{w}" is already used in another line of this cassette')
@@ -144,8 +155,9 @@ def code_gate(targets,lines):
         for i in ids[1:]: iss[i].append(f'opens with the same words as another line ("{k}")')
     return dict(iss)
 
+from concurrent.futures import ThreadPoolExecutor
 class S(TypedDict,total=False):
-    targets:list; readings:dict; lines:dict; issues:dict; round:int; trace:list; history:list
+    targets:list; readings:dict; lines:dict; issues:dict; cleared:dict; round:int; trace:list; history:list
 
 def log(st,node,**kw): 
     t=dict(node=node,at=round(time.time(),1),**kw); print('·',node,{k:(v if not isinstance(v,(list,dict)) else len(v)) for k,v in kw.items()},flush=True); return (st.get('trace') or [])+[t]
@@ -168,16 +180,24 @@ def writer(st:S):
     return dict(lines=lines,round=0,history=[dict(round=0,lines=lines)],trace=log(st,'writer',lines=len(lines)))
 
 def review(st:S):
+    """Code checks first; the second reader reads only lines that passed them and that it has not already cleared, up to 8 at once."""
     lines=st['lines']; T={t['id']:t for t in st['targets']}
     iss=collections.defaultdict(list,{k:[f'code: {x}' for x in v] for k,v in code_gate(st['targets'],list(lines.values())).items()})
-    ck=llm('checker'); n=0
+    cleared=dict(st.get('cleared') or {}); ck=llm('checker'); n=0; jobs=[]
     for i,l in lines.items():
+        if i in iss or cleared.get(i)==json.dumps(l,sort_keys=True): continue
         ids=[p for p in (l.get('proof') or []) if p in SC] or [s['id'] for s in T[i]['scenes']]
         ev=dict(slot=T[i]['slot'],line=l,scenes=[SC[p] for p in ids],events=[e for e in W['events'] if e['scene'] in ids],viewer_words=[q for q in W['spoken'] if q.get('scene') in ids or set(ids)&set(q.get('span') or [])],watches_on_rack=W['viewer_watches_total'],reading=st['readings'].get(i))
-        try: v=pj(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))]))) or {}
-        except Exception as e: v={'verdict':'revise','code':'unchecked','objection':'the second reader could not be reached, so this line is not cleared: '+str(e)[:120]}
-        if v.get('verdict')=='revise': iss[i].append(f"second reader ({v.get('code')}): {v.get('objection')}"); n+=1
-    return dict(issues=dict(iss),trace=log(st,'review',round=st['round'],code_flags=sum(1 for v in iss.values() for x in v if x.startswith('code')),reader_flags=n,lines_sent_back=len(iss)))
+        jobs.append((i,ev))
+    def read(ev):
+        try: return pj(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))]))) or {}
+        except Exception as e: return {'verdict':'revise','code':'unchecked','objection':'the second reader could not be reached, so this line is not cleared: '+str(e)[:120]}
+    if jobs:
+        with ThreadPoolExecutor(max_workers=min(8,len(jobs))) as ex: out=list(ex.map(read,[ev for _,ev in jobs]))
+        for (i,ev),v in zip(jobs,out):
+            if v.get('verdict')=='revise': iss[i].append(f"second reader ({v.get('code')}): {v.get('objection')}"); n+=1
+            else: cleared[i]=json.dumps(lines[i],sort_keys=True)
+    return dict(issues=dict(iss),cleared=cleared,trace=log(st,'review',round=st['round'],code_flags=sum(1 for v in iss.values() for x in v if x.startswith('code')),reader_flags=n,reader_calls=len(jobs),lines_sent_back=len(iss)))
 
 def revise(st:S):
     back=[dict(id=i,slot=next(t['slot'] for t in st['targets'] if t['id']==i),limits={k:v for k,v in next(t for t in st['targets'] if t['id']==i).items() if k in('max_chars','max_words') and v},line=st['lines'].get(i),objections=o,reading=st['readings'].get(i)) for i,o in st['issues'].items()]

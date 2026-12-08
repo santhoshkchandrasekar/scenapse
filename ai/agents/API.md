@@ -64,7 +64,8 @@ Before you watch. `film = {title, min, scenes:[{start (minute), label, film_side
 
 ### `read_film(srt_text, title, runtime_min=None) -> dict`   (about 10 s per 25 scenes, plus one check per scene)
 The Film Reader: subtitle text (SRT or VTT) in, the scene map a Watch needs out. The backend fetches the file (film library, then OpenSubtitles) and passes the text; this function never fetches.
-- Returns `{film, scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[{id, why, was}]}`.
+- Returns `{film, scenes:[{id, t0, t1, secs, label, ref, film_side, source, arc}], cues, withheld:[{id, why, was}], arcs, arcs_note}`.
+- `arc` is the story arc of each scene (1-based, never going backwards, 2 to 5 arcs, placed by story turn and not by running time). It is on every scene or on none: if the arc pass fails its check, no scene carries `arc`, `arcs` is null and `arcs_note` says why. `film_reader.arcs_ok(scenes)` is the check, usable on any map.
 - `source` is `dialogue` or `silence`. Subtitles carry speech only, so a silent stretch of 90 s or more is its own scene with `label`, `ref` and `film_side` null. A scene whose description failed the check keeps its time span with `film_side` null. Lines may name such scenes by time only.
 - Roles: `SCENAPSE_MODEL_FILMREADER_READER` (default gemini-3.8-flash), `SCENAPSE_MODEL_FILMREADER_CHECKER` (default gpt-6.2-sol).
 - Tested only on a made-up subtitle file so far, not on a real film.
@@ -92,6 +93,15 @@ With no pulse track, send `hr_median`, `hr_peak` and `resting_hr` as null. With 
  splices:[{film: film_id, date, place, people:[{name, you: bool, mv:[per minute 0..1], pu:[per minute 0..1], shift:[minutes with a seat shift] (optional), says:[{m (minute), q (words)}]}]}]}
 ```
 A solo Watch is a splice entry with one person.
+
+## Voice gate (`voice_gate.py`, voice-gate/3, Dec 8)
+One module holds every writing rule in code; the server may import it (pure Python).
+- `check_tag(stat, unit)`: the unit is at most 4 words and 30 characters, carries no measuring word (duration, stillness, movement and the like), and a stat under 10 seconds is refused. Stored lines with long units now come back withheld.
+- `check_line(line)`: a line that is only the viewer's words re-wrapped (fewer than 4 words outside the quote marks) is refused.
+- `check_question(q, asked=[...])`: at most 20 words, no retired words (the "moment" family), no 3-word opening already used in `asked`, and "what was it like" only once per Introspect.
+- `brush_off(answer)` and `introspect_over(turns, max_questions=5)`: the Introspect ends at 5 questions or when two answers after the opening gave nothing ("pass", "not much"). `introspect_next` already applies it and returns `done:true`.
+- Cassette slots: a `beat_view_quoted` line carries NO quote marks (the page prints the viewer's words beside it); it says what the film did there. A `watch_headline` has its own verb and never stands as a quote alone. A Beat View is a small sentence, never a label with a colon. Readings ask only about the viewer, never about the plot, and who or what held them is put as a question.
+- Live check Dec 8 (Rock On sample): cassette 10 of 10 shown after two review rounds, about 310 s; Introspect stopped after "pass" and "Not much". File `runs/api-live-v3.json`.
 
 ## Open
 - Pulse may be absent on the server: the Analyst tools accept null pulse fields, but no run has been made on a Watch without pulse yet.

@@ -107,16 +107,20 @@ def _card_android() -> str:
 
 
 def _card_ios() -> str:
-    return """<section id="ios"><h2>iPhone app</h2>
-<p>Apple only allows installs through TestFlight or the App Store, and Scenapse is not there yet.</p>
-<span class="soon">Coming soon</span>
-<small>Until then, the website works in Safari for everything except recording in your pocket.</small></section>"""
+    return """<section id="ios"><h2>Scenapse on iPhone</h2>
+<span class="soon">App coming soon</span>
+<p>Until the app arrives, Scenapse runs in Safari on your iPhone.</p>
+<ol><li>Open scenapse.fly.dev in Safari.</li>
+<li>Tap Share, then Add to Home Screen. It now opens like an app.</li>
+<li>Create an account, then record a Watch with the screen on and the phone face down in your pocket.</li></ol>
+<div class="row"><a class="btn" href="/">Open Scenapse</a><a class="btn two" href="/record">Record a Watch</a></div>
+<small>Apple Watch is not supported this way yet.</small></section>"""
 
 
 CARDS = {"extension": _card_extension, "android": _card_android, "ios": _card_ios}
 TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
           "android": ("Scenapse for Android", "Straight from this site, no store needed."),
-          "ios": ("Scenapse for iPhone", "Not available to install yet."),
+          "ios": ("Scenapse for iPhone", "The app is coming soon. Use the website today."),
           "all": ("Get Scenapse", "The app records your Watch. The extension keeps it in step with the film.")}
 
 
@@ -146,7 +150,7 @@ def register(app) -> None:
             return RedirectResponse(store, status_code=302)
         return _page([kind], kind)
 
-    @app.get("/download/{name}")
+    @app.api_route("/download/{name}", methods=["GET", "HEAD"])
     def download_apk(name: str):
         if name not in APKS or not _apk(name):
             raise HTTPException(404, "This download is not available yet.")

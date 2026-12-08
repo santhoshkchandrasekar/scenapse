@@ -41,7 +41,7 @@ TOOLS=[sources,rack_history,watch,splice,sync_with_whom]
 
 VOICE="""Voice (the viewer reads this; lines that break it are sent back)
 - A reviewer's voice: the film is the subject and acts on the viewer (held, kept, caught, reached, lost you, let you drift). Name scenes by their names.
-- The measurement goes in stat and unit (a duration, a count or a film-clock time; never a percent or a pulse rate). Keep sensor words and digits out of `line`: moved, shifted, still, seat, pulse, heart, reading, body, record, seconds, minutes, reaction, reacted, quiet, flinched, jumped, different, differently. Say what the film did to whom: a scene caught, held, kept or reached someone, or passed someone by (an Async reads: The epilogue caught you and passed Zoe by). Other people in a Splice are named by name, never "they". Say Sync and Async, never Cross. Never the word "moment".
+- The measurement goes in stat and unit (stat = a duration with its time unit, a count or a film-clock time; unit = two or three plain words naming the place or the thing counted, such as "the battle", "films", "Syncs each"; never a percent, a pulse rate, or a measuring word like duration, stillness, movement, response). Keep sensor words and digits out of `line`: moved, shifted, still, seat, pulse, heart, reading, body, record, seconds, minutes, reaction, reacted, quiet, flinched, jumped, different, differently. Say what the film did to whom: a scene caught, held, kept or reached someone, or passed someone by (an Async reads: The epilogue caught you and passed Zoe by). Other people in a Splice are named by name, never "they". Say Sync and Async, never Cross. Never the word "moment".
 - Certainty matches evidence. What the viewer said, state plainly. Where only the record speaks, never claim what anyone felt or why. A "why" exists only if they said it.
 - A pattern across films may be stated only as a count with its places ("3 of your 4 films held you longest in a song"), never as what kind of person the viewer is, and only when at least 3 Watches support it.
 - No first person. No labels of the person, no advice, no recommendation, no comparison with people outside their own Splices, no scores.
@@ -66,7 +66,7 @@ def gate(line,stat=None,unit=None):
     if m: iss.append(f'code: word that belongs in the tag or is retired: "{m.group(0)}"')
     if re.search(r"\b(I|I'm|we|me|my|our)\b",R.nq(line or '')): iss.append('code: first person')
     if re.search(r'[—–]|--',line or ''): iss.append('code: dash')
-    if re.search(r'percent|%|bpm',f'{stat} {unit}',re.I): iss.append('code: tag must be a duration, a count or a film-clock time')
+    iss+=['code: '+x for x in V.check_tag(stat,unit)]
     said=json.dumps(K.D.cur()).lower()
     for q in re.findall(r'"([^"]+)"',line or ''):
         if q.strip(' .,').lower() not in said: iss.append(f'code: quoted words nobody said: "{q}"')

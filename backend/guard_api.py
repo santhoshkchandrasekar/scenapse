@@ -191,6 +191,15 @@ def register(app) -> None:
                        it.get("detail", ""), it.get("bundle", ""), agent)
         return Response(status_code=204)
 
+    # Uptime monitors ask with HEAD (UptimeRobot's free plan cannot do anything else), so both health addresses answer it.
+    @app.head("/api/health", include_in_schema=False)
+    def health_head():
+        return Response(status_code=200)
+
+    @app.head("/api/health/deep", include_in_schema=False)
+    def health_deep_head():
+        return Response(status_code=health_deep().status_code)
+
     @app.get("/api/health/deep")
     def health_deep():
         checks, hard = {}, []

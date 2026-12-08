@@ -3,7 +3,7 @@
 
 const P=s=>s.split(":").reduce((a,b)=>a*60+ +b,0),PALE="var(--rv-n,#B9A4A0)",RED="var(--rv-u,#FFB08E)",PEACH="var(--rv-s,#F3E3E0)",PEN="var(--rv-pen,#8d7c7f)",DARK="var(--rv-bg,#0b0506)";
 const XD=window.SCREEL_DATA||null;
-const S0=0,S1=XD?XD.min*60:P("2:12:00"),ARCS=XD?XD.arcs.map(a=>a*60):[P("0:32:00"),P("1:38:00")];
+const S0=0,S1=XD?XD.min*60:P("2:12:00"),ARCS=XD?XD.arcs.map(a=>Math.round(a*60)):[P("0:32:00"),P("1:38:00")];
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
 // made-up body: one value a minute
 const M=XD?XD.mv.length:133,mv=[],pu=[];for(let i=0;i<M;i++){mv.push(XD?XD.mv[i]:rnd()*.18);pu.push(XD?XD.pu[i]:rnd()<.2?-1:rnd()*.2)}
@@ -14,7 +14,7 @@ const BEATS=(XD?XD.beats:[
  {t:"0:21:40",why:"pulse up · film quiet",q:"That look across the table.",v:"First spike on your Reel.",k:"Scene view"},
  {t:"0:58:10",why:"still · 7 min",q:"I forgot I was sitting there at all, honestly.",v:"The whole song, not a twitch.",k:"Song view"},
  {t:"1:17:30",why:"even · film at its loudest",guess:"Saw it coming?",v:"The loudest entrance; your Reel stays flat.",k:"Entry view"},
- {t:"1:52:00",why:"busy · 10 min",guess:"How long did it feel?",v:"Fidgeting until the train doors close.",k:"Scene view"},
+ {t:"1:52:00",why:"busy · 10 min",guess:"How long did it feel?",v:"A long wait for the train doors to close.",k:"Scene view"},
  {t:"2:07:30",why:"pulse up · before her line",q:"I knew before she said it.",v:"Your heart got there first.",k:"Dialogue view"}]).map(b=>({...b,ts:P(b.t)}));
 const SCENES=(XD?XD.scenes:[
  {t:"0:00:00",n:"Titles",v:"White titles on black, and no music yet.",r:"busy at first · then still"},
@@ -28,7 +28,7 @@ const SCENES=(XD?XD.scenes:[
  {t:"1:22:00",n:"The chase",v:"A chase on foot through a night market.",r:"busy · all the way"},
  {t:"1:38:00",n:"The return",v:"Home again, lights off, bags not yet unpacked.",r:"still · after the chase"},
  {t:"1:48:00",n:"The goodbye",v:"A long goodbye on a station platform.",r:"busy · 10 min"},
- {t:"2:03:00",n:"The reveal",v:"Her last line, delivered to the back of his head.",r:"pulse up · before her line"}]).map((c,i,a)=>{const ts=P(c.t),te=i<a.length-1?P(a[i+1].t):S1,b=BEATS.find(b=>b.q&&b.ts>=ts&&b.ts<te);return{...c,ts,te,q:b?b.q:"",od:[]}});
+ {t:"2:03:00",n:"The reveal",v:"Her last line, delivered to the back of his head.",r:"pulse up · before her line"}]).map((c,i,a)=>{const ts=P(c.t),te=i<a.length-1?P(a[i+1].t):S1,b=BEATS.find(b=>b.q&&b.ts>=ts&&b.ts<te);return{...c,ts,te,q:b?b.q:"",od:c.od||[]}});
 const cut=q=>q.length>30?q.slice(0,28).trimEnd()+"…":q;
 // The holder is cassette hardware, not part of the Reelview: a plain spool core in one neutral colour. The tape's inner end lies flat on its rim and is held in a clamp slot, so the core's turning shows.
 // The holder is drawn as a real cassette hub: a solid ring the tape is wound on, six drive teeth round the spindle hole, and the clamp slot that holds the tape's end. The play arrow sits in that slot.
@@ -82,7 +82,7 @@ const CAPF=h=>h.replace(/<span>([^·<]+) · ([^<]+)<\/span>/g,"<span><b>$1</b><e
 // without one, the strongest body View and the longest Spoken line. Strength is the pulse at the Beat. Times are h:mm of film.
 const CRIT=()=>{const hm=t=>Math.floor(t/3600)+":"+String(Math.floor(t/60)%60).padStart(2,"0"),sc=b=>at(pu,b.ts),top=(L,f)=>L.slice().sort((x,y)=>f(y)-f(x))[0],
  both=BEATS.filter(b=>b.q&&b.v),u=both.length?top(both,sc):top(BEATS.filter(b=>b.v),sc),w=both.length?u:top(BEATS.filter(b=>b.q),b=>b.q.length);
- return `<div class="cq u"><i>The Unspoken</i><q>${u.v}</q><small>Your body · ${hm(u.ts)}</small></div><div class="cq s"><i>The Spoken</i><q>${w.q}</q><small>You · ${hm(w.ts)}</small></div>`};
+ return (u&&u.v?`<div class="cq u"><i>The Unspoken</i><q>${u.v}</q><small>Your body · ${hm(u.ts)}</small></div>`:"")+(w&&w.q?`<div class="cq s"><i>The Spoken</i><q>${w.q}</q><small>You · ${hm(w.ts)}</small></div>`:"")};
 function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementById("cs"+k),PKU=pack(svg.querySelector(".ru"),1e9),PKS=pack(svg.querySelector(".rs"),14),K=window.__cass[k],W=K.W,CL=250,CR=W-250,D=CR-CL,sg=cross?-1:1,$=q=>svg.querySelector(q),ru=$(".ru"),rs=$(".rs"),uqs=$(".uqs"),sqs=$(".sqs"),tpL=$(".tpL"),tpR=$(".tpR"),spl=$(".spl"),exR=$(".exR"),exP=$(".exP"),rx=$(".rx"),st=rs.querySelector(".st"),hubL=ru.querySelector(".hub"),spk=(()=>{const e=document.createElementNS("http://www.w3.org/2000/svg","g");e.setAttribute("stroke-linecap","round");svg.querySelector(".exP").parentNode.appendChild(e);return e})(),
  sq=[...svg.querySelectorAll(".sq")],uq=[...svg.querySelectorAll(".uq")],fl=[...svg.querySelectorAll(".flq")],fps=fl.map(e=>e.querySelector("path")),fade=[...svg.querySelectorAll(".fade")],vw=[...svg.querySelectorAll(".vw")],gb=[...ru.querySelectorAll(".gb")],VIEWS=vw.length>0,BIG=VIEWS&&!thread&&!!extra,NSEG=K.segTh.length,heal={},
  ez=u=>u<0?0:u>1?1:u*u*(3-2*u),io=u=>u<0?0:u>1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,f=v=>v.toFixed(1);rs.querySelectorAll(".hs").forEach(e=>(heal[e.dataset.s]=heal[e.dataset.s]||[]).push(e));let wound=false,raf=0,cutAt=NSEG;
@@ -153,7 +153,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
  // The poster's key art is also its play button: at rest, a click on the Reel winds it up (the button below does the same, and keeps the keyboard path)
  if(BIG){svg.addEventListener("click",()=>{if(!wound&&!btn.disabled)btn.click()});const cur=()=>{svg.style.cursor=!wound&&!btn.disabled?"pointer":""};new MutationObserver(cur).observe(btn,{attributes:true,attributeFilter:["disabled"],childList:true,characterData:true,subtree:true});cur()}
  // First glimpse: one big View for the whole Reel, written as the Spoken tape is drawn in. Opening the Reel gives each Beat its own View.
- const NSV="http://www.w3.org/2000/svg",BVTXT=XD&&XD.head?XD.head:"You talked about 3 scenes. Your Reel adds the goodbye.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
+ const NSV="http://www.w3.org/2000/svg",BVTXT=XD?(XD.head||""):"You talked about 3 scenes. Your Reel adds the goodbye.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
  // The View is the Reel's own outer line: its letters carry the spiral on past the red, and the Reel turns so they sit at the bottom.
  const bvLay=()=>{if(bvS_!==null||!bvT)return;const m=document.createElementNS(NSV,"text");for(const a in BVF)m.setAttribute(a,BVF[a]);m.textContent=BVTXT;svg.appendChild(m);let w=m.getComputedTextLength();m.remove();if(!(w>0))w=700;w+=6;let S=3;for(let i=0;i<8;i++)S=w/(206+G2*(QS+S/2)/TP);bvS_=S;
    let d="";const q1=QS+S,q0=QS-.12,n=Math.ceil((q1-q0)/.02);for(let i=0;i<=n;i++){const q=q1-(q1-q0)*i/n,z=LP(q,0,206+G2*q/TP);d+=(i?"L":"M")+z[0].toFixed(2)+" "+z[1].toFixed(2)}bvP.setAttribute("d",d);bvN=-1};
@@ -307,7 +307,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   const centre=c=>{const [,rc]=thr(c),u=(c+LL)/TOT,cx=LY.cxE+(LY.cxA-LY.cxE)*u;return[cx,VERT?LY.yT+rc:LY.Yr+rc,rc]};
   // ---------- every scene's View beside the tape
   const ov=document.createElement("div");ov.className="rv-tl "+(VERT?"v":"h");ov.style.visibility="hidden";host.style.position="relative";host.appendChild(ov);
-  const arcN=ts=>{const i=[S0,...ARCS].indexOf(ts);return i<0?"":`<em>Arc ${usRom[i]}</em>`},
+  const arcN=ts=>{if(XD&&XD.arcAt){const n=XD.arcAt[ts];return n?`<em>Arc ${usRom[n-1]||n}</em>`:""}const i=[S0,...ARCS].indexOf(ts);return i<0?"":`<em>Arc ${usRom[i]}</em>`},
    item=(sc,j)=>`<span class="rv-time">${usHM(sc.ts)}</span><span class="rv-kick">${arcN(sc.ts)}${arcN(sc.ts)?" ":""}${VERT?"":`${usHM(sc.ts)} · `}${sc.n}</span><b>${sc.v}</b>${sc.q?(VERT&&document.documentElement.classList.contains("ap")?`<span class="ap-dl y"><i class="ap-av" aria-hidden="true">S</i><span class="tx"><b class="c">You</b><span class="d">${sc.q}</span></span></span>`:`<i>“${VERT?sc.q:cut(sc.q)}”</i>`):""}${sc.od.length?`<span class="rv-od">+ your overdub</span>`:""}`;
   const els=SCENES.map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
@@ -324,11 +324,13 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     const railPx=headB+18+need.up;LY.vyf=LY.Yr-railPx/kf;LY.VHf=(railPx+need.dn+20)/kf;
     els.forEach(e=>{const r=+e.dataset.row,up=e.classList.contains("up"),off=12+r*RH[up?"up":"dn"];if(up)e.style.top=(railPx-off-e.offsetHeight)+"px";else e.style.top=(railPx+off)+"px";e.style.setProperty("--lh",(off-2)+"px")})}};
   const pick=j=>{open=j;els.forEach((e,i)=>e.classList.toggle("sel",i===j));const sc=SCENES[j];card.classList.add("on");
-   card.innerHTML=`<div class="sc"><span class="kd">${sc.n} · ${usHM(sc.ts)} to ${usHM(sc.te)}</span><b>${sc.v}</b><p class="rd">${sc.r}</p>${sc.q?`<q>${sc.q}</q>`:`<em>Nothing said here.</em>`}${sc.od.map(o=>`<p class="odl"><span>Your overdub</span>${usEsc(o)}</p>`).join("")}<div class="rv-cta"><button type="button" class="odb btn main">Overdub</button>${VERT?`<button type="button" class="rv-close btn ghost">Close</button>`:""}</div><div class="odf" hidden><textarea rows="3" placeholder="Add, correct or comment on this View"></textarea><div><button type="button" class="lay btn main">Lay it down</button><button type="button" class="cx btn ghost">Cancel</button></div></div></div>`;
+   card.innerHTML=`<div class="sc"><span class="kd">${sc.n} · ${usHM(sc.ts)} to ${usHM(sc.te)}</span><b>${sc.v}</b><p class="rd"${sc.lay===1?` style="opacity:.45"`:""}>${sc.r}</p>${sc.q?`<q>${sc.q}</q>`:sc.od.length?"":`<em>Nothing said here.</em>`}${sc.od.map((o,oi)=>`<p class="odl"${sc.lay===1&&oi===sc.od.length-1?` role="status"`:""}><span${sc.lay===1&&oi===sc.od.length-1?` class="lai-wait"`:""}>${sc.lay===1&&oi===sc.od.length-1?"Laying over<i></i><i></i><i></i>":"Your overdub"}</span>${usEsc(o)}</p>`).join("")}${sc.lay===2?`<p class="odl" role="alert"><span>That did not lay over</span>The View is as it was.</p>`:""}<div class="rv-cta">${(XD&&XD.live&&!sc.oid)||sc.lay===1?"":`<button type="button" class="odb btn main">${sc.lay===2?"Try again":"Overdub"}</button>`}${VERT?`<button type="button" class="rv-close btn ghost">Close</button>`:""}</div><div class="odf" hidden><textarea rows="3" placeholder="Add, correct or comment on this View"></textarea><div><button type="button" class="lay btn main">Lay it down</button><button type="button" class="cx btn ghost">Cancel</button></div></div></div>`;
    if(VERT&&card.parentNode!==ov)ov.appendChild(card);
-   const fm=card.querySelector(".odf"),ta=fm.querySelector("textarea"),cta=card.querySelector(".rv-cta");card.querySelector(".odb").onclick=()=>{fm.hidden=false;cta.hidden=true;ta.focus()};card.querySelector(".cx").onclick=()=>{fm.hidden=true;cta.hidden=false;if(VERT)layout()};
+   const fm=card.querySelector(".odf"),ta=fm.querySelector("textarea"),cta=card.querySelector(".rv-cta");if(sc.lay===2&&sc.odTry)ta.value=sc.odTry;(card.querySelector(".odb")||{}).onclick=()=>{fm.hidden=false;cta.hidden=true;ta.focus()};card.querySelector(".cx").onclick=()=>{fm.hidden=true;cta.hidden=false;if(VERT)layout()};
    const xb=card.querySelector(".rv-close");if(xb)xb.onclick=()=>{open=-1;card.classList.remove("on");card.innerHTML="";els.forEach(e=>e.classList.remove("sel"));layout();fit()};
-   card.querySelector(".lay").onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}sc.od.push(v);els[j].innerHTML=item(sc,j);layout();fit();pick(j)};
+   card.querySelector(".lay").onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}sc.od.push(v);let pr=null;if(XD&&XD.overdub)try{pr=XD.overdub(sc,v)}catch(e){}
+    if(XD&&XD.live&&pr&&pr.then){sc.lay=1;sc.odTry="";pr.then(r=>{if(r!==null)return;const k=sc.od.lastIndexOf(v);if(k>=0)sc.od.splice(k,1);sc.lay=2;sc.odTry=v;els[j].innerHTML=item(sc,j);layout();fit();if(open===j)pick(j)})}
+    els[j].innerHTML=item(sc,j);layout();fit();pick(j)};
    if(VERT){layout();fit();card.scrollIntoView({block:"nearest",behavior:"smooth"})}else card.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const fit=()=>{if(us&&us.T>=TT)svg.setAttribute("viewBox",VERT?`${f(vx)} ${f(vy)} ${f(vb0[2])} ${f(LY.VHf)}`:`${f(xc-Wpx/LY.kf/2)} ${f(LY.vyf)} ${f(Wpx/LY.kf)} ${f(LY.VHf)}`)};
   layout();

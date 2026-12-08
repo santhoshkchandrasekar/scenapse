@@ -155,7 +155,7 @@ h1 .rv-tag,h2 .rv-tag,h3 .rv-tag,.rvx-k .rv-tag{font-size:inherit;letter-spacing
   .tile .chips .sc-chip{height:44px!important;min-height:44px}
   #c-taste button,#h-cast b,a.b-room,[id^="h-wvx-"] a.sc-btn.sm{position:relative}
   #c-taste button::after{content:"";position:absolute;inset:-6px}
-  #h-cast b::after{content:"";position:absolute;inset:-8px -1px}
+  #h-cast b::before{content:"";position:absolute;inset:-8px -1px}
   a.b-room::after{content:"";position:absolute;inset:-16px -8px}
   [id^="h-wvx-"] a.sc-btn.sm::after{content:"";position:absolute;inset:-15px -6px}
 }
