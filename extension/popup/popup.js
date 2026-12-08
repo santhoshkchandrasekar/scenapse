@@ -27,8 +27,16 @@ function lights(on) {
 }
 $("lights").onclick = function () { var on = $("lights").getAttribute("aria-checked") !== "true"; lights(on); bg("setLights", { on: on }); };
 
+// Report a bug (bugreport.js): who is sending, from which build, and the worker's recent problems
+function bugInfo() {
+  bg("bugInfo").then(function (b) {
+    if (!b || b.error) return;
+    window.scBugInfo = { server: b.server, token: b.token, surface: "extension", version: "extension " + chrome.runtime.getManifest().version };
+    window.scGuard = { surface: "extension", problems: (b.problems || []).map(function (p) { return { kind: p.kind, message: p.message, detail: p.detail }; }) };
+  });
+}
 async function paint() {
-  var c = await bg("config");
+  var c = await bg("config"); bugInfo();
   server = c.server; site = c.site; lights(!!c.lights);
   if (!c.signedIn) { $("vOut").hidden = false; $("vIn").hidden = true; $("me").hidden = true; $("server").value = c.server || ""; return; }
   $("vOut").hidden = true; $("vIn").hidden = false;
