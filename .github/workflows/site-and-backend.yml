@@ -154,6 +154,20 @@ jobs:
           ls -la downloads
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.ready.outputs.ok == 'true'
+        with:
+          # Same flyctl as the laptop, where the stored token is known to work. Raise it together with the laptop's.
+          version: 0.5.28
+      - name: Check the Fly token (its shape only, never its value)
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          flyctl version
+          T="$FLY_API_TOKEN"
+          PFX=no; [ "${T:0:6}" = "FlyV1 " ] && PFX=yes
+          echo "length ${#T}; starts with the FlyV1 scheme $PFX; commas $(printf '%s' "$T" | tr -cd ',' | wc -c); characters outside printable ASCII $(printf '%s' "$T" | LC_ALL=C tr -d '\040-\176' | wc -c); sha256 begins $(printf '%s' "$T" | sha256sum | cut -c1-8)"
+          if flyctl status -a scenapse > "$RUNNER_TEMP/fly-status.txt" 2>&1; then echo "Fly accepts the token."; else
+            tail -5 "$RUNNER_TEMP/fly-status.txt"
+            echo "::error::Fly rejected FLY_API_TOKEN, so nothing was deployed. Make a new token and store it as docs/SETUP.md says."; exit 1
+          fi
       - name: Remember what is live now (the way back)
         if: steps.ready.outputs.ok == 'true'
         id: prev
