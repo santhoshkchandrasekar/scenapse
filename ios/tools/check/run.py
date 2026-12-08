@@ -96,6 +96,10 @@ if __name__ == "__main__":
                      ("app-record.html#join=WKXQ", S_READY, None, "join"),
                      ("app-record.html", S_READY, "document.getElementById('dNot').click();setTimeout(function(){document.getElementById('joinBtn').click()},200)", "joincode")]
             r = run(pages, pick(DEVICES + ZOOM), ["off", "on"], "flow")
+        elif which == "welcome":
+            pages = [("app-welcome.html", S_OUT, None, "first"), ("app-welcome.html", S_OUT, "document.getElementById('bIn').click()", "signin"),
+                     ("app-welcome.html", S_OUT, "document.getElementById('bUp').click()", "signup")]
+            r = run(pages, pick(DEVICES + ZOOM), ["off", "on"], "wel")
         elif which == "landing":
             pages = [("landing.html", ""), ("landing.html#home", "")]
             r = run(pages, pick(DEVICES + ZOOM), ["off", "on"], "land")

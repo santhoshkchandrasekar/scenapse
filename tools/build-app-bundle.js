@@ -29,6 +29,11 @@ for (const p of only) {
   fs.rmSync(path.join(www, "app-bundle"), { recursive: true, force: true });
   fs.rmSync(path.join(www, "app-bundle.json"), { force: true });
   fs.writeFileSync(path.join(www, "bundle-version.txt"), version + "\n");
+  // The welcome screen reads the API server from here. SCENAPSE_HOST is the public host without
+  // https:// (a repository variable in CI); empty leaves the "Scenapse server" field on the screen.
+  const host = (process.env.SCENAPSE_HOST || "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  if (host && !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) { console.error("SCENAPSE_HOST must be a bare host name"); process.exit(1); }
+  fs.writeFileSync(path.join(www, "app-config.js"), "window.SCENAPSE_SERVER = " + JSON.stringify(host ? "https://" + host : "") + ";\n");
   apps[p + ":files"] = walk(www);
 }
 for (const p of only) {

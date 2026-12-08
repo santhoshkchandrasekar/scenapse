@@ -61,12 +61,22 @@ import org.json.JSONObject;
  *   watch   : pulse + wrist motion from the Scenapse Wear OS app (arrives through WearBridge)
  *   earbuds : head movement, only if the earbuds expose an Android head-tracker sensor (Android 13+)
  * Chunks are saved on the phone first and retried, so a dropped connection loses nothing.
- * It pings the backend and stops 15 s after the laptop ends the Watch.
+ * It pings the backend and stops after the laptop ends the Watch and the phone has been set down.
+ *
+ * Built to lose nothing (Dec 7 2026 hardening; the failure table is in RELIABILITY.md):
+ *   - three threads: sensors, disk, network. A slow or dead network can never hold up a reading.
+ *   - every reading is on disk within 2 s (Journal); a killed app loses at most those 2 s.
+ *   - the Watch itself is saved (Session): Android restarts the service (START_STICKY) or the viewer
+ *     reopens the app, and the same take carries on with the next chunk number and the same clock.
+ *   - a watchdog re-registers the sensors if they go quiet, and reconnects the heart-rate sensor.
+ *   - nothing is ever deleted that the server has not taken; a full disk keeps rows in memory.
+ *   - HealthLog keeps a diary of every stall, restart and loss for after the film.
  */
 public class RecorderService extends Service implements SensorEventListener {
 
     public static final String ACTION_START = "app.scenapse.android.START";
     public static final String ACTION_STOP = "app.scenapse.android.STOP";
+    public static final String ACTION_RESUME = "app.scenapse.android.RESUME";
     public static final String EXTRA_SERVER = "server";
     public static final String EXTRA_TOKEN = "token";
     public static final String EXTRA_WATCH = "watchId";
@@ -80,6 +90,14 @@ public class RecorderService extends Service implements SensorEventListener {
     private static final int SAMPLE_US = 10_000; // 100 Hz asked for; the pulse method needs the 7 to 13 Hz band
     private static final long FLUSH_MS = 30_000;
     private static final long PING_MS = 10_000;
+    private static final long SYNC_MS = 2_000;        // readings reach the disk this often
+    private static final long WATCHDOG_MS = 5_000;
+    private static final long STALL_MS = 3_000;       // no motion reading for this long = the sensors went quiet
+    private static final long HR_SILENT_MS = 20_000;  // a connected heart-rate sensor that says nothing
+    private static final long HR_RETRY_MS = 90_000;   // a lost one: tear the connection down and start again
+    private static final long RESUME_SAME_START_MS = 10 * 60_000; // WIRE up again this soon after a kill = the same Watch
+    private static final long LOW_STORAGE_MB = 200;
+    private static final long MAX_RUN_MS = 5 * 60 * 60_000L;
     // After the laptop closes the Watch, keep recording: the viewer may resume after the credits,
     // or the laptop may have said "ended" early. Stop only once the phone has been set down
     // (dead still, no pocket micro-motion) for SET_DOWN_MS after at least END_MIN_MS, or after END_MAX_MS.
@@ -120,21 +138,19 @@ public class RecorderService extends Service implements SensorEventListener {
         boolean armed;           // this viewer is ready (double tap or Start now)
         int knockHits;
         String knockPeaks = "";  // the last spikes, newest last, for tuning on the phone
-    }
-
-    /** One CSV stream. */
-    static final class Stream {
-        final String source, suffix, header;
-        StringBuilder buf = new StringBuilder(1 << 18);
-        long start = -1, end = -1;
-        int rows, idx;
-        Stream(String source, String suffix, String header) { this.source = source; this.suffix = suffix; this.header = header; }
-        void row(long ms, String rest) {
-            if (start < 0) start = ms;
-            end = ms;
-            buf.append(ms).append(',').append(rest).append('\n');
-            rows++;
-        }
+        // health of the recording
+        int gaps;                // holes longer than 250 ms in the motion stream
+        long gapMs, maxGapMs;
+        double hz;               // readings per second really delivered (holes left out)
+        int sensorRestarts;      // times the watchdog had to re-register the sensors
+        int resumes;             // times this Watch was carried on after the app was killed
+        long droppedRows;        // rows lost because the disk refused writes for too long
+        long storageFreeMb = -1;
+        int batteryPct = -1;
+        boolean powerSave;       // Android battery saver is on
+        boolean unrestricted;    // the app is exempt from battery optimisation
+        String pocket = "";      // near | far | "" (no proximity sensor): far = out of the pocket
+        boolean inCall;
     }
 
     static final String MOTION_HEADER = "epoch_ms,ax,ay,az,gx,gy,gz,rot_alpha,rot_beta,rot_gamma\n";
@@ -145,33 +161,54 @@ public class RecorderService extends Service implements SensorEventListener {
 
     private SensorManager sm;
     private PowerManager.WakeLock lock;
-    private HandlerThread thread;
-    private Handler h;
+    private HandlerThread thread, ioThread, netThread;
+    private Handler h;     // sensors: readings only, never the disk or the network
+    private Handler io;    // disk: journal, chunks, session, watchdog
+    private Handler net;   // network: ping, uploads, clock
 
-    private String server = "";
-    private String token = "";
-    private long fixedWatchId = -1;
-    private long liveWatchId = -1;
-    private boolean sawWatch;
-    private boolean ending;
+    private volatile String server = "";
+    private volatile String token = "";
+    private volatile long fixedWatchId = -1;
+    private volatile long liveWatchId = -1;
+    private volatile boolean sawWatch;
+    private boolean ending;              // network thread only
     private long closedAt;               // when the Watch was first seen closed (0 = open)
     private double gAvg;
-    private volatile long lastMoveMs = System.currentTimeMillis(); // last sample with body micro-motion
+    private Session sess = new Session();
+    private HealthLog health;
+    private final GapMeter gapMeter = new GapMeter(250);
+    private final Journal.Seq seqs = src -> nextSeq(this, src);
+    private Sensor accS, linS, gyrS;
+    private volatile long lastAccelAt;   // elapsedRealtime of the last motion reading
+    private int stallStreak;
+    private long tsFixNs = Long.MIN_VALUE; // added to sensor timestamps on phones that stamp with another clock
+    private int tick;
+    private boolean lowStorageSaid, lowBatterySaid;
+    private final Object hrLock = new Object();
+    private volatile long lastHrAt, hrAttemptAt;
+    private volatile long lastMoveMs = System.currentTimeMillis(); // time of the last reading with body micro-motion
 
-    private final Stream motion = new Stream("phone", "", MOTION_HEADER);
-    private final Stream hr = new Stream("watch", "-hr", HR_HEADER);
-    private final Stream head = new Stream("earbuds", "-head", HEAD_HEADER);
-    private final List<Stream> streams = Arrays.asList(motion, hr, head);
+    private Journal motion, hr, head;
+    private List<Journal> streams = java.util.Collections.emptyList();
 
     private final float[] lin = new float[3];
     private final float[] gyr = new float[3];
     private boolean hasLin, hasGyr;
     private long bootToEpoch;
+    /** bootToEpoch of the Watch being recorded (0 = none). Every time stamp of a Watch hangs off this one
+     *  anchor, so a wall-clock correction in the middle of a film cannot bend the timeline. */
+    static volatile long sessionBootToEpoch;
+
+    /** Now, on the recording's own clock. */
+    static long epochNow() {
+        long b = sessionBootToEpoch;
+        return b != 0 ? b + SystemClock.elapsedRealtime() : System.currentTimeMillis();
+    }
 
     // ---------- the double tap ----------
     static volatile long knockUntil;          // listen until this wall time (0 = not listening)
     static volatile long knockWatchId = -1;
-    private Knock knock;
+    private volatile Knock knock;
     private Sensor prox;
     private final java.util.ArrayDeque<String> peaks = new java.util.ArrayDeque<>();
     private final java.util.ArrayDeque<String> rawPeaks = new java.util.ArrayDeque<>();  // CSV lines of the spikes
@@ -184,21 +221,93 @@ public class RecorderService extends Service implements SensorEventListener {
     @Override
     public IBinder onBind(Intent intent) { return null; }
 
+    static File sessionFile(Context ctx) { return new File(ctx.getNoBackupFilesDir(), "wire-session.properties"); }
+
+    static File healthLogFile(Context ctx) {
+        File dir = ctx.getExternalFilesDir(null);
+        if (dir == null) dir = ctx.getFilesDir();
+        return new File(dir, "wire-health.csv");
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
-            if (h != null) h.post(() -> finish("stopped"));
-            else stopSelf();
+            if (io != null && status.on) io.post(() -> finish("stopped"));
+            else { Session.clear(sessionFile(this)); stopSelf(); }
             return START_NOT_STICKY;
         }
-        if (status.on) return START_NOT_STICKY;
-        server = trimSlash(intent.getStringExtra(EXTRA_SERVER));
-        token = intent.getStringExtra(EXTRA_TOKEN);
-        fixedWatchId = intent.getLongExtra(EXTRA_WATCH, -1);
-        goForeground();
-        begin();
-        return START_NOT_STICKY;
+        if (status.on) return START_STICKY;
+        if (health == null) health = new HealthLog(healthLogFile(this));
+        final long now = System.currentTimeMillis();
+        Session saved = Session.load(sessionFile(this));
+        boolean resume;
+        if (intent == null || ACTION_RESUME.equals(action)) {
+            // Android restarted the service after killing the app (intent == null), or the app was reopened
+            if (saved == null || !saved.resumable(now)) { Session.clear(sessionFile(this)); stopSelf(); return START_NOT_STICKY; }
+            resume = true;
+        } else {
+            String sv = trimSlash(intent.getStringExtra(EXTRA_SERVER));
+            String tk = intent.getStringExtra(EXTRA_TOKEN);
+            long w = intent.getLongExtra(EXTRA_WATCH, -1);
+            if (sv.isEmpty() || tk == null || tk.isEmpty()) { stopSelf(); return START_NOT_STICKY; }
+            // WIRE up pressed again minutes after a kill, for the same Watch: carry the same take on
+            resume = saved != null && saved.resumable(now) && now - saved.lastAliveMs < RESUME_SAME_START_MS
+                && saved.server.equals(sv) && (w <= 0 || saved.watchId() <= 0 || saved.watchId() == w);
+            if (resume) { saved.token = tk; if (w > 0) saved.fixedWatchId = w; }
+            else { saved = new Session(); saved.server = sv; saved.token = tk; saved.fixedWatchId = w; }
+        }
+        sess = saved;
+        server = sess.server;
+        token = sess.token;
+        fixedWatchId = sess.fixedWatchId;
+        liveWatchId = sess.liveWatchId;
+        sawWatch = sess.sawWatch;
+        try {
+            goForeground();
+        } catch (Exception refused) {
+            // Android 12+ may refuse a foreground start from the background when the app is not exempt from
+            // battery optimisation. The Watch stays saved; one tap on the notification carries it on.
+            health.add(now, "resume-blocked", refused.getClass().getSimpleName());
+            askToResume();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        begin(resume);
+        return START_STICKY;
+    }
+
+    /** Shown only when Android would not let the recording restart by itself. */
+    private void askToResume() {
+        try {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm.getNotificationChannel("wire-alert") == null) {
+                NotificationChannel ch = new NotificationChannel("wire-alert", "Recording needs you", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("Shown if Android stopped a recording and Scenapse needs one tap to carry on.");
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pOpen = PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE);
+            nm.notify(8, new NotificationCompat.Builder(this, "wire-alert")
+                .setSmallIcon(R.drawable.ic_wire)
+                .setContentTitle("Recording stopped")
+                .setContentText("Your phone closed Scenapse. Tap to carry on with this Watch.")
+                .setAutoCancel(true)
+                .setContentIntent(pOpen)
+                .build());
+        } catch (Exception ignored) { }
+    }
+
+    /** Called when the app comes to the screen: carry on a Watch that a kill interrupted. Never throws. */
+    static void resumeIfInterrupted(Context ctx) {
+        try {
+            if (status.on) return;
+            Session s = Session.load(sessionFile(ctx));
+            if (s == null) return;
+            if (!s.resumable(System.currentTimeMillis())) { Session.clear(sessionFile(ctx)); return; }
+            androidx.core.content.ContextCompat.startForegroundService(ctx, new Intent(ctx, RecorderService.class).setAction(ACTION_RESUME));
+            try { ctx.getSystemService(NotificationManager.class).cancel(8); } catch (Exception ignored) { }
+        } catch (Exception ignored) { }
     }
 
     private boolean canBle() {
@@ -251,60 +360,245 @@ public class RecorderService extends Service implements SensorEventListener {
             .build();
     }
 
-    private void begin() {
+    private File openDir() { return new File(outDir(), "open"); }
+
+    private void begin(boolean resume) {
         self = this;
-        thread = new HandlerThread("wire-recorder");
+        thread = new HandlerThread("wire-sensors");
         thread.start();
         h = new Handler(thread.getLooper());
+        ioThread = new HandlerThread("wire-disk");
+        ioThread.start();
+        io = new Handler(ioThread.getLooper());
+        netThread = new HandlerThread("wire-net", android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        netThread.start();
+        net = new Handler(netThread.getLooper());
 
         PowerManager pm = getSystemService(PowerManager.class);
         lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "scenapse:wire");
+        lock.setReferenceCounted(false);
         lock.acquire(4 * 60 * 60 * 1000L);
 
+        final long now = System.currentTimeMillis();
+        final long freshBoot = now - SystemClock.elapsedRealtime();
+        // parts left by a killed process become chunks before anything new is written
+        java.util.Map<String, Integer> recovered = Journal.recover(openDir(), outDir(), seqs, sess.take, sess.watchId());
+        if (resume) {
+            boolean rebooted = SystemClock.elapsedRealtime() < sess.elapsedAtSave;
+            // keep the Watch's own clock anchor unless the phone rebooted or the saved one is clearly off
+            bootToEpoch = !rebooted && sess.bootToEpoch != 0 && Math.abs(freshBoot - sess.bootToEpoch) < 120_000 ? sess.bootToEpoch : freshBoot;
+            sess.resumes++;
+            health.add(now, "resume", "after " + (now - sess.lastAliveMs) + " ms" + (rebooted ? "; phone rebooted" : "") + "; take " + sess.take);
+        } else {
+            sess.take = Long.toString(now, 36) + UUID.randomUUID().toString().substring(0, 6);
+            sess.startedMs = now;
+            sess.idx.clear();
+            sess.resumes = 0;
+            sess.armed = false;
+            sess.sawWatch = false;
+            sawWatch = false;
+            bootToEpoch = freshBoot;
+            health.add(now, "start", "take " + sess.take);
+        }
+        sessionBootToEpoch = bootToEpoch;
+        sess.bootToEpoch = bootToEpoch;
+        sess.active = true;
+
+        motion = new Journal(openDir(), outDir(), "phone", "", MOTION_HEADER);
+        hr = new Journal(openDir(), outDir(), "watch", "-hr", HR_HEADER);
+        head = new Journal(openDir(), outDir(), "earbuds", "-head", HEAD_HEADER);
+        streams = Arrays.asList(motion, hr, head);
+        for (Journal j : streams) {
+            Integer saved = sess.idx.get(j.suffix), rec = recovered.get(sess.take + j.suffix);
+            j.open(sess.take, Math.max(saved == null ? 0 : saved, rec == null ? 0 : rec));
+        }
         Status s = new Status();
         s.on = true;
-        s.take = Long.toString(System.currentTimeMillis(), 36) + UUID.randomUUID().toString().substring(0, 6);
-        s.startedMs = System.currentTimeMillis();
-        s.pending = pendingFiles().length;
+        s.take = sess.take;
+        s.startedMs = sess.startedMs;
+        s.pending = pendingFiles().length + rejectedFiles().length;
         s.hrName = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_HR_NAME, "");
-        s.armed = status.armed && status.on;
+        s.armed = resume && sess.armed;
+        s.resumes = sess.resumes;
         status = s;
-        bootToEpoch = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+        ending = false;
+        closedAt = 0;
+        tsFixNs = Long.MIN_VALUE;
+        saveSession();
 
         sm = getSystemService(SensorManager.class);
-        Sensor acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-        Sensor la = sm.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
-        Sensor gy = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-        if (acc == null) { status.lastError = "This phone has no accelerometer."; finish("no sensor"); return; }
-        sm.registerListener(this, acc, SAMPLE_US, 0, h);
-        if (la != null) sm.registerListener(this, la, SAMPLE_US, 0, h);
-        if (gy != null) sm.registerListener(this, gy, SAMPLE_US, 0, h);
+        accS = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        linS = sm.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
+        gyrS = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        if (accS == null) { status.lastError = "This phone has no accelerometer."; io.post(() -> finish("no sensor")); return; }
+        lastAccelAt = SystemClock.elapsedRealtime();
+        registerMotion();
+        // In a pocket the proximity sensor reads "near". Kept on for the whole Watch: the double tap uses it,
+        // and the diary notes when the phone leaves the pocket.
+        prox = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY, true);
+        if (prox == null) prox = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
+        if (prox != null) sm.registerListener(this, prox, SensorManager.SENSOR_DELAY_NORMAL, h);
 
-        if (knockUntil > System.currentTimeMillis()) h.post(this::knockOn);
+        if (!s.armed && knockUntil > System.currentTimeMillis()) h.post(this::knockOn);
         startHead();
-        if (canBle()) connectHr();
+        if (canBle()) io.post(this::connectHr);
         WearBridge.tellWatch(this, WearBridge.PATH_START, s.take);
 
-        h.postDelayed(flushTick, FLUSH_MS);
-        h.post(pingTick);
+        io.postDelayed(syncTick, SYNC_MS);
+        io.postDelayed(flushTick, FLUSH_MS);
+        io.postDelayed(watchdog, WATCHDOG_MS);
+        io.post(this::vitals);
+        net.post(pingTick);
+        net.post(this::uploadPending);   // chunks recovered from a kill, or left from an earlier Watch
         Plugins.emit();
     }
 
-    private final Runnable flushTick = new Runnable() {
+    private void registerMotion() {
+        // maxReportLatency 0: no batching. A reading the phone holds back in its own buffer is a reading a kill can take.
+        sm.registerListener(this, accS, SAMPLE_US, 0, h);
+        if (linS != null) sm.registerListener(this, linS, SAMPLE_US, 0, h);
+        if (gyrS != null) sm.registerListener(this, gyrS, SAMPLE_US, 0, h);
+    }
+
+    private void unregisterMotion() {
+        sm.unregisterListener(this, accS);
+        if (linS != null) sm.unregisterListener(this, linS);
+        if (gyrS != null) sm.unregisterListener(this, gyrS);
+    }
+
+    private void saveSession() {
+        sess.liveWatchId = liveWatchId;
+        sess.fixedWatchId = fixedWatchId;
+        sess.sawWatch = sawWatch;
+        sess.armed = status.armed;
+        sess.lastAliveMs = System.currentTimeMillis();
+        sess.elapsedAtSave = SystemClock.elapsedRealtime();
+        if (!sess.save(sessionFile(this))) health.add(sess.lastAliveMs, "session-save-failed", "");
+    }
+
+    /** Every 2 s: readings go from memory to the open part files. */
+    private final Runnable syncTick = new Runnable() {
         @Override public void run() {
-            for (Stream st : streams) writeChunk(st);
-            uploadPending();
-            if (!getSystemService(PowerManager.class).isInteractive()) status.screenOffSeen = true;
-            Plugins.emit();
-            if (status.on) h.postDelayed(this, FLUSH_MS);
+            if (!status.on) return;
+            boolean ok = true;
+            long dropped = 0;
+            for (Journal j : streams) { ok &= j.sync(); dropped += j.dropped(); }
+            if (!ok) storageTrouble();
+            status.droppedRows = dropped;
+            if (++tick % 5 == 0) saveSession();   // every 10 s: "still alive", and which Watch
+            io.postDelayed(this, SYNC_MS);
         }
     };
 
+    private void storageTrouble() {
+        String msg = "The phone could not save readings (storage full?). Free some space; they are held in memory for now.";
+        if (!msg.equals(status.lastError)) { status.lastError = msg; health.add(System.currentTimeMillis(), "disk-write-failed", motion.lastError()); Plugins.emit(); }
+    }
+
+    /** Every 30 s: each open part becomes a finished chunk and the uploader is woken. */
+    private final Runnable flushTick = new Runnable() {
+        @Override public void run() {
+            if (!status.on) return;
+            rotateAll();
+            saveSession();
+            vitals();
+            if (System.currentTimeMillis() - sess.startedMs > MAX_RUN_MS) { finish("too long"); return; } // no film runs this long
+            if (lock != null && !lock.isHeld()) { lock.acquire(4 * 60 * 60 * 1000L); health.add(System.currentTimeMillis(), "wakelock-reacquired", ""); }
+            // a heartbeat for the watch: starts it if the first message was missed, and tells it the phone is still recording
+            WearBridge.tellWatch(RecorderService.this, WearBridge.PATH_START, status.take);
+            net.post(RecorderService.this::uploadPending);
+            if (!getSystemService(PowerManager.class).isInteractive()) status.screenOffSeen = true;
+            Plugins.emit();
+            io.postDelayed(this, FLUSH_MS);
+        }
+    };
+
+    private void rotateAll() {
+        long wid = fixedWatchId > 0 ? fixedWatchId : liveWatchId;
+        boolean trouble = false;
+        for (Journal j : streams) {
+            File f = j.rotate(wid, seqs);
+            sess.idx.put(j.suffix, j.idx());
+            if (f == null && j.rows() > 0) trouble = true;
+        }
+        if (trouble) storageTrouble();
+        else if (status.lastError.startsWith("The phone could not save")) status.lastError = "";
+    }
+
+    /** Every 5 s: are the sensors still talking? Is the heart-rate sensor? */
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            if (!status.on) return;
+            long nowUp = SystemClock.elapsedRealtime();
+            long age = nowUp - lastAccelAt;
+            if (age > STALL_MS) {
+                stallStreak++;
+                status.sensorRestarts++;
+                PowerManager pm = getSystemService(PowerManager.class);
+                health.add(System.currentTimeMillis(), "sensor-stall", age + " ms; restart " + status.sensorRestarts
+                    + (pm.isInteractive() ? "; screen on" : "; screen off") + (pm.isDeviceIdleMode() ? "; doze" : "") + (pm.isPowerSaveMode() ? "; battery saver" : ""));
+                if (lock != null && !lock.isHeld()) lock.acquire(4 * 60 * 60 * 1000L);
+                h.post(() -> { try { unregisterMotion(); registerMotion(); } catch (Exception ignored) { } });
+                lastAccelAt = nowUp;   // give the fresh registration its own 3 s
+                if (stallStreak >= 3) status.lastError = "The motion sensors went quiet. Open Scenapse, and set Battery to Unrestricted for it in Settings.";
+                Plugins.emit();
+            } else if (stallStreak > 0) {
+                health.add(System.currentTimeMillis(), "sensor-back", "after " + stallStreak + " restart(s)");
+                stallStreak = 0;
+                if (status.lastError.startsWith("The motion sensors went quiet")) status.lastError = "";
+                Plugins.emit();
+            }
+            status.gaps = gapMeter.gaps();
+            status.gapMs = gapMeter.totalMs();
+            status.maxGapMs = gapMeter.maxMs();
+            status.hz = Math.round(gapMeter.hz() * 10) / 10.0;
+            watchHr(nowUp);
+            io.postDelayed(this, WATCHDOG_MS);
+        }
+    };
+
+    /** Storage, battery, battery saver, calls: noted for the viewer and the diary. Disk thread. */
+    private void vitals() {
+        long now = System.currentTimeMillis();
+        try {
+            android.os.StatFs fs = new android.os.StatFs(getFilesDir().getPath());
+            long mb = fs.getAvailableBytes() / (1024 * 1024);
+            status.storageFreeMb = mb;
+            if (mb < LOW_STORAGE_MB && !lowStorageSaid) {
+                lowStorageSaid = true;
+                health.add(now, "storage-low", mb + " MB free");
+                status.lastError = "Phone storage is almost full (" + mb + " MB left). Free some space so the recording can be saved.";
+            }
+        } catch (Exception ignored) { }
+        try {
+            Intent b = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b != null) {
+                int level = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), scale = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                boolean plugged = b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
+                if (level >= 0 && scale > 0) {
+                    status.batteryPct = level * 100 / scale;
+                    if (status.batteryPct <= 10 && !plugged && !lowBatterySaid) { lowBatterySaid = true; health.add(now, "battery-low", status.batteryPct + "%"); }
+                }
+            }
+        } catch (Exception ignored) { }
+        try {
+            PowerManager pm = getSystemService(PowerManager.class);
+            boolean saver = pm.isPowerSaveMode();
+            if (saver != status.powerSave) { status.powerSave = saver; health.add(now, saver ? "battery-saver-on" : "battery-saver-off", ""); }
+            status.unrestricted = pm.isIgnoringBatteryOptimizations(getPackageName());
+            android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+            int mode = am == null ? android.media.AudioManager.MODE_NORMAL : am.getMode();
+            boolean call = mode == android.media.AudioManager.MODE_IN_CALL || mode == android.media.AudioManager.MODE_IN_COMMUNICATION || mode == android.media.AudioManager.MODE_RINGTONE;
+            if (call != status.inCall) { status.inCall = call; health.add(now, call ? "call-start" : "call-end", ""); }
+        } catch (Exception ignored) { }
+    }
+
     private final Runnable pingTick = new Runnable() {
         @Override public void run() {
+            if (!status.on) return;
             if (System.currentTimeMillis() - clockAt > CLOCK_EVERY_MS) measureClock(server);
             ping();
-            if (status.on) h.postDelayed(this, PING_MS);
+            if (status.on) net.postDelayed(this, PING_MS);
         }
     };
 
@@ -313,10 +607,28 @@ public class RecorderService extends Service implements SensorEventListener {
     @Override
     public void onSensorChanged(SensorEvent e) {
         int t = e.sensor.getType();
-        long ms = e.timestamp / 1_000_000L + bootToEpoch;
+        if (t == Sensor.TYPE_PROXIMITY) {
+            boolean near = e.values[0] < e.sensor.getMaximumRange();
+            Knock kn = knock;
+            if (kn != null) kn.covered = near;
+            String now = near ? "near" : "far";
+            if (!now.equals(status.pocket)) {
+                if (!status.pocket.isEmpty() && health != null) health.add(epochNow(), near ? "pocket-in" : "pocket-out", "");
+                status.pocket = now;
+                Plugins.emit();
+            }
+            return;
+        }
+        if (tsFixNs == Long.MIN_VALUE) {
+            // Sensor time stamps should be on the elapsedRealtime clock. A few phones use another one:
+            // measure the difference once and carry it, so the rows still land on the right second.
+            long d = SystemClock.elapsedRealtimeNanos() - e.timestamp;
+            tsFixNs = Math.abs(d) < 5_000_000_000L ? 0 : d;
+            if (tsFixNs != 0 && health != null) health.add(epochNow(), "sensor-clock", "offset " + d / 1_000_000L + " ms");
+        }
+        long ms = (e.timestamp + tsFixNs) / 1_000_000L + bootToEpoch;
         if (t == Sensor.TYPE_LINEAR_ACCELERATION) { System.arraycopy(e.values, 0, lin, 0, 3); hasLin = true; return; }
         if (t == Sensor.TYPE_GYROSCOPE) { System.arraycopy(e.values, 0, gyr, 0, 3); hasGyr = true; return; }
-        if (t == Sensor.TYPE_PROXIMITY) { if (knock != null) knock.covered = e.values[0] < e.sensor.getMaximumRange(); return; }
         if (Build.VERSION.SDK_INT >= 33 && t == Sensor.TYPE_HEAD_TRACKER) {
             // values: rotation vector x,y,z (rad), angular velocity x,y,z (rad/s), discontinuity count
             float[] v = e.values;
@@ -336,13 +648,16 @@ public class RecorderService extends Service implements SensorEventListener {
         else r.append(",,");
         motion.row(ms, r.toString());
         status.rows++;
+        lastAccelAt = SystemClock.elapsedRealtime();
+        long hole = gapMeter.feed(ms);
+        if (hole > 1000 && health != null) health.add(ms, "gap", hole + " ms without motion readings");
         // A phone on a body never sits dead still: breathing and the pulse move it. On a table it does.
         double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]);
         double spin = hasGyr ? Math.sqrt(gyr[0] * gyr[0] + gyr[1] * gyr[1] + gyr[2] * gyr[2]) : 0;
         // Compare with a slow average, not 9.81: phone accelerometers carry a fixed bias of a few hundredths of g.
         if (knock != null) feedKnock(ms, gAvg == 0 ? 0 : Math.abs(g - gAvg));
         gAvg = gAvg == 0 ? g : gAvg + (g - gAvg) * 0.01;
-        if (Math.abs(g - gAvg) > 0.06 || spin > 0.03) lastMoveMs = System.currentTimeMillis();
+        if (Math.abs(g - gAvg) > 0.06 || spin > 0.03) lastMoveMs = ms;
     }
 
     @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
@@ -350,13 +665,14 @@ public class RecorderService extends Service implements SensorEventListener {
     /** Start listening for the double tap (worker thread). The window is set by armKnock. */
     private void knockOn() {
         if (knock != null || status.armed) return;
-        knock = new Knock((ms, ev, pk, d, g, dec) -> logKnock(Knock.fmt(ms, ev, pk, d, g, dec, knock == null ? null : knock.covered)));
-        knock.reset(System.currentTimeMillis());
+        final Knock[] box = new Knock[1];
+        Knock kn = new Knock((ms, ev, pk, d, g, dec) -> logKnock(Knock.fmt(ms, ev, pk, d, g, dec, box[0] == null ? null : box[0].covered)));
+        box[0] = kn;
+        kn.reset(System.currentTimeMillis());
+        knock = kn;
         status.knockWaiting = true;
-        // In a pocket the proximity sensor reads "near". Out on a table it reads "far", and a tap there is not the start.
-        prox = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY, true);
-        if (prox == null) prox = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
-        if (prox != null) sm.registerListener(this, prox, SensorManager.SENSOR_DELAY_NORMAL, h);
+        // Out on a table the proximity sensor reads "far", and a tap there is not the start.
+        if ("near".equals(status.pocket)) kn.covered = true; else if ("far".equals(status.pocket)) kn.covered = false;
         logKnock(System.currentTimeMillis() + ",listen,0,0,0,window-" + Math.max(0, knockUntil - System.currentTimeMillis()) + "ms," + (prox == null ? "no-prox" : ""));
         h.postDelayed(knockTimeout, Math.max(1000, knockUntil - System.currentTimeMillis()));
         Plugins.emit();
@@ -375,7 +691,6 @@ public class RecorderService extends Service implements SensorEventListener {
     private void knockOff(String reason) {
         knock = null;
         knockUntil = 0;
-        if (prox != null && sm != null) { sm.unregisterListener(this, prox); prox = null; }
         status.knockWaiting = false;
         if (knockLog != null) { try { knockLog.close(); } catch (Exception ignored) {} knockLog = null; }
         WireRecorderPlugin p = Plugins.recorder;
@@ -384,7 +699,8 @@ public class RecorderService extends Service implements SensorEventListener {
     }
 
     private void feedKnock(long ms, double v) {
-        if (!knock.feed(ms, v)) return;
+        Knock kn = knock;   // the Watch can end on another thread while a reading is in flight
+        if (kn == null || !kn.feed(ms, v)) return;
         status.knockHits++;
         status.armed = true;
         buzz(120);
@@ -510,32 +826,66 @@ public class RecorderService extends Service implements SensorEventListener {
 
     // ---------- Bluetooth heart rate (standard GATT Heart Rate service 0x180D) ----------
 
+    /** Opens a fresh connection to the saved sensor, closing any old one first. Disk thread. */
     @SuppressLint("MissingPermission") // checked in canBle()
     private void connectHr() {
-        BluetoothManager bm = getSystemService(BluetoothManager.class);
-        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
-        if (ad == null || !ad.isEnabled()) { status.hrState = "lost"; status.lastError = "Bluetooth is off, so the heart-rate sensor is not recording."; return; }
-        try {
-            BluetoothDevice d = ad.getRemoteDevice(hrAddress());
-            status.hrState = "connecting";
-            // autoConnect=true: Android reconnects by itself if the sensor drops out mid-film
-            gatt = d.connectGatt(this, true, hrCb, BluetoothDevice.TRANSPORT_LE);
-        } catch (Exception ex) {
-            status.hrState = "lost";
+        synchronized (hrLock) {
+            hrAttemptAt = SystemClock.elapsedRealtime();
+            if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (Exception ignored) { } gatt = null; }
+            if (!status.on || !canBle()) return;
+            BluetoothManager bm = getSystemService(BluetoothManager.class);
+            BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+            if (ad == null || !ad.isEnabled()) {
+                if (!"lost".equals(status.hrState)) health.add(System.currentTimeMillis(), "hr-bluetooth-off", "");
+                status.hrState = "lost";
+                status.lastError = "Bluetooth is off, so the heart-rate sensor is not recording.";
+                return;   // the watchdog tries again every 90 s, so turning Bluetooth back on is enough
+            }
+            try {
+                BluetoothDevice d = ad.getRemoteDevice(hrAddress());
+                status.hrState = "connecting";
+                // autoConnect=true: Android reconnects by itself if the sensor drops out mid-film
+                gatt = d.connectGatt(this, true, hrCb, BluetoothDevice.TRANSPORT_LE);
+            } catch (Exception ex) {
+                status.hrState = "lost";
+            }
         }
+    }
+
+    /** Called by the watchdog. A sensor that is connected but silent, or lost for too long, gets a fresh connection. */
+    private void watchHr(long nowUp) {
+        if (hrAddress().isEmpty() || !canBle()) return;
+        boolean on = "on".equals(status.hrState);
+        if (on && nowUp - lastHrAt > HR_SILENT_MS) {
+            health.add(System.currentTimeMillis(), "hr-silent", (nowUp - lastHrAt) + " ms; reconnecting");
+            status.hrState = "lost";
+            connectHr();
+            Plugins.emit();
+        } else if (!on && nowUp - hrAttemptAt > HR_RETRY_MS) {
+            health.add(System.currentTimeMillis(), "hr-retry", "state " + status.hrState);
+            connectHr();
+            Plugins.emit();
+        }
+        if (status.lastError.startsWith("Bluetooth is off") && on) status.lastError = "";
     }
 
     private final BluetoothGattCallback hrCb = new BluetoothGattCallback() {
         @SuppressLint("MissingPermission")
         @Override public void onConnectionStateChange(BluetoothGatt g, int st, int newState) {
+            if (g != gatt) return;   // an old connection that was already replaced
             if (newState == BluetoothProfile.STATE_CONNECTED) { status.hrState = "connecting"; g.discoverServices(); }
-            else if (newState == BluetoothProfile.STATE_DISCONNECTED) { status.hrState = status.on ? "lost" : "off"; }
+            else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                if (status.on && health != null) health.add(System.currentTimeMillis(), "hr-lost", "status " + st);
+                status.hrState = status.on ? "lost" : "off";
+            }
             Plugins.emit();
         }
 
         @SuppressLint("MissingPermission")
         @SuppressWarnings("deprecation")
         @Override public void onServicesDiscovered(BluetoothGatt g, int st) {
+            if (g != gatt) return;
+            if (st != BluetoothGatt.GATT_SUCCESS) { status.hrState = "lost"; Plugins.emit(); return; } // a glitch: the watchdog retries
             BluetoothGattService svc = g.getService(HR_SERVICE);
             BluetoothGattCharacteristic c = svc == null ? null : svc.getCharacteristic(HR_MEASUREMENT);
             if (c == null) { status.hrState = "lost"; status.lastError = "That device does not send standard heart rate."; Plugins.emit(); return; }
@@ -560,38 +910,55 @@ public class RecorderService extends Service implements SensorEventListener {
     };
 
     private void onHr(byte[] v) {
-        final long ms = System.currentTimeMillis();
+        final long ms = epochNow();
         final int[] parsed = HrParse.bpm(v);
         final List<Integer> rr = HrParse.rrMs(v);
-        if (h == null) return;
-        h.post(() -> {
+        final Handler hh = h;
+        if (hh == null || !status.on) return;
+        lastHrAt = SystemClock.elapsedRealtime();
+        hh.post(() -> {
             int bpm = parsed[0];
             String contact = parsed[1] == 2 ? "1" : parsed[1] == 1 ? "0" : "";
             if (rr.isEmpty()) hr.row(ms, bpm + ",," + contact);
             else for (int x : rr) hr.row(ms, bpm + "," + x + "," + contact); // one row per beat interval
             status.hrBpm = bpm;
             status.hrRows++;
-            if (!"on".equals(status.hrState)) { status.hrState = "on"; Plugins.emit(); }
+            if (!"on".equals(status.hrState)) { status.hrState = "on"; if (health != null) health.add(ms, "hr-on", bpm + " bpm"); Plugins.emit(); }
         });
     }
 
     // ---------- watch chunks handed in by WearBridge ----------
 
-    /** Called with a ready CSV from the Wear OS app; saved as a pending chunk and sent at the next flush. */
-    static void acceptWatchChunk(Context ctx, String suffix, int idx, byte[] csv, int rows, long start, long end) {
+    /**
+     * Called with a ready CSV from the Wear OS app; saved as a pending chunk and sent at the next flush.
+     * @return true once the chunk is safely on the phone's disk. Only then does the watch delete its copy.
+     */
+    static boolean acceptWatchChunk(Context ctx, String suffix, int idx, byte[] csv, int rows, long start, long end) {
         RecorderService rs = self;
-        String take = status.take.isEmpty() ? Long.toString(System.currentTimeMillis(), 36) : status.take;
+        String take = status.take;
+        long wid = rs == null ? -1 : (rs.fixedWatchId > 0 ? rs.fixedWatchId : rs.liveWatchId);
+        if (take.isEmpty()) {
+            // the phone is not recording right now (the app was killed, or the Watch already ended):
+            // file it under the saved Watch if there is one, else under a take of its own
+            Session s = Session.load(sessionFile(ctx));
+            if (s != null && s.active) { take = s.take; wid = s.watchId(); }
+            else take = "w" + Long.toString(start, 36);
+        }
         File dir = new File(ctx.getFilesDir(), "wire-out");
         if (!dir.exists()) dir.mkdirs();
-        long wid = rs == null ? -1 : (rs.fixedWatchId > 0 ? rs.fixedWatchId : rs.liveWatchId);
+        // The watch numbers its chunks with one counter that never restarts, so take+idx is unique whatever happens.
+        File tmp = new File(dir, "in-" + suffix.substring(1) + "-" + idx + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(csv); o.flush(); o.getFD().sync(); }
+        catch (Exception ex) { tmp.delete(); return false; }
+        // the same chunk again (our acknowledgement was lost): the server drops the copy by its content
         long seq = nextSeq(ctx, "watch");
-        String name = String.format(Locale.US, "%s%s_%05d_%d_%d_%d_%d_watch_%d.csv", take, suffix, idx, start, end, rows, wid, seq);
-        try (OutputStream o = new FileOutputStream(new File(dir, name))) { o.write(csv); }
-        catch (Exception ignored) { return; }
+        File to = new File(dir, new ChunkName(take + suffix, idx, start, end, rows, wid, "watch", seq).fileName());
+        if (!tmp.renameTo(to)) { tmp.delete(); return false; }
         if (suffix.equals("-wrist")) status.wristRows += rows;
         lastWatchMs = System.currentTimeMillis();
         status.pending++;
         Plugins.emit();
+        return true;
     }
 
     static void noteWatchPulse(int bpm) { status.watchBpm = bpm; lastWatchMs = System.currentTimeMillis(); Plugins.emit(); }
@@ -639,39 +1006,21 @@ public class RecorderService extends Service implements SensorEventListener {
         return f;
     }
 
-    /** File name: take+suffix _ idx _ start _ end _ rows _ watchId _ source .csv */
-    private void writeChunk(Stream st) {
-        if (st.rows == 0) return;
-        long wid = fixedWatchId > 0 ? fixedWatchId : liveWatchId;
-        long seq = nextSeq(this, st.source);
-        String name = String.format(Locale.US, "%s%s_%05d_%d_%d_%d_%d_%s_%d.csv", status.take, st.suffix, st.idx++, st.start, st.end, st.rows, wid, st.source, seq);
-        try (OutputStream o = new FileOutputStream(new File(outDir(), name))) {
-            o.write(st.header.getBytes(StandardCharsets.UTF_8));
-            o.write(st.buf.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ex) {
-            status.lastError = "Could not save a chunk: " + ex.getMessage();
-        }
-        st.buf = new StringBuilder(1 << 18);
-        st.start = st.end = -1;
-        st.rows = 0;
-    }
-
+    /** Network thread. One pass over the folder, oldest first. Nothing is deleted before the server says 200. */
     private void uploadPending() {
+        if (server.isEmpty()) return;
         for (File f : pendingFiles()) {
-            String[] p = f.getName().replace(".csv", "").split("_");
-            if (p.length < 6 || p.length > 8) { f.delete(); continue; }
-            String source = p.length >= 7 ? p[6] : "phone";
-            long seq = p.length == 8 ? Long.parseLong(p[7]) : 0;
+            ChunkName n = ChunkName.parse(f.getName());
+            if (n == null) { park(f); continue; }   // not a name we wrote: set it aside, never delete
             try {
-                int code = postChunk(server, token, f, p[0], p[1], p[2], p[3], p[4], Long.parseLong(p[5]), source, seq);
-                if (code == 200) { f.delete(); status.sent++; status.lastError = ""; }
+                int code = postChunk(server, token, f, n.take, String.valueOf(n.idx), String.valueOf(n.start), String.valueOf(n.end), String.valueOf(n.rows), n.wid, n.source, n.seq);
+                if (code == 200) { f.delete(); status.sent++; if (isUploadNote(status.lastError)) status.lastError = ""; }
                 else if (code == 401) { status.lastError = "Signed out. Sign in again; your recording is kept on the phone."; break; }
                 else if (code >= 400 && code < 500 && code != 408 && code != 429) {
                     // Never delete a recording. Park it and retry later without the Watch id (the server attaches by time).
                     status.lastError = "Server refused a chunk (" + code + "). It is kept on the phone.";
-                    File rj = new File(outDir(), "rejected");
-                    rj.mkdirs();
-                    if (!f.renameTo(new File(rj, f.getName()))) break;
+                    if (health != null) health.add(System.currentTimeMillis(), "chunk-refused", code + " " + f.getName());
+                    if (!park(f)) break;
                 }
                 else { status.lastError = "Server busy (" + code + "). Will retry."; break; }
             } catch (Exception ex) {
@@ -681,6 +1030,17 @@ public class RecorderService extends Service implements SensorEventListener {
         }
         retryRejected();
         status.pending = pendingFiles().length + rejectedFiles().length;
+        Plugins.emit();
+    }
+
+    private static boolean isUploadNote(String e) {
+        return e.startsWith("Offline") || e.startsWith("Server busy") || e.startsWith("Server refused") || e.startsWith("Signed out");
+    }
+
+    private boolean park(File f) {
+        File rj = new File(outDir(), "rejected");
+        rj.mkdirs();
+        return f.renameTo(new File(rj, f.getName()));
     }
 
     private long rejectedTry;
@@ -698,12 +1058,10 @@ public class RecorderService extends Service implements SensorEventListener {
         if (now - rejectedTry < 5 * 60_000) return;
         rejectedTry = now;
         for (File f : rejectedFiles()) {
-            String[] p = f.getName().replace(".csv", "").split("_");
-            if (p.length < 6 || p.length > 8) continue;
-            String source = p.length >= 7 ? p[6] : "phone";
-            long seq = p.length == 8 ? Long.parseLong(p[7]) : 0;
+            ChunkName n = ChunkName.parse(f.getName());
+            if (n == null) continue;
             try {
-                int code = postChunk(server, token, f, p[0], p[1], p[2], p[3], p[4], -1, source, seq);
+                int code = postChunk(server, token, f, n.take, String.valueOf(n.idx), String.valueOf(n.start), String.valueOf(n.end), String.valueOf(n.rows), -1, n.source, n.seq);
                 if (code == 200) { f.delete(); status.sent++; }
                 else if (code == 401 || code >= 500 || code == 408 || code == 429) break;
             } catch (Exception ex) { break; }
@@ -732,7 +1090,7 @@ public class RecorderService extends Service implements SensorEventListener {
                 c.setConnectTimeout(5_000);
                 c.setReadTimeout(5_000);
                 c.setUseCaches(false);
-                long t0 = System.currentTimeMillis();
+                long t0 = epochNow();
                 int code = c.getResponseCode();
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 try (InputStream in = c.getInputStream()) {
@@ -740,7 +1098,7 @@ public class RecorderService extends Service implements SensorEventListener {
                     int n;
                     while ((n = in.read(tmp)) > 0) bo.write(tmp, 0, n);
                 }
-                long t1 = System.currentTimeMillis();
+                long t1 = epochNow();
                 c.disconnect();
                 if (code != 200) continue;
                 double server_ms = new JSONObject(bo.toString("UTF-8")).getDouble("server_ms");
@@ -832,7 +1190,7 @@ public class RecorderService extends Service implements SensorEventListener {
                 if (!ending) { ending = true; closedAt = now; } // the film ended on the laptop; keep recording for now
                 long closedFor = now - closedAt;
                 boolean setDown = now - lastMoveMs > SET_DOWN_MS;
-                if ((closedFor > END_MIN_MS && setDown) || closedFor > END_MAX_MS) finish("film ended");
+                if ((closedFor > END_MIN_MS && setDown) || closedFor > END_MAX_MS) io.post(() -> finish("film ended"));
             }
             Plugins.emit();
         } catch (Exception ignored) {
@@ -848,40 +1206,59 @@ public class RecorderService extends Service implements SensorEventListener {
             sm.unregisterListener(this);
             if (dynCb != null && Build.VERSION.SDK_INT >= 33) sm.unregisterDynamicSensorCallback(dynCb);
         }
-        if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (Exception ignored) {} gatt = null; }
+        synchronized (hrLock) {
+            if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (Exception ignored) {} gatt = null; }
+        }
         status.headOn = false;
         status.hrState = "off";
         knock = null; prox = null; knockUntil = 0; status.knockWaiting = false;
         if (knockLog != null) { try { knockLog.close(); } catch (Exception ignored) {} knockLog = null; }
     }
 
+    /** The Watch is over (the viewer ended it, or the film did). Disk thread. */
     private void finish(String why) {
         if (!status.on) return;
+        status.on = false;
         closeExtras();
         WearBridge.tellWatch(this, WearBridge.PATH_STOP, status.take);
-        if (h != null) h.removeCallbacksAndMessages(null);
-        for (Stream st : streams) writeChunk(st);
-        status.on = false;
+        h.removeCallbacksAndMessages(null);
+        io.removeCallbacksAndMessages(null);
+        net.removeCallbacksAndMessages(null);
+        rotateAll();
+        sess.active = false;
+        Session.clear(sessionFile(this));   // ended on purpose: nothing to resume
+        sessionBootToEpoch = 0;
+        health.add(System.currentTimeMillis(), "end", why + "; " + status.rows + " rows; " + gapMeter.gaps() + " gaps, " + gapMeter.totalMs() + " ms; "
+            + status.sensorRestarts + " sensor restarts; " + status.resumes + " resumes; " + String.format(Locale.US, "%.1f", gapMeter.hz()) + " Hz");
         Plugins.emit();
         // give the watch a few seconds to send its last chunk, then upload everything
-        if (h != null) h.postDelayed(() -> {
+        io.postDelayed(() -> net.post(() -> {
             uploadPending();
             Plugins.emit();
             if (lock != null && lock.isHeld()) lock.release();
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
             stopSelf();
-            if (thread != null) thread.quitSafely();
-        }, 6_000);
+            thread.quitSafely();
+            ioThread.quitSafely();
+            netThread.quitSafely();
+        }), 6_000);
     }
 
     @Override
     public void onDestroy() {
         if (status.on) {
-            // killed by the system: keep what we have
+            // Android is taking the service away mid-Watch. Put every reading on disk and leave the Watch
+            // saved: the restart (or the next time the app opens) carries the same take on.
+            try { for (Journal j : streams) j.sync(); } catch (Exception ignored) { }
+            try { saveSession(); } catch (Exception ignored) { }
+            if (health != null) health.add(System.currentTimeMillis(), "service-destroyed", "mid-Watch");
             closeExtras();
-            for (Stream st : streams) writeChunk(st);
             status.on = false;
+            sessionBootToEpoch = 0;
             Plugins.emit();
+            if (thread != null) thread.quitSafely();
+            if (ioThread != null) ioThread.quitSafely();
+            if (netThread != null) netThread.quitSafely();
         }
         if (self == this) self = null;
         if (lock != null && lock.isHeld()) lock.release();

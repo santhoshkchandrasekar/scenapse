@@ -13,6 +13,20 @@ The goal: change one part, ship it, and nobody uninstalls anything.
 | Android native code | New signed APK | No uninstall. Tap the new APK, it installs over the old one. Automatic only through Google Play. |
 | iPhone and Apple Watch native code | New build from Xcode | See "iOS, honestly" below. |
 
+## Download buttons
+
+Every button and QR code points at an address on the host, never at a store or a file:
+`/get` (picks by device), `/get/extension`, `/get/android`, `/get/ios`. The server (`backend/get_api.py`)
+shows the download and the install steps. When a store listing goes live, set `SCENAPSE_STORE_EXTENSION`,
+`SCENAPSE_STORE_ANDROID` or `SCENAPSE_STORE_IOS` on the host (`fly secrets set ...`) and the same address
+forwards to the store. Nothing on the site or in print changes.
+
+- Extension: a zip built from `extension/` at request time, plus four "load unpacked" steps.
+- Android: `scenapse.apk` and `scenapse-watch.apk`, copied into `downloads/` by the deploy from the latest
+  signed Android release. Until the signing key exists the page says "Coming soon" (an APK signed with a
+  throwaway key would force an uninstall at the next update).
+- iPhone: "Coming soon". Apple allows no installs from a website.
+
 ## Phone apps: live web updates
 
 Most of each phone app is web screens inside a native shell. The shell ships with a copy of the

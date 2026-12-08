@@ -10,6 +10,8 @@ on:
   pull_request:
     paths: ["ios/**"]
   workflow_dispatch:
+env:
+  SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
 jobs:
   compile:
     runs-on: macos-latest

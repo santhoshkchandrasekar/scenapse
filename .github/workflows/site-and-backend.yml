@@ -16,6 +16,7 @@ on:
       - "ios/web-app/**"
       - "ios/tools/copy-web.js"
       - "extension/**"
+      - "downloads/**"
       - "tools/**"
       - "Dockerfile"
       - "start.sh"
@@ -30,6 +31,8 @@ on:
       - "ios/web-app/**"
       - "tools/**"
   workflow_dispatch:
+env:
+  SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
 concurrency:
   group: site-and-backend-${{ github.ref }}
   cancel-in-progress: false
@@ -78,8 +81,27 @@ jobs:
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
         run: node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+      - name: Fetch the latest signed Android apps for /get/android
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only releases exist for APKs signed with the permanent key, so an unsigned build never reaches visitors.
+          TAG=$(gh release list --limit 30 --json tagName --jq '[.[] | select(.tagName | startswith("android-"))][0].tagName // ""')
+          if [ -z "$TAG" ]; then echo "::notice::No signed Android release yet: /get/android will say Coming soon."; exit 0; fi
+          gh release download "$TAG" --pattern "*.apk" --dir "$RUNNER_TEMP/apk"
+          for f in "$RUNNER_TEMP"/apk/*.apk; do
+            case "$(basename "$f")" in Scenapse-watch-*) cp "$f" downloads/scenapse-watch.apk ;; *) cp "$f" downloads/scenapse.apk ;; esac
+          done
+          ls -la downloads
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.ready.outputs.ok == 'true'
       - name: Deploy
         if: steps.ready.outputs.ok == 'true'
-        run: flyctl deploy --remote-only
+        # --ha=false: exactly one machine, always (the volume and SQLite are single-writer)
+        run: flyctl deploy --remote-only --ha=false
+      - name: Live check (sign-up, a Watch, a three-person Splice on the real host)
+        if: steps.ready.outputs.ok == 'true' && env.SCENAPSE_HOST != ''
+        run: |
+          pip install requests
+          python tools/e2e_live.py "https://$SCENAPSE_HOST"

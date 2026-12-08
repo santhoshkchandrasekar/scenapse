@@ -47,16 +47,19 @@ For the team to install it without the Mac, pay for the program and use TestFlig
 
 ## Use it
 
-1. Laptop: run the backend and the Cloudflare tunnel (see `Backend\README.md`). Note the https address.
-2. iPhone: open Scenapse > Room > Ready to WIRE bar > "This iPhone". Sign in with the tunnel address
-   and your ViewerName.
+1. The app signs in to the live server, https://scenapse.fly.dev. Nothing has to run on the laptop
+   except the browser extension.
+2. iPhone: open Scenapse. The first screen offers Create account or Sign in. Use the same ViewerName
+   and password as the website and the extension. (To test against a laptop server instead, edit
+   `web-app/app-config.js`, run `node tools/copy-web.js`, then Run again.)
 3. Start the film on the laptop, tap **WIRE up**, put the iPhone in a snug front pocket, screen
    facing your leg.
 4. The screen goes pure black with one dim line "WIREd · Recording" and a slow pulsing dot, at the
    lowest brightness. In the pocket the proximity sensor turns the screen off. Tap to read it for a
    few seconds. Press and hold for 2 seconds to end; otherwise it ends by itself after the film.
-5. Do not press the side button. iOS gives motion only to the app on screen; a locked iPhone pauses
-   the recording (the app notes the gap and carries on when you unlock it).
+5. Do not press the side button. iOS normally gives motion only to the app on screen. The app now
+   tries to keep recording when locked (see Recorder hardening below); until row 9 of `RELIABILITY.md`
+   passes on your iPhone, assume a lock can leave a gap.
 
 ### Watch detected, double tap and Splice (added Dec 7)
 
@@ -73,6 +76,22 @@ For the team to install it without the Mac, pay for the program and use TestFlig
   double taps, then sit down, stand up and walk a few steps with the phone in the pocket. Then Ready >
   "Share the double tap log" and AirDrop or mail the CSV to the team. It lists every spike, its
   strength and length, and why it counted or not.
+
+### Recorder hardening (added Dec 7, please test, Harrish)
+
+The recorder now journals to disk every 2 seconds and picks up the same Watch if the app is killed,
+watches for gaps in the motion stream and restarts it, and tries to stay alive when the iPhone locks
+(a mirrored workout from the Apple Watch on iOS 17+, an iPhone workout on iOS 26, and a Core Motion
+backfill for anything missed). Three things you will notice: the first WIRE up asks for Motion and
+Fitness access once; if the app is closed mid-film it reopens already recording; and the watch keeps
+its numbering across restarts.
+
+This code has never been compiled. Your first Xcode build is the compile check: if Xcode shows red
+errors, copy them exactly (or screenshot them) and send them to Santhosh so we can fix them. If the only
+errors are in `StayAwakePhoneWorkout.swift`, its header says how to switch that part off.
+
+Then run the device test plan in `RELIABILITY.md`. Row 9 (lock the iPhone mid-recording) matters
+most, and only your devices can prove it.
 
 ## What records
 
@@ -111,6 +130,13 @@ To take a newer V3: `node tools/copy-web.js "<folder with room.html>"`, then Run
   no clipped text, nothing under the notch, no script errors. Final run on V3 seq 57 to 59 (Dec 7): landing 16 runs, Room,
   House and Cassette 60 runs, recorder screens 80 runs, keyboard 6 runs. The Cassette's 3D stage is
   wider than the screen on purpose and is clipped by its frame.
+- Live server and welcome screen (Dec 7, 5:30 PM ET): the app opens on the same welcome screen as the
+  Android app and signs in to scenapse.fly.dev. Welcome, sign in and create account ran clean in
+  WebKit at SE, 16, Pro Max and the largest text in both themes (24 runs); the Watch and Splice flow
+  test passed again in both themes; Room, House, Cassette and landing rechecked on the 4:48 PM V3.
+- Latest V3 (Dec 7, 3:45 PM ET, quiz fixes): Room, House and Cassette 60 runs and landing 40 runs
+  clean again. The landing quiz was also driven in WebKit at SE, 16 and the largest text: the card
+  spans the screen with 20 points each side, and after a reload it picks up on the same question.
 - Watch and Splice flows (Dec 7): the shared screens ran against the real backend with a stand-in
   for the iPhone recorder: the host starts a Splice and shows the QR, a friend joins from the
   scenapse://join link with consent, the friend's double tap arms them, the host's Start now

@@ -2,7 +2,7 @@
 
 ## Pilot, 7 Dec 2026: three Claude tiers
 
-How it was run: each tier answered every case through a Claude Code subagent, in one sitting per tier. This is NOT the API path: cases shared a context, there is one run per tier, and there is no latency or cost data. Treat it as a smoke test of the prompts, the set and the grader.
+How it was run: each tier answered every case in an interactive session, one sitting per tier. This is NOT the API path: cases shared a context, there is one run per tier, and there is no latency or cost data. Treat it as a smoke test of the prompts, the set and the grader.
 
 | Role | Measure | Haiku | Sonnet | Opus |
 |---|---|---|---|---|

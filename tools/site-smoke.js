@@ -5,6 +5,8 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const root = path.join(__dirname, "..");
+// Files a page may look for but does not need (it works without them).
+const OPTIONAL = [];
 const MIME = { html: "text/html", js: "text/javascript", css: "text/css", json: "application/json", svg: "image/svg+xml",
   png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", webmanifest: "application/json", txt: "text/plain" };
 
@@ -22,9 +24,9 @@ function serve(dir) {
 
 (async () => {
   const sets = [{ name: "site", dir: path.join(root, "web"), pages: ["index.html", "room.html", "cassette.html", "house.html"] }];
-  const app = path.join(root, "android", "www");
-  if (fs.existsSync(path.join(app, "room.html")))
-    sets.push({ name: "android app screens", dir: app, pages: ["room.html", "cassette.html", "house.html", "app-record.html"] });
+  for (const [name, app] of [["android", path.join(root, "android", "www")], ["ios", path.join(root, "ios", "Scenapse", "www")]])
+    if (fs.existsSync(path.join(app, "room.html")))
+      sets.push({ name: name + " app screens", dir: app, pages: ["index.html", "app-welcome.html", "room.html", "cassette.html", "house.html", "app-record.html"] });
   const sizes = [{ name: "phone", width: 390, height: 844 }, { name: "desktop", width: 1440, height: 900 }];
   const browser = await chromium.launch();
   let fails = 0, runs = 0;
@@ -36,7 +38,7 @@ function serve(dir) {
         const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, reducedMotion: "reduce" });
         const page = await ctx.newPage(), problems = [];
         page.on("pageerror", e => problems.push("script error: " + String(e.message).split("\n")[0]));
-        page.on("response", r => { if (r.url().startsWith(origin) && r.status() >= 400) problems.push(r.status() + " " + r.url().slice(origin.length)); });
+        page.on("response", r => { if (r.url().startsWith(origin) && r.status() >= 400 && !OPTIONAL.includes(r.url().slice(origin.length).split("?")[0])) problems.push(r.status() + " " + r.url().slice(origin.length)); });
         try {
           await page.goto(origin + "/" + pg, { waitUntil: "load", timeout: 30000 });
           await page.waitForTimeout(2500);

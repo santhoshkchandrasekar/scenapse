@@ -99,9 +99,22 @@
  "GET /download/extension.zip": {
   "params": {}
  },
+ "GET /download/{name}": {
+  "params": {
+   "name": true
+  }
+ },
  "GET /film-art/{name}": {
   "params": {
    "name": true
+  }
+ },
+ "GET /get": {
+  "params": {}
+ },
+ "GET /get/{kind}": {
+  "params": {
+   "kind": true
   }
  },
  "GET /join/{code}": {

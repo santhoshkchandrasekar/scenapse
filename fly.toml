@@ -1,4 +1,4 @@
-# Scenapse on Fly.io: one small Machine, one volume. About $4 a month, always on.
+# Scenapse on Fly.io: one small Machine, one volume. Fits in the Free plan ($5 of usage a month), always on.
 app = "scenapse"
 primary_region = "ewr"
 
@@ -26,4 +26,4 @@ primary_region = "ewr"
 
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "512mb"
+  memory = "256mb"

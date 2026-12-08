@@ -1,5 +1,7 @@
 # Scenapse hosting (Fly.io)
 
+Live at https://scenapse.fly.dev (app "scenapse", one 256 MB machine, region ewr). Always deploy with `--ha=false`.
+
 One Machine runs the server, which also serves the V3 site. Data sits on a 1 GB volume at /data.
 
     fly launch --copy-config --no-deploy     (first time only; pick the name, keep the config)

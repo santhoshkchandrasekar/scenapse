@@ -10,3 +10,9 @@ jobs:
           fetch-depth: 0
       - name: Scan the whole history for secrets
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --redact --no-banner
+      - name: No tool attribution in files or commit messages
+        run: |
+          # Model names the product calls (for example in ai/ and the backend) are fine; authoring marks are not.
+          P='claude\.ai|claude code|claude:|claude doc|co-authored-by|generated with|noreply@anthropic'
+          if git grep -I -i -n -E "$P" -- . ':!.github/workflows/guard.yml'; then echo "::error::Remove the lines above."; exit 1; fi
+          if git log --format='%an %ae %cn %ce %B' | grep -i -n -E "$P|claude"; then echo "::error::A commit message or author carries an attribution."; exit 1; fi

@@ -80,6 +80,7 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
 #hold i{position:absolute;inset:0;background:rgba(200,40,62,.35);transform:scaleX(0);transform-origin:left;transition:transform 0s}
 #hold.down i{transform:scaleX(1);transition:transform 2s linear}
 #hold span{position:relative}
+.srvbox{margin:0 0 6px}.srvbox summary{cursor:pointer;font-size:13px;opacity:.7;padding:4px 0 8px;list-style:none}.srvbox summary::-webkit-details-marker{display:none}.srvbox[open] summary{opacity:.9}
 </style>
 </head>
 <body>
@@ -89,8 +90,10 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   <h1>Sign in this phone</h1>
   <p class="sub">Your phone records the Unspoken from your pocket, screen off. Motion only, never audio.</p>
   <form id="fIn" class="card" autocomplete="on">
+    <details id="srvBox" class="srvbox"><summary>Server: <span id="srvNow">scenapse.fly.dev</span></summary>
     <label for="srv">Scenapse server</label>
-    <input id="srv" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://something.trycloudflare.com">
+    <input id="srv" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://scenapse.fly.dev">
+    </details>
     <label for="u">ViewerName or email</label>
     <input id="u" autocapitalize="off" autocorrect="off" autocomplete="username">
     <label for="pw">Password</label>
@@ -125,6 +128,7 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   </ol>
   <button class="btn ghost" id="joinBtn">Join a Splice</button>
   <button class="btn ghost" id="tapTest" hidden>Share the double tap log</button>
+  <button class="btn ghost" id="diary" hidden>Share the recording diary</button>
   <button class="btn ghost" id="out">Sign out</button>
 </section>
 
@@ -231,10 +235,13 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
   // ---- sign in ----
-  $("srv").value = S.server || "";
+  var DEFAULT_SERVER = "https://scenapse.fly.dev";
+  $("srv").value = S.server || DEFAULT_SERVER;
+  $("srvNow").textContent = $("srv").value.replace(/^https?:\/\//, "");
+  if (S.server && S.server !== DEFAULT_SERVER) $("srvBox").open = true;
   $("fIn").addEventListener("submit", async function (e) {
     e.preventDefault(); $("eIn").textContent = "";
-    var srv = $("srv").value.trim().replace(/\/+$/, "");
+    var srv = ($("srv").value.trim() || DEFAULT_SERVER).replace(/\/+$/, "");
     if (!/^https?:\/\//.test(srv)) { $("eIn").textContent = "Server must start with https:// (or http:// on the same Wi-Fi)."; return; }
     S.server = srv; S.token = null;
     try {
@@ -437,6 +444,8 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
   // ---- the tuning log for the double tap ----
   $("tapTest").hidden = !(R && R.shareKnockLog);
   $("tapTest").onclick = function () { R.shareKnockLog().catch(function () {}); };
+  $("diary").hidden = !(R && R.shareHealthLog);
+  $("diary").onclick = function () { R.shareHealthLog().catch(function () {}); };
 
   async function battery() {
     if (!R) { $("batNote").textContent = "Open this in the Scenapse app to record with the screen off."; $("batPill").textContent = "Web"; return; }
@@ -480,7 +489,11 @@ button.pill{background:transparent;cursor:pointer;min-height:32px}
     $("hrBtn").textContent = "Add";
   };
 
-  $("batBtn").onclick = function () { R && R.openBatterySettings(); };
+  $("batBtn").onclick = function () {
+    if (!R) return;
+    var p = R.requestBatteryExemption ? R.requestBatteryExemption() : R.openBatterySettings();
+    Promise.resolve(p).catch(function () { R.openBatterySettings && R.openBatterySettings(); }).then(function () { setTimeout(battery, 800); });
+  };
 
   function paintReady() {
     if (now !== "vReady") return;

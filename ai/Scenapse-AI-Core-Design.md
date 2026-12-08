@@ -1,6 +1,6 @@
 # Scenapse AI core: how a Watch becomes a Reelview
 
-> **Version 2 (Dec 2 2026, evening).** The live, canonical version of this design is the Claude Doc "Scenapse AI core": https://claude.ai/artifact/TNGLo23JMFAJpzFKrFXjUw
+> **Version 2 (Dec 2 2026, evening).** The live, canonical version of this design is the team doc "Scenapse AI core".
 > Where this file and the doc differ, the doc wins. Version 2 changes are summarised at the end of this file (section 17). Sections 7.1 and 8 below are version 1 and are superseded.
 
 Design v1, Dec 2 2026. Founding team: research scientist (View formula), software architect (agents and backend), devil's advocate (premortem). This doc is the one contract the team builds from. Where the specialists disagreed, the call made here wins.
@@ -288,11 +288,11 @@ Crowd Views at 200 viewers, opt-in, aggregate only? Cross-Watch Views opt-in and
 ### 17.7 Added Dec 2, 5:22 PM ET (Santhosh said "add it")
 - **Views you can answer.** A blush View (body only) can be tapped and answered ("Say why, in your own words"). It then deepens toward red and the words become its third zoom line. Answers, shares and ignores are the learning signal that tunes family and voice weights. Never required.
 - **The week-later View.** One question waits in the Cassette a week after a Watch ("What do you still remember?"), pull only, no notification. The answer set against the body becomes a View in a new family, What stayed. Needs a second dated Introspect turn on the Cassette.
-- **Sample Reelview** (clickable, from the real Rock On Watch): https://claude.ai/artifact/GRSjpmYKMttS6oMSfDUA6W, file reelview-sample.html.
+- **Sample Reelview** (clickable, from the real Rock On Watch): file reelview-sample.html.
 
 ## 18. Added Dec 3: the Introspect as a conversation, Circuit and Crosstalk, Overdub
 
-Full text is in the Claude Doc (canonical), under "The Introspect". Summary:
+Full text is in the team doc (canonical), under "The Introspect". Summary:
 
 - The Introspect is a conversation with a ceiling. The viewer talks first on one open prompt. Scenapse speaks at most five times, shows no count, and stops when the viewer stops. Each prompt is a scene from the film (never a reading) and grows from the last answer. One prompt is a decoy about a scene where the body did nothing. The Reel stays sealed until the Introspect ends.
 - The Analyst: before each turn, code builds one brief (body events with confidence, Film Library scenes, everything said and by whom, history). The Interviewer ranks the gaps and picks one move: follow, bridge to a scene, or stop. Same step serves solo and group.

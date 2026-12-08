@@ -48,6 +48,11 @@ import java.util.Map;
  *   knockLog() -> { text }               the tuning log (CSV), shareKnockLog() opens the share sheet with it
  *   takeLaunchLink() -> { url }          the scenapse:// link the app was opened with ("" if none), once;
  *                                        later links while open arrive as the event 'link' { url }
+ *   requestBatteryExemption()            one system dialog: "let Scenapse run in the background?" (falls back to the list)
+ *   healthLog() -> { text, path }        the diary of stalls, restarts and losses; shareHealthLog() opens the share sheet
+ * status() also carries the health of the recording: gaps, gapMs, maxGapMs, hz, sensorRestarts, resumes,
+ * droppedRows, storageFreeMb, batteryPct, powerSave, unrestricted, pocket ("near" | "far" | ""), inCall.
+ * A Watch interrupted by a kill is carried on by itself when the app comes back to the screen.
  */
 @CapacitorPlugin(
     name = "WireRecorder",
@@ -64,6 +69,45 @@ public class WireRecorderPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() { if (Plugins.recorder == this) Plugins.recorder = null; }
+
+    /** The app is on screen: if Android killed a recording mid-Watch, carry the same Watch on now. */
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        RecorderService.resumeIfInterrupted(getContext());
+    }
+
+    @PluginMethod
+    public void requestBatteryExemption(PluginCall call) {
+        PowerManager pm = getContext().getSystemService(PowerManager.class);
+        if (pm.isIgnoringBatteryOptimizations(getContext().getPackageName())) { call.resolve(); return; }
+        try {
+            getContext().startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:" + getContext().getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception e) {
+            openBatterySettings(call);
+        }
+    }
+
+    @PluginMethod
+    public void healthLog(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("text", new HealthLog(RecorderService.healthLogFile(getContext())).tail(64 * 1024));
+        o.put("path", RecorderService.healthLogFile(getContext()).getAbsolutePath());
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void shareHealthLog(PluginCall call) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "Scenapse recording diary")
+            .putExtra(Intent.EXTRA_TEXT, new HealthLog(RecorderService.healthLogFile(getContext())).tail(48 * 1024));
+        Intent chooser = Intent.createChooser(send, "Share the recording diary");
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(chooser);
+        call.resolve();
+    }
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -198,6 +242,7 @@ public class WireRecorderPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("unrestricted", pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
         o.put("maker", Build.MANUFACTURER);
+        o.put("powerSave", pm.isPowerSaveMode());
         call.resolve(o);
     }
 
@@ -320,6 +365,19 @@ public class WireRecorderPlugin extends Plugin {
         o.put("armed", s.armed);
         o.put("knockHits", s.knockHits);
         o.put("knockPeaks", s.knockPeaks);
+        o.put("gaps", s.gaps);
+        o.put("gapMs", s.gapMs);
+        o.put("maxGapMs", s.maxGapMs);
+        o.put("hz", s.hz);
+        o.put("sensorRestarts", s.sensorRestarts);
+        o.put("resumes", s.resumes);
+        o.put("droppedRows", s.droppedRows);
+        o.put("storageFreeMb", s.storageFreeMb);
+        o.put("batteryPct", s.batteryPct);
+        o.put("powerSave", s.powerSave);
+        o.put("unrestricted", s.unrestricted);
+        o.put("pocket", s.pocket);
+        o.put("inCall", s.inCall);
         o.put("elapsedMs", s.startedMs > 0 ? System.currentTimeMillis() - s.startedMs : 0);
         return o;
     }
