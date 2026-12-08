@@ -130,7 +130,20 @@ function label() {
   return "Chrome on " + (/win/i.test(p) ? "Windows" : /mac/i.test(p) ? "Mac" : /cros/i.test(p) ? "ChromeOS" : /linux/i.test(p) ? "Linux" : "computer");
 }
 
+// The last few service worker problems, for "Report a bug" in the popup (never tokens or page addresses)
+async function noteProblem(kind, message, detail) {
+  try {
+    var o = await chrome.storage.session.get({ problems: [] }), ps = o.problems || [];
+    ps.push({ kind: kind, message: String(message || "").slice(0, 300), detail: String(detail || "").slice(0, 120), at: Date.now() });
+    await chrome.storage.session.set({ problems: ps.slice(-8) });
+  } catch (x) {}
+}
+if (typeof self !== "undefined" && self.addEventListener) self.addEventListener("error", function (e) { noteProblem("worker", e.message, (e.filename || "").split("/").pop() + ":" + (e.lineno || "")); });
+if (typeof self !== "undefined" && self.addEventListener) self.addEventListener("unhandledrejection", function (e) { noteProblem("worker", e.reason && (e.reason.message || String(e.reason)), "promise"); });
+
 var handlers = {
+  // Report a bug in the popup: where to send it, as whom, and what went wrong lately in the worker
+  bugInfo: async function () { var c = await cfg(), o = await chrome.storage.session.get({ problems: [] }); return { server: base(c), token: c.token || "", problems: o.problems || [] }; },
   status: function (m) { return status(m.force); },
   config: async function () { var c = await cfg(); return { server: base(c), site: siteBase(c), v3: c.v3 || V3, minMinutes: c.minMinutes, signedIn: !!c.token, who: c.who, name: c.name, lights: !!c.lights, consent: !(c.consent && c.consent.complete === false) }; },
   setLights: async function (m) { await chrome.storage.local.set({ lights: !!m.on }); return { ok: true }; },
@@ -293,14 +306,14 @@ var SERIAL = { arm: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, sign
 var chain = Promise.resolve();
 // Sign-in, sign-out and settings only answer the extension's own pages (popup, welcome), never a
 // content script running inside a streaming page.
-var PRIVATE = { openConnect: 1, signout: 1, setSite: 1, setMin: 1, config: 1, sites: 1, rack: 1, summary: 1, setLights: 1, stopFromPopup: 1 };
+var PRIVATE = { bugInfo: 1, openConnect: 1, signout: 1, setSite: 1, setMin: 1, config: 1, sites: 1, rack: 1, summary: 1, setLights: 1, stopFromPopup: 1 };
 var OWN = chrome.runtime.getURL("");
 chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (!m || !m.sc || !handlers[m.sc]) return;
   if (PRIVATE[m.sc] && !(sender && sender.url && sender.url.indexOf(OWN) === 0)) { reply({ error: "Not allowed here." }); return; }
   var run = function () { return Promise.resolve(handlers[m.sc](m, sender)); };
   var p = SERIAL[m.sc] ? (chain = chain.then(run, run)) : run();
-  p.then(reply, function (e) { reply({ error: e.message || String(e), status: e.status || 0, code: e.code || "" }); });
+  p.then(reply, function (e) { if (!e.status || e.status >= 500) noteProblem("handler", e.message || String(e), m.sc); reply({ error: e.message || String(e), status: e.status || 0, code: e.code || "" }); });
   return true;
 });
 
