@@ -21,7 +21,15 @@ Add Harrish and Pradyuman under Settings > Collaborators so they can pull and pu
 
 In the repository: Settings > Secrets and variables > Actions.
 
-- Secret `FLY_API_TOKEN`: on the laptop run `fly tokens create deploy -a scenapse` and paste the result.
+- Secret `FLY_API_TOKEN`: on the laptop, in PowerShell, make the token, test it against Fly, and store it only if the test passed (do not pipe `fly` into `gh`: tokens stored that way were rejected):
+
+  ```powershell
+  $t = fly tokens create deploy -a scenapse
+  $env:FLY_API_TOKEN = $t; fly status -a scenapse; $ok = $?; Remove-Item Env:FLY_API_TOKEN
+  if ($ok) { gh secret set FLY_API_TOKEN --repo santhoshkchandrasekar/scenapse --body "$t" } else { "Token failed, nothing stored" }
+  ```
+
+  The deploy job's step "Check the Fly token" prints the token's length, scheme and the first 8 characters of its SHA-256 (never the token) and stops with a clear message if Fly rejects it. To compare with the laptop: `("$t" | ForEach-Object { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($_))) -replace '-','' }).Substring(0,8).ToLower()`
 - Variable (Variables tab) `SCENAPSE_HOST`: `scenapse.fly.dev`
 
 ## 4. Android signing key (once, keep it forever)
