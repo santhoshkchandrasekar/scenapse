@@ -113,3 +113,24 @@
   else if (!have || haveSrv !== server || (exp && exp - Date.now() < 5 * 60000)) refresh(true);
   else put(have, exp);   // a page load inside the same app run: keep it, re-arm the timer
 })();
+
+/* "Report a bug" (Dec 8): the sheet (shared/bugreport.js) reads window.scBugInfo for what a page cannot know.
+   Set now so it is there before the screens load; the native details fill in a moment later. */
+(function () {
+  var C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  var I = window.scBugInfo = window.scBugInfo || {};
+  I.surface = "android";
+  var R = C.Plugins && C.Plugins.WireRecorder, app = "", screens = "";
+  function ver() { I.version = "app " + (app || "?") + (screens ? ", screens " + screens : ""); }
+  ver();
+  if (R && R.appInfo) R.appInfo().then(function (a) {
+    if (a.device) I.device = a.device;
+    if (a.os) I.os = a.os;
+    app = (a.versionName || "?") + " (" + (a.versionCode || "?") + ")"; ver();
+  }).catch(function () {});
+  try {
+    fetch("bundle-version.txt").then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { t = (t || "").trim(); if (/^\d{1,20}$/.test(t)) { screens = t; ver(); } }).catch(function () {});
+  } catch (e) {}
+})();

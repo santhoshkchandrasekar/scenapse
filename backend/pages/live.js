@@ -22,7 +22,10 @@
   }
   function poll() {
     if (!tok) return;
-    call("/api/me").then(function (d) { check(d.devices); }).catch(function () {});
+    // An answer that was asked for with another account's sign-in (this tab made a new account while the request was
+    // on its way) is dropped: the last person's devices must never stamp the new person's rows.
+    var asked = tok;
+    call("/api/me").then(function (d) { if (asked === tok) check(d.devices); }).catch(function () {});
   }
   function startPolling() { clearInterval(pollT); pollT = setInterval(poll, 2000); poll(); }
 
@@ -147,7 +150,7 @@
         hint(row, [el2]);
       } else if (k === "watch") {
         if (window.scenapseSkip) window.scenapseSkip("watch");
-        row.querySelector("small").textContent = "The watch app is not built yet. Skipped for now.";
+        row.querySelector("small").textContent = "Pairs through the phone app. Skipped for now.";
       }
     }
   };

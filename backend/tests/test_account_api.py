@@ -374,3 +374,64 @@ def test_ops_page_needs_the_secret_to_exist(monkeypatch):
     monkeypatch.delenv("SCENAPSE_OPS_TOKEN")
     assert c.get("/ops", headers={"accept": "application/json"}).status_code == 404
     assert c.get("/api/ops/metrics", headers=H("ops-test-token")).status_code == 404
+
+
+# ---------- report a bug ----------
+
+import base64  # noqa: E402
+
+PNG = (b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+       b"\x00\x00\x00\rIDATx\x9cc\xf8\xcf\xc0\x00\x00\x03\x01\x01\x00\xc9\xfe\x92\xef\x00\x00\x00\x00IEND\xaeB`\x82")
+SHOT = "data:image/png;base64," + base64.b64encode(PNG).decode()
+
+
+def test_a_bug_report_carries_the_screen_the_device_the_errors_and_a_screenshot():
+    tok, vid = up("bugga")
+    A.OUTBOX.clear()
+    core._HITS.clear()
+    r = c.post("/api/feedback", headers=H(tok), json={
+        "text": "The cassette did not open", "kind": "bug", "page": "room.html?code=SECRET123", "surface": "android",
+        "device": "Pixel 8", "os": "Android 15", "version": "app 1.4 / screens 1796700716", "viewport": "412x915@2.6", "lights": "off",
+        "errors": ["TypeError: x is undefined at cassette3d.js:41", "fetch failed /api/rack?token=" + "a" * 43], "screenshot": SHOT})
+    assert r.status_code == 200 and r.json()["screenshot"] is True
+    fid = r.json()["id"]
+    m = A.OUTBOX[-1]
+    assert m["to"] == "team@scenapse.test" and "bug report" in m["subject"] and m["attach"] == (PNG, "png")
+    for want in ("bugga <bugga@mail.test>", "android room.html", "Pixel 8", "Android 15", "screens 1796700716", "TypeError: x is undefined"):
+        assert want in m["body"], want
+    assert "SECRET123" not in m["body"] and "a" * 43 not in m["body"]                  # query strings and token-shaped text are removed
+    f = c.get("/api/ops/feedback", headers=H("ops-test-token")).json()["feedback"][0]
+    assert f["id"] == fid and f["has_shot"] and f["meta"]["device"] == "Pixel 8" and len(f["meta"]["errors"]) == 2 and f["page"] == "room.html"
+    assert c.get(f"/api/ops/feedback/{fid}/shot").status_code == 401
+    s = c.get(f"/api/ops/feedback/{fid}/shot", headers=H("ops-test-token"))
+    assert s.status_code == 200 and s.content == PNG and s.headers["content-type"] == "image/png"
+    # it is the viewer's data: in their download, and gone with their account
+    z = zipfile.ZipFile(io.BytesIO(c.get("/api/me/export", headers=H(tok)).content))
+    assert any(n.startswith("feedback/") and n.endswith(".png") for n in z.namelist())
+    with core.db() as con:
+        rel = con.execute("select shot from feedback where id=?", (fid,)).fetchone()[0]
+    assert (core.DATA / rel).is_file()
+    assert c.post("/api/me/delete", json={"password": PW, "confirm": "DELETE"}, headers=H(tok)).status_code == 200
+    assert not (core.DATA / rel).exists()
+    assert c.get(f"/api/ops/feedback/{fid}/shot", headers=H("ops-test-token")).status_code == 404
+
+
+def test_a_bad_or_huge_screenshot_never_loses_the_words():
+    core._HITS.clear()
+    A.OUTBOX.clear()
+    for bad in ("data:image/png;base64," + base64.b64encode(b"<script>alert(1)</script>").decode(), "not base64 at all !!!",
+                "data:text/html;base64," + base64.b64encode(b"<html>").decode()):
+        r = c.post("/api/feedback", json={"text": "words still arrive", "kind": "bug", "screenshot": bad})
+        assert r.status_code == 200 and r.json()["screenshot"] is False
+        assert A.OUTBOX[-1]["attach"] is None and "words still arrive" in A.OUTBOX[-1]["body"]
+    big = "data:image/png;base64," + base64.b64encode(PNG + b"\x00" * (A.SHOT_MAX + 10)).decode()
+    assert c.post("/api/feedback", json={"text": "too large a picture", "screenshot": big}).status_code in (200, 422)
+    assert c.post("/api/feedback", json={"text": "plain old feedback"}).json()["screenshot"] is False        # older clients unchanged
+    assert c.post("/api/feedback", json={"text": "too many", "errors": ["e"] * 21}).status_code == 422
+
+
+def test_screenshots_stop_being_kept_when_their_folder_is_full(monkeypatch):
+    core._HITS.clear()
+    monkeypatch.setattr(A, "SHOTS_MAX", 1)
+    r = c.post("/api/feedback", json={"text": "disk is nearly full", "kind": "bug", "screenshot": SHOT})
+    assert r.status_code == 200 and r.json()["screenshot"] is False

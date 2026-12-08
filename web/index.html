@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<script src="shared/guard.js"></script>
+<meta name="scenapse-build" content="V3 seq 97">
+<script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>/* calm landing: on iPhones the page scrolls plainly (no falling cassette, no travelling letters, no opening run). localStorage "scenapse-calm" 1 or 0 forces it either way. */
 try{var __c=null;try{__c=localStorage.getItem("scenapse-calm")}catch(e){}if(__c==="1"||/[?&]calm=1/.test(location.search)||(__c!=="0"&&/iPhone|iPod/.test(navigator.userAgent||""))){window.__calm=1;document.documentElement.classList.add("calm");document.documentElement.classList.remove("th-zone")}}catch(e){}</script>
 <style>/* calm landing: the hero arrives once, softly; nothing is tied to the scroll */
@@ -293,7 +294,7 @@ section[id]{scroll-margin-top:72px}
 .bub.q{justify-self:start;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);border-bottom-left-radius:4px}
 .bub.a2{justify-self:end;background:#F3E3E0;color:#2A0A10;border-bottom-right-radius:4px;opacity:0;transform:translateY(6px);transition:opacity .6s ease .7s,transform .8s var(--ease) .7s}
 .div.in .bub.a2{opacity:1;transform:none}
-.t-r{background:linear-gradient(rgba(10,4,5,.62),rgba(10,4,5,.78)),url(poster.jpg) center 20%/cover}
+.t-r{background:linear-gradient(rgba(10,4,5,.5),rgba(10,4,5,.68)),url(img/get-cassette.jpg) 50% 56%/cover}
 .t-r svg{position:absolute;inset:0;width:100%;height:100%}
 .t-r .v-line{stroke:#E0485A;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .t-r b{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#170A0C;box-shadow:inset 0 0 0 1.7px #F3E3E0}
@@ -374,7 +375,7 @@ section[id]{scroll-margin-top:72px}
 .brw-bar span{flex:1;height:10px;margin:0 6px;border-radius:5px;background:rgba(243,227,224,.12)}
 .brw-bar b{width:16px;height:16px;border-radius:5px;background:#C8283E;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(200,40,62,.3)}
 .brw-bar b::before{content:"";width:9px;height:3px;border-radius:2px;box-shadow:inset 3px 0 0 #F3E3E0,inset -3px 0 0 #F3E3E0}
-.brw-view{position:relative;aspect-ratio:16/9;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.45)),url(poster.jpg) center 18%/cover}
+.brw-view{position:relative;aspect-ratio:16/9;background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.38)),url(img/sinners-wide.jpg) 50% 30%/cover}
 .brw-view u{position:absolute;left:10px;right:10px;bottom:9px;height:3px;border-radius:2px;background:rgba(243,227,224,.3)}
 .brw-view u::before{content:"";position:absolute;left:0;top:0;bottom:0;width:58%;border-radius:2px;background:#E0485A}
 

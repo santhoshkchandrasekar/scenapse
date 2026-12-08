@@ -14,7 +14,8 @@ One module, registered like the others (see APPLY.md). It never edits app.py's r
                   POST /api/password/reset        {token, password}  sets it and signs every device out
                   POST /api/me/password           {current, password}
   Email check     POST /api/me/email/verify       sends the link;  POST /api/email/confirm {token}
-  Feedback        POST /api/feedback              {text, kind, page, surface, contact}  signed in or not
+  Feedback        POST /api/feedback              {text, kind, page, surface, contact}  signed in or not. A bug report
+                                                  may add device, os, version, viewport, errors[] and one screenshot
   Numbers         GET  /api/ops/metrics           sign-ups, Watches finished, who came back. Counted from the
                   GET  /api/ops/feedback          product's own tables: no trackers, no cookies, no IP addresses.
                   GET  /ops                       a small page that shows both. All three need SCENAPSE_OPS_TOKEN.
@@ -28,6 +29,7 @@ Host settings (all optional; set as Fly secrets, never in files):
   SCENAPSE_SMTP_HOST / _PORT (587) / _USER / _PASS, SCENAPSE_MAIL_FROM   any SMTP relay. Unset: no email is sent,
                            /api/legal says mail:false, and the reset page tells people to write to the team.
   SCENAPSE_PUBLIC_URL      default https://scenapse.fly.dev (used in emailed links)
+  SCENAPSE_BUG_BUTTON      0 = hide the floating "Report a bug" button on every client (the menu row stays)
   SCENAPSE_REQUIRE_CONSENT 1 = enforce consent on the server. Turn on after every client shows the consent step.
 """
 from __future__ import annotations
@@ -45,7 +47,7 @@ import time
 import zipfile
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import Depends, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -55,12 +57,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import app as core
 
+import base64
+
 HERE = Path(__file__).resolve().parent
 PAGES = HERE / "pages"
 POLICY_VERSION = "2026-12-08"            # change when privacy.html or terms.html change in substance: everyone is asked again
 RESET_MS = 30 * 60_000
 VERIFY_MS = 3 * 86400_000
 DAY_MS = 86400_000
+SHOT_MAX = 2 * 1024 * 1024               # one screenshot, after the app has shrunk it
+SHOTS_MAX = 300 * 1024 * 1024            # all screenshots together; past this, reports are kept without the picture
 TEAM_INBOX = "scenapse.studio@gmail.com"     # the team's shared inbox; SCENAPSE_SUPPORT_EMAIL overrides it
 
 SCHEMA = """
@@ -152,12 +158,14 @@ def mail_on() -> bool:
 OUTBOX: list = []          # tests read this; nothing else does
 
 
-def _smtp_send(to: str, subject: str, body: str) -> None:
+def _smtp_send(to: str, subject: str, body: str, attach=None) -> None:
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = os.environ["SCENAPSE_MAIL_FROM"], to, subject
     if support_email():
         msg["Reply-To"] = support_email()
     msg.set_content(body)
+    if attach:                                           # (bytes, "png" | "jpeg" | "webp")
+        msg.add_attachment(attach[0], maintype="image", subtype=attach[1], filename="screenshot." + attach[1].replace("jpeg", "jpg"))
     host, port = os.environ["SCENAPSE_SMTP_HOST"], int(os.environ.get("SCENAPSE_SMTP_PORT", "587"))
     ctx = ssl.create_default_context()
     if port == 465:
@@ -173,10 +181,10 @@ def _smtp_send(to: str, subject: str, body: str) -> None:
         s.quit()
 
 
-def send_mail(to: str, subject: str, body: str) -> bool:
+def send_mail(to: str, subject: str, body: str, attach=None) -> bool:
     """Queue one plain-text email. Never raises and never blocks the request. False when no mail is set up."""
     if os.environ.get("SCENAPSE_MAIL_CAPTURE"):          # tests
-        OUTBOX.append({"to": to, "subject": subject, "body": body})
+        OUTBOX.append({"to": to, "subject": subject, "body": body, "attach": attach})
         return True
     if not mail_on():
         core.log.warning("mail not configured: %r to %s not sent", subject, to.split("@")[-1])
@@ -184,7 +192,7 @@ def send_mail(to: str, subject: str, body: str) -> bool:
 
     def run():
         try:
-            _smtp_send(to, subject, body)
+            _smtp_send(to, subject, body, attach)
         except Exception as e:                           # a mail failure must never break sign-in or feedback
             core.log.error("mail failed (%s): %s", subject, type(e).__name__)
     threading.Thread(target=run, daemon=True).start()
@@ -266,6 +274,7 @@ def erase_viewer(viewer_id: int) -> dict:
         created = con.execute("select created_ms from viewers where id=?", (viewer_id,)).fetchone()
         if "chunks" in tables:
             files = [r[0] for r in con.execute("select path from chunks where viewer_id=?", (viewer_id,))]
+        files += [r[0] for r in con.execute("select shot from feedback where viewer_id=? and shot is not null", (viewer_id,))]
 
         def marks(xs):
             return ",".join("?" * len(xs))
@@ -402,6 +411,10 @@ def build_export(viewer_id: int, path: str) -> None:
             if f.is_file() and core.DATA.resolve() in f.resolve().parents:
                 z.write(f, f"recordings/watch-{c['watch_id'] or 'none'}/{c['device']}-{c['take']}-{c['idx']:05d}.csv")
                 n += 1
+        for r in con.execute("select id, shot from feedback where viewer_id=? and shot is not null", (viewer_id,)):
+            f = core.DATA / r["shot"]
+            if f.is_file() and core.DATA.resolve() in f.resolve().parents:
+                z.write(f, "feedback/" + f.name)
         z.writestr("README.txt",
                    "Your Scenapse data, exported " + time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()) + ".\n\n"
                    "account.json     your name, ViewerName, email and taste\n"
@@ -488,6 +501,42 @@ def metrics(con, days: int = 30) -> dict:
     }
 
 
+# ---------- bug reports ----------
+
+MAGIC = ((b"\x89PNG\r\n\x1a\n", "png"), (b"\xff\xd8\xff", "jpeg"))
+
+
+def read_shot(data: Optional[str]):
+    """A screenshot sent as a data: URL or bare base64. Only a real PNG, JPEG or WebP under the size cap is kept;
+    anything else is dropped without failing the report, because the words matter more than the picture."""
+    if not data:
+        return None
+    try:
+        raw = base64.b64decode(data.split(",", 1)[1] if data.startswith("data:") else data, validate=False)
+    except (ValueError, IndexError):
+        return None
+    if not raw or len(raw) > SHOT_MAX:
+        return None
+    for magic, kind in MAGIC:
+        if raw.startswith(magic):
+            return raw, kind
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return raw, "webp"
+    return None
+
+
+def shots_size() -> int:
+    d = core.DATA / "feedback"
+    return sum(f.stat().st_size for f in d.iterdir() if f.is_file()) if d.is_dir() else 0
+
+
+def scrub(text: str) -> str:
+    """Query strings and anything shaped like a sign-in token never ride along in a report."""
+    text = core.re.sub(r"\?[^\s\"')]*", "", str(text or ""))
+    text = core.re.sub(r"#(?:wt|token)=[^\s]*", "", text)
+    return core.re.sub(r"[A-Za-z0-9_-]{40,}", "[removed]", text)[:500]
+
+
 # ---------- request bodies ----------
 
 class ConsentBody(BaseModel):
@@ -525,6 +574,14 @@ class Feedback(BaseModel):
     page: str = Field(default="", max_length=200)
     surface: str = Field(default="", max_length=20)
     contact: str = Field(default="", max_length=200)      # only if they want an answer and are not signed in
+    # "Report a bug" adds what the tester should not have to type. All optional; an older client sends none of it.
+    device: str = Field(default="", max_length=120)       # e.g. "Pixel 8", "iPhone", "Windows"
+    os: str = Field(default="", max_length=80)            # e.g. "Android 15"
+    version: str = Field(default="", max_length=80)       # app build, screens bundle or extension version
+    viewport: str = Field(default="", max_length=40)      # "390x844@3"
+    lights: str = Field(default="", max_length=8)         # "on" | "off"
+    errors: list[Annotated[str, Field(max_length=500)]] = Field(default=[], max_length=20)   # recent problems scGuard saw
+    screenshot: Optional[str] = Field(default=None, max_length=2_900_000)   # a data: URL or bare base64 of a PNG, JPEG or WebP
 
 
 def _page(name: str, status: int = 200, no_referrer: bool = False) -> HTMLResponse:
@@ -544,7 +601,12 @@ def register(app) -> None:
         for col in ("email_verified_ms", "erased_ms"):
             if col not in {r[1] for r in con.execute("pragma table_info(viewers)")}:
                 con.execute(f"alter table viewers add column {col} integer")
+        have = {r[1] for r in con.execute("pragma table_info(feedback)")}
+        for col in ("meta", "shot"):
+            if col not in have:
+                con.execute(f"alter table feedback add column {col} text")
         sweep_erased(con)
+    (core.DATA / "feedback").mkdir(parents=True, exist_ok=True)
     for scopes in core.SCOPES.values():                   # every device may show the consent step and send feedback
         scopes.update({"consent", "feedback"})
 
@@ -583,7 +645,8 @@ def register(app) -> None:
     def legal():
         return {"version": POLICY_VERSION, "support_email": support_email(), "mail": mail_on() or bool(os.environ.get("SCENAPSE_MAIL_CAPTURE")),
                 "privacy_url": public_url() + "/privacy", "terms_url": public_url() + "/terms", "support_url": public_url() + "/support",
-                "min_age": 18, "consents": CONSENTS, "enforced": os.environ.get("SCENAPSE_REQUIRE_CONSENT") == "1"}
+                "min_age": 18, "consents": CONSENTS, "bug_button": os.environ.get("SCENAPSE_BUG_BUTTON", "1") != "0",
+                "enforced": os.environ.get("SCENAPSE_REQUIRE_CONSENT") == "1"}
 
     # ----- consent -----
     @app.get("/api/me/consent")
@@ -740,17 +803,35 @@ def register(app) -> None:
                 vid = core.auth(authorization).viewer_id
             except HTTPException:
                 vid = None                                # an expired sign-in must not lose the message
+        shot = read_shot(b.screenshot)                    # None when there is none, or it is not a picture
+        meta = {k: v for k, v in (("device", b.device.strip()), ("os", b.os.strip()), ("version", b.version.strip()),
+                                  ("viewport", b.viewport.strip()), ("lights", b.lights.strip()),
+                                  ("errors", [scrub(e) for e in b.errors if e.strip()])) if v}
         with core.db() as con:
             who = ""
             if vid:
                 v = con.execute("select watcher_name, email from viewers where id=?", (vid,)).fetchone()
                 who = f"{v['watcher_name']} <{v['email']}>" if v else ""
-            con.execute("insert into feedback(viewer_id, kind, text, page, surface, contact, created_ms) values(?,?,?,?,?,?,?)",
-                        (vid, b.kind, b.text.strip(), b.page, b.surface, b.contact.strip(), core.now_ms()))
+            cur = con.execute("insert into feedback(viewer_id, kind, text, page, surface, contact, created_ms, meta) values(?,?,?,?,?,?,?,?)",
+                              (vid, b.kind, b.text.strip(), scrub(b.page), b.surface, b.contact.strip(), core.now_ms(),
+                               json.dumps(meta) if meta else None))
+            kept = False
+            if shot and shots_size() + len(shot[0]) <= SHOTS_MAX:
+                rel = f"feedback/{cur.lastrowid}-{secrets.token_hex(4)}.{shot[1].replace('jpeg', 'jpg')}"
+                (core.DATA / rel).write_bytes(shot[0])
+                con.execute("update feedback set shot=? where id=?", (rel, cur.lastrowid))
+                kept = True
         if support_email():
-            send_mail(support_email(), f"Scenapse feedback ({b.kind})",
-                      f"From: {who or b.contact.strip() or 'not signed in, no contact given'}\nWhere: {b.surface} {b.page}\n\n{b.text.strip()}\n")
-        return {"ok": True}
+            lines = [f"From: {who or b.contact.strip() or 'not signed in, no contact given'}",
+                     f"Where: {b.surface} {scrub(b.page)}".rstrip()]
+            for label, key in (("Device", "device"), ("System", "os"), ("Version", "version"), ("Screen", "viewport"), ("Lights", "lights")):
+                if meta.get(key):
+                    lines.append(f"{label}: {meta[key]}")
+            body = "\n".join(lines) + "\n\n" + b.text.strip() + "\n"
+            if meta.get("errors"):
+                body += "\nRecent errors on that screen:\n" + "\n".join("- " + e for e in meta["errors"]) + "\n"
+            send_mail(support_email(), f"Scenapse {'bug report' if b.kind == 'bug' else 'feedback'} ({b.kind})", body, shot if kept else None)
+        return {"ok": True, "id": cur.lastrowid, "screenshot": kept}
 
     # ----- numbers -----
     @app.get("/api/ops/metrics")
@@ -763,10 +844,26 @@ def register(app) -> None:
     def ops_feedback(limit: int = 100, authorization: Optional[str] = Header(default=None)):
         ops(authorization)
         with core.db() as con:
-            rows = con.execute("select f.id, f.kind, f.text, f.page, f.surface, f.contact, f.created_ms, v.watcher_name as viewer_name, v.email "
+            rows = con.execute("select f.id, f.kind, f.text, f.page, f.surface, f.contact, f.created_ms, f.meta, f.shot is not null as has_shot, "
+                               "v.watcher_name as viewer_name, v.email "
                                "from feedback f left join viewers v on v.id=f.viewer_id order by f.id desc limit ?",
                                (max(1, min(limit, 500)),)).fetchall()
-            return JSONResponse({"feedback": [dict(r) for r in rows]}, headers={"Cache-Control": "no-store"})
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["meta"], d["has_shot"] = json.loads(d["meta"] or "{}"), bool(d["has_shot"])
+                out.append(d)
+            return JSONResponse({"feedback": out}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/ops/feedback/{fid}/shot")
+    def ops_feedback_shot(fid: int, authorization: Optional[str] = Header(default=None)):
+        ops(authorization)
+        with core.db() as con:
+            r = con.execute("select shot from feedback where id=?", (fid,)).fetchone()
+        f = core.DATA / r["shot"] if r and r["shot"] else None
+        if not f or not f.is_file() or core.DATA.resolve() not in f.resolve().parents:
+            raise HTTPException(404, "No screenshot.")
+        return FileResponse(f, headers={"Cache-Control": "no-store", "Content-Disposition": "inline"})
 
     # ----- consent on the server, safe headers, and a real "not found" page -----
     NEEDS = {("POST", "/api/recordings"): ["terms", "age18", "motion"], ("POST", "/api/watches"): ["terms", "age18"]}

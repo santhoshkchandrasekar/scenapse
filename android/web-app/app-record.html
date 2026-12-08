@@ -166,6 +166,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     <button class="setrow" type="button" data-go="/privacy"><span><b>Privacy</b></span><i>&rsaquo;</i></button>
     <button class="setrow" type="button" data-go="/terms"><span><b>Terms</b></span><i>&rsaquo;</i></button>
     <button class="setrow" type="button" data-go="/support?surface=android"><span><b>Help and feedback</b></span><i>&rsaquo;</i></button>
+    <button class="setrow" type="button" id="bugRow"><span><b>Report a bug</b><small>What went wrong, with a screenshot if you like</small></span><i>&rsaquo;</i></button>
   </div>
   <button class="btn ghost" id="out">Sign out</button>
 </section>
@@ -232,6 +233,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 </div>
 
 <script src="qrcode.js"></script>
+<script src="bugreport.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -397,7 +399,18 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     }
     location.href = url;
   }
-  document.querySelectorAll(".setrow").forEach(function (b) { b.onclick = function () { openWeb(b.dataset.go, !!b.dataset.signed); }; });
+  document.querySelectorAll(".setrow[data-go]").forEach(function (b) { b.onclick = function () { openWeb(b.dataset.go, !!b.dataset.signed); }; });
+  // Report a bug: this page signs in with the phone token (it carries the feedback scope), so the sheet gets it here.
+  function bugInfo() {
+    var I = window.scBugInfo = window.scBugInfo || {};
+    I.surface = "android"; I.server = base(); I.token = S.token || "";
+    return I;
+  }
+  if (R && R.appInfo) R.appInfo().then(function (a) {
+    var I = bugInfo(); if (a.device) I.device = a.device; if (a.os) I.os = a.os;
+    I.version = "app " + (a.versionName || "?") + " (" + (a.versionCode || "?") + ")";
+  }).catch(function () {});
+  $("bugRow").onclick = function () { bugInfo(); if (window.scBug) window.scBug.open(); };
   $("cPriv").onclick = function (e) { e.preventDefault(); openWeb("/privacy"); };
   $("cTerms").onclick = function (e) { e.preventDefault(); openWeb("/terms"); };
   $("forgot").onclick = function (e) { e.preventDefault(); openWeb("/reset"); };
@@ -708,6 +721,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
       loadConsent().then(function (ok) { if (!ok && now !== "vConsent") showConsent("Your recording is kept on this phone. It uploads once this is done."); });
     }
     var waiting = (now === "vDetect" || now === "vSplice" || now === "vJoin") && !s.armed;
+    if (window.scBug && window.scBug.hide) window.scBug.hide(!!(s.on && !waiting));   // never on the pocket screen
     if (s.on && !waiting) {
       $("pocket").hidden = false; shown = true;
       // The viewer paused WIREing on the laptop: the film plays on, these minutes are left out of the Reel.

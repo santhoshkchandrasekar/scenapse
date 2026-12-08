@@ -76,6 +76,12 @@
    "limit": false
   }
  },
+ "GET /api/ops/feedback/{fid}/shot": {
+  "params": {
+   "authorization": false,
+   "fid": true
+  }
+ },
  "GET /api/ops/metrics": {
   "params": {
    "authorization": false,

@@ -98,13 +98,18 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function get(p,t){return fetch(p,{headers:{Authorization:"Bearer "+t}}).then(function(r){if(!r.ok)throw new Error(r.status===401?"That token is not right.":"The server said "+r.status);return r.json()})}
 function rows(id,head,rs){$(id).innerHTML="<thead><tr>"+head.map(function(h){return'<th scope="col">'+h+"</th>"}).join("")+"</tr></thead><tbody>"+rs.map(function(r){return"<tr>"+r.map(function(c,i){return i?"<td>"+esc(c)+"</td>":'<th scope="row">'+esc(c)+"</th>"}).join("")+"</tr>"}).join("")+"</tbody>"}
 function pc(x){return x==null?"n/a":x+"%"}
-function show(t){Promise.all([get("/api/ops/metrics",t),get("/api/ops/feedback",t)]).then(function(r){var m=r[0],f=r[1].feedback;try{sessionStorage.setItem("scenapse-ops",t)}catch(e){}
+var TOK="";
+function meta(x){var m=x.meta||{},a=[m.device,m.os,m.version,m.viewport,m.lights?"Lights "+m.lights:""].filter(Boolean).map(esc).join(" · ");
+ return(a?'<p class="muted">'+a+"</p>":"")+((m.errors||[]).length?'<details><summary>'+m.errors.length+' recent error(s)</summary><p class="muted">'+m.errors.map(esc).join("<br>")+"</p></details>":"")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-shot]");if(!b)return;b.disabled=true;
+ fetch("/api/ops/feedback/"+b.dataset.shot+"/shot",{headers:{Authorization:"Bearer "+TOK}}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var i=new Image();i.alt="Screenshot sent with the report";i.style.cssText="max-width:100%;border-radius:10px";i.src=URL.createObjectURL(bl);b.parentNode.replaceChild(i,b)},function(){b.textContent="Screenshot not available"})});
+function show(t){TOK=t;Promise.all([get("/api/ops/metrics",t),get("/api/ops/feedback",t)]).then(function(r){var m=r[0],f=r[1].feedback;try{sessionStorage.setItem("scenapse-ops",t)}catch(e){}
  $("tf").hidden=true;$("out").hidden=false;$("note").textContent=m.note;var T=m.totals,R=m.return;
  rows("tot",["","Count"],[["Viewers",T.viewers],["Watches started",T.watches_started],["Watches finished",T.watches_finished],["Accounts deleted",T.accounts_deleted],["Feedback messages",T.feedback]]);
  rows("ret",["","Viewers","Share"],[["Watched on 2 or more days",R.watched_on_2_or_more_days+" of "+R.of_viewers_who_watched,pc(R.pct)],["Watched again a week or more after sign-up",R.watched_again_after_day_7+" of "+R.signed_up_7_days_ago_or_more,pc(R.day7_pct)],["Watched last week and again this week",R.of_those_watched_this_week+" of "+R.watched_last_week,pc(R.week_over_week_pct)]]);
  rows("fun",["Step","Viewers","Of sign-ups"],m.funnel.map(function(x){return[x.step,x.viewers,pc(x.pct_of_signups)]}));
  rows("day",["Day","Sign-ups","Watches started","Watches finished","Viewers watching"],m.daily.slice().reverse().map(function(d){return[d.day,d.signups,d.watches_started,d.watches_finished,d.viewers_watching]}));
- $("fb").innerHTML=f.length?f.map(function(x){return'<div class="card"><p class="muted">'+esc(new Date(x.created_ms).toLocaleString())+" · "+esc(x.kind)+" · "+esc(x.viewer_name||x.contact||"anonymous")+(x.email?" · "+esc(x.email):"")+" · "+esc(x.surface)+" "+esc(x.page)+"</p><p>"+esc(x.text).replace(/\n/g,"<br>")+"</p></div>"}).join(""):'<p class="muted">Nothing yet.</p>'},
+ $("fb").innerHTML=f.length?f.map(function(x){return'<div class="card"><p class="muted">'+esc(new Date(x.created_ms).toLocaleString())+" · "+esc(x.kind)+" · "+esc(x.viewer_name||x.contact||"anonymous")+(x.email?" · "+esc(x.email):"")+" · "+esc(x.surface)+" "+esc(x.page)+"</p><p>"+esc(x.text).replace(/\n/g,"<br>")+"</p>"+meta(x)+(x.has_shot?'<p><button type="button" class="ghost" data-shot="'+x.id+'">Show screenshot</button></p>':"")+"</div>"}).join(""):'<p class="muted">Nothing yet.</p>'},
  function(er){say("m",er.message,"bad")})}
 $("tf").addEventListener("submit",function(e){e.preventDefault();show($("t").value.trim())});
 try{var s=sessionStorage.getItem("scenapse-ops");if(s)show(s)}catch(e){}</script>

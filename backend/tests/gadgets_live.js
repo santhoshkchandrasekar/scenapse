@@ -15,19 +15,13 @@ async function api(path, body, token) {
 async function counter(page, who) {
   await page.evaluate(() => document.getElementById("signin").click());   // the opening film covers the page at first: open the counter directly
   await page.click("#toCtr");
-  // Let the page finish its start-up calls first: in a tab that is already signed in, typing while they are still
-  // arriving can lose what was typed (seen about 1 run in 5; reported to the site's owner).
-  await page.waitForLoadState("networkidle").catch(() => {});
-  // the consent boxes arrive a moment after the counter opens; wait for them before typing
-  await page.waitForSelector('.cns input[aria-required="true"]', { timeout: 6000 }).catch(() => {});
   await page.fill("#upName", "Test " + who); await page.fill("#upWho", who);
   await page.fill("#upMail", who + "@example.com"); await page.fill("#upPw", "password-" + who);
-  // consent boxes (when the server has the legal texts): tick the required ones, as a person would
-  await page.evaluate(() => document.querySelectorAll('.cns input[aria-required="true"]').forEach(x => { if (!x.checked) x.click(); }));
+  // the consent step (Terms, 18 or older): tick every required box. A landing without the step has none, and that is fine.
+  await page.waitForSelector('input[type="checkbox"][data-c][aria-required="true"]', { timeout: 6000 }).catch(() => {});
+  for (const box of await page.$$('input[type="checkbox"][data-c][aria-required="true"]')) { if (!(await box.isChecked())) await box.check({ force: true }); }
   await page.click("#ctrNext");
-  await page.waitForSelector('.ctr-step[data-step="1"].on', { timeout: 20000 }).catch(async (e) => {
-    throw new Error("sign-up did not advance: [" + (await page.evaluate(() => document.getElementById("upErr").textContent)) + "] boxes " + (await page.evaluate(() => document.querySelectorAll(".cns input").length)) + " who " + who);
-  });
+  await page.waitForSelector('.ctr-step[data-step="1"].on', { timeout: 20000 });
 }
 (async () => {
   const a = TAG + "_a", b = TAG + "_b", c = TAG + "_c";
@@ -43,6 +37,13 @@ async function counter(page, who) {
   await ctx.addInitScript(t => { try { if (!sessionStorage.getItem("scenapse-web-token")) sessionStorage.setItem("scenapse-web-token", t); } catch (e) {} }, A.d.token);
   let page = await ctx.newPage();
   page.on("pageerror", e => errors.push(String(e)));
+  // The first account's check-in answers are held back 2.5 s from the first page load on, so one is always still on
+  // its way when the new account is made. It must be dropped when it lands. Without the hold this failed about one
+  // run in 15, only when a check-in happened to be in flight at sign-up.
+  await page.route("**/api/me", async route => {
+    if (route.request().headers()["authorization"] === "Bearer " + A.d.token) await new Promise(r => setTimeout(r, 2500));
+    await route.continue().catch(() => {});
+  });
   await page.goto(B + "/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => !!window.scenapseLive && !!window.scenapseCheckIn, null, { timeout: 15000 });
   await counter(page, b);

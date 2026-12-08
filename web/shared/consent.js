@@ -43,7 +43,7 @@ function css() {
 }
 function legal() {
  if (LEGAL) return Promise.resolve(LEGAL);
- return call("/api/legal").then(function (d) { if (!d || !d.consents || !d.consents.length) throw new Error("no consents"); LEGAL = d; return d; });
+ return call("/api/legal").then(function (d) { if (!d || !d.consents || !d.consents.length) throw new Error("no consents"); LEGAL = d; bug(d); return d; });
 }
 function title(c) {
  var t = esc(c.title);
@@ -60,6 +60,12 @@ function render(only) {
   return k + '<label class="cns-r"><input type="checkbox" data-c="' + esc(c.id) + '"' + (c.required ? ' aria-required="true"' : "") + "><span><b>" + title(c) + "</b><small>" + esc(c.text) + "</small></span></label>";
  }).join("");
  return d;
+}
+/* the small "Report a bug" button: only while the server says so (bug_button), never over a full screen cassette or an embedded one */
+function bug(d) {
+ if (!d || d.bug_button !== true || !W.scBug || !W.scBug.float) return;
+ if (!D.getElementById("bug-hide")) { var st = D.createElement("style"); st.id = "bug-hide"; st.textContent = "html.imm #bug-fab,html.embed #bug-fab,html.sc-rec #bug-fab{display:none!important}"; D.head.appendChild(st); }
+ W.scBug.float();
 }
 function read(el) { var g = {}; [].forEach.call(el.querySelectorAll("input[data-c]"), function (i) { g[i.getAttribute("data-c")] = !!i.checked; }); return g; }
 function needOk(el) { var g = read(el); return LEGAL.consents.every(function (c) { return !c.required || g[c.id]; }); }
@@ -99,7 +105,7 @@ function counter() {
  var pw = D.getElementById("inPw"), f = D.getElementById("tkInF"), ie = D.getElementById("inErr");
  if (f && ie && !f.querySelector(".cns-fp")) { var a = D.createElement("a"); a.className = "ctr-lnk cns-fp"; a.href = "/reset"; a.textContent = "Forgot password?"; a.style.cssText = "display:inline-block;text-decoration:underline;text-underline-offset:3px"; ie.parentNode.insertBefore(a, ie); }
  var ft = D.querySelector("footer.credits");
- if (ft && !ft.querySelector(".cns-lnk")) { css(); var n = D.createElement("nav"); n.className = "cns-lnk"; n.setAttribute("aria-label", "Scenapse pages"); n.style.justifyContent = "center"; n.innerHTML = '<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support?from=landing">Support</a><a href="/account">Account</a>'; ft.appendChild(n); }
+ if (ft && !ft.querySelector(".cns-lnk")) { css(); var n = D.createElement("nav"); n.className = "cns-lnk"; n.setAttribute("aria-label", "Scenapse pages"); n.style.justifyContent = "center"; n.innerHTML = '<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support?from=landing">Support</a><a href="#" data-bug>Report a bug</a><a href="/account">Account</a>'; ft.appendChild(n); }
  /* the account is made by the counter itself: as soon as it exists, the choices go with it */
  var iv = setInterval(function () {
   if (sent) { clearInterval(iv); return; }
@@ -115,7 +121,7 @@ function links() {
  css();
  var b = base(), pg = /house\.html/.test(location.pathname) ? (/#booth/.test(location.hash) ? "booth" : "house") : /cassette\.html/.test(location.pathname) ? "cassette" : "room";
  var n = D.createElement("nav"); n.className = "cns-lnk"; n.setAttribute("aria-label", "Account");
- n.innerHTML = '<a href="' + b + '/account">Account and data</a><a href="' + b + "/support?from=" + pg + '">Send feedback</a><a href="' + b + '/privacy">Privacy</a><a href="' + b + '/terms">Terms</a>';
+ n.innerHTML = '<a href="' + b + '/account">Account and data</a><a href="#" data-bug>Report a bug</a><a href="' + b + "/support?from=" + pg + '">Send feedback</a><a href="' + b + '/privacy">Privacy</a><a href="' + b + '/terms">Terms</a>';
  n.addEventListener("click", function (e) { e.stopPropagation(); });
  pop.appendChild(n);
 }
