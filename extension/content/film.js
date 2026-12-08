@@ -76,7 +76,13 @@
   on("pause", function (v) {
     if (S.phase !== "live" || v !== S.v || v.ended || v.seeking) return;
     stalled = false; pausedAt = Date.now(); ev("pause");
+    // paused in the credits (post-play screen left open): after 90 s the Watch ends, so the Introspect never waits.
+    // The end stands: playing on afterwards (a post-credits scene) does not offer a second Watch in this tab.
+    clearTimeout(creditsT);
+    if (isFinite(v.duration) && v.currentTime >= v.duration * 0.95)
+      creditsT = setTimeout(function () { if (S.phase === "live" && S.v === v && v.paused && v.currentTime >= v.duration * 0.95) finish(); }, 90000);
   });
+  var creditsT = null;
   on("waiting", function (v) { if (S.phase === "live" && v === S.v && !v.paused && !v.seeking && !stalled) { stalled = true; ev("stall"); } });
   on("seeking", function (v) { if (S.phase === "live" && v === S.v && seekFrom === null) seekFrom = r1(lastT); });
   on("seeked", function (v) { if (S.phase === "live" && v === S.v) { clearTimeout(seekTimer); seekTimer = setTimeout(flushSeek, 700); } });   // one event per scrub

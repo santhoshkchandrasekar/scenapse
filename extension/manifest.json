@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Scenapse",
   "short_name": "Scenapse",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "WIRE a film from your browser. Scenapse keeps the film's clock while your phone, watch and earbuds record how you react.",
   "action": {
     "default_popup": "popup/popup.html",
