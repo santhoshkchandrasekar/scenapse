@@ -83,7 +83,7 @@ function roomPull() {
 }
 
 /* ---------- House: each real Splice's lines ---------- */
-var STATE = { recording: "Still recording", queued: "Writing this Splice’s lines", no_scenes: "No scene map for this film yet" };
+var STATE = { recording: "Still recording", queued: "Your Splice is being built. Everyone gets it together.", no_scenes: "No scene map for this film yet" };
 function spliceOf(li) { var a = li.querySelector('a[href*="cassette.html#lw"]'), m = a && /#(lw\d+)/.exec(a.getAttribute("href")), r = m && L.rec ? L.rec(m[1]) : null; return r && r.live ? r.live.splice : null; }
 function spliceHtml(st) {
  if (!st) return "";

@@ -1723,18 +1723,20 @@ function skel(){
 let token=0;
 async function ask(q,show){
  q=(q||"").trim();if(!q)return;
- const my=++token;boost();
+ const my=++token;boost();{const n=el.ans.querySelector(".b-new");if(n)n.remove()}
  markCurrent(q);if(show!==false)el.fld.value=q;
  el.form.classList.add("is-run");el.ans.classList.add("is-wait");
  let ld=el.ans.querySelector(".b-load");if(!ld){ld=document.createElement("div");ld.className="b-load";ld.setAttribute("aria-hidden","true");ld.innerHTML=skel();el.ans.appendChild(ld)}
  el.live.textContent=att?`Reading ${TITLE(att.f)}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
- let a;if(LB){a=await LB.ask(q,att?att.f:null);if(my!==token)return}else{await sleep(900);if(my!==token)return;a=answer(q)}
+ let a;if(LB){const slowT=setTimeout(()=>{if(my===token)el.live.textContent="Going through your Rack"},8000);a=await LB.ask(q,att?att.f:null);clearTimeout(slowT);if(my!==token)return}else{await sleep(900);if(my!==token)return;a=answer(q)}
  fill(a,q);
  el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}
  el.ans.classList.remove("is-in");void el.ans.offsetWidth;el.ans.classList.add("is-in");
  el.live.textContent=`${a.head} ${a.sub||""}`}
 /* live: nothing is asked until the viewer asks (each ask is a real one), so the sheet opens on a plain invitation */
 const auto=(q,show)=>LB?paintFirst():ask(q,show);
+/* live: an answer that was still being written when the viewer left is handed over, marked new, the next time the Booth opens */
+if(LB&&LB.pending)LB.pending().then(p=>{if(!p||token)return;el.fld.value=p.q;markCurrent(p.q);fill(p.a,p.q);const n=document.createElement("span");n.className="sc-tag b-new";n.textContent="New";n.style.cssText="position:absolute;top:16px;right:16px";el.ans.appendChild(n);el.live.textContent="Your answer is ready. "+p.a.head});
 function paintFirst(){if(LB){markCurrent("\u0000");fill(LB.first(att?att.f:null),"");el.live.textContent="";return}const q=chipsNow()[0];markCurrent(q);fill(answer(q),q);el.live.textContent=""}
 function setSource(k,o={}){
  if(!SRC[k]||(LB&&k!=="rack"))return;src=k;token++;

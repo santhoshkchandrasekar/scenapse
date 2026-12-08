@@ -60,15 +60,18 @@ function reelData(id) {
 
 /* ---------- the server's REelVIEW: fetch, keep, and show the waiting states ---------- */
 var WAIT = { reading_film: "Reading the film", queued: "Writing your REelVIEW", running: "Writing your REelVIEW", updating: "Writing your REelVIEW" };
+var CANNOT = "Scenapse cannot write right now. Your Watch is safe.";
+var REELS = '<svg class="lai-reels" viewBox="0 0 96 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 36h56" opacity=".45"/><g class="lai-rl"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="3.5"/><path d="M20 9v5M10.5 25.5l4.3-2.5M29.5 25.5l-4.3-2.5"/></g><g class="lai-rl r"><circle cx="76" cy="20" r="15"/><circle cx="76" cy="20" r="3.5"/><path d="M76 9v5M66.5 25.5l4.3-2.5M85.5 25.5l-4.3-2.5"/></g></svg>';
 var PLAIN = { no_scenes: "No scene map for this film yet", no_body: "Nothing was recorded", no_recorded_scenes: "Nothing was recorded" };
 var pollT = 0, last = null;
 function stateHTML(v) {
  var s = v.status;
- if (WAIT[s]) return '<p class="rv-need big lai-wait" role="status">' + WAIT[s] + "<i></i><i></i><i></i></p>";
+ if (WAIT[s]) return '<div class="lai-build" role="status">' + REELS + '<p class="rv-need big">Your <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span> is being built</p><p class="lai-stage lai-wait">' + WAIT[s] + '<i></i><i></i><i></i></p><p class="lai-small">This takes a few minutes. It will be on your Rack when it is ready.</p></div>';
  if (PLAIN[s]) return '<p class="rv-need big">' + PLAIN[s] + "</p>";
- if (s === "failed") return '<p class="rv-need big">The REelVIEW could not be written.</p><p><button type="button" class="sc-btn lai-again">Try again</button></p>';
+ if (s === "failed") return '<p class="rv-need big">' + (v.error === "no_credit" || v.error === "provider" ? CANNOT : "The REelVIEW could not be written.") + '</p><p><button type="button" class="sc-btn lai-again">Try again</button></p>';
  if (s === "none") return '<p class="rv-need big">' + esc(v.error || "No REelVIEW yet.") + '</p><p><button type="button" class="sc-btn lai-again">Write my REelVIEW</button></p>';
- if (s === "off" || s === "recording") return "";
+ if (s === "off") return '<p class="rv-need big">' + CANNOT + "</p>";
+ if (s === "recording") return "";
  return null; /* waiting_introspect keeps the page's own "Complete Introspect" line */
 }
 function paint(v) {
@@ -94,22 +97,44 @@ function check(wid) {
   }
   if (!pb) paint(v);
   var s = v.status, wait = WAIT[s] ? 4000 : s === "waiting_introspect" ? 9000 : s === "partial" && v.retry_at_ms ? Math.max(5000, Math.min(600000, v.retry_at_ms - Date.now() + 4000)) : 0;
+  var ow = odWatch(wid, v); if (ow) wait = wait ? Math.min(wait, ow) : ow;
   if (wait && !D.hidden) pollT = setTimeout(function () { check(wid); }, wait);
   return v;
  }, function () { pollT = setTimeout(function () { check(wid); }, 15000); });
 }
+var od = null;
 function overdub(wid, lineId, words) {
  if (!wid || !lineId || !words) return Promise.resolve(null);
- return L.api("/api/watches/" + wid + "/overdub", { json: { line_id: lineId, words: words } }).then(function (r) { setTimeout(function () { check(wid); }, 2500); return r; }, function () { return null; });
+ return new Promise(function (done) {
+  var e = C.rv[wid];
+  L.api("/api/watches/" + wid + "/overdub", { json: { line_id: lineId, words: words } }).then(function () {
+   od = { wid: wid, v0: e && e.pb ? e.pb.version : null, t0: Date.now(), done: done };
+   setTimeout(function () { check(wid); }, 2500);
+  }, function () { done(null); });
+ });
+}
+/* an Overdub is waiting: a new version reloads the page; no new version once the writing has stopped means it did not land */
+function odWatch(wid, v) {
+ if (!od || od.wid !== wid) return 0;
+ var age = Date.now() - od.t0, ver = v.playback ? v.playback.version : null;
+ if (ver !== od.v0) { od = null; return 0; }
+ if ((v.status === "failed" || (!WAIT[v.status] && age > 9000)) || age > 240000) { var d = od.done; od = null; d(null); return 0; }
+ return 3000;
 }
 
 /* ---------- the Introspect: the server's questions, one at a time ---------- */
 var MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>';
 var SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-var CSS = ".lai-wait i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;opacity:.25;animation:laid 1.2s ease-in-out infinite}.lai-wait i:nth-child(2){animation-delay:.2s}.lai-wait i:nth-child(3){animation-delay:.4s}@keyframes laid{0%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.lai-wait i{animation:none;opacity:.6}}.lai-note{margin:0;font:400 15px/1.45 var(--body);color:var(--mut);text-align:center}";
+var CSS = ".lai-wait i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;opacity:.25;animation:laid 1.2s ease-in-out infinite}.lai-wait i:nth-child(2){animation-delay:.2s}.lai-wait i:nth-child(3){animation-delay:.4s}@keyframes laid{0%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.lai-wait i{animation:none;opacity:.6}}.lai-note{margin:0;font:400 15px/1.45 var(--body);color:var(--mut);text-align:center}"
+ + ".lai-build{display:grid;justify-items:center;gap:8px}.lai-build .rv-need{margin:8px 0 0}.lai-reels{width:96px;height:40px;color:var(--mut)}.lai-rl{transform-box:fill-box;transform-origin:center;animation:lairl 3.2s linear infinite}.lai-rl.r{animation-duration:2.4s}@keyframes lairl{to{transform:rotate(360deg)}}"
+ + ".lai-stage,.lai-small{margin:0;font:400 15px/1.45 var(--body);color:var(--mut);text-align:center}.lai-small{font-size:14px;max-width:34ch}"
+ + ".lai-typing{display:inline-flex;align-items:center;gap:6px;margin:0;padding:16px 20px;border-radius:24px;background:color-mix(in srgb,currentColor 8%,transparent)}.lai-typing i{margin-left:0;width:8px;height:8px}"
+ + ".lai-fin{margin-top:8px;background:none;border:0;padding:8px 12px;font:500 15px/1.3 var(--body);color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}"
+ + "@media (prefers-reduced-motion:reduce){.lai-rl{animation:none}}";
+var TYPING = '<p class="lai-typing lai-wait" role="status" aria-label="The next question is on its way"><i></i><i></i><i></i></p>';
 function css() { if (D.getElementById("lai-css")) return; var st = D.createElement("style"); st.id = "lai-css"; st.textContent = CSS; D.head.appendChild(st); }
 function introspect(o, wid, M, I) {
- var host = o.host, S = null, sending = false, rec = null, listening = false, pt = 0, err = "";
+ var host = o.host, S = null, sending = false, rec = null, listening = false, pt = 0, err = "", slow = false, slowT = 0;
  css();
  /* the Introspect's own styles live inside its mount: draw it once off the page so they are there */
  try { if (!D.getElementById("in-css")) M.call(I, { host: D.createElement("div"), id: o.id, redraw: function () { return null; }, done: function () {} }); } catch (e) {}
@@ -127,10 +152,10 @@ function introspect(o, wid, M, I) {
   for (i = 1; i <= n; i++) dots += '<i class="' + (i < at ? "on" : i === at ? "cur" : "") + '"></i>';
   var h;
   if (err) h = '<div class="in-q"><p class="lai-note" role="alert">' + esc(err) + "</p></div>";
-  else if (!S) h = '<div class="in-q"><p class="lai-note lai-wait" role="status">Opening the Introspect<i></i><i></i><i></i></p></div>';
+  else if (!S) h = '<div class="in-q">' + TYPING + "</div>";
   else if (S.status === "off" || S.ai === "off") h = '<div class="in-q"><p class="lai-note">The Introspect is not available right now.</p></div>';
   else if (over()) h = '<div class="in-q"><span class="in-k">Side A · ' + (S.status === "skipped" ? "skipped" : "recorded") + '</span><h3 class="in-h">' + (S.status === "skipped" ? "No words on this one." : "Your words are on the reel.") + '</h3></div><div class="in-end"><button type="button" class="sc-btn in-go">Retrospect</button></div>';
-  else if (!t || t.answered) h = '<div class="in-dots" role="img" aria-label="Question ' + at + '">' + dots + '</div><div class="in-q"><p class="lai-note lai-wait" role="status">Thinking of the next question<i></i><i></i><i></i></p></div>';
+  else if (!t || t.answered) h = '<div class="in-dots" role="img" aria-label="Question ' + at + '">' + dots + '</div><div class="in-q">' + TYPING + (slow ? '<button type="button" class="lai-fin">Finish the Introspect here</button>' : "") + "</div>";
   else h = '<div class="in-dots" role="img" aria-label="Question ' + t.n + " of at most " + n + '">' + dots + "</div>" +
    '<div class="in-q' + (sw ? " sw" : "") + '" aria-live="polite">' + (t.about ? '<span class="in-k">' + esc(t.about) + "</span>" : "") + '<h3 class="in-h">' + esc(t.question) + "</h3></div>" +
    '<div class="in-bar"><button type="button" class="in-mic" aria-label="Speak" aria-pressed="false">' + MIC + '</button><input type="text" autocomplete="off" maxlength="2000" placeholder="Say it, or type" aria-label="Your answer"><button type="button" class="in-send" aria-label="Send" disabled>' + SEND + "</button></div>" +
@@ -146,11 +171,16 @@ function introspect(o, wid, M, I) {
    if (!(W.SpeechRecognition || W.webkitSpeechRecognition)) { mic.style.display = "none"; inp.placeholder = "Type your answer"; inp.style.paddingLeft = "20px"; }
   }
   if (skip) skip.onclick = function () { if (t && t.n === 1) end(true); else answer(""); };
+  var fin = host.querySelector(".lai-fin"); if (fin) fin.onclick = function () { fin.disabled = true; end(false); };
+  /* a question that is slow to come: after 12 s the viewer can close the Introspect instead of looking at dots */
+  var waitingQ = !!S && !err && !over() && S.status !== "off" && S.ai !== "off" && (!t || t.answered);
+  if (!waitingQ) { clearTimeout(slowT); slowT = 0; slow = false; }
+  else if (!slowT && !slow) slowT = setTimeout(function () { slowT = 0; slow = true; draw(); }, 12000);
   if (goB) goB.onclick = function () { if (o.done) o.done(); };
  }
  function hint(t) { var h = host.querySelector(".in-hint"); if (h) h.textContent = t || ""; }
  function take(s) { S = s; err = ""; draw(true); clearTimeout(pt); if (!over() && S.status !== "off" && (!S.turn || S.turn.answered)) pt = setTimeout(poll, 2500); if (over()) setTimeout(function () { check(wid); }, 1500); }
- function fail(e) { sending = false; if (e && e.status === 409) { err = "The Watch is still running."; draw(); } else if (e && (e.status === 429 || e.status === 503)) { err = e.message; draw(); } else { hint("That did not go through. Try again."); var b = host.querySelector(".in-send"), i = host.querySelector("input"); if (b && i) b.disabled = !i.value.trim(); } }
+ function fail(e) { sending = false; if (e && e.status === 409) { err = "The Watch is still running."; draw(); } else if (e && (e.status === 429 || e.status === 503)) { err = e.status === 503 ? CANNOT : e.message; draw(); } else { hint("That did not go through. Try again."); var b = host.querySelector(".in-send"), i = host.querySelector("input"); if (b && i) b.disabled = !i.value.trim(); } }
  function poll() { L.api(base).then(take, function () { pt = setTimeout(poll, 6000); }); }
  function answer(text) {
   if (sending || !S || !S.turn) return; sending = true; stopMic();

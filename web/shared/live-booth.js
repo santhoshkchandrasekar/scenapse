@@ -65,17 +65,34 @@ function wait(id, until) {
   return k;
  });
 }
+var PK = "scenapse-booth-wait";
+function hold(o) { try { if (o) W.localStorage.setItem(PK, JSON.stringify(o)); else W.localStorage.removeItem(PK); } catch (e) {} }
+function held() { try { return JSON.parse(W.localStorage.getItem(PK) || "null"); } catch (e) { return null; } }
+/* an answer that was still being written when the viewer left: hand it over, once, the next time the Booth opens */
+function pending() {
+ var p = held(); if (!p || p.id == null) return Promise.resolve(null);
+ if (Date.now() - (p.t || 0) > 864e5) { hold(null); return Promise.resolve(null); }
+ return L.api("/api/booth/asks/" + p.id).then(function (k) {
+  if (!k || k.status === "queued" || k.status === "running") return null;
+  hold(null);
+  if (k.status !== "answered") return null;
+  return { q: p.q, a: shape(k, p.att || null) };
+ }, function () { return null; });
+}
 function ask(q, att) {
  var wid = att && /^lw\d+$/.test(att) ? +att.slice(2) : null, j = { question: q, scope: wid ? "watch" : "rack" };
  if (wid) j.watch_id = wid;
  return L.api("/api/booth/asks", { json: j }).then(function (k) {
-  return k && (k.status === "queued" || k.status === "running") ? wait(k.id, Date.now() + 45000) : k;
+  if (!(k && (k.status === "queued" || k.status === "running"))) return k;
+  hold({ id: k.id, q: q, att: wid ? att : null, t: Date.now() });
+  return wait(k.id, Date.now() + 130000);
  }).then(function (k) {
-  if (k && (k.status === "queued" || k.status === "running")) return plain("Still working on that one.", "Ask again in a little while.");
+  if (k && (k.status === "queued" || k.status === "running")) return plain("This one is taking longer.", "The answer will be here in the Booth when it is ready.");
+  hold(null);
   return shape(k, wid ? att : null);
  }, function (e) {
   var s = e && e.status;
-  if (s === 503) return plain("The Booth is off right now.");
+  if (s === 503) return plain("Scenapse cannot write right now.", "Your Watches are safe.");
   if (s === 429) return plain(e.message || "That is enough questions for today.");
   if (s === 422) return plain("Nothing to ask about yet.", e.message || "");
   return plain("That did not go through.", "Ask again.");
@@ -136,7 +153,7 @@ function pullCall(title, done) {
  }, function () { if (!C.call[k]) { C.call[k] = { status: "off", marks: [], reason: null }; if (done) try { done(); } catch (e) {} } });
 }
 
-var api = { on: true, film: film, first: first, ask: ask, row: row, save: save, tapes: tapes, tapeState: tapeState, onTapes: null,
+var api = { on: true, film: film, first: first, ask: ask, pending: pending, row: row, save: save, tapes: tapes, tapeState: tapeState, onTapes: null,
  start: function () { L.ready(pullTapes); }, callMarks: callMarks, callState: callState, pullCall: function (t, d) { L.ready(function () { pullCall(t, d); }); } };
 W.ScenapseLiveBooth = api;
 })(window);
