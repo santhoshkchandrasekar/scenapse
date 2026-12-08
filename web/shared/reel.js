@@ -15,9 +15,9 @@ const bump=(L,c,w,h)=>{for(let i=0;i<L.length;i++){const d=Math.abs(i-c)/w;if(d<
 const at=(L,t)=>{const x=t-.5,i=Math.max(0,Math.min(L.length-2,Math.floor(x))),f=Math.max(0,Math.min(1,x-i)),g=f*f*(3-2*f);return L[i]*(1-g)+L[i+1]*g};
 const T=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
 
-/* ---------- films (made up; Film X is the Room's sample film) ---------- */
+/* ---------- films (The Conjuring, id filmx, is the Room's sample film) ---------- */
 const FILMS={
- filmx:{id:"filmx",title:"Film X",min:132,arcs:[32,98],scenes:[[0,"Titles"],[9,"The diner"],[19,"The look"],[32,"The road"],[41,"The argument"],[53,"The song"],[65,"The letter"],[74,"The entrance"],[82,"The chase"],[98,"The return"],[108,"The goodbye"],[123,"The reveal"]]},
+ filmx:{id:"filmx",title:"The Conjuring",min:112,arcs:[45,86],scenes:[[0,"The doll"],[7,"The move"],[17,"Hide and clap"],[27,"The clocks"],[37,"The cellar"],[45,"The Warrens"],[55,"The walk-through"],[65,"The night watch"],[76,"Under the floor"],[86,"The drive back"],[94,"The exorcism"],[106,"Morning"]]},
  whiplash:{id:"whiplash",title:"Whiplash",min:107,arcs:[30,78],scenes:[[0,"Shaffer"],[9,"The band room"],[21,"Not my tempo"],[30,"Practice"],[44,"The car crash"],[58,"Expelled"],[70,"The bar"],[78,"Carnegie"],[90,"Caravan"]]},
  lalaland:{id:"lalaland",title:"La La Land",min:128,arcs:[40,92],scenes:[[0,"Another Day of Sun"],[12,"Someone in the Crowd"],[28,"Lovely Night"],[40,"Griffith"],[54,"City of Stars"],[66,"The tour"],[80,"The dinner"],[92,"The audition"],[106,"Five years later"],[114,"The epilogue"]]},
  singstreet:{id:"singstreet",title:"Sing Street",min:106,arcs:[28,76],scenes:[[0,"New school"],[10,"Raphina"],[20,"The band"],[28,"The Riddle of the Model"],[42,"Drive It Like You Stole It"],[58,"Brendan"],[70,"The prom"],[76,"The gig"],[92,"The boat"]]},
@@ -29,8 +29,8 @@ const sceneIdx=(F,m)=>{let k=0;F.scenes.forEach((c,i)=>{if(c[0]<=m)k=i});return 
 /* a body track: one value a minute. mv = movement 0..1, pu = pulse change -1..1 */
 function body(F,seed,spec){const M=F.min+1,r=rng(seed),mv=[],pu=[];for(let i=0;i<M;i++){mv.push(r()*.18);pu.push(r()<.2?-1:r()*.2)}
  (spec.mv||[]).forEach(b=>bump(mv,...b));(spec.pu||[]).forEach(b=>bump(pu,...b));(spec.still||[]).forEach(([a,b])=>{for(let i=a;i<=b&&i<M;i++){mv[i]=Math.min(mv[i],.03);if(pu[i]>.15)pu[i]=.1}});
- if(spec.room){/* the Room's own Film X body, the same numbers its Reelview draws */const r2=rng(77);for(let i=0;i<M;i++){mv[i]=r2()*.18;pu[i]=r2()<.2?-1:r2()*.2}
-  bump(mv,21.6,2,.8);bump(pu,21.6,2.5,.7);for(let i=55;i<63;i++){mv[i]=0;pu[i]=.1}bump(pu,127,3,.9);bump(mv,112,6,.9);bump(mv,44,3,.5);bump(mv,84,2,.6);bump(pu,84,2,.4)}
+ if(spec.room){/* the Room's own sample body, the same numbers its Reelview draws */const r2=rng(77);for(let i=0;i<M;i++){mv[i]=r2()*.18;pu[i]=r2()<.2?-1:r2()*.2}
+  bump(mv,40.6,2,.8);bump(pu,40.6,2.5,.7);for(let i=17;i<25;i++){mv[i]=0;pu[i]=.1}bump(pu,99,4,.9);bump(mv,82,6,.9);bump(mv,33,3,.5);bump(mv,88,2,.6);bump(pu,88,2,.4)}
  return{mv,pu}}
 
 /* ---------- the Reel ---------- */
@@ -77,11 +77,11 @@ function wireUp(S){const F=FILMS[S.film],P=S.people;P.forEach(p=>{p.prof=profile
 const X=FILMS.filmx;
 const SPLICES=[
  {id:"filmx",film:"filmx",date:"Sat 29 Nov",place:"Riya's place",people:[
-  {name:"You",you:1,B:body(X,77,{room:1}),view:"Immersed in the second Arc. Restless in the third.",says:[{m:58,q:"I forgot I was sitting there."},{m:86,q:"I think I was leaning the whole way through that."}]},
-  {name:"Meera",B:body(X,11,{mv:[[22,2,.75],[45,3,.45],[85,2.5,.6],[111,5,.8]],pu:[[22,2.5,.6],[126,3,.85],[85,2,.35]],still:[[54,63]]}),view:"Still for the song. Up at the reveal.",says:[{m:125,q:"I saw the reveal coming, and still."},{m:22,q:"That look. Nobody had said a word yet."}]},
-  {name:"Riya",B:body(X,29,{mv:[[56,3,.5],[76,3,.85],[87,4,.9],[113,4,.45],[13,3,.35]],pu:[[76,3,.8],[88,3,.5]],still:[[99,107],[66,72]]}),view:"The entrance lifts you. The chase keeps you.",says:[{m:76,q:"When he walked in, the whole room changed."}]},
-  {name:"Arjun",B:body(X,53,{mv:[[57,3,.45],[77,3,.8],[86,4,.8],[114,3,.4]],pu:[[77,2.5,.7],[87,2,.4]],still:[[99,107],[66,72]]}),view:"Up at the entrance. Easy after.",says:[{m:86,q:"I did not breathe until they were out."}]},
-  {name:"Kabir",B:body(X,97,{mv:[[12,4,.85],[66,3,.6],[87,5,.8],[46,2,.3]],pu:[[12,3,.6],[66,2,.55],[90,3,.35]],still:[[32,41],[98,132]]}),view:"Awake early. Quiet once they head home.",says:[{m:13,q:"The diner was the best bit, honestly."},{m:126,q:"I did not move. I think I had stopped blinking."}]}]},
+  {name:"You",you:1,B:body(X,77,{room:1}),view:"Immersed in the first Arc. Restless under the floor.",says:[{m:20,q:"I went quiet at the clapping game."},{m:80,q:"I think I was leaning the whole way through that."}]},
+  {name:"Meera",B:body(X,11,{mv:[[40.6,2,.75],[33,3,.45],[79,2.5,.6],[100,5,.8]],pu:[[40.6,2.5,.6],[99,3,.85],[79,2,.35]],still:[[17,25]]}),view:"Still for hide and clap. Up at the exorcism.",says:[{m:99,q:"I saw the chair coming, and still."},{m:41,q:"That clap. Nobody had made a sound yet."}]},
+  {name:"Riya",B:body(X,29,{mv:[[57,3,.5],[72.7,3,.85],[80,4,.9],[100,4,.45],[10,3,.35]],pu:[[72.7,3,.8],[81,3,.5]],still:[[87,93],[46,52]]}),view:"The shout lifts you. The cellar keeps you.",says:[{m:73,q:"When that voice shouted at Roger, I left my seat."}]},
+  {name:"Arjun",B:body(X,53,{mv:[[58,3,.45],[73,3,.8],[80,4,.8],[101,3,.4]],pu:[[73,2.5,.7],[81,2,.4]],still:[[87,93],[46,52]]}),view:"Up at the shout. Easy after.",says:[{m:80,q:"I did not breathe until she was out of there."}]},
+  {name:"Kabir",B:body(X,97,{mv:[[4,4,.85],[56,3,.6],[80,5,.8],[34,2,.3]],pu:[[4,3,.6],[56,2,.55],[82,3,.35]],still:[[27,36],[86,112]]}),view:"Awake early. Quiet once they drive back.",says:[{m:5,q:"The doll was the best bit, honestly."},{m:100,q:"I did not move. I think I had stopped blinking."}]}]},
  {id:"whiplash",film:"whiplash",date:"Fri 21 Nov",place:"Dorm, room 4B",people:[
   {name:"You",you:1,B:body(FILMS.whiplash,5,{mv:[[22,3,.7],[46,3,.85],[95,6,.8]],pu:[[22,3,.6],[96,6,.9]],still:[[31,40],[70,77]]}),view:"Not my tempo. Then Caravan.",says:[{m:35,q:"I did not shift once while he practised."}]},
   {name:"Dev",B:body(FILMS.whiplash,6,{mv:[[23,3,.75],[45,3,.8],[96,6,.85]],pu:[[23,3,.5],[95,6,.8]],still:[[31,40],[70,77]]}),view:"The slap, and the last ten minutes.",says:[{m:46,q:"The crash. I actually flinched."}]},
@@ -103,7 +103,7 @@ const T=SC.T,NUM=["zero","one","two","three","four","five","six","seven","eight"
 const SPL=SC.SPLICES.map(S=>({S,R:SC.wireUp(S)}));
 /* the World: share of shared Watches whose body moved, minute by minute (made up) */
 const WORLD={
- filmx:{n:1284,b:[[22,2.5,.45],[44,3,.5],[77,3,.62],[86,6,.82],[126,3,.6],[12,3,.22]],q:[[54,62,.05],[65,73,.08],[99,107,.1],[108,122,.14]]},
+ filmx:{n:1284,b:[[40.6,2.5,.7],[42.7,2,.75],[72.7,3,.62],[79.5,5,.82],[99,4,.6],[33,3,.3]],q:[[8,16,.05],[46,54,.08],[87,93,.1],[106,112,.14]]},
  whiplash:{n:2904,b:[[22,3,.72],[46,3,.85],[60,3,.52],[95,6,.9]],q:[[31,40,.06],[70,77,.07]]},
  lalaland:{n:12410,b:[[3,3,.55],[29,4,.5],[82,4,.62],[116,5,.72]],q:[[93,100,.05]]},
  singstreet:{n:143,locked:1}};

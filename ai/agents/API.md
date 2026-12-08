@@ -94,6 +94,9 @@ With no pulse track, send `hr_median`, `hr_peak` and `resting_hr` as null. With 
 ```
 A solo Watch is a splice entry with one person.
 
+## Withheld drafts (Dec 8)
+`run_reelview` withheld entries now carry `draft`: the last text of the line that did not clear, for debugging only. Store it with the reasons; never send it to a page. A `beat_view_quoted` line always comes back with `stat` and `unit` null.
+
 ## Cost and time records (Dec 8)
 - `usage.py` prices every model. Listed: gpt-6.2-sol 2 / 10 and gpt-6.2-astra 8 / 40 dollars per million tokens in / out (OpenAI pricing page; the astra figure was read through a page summary, confirm by eye). A model with no listed price (both Gemini models: not on Google's pricing page when read) is charged at `DEFAULT_PRICE` (the sol rate) and its tally carries `estimated: true`. `usage` now has `usd_known` (listed prices only), `usd_estimated`, `usd_total`, and `unpriced_models` (the estimated ones). Sum `by_model[*].usd` for a ceiling: nothing counts as zero any more.
 - With these prices a ten-line cassette costs roughly 25 to 30 cents, most of it the Writer on astra. Earlier notes that said "cents" counted only sol.

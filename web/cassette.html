@@ -77,7 +77,7 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 .back:hover{color:var(--s-tx);background:color-mix(in srgb,var(--s-tx) 9%,transparent)}
 .back svg{width:14px;height:14px}
 .ttl{display:flex;align-items:baseline;gap:12px;min-width:0;font-weight:400;flex:1}
-.ttl #title{font:italic 400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--s-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ttl #title{font:italic 400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--s-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-bottom:.16em;margin-bottom:-.16em}
 .ttl small{flex:none;font:400 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--s-mut)}
 #crit{flex:none;margin-right:0;color:var(--s-tx);--a-hair2:color-mix(in srgb,var(--s-tx) 38%,transparent)}
 #crit .ci{display:inline-flex}#crit .sc-ic{width:18px;height:18px}
@@ -504,7 +504,7 @@ html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:
   <div class="col">
     <div class="st-top">
       <a class="back" id="back" href="room.html#rack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span>Rack</span></a>
-      <h1 class="ttl"><span id="title">Film X</span><small>Cassette</small></h1>
+      <h1 class="ttl"><span id="title">The Conjuring</span><small>Cassette</small></h1>
       <a class="sc-btn ghost sm" id="crit" href="house.html#critique-filmx" aria-label="Critique"><span class="ci"></span><span class="cl"><span class="cw">Crit<b class="ai">AI</b>que</span></span></a>
       <button type="button" class="xp" id="xp" aria-label="Open the cassette full screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-5.5 5.5M3 17l5.5-5.5"/></svg></button>
     </div>
@@ -574,11 +574,11 @@ var ARROW='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
 function info(t,txt){return'<button class="sc-i" data-i-title="'+esc(t)+'" data-i="'+esc(txt)+'"></button>'}
 function origin(){try{return window.ScenapseKit.back()}catch(e){return{page:"room",href:"room.html#rack",label:"Rack"}}}
 
-/* ---------- the cassettes this page can open (Film X is the one with a full sample) ---------- */
+/* ---------- the cassettes this page can open (The Conjuring, id filmx, is the one with a full sample) ---------- */
 var SPLICE_I="Everyone watched on their own phone. Their Reels are added onto one.";
 var SINGLE_I="You, a phone and a smartwatch. Nothing else in the room recorded.";
 var FILMS={
- filmx:{id:"filmx",t:"Film X",sample:true,kind:"splice",date:"Sat 29 Nov",time:"8:10 PM",place:"Riya's place",min:132,shell:"#7A1422",dur:"2 h 12 min",
+ filmx:{id:"filmx",t:"The Conjuring",sample:true,kind:"splice",date:"Sat 29 Nov",time:"8:10 PM",place:"Riya's place",min:112,shell:"#7A1422",dur:"1 h 52 min",
   who:["S","M","R","A","K"],withN:["Meera","Riya","Arjun","Kabir"],dev:true},
  rockon:{id:"rockon",t:"Rock On!!",kind:"single",date:"25 Nov",time:"9:50 PM",place:"Streaming",placeS:"Netflix",shell:"#12343B",poster:"img/p-rockon.jpg",dur:"53 min 35 s",dev:true},
  whiplash:{id:"whiplash",t:"Whiplash",kind:"splice",date:"Fri 21 Nov",place:"Dorm, room 4B",min:107,shell:"#1D1916",poster:"img/p-whiplash.jpg",dur:"1 h 47 min",withN:["Dev","Tara"]},
@@ -601,16 +601,16 @@ function labelFor(f,k){
   return{title:f.t,
    top:{text:topPrint(f)},
    a:BAND.i,
-   b:k==="i"?BAND.r:(BAND[k]||BAND.r),
+   b:BAND.r,/* the faces are only ever A and B: Watch lives on the top edge, Explore on the bottom */
    bottom:{text:f.kind==="splice"?"EXPLORE · SPLICE · WORLD":"EXPLORE · WORLD"}};
 }
 
-/* ---------- Film X: the Spoken answers (each is tied to the minute it was about) ---------- */
+/* ---------- The Conjuring (filmx): the Spoken answers (each is tied to the minute it was about) ---------- */
 var TALK=[
- {q:"Which scene hit hardest?",a:"That look across the table.",at:"0:21",m:21,scene:"The look"},
- {q:"Was there a stretch where you lost track of the room?",a:"I forgot I was sitting there at all, honestly.",at:"0:58",m:58,scene:"The song"},
- {q:"Did the ending surprise you?",a:"I knew before she said it.",at:"2:07",m:127,scene:"The reveal"}];
-var UNSAID=[{at:"1:17",m:77,scene:"The entrance"},{at:"1:52",m:112,scene:"The goodbye"}];
+ {q:"Which scene got under your skin first?",a:"I went quiet when the clapping game started.",at:"0:20",m:20,scene:"Hide and clap"},
+ {q:"Which scare actually got you?",a:"I knew the clap was coming.",at:"0:40",m:40,scene:"The cellar"},
+ {q:"How was the exorcism to sit through?",a:"I held my breath before the chair moved.",at:"1:39",m:99,scene:"The exorcism"}];
+var UNSAID=[{at:"1:12",m:72,scene:"The night watch"},{at:"1:22",m:82,scene:"Under the floor"}];
 
 var K={w:{name:"watch",face:"top"},i:{name:"introspect",face:"a"},r:{name:"retrospect",face:"b"},e:{name:"explore",face:"bottom"}};
 var FACE2K={top:"w",a:"i",b:"r",bottom:"e"};
@@ -637,14 +637,14 @@ function renderW(f){
   var recB=f.dev?'<span class="devs" aria-hidden="true">'+IC.phone+IC.watch+'</span><small>Phone and watch</small>':"";
   var rows=when+where+fact("with","With",withB)+(f.dev?fact("rec","Recorded by",recB):"");
   var kind=f.kind==="splice"?'<span class="sc-tag">Splice Watch'+info("Splice Watch",SPLICE_I)+'</span>':'<span class="sc-tag">Single Watch'+info("Single Watch",SINGLE_I)+'</span>';
-  var smp=f.sample?'<span class="sc-tag sc-smp">Sample'+info("Sample","A made-up film with a made-up Reel. Movement, pulse and words are illustrative.")+'</span>':"";
-  var un=f.sample?'<div class="line-u"><b>Unspoken</b><p>Up and down through the whole goodbye.</p></div>':"";
+  var smp=f.sample?'<span class="sc-tag sc-smp">Sample'+info("Sample","A sample Watch of The Conjuring (2013). Movement, pulse and words are illustrative.")+'</span>':"";
+  var un=f.sample?'<div class="line-u"><b>Unspoken</b><p>Up and down the whole time Lorraine is in the cellar.</p></div>':"";
   return'<div class="tix"><div class="stub"'+stubBg+'>'+stub+'</div><div class="perf"></div><div class="tixr"><div class="tixh">'+kind+smp+'</div><dl class="facts">'+rows+'</dl></div></div>'+un;
 }
 function renderI(f){
-  var M=132,pins=TALK.map(function(t,i){return'<button type="button" class="pin" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(t.at+", "+t.scene)+'" style="left:'+(t.m/M*100).toFixed(2)+'%"></button>'}).join("")+
+  var M=112,pins=TALK.map(function(t,i){return'<button type="button" class="pin" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(t.at+", "+t.scene)+'" style="left:'+(t.m/M*100).toFixed(2)+'%"></button>'}).join("")+
     UNSAID.map(function(t){return'<span class="pin none" aria-hidden="true" style="left:'+(t.m/M*100).toFixed(2)+'%"></span>'}).join("");
-  var ends='<span class="e" style="left:0">0:00</span><span class="e" style="left:100%">2:12</span>';
+  var ends='<span class="e" style="left:0">0:00</span><span class="e" style="left:100%">1:52</span>';
   var items=TALK.map(function(t,i){
     return'<li data-i="'+i+'"><time>'+esc(t.at)+'</time><div><button type="button" class="bub" aria-expanded="false" aria-controls="mo'+i+'"><q>'+esc(t.a)+'</q></button>'+
       '<div class="more" id="mo'+i+'" hidden><p><b>'+esc(t.scene)+'</b>'+esc(t.q)+'</p><button type="button" class="sc-btn ghost sm" data-go="r">On the Reel</button></div></div></li>';
@@ -653,7 +653,7 @@ function renderI(f){
 }
 function renderNA(f,k){
   var what={i:"answers",r:"Reel",e:"Splice or World"}[k];
-  return'<div class="na"><p>'+esc(f.t)+' has no '+what+' here.</p><a class="sc-btn" data-from="'+origin().page+'" href="cassette.html#filmx-'+K[k].name+'">Open Film X</a></div>';
+  return'<div class="na"><p>'+esc(f.t)+' has no '+what+' here.</p><a class="sc-btn" data-from="'+origin().page+'" href="cassette.html#filmx-'+K[k].name+'">Open The Conjuring</a></div>';
 }
 /* the Splice, read the way the House reads it: Syncs and Crosses marked on the tape (a double tick, an x) */
 var NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
@@ -874,7 +874,7 @@ function mountFilm(id,k0){
   secs.w.innerHTML=renderW(f);
   if(f.sample){
     secs.i.innerHTML=renderI(f);
-    secs.r.innerHTML='<div id="rv-chapter"></div><p class="cred">12 scenes · 5 beats · 3 arcs · 2 h 12 min'+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>';
+    secs.r.innerHTML='<div id="rv-chapter"></div><p class="cred">12 scenes · 5 beats · 3 arcs · 1 h 52 min'+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>';
     secs.e.innerHTML=renderE(f);
   }else{
     secs.i.innerHTML=f.watch?'<div id="intro"></div>':renderNA(f,"i");
@@ -933,7 +933,7 @@ function opening(k){
 /* ---------- the embed: the cassette alone ---------- */
 function mountEmbed(){
   var f=FILMS.filmx;film=f;
-  D.title="Film X · Cassette";
+  D.title="The Conjuring · Cassette";
   makeCassette(f,"b","r");
   var chapter=D.createElement("div");chapter.hidden=true;D.body.appendChild(chapter);
   try{reel=SCReel.mount({slot:c.slot,chapter:chapter,cassette:c,lights:lightsOn()})}catch(e){reel=null}

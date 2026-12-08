@@ -43,17 +43,17 @@ function body(min, seed, spec) {
  (spec.still || []).forEach(function (s) { for (j = s[0]; j <= s[1] && j <= min; j++) { mv[j] = Math.min(mv[j], .03); if (pu[j] > .15) pu[j] = .1; } });
  return { mv: mv, pu: pu };
 }
-function bodyX() { /* Film X exactly as the engine makes it */
+function bodyX() { /* the sample film (The Conjuring) exactly as the engine makes it */
  var r = rng(77), mv = [], pu = [], j;
- for (j = 0; j < 133; j++) { mv.push(r() * .18); pu.push(r() < .2 ? -1 : r() * .2); }
- bump(mv, 21.6, 2, .8); bump(pu, 21.6, 2.5, .7);
- for (j = 55; j < 63; j++) { mv[j] = 0; pu[j] = .1; }
- bump(pu, 127, 3, .9); bump(mv, 112, 6, .9); bump(mv, 44, 3, .5); bump(mv, 84, 2, .6); bump(pu, 84, 2, .4);
+ for (j = 0; j < 113; j++) { mv.push(r() * .18); pu.push(r() < .2 ? -1 : r() * .2); }
+ bump(mv, 40.6, 2, .8); bump(pu, 40.6, 2.5, .7);
+ for (j = 17; j < 25; j++) { mv[j] = 0; pu[j] = .1; }
+ bump(pu, 99, 4, .9); bump(mv, 82, 6, .9); bump(mv, 33, 3, .5); bump(mv, 88, 2, .6); bump(pu, 88, 2, .4);
  return { mv: mv, pu: pu };
 }
-/* films: minutes, the two Arcs, Beats as [minute or share, quote|0]. Film X and the quotes are the engine's own. */
+/* films: minutes, the two Arcs, Beats as [minute or share, quote|0]. The sample film and its quotes are the engine's own. */
 var FILMS = {
- filmx: { min: 132, arcs: [32, 98], beats: [[21.667, "That look across the table."], [58.167, "I forgot I was sitting there at all, honestly."], [77.5, 0], [112, 0], [127.5, "I knew before she said it."]] },
+ filmx: { min: 112, arcs: [45, 86], beats: [[20, "I went quiet when the clapping game started."], [40.633, "I knew the clap was coming."], [72.667, 0], [82, 0], [99, "I held my breath before the chair moved."]] },
  rockon: { min: 145, arcs: [46, 104], f: [[.18, 0], [.37, "Aditya coming back hit hardest"], [.55, 0], [.73, "Sakshi's news. I said nothing"], [.9, 0]] },
  whiplash: { min: 107, arcs: [30, 78], f: [[.2, 0], [.42, "The crash. I actually flinched"], [.64, 0], [.9, "Hands sweating by Caravan"]] },
  lalaland: { min: 128, arcs: [40, 92], f: [[.13, 0], [.3, 0], [.62, "That dinner is the real end"], [.89, "The epilogue gets me"]] },
@@ -88,11 +88,11 @@ function film(id) {
 }
 /* the sample Splices: [name, seed, mv bumps, pu bumps, still, says [minute, quote]] */
 var SPL = {
- filmx: [["You", 0, 0, 0, 0, [[58, "I forgot I was sitting there."]]],
-  ["Meera", 11, [[22, 2, .75], [45, 3, .45], [85, 2.5, .6], [111, 5, .8]], [[22, 2.5, .6], [126, 3, .85], [85, 2, .35]], [[54, 63]], [[125, "I saw the reveal coming, and still."], [22, "That look. Nobody said a word."]]],
-  ["Riya", 29, [[56, 3, .5], [76, 3, .85], [87, 4, .9], [113, 4, .45], [13, 3, .35]], [[76, 3, .8], [88, 3, .5]], [[99, 107], [66, 72]], [[76, "When he walked in, the whole room changed."]]],
-  ["Arjun", 53, [[57, 3, .45], [77, 3, .8], [86, 4, .8], [114, 3, .4]], [[77, 2.5, .7], [87, 2, .4]], [[99, 107], [66, 72]], [[86, "I did not breathe until they were out."]]],
-  ["Kabir", 97, [[12, 4, .85], [66, 3, .6], [87, 5, .8], [46, 2, .3]], [[12, 3, .6], [66, 2, .55], [90, 3, .35]], [[32, 41], [98, 132]], [[13, "The diner was the best bit."]]]],
+ filmx: [["You", 0, 0, 0, 0, [[20, "I went quiet at the clapping game."]]],
+  ["Meera", 11, [[40.6,2,.75],[33,3,.45],[79,2.5,.6],[100,5,.8]], [[40.6,2.5,.6],[99,3,.85],[79,2,.35]], [[17,25]], [[99, "I saw the chair coming, and still."], [41, "That clap. Nobody made a sound."]]],
+  ["Riya", 29, [[57,3,.5],[72.7,3,.85],[80,4,.9],[100,4,.45],[10,3,.35]], [[72.7,3,.8],[81,3,.5]], [[87,93],[46,52]], [[73, "When that voice shouted at Roger, I left my seat."]]],
+  ["Arjun", 53, [[58,3,.45],[73,3,.8],[80,4,.8],[101,3,.4]], [[73,2.5,.7],[81,2,.4]], [[87,93],[46,52]], [[80, "I did not breathe until she was out."]]],
+  ["Kabir", 97, [[4,4,.85],[56,3,.6],[80,5,.8],[34,2,.3]], [[4,3,.6],[56,2,.55],[82,3,.35]], [[27,36],[86,112]], [[5, "The doll was the best bit."]]]],
  whiplash: [["You", 5, [[22, 3, .7], [46, 3, .85], [95, 6, .8]], [[22, 3, .6], [96, 6, .9]], [[31, 40], [70, 77]], [[35, "I did not shift once while he practised."]]],
   ["Dev", 6, [[23, 3, .75], [45, 3, .8], [96, 6, .85]], [[23, 3, .5], [95, 6, .8]], [[31, 40], [70, 77]], [[46, "The crash. I actually flinched."]]],
   ["Tara", 8, [[21, 3, .65], [47, 3, .9], [94, 6, .75]], [[22, 3, .55], [97, 5, .85]], [[31, 40], [71, 77]], [[96, "My hands were sweating by Caravan."]]]],
@@ -145,7 +145,7 @@ function groupModel(id) {
  return { sh: sh, pu: sp, marks: marks, says: says, F: F };
 }
 var WORLD = {
- filmx: { b: [[22, 2.5, .45], [44, 3, .5], [77, 3, .62], [86, 6, .82], [126, 3, .6], [12, 3, .22]], q: [[54, 62, .05], [65, 73, .08], [99, 107, .1], [108, 122, .14]] },
+ filmx: { b: [[40.6, 2.5, .7], [42.7, 2, .75], [72.7, 3, .62], [79.5, 5, .82], [99, 4, .6], [33, 3, .3]], q: [[8, 16, .05], [46, 54, .08], [87, 93, .1], [106, 112, .14]] },
  whiplash: { b: [[22, 3, .72], [46, 3, .85], [60, 3, .52], [95, 6, .9]], q: [[31, 40, .06], [70, 77, .07]] },
  lalaland: { b: [[3, 3, .55], [29, 4, .5], [82, 4, .62], [116, 5, .72]], q: [[93, 100, .05]] }
 };

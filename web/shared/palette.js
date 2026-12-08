@@ -1,6 +1,6 @@
 /* Scenapse: every cassette's shell is a blend of colours taken from its own poster.
    One source for the Rack, the live Watch, the Splice Rack and the 3D cassette, so a film looks the same everywhere.
-   a = the poster's deep tone, b = its body colour, c = its accent. Film X has no poster and keeps the house velvet. */
+   a = the poster's deep tone, b = its body colour, c = its accent. The Conjuring sample has no poster and keeps the house velvet. */
 (function () {
   var P = {
     filmx: ["#3A0A12", "#7A1422", "#B5481F"],

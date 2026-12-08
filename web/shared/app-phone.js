@@ -168,7 +168,7 @@
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     return set;
   }
-  var FIL={filmx:["Film X",""],rockon:["Rock On!!","img/p-rockon.jpg"],whiplash:["Whiplash","img/p-whiplash.jpg"],lalaland:["La La Land","img/p-lalaland.jpg"],almost:["Almost Famous","img/p-almost.jpg"],singstreet:["Sing Street","img/p-sing.jpg"],llewyn:["Inside Llewyn Davis","img/p-llewyn.jpg"]};
+  var FIL={filmx:["The Conjuring",""],rockon:["Rock On!!","img/p-rockon.jpg"],whiplash:["Whiplash","img/p-whiplash.jpg"],lalaland:["La La Land","img/p-lalaland.jpg"],almost:["Almost Famous","img/p-almost.jpg"],singstreet:["Sing Street","img/p-sing.jpg"],llewyn:["Inside Llewyn Davis","img/p-llewyn.jpg"]};
   var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   function saved(){
     var K=window.ScenapseKit,mix=D.getElementById("b-mixtapes");if(!K||!mix||!K.critiques)return;
@@ -265,8 +265,8 @@
     "Near the end, mostly.":["3 of 4","Watches: your pulse rose in the last 10 minutes",""],
     "Four things, one in each Watch.":["4","things you said out loud, one in each Watch",""],
     "One biggest movement in each Watch.":["4","biggest movements, one in each Watch",""],
-    "Dev, most of all.":["4","syncs: 3 in Whiplash, 1 in Film X","Dev, most of all."],
-    "Twice.":["2","asyncs: Film X at 0:12, Sing Street at 0:11",""],
+    "Dev, most of all.":["4","syncs: 3 in Whiplash, 1 in The Conjuring","Dev, most of all."],
+    "Twice.":["2","asyncs: The Conjuring at 0:04, Sing Street at 0:11",""],
     "Dev, Tara and Rohan.":["3","people went still in the same stretch as you","Dev, Tara and Rohan."],
     "Nearly everyone rises at Caravan.":["1:35","in Whiplash, where nearly everyone rises","The same shape as the end of La La Land."],
     "Before the epilogue.":["6","minutes ahead of the World, at 1:50 in La La Land","You moved before the epilogue."]};
@@ -281,7 +281,7 @@
     var ins=D.querySelector("#racksec .insight");if(!ins||ins.querySelector(".ap-ev"))return;
     var ev=D.createElement("span");ev.className="ap-ev";var it=ins.querySelector(".ins-t"),dd=it?it.dataset:{};ev.innerHTML=block(dd.stat?[dd.stat,dd.unit||"",dd.line||""]:["10","minutes, your longest stillness","At Practice, in Whiplash."]);
     var pr=D.createElement("span");pr.className="ap-pr";pr.setAttribute("aria-hidden","true");
-    pr.innerHTML='<b data-t="Film X">F</b><img src="img/p-whiplash.jpg" alt=""><img src="img/p-lalaland.jpg" alt=""><img src="img/p-sing.jpg" alt="">';
+    pr.innerHTML='<b data-t="The Conjuring">C</b><img src="img/p-whiplash.jpg" alt=""><img src="img/p-lalaland.jpg" alt=""><img src="img/p-sing.jpg" alt="">';
     var t=ins.querySelector(".ins-t");ins.insertBefore(ev,t?t.nextSibling:null);ins.insertBefore(pr,ev.nextSibling);
     ins.classList.add("ap-evon");
     if(window.__apSize)window.__apSize();   /* posters take their height in the same frame, under the skeleton */

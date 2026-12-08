@@ -3,32 +3,32 @@
 
 const P=s=>s.split(":").reduce((a,b)=>a*60+ +b,0),PALE="var(--rv-n,#B9A4A0)",RED="var(--rv-u,#FFB08E)",PEACH="var(--rv-s,#F3E3E0)",PEN="var(--rv-pen,#8d7c7f)",DARK="var(--rv-bg,#0b0506)";
 const XD=window.SCREEL_DATA||null;
-const S0=0,S1=XD?XD.min*60:P("2:12:00"),ARCS=XD?XD.arcs.map(a=>Math.round(a*60)):[P("0:32:00"),P("1:38:00")];
+const S0=0,S1=XD?XD.min*60:P("1:52:00"),ARCS=XD?XD.arcs.map(a=>Math.round(a*60)):[P("0:45:00"),P("1:26:00")];
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
 // made-up body: one value a minute
-const M=XD?XD.mv.length:133,mv=[],pu=[];for(let i=0;i<M;i++){mv.push(XD?XD.mv[i]:rnd()*.18);pu.push(XD?XD.pu[i]:rnd()<.2?-1:rnd()*.2)}
+const M=XD?XD.mv.length:113,mv=[],pu=[];for(let i=0;i<M;i++){mv.push(XD?XD.mv[i]:rnd()*.18);pu.push(XD?XD.pu[i]:rnd()<.2?-1:rnd()*.2)}
 const bump=(L,c,w,h)=>{for(let i=0;i<M;i++){const d=Math.abs(i-c)/w;if(d<1)L[i]=Math.max(L[i],h*(1-d*d))}};
-if(!XD){bump(mv,21.6,2,.8);bump(pu,21.6,2.5,.7);for(let i=55;i<63;i++){mv[i]=0;pu[i]=.1}bump(pu,127,3,.9);bump(mv,112,6,.9);bump(mv,44,3,.5);bump(mv,84,2,.6);bump(pu,84,2,.4)}
+if(!XD){bump(mv,40.6,2,.8);bump(pu,40.6,2.5,.7);for(let i=17;i<25;i++){mv[i]=0;pu[i]=.1}bump(pu,99,4,.9);bump(mv,82,6,.9);bump(mv,33,3,.5);bump(mv,88,2,.6);bump(pu,88,2,.4)}
 const at=(L,t)=>{const x=t/60-.5,i=Math.max(0,Math.min(M-2,Math.floor(x))),f=Math.max(0,Math.min(1,x-i)),g=f*f*(3-2*f);return L[i]*(1-g)+L[i+1]*g};
 const BEATS=(XD?XD.beats:[
- {t:"0:21:40",why:"pulse up · film quiet",q:"That look across the table.",v:"First spike on your Reel.",k:"Scene view"},
- {t:"0:58:10",why:"still · 7 min",q:"I forgot I was sitting there at all, honestly.",v:"The whole song, not a twitch.",k:"Song view"},
- {t:"1:17:30",why:"even · film at its loudest",guess:"Saw it coming?",v:"The loudest entrance; your Reel stays flat.",k:"Entry view"},
- {t:"1:52:00",why:"busy · 10 min",guess:"How long did it feel?",v:"A long wait for the train doors to close.",k:"Scene view"},
- {t:"2:07:30",why:"pulse up · before her line",q:"I knew before she said it.",v:"Your heart got there first.",k:"Dialogue view"}]).map(b=>({...b,ts:P(b.t)}));
+ {t:"0:20:00",why:"still · 8 min",q:"I went quiet when the clapping game started.",v:"Hide and clap, and not a twitch.",k:"Scene view"},
+ {t:"0:40:38",why:"jolt · pulse up",q:"I knew the clap was coming.",v:"First spike on your Reel.",k:"Scare view"},
+ {t:"1:12:40",why:"even · film at its loudest",guess:"Saw it coming?",v:"The loudest shout; your Reel stays flat.",k:"Scare view"},
+ {t:"1:22:00",why:"busy · 10 min",guess:"How long did it feel?",v:"A long wait for Lorraine to climb out.",k:"Scene view"},
+ {t:"1:39:00",why:"pulse up · before the chair lifts",q:"I held my breath before the chair moved.",v:"Your heart got there first.",k:"Scene view"}]).map(b=>({...b,ts:P(b.t)}));
 const SCENES=(XD?XD.scenes:[
- {t:"0:00:00",n:"Titles",v:"White titles on black, and no music yet.",r:"busy at first · then still"},
- {t:"0:09:00",n:"The diner",v:"Two coffees go cold over small talk.",r:"even · small movements"},
- {t:"0:19:00",n:"The look",v:"He glances up; she meets his eyes and says nothing.",r:"jolt · pulse up"},
- {t:"0:32:00",n:"The road",v:"9 minutes of open road, nobody speaking.",r:"even · flattest so far"},
- {t:"0:41:00",n:"The argument",v:"Raised voices in a small kitchen; a plate breaks.",r:"busy · with the shouting"},
- {t:"0:53:00",n:"The song",v:"She sings it to an empty room.",r:"still · 7 min"},
- {t:"1:05:00",n:"The letter",v:"She reads the letter twice before sitting down.",r:"even · nothing sharp"},
- {t:"1:14:00",n:"The entrance",v:"He walks in on the biggest swell of the score.",r:"even · film at its loudest"},
- {t:"1:22:00",n:"The chase",v:"A chase on foot through a night market.",r:"busy · all the way"},
- {t:"1:38:00",n:"The return",v:"Home again, lights off, bags not yet unpacked.",r:"still · after the chase"},
- {t:"1:48:00",n:"The goodbye",v:"A long goodbye on a station platform.",r:"busy · 10 min"},
- {t:"2:03:00",n:"The reveal",v:"Her last line, delivered to the back of his head.",r:"pulse up · before her line"}]).map((c,i,a)=>{const ts=P(c.t),te=i<a.length-1?P(a[i+1].t):S1,b=BEATS.find(b=>b.q&&b.ts>=ts&&b.ts<te);return{...c,ts,te,q:b?b.q:"",od:c.od||[]}});
+ {t:"0:00:00",n:"The doll",v:"A doll, two nurses and a knock at the door.",r:"busy at first · then still"},
+ {t:"0:07:00",n:"The move",v:"Seven Perrons, one farmhouse, and a dog that stays outside.",r:"even · small movements"},
+ {t:"0:17:00",n:"Hide and clap",v:"A blindfold, three claps, and a wardrobe that answers.",r:"still · 8 min"},
+ {t:"0:27:00",n:"The clocks",v:"Every clock in the house stops at 3:07.",r:"busy · at the slammed door"},
+ {t:"0:37:00",n:"The cellar",v:"Carolyn, one match, and two hands behind her.",r:"jolt · pulse up"},
+ {t:"0:45:00",n:"The Warrens",v:"A lecture hall, then a kitchen table and a plea.",r:"even · nothing sharp"},
+ {t:"0:55:00",n:"The walk-through",v:"Lorraine walks the house and stops at the tree.",r:"even · settled"},
+ {t:"1:05:00",n:"The night watch",v:"Cameras on the stairs, then a voice shouts at Roger.",r:"even · film at its loudest"},
+ {t:"1:16:00",n:"Under the floor",v:"Lorraine drops into the cellar with a music box.",r:"busy · 10 min"},
+ {t:"1:26:00",n:"The drive back",v:"Carolyn takes two daughters back to the house.",r:"busy · easing off"},
+ {t:"1:34:00",n:"The exorcism",v:"Ed reads the rite himself, and the chair leaves the floor.",r:"pulse up · before the chair lifts"},
+ {t:"1:46:00",n:"Morning",v:"Sunlight on the porch, and the music box opens once more.",r:"still · to the end"}]).map((c,i,a)=>{const ts=P(c.t),te=i<a.length-1?P(a[i+1].t):S1,b=BEATS.find(b=>b.q&&b.ts>=ts&&b.ts<te);return{...c,ts,te,q:b?b.q:"",od:c.od||[]}});
 const cut=q=>q.length>30?q.slice(0,28).trimEnd()+"…":q;
 // The holder is cassette hardware, not part of the Reelview: a plain spool core in one neutral colour. The tape's inner end lies flat on its rim and is held in a clamp slot, so the core's turning shows.
 // The holder is drawn as a real cassette hub: a solid ring the tape is wound on, six drive teeth round the spindle hole, and the clamp slot that holds the tape's end. The play arrow sits in that slot.
@@ -67,7 +67,7 @@ function reel(id,pencil,o={}){
   const rev=o.flip?!low:low;for(let k=0;k<=60;k++){const u=rev?e-(e-a)*k/60:a+(e-a)*k/60,q=o.map(xy(u,off));d+=(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}
   txt+=`<g class="sq" data-i="${n}"><path id="s${id}${n}" d="${d}" fill="none"/><text ${o.engrave?"":`class="hq" data-n="${id}${n}"`} font-family="Bricolage Grotesque" font-weight="700" font-size="12.5" letter-spacing=".3" fill="${PEACH}" stroke="${DARK}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round" pointer-events="none"><textPath href="#s${id}${n}" startOffset="50%" text-anchor="middle">${t}</textPath></text></g>`;{const u=k=>rev?e-(e-a)*k/60:a+(e-a)*k/60,p1=o.map(xy(u(29),off)),p2=o.map(xy(u(31),off));qm.push({n,x:(p1[0]+p2[0])/2,y:(p1[1]+p2[1])/2,ang:Math.atan2(p2[1]-p1[1],p2[0]-p1[0])})}});
  if(o.raw){const a=xy(E+L-3),b=xy(E+L),d=Math.hypot(b[0]-a[0],b[1]-a[1]);return{g,txt,qt,qm,end:xy(E+L),xy,base,cumK:cum[K],E,L,last:prev,segTh,thAt:t=>base(t)[0]+Math.PI/2}}
- return `<svg viewBox="0 0 500 500" role="img" aria-label="Spiral Reel for ${XD?XD.title:"Film X"}${pencil?", with pencil guesses":", ink only"}">${g}</svg>`}
+ return `<svg viewBox="0 0 500 500" role="img" aria-label="Spiral Reel for ${XD?XD.title:"The Conjuring"}${pencil?", with pencil guesses":", ink only"}">${g}</svg>`}
 function cass(k,engrave,cross,views){const W=1060,H=500,CR=W-250,A=reel(k+"u",false,{raw:1,sepQuotes:1,views}),B=reel(k+"s",false,{raw:1,spoken:1,engrave,flip:cross?0:1,map:cross?q=>[W-q[0],500-q[1]]:q=>[W-q[0],q[1]]}),said=BEATS.map((b,n)=>({n,q:b.q})).filter(b=>b.q);
  (window.__cass=window.__cass||{})[k]={W,pts:BEATS.map(b=>A.xy(b.ts)),last:A.last,L:A.qm,R:B.qm.map(r=>({...r,th:B.thAt(BEATS[r.n].ts),half:(cut(BEATS[r.n].q).length+2)*6.9/2+14})),segTh:B.segTh,base:A.base,cumK:A.cumK};
  return `<svg id="cs${k}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cassette: the Unspoken reel and the Spoken reel on one tape"><rect class="fade" x="6" y="6" width="${W-12}" height="${H-12}" rx="44" fill="none" stroke="${RED}" stroke-opacity=".28" stroke-width="1.6"/><g class="ru">${A.g}</g><g class="uqs">${A.qt}</g><g fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="exR" stroke="${RED}"/><path class="exP" stroke="${PEACH}" stroke-opacity=".7"/><path class="rx" stroke="${PEACH}" stroke-opacity=".7"/><path class="tpR" stroke="${PEACH}" stroke-opacity=".7"/><path class="tpL" stroke="${RED}"/><path class="spl" stroke="${PALE}" stroke-width="2.6"/></g><g class="fade"><g transform="${cross?`translate(${CR-250} 0) rotate(180 250 250)`:`translate(${W} 0) scale(-1 1)`}"><g class="rs">${B.g}</g></g><g class="sqs">${B.txt}</g></g>${said.map(b=>`<g class="flq" data-i="${b.n}" opacity="0"><path id="fp${k}${b.n}" fill="none"/><text font-family="Bricolage Grotesque" font-weight="700" font-size="12.5" letter-spacing=".3" fill="${PEACH}" stroke="${DARK}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round"><textPath href="#fp${k}${b.n}" startOffset="50%" text-anchor="middle">“${cut(b.q)}”</textPath></text></g>`).join("")}</svg>`}
@@ -153,7 +153,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
  // The poster's key art is also its play button: at rest, a click on the Reel winds it up (the button below does the same, and keeps the keyboard path)
  if(BIG){svg.addEventListener("click",()=>{if(!wound&&!btn.disabled)btn.click()});const cur=()=>{svg.style.cursor=!wound&&!btn.disabled?"pointer":""};new MutationObserver(cur).observe(btn,{attributes:true,attributeFilter:["disabled"],childList:true,characterData:true,subtree:true});cur()}
  // First glimpse: one big View for the whole Reel, written as the Spoken tape is drawn in. Opening the Reel gives each Beat its own View.
- const NSV="http://www.w3.org/2000/svg",BVTXT=XD?(XD.head||""):"You talked about 3 scenes. Your Reel adds the goodbye.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
+ const NSV="http://www.w3.org/2000/svg",BVTXT=XD?(XD.head||""):"You talked about 3 scenes. Your Reel adds the cellar.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
  // The View is the Reel's own outer line: its letters carry the spiral on past the red, and the Reel turns so they sit at the bottom.
  const bvLay=()=>{if(bvS_!==null||!bvT)return;const m=document.createElementNS(NSV,"text");for(const a in BVF)m.setAttribute(a,BVF[a]);m.textContent=BVTXT;svg.appendChild(m);let w=m.getComputedTextLength();m.remove();if(!(w>0))w=700;w+=6;let S=3;for(let i=0;i<8;i++)S=w/(206+G2*(QS+S/2)/TP);bvS_=S;
    let d="";const q1=QS+S,q0=QS-.12,n=Math.ceil((q1-q0)/.02);for(let i=0;i<=n;i++){const q=q1-(q1-q0)*i/n,z=LP(q,0,206+G2*q/TP);d+=(i?"L":"M")+z[0].toFixed(2)+" "+z[1].toFixed(2)}bvP.setAttribute("d",d);bvN=-1};
@@ -406,11 +406,11 @@ function merge(k,cross,btn,cap,capB){const svg=document.getElementById("cs"+k),K
 // reels start to turn; once the shell is gone the Reel is handed to a flat box at exactly the same place on screen, so the
 // v52 engine plays, unspools and scrubs in real pixels. Rewind runs the wind backwards, hands the Reel back to the slot and
 // the shell closes round it. Nothing jumps: every hand-over keeps the same picture in the same place.
-const SCR_BILL=XD?XD.bill:`<p class="bb"><span>Scenapse</span> <i>presents</i> <span>your Watch</span> <i>of</i> <span>&ldquo;Film X&rdquo;</span></p>
+const SCR_BILL=XD?XD.bill:`<p class="bb"><span>Scenapse</span> <i>presents</i> <span>your Watch</span> <i>of</i> <span>&ldquo;The Conjuring&rdquo;</span></p>
 <p class="bb"><i>movement<br>by</i> <span>your phone</span> <i>pulse<br>by</i> <span>your smartwatch</span> <i>words<br>by</i> <span>you</span> <i>views<br>by</i> <span>Scenapse</span></p>
-<p class="bb"><span>12</span> <i>scenes</i> <span>5</span> <i>beats</i> <span>3</span> <i>arcs</i> <i>running<br>time</i> <span>2 h 12 min</span></p>
+<p class="bb"><span>12</span> <i>scenes</i> <span>5</span> <i>beats</i> <span>3</span> <i>arcs</i> <i>running<br>time</i> <span>1 h 52 min</span></p>
 <p class="bdate">Now playing in your Room</p>
-<p class="fine">A sample Reel for a made-up film. Movement and pulse are illustrative, shaped like what a phone and a smartwatch record. The Spoken lines are written examples, and the Arc names are placeholders.</p>`;
+<p class="fine">A sample Reel for The Conjuring (2013). Movement and pulse are illustrative, shaped like what a phone and a smartwatch record. The Spoken lines are written examples, and scene times are approximate.</p>`;
 let SCR_N=0;
 window.SCReel={mount(o){
  if(SCR_N++)throw new Error("SCReel: one Reel per page");

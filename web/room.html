@@ -884,7 +884,7 @@ html #rv .rvwin{background:none;box-shadow:none;padding:0;border-radius:0;margin
 .spine .spx .ws b{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:-6px;border-radius:50%;font:700 10.5px var(--f-display);color:#F3E3E0;background:color-mix(in srgb,var(--c1) 70%,#000);box-shadow:0 0 0 1.5px rgba(243,227,224,.75)}
 .spine .spx .ws b:first-child{margin-left:0;background:#FFB08E;color:#2A0A10;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c1) 70%,#000)}
 .spine.spliced .yr{margin-left:0}
-/* Film X has no poster: a title card in its place */
+/* The Conjuring sample (filmx) has no poster: a title card in its place */
 @media (max-width:640px){.rtog .sg{width:100%}.rtog .sg button{flex:1;justify-content:center;padding:0 10px}.spine .spx{margin-right:4px;gap:6px;min-width:94px}.spine .spx .ws b{width:20px;height:20px;font-size:9.5px;margin-left:-5px}}
 @media (prefers-reduced-motion:reduce){.rack.fx .spine{animation:none}}
 /* ---- type floor: nothing under 11px (printed cassette labels scale with the cassette, but never below the floor) ---- */
@@ -1301,7 +1301,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
 
     <section class="rsec racksec" id="racksec">
       <div class="rhead">
-        <h2 class="sc-h" id="rackh" data-ic="rack">Rack<span class="sc-tag">Sample<button class="sc-i" data-i-title="Sample" data-i="Rock On!! is a real Watch from 25 Nov. Film X, the other cassettes and the three suggestions are sample data."></button></span></h2>
+        <h2 class="sc-h" id="rackh" data-ic="rack">Rack<span class="sc-tag">Sample<button class="sc-i" data-i-title="Sample" data-i="Rock On!! is a real Watch from 25 Nov. The Conjuring Watch, the other cassettes and the three suggestions are sample data."></button></span></h2>
         <a class="sc-btn crq sm" id="rcrq" href="house.html#booth" aria-label="Critique, ask about your Rack"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
         <div class="rslot" id="rslot"></div>
       </div>
@@ -1387,16 +1387,16 @@ body.sc-app.sc-app{background:var(--a-ground)}
 
   <div id="v-r" class="view" hidden>
 <div id="rv">
-  <div class="rvhead"><p class="rvk">Your Retrospect of</p><h2 class="rvt">Film X</h2></div>
+  <div class="rvhead"><p class="rvk">Your Retrospect of</p><h2 class="rvt">The Conjuring</h2></div>
   <div class="window rvwin"><div id="c2"></div></div>
   <div class="rvbar"><div class="rvcap" id="wcap2"></div><div class="acts"><button class="btn main" id="wind2" type="button">Wind up</button><button class="btn ghost" id="open2" type="button" style="display:none">Unspool</button></div></div>
   <div class="bl" id="bl2"></div>
   <div class="rvbill" aria-label="Credits">
-   <p class="bb"><span>Scenapse</span> <i>presents</i> <span>your Watch</span> <i>of</i> <span>&ldquo;Film X&rdquo;</span></p>
+   <p class="bb"><span>Scenapse</span> <i>presents</i> <span>your Watch</span> <i>of</i> <span>&ldquo;The Conjuring&rdquo;</span></p>
    <p class="bb"><i>movement<br>by</i> <span>your phone</span> <i>pulse<br>by</i> <span>your smartwatch</span> <i>words<br>by</i> <span>you</span> <i>views<br>by</i> <span>Scenapse</span></p>
-   <p class="bb"><span>12</span> <i>scenes</i> <span>5</span> <i>beats</i> <span>3</span> <i>arcs</i> <i>running<br>time</i> <span>2 h 12 min</span></p>
+   <p class="bb"><span>12</span> <i>scenes</i> <span>5</span> <i>beats</i> <span>3</span> <i>arcs</i> <i>running<br>time</i> <span>1 h 52 min</span></p>
    <p class="bdate">Now playing in your Room</p>
-   <p class="fine">A sample Reel for a made-up film. Movement and pulse are illustrative, shaped like what a phone and a smartwatch record. The Spoken lines are written examples, and the Arc names are placeholders.</p>
+   <p class="fine">A sample Reel for The Conjuring (2013). Movement and pulse are illustrative, shaped like what a phone and a smartwatch record. The Spoken lines are written examples, and scene times are approximate.</p>
   </div>
   </div>
   <div hidden id="rv-old">  <div class="window"><div class="hero">
@@ -1568,7 +1568,7 @@ const TALK=[["Which scene hit hardest?","Aditya coming back to the rehearsal pad
 document.getElementById("talk").innerHTML=TALK.map(([q,a],i)=>`<div><span class="n">0${i+1}</span><div class="q">${q}</div><q>${a}</q></div>`).join("");
 const NAMES={rack:"Scenapse",home:"Review Cassette",w:"Watch",i:"Introspect",r:"Retrospect",e:"Explore"};
 const FILMS=[
- {id:"filmx",t:"Film X",y:"Sample",c1:"#5A0F1A",ac:"#FFB08E",p:"",real:true,w:"Splice Watch · Sat 29 Nov · Riya's place",q:"I forgot I was sitting there."},
+ {id:"filmx",t:"The Conjuring",y:"Sample",c1:"#5A0F1A",ac:"#FFB08E",p:"",real:true,w:"Splice Watch · Sat 29 Nov · Riya's place",q:"I went quiet at the clapping game."},
  {id:"rockon",t:"Rock On!!",y:2008,c1:"#12343B",ac:"#F47C6A",p:"img/p-rockon.jpg",real:true,w:"Single Watch · 25 Nov, 9:50 PM · phone + smartwatch",q:"Aditya coming back hit me hardest."},
  {id:"whiplash",t:"Whiplash",p:"img/p-whiplash.jpg",y:2014,c1:"#1D1916",ac:"#C2A05A",real:true,w:"Splice Watch · Fri 21 Nov · Dorm, room 4B"},
  {id:"lalaland",t:"La La Land",p:"img/p-lalaland.jpg",y:2016,c1:"#20264A",ac:"#D8B65C",real:true,w:"Splice Watch · Sun 16 Nov · Coolidge Corner"},
@@ -2036,8 +2036,8 @@ const e=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">
 try{if(localStorage.getItem("scenapse-critiques")===null){
   localStorage.setItem("scenapse-critiques",JSON.stringify([
    {id:"sample-1",q:"When do I go still?",a:"Practice in Whiplash and Brendan in Sing Street.",ev:{stat:"10",unit:"minutes each, your 2 longest still stretches",line:"Practice in Whiplash and Brendan in Sing Street."},sub:"",film:"",films:["filmx","whiplash","lalaland","singstreet"],src:"rack",ts:Date.now()-86400000,sample:true},
-   {id:"sample-2",q:"Who do I sync with most?",a:"Dev and Tara, 3 times each.",ev:{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the look in Film X."},sub:"",film:"whiplash",films:["whiplash","singstreet"],src:"splices",ts:Date.now()-172800000,sample:true}]))}}catch(x){}
-try{(function(){var K="scenapse-critiques",L=JSON.parse(localStorage.getItem(K)||"null"),A={"sample-1":["Through songs and quiet talk.","Practice in Whiplash and Brendan in Sing Street.",{stat:"10",unit:"minutes each, your 2 longest still stretches",line:"Practice in Whiplash and Brendan in Sing Street."}],"sample-2":["Dev, most of all.","Dev and Tara, 3 times each.",{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the look in Film X."}]},ch=0;
+   {id:"sample-2",q:"Who do I sync with most?",a:"Dev and Tara, 3 times each.",ev:{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the clap in The Conjuring."},sub:"",film:"whiplash",films:["whiplash","singstreet"],src:"splices",ts:Date.now()-172800000,sample:true}]))}}catch(x){}
+try{(function(){var K="scenapse-critiques",L=JSON.parse(localStorage.getItem(K)||"null"),A={"sample-1":["Through songs and quiet talk.","Practice in Whiplash and Brendan in Sing Street.",{stat:"10",unit:"minutes each, your 2 longest still stretches",line:"Practice in Whiplash and Brendan in Sing Street."}],"sample-2":["Dev, most of all.","Dev and Tara, 3 times each.",{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the clap in The Conjuring."}]},ch=0;
   if(Array.isArray(L))L.forEach(function(c){var x=c&&c.sample&&A[c.id];if(x&&c.a===x[0]){c.a=x[1];c.ev=x[2];ch=1}});if(ch)localStorage.setItem(K,JSON.stringify(L))})()}catch(x){}
 const byId={};FILMS.forEach(f=>byId[f.id]=f);
 const srcIc=s=>/splice/i.test(s||"")?"splice":/world/i.test(s||"")?"world":"rack";
