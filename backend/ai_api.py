@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import sys
 from typing import Literal, Optional
 
@@ -160,14 +161,16 @@ def queue_reelview(con, w, only: Optional[list] = None, merge_from: Optional[int
         targets = [t for t in targets if t["id"] in only]
         if not targets:
             return None, "nothing_to_retry"
-    cap = S.check_cap(con, w["viewer_id"], "reelview")
+    auto = bool(delay_ms and only)                # the server's own second try at withheld places: never the viewer's doing
+    cap = None if auto else S.check_cap(con, w["viewer_id"], "reelview")
     if cap:
         return None, "cap"
     args = {"watch": W, "targets": targets}
     if merge_from and cw.get("readings") and cw.get("input_key") == key:
         args["readings"] = cw["readings"]            # agents that take it skip the Analyst; older ones ignore it
     jid = S.enqueue(con, "reelview", w["viewer_id"], {"fn": "run_reelview", "args": args, "input_key": key,
-                                                      "why": why, "merge_from": merge_from, "meta": {k: v for k, v in meta.items() if k != "seen"}},
+                                                      "why": why, "merge_from": merge_from, "auto": auto,
+                                                      "meta": {k: v for k, v in meta.items() if k != "seen"}},
                     watch_id=w["id"])
     if delay_ms:
         con.execute("update ai_jobs set not_before_ms=? where id=?", (core.now_ms() + delay_ms, jid))
@@ -291,8 +294,8 @@ def _on_introspect(con, job, ok: bool, res: dict) -> None:
         return
     q = nxt["question"]
     asked = [t["question"] for t in _turns(con, w["id"])]
-    if VG and VG.check_question(q, asked=asked):
-        log.warning("introspect question failed the server gate: %s", VG.check_question(q, asked=asked))
+    if _question_issues(q, asked):
+        log.warning("introspect question failed the server gate: %s", _question_issues(q, asked))
         _end_introspect(con, w)
         return
     n = len(asked) + 1
@@ -316,6 +319,55 @@ def _ask_json(r) -> dict:
             "answer": a, "saved": r["saved_ms"] is not None, "created_ms": r["created_ms"], "done_ms": r["done_ms"]}
 
 
+def _rack_watch_ids(rack: Optional[dict]) -> tuple[dict, dict]:
+    """(film id -> watch id, film title -> watch id) for the Rack the agents read: one Watch stands for each film."""
+    by_id, by_title = {}, {}
+    for sp in (rack or {}).get("splices") or []:
+        try:
+            wid = int(str(sp.get("id") or "")[1:])
+        except ValueError:
+            continue
+        by_id[sp.get("film")] = wid
+        t = ((rack.get("films") or {}).get(sp.get("film")) or {}).get("title")
+        if t:
+            by_title[t] = wid
+    return by_id, by_title
+
+
+def _hms_s(t) -> Optional[int]:
+    try:
+        x = [int(v) for v in str(t).split(":")]
+    except ValueError:
+        return None
+    return x[0] * 3600 + x[1] * 60 + x[2] if len(x) == 3 else None
+
+
+def _place_evidence(shown: dict, job, args: dict) -> None:
+    """Each evidence card says which Watch it is from, so a page never has to match by film title.
+    A Watch card's `at` is a film-clock string; `at_s` is the same in seconds."""
+    _, by_title = _rack_watch_ids(args.get("rack"))
+    for e in shown.get("evidence") or []:
+        if not isinstance(e, dict):
+            continue
+        if args.get("scope") == "watch":
+            e["watch_id"] = job["watch_id"]
+            if _hms_s(e.get("at")) is not None:
+                e["at_s"] = _hms_s(e.get("at"))
+        else:
+            e["watch_id"] = by_title.get(e.get("film"))
+
+
+def _question_issues(q: str, asked=()) -> list:
+    """The shared gate's question check, plus the house words it does not look for in questions (never "moment")."""
+    if not VG:
+        return []
+    iss = list(VG.check_question(q, asked=asked))
+    m = re.search(r"\b(?:" + VG.RETIRED + r")\b", VG.outside_quotes(q or ""), re.I) if getattr(VG, "RETIRED", None) else None
+    if m and not any("retired" in i for i in iss):
+        iss.append(f'style: retired word "{m.group(0)}"')
+    return iss
+
+
 def _on_booth(con, job, ok: bool, res: dict) -> None:
     p = S.jload(job["payload"], {})
     args = p.get("args") or {}
@@ -326,6 +378,8 @@ def _on_booth(con, job, ok: bool, res: dict) -> None:
         if iss:
             log.warning("booth answer withheld by the server gate: %s", iss)
             shown = None
+    if shown:
+        _place_evidence(shown, job, args)
     st = "answered" if shown else ("failed" if not ok else "withheld")
     con.execute("update ai_asks set status=?, answer=?, done_ms=? where id=?", (st, S.jdump(shown) if shown else None, core.now_ms(), job["ref_id"]))
     core.publish(con, job["viewer_id"], "view.updated", watch_id=job["watch_id"], slot="booth", version=str(job["ref_id"]), data={"ask_id": job["ref_id"], "status": st})
@@ -406,6 +460,11 @@ def _on_mixtapes(con, job, ok: bool, res: dict) -> None:
         for t in tapes:
             if VG.check_line(t.get("title"), kind="rack", names=_names(None, rack), max_words=6):
                 t["title"], t["title_by"] = MIX_FALLBACK.get(t.get("id"), "A Mixtape"), "fallback"
+    by_id, _ = _rack_watch_ids(rack)
+    for t in tapes:
+        for x in t.get("tracks") or []:
+            if isinstance(x, dict):
+                x["watch_id"] = by_id.get(x.get("film"))
     v = S.store(con, job["viewer_id"], "booth.mixtapes", {"tapes": tapes, "rack_key": p.get("rack_key")}, work={"withheld": res.get("withheld")})
     core.publish(con, job["viewer_id"], "view.updated", slot="booth.mixtapes", version=str(v))
 

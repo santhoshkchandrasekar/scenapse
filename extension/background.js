@@ -123,8 +123,9 @@ var handlers = {
   },
   stopFromPopup: async function () {
     var s = await sess(); if (!s.live) return { ok: false };
-    // the film tab ends it, so the end event carries the film position; if that tab is gone, end it here
-    if (s.live.tab) { try { await chrome.tabs.sendMessage(s.live.tab, { scenapseStop: true }); return { ok: true }; } catch (e) {} }
+    // the film tab ends it, so the end event carries the film position; if that tab is gone, or its script
+    // is no longer following this Watch (page reloaded or moved on), it does not answer and the Watch ends here
+    if (s.live.tab) { try { var r = await chrome.tabs.sendMessage(s.live.tab, { scenapseStop: true }); if (r && r.ended) return { ok: true }; } catch (e) {} }
     return handlers.ev({ kind: "end", wall_ms: Date.now() });
   },
 

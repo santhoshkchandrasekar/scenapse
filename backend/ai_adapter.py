@@ -140,6 +140,8 @@ def film_from_reader(res: dict, film: dict, made_ms: int) -> dict:
             ref = (s.get("ref") or "").strip() or f"the scene at {at}"
         rows.append({"id": s.get("id") or f"s{len(rows) + 1}", "t0": at, "t1": hms(z), "label": label, "ref": ref,
                      "film_side": (s.get("film_side") or "").strip() or None, "source": s.get("source") or "dialogue"})
+        if _arc_n(s) is not None:
+            rows[-1]["arc"] = _arc_n(s)
     rt = film.get("runtime_s") or (secs(rows[-1]["t1"]) if rows else 0)
     if rows and rows[-1]["source"] == "silence" and secs(rows[-1]["t0"]) >= 0.85 * rt and secs(rows[-1]["t1"]) >= rt - 60:
         rows[-1]["credits"] = True
@@ -497,6 +499,8 @@ def watch_input(con, w, film: Optional[dict] = None) -> tuple[Optional[dict], di
             d["credits"] = True             # never a place for a line
         if s.get("source"):
             d["source"] = s["source"]       # Film Reader maps: "silence" = no dialogue, so no description; name it by time
+        if _arc_n(s) is not None:
+            d["arc"] = _arc_n(s)            # 1-based arc of the film, only when the scene map names one
         if pulse:
             h = [b.hr[x] for x in range(a, z) if x in b.hr]
             if len(h) >= 10:
@@ -625,6 +629,27 @@ def _line(x: dict) -> dict:
     return {"line": x.get("line"), "stat": x.get("stat"), "unit": x.get("unit"), "footing": x.get("footing"), "overdub": bool(x.get("overdub"))}
 
 
+def _arc_n(s: dict) -> Optional[int]:
+    a = s.get("arc")
+    return a if isinstance(a, int) and not isinstance(a, bool) and 1 <= a <= 9 else None
+
+
+def _arcs(scenes: list) -> Optional[list]:
+    """[{n, t0_s, t1_s, scene_ids}] in film order, or None unless every scene names its arc and arcs never go backwards.
+    A map with arcs on only some scenes gives None: the page then makes its own cut, and no half answer is sent."""
+    out, last = [], 0
+    for s in scenes:
+        n = _arc_n(s)
+        if n is None or n < last:
+            return None
+        if n != last:
+            out.append({"n": n, "t0_s": secs(s["t0"]), "t1_s": secs(s["t1"]), "scene_ids": []})
+            last = n
+        out[-1]["t1_s"] = secs(s["t1"])
+        out[-1]["scene_ids"].append(s["id"])
+    return out or None
+
+
 def shape_reelview(W: dict, targets: list, why: dict, result: dict, made_ms: int, version: int) -> dict:
     """What V3 reads (cassette.playback, format scenapse.reelview/1). Withheld lines are never included, only counted."""
     shown = {x["id"]: x for x in result.get("shown") or []}
@@ -653,13 +678,17 @@ def shape_reelview(W: dict, targets: list, why: dict, result: dict, made_ms: int
     beats.sort(key=lambda b: b["at_s"])
     scenes = [dict(id=s["id"], t=s["t0"], t0_s=secs(s["t0"]), t1_s=secs(s["t1"]), label=s["label"], film_side=s["film_side"],
                    reading=readings.get(s["id"])) for s in W["scenes"]]
+    arcs = _arcs(W["scenes"])
+    if arcs:
+        for d, s in zip(scenes, W["scenes"]):
+            d["arc"] = s["arc"]
     head = shown.get("head")
     rack = shown.get("rack")
     return {"format": "scenapse.reelview/1", "version": version, "made_ms": made_ms,
             "film": {"title": W["film"], "minutes": W["film_minutes"], "watched": W["watched"]},
             "head": _line(head) if head and head.get("line") else None,
             "rack_line": _line(rack) if rack and rack.get("line") else None,
-            "beats": beats, "scenes": scenes,
+            "beats": beats, "scenes": scenes, "arcs": arcs,
             "spoken": [{"scene_id": sp.get("scene"), "words": sp["text"]} for sp in W["spoken"]],
             "withheld": len(result.get("withheld") or []),
             "notes": [c for c in W["caveats"] if c.startswith(("no pulse", "only part"))],

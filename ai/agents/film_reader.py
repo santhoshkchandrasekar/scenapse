@@ -5,7 +5,7 @@ the Writer may name those by time, never by invented action. Fetching the file i
 import json,re
 from langchain_core.messages import SystemMessage,HumanMessage
 import reelview_graph as R
-MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'))
+MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'),arcs=('gemini','gemini-3.8-flash'))
 GAP=6; MIN=45; MAX=420; SILENT=90
 def parse(srt):
     """SRT or VTT text -> [{a, b, text}] in seconds, tags and sound cues removed."""
@@ -53,6 +53,31 @@ Return JSON only: {"scenes":[{"id","label","ref","film_side","same_as_previous"}
 - same_as_previous: true only when this run plainly continues the same conversation as the one before it.
 - Use the names the dialogue uses. Never use what you may know about this film from elsewhere. No dashes."""
 CHECK="""You check a scene description written from subtitles alone. You get the lines spoken and the description. Return JSON only: {"verdict":"pass"|"revise","objection": one sentence or null}. Send it back if it states anything the lines do not establish (an action, a place, a look, a person not named in the lines, an event from elsewhere in the film), or if it misstates what is said. Otherwise pass."""
+ARCS="""You get a film's scenes in order (id, start time, name, what happens, from the dialogue alone). Say where each new arc of the story begins: an arc is a major movement of the story (a setup, a confrontation, a resolution), and it turns where the situation changes for good, not at an even share of the running time. Three arcs is common; use two, four or five if the story has them. Never use what you may know about this film from elsewhere.
+Return JSON only: {"arc_starts":[scene ids, the first scene of each arc, in film order; the first id must be the film's first scene],"why":[one short reason per arc start]}"""
+def arcs_ok(scenes,partial=False):
+    """The Checker for arcs: every scene has one, they start at 1 and never go backwards or skip.
+    partial=True is for a hand-made map that covers only part of a film: it may start at a later arc and jump over an unmapped one."""
+    a=[s.get('arc') for s in scenes]
+    if not a or not all(isinstance(x,int) and x>=1 for x in a): return False
+    if partial: return all(y>=x for x,y in zip(a,a[1:]))
+    return a[0]==1 and all(0<=y-x<=1 for x,y in zip(a,a[1:]))
+def add_arcs(scenes):
+    """Number the arcs on a finished scene map. Leaves every arc off (and says why) unless the result passes arcs_ok."""
+    for s in scenes: s.pop('arc',None)
+    named=[s for s in scenes if s.get('film_side')]
+    if len(named)<6: return 'too few described scenes to place arcs'
+    d=R.pj(R.text(R.llm('arcs','filmreader',MODELS['arcs']).invoke([SystemMessage(ARCS),HumanMessage(json.dumps(dict(scenes=[dict(id=s['id'],start=s['t0'],name=s['label'],what=s['film_side']) for s in named])))]))) or {}
+    ids=[s['id'] for s in scenes]; starts=[x for x in (d.get('arc_starts') or []) if x in ids]
+    if not starts or sorted(starts,key=ids.index)!=starts or len(set(starts))!=len(starts) or not 2<=len(starts)<=5: return 'arc starts came back out of order, repeated, or not between 2 and 5'
+    n=0; first=ids.index(starts[0])
+    for i,s in enumerate(scenes):
+        if s['id'] in starts: n+=1
+        s['arc']=max(n,1)          # anything before the first named start (a silent opening) belongs to arc 1
+    if not arcs_ok(scenes):
+        for s in scenes: s.pop('arc',None)
+        return 'arc numbers failed the check'
+    return None
 def read_film(srt_text,title,runtime_min=None,check=True):
     """-> {scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[...]}. Scenes whose description did not clear the check keep their time span with film_side null."""
     cues=parse(srt_text); blocks=cut(cues,runtime_min*60 if runtime_min else None)
@@ -91,4 +116,8 @@ def read_film(srt_text,title,runtime_min=None,check=True):
             scenes[-1].update(t1=clock(b['b']),secs=b['b']-R.secs(scenes[-1]['t0'])); continue
         scenes.append(dict(id=b['id'],t0=clock(b['a']),t1=clock(b['b']),secs=b['b']-b['a'],label=s.get('label') if b['cues'] else None,ref=s.get('ref') if b['cues'] else None,
                            film_side=s.get('film_side') if b['cues'] else None,source='dialogue' if b['cues'] else 'silence'))
-    return dict(film=title,scenes=scenes,cues=len(cues),withheld=withheld)
+    try: why=add_arcs(scenes)
+    except Exception as e:
+        for s in scenes: s.pop('arc',None)
+        why='arc pass failed: '+str(e)[:80]
+    return dict(film=title,scenes=scenes,cues=len(cues),withheld=withheld,arcs=None if why else max(s['arc'] for s in scenes),arcs_note=why)

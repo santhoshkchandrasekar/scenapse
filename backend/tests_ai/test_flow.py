@@ -62,6 +62,9 @@ if pb:
     print(json.dumps({k: pb[k] for k in ("head", "rack_line", "withheld", "notes")}, indent=1)[:900])
     for b in pb["beats"]: print("   BEAT", b["t"], b["kind"], b["scene"], "|", b["line"], "|", b["words"])
     print("   readings", [(x["label"], x["reading"]["line"]) for x in pb["scenes"] if x["reading"]])
+    print("   arcs", [(x["n"], x["scene_ids"]) for x in pb["arcs"] or []])
+    assert pb["arcs"] and all(x.get("arc") for x in pb["scenes"]), "the library map names arcs, so playback must carry them"
+    assert [i for x in pb["arcs"] for i in x["scene_ids"]] == [x["id"] for x in pb["scenes"]]
 cas = c.get(f"/api/watches/{wid}/cassette", headers=H).json()
 print("cassette playback format:", (cas.get("playback") or {}).get("format"), "spoken:", (cas["record"].get("spoken") or {}).get("from"), len((cas["record"].get("spoken") or {}).get("answers", [])))
 ev = c.get("/v1/events?after=0", headers=H).json()["events"]

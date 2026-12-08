@@ -8,6 +8,7 @@ from langchain_core.messages import SystemMessage,HumanMessage
 from langgraph.graph import StateGraph,START,END
 from langgraph.prebuilt import create_react_agent
 import reelview_graph as R
+import voice_gate as V
 W,SC,EV=R.W,R.SC,R.EV
 MODELS=dict(classify=('gemini','gemini-3.5-flash-lite'),lookup=('openai','gpt-6.2-sol'),compare=('openai','gpt-6.2-astra'),open=('openai','gpt-6.2-astra'),reader=('gemini','gemini-3.8-flash'))
 CLASSIFY=open(os.path.join(EV,'prompts','classify.md')).read()
@@ -48,7 +49,7 @@ When to do what
 
 Voice (the viewer reads this; lines that break it are sent back)
 - A reviewer's voice: the film is the subject and acts on the viewer (held, kept, caught, reached, lost you, let you drift). Name the scene by what happens in it.
-- The measurement goes in stat and unit (a duration, a count or a film-clock time; never a percent or a pulse rate). Keep sensor words and digits out of `line`: moved, shifted, still, seat, pulse, heart, reading, body, record, seconds, minutes, bpm. Exception: you may say "you changed position" when a seat shift is the point.
+- The measurement goes in stat and unit (stat = a duration with its time unit, a count or a film-clock time; unit = two or three plain words naming the place or the thing counted, such as "the battle", "films", "Syncs each"; never a percent, a pulse rate, or a measuring word like duration, stillness, movement, response). Keep sensor words and digits out of `line`: moved, shifted, still, seat, pulse, heart, reading, body, record, seconds, minutes, bpm. Exception: you may say "you changed position" when a seat shift is the point.
 - Certainty matches evidence. Where the record and their words agree, say it plainly. Where only the record speaks, do not claim what they felt; ask, or offer two things on screen it could have been. A peak that came with a seat shift is never credited to the film; say so if asked about peaks.
 - No first person (no I, we, my). No labels of the person, no advice, no comparison with other people, no scores.
 - Their exact words in straight quote marks or not at all.
@@ -77,6 +78,7 @@ def review(st):
     if m: iss.append(f'code: measurement word in the line: "{m.group(0)}"')
     if re.search(r"\b(I|I'm|we|me|my|our)\b",R.nq(line)): iss.append('code: first person')
     if re.search(r'percent|%|bpm|beats per',str(o.get('stat'))+' '+str(o.get('unit')),re.I): iss.append('code: the tag must be a duration, a count or a film-clock time')
+    iss+=['code: '+x for x in V.check_tag(o.get('stat'),o.get('unit'))]
     if o.get('action')=='decline' and o.get('proof'): iss.append('code: proof must be empty on a decline')
     if o.get('action')!='decline' and not o.get('proof'): iss.append('code: an answer needs proof scene ids')
     for q in re.findall(r'"([^"]+)"',line):

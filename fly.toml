@@ -23,7 +23,7 @@ swap_size_mb = 512
 [mounts]
   source = "scenapse_data"
   destination = "/data"
-  initial_size = "1gb"
+  initial_size = "3gb"
   snapshot_retention = 14   # Fly snapshots the volume every day; keep two weeks
 
 [[vm]]

@@ -41,10 +41,29 @@
     if (!box) { box = document.createElement("div"); box.className = "live-hint"; row.querySelector("span:nth-child(2)").appendChild(box); }
     box.textContent = ""; nodes.forEach(function (n) { box.appendChild(n); });
   }
-  function p(t) { var e = document.createElement("small"); e.style.display = "block"; e.style.marginTop = "6px"; e.textContent = t; return e; }
+  // A span, not a small: the landing page hides every small inside a gadget row, and these lines must be read.
+  function p(t) { var e = document.createElement("span"); e.className = "live-line"; e.textContent = t; return e; }
+  function link(url, text) { var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
+  function openTab(url) { var a = link(url, ""); a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); }
+  function onPhone() { try { return matchMedia("(pointer:coarse)").matches || innerWidth <= 860; } catch (e) { return innerWidth <= 860; } }
+  // The page's own QR tile (#qrx) gets the real code: one QR on the page, never a second picture.
+  function qrInto(url) {
+    var box = document.getElementById("qrx"), tile = box && box.querySelector(".qrx-tile");
+    if (!tile) return false;
+    fetch(API + "/api/qr.svg?d=" + encodeURIComponent(url)).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) {
+      var svg = new DOMParser().parseFromString(t, "image/svg+xml").documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== "svg") return;
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      tile.textContent = ""; tile.appendChild(document.importNode(svg, true));
+      box.setAttribute("aria-label", "QR code for " + url);
+    }).catch(function () {});
+    box.classList.add("on");
+    var b = document.querySelector("[data-qrrow]"); if (b) b.setAttribute("aria-expanded", "true");
+    return true;
+  }
 
   var css = document.createElement("style");
-  css.textContent = ".live-hint img{display:block;width:132px;height:132px;margin-top:8px;border-radius:8px;background:#fff;padding:6px}.live-hint code{font:500 .78rem/1.3 'Space Mono',monospace;word-break:break-all}";
+  css.textContent = ".live-hint img{display:block;width:132px;height:132px;margin-top:8px;border-radius:8px;background:#fff;padding:6px}.live-hint code{font:500 .78rem/1.3 'Space Mono',monospace;word-break:break-all}.live-hint .live-line{display:block;margin-top:6px;font-size:.8rem;line-height:1.35;opacity:.78}.live-hint a{color:inherit;text-decoration:underline;text-underline-offset:2px}";
   document.head.appendChild(css);
 
   // ---- inside the Scenapse phone app (Dec 7): the app's welcome screen opens this page in a frame as /?app=1
@@ -93,22 +112,38 @@
       if (tok) startPolling();
       appStart();
     },
-    signup: function (b) { b.device = "web"; return call("/api/signup", b).then(function (d) { keep(d.token); startPolling(); appPhoneToken(b.viewer_name || b.watcher_name, b.password); return d; }); },
+    // A new account starts clean: nothing the last account's devices checked in carries over.
+    signup: function (b) { b.device = "web"; return call("/api/signup", b).then(function (d) { keep(d.token); seen = {}; appPhone = false; startPolling(); appPhoneToken(b.viewer_name || b.watcher_name, b.password); return d; }); },
     signin: function (who, pw) { return call("/api/signin", { who: who, password: pw, device: "web" }).then(function (d) { keep(d.token); return d; }); },
     taste: function (t) { if (tok) call("/api/me/taste", t).catch(function () {}); },
     skip: function (k) { if (tok) call("/api/devices/skip", { device: k }).catch(function () {}); },
     get: function (k, row) {
       startPolling();
       if (k === "phone") {
-        var url = API + "/record";
-        var img = document.createElement("img"); img.alt = "QR code for " + url; img.src = API + "/api/qr.svg?d=" + encodeURIComponent(url);
-        var c = document.createElement("code"); c.textContent = url;
-        var nodes = [p("Scan with your phone's camera, or open:"), c, img];
-        if (!/^https:/.test(API)) nodes.push(p("Phones only allow motion sensors over https. Open this page through the https tunnel address (see README)."));
-        hint(row, nodes);
+        // The phone app comes from this site's download page, which picks the right file for the device (get_api.py).
+        var url = API + "/get", line = document.createElement("span");
+        line.className = "live-line";
+        if (onPhone()) {
+          openTab(url);
+          line.appendChild(document.createTextNode("The download page opened in a new tab. Not there? "));
+          line.appendChild(link(url, "Get the app"));
+          line.appendChild(document.createTextNode(". Sign in on the app and this row stamps itself."));
+        } else {
+          qrInto(url);
+          line.appendChild(document.createTextNode("Scan the code with your phone, or open "));
+          line.appendChild(link(url, url.replace(/^https?:\/\//, "")));
+          line.appendChild(document.createTextNode(" on it. Sign in on the app and this row stamps itself."));
+        }
+        hint(row, [line]);
       } else if (k === "ext") {
-        var a = document.createElement("a"); a.href = API + "/download/extension.zip"; a.click();
-        hint(row, [p("Unzip it, open chrome://extensions, turn on Developer mode, press Load unpacked and pick the folder. Then sign in from the Scenapse button in the toolbar.")]);
+        // The extension page has the download and the four steps to load it: a bare zip says nothing.
+        var eu = API + "/get/extension", el2 = document.createElement("span");
+        el2.className = "live-line";
+        openTab(eu);
+        el2.appendChild(document.createTextNode("The extension page opened in a new tab with the steps. Not there? "));
+        el2.appendChild(link(eu, "Add the extension"));
+        el2.appendChild(document.createTextNode(". Sign in from its toolbar button and this row stamps itself."));
+        hint(row, [el2]);
       } else if (k === "watch") {
         if (window.scenapseSkip) window.scenapseSkip("watch");
         row.querySelector("small").textContent = "The watch app is not built yet. Skipped for now.";

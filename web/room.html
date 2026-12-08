@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="shared/guard.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
+<script src="shared/guard.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
@@ -1304,7 +1304,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
         <a class="sc-btn crq sm" id="rcrq" href="house.html#booth" aria-label="Critique, ask about your Rack"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
         <div class="rslot" id="rslot"></div>
       </div>
-      <p class="sc-insight insight"><span class="ins-ic" data-ic="ask" aria-hidden="true"></span><span class="ins-t" data-stat="10" data-unit="minutes each, your 2 longest still stretches" data-line="Practice in Whiplash and Brendan in Sing Street.">10 minutes without a twitch, twice.</span></p>
+      <p class="sc-insight insight"><span class="ins-ic" data-ic="ask" aria-hidden="true"></span><span class="ins-t" data-stat="10" data-unit="minutes each, your 2 longest still stretches" data-line="Practice in Whiplash and Brendan in Sing Street.">Practice in Whiplash and Brendan in Sing Street.</span></p>
       <div class="rackrow">
         <div class="rack" id="rack" role="group" aria-label="Cassettes"></div>
         <div class="deckcol" id="deckcol"><aside class="rdeck" id="rdeck" aria-label="Cassette preview">
@@ -1799,7 +1799,7 @@ function sUnseal(){
  C.querySelector("#ulater").onclick=close;
  C.querySelector("#uns").onclick=()=>{close();pull(0)}}
 
-document.getElementById("fxb").onclick=close;
+document.getElementById("fxb").onclick=()=>{close();const u=window.__scWireBack;if(u){window.__scWireBack=null;(window.__scNav||(x=>{location.href=x}))(u)}};
 document.addEventListener("keydown",e=>{if(e.code==="Escape"&&!F.hidden)close()});
 document.querySelectorAll(".kas").forEach(k=>k.onclick=()=>open(k.querySelector(".kt").textContent));
 window.scenapseFlow={open,go:s=>{if(F.hidden)open("Sinners");go(s)},set:o=>Object.assign(S,o)};
@@ -1812,7 +1812,7 @@ window.scenapseFlow={open,go:s=>{if(F.hidden)open("Sinners");go(s)},set:o=>Objec
 <script src="shared/reelmini.js"></script>
 <script src="shared/palette.js"></script>
 <script src="shared/watches.js"></script>
-<script src="shared/live.js"></script>
+<script src="shared/live.js"></script><script src="shared/live-lines.js"></script>
 <script src="shared/wirewatch.js"></script>
 <script>
 /* Scenapse full build v1, Room additions (integration thread). Runs after the Room's own script. */
@@ -2170,7 +2170,7 @@ function route(){
   if(h==="explore"){location.replace("cassette.html#filmx-explore");return}
   if((m=h.match(/^open[-=]([a-z0-9]+)/))){location.replace("cassette.html#"+m[1]);return}
   if(h==="splice"&&window.scenapseFlow){scenapseFlow.open("Sinners");scenapseFlow.set({circuit:true});scenapseFlow.go("who");return}
-  if((m=h.match(/^wire[-=](.+)$/))){if(window.ScenapseWatch&&ScenapseWatch.open(m[1]))return;if(window.scenapseFlow)scenapseFlow.open(CALLS[m[1]]||m[1]);return}
+  if((m=h.match(/^wire[-=](.+)$/))){try{if(!route.seen&&window.ScenapseKit&&ScenapseKit.back().page==="booth")window.__scWireBack="house.html#call"}catch(e){}route.seen=1;if(window.ScenapseWatch&&ScenapseWatch.open(m[1]))return;if(window.scenapseFlow)scenapseFlow.open(CALLS[m[1]]||m[1]);return}
 }
 /* WIRE up on a blank cassette opens the live Watch, grown out of that cassette */
 if(window.ScenapseWatch)document.querySelectorAll(".kas").forEach(k=>{const old=k.onclick;k.onclick=e=>{const t=k.querySelector(".kt").textContent;if(!ScenapseWatch.open(t,{from:k})&&old)old.call(k,e)}});

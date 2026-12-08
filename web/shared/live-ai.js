@@ -1,0 +1,197 @@
+/* Scenapse live AI: the agents' lines in V3's AI places, for a signed-in viewer (shared/live.js is on).
+   Contract: backend/AI.md. Three rules it keeps:
+     - a slot the server leaves empty stays empty (never sample text: it would read as the viewer's own);
+     - a withheld line is never shown, the place stays empty;
+     - every waiting status has a plain state.
+   Sample mode (no token) never reaches this file's work: it returns at once.
+   Cassette: GET /api/watches/{id}/reelview -> window.SCREEL_DATA for the Reelview engine (through ScenapseIntro.reelData),
+             Overdub -> POST /api/watches/{id}/overdub. Introspect: POST introspect/next, /answer, /end.
+   Cache: localStorage "scenapse-ai:<server>", so the cassette draws its last REelVIEW at once and corrects itself after. */
+(function (W) {
+"use strict";
+var L = W.ScenapseLive, D = document;
+if (!L || !L.server) return; /* sample mode: live.js is off */
+var KEY = "scenapse-ai:" + (L.server ? L.server() : ""), C = {};
+try { C = JSON.parse(W.localStorage.getItem(KEY) || "{}") || {}; } catch (e) { C = {}; }
+if (!C.rv) C.rv = {};
+function keep() { try { W.localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function tag(l) { return l && l.stat != null && l.stat !== "" ? String(l.stat) + (l.unit ? " " + l.unit : "") : ""; }
+function widOf(id) { var m = /^lw(\d+)$/.exec(String(id || "")); return m ? +m[1] : null; }
+function pageFilm() { var m = location.hash.slice(1).toLowerCase().match(/^([a-z0-9]+)/); return m ? m[1] : ""; }
+function dur(min) { var h = Math.floor(min / 60), m = Math.round(min % 60); return h ? h + " h " + m + " min" : m + " min"; }
+
+/* ---------- the REelVIEW as the Reelview engine reads it ---------- */
+function reelData(id) {
+ var wid = widOf(id), e = wid && C.rv[wid], pb = e && e.pb, RMi = W.ReelMini, F = RMi && RMi.film ? RMi.film(id) : null, r = L.rec ? L.rec(id) : null;
+ if (!pb || !F || !F.B) return null;
+ var min = F.min, title = (pb.film && pb.film.title) || (r && r.t) || "";
+ var sceneOf = {}; (pb.scenes || []).forEach(function (s) { sceneOf[s.id] = s; });
+ var beats = (pb.beats || []).filter(function (b) { return b.at_s < min * 60 - 20; }).map(function (b) {
+  return { t: b.t, why: esc(tag(b)), q: b.kind === "quoted" && b.words ? esc(b.words) : undefined, guess: b.kind === "quoted" ? undefined : "Left unsaid", v: esc(b.line || ""), k: "Scene view", oid: b.overdub ? b.id : null, sid: b.scene_id };
+ });
+ var scenes = (pb.scenes || []).map(function (s) {
+  var rd = s.reading, ub = (pb.beats || []).filter(function (b) { return b.scene_id === s.id && b.overdub; })[0];
+  var said = (pb.spoken || []).filter(function (x) { return x.scene_id === s.id && x.words; }).map(function (x) { return x.words; });
+  var bl = (pb.beats || []).filter(function (b) { return b.scene_id === s.id && b.line; })[0], ln = rd || bl || null;
+  var quoted = (pb.beats || []).filter(function (b) { return b.scene_id === s.id && b.words; }).map(function (b) { return b.words; });
+  return { t: s.t, n: esc(s.label || ""), v: esc(s.film_side || ""), r: ln ? esc(ln.line || "") + (tag(ln) ? " · " + esc(tag(ln)) : "") : "", oid: rd && rd.overdub ? rd.id : ub ? ub.id : null,
+   od: said.filter(function (x) { return quoted.indexOf(x) < 0; }) };
+ });
+ if (!scenes.length) return null;
+ var n = scenes.length, cut = function (f) { var s = (pb.scenes || [])[Math.max(1, Math.min(n - 1, Math.round(n * f)))]; return s ? s.t0_s / 60 : min * f; };
+ /* the film's own arcs when the scene map names them (n is the film's number: never renumbered, one arc is never cut further); otherwise the cut at 30% and 70% */
+ var pt = function (t) { var a = String(t).split(":").map(Number); return a.length === 3 ? a[0] * 3600 + a[1] * 60 + a[2] : a[0] * 60 + (a[1] || 0); };
+ var arcs = [cut(.3), cut(.7)], arcAt = null;
+ if (pb.arcs && pb.arcs.length) {
+  arcAt = {};
+  var starts = pb.arcs.map(function (a) { var s = sceneOf[(a.scene_ids || [])[0]], ts = s ? pt(s.t) : Math.round(a.t0_s || 0); arcAt[ts] = a.n; return ts; });
+  arcs = starts.slice(1).map(function (x) { return x / 60; });
+ }
+ var notes = (pb.notes || []).map(esc).join(" · ");
+ var bill = '<p class="bb"><span>Scenapse</span> <i>presents</i> <span>your Watch</span> <i>of</i> <span>&ldquo;' + esc(title) + '&rdquo;</span></p>' +
+  '<p class="bb"><i>movement<br>by</i> <span>your phone</span> ' + (r && r.worn !== false ? '<i>pulse<br>by</i> <span>your smartwatch</span> ' : "") + '<i>words<br>by</i> <span>you</span> <i>views<br>by</i> <span>Scenapse</span></p>' +
+  '<p class="bb"><span>' + n + '</span> <i>scenes</i> <span>' + beats.length + '</span> <i>beats</i> <i>running<br>time</i> <span>' + esc(dur(min)) + '</span></p>' +
+  '<p class="bdate">Now playing in your Room</p>' + (notes ? '<p class="fine">' + notes + "</p>" : "");
+ return { id: id, live: true, wid: wid, version: pb.version, head: pb.head && pb.head.line ? esc(pb.head.line) : "", title: esc(title), min: min, arcs: arcs, arcAt: arcAt,
+  mv: F.B.mv.slice(), pu: F.B.pu.slice(), beats: beats, scenes: scenes, bill: bill, counts: n + " scenes · " + beats.length + " beats · " + dur(min) + (notes ? " · " + notes : ""),
+  overdub: function (sc, words) { return overdub(wid, sc && sc.oid, words); } };
+}
+
+/* ---------- the server's REelVIEW: fetch, keep, and show the waiting states ---------- */
+var WAIT = { reading_film: "Reading the film", queued: "Writing your REelVIEW", running: "Writing your REelVIEW", updating: "Writing your REelVIEW" };
+var PLAIN = { no_scenes: "No scene map for this film yet", no_body: "Nothing was recorded", no_recorded_scenes: "Nothing was recorded" };
+var pollT = 0, last = null;
+function stateHTML(v) {
+ var s = v.status;
+ if (WAIT[s]) return '<p class="rv-need big lai-wait" role="status">' + WAIT[s] + "<i></i><i></i><i></i></p>";
+ if (PLAIN[s]) return '<p class="rv-need big">' + PLAIN[s] + "</p>";
+ if (s === "failed") return '<p class="rv-need big">The REelVIEW could not be written.</p><p><button type="button" class="sc-btn lai-again">Try again</button></p>';
+ if (s === "none") return '<p class="rv-need big">' + esc(v.error || "No REelVIEW yet.") + '</p><p><button type="button" class="sc-btn lai-again">Write my REelVIEW</button></p>';
+ if (s === "off" || s === "recording") return "";
+ return null; /* waiting_introspect keeps the page's own "Complete Introspect" line */
+}
+function paint(v) {
+ var box = D.querySelector("#sec-r .rv-none, .rv-none"); if (!box) return;
+ var h = stateHTML(v); if (h === null || box.__lai === h) return;
+ box.__lai = h; box.innerHTML = h;
+ var b = box.querySelector(".lai-again");
+ if (b) b.onclick = function () { b.disabled = true; L.api("/api/watches/" + v.watch_id + "/reelview", { method: "POST" }).then(function () { check(v.watch_id); }, function (e) { box.__lai = ""; box.innerHTML = '<p class="rv-need big">' + esc(e.message) + "</p>"; }); };
+}
+function busyTyping() { var a = D.activeElement; return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !!a.value; }
+function check(wid) {
+ clearTimeout(pollT);
+ return L.api("/api/watches/" + wid + "/reelview").then(function (v) {
+  last = v;
+  var e = C.rv[wid], had = e && e.pb ? e.pb.version : null, pb = v.playback;
+  if (pb) { C.rv[wid] = { v: pb.version, st: v.status, pb: pb }; keep(); }
+  else if (e && (v.status === "no_scenes" || v.status === "none")) { delete C.rv[wid]; keep(); }
+  var shown = W.SCREEL_DATA && W.SCREEL_DATA.live && W.SCREEL_DATA.wid === wid ? W.SCREEL_DATA.version : null;
+  if (pb && shown !== pb.version && pageFilm() === "lw" + wid) {
+   var k = "scenapse-ai-rl", mark = wid + ":" + pb.version, seen = "";
+   try { seen = W.sessionStorage.getItem(k) || ""; } catch (x) {}
+   if (seen !== mark && !busyTyping()) { try { W.sessionStorage.setItem(k, mark); } catch (x) {} location.reload(); return v; }
+  }
+  if (!pb) paint(v);
+  var s = v.status, wait = WAIT[s] ? 4000 : s === "waiting_introspect" ? 9000 : s === "partial" && v.retry_at_ms ? Math.max(5000, Math.min(600000, v.retry_at_ms - Date.now() + 4000)) : 0;
+  if (wait && !D.hidden) pollT = setTimeout(function () { check(wid); }, wait);
+  return v;
+ }, function () { pollT = setTimeout(function () { check(wid); }, 15000); });
+}
+function overdub(wid, lineId, words) {
+ if (!wid || !lineId || !words) return Promise.resolve(null);
+ return L.api("/api/watches/" + wid + "/overdub", { json: { line_id: lineId, words: words } }).then(function (r) { setTimeout(function () { check(wid); }, 2500); return r; }, function () { return null; });
+}
+
+/* ---------- the Introspect: the server's questions, one at a time ---------- */
+var MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>';
+var SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+var CSS = ".lai-wait i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;opacity:.25;animation:laid 1.2s ease-in-out infinite}.lai-wait i:nth-child(2){animation-delay:.2s}.lai-wait i:nth-child(3){animation-delay:.4s}@keyframes laid{0%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.lai-wait i{animation:none;opacity:.6}}.lai-note{margin:0;font:400 15px/1.45 var(--body);color:var(--mut);text-align:center}";
+function css() { if (D.getElementById("lai-css")) return; var st = D.createElement("style"); st.id = "lai-css"; st.textContent = CSS; D.head.appendChild(st); }
+function introspect(o, wid, M, I) {
+ var host = o.host, S = null, sending = false, rec = null, listening = false, pt = 0, err = "";
+ css();
+ /* the Introspect's own styles live inside its mount: draw it once off the page so they are there */
+ try { if (!D.getElementById("in-css")) M.call(I, { host: D.createElement("div"), id: o.id, redraw: function () { return null; }, done: function () {} }); } catch (e) {}
+ var base = "/api/watches/" + wid + "/introspect";
+ function over() { return !!S && (S.done || S.status === "done" || S.status === "skipped"); }
+ function log() {
+  var t = (S && S.turns || []).filter(function (x) { return x.answered; });
+  if (!t.length) return "";
+  return '<ol class="in-log" aria-label="What you said">' + t.map(function (x) {
+   return x.answer ? "<li><time></time><div><q>" + esc(x.answer) + "</q>" + (x.about ? "<small>" + esc(x.about) + "</small>" : "") + "</div></li>" : '<li class="none"><time></time><div><small>Nothing said' + (x.about ? " · " + esc(x.about) : "") + "</small></div></li>";
+  }).reverse().join("") + "</ol>";
+ }
+ function draw(sw) {
+  var t = S && S.turn, n = S ? S.of_at_most || 5 : 5, at = t ? t.n : S ? (S.turns || []).length + 1 : 1, dots = "", i;
+  for (i = 1; i <= n; i++) dots += '<i class="' + (i < at ? "on" : i === at ? "cur" : "") + '"></i>';
+  var h;
+  if (err) h = '<div class="in-q"><p class="lai-note" role="alert">' + esc(err) + "</p></div>";
+  else if (!S) h = '<div class="in-q"><p class="lai-note lai-wait" role="status">Opening the Introspect<i></i><i></i><i></i></p></div>';
+  else if (S.status === "off" || S.ai === "off") h = '<div class="in-q"><p class="lai-note">The Introspect is not available right now.</p></div>';
+  else if (over()) h = '<div class="in-q"><span class="in-k">Side A · ' + (S.status === "skipped" ? "skipped" : "recorded") + '</span><h3 class="in-h">' + (S.status === "skipped" ? "No words on this one." : "Your words are on the reel.") + '</h3></div><div class="in-end"><button type="button" class="sc-btn in-go">Retrospect</button></div>';
+  else if (!t || t.answered) h = '<div class="in-dots" role="img" aria-label="Question ' + at + '">' + dots + '</div><div class="in-q"><p class="lai-note lai-wait" role="status">Thinking of the next question<i></i><i></i><i></i></p></div>';
+  else h = '<div class="in-dots" role="img" aria-label="Question ' + t.n + " of at most " + n + '">' + dots + "</div>" +
+   '<div class="in-q' + (sw ? " sw" : "") + '" aria-live="polite">' + (t.about ? '<span class="in-k">' + esc(t.about) + "</span>" : "") + '<h3 class="in-h">' + esc(t.question) + "</h3></div>" +
+   '<div class="in-bar"><button type="button" class="in-mic" aria-label="Speak" aria-pressed="false">' + MIC + '</button><input type="text" autocomplete="off" maxlength="2000" placeholder="Say it, or type" aria-label="Your answer"><button type="button" class="in-send" aria-label="Send" disabled>' + SEND + "</button></div>" +
+   '<div class="in-row"><span class="in-hint" role="status"></span><button type="button" class="in-skip">' + (t.n === 1 ? "Skip the Introspect" : "Skip") + "</button></div>";
+  host.innerHTML = '<div class="in">' + h + log() + "</div>";
+  var inp = host.querySelector("input"), send = host.querySelector(".in-send"), mic = host.querySelector(".in-mic"), skip = host.querySelector(".in-skip"), goB = host.querySelector(".in-go");
+  if (inp) {
+   inp.oninput = function () { send.disabled = !inp.value.trim(); };
+   inp.onkeydown = function (e) { if (e.key === "Enter" && inp.value.trim()) answer(inp.value.trim()); };
+   send.onclick = function () { if (inp.value.trim()) answer(inp.value.trim()); };
+   mic.onclick = function () { listening ? stopMic() : startMic(inp, mic, send); };
+   /* no speech recognition here (some in-app browsers): the mic is not offered, typing stays */
+   if (!(W.SpeechRecognition || W.webkitSpeechRecognition)) { mic.style.display = "none"; inp.placeholder = "Type your answer"; inp.style.paddingLeft = "20px"; }
+  }
+  if (skip) skip.onclick = function () { if (t && t.n === 1) end(true); else answer(""); };
+  if (goB) goB.onclick = function () { if (o.done) o.done(); };
+ }
+ function hint(t) { var h = host.querySelector(".in-hint"); if (h) h.textContent = t || ""; }
+ function take(s) { S = s; err = ""; draw(true); clearTimeout(pt); if (!over() && S.status !== "off" && (!S.turn || S.turn.answered)) pt = setTimeout(poll, 2500); if (over()) setTimeout(function () { check(wid); }, 1500); }
+ function fail(e) { sending = false; if (e && e.status === 409) { err = "The Watch is still running."; draw(); } else if (e && (e.status === 429 || e.status === 503)) { err = e.message; draw(); } else { hint("That did not go through. Try again."); var b = host.querySelector(".in-send"), i = host.querySelector("input"); if (b && i) b.disabled = !i.value.trim(); } }
+ function poll() { L.api(base).then(take, function () { pt = setTimeout(poll, 6000); }); }
+ function answer(text) {
+  if (sending || !S || !S.turn) return; sending = true; stopMic();
+  var n = S.turn.n; S.turn.answered = true; S.turn.answer = text; draw();
+  L.api(base + "/answer", { json: { n: n, answer: text, declined: !text } }).then(function (s) { sending = false; take(s); }, function (e) { S.turn.answered = false; draw(); var i = host.querySelector("input"); if (i) { i.value = text; } fail(e); });
+ }
+ function end(skipped) { if (sending) return; sending = true; L.api(base + "/end", { json: { skipped: !!skipped } }).then(function (s) { sending = false; take(s); }, fail); }
+ function startMic(inp, mic, send) {
+  var SR = W.SpeechRecognition || W.webkitSpeechRecognition;
+  if (!SR) { hint("No mic in this browser. Type instead."); return; }
+  try {
+   rec = new SR(); rec.lang = document.documentElement.lang || navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
+   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); };
+   rec.onerror = function (e) { hint(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The mic is blocked here. Type instead." : e.error === "no-speech" ? "Nothing heard. Try again, or type." : "The mic did not work. Type instead."); };
+   rec.onend = function () { listening = false; mic.classList.remove("live"); mic.setAttribute("aria-pressed", "false"); var h = host.querySelector(".in-hint"); if (h && h.textContent === "Listening") hint(""); };
+   rec.start(); listening = true; mic.classList.add("live"); mic.setAttribute("aria-pressed", "true"); hint("Listening");
+  } catch (e) { hint("The mic did not work. Type instead."); }
+ }
+ function stopMic() { if (rec && listening) try { rec.stop(); } catch (e) {} listening = false; }
+ draw();
+ L.ready(function () {
+  L.api(base).then(function (s) { if (s.status === "not_started") return L.api(base + "/next", { method: "POST" }); return s; }).then(take, function (e) { if (e && e.status === 409) { err = "The Watch is still running."; draw(); } else if (e && e.status === 404) { err = "This Watch is not on the server."; draw(); } else { err = e && e.message ? e.message : "The Introspect could not open."; draw(); } });
+ });
+ return { chapter: function (k) { if (k !== "i") stopMic(); }, pending: function () { return !over(); } };
+}
+
+/* ---------- take over the Introspect and the Reelview data for a server Watch ---------- */
+function hook() {
+ var I = W.ScenapseIntro; if (!I || I.__lai) return;
+ var M = I.mount, RD = I.reelData;
+ I.reelData = function (id) { return widOf(id) ? reelData(id) : RD.apply(I, arguments); };
+ I.mount = function (o) {
+  var wid = o && widOf(o.id), r = wid && L.rec ? L.rec(o.id) : null;
+  if (!wid || !o.host || (r && r.live && r.live.splice) || /[?&]splice=/.test(location.search)) return M.apply(I, arguments);
+  return introspect(o, wid, M, I);
+ };
+ I.__lai = 1;
+}
+hook();
+var here = widOf(pageFilm());
+if (here && /cassette\.html/.test(location.pathname)) L.ready(function () { css(); check(here); });
+D.addEventListener("visibilitychange", function () { if (!D.hidden && here && last && (WAIT[last.status] || last.status === "waiting_introspect")) check(here); });
+W.ScenapseLiveAI = { reelData: reelData, check: check, overdub: overdub, tag: tag };
+})(window);

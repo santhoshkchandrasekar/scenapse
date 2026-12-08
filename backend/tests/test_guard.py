@@ -173,3 +173,11 @@ def test_ai_dollar_ceiling_stops_new_work_for_everyone():
         assert "today" in S.check_cap(con, vid, "booth")
     h = c.get("/api/health/deep").json()
     assert h["checks"]["ai_today"]["usd_known"] == 2.6 and "ai_budget" in h["warnings"]
+
+
+def test_uptime_monitors_ask_with_head_and_get_the_same_verdict():
+    c, _ = make()
+    assert c.head("/api/health").status_code == 200
+    assert c.head("/api/health/deep").status_code == 200          # was 404: the first real monitor reported the site down
+    c, _ = make(landing=False)
+    assert c.head("/api/health/deep").status_code == 503

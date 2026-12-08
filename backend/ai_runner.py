@@ -25,7 +25,7 @@ log = logging.getLogger("scenapse.ai")
 AGENTS = Path(os.environ.get("SCENAPSE_AGENTS") or (core.HERE.parent / "ai" / "agents"))
 IDLE_S = int(os.environ.get("SCENAPSE_AI_IDLE_S", "600"))
 MAX_INTERACTIVE, MAX_BATCH = 3, 2
-TIMEOUT_S = {"reelview": 480, "booth": 200, "introspect": 120, "rack_line": 200, "splice_lines": 200, "film_reader": 900,
+TIMEOUT_S = {"reelview": 900, "booth": 200, "introspect": 120, "rack_line": 200, "splice_lines": 200, "film_reader": 900,
              "mixtapes": 120, "pencil_call": 120}
 PAUSE_S = 600
 SCAN_S = 60                     # how often the scans look for work nobody asked for yet (a film that needs its scene map)

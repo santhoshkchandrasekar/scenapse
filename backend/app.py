@@ -959,7 +959,12 @@ LIVE_HOOKS = [
     ('$("inErr").textContent="";enter(false,w.value.trim())});',
      '$("inErr").textContent="";if(LV){LV.signin(w.value.trim(),p.value).then(function(){enter(false,w.value.trim())},function(er){$("inErr").textContent=er.message})}else enter(false,w.value.trim())});'),
     ('  $("upF").addEventListener("submit",function(e){e.preventDefault();if(valid())go(1)});',
-     '  function made(){if(!LV||LV.token())return Promise.resolve();return LV.signup({name:$("upName").value.trim(),watcher_name:$("upWho").value.trim(),email:$("upMail").value.trim(),password:$("upPw").value}).catch(function(er){$("upErr").textContent=er.message;throw er})}\n'
+     # made(): the account is made once per ViewerName typed into this counter. A web token already in the tab (someone
+     # signed in here earlier) must not stand in for the new person, so the test is the name this counter made, not the token.
+     # fresh(): a new account starts with untouched gadget rows, never the last person's stamps.
+     '  var rows0={},madeWho="";["phone","ext","watch"].forEach(function(k){var r=tk.querySelector(\'.dev-r[data-dev="\'+k+\'"]\');if(r)rows0[k]=r.innerHTML});\n'
+     '  function fresh(){timers.forEach(clearTimeout);timers=[];["phone","ext","watch"].forEach(function(k){dev[k]=0;var r=row(k);if(r&&rows0[k]!=null){r.innerHTML=rows0[k];r.classList.remove("ready","skip")}});$("pvStamp").classList.remove("in");var q=$("qrx");if(q)q.classList.remove("on");paint()}\n'
+     '  function made(){var w=$("upWho").value.trim();if(!LV||madeWho===w)return Promise.resolve();return LV.signup({name:$("upName").value.trim(),watcher_name:w,email:$("upMail").value.trim(),password:$("upPw").value}).then(function(d){madeWho=w;fresh();return d}).catch(function(er){$("upErr").textContent=er.message;throw er})}\n'
      '  function toTaste(){if(valid())made().then(function(){go(1)},function(){})}\n'
      '  function saveTaste(){if(LV)LV.taste({genres:picked("gGen"),where:picked("gOn"),gadgets:picked("gGad")})}\n'
      '  $("upF").addEventListener("submit",function(e){e.preventDefault();toTaste()});'),

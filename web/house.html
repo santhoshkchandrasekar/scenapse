@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="shared/guard.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
+<script src="shared/guard.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bagnard-sans.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/big-shoulders-display.woff2">
@@ -919,7 +919,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 </main>
 <script src="shared/appbar.js"></script>
 <script src="shared/kit.js"></script>
-<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><!-- kit.js: i popovers and Back origin -->
+<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
 <script>
 /* Scenapse Reels for the House and the Booth.
    The spiral is the Reelview's own: r = 50 + 49·θ/2π, three turns, starting at the top,
@@ -1586,6 +1586,10 @@ const W_rise=()=>({head:"Caravan, in Whiplash.",sub:"The end of La La Land draws
 const W_ahead=()=>({head:"Five years later, in La La Land.",sub:"You were up at 1:50, 6 minutes before the World.",
  rows:[wd("lalaland",108,112,"you first · the World 6 min later")],ev:{stat:"6",unit:"minutes before the World, in La La Land",line:"Five years later, at 1:50."}});
 
+/* live Booth (shared/live-booth.js): a signed-in viewer with real Watches asks the server; null keeps every line below the sample */
+const LB=window.ScenapseLiveBooth&&window.ScenapseLiveBooth.on?window.ScenapseLiveBooth:null;
+if(LB){document.documentElement.classList.add("lb");const st=document.createElement("style");st.textContent="html.lb #b-src{display:none!important}";document.head.appendChild(st)}
+const TITLE=f=>FILMS[f]?FILMS[f].title:(LB&&LB.film(f)?LB.film(f).t:"");
 const SRC={
  rack:{ph:"CritAIque your Rack",icon:"rack",
   chips:["When do I go still?","Where did my pulse rise?","What did I say out loud?","Where did I move most?","Did I cry?"],
@@ -1657,15 +1661,16 @@ function paintChips(){const li=c=>`<li><button class="sc-chip" type="button" ari
     and the other two sources sit under "Also ask" as one card each. */
  if(matchMedia("(min-width:1101px)").matches){const N={rack:"Your Rack",splices:"Your Splices",world:"The World"},cs=chipsNow();
   h=cs.map((c,i)=>`<li class="b-qt${i===0?" b-qt1":""}"><button class="sc-chip" type="button" aria-pressed="false" data-q="${esc(c)}"${att?"":` data-k="${src}"`}><span class="b-qn" aria-hidden="true">${ic(att?"ask":SRC[src].icon)}</span><span class="b-qq">${c}</span></button></li>`).join("");
-  if(!att){h+=`<li class="b-qh" aria-hidden="true">Also ask</li>`+Object.keys(SRC).filter(k=>k!==src).map(k=>`<li class="b-qo"><button class="sc-chip" type="button" data-go="${k}"><span class="b-qi" aria-hidden="true">${ic(SRC[k].icon)}</span><span class="b-qq">${N[k]}</span><span class="b-qm">${SRC[k].chips.length} questions</span></button></li>`).join("")}}
+  if(!att&&!LB){h+=`<li class="b-qh" aria-hidden="true">Also ask</li>`+Object.keys(SRC).filter(k=>k!==src).map(k=>`<li class="b-qo"><button class="sc-chip" type="button" data-go="${k}"><span class="b-qi" aria-hidden="true">${ic(SRC[k].icon)}</span><span class="b-qq">${N[k]}</span><span class="b-qm">${SRC[k].chips.length} questions</span></button></li>`).join("")}}
  el.qs.innerHTML=h}
 /* what a question will answer, for the desk's cards (head text only; the number comes from the evidence map) */
-window.__hbPreview=(k,q)=>{const S=SRC[k];if(!S)return null;q=String(q).toLowerCase();for(const[r,f]of S.rules)if(r.test(q)){try{return f()}catch(e){return null}}return null};
+window.__hbPreview=(k,q)=>{const S=SRC[k];if(!S||LB)return null;q=String(q).toLowerCase();for(const[r,f]of S.rules)if(r.test(q)){try{return f()}catch(e){return null}}return null};
 
 /* one evidence card: the poster behind, the film's two-reel mini on it, where it was, what happened, what was said */
 const POS={whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",singstreet:"img/p-sing.jpg"};
 const hrefOf=r=>r.kind==="splice"?`#splice-${r.f}`:r.kind==="world"?`#world-${r.f}`:HREF(r.f);
 function row(r,i){
+ if(r.live&&LB)return LB.row(r,i);
  const d=`style="--d:${(i||0)*70}ms"`;
  if(r.mix!==undefined){const m=MIX[r.mix];
   return `<li class="b-ev" ${d}><a class="b-evc b-nop" href="#mix-${r.mix+1}"><span class="b-evr b-evr-c">${cassetteSvg(20+r.mix,(10+8*m.total/MAXT).toFixed(1),(10+3*m.total/MAXT).toFixed(1),SHELL[r.mix%3]).replace('class="b-csvg"','class="b-cas"')}</span><span class="b-evt"><span class="b-evf b-evm-t">${m.title}</span><span class="b-evm">${m.tracks.length} scenes \u00B7 ${TT(m.total)}</span></span></a></li>`}
@@ -1691,6 +1696,7 @@ function fill(a,q){
  lockH()}
 /* every canned answer is laid out once, off screen in time, so the sheet is as tall as the tallest from the start */
 function warm(){
+ if(LB)return;
  if(root.hidden||warmFor===innerWidth)return;warmFor=innerWidth;
  /* phones let the answer take its own height, so there is nothing to measure there */
  if(phone())return;
@@ -1721,21 +1727,22 @@ async function ask(q,show){
  markCurrent(q);if(show!==false)el.fld.value=q;
  el.form.classList.add("is-run");el.ans.classList.add("is-wait");
  let ld=el.ans.querySelector(".b-load");if(!ld){ld=document.createElement("div");ld.className="b-load";ld.setAttribute("aria-hidden","true");ld.innerHTML=skel();el.ans.appendChild(ld)}
- el.live.textContent=att?`Reading ${FILMS[att.f].title}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
- await sleep(900);if(my!==token)return;
- const a=answer(q);
+ el.live.textContent=att?`Reading ${TITLE(att.f)}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
+ let a;if(LB){a=await LB.ask(q,att?att.f:null);if(my!==token)return}else{await sleep(900);if(my!==token)return;a=answer(q)}
  fill(a,q);
  el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}
  el.ans.classList.remove("is-in");void el.ans.offsetWidth;el.ans.classList.add("is-in");
  el.live.textContent=`${a.head} ${a.sub||""}`}
-function paintFirst(){const q=chipsNow()[0];markCurrent(q);fill(answer(q),q);el.live.textContent=""}
+/* live: nothing is asked until the viewer asks (each ask is a real one), so the sheet opens on a plain invitation */
+const auto=(q,show)=>LB?paintFirst():ask(q,show);
+function paintFirst(){if(LB){markCurrent("\u0000");fill(LB.first(att?att.f:null),"");el.live.textContent="";return}const q=chipsNow()[0];markCurrent(q);fill(answer(q),q);el.live.textContent=""}
 function setSource(k,o={}){
- if(!SRC[k])return;src=k;token++;
+ if(!SRC[k]||(LB&&k!=="rack"))return;src=k;token++;
  el.segs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.src===k)));
  const S=SRC[k];detach(true);el.fld.placeholder=shortPh(S.ph);el.lbl.textContent=S.ph;el.fld.value="";el.lens.innerHTML=ic(S.icon);
  el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}hint("");
  paintChips();
- if(o.quiet)paintFirst();else ask(chipsNow()[0])}
+ if(o.quiet)paintFirst();else auto(chipsNow()[0])}
 
 NARROW.addEventListener&&NARROW.addEventListener("change",()=>{const p=att?"CritAIque it":SRC[src].ph;el.fld.placeholder=shortPh(p)});
 el.qs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go){setSource(b.dataset.go);return}const t=b.dataset.q||b.textContent,k=b.dataset.src;if(k&&k!==src){setSource(k,{quiet:true});ask(t)}else ask(t)});
@@ -1745,22 +1752,22 @@ const TAPE=["#8A1828","#6B1220","#7A1422","#9C2233"];
 const tapeIc=f=>{const c=TAPE[Math.max(0,ORDER.indexOf(f))%TAPE.length];return `<svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="4" fill="${c}"/><rect x="3" y="3" width="28" height="9" rx="2" fill="#F3E3E0"/><rect x="3" y="3" width="28" height="3" fill="#E0485A"/><rect x="10" y="14" width="14" height="5" rx="2.5" fill="#0B0506"/><circle cx="14" cy="16.5" r="1.6" fill="#FFB08E"/><circle cx="20" cy="16.5" r="1.6" fill="#FFB08E"/></svg>`};
 function paintAtt(){
  if(!att){el.att.hidden=true;el.att.innerHTML="";el.form.classList.remove("has-att");return}
- const t=FILMS[att.f].title;
+ const t=TITLE(att.f);
  el.att.innerHTML=`<span class="b-attc">${tapeIc(att.f)}<span class="b-attt">${esc(t)}</span><button class="b-attx" id="b-attx" type="button" aria-label="Remove ${esc(t)} from the Critique"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></span>`;
  el.att.hidden=false;el.form.classList.add("has-att")}
 function detach(quiet){
  if(!att)return;att=null;paintAtt();
  const S=SRC[src];el.fld.placeholder=shortPh(S.ph);el.lbl.textContent=S.ph;
- if(!quiet){token++;el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}paintChips();ask(S.chips[0],false);el.fld.focus({preventScroll:true})}}
+ if(!quiet){token++;el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}paintChips();auto(S.chips[0],false);el.fld.focus({preventScroll:true})}}
 function attach(f,fromHash){
- if(!FILMS[f]||!ORDER.includes(f))return;
+ if(LB?!LB.film(f):(!FILMS[f]||!ORDER.includes(f)))return;
  const same=att&&att.f===f;
  if(src!=="rack"){src="rack";el.segs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.src==="rack")));el.lens.innerHTML=ic("rack")}
  att={f};paintAtt();
  const ph="CritAIque it";el.fld.placeholder=shortPh(ph);el.lbl.textContent=ph;el.fld.value="";
  token++;paintChips();hint("");
  if(same&&fromHash)return;
- ask(FQ(f)[0],false)}
+ auto(FQ(f)[0],false)}
 el.att.addEventListener("click",e=>{if(e.target.closest(".b-attx"))detach()});
 el.fld.addEventListener("keydown",e=>{if(e.key==="Backspace"&&att&&!el.fld.value){detach()}});
 el.form.addEventListener("submit",e=>{e.preventDefault();const v=el.fld.value;if(v.trim()){if(matchMedia("(pointer:coarse)").matches)el.fld.blur();ask(v,false)}else el.fld.focus()});
@@ -1796,6 +1803,7 @@ addEventListener("storage",e=>{if(e.key==="scenapse-critiques"&&curAns)paintSave
 el.sv.addEventListener("click",e=>{
  const b=e.target.closest(".b-save");if(!b||b.getAttribute("aria-pressed")==="true"||!curAns||!KIT||!KIT.saveCritique)return;
  const fs=new Set();curAns.rows.forEach(r=>{if(r.mix!==undefined)MIX[r.mix].tracks.forEach(t=>fs.add(t.f));else fs.add(r.f)});
+ if(LB){[...fs].forEach(f=>{if(!/^lw\d+$/.test(f))fs.delete(f)});LB.save(curAns.askId)}
  KIT.saveCritique({q:curQ,a:curAns.head,sub:curAns.sub||"",ev:curAns.ev||null,film:filmOf(),films:[...fs],src});
  savedState(true);el.live.textContent="Saved to your Room"});
 

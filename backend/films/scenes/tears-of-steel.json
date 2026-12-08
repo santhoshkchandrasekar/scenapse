@@ -15,6 +15,7 @@
    734
   ]
  ],
+ "arcs_note": "By story, not position. Arc 1 (s1 to s3): the breakup, the wrecked city, Thom's guilt. Arc 2 (s4 to s8): the robot Celia arrives and the crew tries to reach her by restaging the breakup. Arc 3 (s9 on): the battle, Thom's plea, her answer. Credits and the after-credits scene carry arc 3 so numbers never go back.",
  "scenes": [
   {
    "id": "s1",
@@ -22,7 +23,8 @@
    "t1": "0:00:50",
    "label": "The bridge",
    "ref": "the breakup on the bridge",
-   "film_side": "Thom and Celia break up on a bridge in old Amsterdam."
+   "film_side": "Thom and Celia break up on a bridge in old Amsterdam.",
+   "arc": 1
   },
   {
    "id": "s2",
@@ -30,7 +32,8 @@
    "t1": "0:01:57",
    "label": "Future Amsterdam",
    "ref": "the first look at future Amsterdam",
-   "film_side": "A robot's memory is synced. Years later, a ship hangs over a wrecked Amsterdam, seen through a sniper's sights."
+   "film_side": "A robot's memory is synced. Years later, a ship hangs over a wrecked Amsterdam, seen through a sniper's sights.",
+   "arc": 1
   },
   {
    "id": "s3",
@@ -38,7 +41,8 @@
    "t1": "0:03:11",
    "label": "The sniper and Thom",
    "ref": "the quiet talk with the sniper",
-   "film_side": "A quiet talk between the sniper and an older Thom, who says the past was not his fault."
+   "film_side": "A quiet talk between the sniper and an older Thom, who says the past was not his fault.",
+   "arc": 1
   },
   {
    "id": "s4",
@@ -46,7 +50,8 @@
    "t1": "0:04:10",
    "label": "Robot Celia appears",
    "ref": "the scramble when robot Celia appears",
-   "film_side": "A countdown and a scramble, then the robot Celia appears and the crew spots her."
+   "film_side": "A countdown and a scramble, then the robot Celia appears and the crew spots her.",
+   "arc": 2
   },
   {
    "id": "s5",
@@ -54,7 +59,8 @@
    "t1": "0:04:52",
    "label": "Before the take",
    "ref": "the set-up before the take",
-   "film_side": "The crew gets ready for the take, with no dialogue."
+   "film_side": "The crew gets ready for the take, with no dialogue.",
+   "arc": 2
   },
   {
    "id": "s6",
@@ -62,7 +68,8 @@
    "t1": "0:06:13",
    "label": "The re-enactment",
    "ref": "the re-enactment of the breakup",
-   "film_side": "The crew restages the old breakup on the bridge to reach Celia. Thom fumbles his lines until someone calls cut."
+   "film_side": "The crew restages the old breakup on the bridge to reach Celia. Thom fumbles his lines until someone calls cut.",
+   "arc": 2
   },
   {
    "id": "s7",
@@ -70,7 +77,8 @@
    "t1": "0:06:50",
    "label": "Celia confronts Thom",
    "ref": "Celia's confrontation with Thom",
-   "film_side": "The robot Celia confronts Thom, tells him he broke her heart and threatens to crush him. He apologises."
+   "film_side": "The robot Celia confronts Thom, tells him he broke her heart and threatens to crush him. He apologises.",
+   "arc": 2
   },
   {
    "id": "s8",
@@ -78,7 +86,8 @@
    "t1": "0:07:10",
    "label": "Out of time",
    "ref": "the call that they are out of time",
-   "film_side": "The crew calls it a good ad-lib, then realises they are out of time."
+   "film_side": "The crew calls it a good ad-lib, then realises they are out of time.",
+   "arc": 2
   },
   {
    "id": "s9",
@@ -86,7 +95,8 @@
    "t1": "0:08:38",
    "label": "The battle",
    "ref": "the battle with the robots",
-   "film_side": "A battle with the robots, almost without dialogue, until someone calls to abort."
+   "film_side": "A battle with the robots, almost without dialogue, until someone calls to abort.",
+   "arc": 3
   },
   {
    "id": "s10",
@@ -94,7 +104,8 @@
    "t1": "0:09:19",
    "label": "Celia accepts",
    "ref": "the ending where Celia accepts",
-   "film_side": "Thom tells Celia the world has changed and maybe they can change too. She accepts, and her memory overwrite completes."
+   "film_side": "Thom tells Celia the world has changed and maybe they can change too. She accepts, and her memory overwrite completes.",
+   "arc": 3
   },
   {
    "id": "s11",
@@ -102,7 +113,8 @@
    "t1": "0:09:48",
    "label": "The coda",
    "ref": "the coda",
-   "film_side": "A closing exchange about the lesson to be learned."
+   "film_side": "A closing exchange about the lesson to be learned.",
+   "arc": 3
   },
   {
    "id": "s12",
@@ -111,7 +123,8 @@
    "label": "Credits",
    "ref": "the credits",
    "film_side": "The end credits.",
-   "credits": true
+   "credits": true,
+   "arc": 3
   },
   {
    "id": "s13",
@@ -119,7 +132,8 @@
    "t1": "0:12:14",
    "label": "After the credits",
    "ref": "the scene after the credits",
-   "film_side": "A short scene with robots after the credits, then black."
+   "film_side": "A short scene with robots after the credits, then black.",
+   "arc": 3
   }
  ]
 }

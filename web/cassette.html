@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="shared/guard.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
+<script src="shared/guard.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
 /* the landing sample always sits in the landing's own dark velvet, whatever the house lights are */
@@ -332,7 +332,11 @@ svg.lit .r-mark:not(.on){opacity:.28}
   .sc-bar{transition:transform .7s var(--ez)}
   .st-top{transition:transform .7s var(--ez)}
   html.imm-ui .sc-bar{transform:translateY(-112%)}
-  html.imm-ui .st-top{transform:translateY(calc(-1*var(--bar)))}
+  /* full screen keeps the way back: the bar stays where it is and only Back shows on it */
+  html.imm-ui .st-top{position:relative;z-index:3;pointer-events:none}
+  .st-top>*{transition:opacity .35s var(--ez)}
+  html.imm-ui .st-top>:not(.back){opacity:0;pointer-events:none}
+  html.imm-ui .st-top>.back{pointer-events:auto}
   html.imm-ui .xp{opacity:0;pointer-events:none;transition-delay:0s}
   html.imm-ui{overflow:hidden;overscroll-behavior:none}
   html.imm,html.imm body{height:100svh;overflow:hidden}
@@ -436,6 +440,9 @@ html.embed body:has(#stage.rv-below)>.rvx.rvx .rvx-acts .rvx-btn{flex:none;min-w
 html.embed.emb-r{--embc:0px!important}
 html.embed.emb-r #stage.rv-in:not(.rv-below) #c3d{transform:scale(var(--embz,1));transform-origin:50% var(--embo,40%)}
 @media (max-width:640px){html.embed.emb-r{--embz:1.12;--embo:46%}}
+/* short frames (small phones): wound up, the cassette moves up just far enough that its window ends above the Wind control.
+   The window's lower edge sits at 50.48vh - 31.3px + 28.9vw in this pose; the control's top is 100vh - keys - 10px - its own height. */
+@media (max-width:640px){html.embed.emb-r #stage.rv-in:not(.rv-below) #c3d{transform:translateY(min(0px,calc(49.52vh - 28.9vw - var(--ewt,66px) + 13.3px - var(--rvxh,76px)))) scale(var(--embz,1))}}
 html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx{position:fixed;left:50%;bottom:calc(var(--ewt,66px) + 10px);transform:translateX(-50%);z-index:9;margin:0;width:max-content;max-width:calc(100% - 20px);padding:8px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14),0 18px 36px -18px rgba(8,1,3,.8)}
 html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx>:not(.rvx-acts){position:absolute!important;left:0;top:0;width:100%;max-height:100%;overflow:hidden;visibility:hidden;pointer-events:none}
 html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts{margin:0;width:auto}
@@ -542,6 +549,7 @@ try{var __b=ScenapseKit.back();document.getElementById("appbar").setAttribute("d
 <script src="shared/live.js"></script>
 <script src="shared/introspect.js"></script>
 <script src="shared/splicecast.js"></script>
+<script src="shared/live-ai.js"></script><script src="shared/fingers.js"></script>
 <script src="shared/reel.js"></script>
 <script src="shared/splicereel.js"></script>
 <script src="shared/sidea.js"></script>
@@ -752,7 +760,11 @@ function makeCassette(f,face,k0){
     if(lowDev&&matchMedia("(pointer:coarse)").matches)o.pixelRatio=Math.min(window.devicePixelRatio||1,1.5)}catch(e){}
   /* no WebGL: a still picture of this film's own cassette, current label, both lights */
   o.fallback="img/fb/"+f.id+"-off.webp";o.fallbackOn="img/fb/"+f.id+"-on.webp";window.__scOpts=o;
-  c=Scenapse3D.cassette(host,o);
+  /* the engine measures its root while it is being made. Full screen on a tall phone the stage is turned 90deg, so a plain
+     rect reads tall where the canvas is wide and the cassette was drawn small until the next resize: give it the layout box from the first measure */
+  var EP=Element.prototype,GB=EP.getBoundingClientRect;
+  EP.getBoundingClientRect=function(){if(this.className==="s3d-root"){var w=this.offsetWidth,h=this.offsetHeight;return{x:0,y:0,left:0,top:0,right:w,bottom:h,width:w,height:h}}return GB.call(this)};
+  try{c=Scenapse3D.cassette(host,o)}finally{EP.getBoundingClientRect=GB}
   rootFix();
   setSlot(k0||"w",true);
   requestAnimationFrame(function(){host.classList.add("ready");$("#stage").classList.add("ready");window.ScenapseLoader&&ScenapseLoader.done()});
@@ -841,6 +853,8 @@ function go(k,o){
 /* ---------- one film on the page ---------- */
 function setBack(){
   var b=origin(),a=$("#back");a.setAttribute("href",b.href);a.querySelector("span").textContent=b.label;
+  /* from the landing page: Back is the browser's own back, so the page returns exactly where it was left */
+  if(b.page==="landing"&&!a.__lb){a.__lb=1;a.addEventListener("click",function(e){if(origin().page!=="landing"||history.length<2)return;e.preventDefault();var h=a.getAttribute("href");history.back();setTimeout(function(){if(document.visibilityState==="visible")location.href=h},700)})}
 }
 function mountFilm(id,k0){
   var f=FILMS[id];

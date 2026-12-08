@@ -89,7 +89,7 @@ function setLive(x) {
   // before the film rolls: who still has to tap their pocket twice (go comes from the server, Splice or solo)
   var g = x.go, wait = g && !g.release;
   var sp = x.splice && x.splice.members ? "Splice of " + x.splice.members.length : "";
-  var tap = wait ? (g.total > 1 ? (g.armed || []).length + " of " + g.total + " tapped" : "tap your pocket twice to start") : "";
+  var tap = wait ? (g.total > 1 ? (g.armed || []).length + " of " + g.total + " phones ready" : "pocket your phone, the film starts once it settles (or tap twice)") : "";
   $("nowSub").textContent = [x.service, sp, tap || (x.duration ? tc(x.duration) + " long" : ""), !wait && x.phone ? "phone recording" : ""].filter(Boolean).join(" · ");
   $("pTx").textContent = x.off ? "Resume WIREing" : "Pause WIREing";
   $("pIc").innerHTML = x.off ? '<path d="M5 3.5l7 4.5-7 4.5z"/>' : '<path d="M5.5 3.5v9M10.5 3.5v9"/>';

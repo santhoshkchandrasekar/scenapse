@@ -112,3 +112,18 @@
   var api = W.ScenapseLoader = { html: html, lines: lines, cover: cover, capture: capture, ready: false, hold: function () { holds++; }, done: function () { holds = Math.max(0, holds - 1); let_go(); } };
   if (D.currentScript && D.currentScript.hasAttribute("data-cover")) cover();
 })();
+
+/* Touch phones have no hover: a tap leaves :hover stuck on the control until the next tap (a lifted key, a lit button).
+   On hover-less devices the :hover half of every rule is taken out. Tooltips drawn in ::before/::after stay (a tap is how they open). */
+(function(){"use strict";
+if(!window.matchMedia||!matchMedia("(hover:none)").matches)return;
+function parts(s){var o=[],d=0,c="";for(var i=0;i<s.length;i++){var ch=s[i];if(ch==="("||ch==="[")d++;else if(ch===")"||ch==="]")d--;if(ch===","&&d===0){o.push(c);c=""}else c+=ch}o.push(c);return o}
+function walk(list){for(var i=list.length-1;i>=0;i--){var r=list[i];
+  if(r.cssRules&&r.type!==1){try{walk(r.cssRules)}catch(e){}continue}
+  var t=r.selectorText;if(!t||t.indexOf(":hover")<0)continue;
+  var keep=parts(t).filter(function(p){return p.indexOf(":hover")<0||/::?(before|after)/.test(p)});
+  try{if(!keep.length)r.parentStyleSheet&&(r.parentRule||r.parentStyleSheet).deleteRule(i);else if(keep.length!==parts(t).length)r.selectorText=keep.join(",")}catch(e){}}}
+function run(){for(var i=0;i<document.styleSheets.length;i++){var s=document.styleSheets[i];if(s.__nh)continue;try{walk(s.cssRules);s.__nh=1}catch(e){}}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+addEventListener("load",function(){run();setTimeout(run,1500)});
+})();

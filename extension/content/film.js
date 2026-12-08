@@ -352,7 +352,7 @@
     var d = S.devices || {}, rows = [];
     var p = d.phone || {}, w = d.watch || {}, e = d.earbuds || {};
     var g = S.go, me = g && g.armed.some(function (x) { return x.you; });
-    rows.push({ id: "phone", ic: IC.phone, t: "Phone in your front pocket", sub: "Screen facing your leg", s: me ? ["ok", "Tapped twice"] : p.recording ? ["ok", "Recording"] : p.state === "ready" ? (p.online ? ["", g ? "Pocket it, then tap it twice" : "WIRE up on your phone"] : ["", "Open Scenapse on your phone"]) : ["", "Not set up"] });
+    rows.push({ id: "phone", ic: IC.phone, t: "Phone in your front pocket", sub: "Screen facing your leg", s: me ? ["ok", "Ready in your pocket"] : p.recording ? ["ok", "Recording"] : p.state === "ready" ? (p.online ? ["", g ? "Pocket it: tap twice, or let it settle" : "WIRE up on your phone"] : ["", "Open Scenapse on your phone"]) : ["", "Not set up"] });
     if (g && g.total > 1) rows.push({ id: "splice", ic: IC.phone, t: "Splice \u00b7 " + g.armed.length + " of " + (g.total - g.skipped.length) + " tapped",
       sub: g.waiting.length ? "Waiting for " + who(g.waiting) : "Everyone is in", s: g.release ? ["ok", "Everyone is in"] : ["", ""] });
     rows.push({ id: "watch", ic: IC.watch, t: "Watch on your wrist", sub: "Optional, adds pulse", s: w.state === "ready" ? ["ok", "Connected"] : w.state === "skipped" ? ["", "Skipped"] : ["", ""] });
@@ -560,10 +560,10 @@
     var v0 = [].slice.call(document.querySelectorAll("video")).find(function (v) { return !v.paused && isFilm(v); });
     if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle") offer(v0); }, 1200);
   });
-  chrome.runtime.onMessage.addListener(function (m) {
+  chrome.runtime.onMessage.addListener(function (m, sender, reply) {
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
-    if (m && m.scenapseStop && S.phase === "live") finish();
+    if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
 
   var CSS = [

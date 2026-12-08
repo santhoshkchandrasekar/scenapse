@@ -225,7 +225,7 @@ function house() {
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 if (PAGE === "house") { var hb = function () { house(); ready(house); }; if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", hb); else setTimeout(hb, 0); }
 
-W.ScenapseLive = { on: !!C, ready: ready, api: api, room: room, cassette: cassette, refresh: pull, rec: rec, splice: function (id) { return api("/api/splices/" + id); }, server: function () { return SRV; } };
+W.ScenapseLive = { on: !!C, ready: ready, api: api, room: room, cassette: cassette, refresh: pull, rec: rec, list: list, splice: function (id) { return api("/api/splices/" + id); }, server: function () { return SRV; } };
 
 function boot() { if (TOK) first(); }
 if (TOK) boot();

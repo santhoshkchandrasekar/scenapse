@@ -4,7 +4,7 @@ name: Extension
 on:
   push:
     branches: [main]
-    paths: ["extension/**", "tools/extension-smoke.js", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
+    paths: ["extension/**", "tools/extension-smoke.js", "tools/qa/**", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
   pull_request:
     paths: ["extension/**"]
   workflow_dispatch:
@@ -30,6 +30,12 @@ jobs:
           npm i --no-save playwright
           npx playwright install --with-deps chromium
           node tools/extension-smoke.js
+      - name: Regression tests from the QA sweep (reported, not yet blocking until the popup and Stop fixes land)
+        continue-on-error: true
+        run: |
+          node tools/qa/ext-stop.test.js extension
+          FILM_LIVE=1 node tools/qa/ext-stop.test.js extension
+          node tools/qa/ext-popup.test.js extension
           rm -rf node_modules
       - name: Zip
         run: cd extension && zip -qr ../scenapse-extension.zip . -x "README.md" "*.src.html" "*.py"
