@@ -207,3 +207,21 @@ body.page .scroll{max-height:none;padding:28px 28px 24px}
 body.page h1{font-size:32px}
 @media (prefers-reduced-motion:reduce){.lt::after,html.live .hub,.lsw .reel{animation:none}}
 .sp em:empty{visibility:hidden}
+
+/* Rack alerts: quiet, one line each, above everything else */
+.alerts{list-style:none;padding:0;display:grid;gap:6px;margin-bottom:12px}
+.al{display:grid;grid-template-columns:8px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px 8px 14px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair2)}
+.al:hover{background:var(--card)}.al svg{width:16px;height:16px;color:var(--faint)}
+.al .nm b{font:700 15px/1.2 var(--h)}.al .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .lt{background:var(--link)}
+
+/* 0.3.8: consent still needed, and the Privacy / Help / Account row */
+.setup{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:12px;padding:12px 12px 12px 14px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair2)}
+.setup[hidden]{display:none}
+.setup b{display:block;font:600 14px/1.3 var(--s,inherit)}
+.setup p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.setup .btn{white-space:nowrap}
+.legal{display:flex;justify-content:center;gap:16px;padding:4px 0 2px;font-size:12px;color:var(--mut)}
+.legal .lnk{font-size:12px;color:var(--mut)}
+.legal .lnk:hover{color:var(--fg,inherit)}
+.setup .btn{height:36px;padding:0 14px;font-size:13px}

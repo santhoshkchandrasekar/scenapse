@@ -23,7 +23,7 @@ import time
 import logging
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -168,7 +168,13 @@ def init_db() -> None:
     with db() as con:
         con.executescript(SCHEMA)
         # databases made by version 0.1 lack the newer columns
-        for table, col, decl in [("watches", "screen", "text not null default 'browser'"),
+        for table, col, decl in [("viewers", "notify", "integer not null default 0"),     # opt-in: tell me when it is ready
+                                 # a website sign-in made for the phone app's built-in pages: it ends with its phone sign-in
+                                 ("tokens", "parent_hash", "text"), ("tokens", "expires_ms", "integer"),
+                                 # a salted hash of the address an account was made from (never the address):
+                                 # accounts made in one place share one AI allowance
+                                 ("viewers", "signup_ip", "text"),
+                                 ("watches", "screen", "text not null default 'browser'"),
                                  ("watches", "identified_by", "text not null default 'extension'"),
                                  ("watches", "film_ref", "text"), ("events", "from_s", "real"), ("events", "rate", "real"),
                                  ("events", "source", "text not null default 'extension'"), ("events", "confidence", "real"),
@@ -207,12 +213,14 @@ def sha(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def issue_token(con, viewer_id: int, device: str, label: str) -> str:
+def issue_token(con, viewer_id: int, device: str, label: str, parent_hash: Optional[str] = None,
+                life_ms: Optional[int] = None) -> str:
+    """parent_hash: the sign-in this one was made from (it is deleted with it). life_ms: a hard end, whatever the use."""
     tok = secrets.token_urlsafe(32)
     t = now_ms()
     con.execute(
-        "insert into tokens(token_hash, viewer_id, device, label, created_ms, last_seen_ms) values(?,?,?,?,?,?)",
-        (sha(tok), viewer_id, device, label[:60], t, t),
+        "insert into tokens(token_hash, viewer_id, device, label, created_ms, last_seen_ms, parent_hash, expires_ms) values(?,?,?,?,?,?,?,?)",
+        (sha(tok), viewer_id, device, label[:60], t, t, parent_hash, t + life_ms if life_ms else None),
     )
     if device != "web":
         con.execute("delete from skips where viewer_id=? and device=?", (viewer_id, device))
@@ -231,8 +239,8 @@ TOKEN_IDLE_MS = {"web": 12 * 3600_000, "ext": 30 * 86400_000, "phone": 30 * 8640
 # What each kind of sign-in may do. The website (web) may do everything; the others only their job,
 # so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
 SCOPES = {
-    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack"},
-    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions"},
+    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts"},
+    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions", "alerts", "notify"},
     "watch": {"signout", "ping", "time", "watch.current", "recordings"},
 }
 
@@ -242,11 +250,12 @@ def auth(authorization: Optional[str] = Header(default=None)) -> Me:
         raise HTTPException(401, "Sign in first.")
     th = sha(authorization.split(" ", 1)[1].strip())
     with db() as con:
-        row = con.execute("select viewer_id, device, last_seen_ms from tokens where token_hash=?", (th,)).fetchone()
+        row = con.execute("select viewer_id, device, last_seen_ms, expires_ms from tokens where token_hash=?", (th,)).fetchone()
         if not row:
             raise HTTPException(401, "Your sign in has expired. Sign in again.")
-        if now_ms() - row["last_seen_ms"] > TOKEN_IDLE_MS.get(row["device"], TOKEN_IDLE_MS["web"]):
-            con.execute("delete from tokens where token_hash=?", (th,))
+        if now_ms() - row["last_seen_ms"] > TOKEN_IDLE_MS.get(row["device"], TOKEN_IDLE_MS["web"]) or \
+                (row["expires_ms"] is not None and now_ms() > row["expires_ms"]):
+            con.execute("delete from tokens where token_hash=? or parent_hash=?", (th, th))
             raise HTTPException(401, "Your sign in has expired. Sign in again.")
         con.execute("update tokens set last_seen_ms=? where token_hash=?", (now_ms(), th))
     return Me(viewer_id=row["viewer_id"], device=row["device"], token_hash=th)
@@ -282,6 +291,24 @@ def client_ip(request) -> str:
     return (request.client.host if request and request.client else "?")
 
 
+def addr_mark(ip: str) -> Optional[str]:
+    """A short salted hash of an address. The salt is a random file in the data folder, so the hash cannot be turned
+    back into the address by trying all addresses without also holding that file. None when the address is unknown."""
+    if not ip or ip == "?":
+        return None
+    f = DATA / "addr.salt"
+    try:
+        salt = f.read_bytes()
+    except OSError:
+        salt = secrets.token_bytes(32)
+        try:
+            DATA.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(salt)
+        except OSError:
+            pass
+    return hashlib.sha256(salt + ip.encode()).hexdigest()[:24]
+
+
 # ---------- request bodies ----------
 
 class SignUp(BaseModel):
@@ -293,6 +320,7 @@ class SignUp(BaseModel):
     device: Literal["phone", "ext", "watch", "web"] = "web"
     label: str = ""
     invite: str = ""                  # only read when the host sets SCENAPSE_INVITE
+    notify: bool = False              # "Tell me when a REelVIEW is ready?" Asked once at sign-up, off unless the viewer says yes
 
 
 class SignIn(BaseModel):
@@ -302,12 +330,25 @@ class SignIn(BaseModel):
     label: str = ""
 
 
+TasteItem = Annotated[str, Field(max_length=60)]
+TasteList = Annotated[list[TasteItem], Field(max_length=40)]
+
+
 class Taste(BaseModel):
-    genres: list[str] = []
-    where: list[str] = []
-    directors: list[str] = []
-    actors: list[str] = []
-    gadgets: list[str] = []
+    """Up to 40 entries a list, 60 characters each: a taste is a handful of chips, never a document."""
+    genres: TasteList = []
+    where: TasteList = []
+    directors: TasteList = []
+    actors: TasteList = []
+    gadgets: TasteList = []
+
+
+class ViewerNameChange(BaseModel):
+    viewer_name: str = Field(min_length=1, max_length=40)
+
+
+class NotifyChoice(BaseModel):
+    on: bool
 
 
 class Skip(BaseModel):
@@ -369,6 +410,7 @@ def viewer_json(row) -> dict:
         "id": row["id"], "name": row["name"], "viewer_name": row["watcher_name"],
         "watcher_name": row["watcher_name"],     # old name, kept for apps not yet updated
         "email": row["email"], "taste": json.loads(row["taste"] or "{}"),
+        "notify": bool(row["notify"]),           # the viewer's own choice; no notification is ever sent without it
     }
 
 
@@ -426,14 +468,20 @@ def signup(b: SignUp, request: Request):
         raise HTTPException(422, "Pick a ViewerName: 3 to 20 letters, numbers, dots or underscores.")
     if not EMAIL_RE.match(em):
         raise HTTPException(422, "That email does not look right.")
+    if len(set(b.password)) < 4:
+        raise HTTPException(422, "That password is too easy to guess. Use at least 4 different characters.")
     with db() as con:
         if con.execute("select 1 from viewers where watcher_name=?", (wn,)).fetchone():
             raise HTTPException(409, "That ViewerName is taken. Try another.")
         if con.execute("select 1 from viewers where email=?", (em,)).fetchone():
             raise HTTPException(409, "That email already has a ticket. Sign in instead.")
-        cur = con.execute(
-            "insert into viewers(name, watcher_name, email, pw_hash, created_ms) values(?,?,?,?,?)",
-            (b.name.strip(), wn, em, hash_pw(b.password), now_ms()))
+        try:
+            cur = con.execute(
+                "insert into viewers(name, watcher_name, email, pw_hash, notify, signup_ip, created_ms) values(?,?,?,?,?,?,?)",
+                (b.name.strip(), wn, em, hash_pw(b.password), 1 if b.notify else 0, addr_mark(client_ip(request)), now_ms()))
+        except sqlite3.IntegrityError:
+            # the same details arrived twice at once (a double tap): the first made the account, this one says so plainly
+            raise HTTPException(409, "That ViewerName or email already has a ticket. Sign in instead.")
         tok = issue_token(con, cur.lastrowid, b.device, b.label)
         row = con.execute("select * from viewers where id=?", (cur.lastrowid,)).fetchone()
         return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
@@ -442,8 +490,12 @@ def signup(b: SignUp, request: Request):
 @app.post("/api/signin")
 def signin(b: SignIn, request: Request):
     who = b.who.strip()
-    limit(f"ip:{client_ip(request)}:signin", 30, 300)
-    limit(f"who:{who.lower()}:signin", 10, 900)
+    ip = client_ip(request)
+    limit(f"ip:{ip}:signin", 30, 300)
+    # Ten tries per name from one address. Keyed on the address too, so someone who knows a ViewerName (they are public
+    # in Splices) cannot lock its owner out from elsewhere. A wide ceiling per name still slows guessing from many addresses.
+    limit(f"who:{who.lower()}:ip:{ip}:signin", 10, 900)
+    limit(f"who:{who.lower()}:signin", 200, 900)
     with db() as con:
         row = con.execute("select * from viewers where watcher_name=? or email=?", (who, who)).fetchone()
         if not row or not check_pw(b.password, row["pw_hash"]):
@@ -455,7 +507,8 @@ def signin(b: SignIn, request: Request):
 @app.post("/api/signout")
 def signout(me: Me = Depends(auth)):
     with db() as con:
-        con.execute("delete from tokens where token_hash=?", (me.token_hash,))
+        # a website sign-in the phone app made for its built-in pages ends with the phone's own
+        con.execute("delete from tokens where token_hash=? or parent_hash=?", (me.token_hash, me.token_hash))
     return {"ok": True}
 
 
@@ -466,6 +519,40 @@ def me_info(me: Me = Depends(scoped("me"))):
         cur = current_watch(con, me.viewer_id)
         return {"viewer": viewer_json(row), "device": me.device,
                 "devices": devices_for(con, me.viewer_id), "current_watch": cur}
+
+
+@app.post("/api/me/notify")
+def set_notify(b: NotifyChoice, me: Me = Depends(scoped("notify"))):
+    """The viewer's choice on "Tell me when a REelVIEW is ready?". The website and the phone may change it."""
+    with db() as con:
+        con.execute("update viewers set notify=? where id=?", (1 if b.on else 0, me.viewer_id))
+        return {"ok": True, "notify": b.on}
+
+
+RENAME_WINDOW_MS = 30 * 60_000
+
+
+@app.post("/api/me/viewer-name")
+def change_viewer_name(b: ViewerNameChange, me: Me = Depends(scoped("me"))):
+    """Correct the ViewerName during sign-up (Back, edit, Continue at the Ticket counter). Only in the first 30 minutes
+    of an account: after that the name is how friends know this viewer."""
+    limit(f"viewer:{me.viewer_id}:rename", 10, 3600)
+    wn = b.viewer_name.strip()
+    if not WATCHER_RE.match(wn):
+        raise HTTPException(422, "Pick a ViewerName: 3 to 20 letters, numbers, dots or underscores.")
+    with db() as con:
+        row = con.execute("select * from viewers where id=?", (me.viewer_id,)).fetchone()
+        if row["watcher_name"] != wn:
+            if now_ms() - row["created_ms"] > RENAME_WINDOW_MS:
+                raise HTTPException(409, "A ViewerName can only be changed while you set up your ticket.")
+            if con.execute("select 1 from viewers where watcher_name=? and id!=?", (wn, me.viewer_id)).fetchone():
+                raise HTTPException(409, "That ViewerName is taken. Try another.")
+            try:
+                con.execute("update viewers set watcher_name=? where id=?", (wn, me.viewer_id))
+            except sqlite3.IntegrityError:
+                raise HTTPException(409, "That ViewerName is taken. Try another.")
+            row = con.execute("select * from viewers where id=?", (me.viewer_id,)).fetchone()
+        return {"ok": True, "viewer": viewer_json(row)}
 
 
 @app.post("/api/me/taste")
@@ -483,6 +570,10 @@ class PingState(BaseModel):
     gadgets: dict[str, bool] = Field(default={}, max_length=6)   # e.g. {"watch": true, "earbuds": false}: connected now
 
 
+# Other modules add what a device should hear on its ping (ai_api: alerts for built things that are ready).
+PING_HOOKS: list = []
+
+
 @app.post("/api/devices/ping")
 def ping(b: Optional[PingState] = Body(default=None), me: Me = Depends(scoped("ping"))):
     # auth() already refreshed last_seen; answer with what the device needs to know.
@@ -491,7 +582,13 @@ def ping(b: Optional[PingState] = Body(default=None), me: Me = Depends(scoped("p
         if b is not None:
             con.execute("insert or replace into device_status(token_hash, viewer_id, device, state, updated_ms) values(?,?,?,?,?)",
                         (me.token_hash, me.viewer_id, me.device, b.model_dump_json(), now_ms()))
-        return {"devices": devices_for(con, me.viewer_id), "current_watch": current_watch(con, me.viewer_id)}
+        out = {"devices": devices_for(con, me.viewer_id), "current_watch": current_watch(con, me.viewer_id)}
+        for hook in PING_HOOKS:
+            try:
+                hook(con, me, out)
+            except Exception:
+                pass                                 # a ping never fails because an extra could not be added
+        return out
 
 
 @app.post("/api/devices/skip")
@@ -964,7 +1061,9 @@ LIVE_HOOKS = [
      # fresh(): a new account starts with untouched gadget rows, never the last person's stamps.
      '  var rows0={},madeWho="";["phone","ext","watch"].forEach(function(k){var r=tk.querySelector(\'.dev-r[data-dev="\'+k+\'"]\');if(r)rows0[k]=r.innerHTML});\n'
      '  function fresh(){timers.forEach(clearTimeout);timers=[];["phone","ext","watch"].forEach(function(k){dev[k]=0;var r=row(k);if(r&&rows0[k]!=null){r.innerHTML=rows0[k];r.classList.remove("ready","skip")}});$("pvStamp").classList.remove("in");var q=$("qrx");if(q)q.classList.remove("on");paint()}\n'
-     '  function made(){var w=$("upWho").value.trim();if(!LV||madeWho===w)return Promise.resolve();return LV.signup({name:$("upName").value.trim(),watcher_name:w,email:$("upMail").value.trim(),password:$("upPw").value}).then(function(d){madeWho=w;fresh();return d}).catch(function(er){$("upErr").textContent=er.message;throw er})}\n'
+     # One request at a time (a double tap on Continue sends one sign-up). A ViewerName edited after the account was
+     # made (Back, edit, Continue) corrects that account instead of leaving the ticket and the server disagreeing.
+     '  var mk=null;function made(){var w=$("upWho").value.trim();if(!LV||madeWho===w)return Promise.resolve();if(mk)return mk;var first=!madeWho;mk=(first?LV.signup({name:$("upName").value.trim(),watcher_name:w,email:$("upMail").value.trim(),password:$("upPw").value}):LV.rename(w)).then(function(d){mk=null;madeWho=w;if(first)fresh();return d},function(er){mk=null;$("upErr").textContent=er.message;throw er});return mk}\n'
      '  function toTaste(){if(valid())made().then(function(){go(1)},function(){})}\n'
      '  function saveTaste(){if(LV)LV.taste({genres:picked("gGen"),where:picked("gOn"),gadgets:picked("gGad")})}\n'
      '  $("upF").addEventListener("submit",function(e){e.preventDefault();toTaste()});'),
@@ -1066,6 +1165,10 @@ ai_api.register(app)
 # Safeguards: problem reports from devices, crash capture, deep health, disk guard (guard_api.py).
 import guard_api  # noqa: E402
 guard_api.register(app)
+
+# Consent, legal pages, delete and download my data, password reset, feedback, numbers (account_api.py).
+import account_api  # noqa: E402
+account_api.register(app)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():

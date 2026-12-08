@@ -85,7 +85,7 @@ function ask(q, att) {
  return L.api("/api/booth/asks", { json: j }).then(function (k) {
   if (!(k && (k.status === "queued" || k.status === "running"))) return k;
   hold({ id: k.id, q: q, att: wid ? att : null, t: Date.now() });
-  return wait(k.id, Date.now() + 130000);
+  return wait(k.id, Date.now() + 210000);
  }).then(function (k) {
   if (k && (k.status === "queued" || k.status === "running")) return plain("This one is taking longer.", "The answer will be here in the Booth when it is ready.");
   hold(null);

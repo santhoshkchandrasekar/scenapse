@@ -13,7 +13,7 @@ const results=[];const ok=(name,pass,detail)=>{results.push({name,pass,detail});
 const phone=async(w,h,init)=>{const ctx=await b.newContext({...devices['iPhone 13'],viewport:{width:w,height:h}});await ctx.addInitScript(s=>{try{localStorage.setItem('scenapse-seen',s)}catch(e){}},SEEN);if(init)await ctx.addInitScript(init);return ctx};
 const tests={
  // W3: landing top bar, Sign in must be fully on screen on narrow phones (iPhone Display Zoom = 320, Fold cover = 344)
- async signin(){for(const w of [320,344,360,390]){const ctx=await phone(w,700);const pg=await ctx.newPage();await pg.goto(B+'index.html');await pg.waitForTimeout(1200);await pg.locator('text=Skip').first().tap().catch(()=>{});await pg.waitForTimeout(2500);
+ async signin(){for(const w of [320,344,360,390]){const ctx=await phone(w,700);const pg=await ctx.newPage();await pg.goto(B+'index.html');await pg.waitForTimeout(1200);await pg.locator('text=Skip').first().tap({timeout:1500}).catch(()=>{});await pg.waitForTimeout(2500);
    const r=await pg.evaluate(()=>{const q=id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.left,r.right]};const s=q('signin'),l=q('lights'),m=document.querySelector('#bar .mark').getBoundingClientRect();return {right:Math.round(s[1]),gapL:Math.round(s[0]-l[1]),gapM:Math.round(l[0]-m.right),w:innerWidth}});
    ok('landing Sign in on screen at '+w+' px',r.right<=r.w-8&&r.gapL>=4&&r.gapM>=0,'right edge '+r.right+' of '+r.w+', gaps '+r.gapM+'/'+r.gapL);await ctx.close()}},
  // W4: Booth, removing a saved answer must clear "Saved" on the answer above it
@@ -35,7 +35,7 @@ const tests={
    ok('Rack cassette opens full size (5 opens)',runs.every(p=>p>=80),'cassette width per open: '+runs.join('%, ')+'%')},
  // W2 (seq 72 flow): on phones the landing sample opens the Film X cassette full screen. It must be full size,
  // show Back, and Back must return to the landing with the sample where it was.
- async samplePick(){for(const [w,h] of [[320,568],[360,640],[390,844]]){const ctx=await phone(w,h);const pg=await ctx.newPage();await pg.goto(B+'index.html');await pg.waitForTimeout(1200);await pg.locator('text=Skip').first().tap().catch(()=>{});await pg.waitForTimeout(2500);
+ async samplePick(){for(const [w,h] of [[320,568],[360,640],[390,844]]){const ctx=await phone(w,h);const pg=await ctx.newPage();await pg.goto(B+'index.html');await pg.waitForTimeout(1200);await pg.locator('text=Skip').first().tap({timeout:1500}).catch(()=>{});await pg.waitForTimeout(2500);
    await pg.evaluate(()=>{const g=document.getElementById('sGate');scrollTo(0,g.getBoundingClientRect().top+scrollY-(innerHeight-g.offsetHeight)/2)});await pg.waitForTimeout(5000);
    const top=()=>pg.evaluate(()=>{const e=document.getElementById('sPick')||document.getElementById('sGate');return e?Math.round(e.getBoundingClientRect().top):null});
    const t0=await top();await pg.locator('#sPick').tap();await pg.waitForTimeout(5000);

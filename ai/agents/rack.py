@@ -5,9 +5,21 @@ import json,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 from ctx import Bound
 D=Bound('rack'); FILMS=Bound('films'); SPLICES=Bound('splices')
+def fence_rack(rack):
+    """A copy of the Rack with each person's words fenced and labelled with their name, and names made safe. Idempotent."""
+    import voice_gate as V
+    r=dict(rack); sp=[]
+    for s in rack.get('splices') or []:
+        s=dict(s); ppl=[]
+        for p in s.get('people') or []:
+            p=dict(p); p['name']=V.clean_name(p.get('name'))
+            p['says']=[{**q,'q':V.fence(V.unfence(q.get('q') or ''),p['name'])} for q in (p.get('says') or [])]
+            ppl.append(p)
+        s['people']=ppl; sp.append(s)
+    r['splices']=sp; return r
 def bind(rack):
     """Bind one viewer's Rack (the shape of data/v3_sample_rack.json) for the current call."""
-    D.set(rack); FILMS.set(rack['films']); SPLICES.set({s['film']:s for s in rack['splices']})
+    rack=fence_rack(rack); D.set(rack); FILMS.set(rack['films']); SPLICES.set({s['film']:s for s in rack['splices']})
 def sample(): return json.load(open(os.path.join(HERE,'data','v3_sample_rack.json')))
 UP=.55; STILL=.05
 def clock(m): return f"{int(m)//60}:{int(m)%60:02d}"
@@ -56,7 +68,7 @@ def person(film,name='You'):
     return next(p for p in SPLICES[film]['people'] if (p['you'] if name=='You' else p['name']==name))
 def watch_summary(film,name='You'):
     p=person(film,name); h=holds(p,film); r=peaks(p,film); d=drifts(p,film)
-    said=[dict(at=clock(s['m']),scene=scene_at(film,s['m']),words=s['q']) for s in p['says']]
+    said=[dict(at=clock(s['m']),scene=scene_at(film,s['m']),words=s['q']) for s in (p.get('says') or [])]
     spoke={s['scene'] for s in said}
     marked={x['scene'] for x in h}|{x['scene'] for x in r}
     return dict(film=FILMS[film]['title'],film_id=film,minutes=FILMS[film]['min'],watched=SPLICES[film]['date'],where=SPLICES[film]['place'],with_=[q['name'] for q in SPLICES[film]['people'] if not q['you']],
@@ -100,9 +112,9 @@ def splice_marks(film,max_each=3):
     syncs=dedupe(syncs); asyncs=dedupe(asyncs)
     allstill=[dict(from_=clock(a),to=clock(b),minutes=b-a+1,scene=scene_at(film,(a+b)//2),kind='all still together') for a,b in runs([all(0<=p['mv'][i]<STILL for p in P) for i in range(M)],5)]
     syncs.sort(key=lambda x:-len(x['rose'])); asyncs.sort(key=lambda x:-(len(x['rose'])+len(x['stayed_still'])))
-    said=[dict(who=p['name'],at=clock(s['m']),scene=scene_at(film,s['m']),words=s['q']) for p in P for s in p['says']]
+    said=[dict(who=p['name'],at=clock(s['m']),scene=scene_at(film,s['m']),words=s['q']) for p in P for s in (p.get('says') or [])]
     return dict(film=FILMS[film]['title'],film_id=film,when=S['date'],where=S['place'],people=[p['name'] for p in P],
-        syncs=sorted(syncs[:max_each],key=lambda x:x['minute']),asyncs=sorted(asyncs[:max_each],key=lambda x:x['minute']),still_together=allstill[:2],sync_count=len(syncs),async_count=len(asyncs),said=said)
+        syncs=sorted(syncs[:max_each],key=lambda x:x['minute']),asyncs=sorted(asyncs[:max_each],key=lambda x:x['minute']),still_together=allstill[:2],sync_count=len(syncs),async_count=len(asyncs),said=said,no_words=[p['name'] for p in P if not (p.get('says') or [])])
 def sync_counts():
     """How often You rose with each other person, across every Splice Watch. Counts only."""
     c={}

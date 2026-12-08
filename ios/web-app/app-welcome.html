@@ -128,6 +128,20 @@ html.lights .btn.go{box-shadow:0 12px 24px rgba(122,20,34,.22)}
 .eye{position:absolute;right:6px;top:7px;height:36px;padding:0 10px;border-radius:9px;font:700 13px/1 var(--text);color:var(--pink2)}
 .err:empty{display:none}
 .err{margin:0;font:600 14px/1.3 var(--text);color:#B01E33}
+/* the one opt-in question: a switch, off by default */
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;font:600 14.5px/1.25 var(--text);color:var(--pink);cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt i{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:rgba(26,10,13,.2);transition:background-color .2s}
+.opt i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
+.opt input:checked + i{background:#C8283E}
+.opt input:checked + i::after{transform:translateX(18px)}
+.opt input:focus-visible + i{outline:2px solid #C8283E;outline-offset:3px}
+.ask{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 20px);background:rgba(10,4,5,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:fade .3s both}
+.ask-c{width:100%;max-width:400px;padding:6px 22px 24px;border-radius:20px;background:var(--paper);color:var(--pink);text-align:left;display:grid;gap:0;box-shadow:0 30px 44px rgba(0,0,0,.6);animation:tkin .55s var(--ease) both}
+.ask-c h2{margin:10px 0 0;font:400 26px/1.1 var(--head);letter-spacing:-.01em}
+.ask-c .btn.go{height:52px;margin-top:22px;background:#C8283E;box-shadow:none;color:#F3E3E0}
+.ask-c .btn.go[disabled]{opacity:.6}
+.ask-c .tk-alt{margin-top:10px;width:100%;height:48px}
 .tkt .btn.go{height:52px;box-shadow:none;background:#C8283E}
 .tkt .btn.go[disabled]{opacity:.6}
 .lnk{justify-self:start;min-height:32px;font:500 13px/1 var(--text);color:var(--pink2);text-decoration:underline;text-underline-offset:3px}
@@ -205,6 +219,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
           <label class="fld"><span>Password</span><span class="in"><input id="inPw" type="password" autocomplete="current-password"><button class="eye" type="button" data-eye="inPw">Show</button></span></label>
           <p class="err" id="inErr" role="alert"></p>
           <button class="btn go" type="submit">Sign in</button>
+          <button class="lnk" id="inForgot" type="button">Forgot password?</button>
           <button class="lnk srvlnk" type="button" hidden>Change server</button>
         </div>
       </form>
@@ -230,6 +245,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
           <label class="fld"><span>Email</span><span class="in"><input id="upEm" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></span></label>
           <label class="fld"><span>Password</span><span class="in"><input id="upPw" type="password" autocomplete="new-password"><button class="eye" type="button" data-eye="upPw">Show</button></span><small>At least 8 characters.</small></label>
           <label class="fld" id="upInvF" hidden><span>Invite code</span><span class="in"><input id="upInv" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></span></label>
+          <label class="opt"><input id="upNt" type="checkbox"><i aria-hidden="true"></i><span>Tell me when a REelVIEW is ready?</span></label>
           <p class="err" id="upErr" role="alert"></p>
           <button class="btn go" type="submit">Create account</button>
           <button class="lnk srvlnk" type="button" hidden>Change server</button>
@@ -241,6 +257,16 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
       </div>
       <span class="stamp" aria-hidden="true">Admitted</span>
     </div></div>
+  </div>
+</div>
+
+<div class="ask" id="nt" role="dialog" aria-modal="true" aria-labelledby="hNt" hidden>
+  <div class="ask-c">
+    <span class="tkt-k">One last thing</span>
+    <h2 id="hNt">Tell me when a REelVIEW is ready?</h2>
+    <p class="tkt-h">One notification on this phone when your REelVIEW or Splice is ready. Nothing else.</p>
+    <button class="btn go" id="ntYes" type="button">Yes, tell me</button>
+    <button class="tk-alt" id="ntNo" type="button">Not now</button>
   </div>
 </div>
 
@@ -402,7 +428,27 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     try { sessionStorage.removeItem("scenapse-web-token"); sessionStorage.removeItem("scenapse-web-server"); } catch (e) {}   // the next page trades the new phone token
     form.closest(".tkt").classList.add("in"); D.body.classList.add("leave");
     var to = join ? "app-record.html#join=" + join : fresh ? "room.html#welcome" : "room.html";
-    setTimeout(function () { location.replace(to); }, 1050);
+    var go = function () { location.replace(to); };
+    // The one-time ask lives on the device (the server only stores yes or no): a viewer who made the account on the
+    // website, or said no somewhere else, is asked once on this phone at first sign-in. Never again after that.
+    if (fresh) { askedHere(); setTimeout(go, 1050); return; }   // the short ticket already asked (its switch)
+    var wants = d.viewer && d.viewer.notify === true;
+    if (wants || askedBefore() || join) { setTimeout(go, 1050); return; }
+    setTimeout(function () { askNotify(srv, d.token, go); }, 900);
+  }
+  var ASKED = "scenapse-notify-asked";
+  function askedBefore() { try { return localStorage.getItem(ASKED) === "1"; } catch (e) { return false; } }
+  function askedHere() { try { localStorage.setItem(ASKED, "1"); } catch (e) {} }
+  function askNotify(srv, tok, then) {
+    askedHere();
+    var nt = $("nt"); nt.hidden = false;
+    $("ntNo").onclick = function () { nt.hidden = true; then(); };
+    $("ntYes").onclick = function () {
+      this.disabled = true; var t = setTimeout(then, 4000);
+      fetch(srv + "/api/me/notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ on: true }) })
+        .catch(function () {}).then(function () { clearTimeout(t); then(); });
+    };
+    $("ntYes").focus();
   }
   function fail(er, err, form) {
     busy(form, false);
@@ -410,6 +456,12 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
   }
 
   // ---- sign in ----
+  // Forgot password: the server's own reset page, in this same web view. It sends the viewer back to the app when done.
+  $("inForgot").onclick = function () {
+    var err = $("inErr"); err.textContent = "";
+    var srv = server($("inSrv"), err); if (!srv) return;
+    location.href = srv + "/reset?app=" + (/iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "android");
+  };
   $("fIn").addEventListener("submit", async function (e) {
     e.preventDefault(); var err = $("inErr"); err.textContent = "";
     var srv = server($("inSrv"), err); if (!srv) return;
@@ -430,7 +482,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     if (!/^[A-Za-z0-9_.]{3,20}$/.test(vn)) return bad("upVn", err, "Pick a ViewerName: 3 to 20 letters, numbers, dots or underscores.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return bad("upEm", err, "That email does not look right.");
     if (pw.length < 8) return bad("upPw", err, "Use at least 8 characters for the password.");
-    var body = { name: name, viewer_name: vn, email: em, password: pw, device: "phone", label: LABEL };
+    var body = { name: name, viewer_name: vn, email: em, password: pw, device: "phone", label: LABEL, notify: $("upNt").checked };
     if (!$("upInvF").hidden && $("upInv").value.trim()) body.invite = $("upInv").value.trim();
     busy(this, true, "Printing your ticket");
     try { admit(this, srv, await post(srv, "/api/signup", body), true); }
@@ -471,7 +523,14 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
   // work (no server known yet, the server does not answer, or this shell has no address of its own to receive the
   // hand-off), the short ticket on this screen creates the account instead.
   var ctrSrv = "", ctrT = 0, pingT = 0, made = false;
-  function enterRoom() { D.body.classList.add("leave"); setTimeout(function () { location.replace("room.html#welcome"); }, 150); }
+  function goRoom() { D.body.classList.add("leave"); setTimeout(function () { location.replace("room.html#welcome"); }, 150); }
+  // The website counter does not ask about notifications, so the app asks once here. Off unless the viewer says yes.
+  var asked = false;
+  function enterRoom() {
+    if (asked) return; asked = true;
+    clearInterval(pingT);
+    askNotify(S.server, S.token, goRoom);
+  }
   function counter(quiet) {
     var srv = ask ? "" : known;
     var usable = srv && location.origin !== "null" && !(location.protocol === "https:" && /^http:/i.test(srv));

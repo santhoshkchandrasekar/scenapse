@@ -128,6 +128,9 @@ public class WireRecorderPlugin extends Plugin {
     private void afterNotif(PluginCall call) { begin(call); }
 
     private void begin(PluginCall call) {
+        Boolean pulse = call.getBoolean("pulse");   // the viewer's pulse consent; absent = unchanged
+        if (pulse != null) getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean(RecorderService.PREF_PULSE, pulse).apply();
         Long w = call.getLong("watchId");
         RecorderService.start(getContext(), call.getString("server"), call.getString("token"), w == null ? -1 : w);
         call.resolve(snapshot());
@@ -141,6 +144,24 @@ public class WireRecorderPlugin extends Plugin {
 
     @PluginMethod
     public void status(PluginCall call) { call.resolve(snapshot()); }
+
+    /** The consent choices, kept on the phone so the recorder honours them: { pulse }. */
+    @PluginMethod
+    public void setConsent(PluginCall call) {
+        Boolean pulse = call.getBoolean("pulse");
+        if (pulse != null) getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean(RecorderService.PREF_PULSE, pulse).apply();
+        call.resolve(snapshot());
+    }
+
+    /** Every token was revoked (password reset or account deleted): stop, and drop the chunks waiting to upload. */
+    @PluginMethod
+    public void signedOut(PluginCall call) {
+        RecorderService.stop(getContext());
+        int n = RecorderService.dropPending(getContext());
+        JSObject o = snapshot(); o.put("dropped", n);
+        call.resolve(o);
+    }
 
     // ---------- the double tap ----------
 
@@ -349,6 +370,7 @@ public class WireRecorderPlugin extends Plugin {
         o.put("sent", s.sent);
         o.put("pending", s.pending);
         o.put("lastError", s.lastError);
+        o.put("consentNeeded", s.consentNeeded);
         o.put("watchOpen", s.watchOpen);
         o.put("wirePaused", s.wirePaused);
         o.put("watchTitle", s.watchTitle);

@@ -36,6 +36,16 @@
 
     <!-- signed in -->
     <section id="vIn" hidden>
+      <!-- Rack alerts: a cassette that finished building. Opening it on the site clears the alert. -->
+      <ul class="alerts" id="alerts" hidden></ul>
+
+      <!-- the needed consent is not in yet: no Watch starts until it is -->
+      <div class="setup" id="setup" hidden>
+        <span class="lt wait"></span>
+        <div><b>Finish setting up on Scenapse</b><p>A couple of choices on your account come first. Then WIRE up any film.</p></div>
+        <button class="btn sm" id="setupGo">Finish setup</button>
+      </div>
+
       <!-- the film being WIREd leads; everything else steps back while it runs -->
       <div class="now" id="now" hidden>
         <div class="nowh"><span class="lt live" id="nowLt"></span><span id="nowState">WIREd</span><span class="tc" id="nowClock"></span></div>
@@ -86,6 +96,7 @@
 
       <footer><span id="whoLine"></span><button class="lnk" id="out">Sign out</button></footer>
     </section>
+    <nav class="legal" aria-label="Scenapse links"><button class="lnk" data-p="/privacy">Privacy</button><button class="lnk" data-p="/support?surface=extension">Help</button><button class="lnk" data-p="/account">Account</button></nav>
     </div>
   </div>
   <!-- the foot of the cassette: tape window and its two reels -->

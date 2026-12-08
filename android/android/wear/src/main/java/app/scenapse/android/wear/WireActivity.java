@@ -71,6 +71,7 @@ public class WireActivity extends Activity {
     }
 
     private boolean granted() {
+        if (!WatchRecorder.pulseOk(this)) return true;   // pulse declined on the phone: no body-sensor permission is asked
         String p = perms()[0];
         return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
     }

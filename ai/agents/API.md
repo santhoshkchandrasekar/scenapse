@@ -94,6 +94,20 @@ With no pulse track, send `hr_median`, `hr_peak` and `resting_hr` as null. With 
 ```
 A solo Watch is a splice entry with one person.
 
+## Cost and time records (Dec 8)
+- `usage.py` prices every model. Listed: gpt-6.2-sol 2 / 10 and gpt-6.2-astra 8 / 40 dollars per million tokens in / out (OpenAI pricing page; the astra figure was read through a page summary, confirm by eye). A model with no listed price (both Gemini models: not on Google's pricing page when read) is charged at `DEFAULT_PRICE` (the sol rate) and its tally carries `estimated: true`. `usage` now has `usd_known` (listed prices only), `usd_estimated`, `usd_total`, and `unpriced_models` (the estimated ones). Sum `by_model[*].usd` for a ceiling: nothing counts as zero any more.
+- With these prices a ten-line cassette costs roughly 25 to 30 cents, most of it the Writer on astra. Earlier notes that said "cents" counted only sol.
+- Each line of the usage log carries `ms`, the time that model call took.
+- Introspect question, three real questions each way on Dec 7: 5.1 to 7.1 s with gemini-3.8-flash as second reader (the reader alone 3 to 5 s), 2.2 to 2.7 s with gemini-3.5-flash-lite (under 1 s), which is now the default. Override: SCENAPSE_MODEL_INTROSPECT_READER.
+
+## Outside text (voice-gate/4, Dec 8)
+Viewer-written text and subtitle text are fenced before any model sees them. Nothing changes in the shapes you pass or get back.
+- `voice_gate.fence(text, who=None, kind="viewer")` wraps text as `[[viewer Name]] ... [[/viewer]]` (or `[[film]] ... [[/film]]`). The text cannot close its fence: runs of square brackets inside it are cut to one. `unfence`, `unfence_all`, `clean_name` and `GUARD` (the rule appended to every system prompt) live there too.
+- Fenced on the way in: a Watch's `spoken` text (`R.bind`), each Rack person's `says` labelled with that person's name (`K.bind`), the Booth question, Introspect answers and turns, and every scene's subtitle lines in the Film Reader. People's names are cleaned (one line, no brackets, 40 characters).
+- Splice: a named fence holds that member's words only; the rule says they may shape only that member's lines and questions meant for them.
+- On the way out: `api.py` strips every fence mark from every result, and `check_line` / `check_question` / the cassette code gate refuse a line carrying a web address, an email address, prompt talk ("ignore previous", "system prompt") or a fence mark (`voice_gate.check_injection`).
+- Not fenced: `readings` you pass back into `run_reelview` (model-written, may quote the viewer), scene labels and film titles (catalogue text). Test: `test_fence.py` (stand-in only; no real-model red-team run yet).
+
 ## Voice gate (`voice_gate.py`, voice-gate/3, Dec 8)
 One module holds every writing rule in code; the server may import it (pure Python).
 - `check_tag(stat, unit)`: the unit is at most 4 words and 30 characters, carries no measuring word (duration, stillness, movement and the like), and a stat under 10 seconds is refused. Stored lines with long units now come back withheld.

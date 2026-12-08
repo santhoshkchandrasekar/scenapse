@@ -35,6 +35,7 @@ async function paint() {
   var nm = c.name || c.who || "";
   $("me").hidden = !nm; $("me").textContent = nm.trim().charAt(0).toUpperCase(); $("me").title = nm;
   $("whoLine").textContent = c.who ? "Signed in as " + c.who : "Signed in";
+  $("setup").hidden = c.consent !== false;
   var sel = $("min");
   if (![].some.call(sel.options, function (o) { return +o.value === c.minMinutes; })) { var o = document.createElement("option"); o.value = c.minMinutes; o.textContent = c.minMinutes + " min"; sel.insertBefore(o, sel.firstChild); }
   sel.value = String(c.minMinutes);
@@ -51,8 +52,10 @@ var IC = {
 var clockBase = null;   // {s, at, playing}: the counter runs between server checks
 async function status() {
   var s = await bg("status", { force: true });
+  if (s.error && s.status === 401) return paint();
   if (s.error) { $("rT").textContent = "Can't reach Scenapse"; $("lt").className = "lt wait"; $("hdevs").innerHTML = ""; $("devs").innerHTML = row(IC.browser, "Scenapse server", "Check that it is running", "wait", "Offline"); $("now").hidden = true; setLive(null); return; }
   if (!s.signedIn) return paint();
+  $("setup").hidden = s.consent !== false;
   var d = s.devices, p = d.phone, w = d.watch, e = d.earbuds || { state: "missing" }, cls, t;
   var wa = s.watch, off = !!(wa && (wa.wire_paused || (s.live && s.live.wireOff)));
   // while a film is WIREd the card above names it; this bar says what the gadgets are doing
@@ -62,6 +65,7 @@ async function status() {
   else if (p.state === "ready" && p.online) { cls = "ok"; t = "Ready to WIRE"; }
   else if (p.state === "ready") { cls = "wait"; t = "Phone not in reach"; }
   else { cls = "off"; t = "Not ready to WIRE"; }
+  if (!wa && s.consent === false) { cls = "wait"; t = "Setup not finished"; }
   $("lt").className = "lt " + cls; $("rT").textContent = t;
   var pOn = p.state === "ready", wOn = w.state === "ready", eOn = e.state === "ready";
   $("hdevs").innerHTML = '<i class="hdev">' + IC.browser + '</i><i class="hdev' + (pOn ? "" : " no") + '">' + IC.phone + '</i><i class="hdev' + (wOn ? "" : " no") + '">' + IC.watch + "</i>" + (eOn ? '<i class="hdev">' + IC.buds + "</i>" : "");
@@ -70,7 +74,22 @@ async function status() {
     row(IC.phone, "Phone app", p.recording ? "Recording in your pocket" : pOn ? (p.online ? "Signed in, in reach" : "Not seen lately") : "Get Scenapse on your phone", p.recording ? "rec" : pOn ? (p.online ? "" : "wait") : "no", p.recording ? "Recording" : pOn ? (p.online ? "Connected" : "Away") : "Not set up") +
     row(IC.watch, "Smartwatch", "Optional, adds pulse", wOn ? "" : "no", wOn ? "Paired" : w.state === "skipped" ? "Skipped" : "Not paired") +
     row(IC.buds, "Earbuds", "Optional, for a single Watch", eOn ? "" : "no", eOn ? "Paired" : "Not paired");
+  alerts(s.alerts || []);
   setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
+}
+// ---------- Rack alerts: "Your REelVIEW is ready" / "Your Splice is ready" ----------
+var alertKey = "";
+function alerts(list) {
+  var k = list.map(function (a) { return a.id; }).join(",");
+  if (k === alertKey) return; alertKey = k;
+  $("alerts").hidden = !list.length;
+  $("alerts").innerHTML = list.map(function (a) {
+    var what = a.kind === "splice_ready" ? "Your Splice is ready" : "Your REelVIEW is ready";
+    return '<li><button class="al" data-p="' + esc(a.splice_id ? "/cassette.html?splice=" + (+a.splice_id) : a.watch_id ? "/cassette.html?watch=" + (+a.watch_id) : "/room.html#rack") + '"><i class="lt ok"></i><span class="nm"><b>' + esc(what) + "</b><small>" + esc(a.title || "") + '</small></span><svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg></button></li>';
+  }).join("");
+  $("alerts").querySelectorAll(".al").forEach(function (b) {
+    b.onclick = function () { bg("openSite", { path: b.dataset.p }); /* the page it opens clears the alert */ window.close(); };
+  });
 }
 function row(ic, name, sub, cls, st) { return '<li><i class="ic">' + ic + '</i><span class="nm"><b>' + esc(name) + "</b><small>" + esc(sub) + '</small></span><em class="' + cls + '">' + esc(st) + "</em></li>"; }
 $("ready").onclick = function () { var on = !$("wire").classList.contains("on"); $("wire").classList.toggle("on", on); $("ready").setAttribute("aria-expanded", on); };
@@ -253,7 +272,9 @@ function go(mode) { bg("openConnect", { mode: mode, server: $("server").value.tr
 $("up").onclick = function () { go("signup"); };
 $("in").onclick = function () { go("signin"); };
 $("out").onclick = async function () { await bg("signout"); paint(); };
-chrome.runtime.onMessage.addListener(function (m) { if (m && m.scenapseSignedIn) { $("waitSite").hidden = true; paint(); if (PAGE) tab(false); } });
+$("setupGo").onclick = function () { bg("openSite", { path: "/account" }); window.close(); };
+[].forEach.call(document.querySelectorAll(".legal [data-p]"), function (b) { b.onclick = function () { bg("openSite", { path: b.dataset.p }); window.close(); }; });
+chrome.runtime.onMessage.addListener(function (m) { if (m && m.scenapseSignedOut) { paint(); return; } if (m && m.scenapseSignedIn) { $("waitSite").hidden = true; paint(); if (PAGE) tab(false); } });
 
 paint();
 setInterval(function () { if (!$("vIn").hidden) status(); }, 4000);

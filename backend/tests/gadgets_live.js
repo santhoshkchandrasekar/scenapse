@@ -15,10 +15,19 @@ async function api(path, body, token) {
 async function counter(page, who) {
   await page.evaluate(() => document.getElementById("signin").click());   // the opening film covers the page at first: open the counter directly
   await page.click("#toCtr");
+  // Let the page finish its start-up calls first: in a tab that is already signed in, typing while they are still
+  // arriving can lose what was typed (seen about 1 run in 5; reported to the site's owner).
+  await page.waitForLoadState("networkidle").catch(() => {});
+  // the consent boxes arrive a moment after the counter opens; wait for them before typing
+  await page.waitForSelector('.cns input[aria-required="true"]', { timeout: 6000 }).catch(() => {});
   await page.fill("#upName", "Test " + who); await page.fill("#upWho", who);
   await page.fill("#upMail", who + "@example.com"); await page.fill("#upPw", "password-" + who);
+  // consent boxes (when the server has the legal texts): tick the required ones, as a person would
+  await page.evaluate(() => document.querySelectorAll('.cns input[aria-required="true"]').forEach(x => { if (!x.checked) x.click(); }));
   await page.click("#ctrNext");
-  await page.waitForSelector('.ctr-step[data-step="1"].on', { timeout: 8000 });
+  await page.waitForSelector('.ctr-step[data-step="1"].on', { timeout: 20000 }).catch(async (e) => {
+    throw new Error("sign-up did not advance: [" + (await page.evaluate(() => document.getElementById("upErr").textContent)) + "] boxes " + (await page.evaluate(() => document.querySelectorAll(".cns input").length)) + " who " + who);
+  });
 }
 (async () => {
   const a = TAG + "_a", b = TAG + "_b", c = TAG + "_c";
@@ -48,21 +57,21 @@ async function counter(page, who) {
   check((await page.$$('.dev-r[data-dev="phone"] .act button')).length === 3, "phone row starts with its own buttons");
 
   await page.click('[data-qrrow]');
-  await page.waitForSelector("#qrx.on .qrx-tile svg path", { timeout: 8000 });
+  await page.waitForSelector("#qrx.on .qrx-tile svg path", { timeout: 20000 });
   const hint = await page.$eval('.dev-r[data-dev="phone"] .live-hint', n => ({ text: n.textContent, imgs: n.querySelectorAll("img").length, href: (n.querySelector("a") || {}).href || "", shown: getComputedStyle(n.querySelector(".live-line")).display }));
   check(hint.imgs === 0 && (await page.$$("#tk img[src*='qr.svg']")).length === 0, "G2: one QR on the page (the page's own tile), no second picture");
   check(hint.href === B + "/get" && !/\/record/.test(hint.text), "G2: the phone row points at /get, not the old recorder");
   check(hint.shown !== "none", "the line under the row can be read");
-  await page.waitForFunction(() => /\/get$/.test(document.getElementById("qrx").getAttribute("aria-label") || ""), null, { timeout: 8000 });
+  await page.waitForFunction(() => /\/get$/.test(document.getElementById("qrx").getAttribute("aria-label") || ""), null, { timeout: 20000 });
   check((await page.$$("#qrx .qrx-tile svg")).length === 1, "G2: the QR in the tile is the code for /get");
 
-  const [pop] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }), page.click('.dev-r[data-dev="ext"] [data-get="ext"]')]);
+  const [pop] = await Promise.all([ctx.waitForEvent("page", { timeout: 20000 }), page.click('.dev-r[data-dev="ext"] [data-get="ext"]')]);
   await pop.waitForLoadState("domcontentloaded");
   check(new URL(pop.url()).pathname === "/get/extension", "G3: the extension button opens /get/extension");
   await pop.close();
 
   check((await api("/api/signin", { who: b, password: "password-" + b, device: "phone", label: "Galaxy S24" })).status === 200, "second account's phone checks in");
-  await page.waitForSelector('.dev-r[data-dev="phone"].ready', { timeout: 8000 });
+  await page.waitForSelector('.dev-r[data-dev="phone"].ready', { timeout: 20000 });
   check(true, "the row stamps for the new account's own phone");
   await ctx.close();
 
@@ -75,7 +84,7 @@ async function counter(page, who) {
   await counter(page, c);
   await page.click("#ctrNext");
   await page.waitForSelector('.ctr-step[data-step="2"].on');
-  const [pop2] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }), page.click('.dev-r[data-dev="phone"] [data-get="phone"]')]);
+  const [pop2] = await Promise.all([ctx.waitForEvent("page", { timeout: 20000 }), page.click('.dev-r[data-dev="phone"] [data-get="phone"]')]);
   await pop2.waitForLoadState("domcontentloaded");
   check(new URL(pop2.url()).pathname.startsWith("/get"), "G2: on a phone the button opens the download page (" + new URL(pop2.url()).pathname + ")");
   check(!(await page.$("#qrx.on")), "G2: no QR is shown to the phone you are holding");

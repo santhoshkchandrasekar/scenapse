@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import sys
 from typing import Literal, Optional
@@ -37,8 +38,19 @@ except Exception:                               # the agents folder is missing: 
     VG = None
 
 FIRST_QUESTION = "What stayed with you?"        # introspect_graph.FIRST: asked without a model, so it is instant
-WAIT_INTROSPECT_S, WAIT_BOOTH_S = 20, 30
+WAIT_INTROSPECT_S, WAIT_BOOTH_S = 12, 30
 RETRY_AFTER_MS = 5 * 60_000
+# The waiting rule (Santhosh, Dec 7 2026; flows/waiting-map.md): live steps never wait, built things alert once.
+PATIENCE_MS = int(os.environ.get("SCENAPSE_QUESTION_PATIENCE_S", "15")) * 1000     # a question later than this is let go
+OPEN_FOLLOWUPS = ["What else stayed with you?", "Which part would you tell a friend about first?"]
+OPEN_MAX_TURNS = 3                                # opening question + two open ones when there is no scene map to ask from
+PHONE_WAIT_MS = int(float(os.environ.get("SCENAPSE_PHONE_WAIT_MIN", "30")) * 60_000)   # how long a late recording is waited for
+SETTLE_MS = int(os.environ.get("SCENAPSE_SETTLE_S", "60")) * 1000   # chunks up to the credits arrive 30 to 40 s after them
+OWED_WINDOW_MS = 48 * 3600_000                    # a cassette that could not be written is tried again for two days
+OWED_BACKOFF_MS = 10 * 60_000
+SPLICE_MEMBER_AFTER_MS = 10 * 60_000              # every member's lines are started this long after the film (the host's at once)
+SPLICE_CUTOFF_MS = int(os.environ.get("SCENAPSE_SPLICE_CUTOFF_MIN", "30")) * 60_000   # then everyone gets what stands
+READER_SERVER_PER_DAY = 30                        # film reads started by a resolve (no Watch yet), for the whole server
 
 
 class Answer(BaseModel):
@@ -64,6 +76,13 @@ class Ask(BaseModel):
 
 class Save(BaseModel):
     saved: bool = True
+
+
+class Seen(BaseModel):
+    id: Optional[int] = None
+    watch_id: Optional[int] = None
+    splice_id: Optional[int] = None
+    all: bool = False
 
 
 def _deny(msg: Optional[str]):
@@ -171,15 +190,217 @@ def queue_reelview(con, w, only: Optional[list] = None, merge_from: Optional[int
     jid = S.enqueue(con, "reelview", w["viewer_id"], {"fn": "run_reelview", "args": args, "input_key": key,
                                                       "why": why, "merge_from": merge_from, "auto": auto,
                                                       "meta": {k: v for k, v in meta.items() if k != "seen"}},
-                    watch_id=w["id"])
+                    watch_id=w["id"], capped=not auto, once={"watch_id": w["id"]})
     if delay_ms:
         con.execute("update ai_jobs set not_before_ms=? where id=?", (core.now_ms() + delay_ms, jid))
     RUNNER.kick()
     return jid, None
 
 
+# ---------- alerts: one per built thing, when it is whole; cleared when opened ----------
+
+def _alert(con, viewer_id: int, kind: str, watch_id=None, splice_id=None, title: Optional[str] = None) -> bool:
+    """True if this is the first alert for that thing. A second one is never made (no reminders, no second ping)."""
+    before = con.total_changes
+    con.execute("insert or ignore into ai_alerts(viewer_id, kind, watch_id, splice_id, title, created_ms) values(?,?,?,?,?,?)",
+                (viewer_id, kind, watch_id, splice_id, title, core.now_ms()))
+    if con.total_changes == before:
+        return False
+    core.publish(con, viewer_id, "view.updated", watch_id=watch_id, slot="alerts",
+                 data={"kind": kind, "watch_id": watch_id, "splice_id": splice_id, "notify": _notify_on(con, viewer_id)})
+    return True
+
+
+def _notify_on(con, viewer_id: int) -> bool:
+    r = con.execute("select notify from viewers where id=?", (viewer_id,)).fetchone()
+    return bool(r and r["notify"])
+
+
+def alerts_for(con, viewer_id: int) -> list:
+    return [{"id": r["id"], "kind": r["kind"], "watch_id": r["watch_id"], "splice_id": r["splice_id"], "title": r["title"], "at_ms": r["created_ms"]}
+            for r in con.execute("select * from ai_alerts where viewer_id=? and seen_ms is null order by id desc limit 50", (viewer_id,))]
+
+
+def _ping_alerts(con, me, out: dict) -> None:
+    """The Rack's alert record is for everyone (the website and the extension read it). A phone hears of it only when
+    the viewer said yes to "Tell me when a REelVIEW is ready?": otherwise its list is empty and nothing can be posted."""
+    on = _notify_on(con, me.viewer_id)
+    out["notify"] = on
+    out["alerts"] = alerts_for(con, me.viewer_id) if (on or me.device != "phone") else []
+
+
+_AHEAD: set = set()            # viewers whose Rack changed: the next scan makes their Booth offerings (kept out of job handlers,
+_OWED_TRIED: dict = {}         # which must not read recordings while they hold the write lock). watch id -> last try, for backoff
+
+
+def _cassette_whole(con, viewer_id: int, watch_id: int) -> None:
+    """The REelVIEW is as whole as it will get (every line cleared, or the one retry is over): alert once, and have the
+    Booth's own offerings made ahead."""
+    w = con.execute("select title from watches where id=?", (watch_id,)).fetchone()
+    _alert(con, viewer_id, "reelview_ready", watch_id=watch_id, title=w["title"] if w else None)
+    _AHEAD.add(viewer_id)
+
+
+def _ensure_rack_line(con, viewer_id: int, rack: Optional[dict], cur: Optional[dict]) -> str:
+    """Queue the Room line if the Rack changed since it was written. Returns the status a page shows."""
+    if rack is None or len(rack["splices"]) < 2:
+        return "too_few"
+    key = _rack_key(rack)
+    if cur and cur.get("rack_key") == key:
+        return "ready" if cur.get("line") else "withheld"
+    if S.open_job(con, "rack_line", viewer_id=viewer_id):
+        return "queued"
+    if _failed_lately(con, "rack_line", viewer_id):
+        return "failed"
+    if not _ai_on() or S.check_cap(con, viewer_id, "rack_line"):
+        return "off"
+    S.enqueue(con, "rack_line", viewer_id, {"fn": "rack_lines", "args": {"rack": rack}, "rack_key": key}, once={"viewer_id": viewer_id})
+    RUNNER.kick()
+    return "queued"
+
+
+def _ensure_mixtapes(con, viewer_id: int, rack: Optional[dict], cur: Optional[dict]) -> str:
+    if rack is None or len(rack["splices"]) < 2:
+        return "too_few"
+    key = _rack_key(rack)
+    if cur and cur.get("rack_key") == key:
+        return "ready"
+    if S.open_job(con, "mixtapes", viewer_id=viewer_id):
+        return "queued"
+    if _failed_lately(con, "mixtapes", viewer_id):
+        return "failed"
+    if not _ai_on() or S.check_cap(con, viewer_id, "mixtapes"):
+        return "off"
+    S.enqueue(con, "mixtapes", viewer_id, {"fn": "mixtapes", "args": {"rack": rack}, "rack_key": key}, once={"viewer_id": viewer_id})
+    RUNNER.kick()
+    return "queued"
+
+
+def _ensure_call(con, viewer_id: int, film: dict, rack: Optional[dict]) -> str:
+    """The call for a film not on the Rack yet. Needs a Rack of CALL_MIN_WATCHES."""
+    if rack is None or len(rack["splices"]) < CALL_MIN_WATCHES:
+        return "too_few"
+    norm, key = A.norm_title(film["title"]), _rack_key(rack)
+    if norm in {A.norm_title(f["title"]) for f in rack["films"].values()}:
+        return "watched"
+    if _call_for(con, viewer_id, norm, key):
+        return "ready"
+    if con.execute("select 1 from ai_jobs where kind='pencil_call' and viewer_id=? and subject=? and status in ('queued','running')",
+                   (viewer_id, norm)).fetchone():
+        return "queued"
+    if _failed_lately(con, "pencil_call", viewer_id, subject=norm):
+        return "failed"
+    if not _ai_on() or S.check_cap(con, viewer_id, "pencil_call"):
+        return "off"
+    S.enqueue(con, "pencil_call", viewer_id, {"fn": "pencil_call", "args": {"rack": rack, "film": A.call_film(film)},
+                                              "rack_key": key, "film_norm": norm}, subject=norm,
+              once={"viewer_id": viewer_id, "subject": norm})
+    RUNNER.kick()
+    return "queued"
+
+
+def _scan_ahead(con) -> None:
+    """Made ahead, like recommendations: when a cassette becomes ready, the Room line and the Mixtapes are written without
+    anyone asking, so they are simply there when the Booth opens. And while a Watch is running, the call for that film."""
+    for vid in list(_AHEAD):
+        _AHEAD.discard(vid)
+        rack, _ = A.rack_input(con, vid)
+        con.commit()
+        _ensure_rack_line(con, vid, rack, S.latest_data(con, vid, "rack.line"))
+        _ensure_mixtapes(con, vid, rack, S.latest_data(con, vid, "booth.mixtapes"))
+        con.commit()
+    for w in con.execute("select * from watches where ended_ms is null and started_ms>=? order by started_ms desc limit 20",
+                         (core.now_ms() - 6 * 3600_000,)).fetchall():
+        if w["id"] in _CALL_SEEN:
+            continue
+        film = A.film_for(con, w)
+        if not film:
+            continue                                # no map yet: looked at again on the next scan
+        _CALL_SEEN.add(w["id"])
+        if con.execute("select count(*) from watches where viewer_id=? and ended_ms is not null", (w["viewer_id"],)).fetchone()[0] < CALL_MIN_WATCHES:
+            continue
+        rack, _ = A.rack_input(con, w["viewer_id"])
+        con.commit()
+        _ensure_call(con, w["viewer_id"], film, rack)
+        con.commit()
+
+
+_CALL_SEEN: set = set()
+
+
+def _scan_owed(con) -> None:
+    """A cassette that is owed and not being written: the Introspect is closed, the recording has had time to arrive, and
+    there is no REelVIEW (AI was off, a cap was reached, the server restarted, or the Introspect ended within a minute of
+    the credits). It is started here, and the alert comes when it is whole. A failed job is left to the viewer's Try again."""
+    now = core.now_ms()
+    rows = con.execute(
+        "select w.* from watches w join ai_introspect i on i.watch_id = w.id where i.status in ('done','skipped') "
+        "and w.ended_ms is not null and w.ended_ms>=? and w.ended_ms<=? "
+        "and not exists(select 1 from ai_outputs o where o.slot='reelview' and o.watch_id=w.id) "
+        "and not exists(select 1 from ai_jobs j where j.kind='reelview' and j.watch_id=w.id and j.status in ('queued','running','failed')) "
+        "order by w.ended_ms desc limit 20", (now - OWED_WINDOW_MS, now - SETTLE_MS)).fetchall()
+    for w in rows:
+        if now - _OWED_TRIED.get(w["id"], 0) < OWED_BACKOFF_MS or S.open_job(con, "introspect", watch_id=w["id"]):
+            continue
+        jid, why = queue_reelview(con, w)
+        con.commit()
+        if not jid:
+            _OWED_TRIED[w["id"]] = now              # no scene map yet, nothing recorded, capped: looked at again later
+
+
+# ---------- Splice lines: built for each member, released to everyone together ----------
+
+def _splice_members(con, s) -> list:
+    return [m["viewer_id"] for m in con.execute("select viewer_id from splice_members where splice_id=? and left_ms is null", (s["id"],))]
+
+
+def _splice_end_ms(con, s) -> Optional[int]:
+    hw = con.execute("select ended_ms from watches where id=?", (s["host_watch_id"],)).fetchone()
+    return hw["ended_ms"] if hw else None
+
+
+def splice_released(con, s) -> Optional[dict]:
+    r = con.execute("select * from ai_splice_release where splice_id=?", (s["id"],)).fetchone()
+    return {"released_ms": r["released_ms"], "why": r["why"]} if r else None
+
+
+def _release_splice(con, s, why: str) -> None:
+    before = con.total_changes
+    con.execute("insert or ignore into ai_splice_release(splice_id, released_ms, why) values(?,?,?)", (s["id"], core.now_ms(), why))
+    if con.total_changes == before:
+        return
+    hw = con.execute("select title from watches where id=?", (s["host_watch_id"],)).fetchone()
+    for vid in _splice_members(con, s):             # everyone hears at the same time
+        _alert(con, vid, "splice_ready", splice_id=s["id"], title=hw["title"] if hw else None)
+        core.publish(con, vid, "view.updated", slot="splice.lines", data={"splice_id": s["id"], "released": True})
+    log.info("splice %s released (%s)", s["id"], why)
+
+
+def _splice_progress(con, s) -> tuple[int, int]:
+    ms = _splice_members(con, s)
+    return sum(1 for v in ms if S.latest(con, v, "splice.lines", splice_id=s["id"])), len(ms)
+
+
+def _maybe_release(con, s) -> Optional[dict]:
+    rel = splice_released(con, s)
+    if rel:
+        return rel
+    end = _splice_end_ms(con, s)
+    if end is None:
+        return None
+    have, of = _splice_progress(con, s)
+    if of and have >= of:
+        _release_splice(con, s, "all")
+    elif core.now_ms() >= end + SPLICE_CUTOFF_MS:
+        _release_splice(con, s, "cutoff")
+    return splice_released(con, s)
+
+
 def _on_reelview(con, job, ok: bool, res: dict) -> None:
     if not ok:
+        p = S.jload(job["payload"], {})
+        if p.get("auto") and job["watch_id"]:      # the one retry failed: the cassette stands as it is, and that is told once
+            _cassette_whole(con, job["viewer_id"], job["watch_id"])
         return
     p = S.jload(job["payload"], {})
     W, targets, why = p["args"]["watch"], p["args"]["targets"], p.get("why") or {}
@@ -209,10 +430,13 @@ def _on_reelview(con, job, ok: bool, res: dict) -> None:
                       "job": job["id"], "ms": res.get("ms")}, final=final, watch_id=job["watch_id"])
     core.publish(con, job["viewer_id"], "cassette.ready", watch_id=job["watch_id"], slot="reelview", version=str(version),
                  data={"final": final, "withheld": len(res["withheld"])})
+    retry = None
     if not final and not p.get("merge_from"):     # once: try the withheld places again in five minutes
         w = con.execute("select * from watches where id=?", (job["watch_id"],)).fetchone()
         if w:
-            queue_reelview(con, w, only=[x["id"] for x in res["withheld"]], merge_from=version, delay_ms=RETRY_AFTER_MS)
+            retry, _ = queue_reelview(con, w, only=[x["id"] for x in res["withheld"]], merge_from=version, delay_ms=RETRY_AFTER_MS)
+    if not retry:                                 # whole, or as whole as it will get: one alert, never before the retry
+        _cassette_whole(con, job["viewer_id"], job["watch_id"])
 
 
 def reelview_state(con, w) -> dict:
@@ -241,6 +465,12 @@ def reelview_state(con, w) -> dict:
         d["status"] = meta["why"] if W is None else "none"
         if d["status"] == "no_scenes" and _reader_open(con, w):
             d["status"] = "reading_film"            # the REelVIEW starts by itself when the map is ready
+        if d["status"] == "no_body" and core.now_ms() - w["ended_ms"] < PHONE_WAIT_MS and \
+                con.execute("select 1 from tokens where viewer_id=? and device='phone' limit 1", (w["viewer_id"],)).fetchone():
+            d["status"] = "waiting_phone"           # the phone's recording has not arrived yet; it is looked for every minute
+    if d["status"] in ("off", "none", "no_scenes", "waiting_phone") and w["ended_ms"] is not None and intro and intro["status"] != "open" \
+            and core.now_ms() - w["ended_ms"] < OWED_WINDOW_MS:
+        d["later"] = True                           # kept: it is written when it can be, and the alert comes then
     return d
 
 
@@ -259,10 +489,10 @@ def _intro_json(con, w) -> dict:
     i = con.execute("select * from ai_introspect where watch_id=?", (w["id"],)).fetchone()
     ts = _turns(con, w["id"])
     open_q = next((t for t in ts if t["answered_ms"] is None), None)
-    job = S.open_job(con, "introspect", watch_id=w["id"])
+    job = _question_job(con, w["id"])
     st = i["status"] if i else "not_started"
     if st == "open" and not open_q:
-        st = "thinking" if (job or _reader_open(con, w)) else "open"
+        st = "thinking" if job else "open"
     return {"watch_id": w["id"], "status": st, "done": bool(i and i["status"] in ("done", "skipped")),
             "turn": _turn_json(open_q) if open_q else None, "turns": [_turn_json(t) for t in ts],
             "of_at_most": 5, "ai": RUNNER.status()["why"]}
@@ -272,7 +502,108 @@ def _end_introspect(con, w, status: str = "done") -> None:
     con.execute("update ai_introspect set status=?, ended_ms=? where watch_id=? and status='open'", (status, core.now_ms(), w["id"]))
     core.publish(con, w["viewer_id"], "view.updated", watch_id=w["id"], slot="introspect", data={"done": True})
     con.commit()
+    if status == "done":
+        _refill_splice_lines(con, w)
+    if _place_unplaced(con, w):
+        return                                    # the REelVIEW starts when those answers have their scenes (_on_introspect)
+    if w["ended_ms"] is not None and core.now_ms() - w["ended_ms"] < SETTLE_MS:
+        return                                    # the phone's last chunks are still arriving: _scan_owed starts it within a minute
     queue_reelview(con, w)
+
+
+def _refill_splice_lines(con, w) -> None:
+    """A Splice member whose lines were written before they said anything: once their Introspect is done, their own lines
+    are written once more, now with their words. Nobody else's lines change, and there is no second alert."""
+    if not con.execute("select 1 from ai_turns where watch_id=? and answered_ms is not null and coalesce(declined, 0)=0 "
+                       "and coalesce(answer, '')<>'' limit 1", (w["id"],)).fetchone():
+        return
+    try:
+        rows = con.execute("select s.* from splice_members m join splices s on s.id = m.splice_id "
+                           "where m.watch_id=? and m.viewer_id=? and m.left_ms is null", (w["id"], w["viewer_id"])).fetchall()
+    except Exception:                               # no Splice tables
+        return
+    for s in rows:
+        if S.latest(con, w["viewer_id"], "splice.lines", splice_id=s["id"]):
+            queue_splice_lines(con, s, w["viewer_id"])
+            con.commit()
+
+
+def _place_unplaced(con, w) -> int:
+    """Answers given while the film had no scene map (open questions) have no scenes yet. Once the map exists each is
+    placed, without asking anything. Returns how many placements were started. scenes is null only for an answer
+    no model has looked at, so each is placed once."""
+    rows = con.execute("select * from ai_turns where watch_id=? and answered_ms is not null and coalesce(declined, 0)=0 "
+                       "and answer is not null and scenes is null order by n", (w["id"],)).fetchall()
+    if not rows or not _ai_on():
+        return 0
+    W, _ = A.watch_input(con, w)
+    if W is None:
+        return 0
+    n = 0
+    for t in rows:
+        if S.check_cap(con, w["viewer_id"], "introspect"):
+            break
+        S.enqueue(con, "introspect", w["viewer_id"], {"fn": "introspect_answer", "place_only": True,
+                                                      "args": {"watch": W, "answer": t["answer"], "asked_scenes": [], "covered": []}},
+                  watch_id=w["id"], ref_id=t["id"])
+        n += 1
+    if n:
+        con.commit()
+        RUNNER.kick()
+    return n
+
+
+def _question_job(con, watch_id: int):
+    """The open job that is writing a question for this Watch (placements of earlier answers do not count)."""
+    for j in con.execute("select * from ai_jobs where kind='introspect' and watch_id=? and status in ('queued','running') order by id", (watch_id,)):
+        if not S.jload(j["payload"], {}).get("place_only"):
+            return j
+    return None
+
+
+def _hist(ts) -> list:
+    return [{"q": x["question"], "a": x["answer"] or "", "declined": bool(x["declined"])} for x in ts]
+
+
+def _over(ts, limit: int = 5) -> bool:
+    """Stop asking: the limit, or the viewer has stopped answering (the shared gate's rule when it has one)."""
+    if len(ts) >= limit:
+        return True
+    f = getattr(VG, "introspect_over", None) if VG else None
+    if f:
+        return bool(f(_hist(ts), max_questions=limit))
+    return len(ts) >= 2 and sum(1 for t in ts if t["declined"] or not t["answer"]) >= 2
+
+
+def _open_or_end(con, w) -> None:
+    """No model and no scene map needed: the next open question is on screen at once, or the Introspect closes.
+    Used when the film is not read yet, when AI is off or capped, and when a written question is late or failed.
+    The words given are kept exactly and reach the REelVIEW like any other answer."""
+    ts = _turns(con, w["id"])
+    if any(t["answered_ms"] is None for t in ts):
+        return
+    asked = [t["question"] for t in ts]
+    if not _over(ts, OPEN_MAX_TURNS) and sum(1 for q in asked if q in OPEN_FOLLOWUPS) < len(OPEN_FOLLOWUPS):
+        for q in OPEN_FOLLOWUPS:
+            if q not in asked and not _question_issues(q, asked):
+                con.execute("insert or ignore into ai_turns(watch_id, viewer_id, n, question, about, asked_scenes, asked_ms) values(?,?,?,?,?,?,?)",
+                            (w["id"], w["viewer_id"], len(asked) + 1, q, None, "[]", core.now_ms()))
+                core.publish(con, w["viewer_id"], "view.updated", watch_id=w["id"], slot="introspect", data={"n": len(asked) + 1})
+                return
+    _end_introspect(con, w)
+
+
+def _unstick_introspect(con, w) -> None:
+    """A question being written for longer than PATIENCE_MS is let go: the viewer gets an open one now, or the close."""
+    i = con.execute("select status from ai_introspect where watch_id=?", (w["id"],)).fetchone()
+    if not i or i["status"] != "open":
+        return
+    job = _question_job(con, w["id"])
+    if not job or core.now_ms() - job["created_ms"] < PATIENCE_MS:
+        return
+    con.execute("update ai_jobs set status='cancelled', finished_ms=? where id=? and status in ('queued','running')", (core.now_ms(), job["id"]))
+    log.warning("introspect question for watch %s was late (job %s): moved on", w["id"], job["id"])
+    _open_or_end(con, w)
 
 
 def _on_introspect(con, job, ok: bool, res: dict) -> None:
@@ -289,14 +620,29 @@ def _on_introspect(con, job, ok: bool, res: dict) -> None:
             nxt = res.get("next") or {}
         else:
             nxt = res
-    if not ok or not nxt or nxt.get("done") or not nxt.get("question"):
-        _end_introspect(con, w)                   # finished, withheld or failed: the Introspect ends here, gracefully
+    if job["status"] == "cancelled":
+        return                                    # it was late and the viewer was moved on
+    if p.get("place_only"):                       # an earlier answer getting its scenes; nothing is asked
+        con.execute("update ai_turns set scenes=? where id=? and scenes is null", (S.jdump((res.get("scenes") or []) if ok else []), job["ref_id"]))
+        left = con.execute("select count(*) from ai_jobs where kind='introspect' and watch_id=? and status in ('queued','running') and id!=?",
+                           (w["id"], job["id"])).fetchone()[0]
+        i = con.execute("select status from ai_introspect where watch_id=?", (w["id"],)).fetchone()
+        if not left and i and i["status"] != "open" and not S.open_job(con, "reelview", watch_id=w["id"]) \
+                and core.now_ms() - (w["ended_ms"] or 0) >= SETTLE_MS:
+            con.commit()
+            queue_reelview(con, w)
+        return
+    if not ok:
+        _open_or_end(con, w)                      # a failed question: an open one now, or the close. Never a dead screen
+        return
+    if not nxt or nxt.get("done") or not nxt.get("question"):
+        _end_introspect(con, w)                   # finished or withheld: the Introspect ends here, gracefully
         return
     q = nxt["question"]
     asked = [t["question"] for t in _turns(con, w["id"])]
     if _question_issues(q, asked):
         log.warning("introspect question failed the server gate: %s", _question_issues(q, asked))
-        _end_introspect(con, w)
+        _open_or_end(con, w)
         return
     n = len(asked) + 1
     con.execute("insert or ignore into ai_turns(watch_id, viewer_id, n, question, about, asked_scenes, asked_ms) values(?,?,?,?,?,?,?)",
@@ -435,7 +781,9 @@ def _on_splice_lines(con, job, ok: bool, res: dict) -> None:
         sh["splicecast"] = keep
     v = S.store(con, job["viewer_id"], "splice.lines", {"lines": sh}, work={"withheld": res.get("withheld"), "dropped": dropped},
                 final=bool(sh) and not dropped, splice_id=job["splice_id"])
-    core.publish(con, job["viewer_id"], "view.updated", slot="splice.lines", version=str(v), data={"splice_id": job["splice_id"]})
+    sp = con.execute("select * from splices where id=?", (job["splice_id"],)).fetchone()
+    if sp and _maybe_release(con, sp):             # the last one in releases it for everyone; before that nobody is told
+        core.publish(con, job["viewer_id"], "view.updated", slot="splice.lines", version=str(v), data={"splice_id": job["splice_id"]})
 
 
 def _failed_lately(con, kind: str, viewer_id: int, splice_id=None, subject=None) -> bool:
@@ -503,7 +851,7 @@ def queue_splice_lines(con, s, viewer_id: int) -> tuple[Optional[int], str]:
     if rack is None:
         return None, "no_scenes"
     jid = S.enqueue(con, "splice_lines", viewer_id, {"fn": "splice_lines", "args": {"rack": rack, "film": next(iter(rack["films"]))}},
-                    splice_id=s["id"])
+                    splice_id=s["id"], once={"splice_id": s["id"], "viewer_id": viewer_id})
     RUNNER.kick()
     return jid, "queued"
 
@@ -517,11 +865,18 @@ def _scan_splices(con) -> None:
                            "order by w.ended_ms desc limit 10", (core.now_ms() - 3600_000,)).fetchall()
     except Exception:                               # no Splice tables
         return
+    now = core.now_ms()
     for s in rows:
         hv = s["host_viewer_id"]
-        if S.latest(con, hv, "splice.lines", splice_id=s["id"]) or S.last_job(con, "splice_lines", splice_id=s["id"], viewer_id=hv):
-            continue
-        queue_splice_lines(con, s, hv)
+        end = _splice_end_ms(con, s) or now
+        for vid in _splice_members(con, s):
+            if vid != hv and now < end + SPLICE_MEMBER_AFTER_MS:
+                continue                            # the room is still talking (SpliceCast): members' lines start a little later
+            if S.latest(con, vid, "splice.lines", splice_id=s["id"]) or S.last_job(con, "splice_lines", splice_id=s["id"], viewer_id=vid):
+                continue
+            queue_splice_lines(con, s, vid)
+            con.commit()
+        _maybe_release(con, s)
 
 
 def splicecast_questions(con, s) -> list[dict]:
@@ -620,7 +975,11 @@ def queue_film_reader(con, w) -> tuple[Optional[int], Optional[str]]:
                          "order by id desc", (key, core.now_ms() - 86400_000)).fetchall()
     if len(recent) >= 3 or (recent and (recent[0]["status"] == "done" or core.now_ms() - (recent[0]["finished_ms"] or 0) < READER_RETRY_MS)):
         return None, "tried"
-    if S.check_cap(con, w["viewer_id"], "film_reader"):
+    if not w["viewer_id"]:                        # started by a resolve, before any Watch: a limit for the whole server
+        day = int(core.now_ms() // 86400_000) * 86400_000
+        if con.execute("select count(*) from ai_jobs where kind='film_reader' and viewer_id=0 and created_ms>=?", (day,)).fetchone()[0] >= READER_SERVER_PER_DAY:
+            return None, "cap"
+    elif S.check_cap(con, w["viewer_id"], "film_reader"):
         return None, "cap"
     root = FF.FILMS_DIR.resolve()
     path = (root / f["subtitle_path"]).resolve()
@@ -633,7 +992,7 @@ def queue_film_reader(con, w) -> tuple[Optional[int], Optional[str]]:
     film = {"key": key, "title": f["title"], "year": f["year"], "runtime_s": int(rt) if rt else None, "subtitle_path": f["subtitle_path"]}
     jid = S.enqueue(con, "film_reader", w["viewer_id"],
                     {"fn": "read_film", "args": {"srt_text": text, "title": f["title"], "runtime_min": int(round(rt / 60)) if rt else None},
-                     "film": film}, watch_id=w["id"], subject=key)
+                     "film": film}, watch_id=w["id"], subject=key, once={"subject": key})
     RUNNER.kick()
     log.info("film reader queued for %s (job %s)", key, jid)
     return jid, None
@@ -653,12 +1012,24 @@ def _scan_films(con) -> None:
         if k and k not in done:
             done.add(k)
             queue_film_reader(con, w)
+    # The earliest cue: the extension resolves a film when it starts playing, before the viewer says yes to a Watch.
+    # A film found there with a subtitle file and no map is read now; the map serves everyone, whether or not this Watch happens.
+    try:
+        films = con.execute("select key, title, runtime_s from films where subtitle_path is not null and updated_ms>=? order by updated_ms desc limit 20",
+                            (core.now_ms() - 3 * 3600_000,)).fetchall()
+    except Exception:
+        return
+    for f in films:
+        if f["key"] in done:
+            continue
+        done.add(f["key"])
+        queue_film_reader(con, {"id": None, "viewer_id": 0, "title": f["title"], "film_ref": "scn:" + f["key"], "duration_s": f["runtime_s"]})
 
 
 def _queue_next_question(con, w, W: dict, ts: list) -> int:
     """The next Introspect step after the last answered turn: map that answer to scenes, then ask (or just ask, if declined)."""
     t = ts[-1]
-    hist = [{"q": x["question"], "a": x["answer"] or "", "declined": bool(x["declined"])} for x in ts]
+    hist = _hist(ts)
     if t["declined"] or not t["answer"]:
         payload = {"fn": "introspect_next", "args": {"watch": W, "turns": hist, "covered": _covered(ts)}}
     else:
@@ -670,11 +1041,11 @@ def _queue_next_question(con, w, W: dict, ts: list) -> int:
 def _resume_introspect(con, w) -> None:
     """An Introspect that waited for the film's scene map: ask the next question now, or end it if there still is no map."""
     ts = _turns(con, w["id"])
-    if not ts or any(t["answered_ms"] is None for t in ts) or S.open_job(con, "introspect", watch_id=w["id"]):
+    if not ts or any(t["answered_ms"] is None for t in ts) or _question_job(con, w["id"]):
         return                                      # a question is on screen, or the next one is being written
     W, meta = A.watch_input(con, w)
-    if W is None or not _ai_on() or S.check_cap(con, w["viewer_id"], "introspect") or len(ts) >= 5:
-        _end_introspect(con, w)
+    if W is None or not _ai_on() or S.check_cap(con, w["viewer_id"], "introspect") or _over(ts):
+        _open_or_end(con, w)
         return
     _queue_next_question(con, w, W, ts)
     RUNNER.kick()
@@ -702,18 +1073,30 @@ def _on_film_reader(con, job, ok: bool, res: dict) -> None:
         if i["status"] == "open":
             _resume_introspect(con, w)
         elif not S.latest(con, w["viewer_id"], "reelview", watch_id=w["id"]) and not S.open_job(con, "reelview", watch_id=w["id"]):
-            queue_reelview(con, w)
+            if not _place_unplaced(con, w):
+                queue_reelview(con, w)
 
 
 # ---------- routes ----------
 
 def register(app) -> None:
     S.init()
+
+    @app.exception_handler(S.CapReached)
+    async def cap_reached(_, exc: S.CapReached):
+        # a limit was reached between a route's own check and the insert (requests sent at once): same answer as the check
+        from fastapi.responses import JSONResponse
+        return JSONResponse({"error": exc.msg}, status_code=429)
+
     RUNNER.handlers.update(reelview=_on_reelview, introspect=_on_introspect, booth=_on_booth,
                            rack_line=_on_rack_line, splice_lines=_on_splice_lines, film_reader=_on_film_reader,
                            mixtapes=_on_mixtapes, pencil_call=_on_pencil_call)
     RUNNER.scans.append(_scan_films)
     RUNNER.scans.append(_scan_splices)
+    RUNNER.scans.append(_scan_owed)
+    RUNNER.scans.append(_scan_ahead)
+    if _ping_alerts not in core.PING_HOOKS:
+        core.PING_HOOKS.append(_ping_alerts)
     core.CASSETTE_HOOKS.append(_cassette)
 
     @app.get("/api/ai/status")
@@ -753,7 +1136,9 @@ def register(app) -> None:
     @app.get("/api/watches/{watch_id}/introspect")
     def get_introspect(watch_id: int, me: core.Me = Depends(core.scoped("ai"))):
         with core.db() as con:
-            return _intro_json(con, core.own_watch(con, watch_id, me.viewer_id))
+            w = core.own_watch(con, watch_id, me.viewer_id)
+            _unstick_introspect(con, w)                  # a page that polls is never left on a question that will not come
+            return _intro_json(con, w)
 
     @app.post("/api/watches/{watch_id}/introspect/next")
     def introspect_next(watch_id: int, me: core.Me = Depends(core.scoped("ai"))):
@@ -771,11 +1156,13 @@ def register(app) -> None:
                 con.commit()
                 RUNNER.warm()
                 queue_film_reader(con, w)                 # no-op when the film already has its map (the usual case)
-            job = S.open_job(con, "introspect", watch_id=watch_id)
+            job = _question_job(con, watch_id)
         if job:
             RUNNER.wait(job["id"], WAIT_INTROSPECT_S)
         with core.db() as con:
-            return _intro_json(con, core.own_watch(con, watch_id, me.viewer_id))
+            w = core.own_watch(con, watch_id, me.viewer_id)
+            _unstick_introspect(con, w)
+            return _intro_json(con, w)
 
     @app.post("/api/watches/{watch_id}/introspect/answer")
     def introspect_answer(watch_id: int, b: Answer, me: core.Me = Depends(core.scoped("ai"))):
@@ -797,19 +1184,23 @@ def register(app) -> None:
             ts = _turns(con, watch_id)
             W, meta = A.watch_input(con, w)
             cap = S.check_cap(con, me.viewer_id, "introspect")
-            if W is None and meta["why"] == "no_scenes" and _ai_on() and not cap and len(ts) < 5:
+            if W is None and meta["why"] == "no_scenes" and _ai_on() and not cap:
                 rj = _reader_open(con, w) or (queue_film_reader(con, w)[0] and _reader_open(con, w))
-                if rj:                                    # the film's map is being read: the next question follows it
+                if rj:                                    # the film's map is being read: hurry it, but never hold the viewer for it
                     con.execute("update ai_jobs set priority=0 where id=? and status='queued'", (rj["id"],))
                     RUNNER.kick()
-                    return _intro_json(con, w)
-            if W is None or not _ai_on() or cap or len(ts) >= 5:
-                _end_introspect(con, w)                   # no scene map, AI off, capped or 5 asked: the Introspect ends
+            if _over(ts):
+                _end_introspect(con, w)                   # five asked, or the viewer has stopped answering
+                return _intro_json(con, w)
+            if W is None or not _ai_on() or cap:
+                _open_or_end(con, w)                      # no scene map yet, nothing recorded, AI off or capped: an open question, at once
                 return _intro_json(con, w)
             jid = _queue_next_question(con, w, W, ts)
         RUNNER.wait(jid, WAIT_INTROSPECT_S)
         with core.db() as con:
-            return _intro_json(con, core.own_watch(con, watch_id, me.viewer_id))
+            w = core.own_watch(con, watch_id, me.viewer_id)
+            _unstick_introspect(con, w)
+            return _intro_json(con, w)
 
     @app.post("/api/watches/{watch_id}/introspect/end")
     def introspect_end(watch_id: int, b: EndIntrospect = Body(default=EndIntrospect()), me: core.Me = Depends(core.scoped("ai"))):
@@ -907,18 +1298,8 @@ def register(app) -> None:
             cur = S.latest_data(con, me.viewer_id, "rack.line")
             if rack is None or len(rack["splices"]) < 2:
                 return {"status": "too_few", "line": None, "watches": meta["watches"]}
-            key = _rack_key(rack)
-            if cur and cur.get("rack_key") == key:
-                return {"status": "ready" if cur.get("line") else "withheld", "line": cur.get("line"), "watches": meta["watches"]}
-            if S.open_job(con, "rack_line", viewer_id=me.viewer_id):
-                return {"status": "queued", "line": (cur or {}).get("line"), "watches": meta["watches"]}
-            if _failed_lately(con, "rack_line", me.viewer_id):
-                return {"status": "failed", "line": (cur or {}).get("line"), "watches": meta["watches"]}
-            if not _ai_on() or S.check_cap(con, me.viewer_id, "rack_line"):
-                return {"status": "off", "line": (cur or {}).get("line"), "watches": meta["watches"]}
-            S.enqueue(con, "rack_line", me.viewer_id, {"fn": "rack_lines", "args": {"rack": rack}, "rack_key": key})
-            RUNNER.kick()
-            return {"status": "queued", "line": (cur or {}).get("line"), "watches": meta["watches"]}
+            st = _ensure_rack_line(con, me.viewer_id, rack, cur)
+            return {"status": st, "line": (cur or {}).get("line"), "watches": meta["watches"]}
 
     # ----- Splice lines -----
     @app.get("/api/splices/{splice_id}/lines")
@@ -931,9 +1312,61 @@ def register(app) -> None:
             if not m or not s:
                 raise HTTPException(404, "You are not in this Splice.")
             cur = S.latest(con, me.viewer_id, "splice.lines", splice_id=splice_id)
+            st = None if cur else queue_splice_lines(con, s, me.viewer_id)[1]
+            con.commit()
+            rel = _maybe_release(con, s)
+            end = _splice_end_ms(con, s)
+            have, of = _splice_progress(con, s)
+            if not rel:                                   # built for everyone, shown to everyone together
+                if st in ("recording", "no_scenes", "off", "failed") and not have:
+                    return {"status": st, "lines": None}
+                return {"status": "building", "lines": None, "ready": have, "of": of,
+                        "release_at_ms": end + SPLICE_CUTOFF_MS if end else None}
             if cur:
-                return {"status": "ready" if cur["final"] else "partial", **S.jload(cur["data"], {})}
-            return {"status": queue_splice_lines(con, s, me.viewer_id)[1], "lines": None}
+                return {"status": "ready" if cur["final"] else "partial", "released_ms": rel["released_ms"], **S.jload(cur["data"], {})}
+            return {"status": st, "lines": None, "released_ms": rel["released_ms"]}
+
+    @app.post("/api/splices/{splice_id}/release")
+    def splice_release(splice_id: int, me: core.Me = Depends(core.scoped("ai"))):
+        """The host lets everyone see the Splice now, with the lines that stand. Later lines fill in as they are written."""
+        with core.db() as con:
+            s = con.execute("select * from splices where id=?", (splice_id,)).fetchone()
+            if not s or s["host_viewer_id"] != me.viewer_id:
+                raise HTTPException(404, "Only the host of this Splice can release it.")
+            if _splice_end_ms(con, s) is None:
+                raise HTTPException(409, "The Watch is still running.")
+            for vid in _splice_members(con, s):
+                if not S.latest(con, vid, "splice.lines", splice_id=splice_id):
+                    queue_splice_lines(con, s, vid)
+                    con.commit()
+            _release_splice(con, s, "host")
+            return {"ok": True, **(splice_released(con, s) or {})}
+
+    # ----- Alerts: built things that are ready -----
+    @app.get("/api/alerts")
+    def alerts(me: core.Me = Depends(core.scoped("alerts"))):
+        """What became ready while the viewer was away: one entry per REelVIEW or Splice, until it is opened."""
+        with core.db() as con:
+            out: dict = {}
+            _ping_alerts(con, me, out)               # the same rule as the ping: a phone only when the viewer opted in
+            return {"alerts": out["alerts"], "count": len(out["alerts"]), "notify": out["notify"]}
+
+    @app.post("/api/alerts/seen")
+    def alerts_seen(b: Seen, me: core.Me = Depends(core.scoped("ai"))):
+        """Opening the cassette or the Splice clears its alert. Send the alert's id, or the watch_id or splice_id opened."""
+        with core.db() as con:
+            q, args = "update ai_alerts set seen_ms=? where viewer_id=? and seen_ms is null", [core.now_ms(), me.viewer_id]
+            if b.id is not None:
+                q, args = q + " and id=?", args + [b.id]
+            elif b.watch_id is not None:
+                q, args = q + " and watch_id=?", args + [b.watch_id]
+            elif b.splice_id is not None:
+                q, args = q + " and splice_id=?", args + [b.splice_id]
+            elif not b.all:
+                raise HTTPException(422, "Which one?")
+            con.execute(q, args)
+            a = alerts_for(con, me.viewer_id)
+            return {"ok": True, "alerts": a, "count": len(a)}
 
     # ----- Booth extras -----
     @app.get("/api/booth/mixtapes")
@@ -943,19 +1376,9 @@ def register(app) -> None:
             rack, meta = A.rack_input(con, me.viewer_id)
             if rack is None or len(rack["splices"]) < 2:
                 return {"status": "too_few", "tapes": [], "watches": meta["watches"]}
-            key = _rack_key(rack)
             cur = S.latest_data(con, me.viewer_id, "booth.mixtapes")
-            if cur and cur.get("rack_key") == key:
-                return {"status": "ready", "tapes": cur.get("tapes") or [], "watches": meta["watches"]}
-            if S.open_job(con, "mixtapes", viewer_id=me.viewer_id):
-                return {"status": "queued", "tapes": (cur or {}).get("tapes") or [], "watches": meta["watches"]}
-            if _failed_lately(con, "mixtapes", me.viewer_id):
-                return {"status": "failed", "tapes": (cur or {}).get("tapes") or [], "watches": meta["watches"]}
-            if not _ai_on() or S.check_cap(con, me.viewer_id, "mixtapes"):
-                return {"status": "off", "tapes": (cur or {}).get("tapes") or [], "watches": meta["watches"]}
-            S.enqueue(con, "mixtapes", me.viewer_id, {"fn": "mixtapes", "args": {"rack": rack}, "rack_key": key})
-            RUNNER.kick()
-            return {"status": "queued", "tapes": (cur or {}).get("tapes") or [], "watches": meta["watches"]}
+            st = _ensure_mixtapes(con, me.viewer_id, rack, cur)
+            return {"status": st, "tapes": (cur or {}).get("tapes") or [], "watches": meta["watches"]}
 
     @app.get("/api/booth/call")
     def pencil_call(film_ref: Optional[str] = None, title: Optional[str] = None, me: core.Me = Depends(core.scoped("ai"))):
@@ -988,7 +1411,8 @@ def register(app) -> None:
             if not _ai_on() or S.check_cap(con, me.viewer_id, "pencil_call"):
                 return {"status": "off", "marks": [], "reason": None}
             S.enqueue(con, "pencil_call", me.viewer_id, {"fn": "pencil_call", "args": {"rack": rack, "film": A.call_film(film)},
-                                                         "rack_key": key, "film_norm": norm}, subject=norm)
+                                                         "rack_key": key, "film_norm": norm}, subject=norm,
+                      once={"viewer_id": me.viewer_id, "subject": norm})
             RUNNER.kick()
             return {"status": "queued", "marks": [], "reason": None}
 

@@ -1,6 +1,6 @@
 # Scenapse AI routes (contract for V3, the apps and the extension)
 
-Version: Dec 7 2026. Everything here is additive to `contracts/api-v1.json`. Code: `ai_api.py` (routes), `ai_adapter.py`
+Version: Dec 7 2026, 10 PM ET (adds the waiting rule: section "Waiting" below). Everything here is additive to `contracts/api-v1.json`. Code: `ai_api.py` (routes), `ai_adapter.py`
 (recordings to agent inputs), `ai_runner.py` + `ai_worker.py` (the agents run in their own process), `ai_store.py` (tables).
 The agents themselves live in `ai/agents` (their own `API.md` describes them).
 
@@ -22,6 +22,44 @@ The agents themselves live in `ai/agents` (their own `API.md` describes them).
   with a sentence to show. `GET /api/ai/status` says why: `{on, why: on|off|no_keys|agents_missing|no_credit|fake, worker, caps}`.
 - Daily caps per viewer (429 with a sentence to show): 6 REelVIEWs, 40 Introspect questions, 30 Booth asks, 10 each of
   Room line, Splice lines, Mixtapes, calls, and 4 film reads.
+- The caps hold under requests sent at once (the check and the insert are one step). One viewer may use a fifth of the
+  server's hour (150 jobs) and of the day's dollar ceiling; all accounts made from one address together four fifths.
+  Over a share the answer is 429 with a sentence to show, like a cap.
+
+## Waiting (the rule, decided by Santhosh on Dec 7 2026)
+
+1. **Live steps never wait.** In the Introspect the next question is on screen at once. If the written question is not
+   there within 15 s the server lets it go and asks an open one ("What else stayed with you?"), or closes the Introspect.
+   A film that is still being read never holds the viewer: the questions are open ones, and the answers are placed on
+   scenes once the map exists.
+2. **Built things are made in the background and alert once.** The REelVIEW and a Splice's lines. The viewer may leave.
+   One alert per built thing, made when it is whole (or after its one retry), never a second one. Say "Your REelVIEW is
+   being built" while any of `queued`, `running`, `reading_film`, `waiting_phone` holds, or when `later` is true.
+3. **A correction is a short pause.** Overdub: "Laying over" while the status is `updating`.
+4. **The Booth's own offerings are made ahead.** Mixtapes, the Room line and the pencil call are queued when a cassette
+   becomes whole, not when a page asks. Their GETs normally answer `ready` at once. A Booth ask is the viewer's own
+   question and may take time (job limit 200 s: keep polling `GET /api/booth/asks/{id}` that long).
+
+A cassette that could not be written (AI off, a cap, a restart, the Introspect skipped at the credits, a late phone) is
+kept: the server looks every minute for 48 hours and writes it when it can. The REelVIEW object then carries
+`later: true`. Do not offer "Try again" while `later` is true.
+
+### Alerts
+
+```
+GET  /api/alerts          -> {alerts: [{id, kind: reelview_ready | splice_ready, watch_id, splice_id, title, at_ms}], count, notify}
+POST /api/alerts/seen     {id} | {watch_id} | {splice_id} | {all: true}   -> {ok, alerts, count}     (website token only)
+POST /api/me/notify       {on: bool}                                      -> {ok, notify}            (website or phone token)
+```
+
+- The alert record is for everyone: the Rack shows a mark on each cassette or Splice named in `alerts`. Call
+  `POST /api/alerts/seen` with the `watch_id` or `splice_id` when the viewer opens it. That clears it everywhere.
+- `GET /api/alerts` also takes an extension or phone token. `POST /api/devices/ping` answers with the same list as
+  `alerts` plus `notify`. The events feed carries `view.updated`, slot `alerts`, `data: {kind, watch_id, splice_id, notify}`.
+- **Phone notifications are opt-in.** Sign-up takes `notify: true | false` ("Tell me when a REelVIEW is ready?", asked
+  once, default false). It is stored on the viewer (`viewer.notify` in sign-up, sign-in and `GET /api/me`) and changed
+  with `POST /api/me/notify`. A phone token gets an empty `alerts` list unless `notify` is true, so an app that posts a
+  notification for each new alert id can never post one the viewer did not ask for.
 
 ## After a Watch: Introspect, then the REelVIEW
 
@@ -46,15 +84,18 @@ The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
 - `about` is the scene the question is about (a scene label), or null for question 1. Show it small above the question.
 - `answer` takes the viewer's words exactly as typed or spoken (up to 2000 characters). Send `declined: true` with an
   empty answer for "pass".
-- `POST answer` waits up to 20 s for the next question. If it returns `status: "thinking"` with `turn: null`, poll
-  `GET /api/watches/{id}/introspect` (or wait for `view.updated`, slot `introspect`).
+- `POST answer` waits up to 12 s for the next question. If it returns `status: "thinking"` with `turn: null`, poll
+  `GET /api/watches/{id}/introspect` every 2 to 3 s (or wait for `view.updated`, slot `introspect`). That GET itself
+  lets a late question go after 15 s and answers with an open question or `done`, so "thinking" never lasts longer.
+  `thinking` is only ever a question being written, never a film being read.
+- An answer given before the film's map existed has `scenes: null` in `record.spoken`; it is placed when the map arrives.
 - Repeating a POST is safe (double taps, retries): nothing is asked or stored twice.
 - 409 "The Watch is still running." if the Watch has not ended.
 
 **REelVIEW object** (`GET` and `POST /api/watches/{id}/reelview`):
 
 ```
-{watch_id, status, playback | null, version | null, ai, retry_at_ms?, error?, queued?, why_not?}
+{watch_id, status, playback | null, version | null, ai, retry_at_ms?, error?, queued?, why_not?, later?}
 ```
 
 | status | meaning | show |
@@ -66,11 +107,16 @@ The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
 | `ready` | every line cleared | playback |
 | `partial` | some lines were withheld; they are tried once more at `retry_at_ms` | playback as it is |
 | `updating` | a newer version is being written (an Overdub, or the retry) | current playback |
+| `waiting_phone` | a phone is signed in but its recording has not arrived (up to 30 min after the film; `later: true`) | "Waiting for your phone" |
 | `no_scenes` | no scene map and no subtitle file for this film | "No scene map for this film yet" |
 | `no_body`, `no_recorded_scenes` | no phone recording, or none during mapped scenes | "Nothing was recorded" |
 | `failed` | the job failed (`error`: timeout, no_credit, provider, worker) | a retry button: `POST` the same path |
 | `off` | AI is off | nothing |
 | `none` | nothing written yet (a cap was reached, or the job was never queued) | a button: `POST` the same path |
+
+`later: true` (with `off`, `none`, `no_scenes` or `waiting_phone`, for 48 hours after the film) means the server will write
+it by itself and alert then: show "Your REelVIEW is being built" and no button. The REelVIEW starts at the earliest
+60 s after the credits, so the last recordings are in.
 
 `POST` writes it again only if something changed (new words, a new recording): otherwise `queued: false`,
 `why_not: "unchanged"`.
@@ -135,10 +181,17 @@ the Rack, the latest one, or null if the title matched none: then show the card 
 
 - `GET /api/rack/line` -> `{status: too_few | queued | ready | withheld | off, watches, line: {line, stat, unit,
   evidence} | null}`. With one Watch, use that Watch's `playback.rack_line`.
-- `GET /api/splices/{id}/lines` (members only) -> `{status: recording | no_scenes | queued | ready | partial | off,
+- `GET /api/splices/{id}/lines` (members only) -> `{status: recording | no_scenes | building | ready | partial | off,
   version, lines: {headline: line, syncs: [{at, line}], asyncs: [{at, line}], splicecast: [{for, about, question}]}}`.
   Written per member: "You" is the caller. In `splicecast`, `for` asks the question and `about` is who it is meant for.
-  The host's lines are written by themselves within about a minute of the film ending. On the server,
+- **Everyone sees a Splice at the same time.** Until it is released the answer is `{status: "building", lines: null,
+  ready, of, release_at_ms}` (`ready` of `of` members' lines are written). It is released when every member's lines
+  are written, or 30 minutes after the film ends (`release_at_ms`), or when the host calls
+  `POST /api/splices/{id}/release` (host only, 404 for others, 409 while the film runs) -> `{ok, released_ms, why:
+  all | cutoff | host}`. After release the answer carries `released_ms`, and every member gets one `splice_ready`
+  alert. A member with no Introspect yet has lines from the body alone; their words fill in when they finish.
+  The host's lines start within about a minute of the film ending, the members' after 10 minutes or when their
+  Introspect ends. SpliceCast questions are not held: they are dealt as before. On the server,
   `ai_api.splicecast_questions(con, splice_row)` returns those questions as `[{asker_id, target_id, text}]` (empty until
   they exist) for dealing SpliceCast cards.
 
@@ -151,13 +204,15 @@ the Rack, the latest one, or null if the title matched none: then show the card 
 | `view.updated` | `booth` | an ask finished (`data.ask_id`, `data.status`) | `GET /api/booth/asks/{id}` |
 | `view.updated` | `booth.mixtapes`, `booth.call` | Mixtapes or a call were stored | the same GET |
 | `view.updated` | `rack.line` | the Room line was stored | `GET /api/rack/line` |
-| `view.updated` | `splice.lines` | Splice lines were stored (`data.splice_id`) | `GET /api/splices/{id}/lines` |
+| `view.updated` | `splice.lines` | a Splice was released (`data.splice_id`) | `GET /api/splices/{id}/lines` |
+| `view.updated` | `alerts` | a REelVIEW or Splice became ready (`data.kind`, `data.watch_id`, `data.splice_id`, `data.notify`) | `GET /api/alerts` |
 
 ## Which films work
 
 A film needs a scene map. Three ship in `films/scenes/` (Tears of Steel whole film, Rock On from 0:46 to 1:40, The
 Conjuring around its 12 jump scares). For any other film the film finder fetches English subtitles (OpenSubtitles, by
-title and year), and the Film Reader turns them into a scene map once, as soon as a Watch of that film starts. That map
+title and year), and the Film Reader turns them into a scene map once, as soon as the extension resolves the film
+(before the Watch starts, where it can) or a Watch of it starts. That map
 then serves every viewer. With no subtitle file the status is `no_scenes` and the AI stays quiet for that film.
 
 ## Server settings
@@ -170,7 +225,20 @@ then serves every viewer. With no subtitle file the status is `no_scenes` and th
 | `SCENAPSE_AI` | on | `off` switches all AI off |
 | `SCENAPSE_AI_IDLE_S` | 600 | the worker process exits after this long with no work |
 | `SCENAPSE_AI_PER_HOUR` | 150 | jobs per hour for the whole server |
+| `SCENAPSE_AI_VIEWER_SHARE`, `SCENAPSE_AI_ADDR_SHARE` | 0.2, 0.8 | the part of the hourly and dollar limits one viewer, or one sign-up address, may use |
 | `SCENAPSE_AI_FAKE` | unset | `1` uses a stand-in model (tests) |
+| `SCENAPSE_QUESTION_PATIENCE_S` | 15 | how long a written Introspect question is waited for before an open one is asked |
+| `SCENAPSE_SETTLE_S` | 60 | the REelVIEW starts no sooner than this after the film ends |
+| `SCENAPSE_SPLICE_CUTOFF_MIN` | 30 | a Splice is released this long after the film even if someone's lines are missing |
+| `SCENAPSE_PHONE_WAIT_MIN` | 30 | how long `waiting_phone` is shown before `no_body` |
+
+## Account (used by the sign-up counter)
+
+- `POST /api/signup` also takes `notify`. Two sign-ups with the same details at once give one account and one 409, never
+  a 500. A password with fewer than 4 different characters is refused (422).
+- `POST /api/me/viewer-name {viewer_name}` corrects the ViewerName in the first 30 minutes of an account (409 when taken
+  or when the 30 minutes are over).
+- Sign-in tries are counted per name and address (10 in 15 minutes), so nobody can lock a viewer out from elsewhere.
 
 Cost: `python ai_usage.py 7` prints jobs, model calls, tokens and known dollars per kind of work for the last 7 days.
 Tests: `tests_ai/README.md`.

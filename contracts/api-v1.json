@@ -2,7 +2,15 @@
  "GET /": {
   "params": {}
  },
+ "GET /account": {
+  "params": {}
+ },
  "GET /api/ai/status": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/alerts": {
   "params": {
    "authorization": false
   }
@@ -44,9 +52,34 @@
  "GET /api/health/deep": {
   "params": {}
  },
+ "GET /api/legal": {
+  "params": {}
+ },
  "GET /api/me": {
   "params": {
    "authorization": false
+  }
+ },
+ "GET /api/me/consent": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/me/export": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/ops/feedback": {
+  "params": {
+   "authorization": false,
+   "limit": false
+  }
+ },
+ "GET /api/ops/metrics": {
+  "params": {
+   "authorization": false,
+   "days": false
   }
  },
  "GET /api/ops/problems": {
@@ -187,7 +220,22 @@
  "GET /live.js": {
   "params": {}
  },
+ "GET /ops": {
+  "params": {}
+ },
+ "GET /privacy": {
+  "params": {}
+ },
  "GET /record": {
+  "params": {}
+ },
+ "GET /reset": {
+  "params": {}
+ },
+ "GET /support": {
+  "params": {}
+ },
+ "GET /terms": {
   "params": {}
  },
  "GET /v1/events": {
@@ -195,6 +243,14 @@
    "after": false,
    "authorization": false,
    "limit": false
+  }
+ },
+ "GET /verify": {
+  "params": {}
+ },
+ "POST /api/alerts/seen": {
+  "params": {
+   "authorization": false
   }
  },
  "POST /api/app/web-token": {
@@ -223,10 +279,18 @@
    "authorization": false
   }
  },
+ "POST /api/email/confirm": {
+  "params": {}
+ },
  "POST /api/ext/claim": {
   "params": {}
  },
  "POST /api/ext/link": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/feedback": {
   "params": {
    "authorization": false
   }
@@ -236,10 +300,46 @@
    "authorization": false
   }
  },
+ "POST /api/me/consent": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/delete": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/email/verify": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/notify": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/password": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/me/taste": {
   "params": {
    "authorization": false
   }
+ },
+ "POST /api/me/viewer-name": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/password/forgot": {
+  "params": {}
+ },
+ "POST /api/password/reset": {
+  "params": {}
  },
  "POST /api/problems": {
   "params": {}
@@ -271,6 +371,18 @@
   }
  },
  "POST /api/splices/{splice_id}/leave": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "POST /api/splices/{splice_id}/release": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "POST /api/splices/{splice_id}/remove": {
   "params": {
    "authorization": false,
    "splice_id": true

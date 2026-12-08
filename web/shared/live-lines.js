@@ -83,7 +83,7 @@ function roomPull() {
 }
 
 /* ---------- House: each real Splice's lines ---------- */
-var STATE = { recording: "Still recording", queued: "Your Splice is being built. Everyone gets it together.", no_scenes: "No scene map for this film yet" };
+var STATE = { recording: "Still recording", queued: "Your Splice is being built. Everyone gets it together.", building: "Your Splice is being built. Everyone gets it together.", no_scenes: "No scene map for this film yet" };
 function spliceOf(li) { var a = li.querySelector('a[href*="cassette.html#lw"]'), m = a && /#(lw\d+)/.exec(a.getAttribute("href")), r = m && L.rec ? L.rec(m[1]) : null; return r && r.live ? r.live.splice : null; }
 function spliceHtml(st) {
  if (!st) return "";
@@ -96,15 +96,24 @@ function spliceHtml(st) {
 }
 function spliceDraw(li, sid) {
  var t = li.querySelector(".lv-t"); if (!t) return;
- [].slice.call(t.querySelectorAll(".lvl-h,.lvl-tag,.lvl-r,.lvl-w")).forEach(function (e) { e.remove(); });
- var h = spliceHtml(C.sp[sid]); if (h) t.insertAdjacentHTML("beforeend", h);
+ [].slice.call(t.querySelectorAll(".lvl-h,.lvl-tag,.lvl-r,.lvl-w,.lvl-rel")).forEach(function (e) { e.remove(); });
+ var st = C.sp[sid], h = spliceHtml(st); if (h) t.insertAdjacentHTML("beforeend", h);
+ /* the host can let everyone have it now; otherwise it is released when all are ready, or 30 minutes after the film */
+ if (st && st.status === "building" && hostOf(li)) {
+  var b = D.createElement("button"); b.type = "button"; b.className = "lvl-rel"; b.textContent = "Release now";
+  b.style.cssText = "display:inline-block;margin:8px 0 0;padding:8px 16px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:600 14px/1.2 \"Instrument Sans\",system-ui,sans-serif;cursor:pointer";
+  b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); b.disabled = true; b.textContent = "Releasing";
+   L.api("/api/splices/" + sid + "/release", { method: "POST" }).then(function () { tries[sid] = 0; splicePull(sid); }, function (er) { b.disabled = false; b.textContent = er && er.status === 409 ? "The film is still running" : "Try again"; }); };
+  t.appendChild(b);
+ }
 }
+function hostOf(li) { var a = li.querySelector('a[href*="cassette.html#lw"]'), m = a && /#(lw\d+)/.exec(a.getAttribute("href")), r = m && L.rec ? L.rec(m[1]) : null; return !!(r && r.live && r.live.host); }
 var asked = {}, tries = {};
 function splicePull(sid) {
  L.api("/api/splices/" + sid + "/lines").then(function (s) {
   if (!s) return;
   C.sp[sid] = { status: s.status, lines: s.lines || null }; keep(); houseDraw(true);
-  if ((s.status === "queued" || s.status === "recording") && (tries[sid] = (tries[sid] || 0) + 1) < 12) setTimeout(function () { splicePull(sid); }, s.status === "queued" ? 5000 : 30000);
+  if ((s.status === "queued" || s.status === "recording" || s.status === "building") && (tries[sid] = (tries[sid] || 0) + 1) < (s.status === "building" ? 80 : 12)) setTimeout(function () { splicePull(sid); }, s.status === "queued" ? 5000 : 30000);
  }, function () {});
 }
 function houseDraw(noPull) {

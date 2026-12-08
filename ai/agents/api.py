@@ -8,6 +8,7 @@ Every result separates `shown` (cleared the code gate and the second reader) fro
 import contextvars,time
 import usage
 import reelview_graph as R, critaique_graph as C, rack as K, rack_graph as G, introspect_graph as I
+import voice_gate as V
 VERSION='ai-core/2'
 class AIError(Exception):
     """A model provider failed. code: 'no_credit' (do not retry until topped up), 'rate_limited' or 'timeout' (retry later), 'provider' (anything else)."""
@@ -21,7 +22,7 @@ def _code(e):
 def _call(binders,fn):
     def run():
         for b,v in binders: b(v)
-        tally=usage.start(); t0=time.time(); out=fn(); out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally)); return out
+        tally=usage.start(); t0=time.time(); out=V.unfence_all(fn()); out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally)); return out
     try: return contextvars.copy_context().run(run)        # bindings never leak out of the call
     except (ValueError,KeyError,RuntimeError): raise
     except Exception as e: raise AIError(_code(e),str(e)[:200]) from None
@@ -50,10 +51,10 @@ def booth_ask(question:str,scope:str,watch:dict=None,rack:dict=None)->dict:
     if (watch if scope=='watch' else rack) is None: raise ValueError(f'scope "{scope}" needs its data')
     def go():
         if scope=='watch':
-            o=C.ask(q); x=o.get('out') or {}
+            o=C.ask(V.fence(q)); x=o.get('out') or {}
             ev=[dict(scene=C.SC[p]['label'],scene_id=p,at=C.SC[p]['t0']) for p in (x.get('proof') or []) if p in C.SC]
         else:
-            o=G.ask(q); x=o.get('out') or {}; ev=x.get('evidence') or []
+            o=G.ask(V.fence(q)); x=o.get('out') or {}; ev=x.get('evidence') or []
         ok=not o.get('issues') and bool(x.get('line'))
         ans=dict(action=x.get('action'),line=x.get('line'),stat=x.get('stat'),unit=x.get('unit'),evidence=ev,note=x.get('note'))
         return dict(question=q,scope=scope,kind=o.get('kind'),shown=ans if ok else None,withheld=None if ok else dict(why=o.get('issues') or ['no answer came back']),
@@ -95,7 +96,7 @@ def read_film(srt_text:str,title:str,runtime_min:int=None)->dict:
 def introspect_next(watch:dict,turns:list=(),covered:list=())->dict:
     """The next Introspect question. turns = [{q, a, declined}] so far; covered = scene ids already asked or spoken about. The caller holds the state."""
     def go():
-        o=I.next_question(list(turns),list(covered))
+        o=I.next_question([({**t,'a':V.fence(V.unfence(t['a']))} if isinstance(t,dict) and isinstance(t.get('a'),str) and t['a'].strip() else t) for t in turns],list(covered))
         if o.get('done'): return dict(done=True,question=None)
         if o.get('issues'): return dict(done=False,question=None,withheld=o['issues'])     # end the Introspect here; never ask an uncleared question
         t=o.get('target') or {}
@@ -104,6 +105,6 @@ def introspect_next(watch:dict,turns:list=(),covered:list=())->dict:
 def introspect_answer(watch:dict,answer:str,asked_scenes:list=(),covered:list=())->dict:
     """Map one answer to scenes. Returns the new covered list and the Spoken entries to store (the viewer's exact words)."""
     def go():
-        sc,dec=I.attribute(answer)
+        sc,dec=I.attribute(V.fence(answer))
         return dict(scenes=sc,declined=dec,covered=sorted(set(covered)|set(asked_scenes)|set(sc)),spoken=[dict(scene_id=s,scene=I.SC[s]['label'],words=answer) for s in sc])
     return _call([(R.bind,watch)],go)

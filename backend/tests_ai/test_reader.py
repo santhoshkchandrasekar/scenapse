@@ -9,6 +9,7 @@ AGENTS = os.environ.get("SCENAPSE_AGENTS") or next((str(p) for p in (BACKEND.par
                                                     if (p / "api.py").exists()), "")
 DATA = tempfile.mkdtemp(prefix="scn-ai-test-")
 os.makedirs(DATA + "/films", exist_ok=True)
+os.environ["SCENAPSE_SETTLE_S"] = "0"            # these Watches end "now": do not wait for late chunks here
 os.environ.update(SCENAPSE_DATA=DATA, SCENAPSE_FILMS=DATA + "/films", SCENAPSE_AI_FAKE="1", SCENAPSE_AGENTS=AGENTS, SCENAPSE_AI_IDLE_S="4",
                   SCENAPSE_LANDING=DATA + "/nolanding")
 sys.path.insert(0, str(BACKEND)); sys.path.insert(0, str(BACKEND / "tests_ai"))
@@ -120,15 +121,14 @@ r = c.post(f"/api/watches/{wid2}/introspect/next", headers=H2).json()
 print("ferry Q1:", r["status"], r["turn"]["question"])
 add_film("night-ferry-2023", "Night Ferry", with_subs=True)        # the finder found the file late
 r = c.post(f"/api/watches/{wid2}/introspect/answer", headers=H2, json={"n": 1, "answer": "The ferry horn scene", "declined": False}).json()
-print("ferry after Q1:", r["status"], r["done"], "(waits on the reader)")
-assert r["status"] == "thinking" and not r["done"], r
-print("ferry reelview while reading:", c.get(f"/api/watches/{wid2}/reelview", headers=H2).json()["status"])
-r = until(lambda: (lambda x: x if x["turn"] or x["done"] else None)(c.get(f"/api/watches/{wid2}/introspect", headers=H2).json()), "introspect resumed")
-print("ferry resumed:", r["status"], r["turn"] and r["turn"]["question"], "about", r["turn"] and r["turn"]["about"])
-with core.db() as con:
-    t1 = con.execute("select scenes from ai_turns where watch_id=? and n=1", (wid2,)).fetchone()
-    print("ferry Q1 answer placed at:", t1["scenes"])
+print("ferry after Q1:", r["status"], r["done"], r["turn"] and r["turn"]["question"], "(the reader does not hold the viewer)")
+assert r["status"] == "open" and r["turn"] and r["turn"]["question"] in ai_api.OPEN_FOLLOWUPS and r["turn"]["about"] is None, r
 c.post(f"/api/watches/{wid2}/introspect/end", headers=H2)
+r = c.get(f"/api/watches/{wid2}/reelview", headers=H2).json()
+print("ferry reelview while reading:", r["status"], "later:", r.get("later"))
+assert r["status"] in ("reading_film", "queued", "running", "ready", "partial") or (r["status"] == "no_scenes" and r.get("later")), r
+t1 = until(lambda: q1("select scenes from ai_turns where watch_id=? and n=1 and scenes is not null", wid2), "the early answer is placed once the film is read")
+print("ferry Q1 answer placed at:", t1["scenes"])
 r = until(lambda: (lambda x: x if x["status"] in ("ready", "partial", "failed") else None)(c.get(f"/api/watches/{wid2}/reelview", headers=H2).json()), "ferry reelview")
 print("ferry reelview:", r["status"])
 with core.db() as con:

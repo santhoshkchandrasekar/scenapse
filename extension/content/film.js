@@ -269,7 +269,10 @@
       var open = S.phase === "w";
       html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
         hero(f, "You wanna WIRE up?", filmName(f), where(f)) +
-        '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>' +
+        (S.consent
+          ? '<div class="card st"><div class="sh"><span class="cdot"></span><b>Finish setting up on Scenapse</b></div><p class="cs">A couple of choices on your account come first. Then WIRE up here.</p></div>' +
+            '<div class="acts">' + '<button class="cta" data-a="account">Finish setting up</button>' + '<button class="ghost" data-a="retry">Try again</button></div>'
+          : '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>') +
         '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the Watch</span>' + IC.chev + "</button>" +
         (open ? wPanel() : "") + "</div></div></div>";
     } else if (S.phase === "setup") {
@@ -387,6 +390,8 @@
     else if (a === "stop") finish();
     else if (a === "wire") wire(!S.wireOff);
     else if (a === "open") bg("openSite", { path: "/room.html" });
+    else if (a === "account") bg("openSite", { path: "/account" });
+    else if (a === "retry") { S.consent = false; arm(); }
   }
   function answer(e) { var b = e.currentTarget; S.answers[b.getAttribute("data-q")] = b.getAttribute("data-v"); setTimeout(function () { S.wait++; render(); }, 260); render(); }
   function tick(e) { var id = e.currentTarget.getAttribute("data-t"); S.ticks[id] = !S.ticks[id]; render(); }
@@ -465,7 +470,11 @@
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
     var m = info(S.v); m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
     bg("arm", m).then(function (r) {
-      if (r.error) { S.phase = "ask"; render(); return; }
+      if (r.error) {
+        stopPolls();
+        // the needed consent is not in yet: say so on the card, start nothing
+        S.consent = r.code === "consent_needed"; S.phase = "ask"; render(); return;
+      }
       S.watchId = r.watch.id;
       goPoll(); pollGo = setInterval(goPoll, 1500);
     });
@@ -650,6 +659,7 @@
     /* the wait card: V3 card2 */
     ".card{margin-top:16px;padding:16px;border-radius:16px;background:var(--card)}",
     ".st{margin-top:16px}",
+    ".st .cdot{width:8px;height:8px;margin:6px 0 0 4px;border-radius:50%;background:#FF9A6B}.st .cs{margin:8px 0 0 24px;font:400 13px/1.45 var(--s);color:var(--mut,rgba(243,227,224,.72))}",
     ".th{display:flex;align-items:center;justify-content:space-between;height:20px;font:600 13px/1 var(--s);color:var(--mut)}",
     ".nx{display:inline-flex;align-items:center;gap:2px;height:32px;margin-right:-8px;padding:0 4px 0 8px;border-radius:999px;color:var(--link)}.nx svg{width:16px;height:16px}",
     ".fact{margin-top:8px;font:600 17px/1.3 var(--d);letter-spacing:-.012em;text-wrap:pretty}",

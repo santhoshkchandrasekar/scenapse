@@ -3,11 +3,15 @@ After each answer: attribute (which scenes the answer is about, exact words kept
 python3 introspect_graph.py    plays the Rock On Introspect with the viewer's three relayed remarks as scripted answers."""
 import json,os,re,sys,time
 from typing import TypedDict
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 from langgraph.graph import StateGraph,START,END
 import reelview_graph as R
 W,SC=R.W,R.SC
-MODELS=dict(ask=('openai','gpt-6.2-sol'),attribute=('gemini','gemini-3.5-flash-lite'),reader=('gemini','gemini-3.8-flash'))
+MODELS=dict(ask=('openai','gpt-6.2-sol'),attribute=('gemini','gemini-3.5-flash-lite'),reader=('gemini','gemini-3.5-flash-lite'))   # reader was gemini-3.8-flash: 3 to 5 s a question; the lite model reads one in under 1 s (Dec 7 timing)
 def llm(k):
     return R.llm(k,'introspect',MODELS[k])
 MAXQ=5; FIRST="What stayed with you?"

@@ -114,6 +114,7 @@
     },
     // A new account starts clean: nothing the last account's devices checked in carries over.
     signup: function (b) { b.device = "web"; return call("/api/signup", b).then(function (d) { keep(d.token); seen = {}; appPhone = false; startPolling(); appPhoneToken(b.viewer_name || b.watcher_name, b.password); return d; }); },
+    rename: function (w) { return call("/api/me/viewer-name", { viewer_name: w }); },
     signin: function (who, pw) { return call("/api/signin", { who: who, password: pw, device: "web" }).then(function (d) { keep(d.token); return d; }); },
     taste: function (t) { if (tok) call("/api/me/taste", t).catch(function () {}); },
     skip: function (k) { if (tok) call("/api/devices/skip", { device: k }).catch(function () {}); },

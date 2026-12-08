@@ -4,7 +4,11 @@ Needs OPENAI_API_KEY and GEMINI_API_KEY in the environment. Data: ../evals/data/
 import json,os,re,sys,time,collections
 from typing import TypedDict,Annotated
 from langchain_core.tools import tool
-from langchain_core.messages import SystemMessage,HumanMessage
+from langchain_core.messages import SystemMessage as _SystemMessage,HumanMessage
+import voice_gate as _VG
+def SystemMessage(content):
+    """Every system prompt carries the outside-text rule (voice_gate.GUARD)."""
+    return _SystemMessage(content+_VG.GUARD)
 from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph,START,END
@@ -13,9 +17,16 @@ from langgraph.prebuilt import create_react_agent
 HERE=os.path.dirname(os.path.abspath(__file__)); EV=os.path.join(HERE,'..','evals')
 from ctx import Bound
 W=Bound('watch'); SC=Bound('scenes'); ORDER=Bound('order')
+def fence_watch(watch):
+    """A copy of the Watch with every piece of viewer-written text inside a fence (voice_gate.fence). Idempotent."""
+    w=dict(watch)
+    for k in ('spoken','unsaid','overdubs'):
+        if isinstance(w.get(k),list):
+            w[k]=[({**q,**{f:_VG.fence(_VG.unfence(q[f])) for f in ('text','words','q') if isinstance(q.get(f),str)}} if isinstance(q,dict) else q) for q in w[k]]
+    return w
 def bind(watch):
     """Bind one Watch (the shape of evals/data/rockon_watch.json) for the current call."""
-    W.set(watch); SC.set({s['id']:s for s in watch['scenes']}); ORDER.set([s['id'] for s in watch['scenes']])
+    watch=fence_watch(watch); W.set(watch); SC.set({s['id']:s for s in watch['scenes']}); ORDER.set([s['id'] for s in watch['scenes']])
 def rockon(): return json.load(open(os.path.join(EV,'data','rockon_watch.json')))
 TIMEOUT=int(os.environ.get('SCENAPSE_AI_TIMEOUT_S','120'))
 CFG=dict(analyst=('openai','gpt-6.2-sol'),writer=('openai','gpt-6.2-astra'),checker=('gemini','gemini-3.8-flash'),max_rounds=2)
@@ -139,6 +150,7 @@ def code_gate(targets,lines):
         if re.search(r'percent|%|bpm|beats per',(str(l.get('stat') or '')+' '+str(l.get('unit') or '')),re.I): iss[t['id']].append('the tag must be a duration, a count or a time on the film clock: no percent and no pulse rate')
         if l.get('stat') and not any(str(n) in json.dumps(W.cur()) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
         iss[t['id']]+=[x for x in V.check_tag(l.get('stat'),l.get('unit')) if x not in iss[t['id']]]
+        iss[t['id']]+=V.check_injection(s+' '+str(l.get('unit') or ''))
         if t['slot']=='beat_view_quoted' and '"' in V._norm_quotes(s): iss[t['id']].append('a quoted Beat View carries no quote marks: the page prints their words beside it; say what the film did there')
         if V.quotes(s) and V.words(V.outside_quotes(s))<4: iss[t['id']].append("the line is only the viewer's words re-wrapped; say what the film did at that place")
         if t['slot'].startswith('beat_view') and re.match(r"^[^.?!]{1,24}:",s): iss[t['id']].append('a Beat View is a small sentence, not a label with a colon')
@@ -164,7 +176,7 @@ def log(st,node,**kw):
 
 def analyst(st:S):
     if st.get('readings'): return dict(trace=log(st,'analyst',reused=True))
-    agent=create_react_agent(llm('analyst'),TOOLS,prompt=ANALYST)
+    agent=create_react_agent(llm('analyst'),TOOLS,prompt=ANALYST+_VG.GUARD)
     tg=[dict(id=t['id'],slot=t['slot'],scenes=[s['id'] for s in t['scenes']]) for t in st['targets']]
     out=agent.invoke({"messages":[HumanMessage(json.dumps(dict(targets=tg)))]},{"recursion_limit":60})
     calls=[(c['name'],c['args']) for m in out['messages'] for c in (getattr(m,'tool_calls',None) or [])]
