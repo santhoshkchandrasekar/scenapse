@@ -152,15 +152,17 @@
       if(!sub)return;for(var i=0;i<SUBS.length;i++)if(t>=SUBS[i][0]&&t<SUBS[i][1])s=SUBS[i][2];
       if(sub._s!==s){sub._s=s;sub.innerHTML=s}
     }
+    var COARSE=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
     function audio(now){ /* sound runs while you move forward, bends to your pace, and stops when you stop or go back */
       if(!au)return;if(now<hush){if(!au.paused)au.pause();lastT=now;lastC=cur;vel=0;return}var dt=(now-lastT)/1000;if(dt<=0)return;
       var v=(cur-lastC)*DUR/dt;lastT=now;lastC=cur;vel+=(v-vel)*.15;
       if(going){if(dir<0&&!au.paused)au.pause();return}
       if(!sound||vel<.3||cur>=1){if(!au.paused)au.pause();return}
       var want=cur*DUR;
+      if(want>=(au.duration||DUR)-.25){if(!au.paused)au.pause();return} /* at the very end there is nothing left to play: never restart it */
       if(au.paused){au.currentTime=want;au.playbackRate=1;au.play().catch(function(){})}
-      else if(Math.abs(au.currentTime-want)>1.3)au.currentTime=want;
-      var rate=Math.max(.85,Math.min(1.25,vel));if(Math.abs(rate-au.playbackRate)>.12)au.playbackRate=rate;
+      else if(Math.abs(au.currentTime-want)>(COARSE?2:1.3))au.currentTime=want;
+      var rate=COARSE?1:Math.max(.85,Math.min(1.25,vel));if(Math.abs(rate-au.playbackRate)>.12)au.playbackRate=rate;
     }
     function tick(now){
       raf=0;
@@ -171,7 +173,7 @@
       var d=tgt-cur,mx=1.6/N,st=d*.12;if(going)cur=tgt;else{cur+=st>mx?mx:st<-mx?-mx:st;if(Math.abs(d)<.0002)cur=tgt}
       draw();audio(now);
       still=Math.abs(d)<.0002?still+1:0;
-      if(still<40)raf=requestAnimationFrame(tick);else if(au&&!au.paused)au.pause();
+      if(still<40)raf=requestAnimationFrame(tick);else if(au&&!au.paused&&!going)au.pause();
     }
     function pin(){var st=sec.querySelector(".scn-st");return(st&&st.offsetHeight)||innerHeight}
     function span(){var r=sec.getBoundingClientRect();return{top:r.top+scrollY+HEAD,run:r.height-pin()-HEAD-OUT}}
@@ -206,20 +208,23 @@
       if(!raf){lastT=performance.now();lastC=cur;still=0;raf=requestAnimationFrame(tick)}
     }
     function stop(){if(!going)return;going=0;if(au&&!au.paused)au.pause();face();onScroll()}
-    var py=0,pt=0,auDead=0,auLast=-1,auAt=0; /* if the sound stalls, the picture carries on by the clock */
+    var py=0,pt=0,auDead=0,auLast=-1,auAt=0,auRan=0; /* auDead: the sound never came or stalled, so the picture carries on by the clock */
     function step(now){
       if(!going)return;
       var s=span(),len=s.run*(1-TAIL),end=dir>0?s.top+s.run+OUT:s.top,dt=Math.min(.1,(now-pt)/1000);pt=now;
       /* with sound on, the sound is the clock and the picture follows it, so the two cannot drift apart */
-      if(dir>0&&au&&sound&&!auDead&&!au.paused&&!au.ended&&au.readyState>2&&au.currentTime>0){if(au.currentTime!==auLast){auLast=au.currentTime;auAt=now}else if(now-auAt>500)auDead=1;py=Math.max(py,s.top+Math.min(1,au.currentTime/DUR)*len)}
+      if(dir>0&&au&&sound&&!auDead&&!au.ended&&py<s.top+len){var ct=au.currentTime;
+        if(ct!==auLast){if(auLast>=0)auRan=1;auLast=ct;auAt=now}else if(now-auAt>(auRan?1500:6000))auDead=1;
+        if(au.paused&&now-auAt>300)au.play().catch(function(){});
+        if(auRan)py=s.top+Math.min(1,ct/DUR)*len}
       else py+=dir*dt*len/DUR;
-      if((dir>0&&py>=end)||(dir<0&&py<=end)){window.scrollTo({top:end,behavior:"instant"});going=0;dir=-dir;face();onScroll();return}
+      if((dir>0&&py>=end)||(dir<0&&py<=end)){window.scrollTo({top:end,behavior:"instant"});going=0;vel=0;dir=-dir;face();onScroll();return}
       window.scrollTo({top:py,behavior:"instant"});requestAnimationFrame(step);
     }
     btn.addEventListener("click",function(){
       if(going){stop();return}
       if(pr>=.999)dir=-1;else if(pr<=.01)dir=1;
-      going=1;py=scrollY;pt=performance.now();auDead=0;auLast=-1;auAt=pt;face();
+      going=1;py=scrollY;pt=performance.now();auDead=0;auLast=-1;auRan=0;auAt=pt;face();
       if(mute&&!touched&&!sound&&dir>0)setSound(1);
       if(au&&sound&&dir>0&&pr<1-TAIL){au.playbackRate=1;au.currentTime=Math.max(0,(py-span().top)/(span().run*(1-TAIL)))*DUR;au.play().catch(function(){})}
       requestAnimationFrame(step);
@@ -231,6 +236,7 @@
       if(!au){au=new Audio(o.sound);au.preload="auto"}
       if(!sound)au.pause();else{au.currentTime=cur*DUR;au.playbackRate=1;au.play().then(function(){if(!going&&vel<.3)au.pause()}).catch(function(){})}
     }
+    if(o.sound&&"IntersectionObserver" in window){var near=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){near.disconnect();if(!au){au=new Audio(o.sound);au.preload="auto";try{au.load()}catch(e){}}}},{rootMargin:"150% 0px"});near.observe(sec)}
     if(mute)mute.addEventListener("click",function(){touched=1;setSound(sound?0:1)});
     /* skip arrows, beside Play: past the scene, or back to its start (and from the start, to what came before) */
     var stg=sec.querySelector(".scn-st"),nav=document.createElement("div");nav.className="scn-nav";
