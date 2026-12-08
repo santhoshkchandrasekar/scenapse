@@ -39,7 +39,7 @@ def run_reelview(watch:dict,targets:list,readings:dict=None)->dict:
                               overdub=l.get('footing') in('seen','mixed','unclear'))     # a guessed line invites the viewer's Overdub
         missing=[t['id'] for t in targets if t['id'] not in o['lines']]
         return dict(shown=[card(i,l) for i,l in o['lines'].items() if i not in o['issues']],
-                    withheld=[dict(id=i,slot=slot.get(i),why=o['issues'][i]) for i in o['issues']]+[dict(id=i,slot=slot.get(i),why=['no line came back']) for i in missing],
+                    withheld=[dict(id=i,slot=slot.get(i),why=o['issues'][i],draft=(o['lines'].get(i) or {}).get('line')) for i in o['issues']]+[dict(id=i,slot=slot.get(i),why=['no line came back']) for i in missing],
                     rewrites=o.get('round'),readings=o.get('readings'))
     return _call([(R.bind,watch)],go)
 

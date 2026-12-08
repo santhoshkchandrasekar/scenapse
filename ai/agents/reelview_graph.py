@@ -100,7 +100,7 @@ You are working from an Analyst's readings, and the Analyst has done the thinkin
 - On seen, mixed or unclear footing, build the question or the pair of alternatives from `candidates`.
 - The line is about the film and the viewer, in a reviewer's words. These are measurement words too and stay out of the line: stirred, stir, fidgeted, fidgeting, motionless, at rest, restless, reacted, reaction, went quiet, changed position, settling, movement. Never report what the viewer did in their seat; say what the film did, or ask. Say what the film did (held, kept, stopped, caught, reached, got through, lost you, let you drift) or ask.
 - When the viewer named a place themselves, do not top, correct or outdo what they said. Their words are never the whole line: a line that is only their quote, re-wrapped, is thrown away.
-- beat_view_quoted: the page prints the viewer's own words beside this line, so the line carries NO quote marks. In its few words it says what the film did at that place: the character or event, and a verb. ("Celia turned on Thom.")
+- beat_view_quoted: the page prints the viewer's own words beside this line, so the line carries NO quote marks. In its few words it says what the film did at that place: the character or event, and a verb. ("Celia turned on Thom.") It carries no tag (stat and unit are null): their words are not tied to a second on the clock. It does not say how the scene landed on them unless their words say so; when their words only describe the film ("The battle was loud"), the line stays on the film and is stated flat, with no "may", "might" or "seems".
 - watch_headline: one sentence about the whole Watch, with a verb of its own: where the film held longest, where it lost them, or what it did at the place they named. It may fold in up to five of their exact words in quote marks, never more, never alone.
 - A question inside a line is only ever about the viewer: which of two things on screen caught them. Never ask what happens in the story, never pose the film's own question ("Could the plan work?").
 - Saying a scene held or kept the viewer is fine when the reading shows it. Saying WHO or WHAT inside the scene held them is a guess: offer it as one of two candidates or leave it out.
@@ -141,7 +141,10 @@ def code_gate(targets,lines):
         s=l['line']
         if t.get('max_chars') and len(s)>t['max_chars']: iss[t['id']].append(f"{len(s)} characters; the limit is {t['max_chars']}")
         if t.get('max_words') and words(s)>t['max_words']: iss[t['id']].append(f"{words(s)} words; the limit is {t['max_words']}")
-        m=re.search(BAN,nq(s),re.I)
+        ids={x['id'] for x in t.get('scenes') or []}
+        own=' '.join([V.unfence(q['text']) for q in W['spoken'] if q.get('scene') in ids or ids&set(q.get('span') or [])]+[x.get('label') or '' for x in t.get('scenes') or []])
+        ownw=set(re.findall(r"[a-z']+",own.lower()))     # a word the viewer used about this place, or the scene's own name, is story, not measurement ("broke her heart")
+        m=next((x for x in re.finditer(BAN,nq(s),re.I) if x.group(0).lower() not in ownw),None)
         if m: iss[t['id']].append(f'measurement word in the line: "{m.group(0)}" (belongs in the tag)')
         if re.search(r"\b(I|I'm|we|me|my|our)\b",nq(s)): iss[t['id']].append('first person')
         if re.search(r'[—–]|--',s): iss[t['id']].append('dash')
@@ -186,9 +189,13 @@ def analyst(st:S):
 
 def brief(st):
     return [dict(id=t['id'],slot=t['slot'],max_chars=t.get('max_chars'),max_words=t.get('max_words'),reading=st['readings'].get(t['id'])) for t in st['targets']]
+def untag(lines,st):
+    """A quoted Beat View carries no tag: the viewer's words are not tied to a second on the clock (the second reader refuses that join)."""
+    q={t['id'] for t in st['targets'] if t['slot']=='beat_view_quoted'}
+    return {i:({**l,'stat':None,'unit':None} if i in q else l) for i,l in lines.items()}
 def writer(st:S):
     m=llm('writer').invoke([SystemMessage(WRITER),HumanMessage(json.dumps(dict(cases=brief(st))))])
-    d=pj(text(m)) or {}; lines={l['id']:l for l in d.get('lines',[]) if l.get('id')}
+    d=pj(text(m)) or {}; lines=untag({l['id']:l for l in d.get('lines',[]) if l.get('id')},st)
     return dict(lines=lines,round=0,history=[dict(round=0,lines=lines)],trace=log(st,'writer',lines=len(lines)))
 
 def review(st:S):
@@ -218,6 +225,7 @@ def revise(st:S):
     d=pj(text(m)) or {}; lines=dict(st['lines'])
     for l in d.get('lines',[]):
         if l.get('id') in st['issues']: lines[l['id']]=l
+    lines=untag(lines,st)
     r=st['round']+1
     return dict(lines=lines,round=r,history=st['history']+[dict(round=r,sent_back=st['issues'],lines={i:lines[i] for i in st['issues'] if i in lines})],trace=log(st,'revise',round=r,rewritten=len(d.get('lines',[]))))
 

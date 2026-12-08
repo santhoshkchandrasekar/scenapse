@@ -39,8 +39,8 @@
     "Near the end, mostly.":["3 of 4","Watches: your pulse rose in the last 10 minutes",""],
     "Four things, one in each Watch.":["4","things you said out loud, one in each Watch",""],
     "One biggest movement in each Watch.":["4","biggest movements, one in each Watch",""],
-    "Dev, most of all.":["4","syncs: 3 in Whiplash, 1 in Film X","Dev, most of all."],
-    "Twice.":["2","asyncs: Film X at 0:12, Sing Street at 0:11",""],
+    "Dev, most of all.":["4","syncs: 3 in Whiplash, 1 in The Conjuring","Dev, most of all."],
+    "Twice.":["2","asyncs: The Conjuring at 0:04, Sing Street at 0:11",""],
     "Dev, Tara and Rohan.":["3","people went still in the same stretch as you","Dev, Tara and Rohan."],
     "Nearly everyone rises at Caravan.":["1:35","in Whiplash, where nearly everyone rises","The same shape as the end of La La Land."],
     "Before the epilogue.":["6","minutes ahead of the World, at 1:50 in La La Land","You moved before the epilogue."]};
@@ -76,7 +76,7 @@
 })();
 
 /* V3 desktop: an opened cassette sits on its own film's poster. Sharp when the file is big enough for this screen;
-   when it is not, the same poster is softened just enough that it never shows pixels. Film X has no poster: its velvet ground stays. */
+   when it is not, the same poster is softened just enough that it never shows pixels. The Conjuring sample has no poster: its velvet ground stays. */
 (function(){
   if(!matchMedia("(min-width:641px)").matches) return;
   var D=document;
