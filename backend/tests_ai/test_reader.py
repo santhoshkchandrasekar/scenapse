@@ -126,7 +126,7 @@ assert r["status"] == "open" and r["turn"] and r["turn"]["question"] in ai_api.O
 c.post(f"/api/watches/{wid2}/introspect/end", headers=H2)
 r = c.get(f"/api/watches/{wid2}/reelview", headers=H2).json()
 print("ferry reelview while reading:", r["status"], "later:", r.get("later"))
-assert r["status"] in ("reading_film", "queued", "running", "ready", "partial") or (r["status"] == "no_scenes" and r.get("later")), r
+assert r["status"] in ("reading_film", "queued", "running", "ready", "partial") or (r["status"] in ("no_scenes", "none") and r.get("later")), r   # "none" + later: the map just landed, the scan has not queued the cassette yet
 t1 = until(lambda: q1("select scenes from ai_turns where watch_id=? and n=1 and scenes is not null", wid2), "the early answer is placed once the film is read")
 print("ferry Q1 answer placed at:", t1["scenes"])
 r = until(lambda: (lambda x: x if x["status"] in ("ready", "partial", "failed") else None)(c.get(f"/api/watches/{wid2}/reelview", headers=H2).json()), "ferry reelview")
