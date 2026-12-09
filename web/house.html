@@ -1777,18 +1777,30 @@ el.form.addEventListener("submit",e=>{e.preventDefault();const v=el.fld.value;if
 
 /* hold to talk: the browser's speech recognition where there is one, and a plain line where there is not.
    A press from the keyboard toggles instead of holding. */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard="",listening=false,held=false;
-function micOff(){listening=false;el.mic.setAttribute("aria-pressed","false");if(rec){try{rec.stop()}catch(e){}}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard="",listening=false,held=false,micEnd=0;
+function micOff(){listening=false;micTapped=false;clearTimeout(micCap);el.mic.setAttribute("aria-pressed","false");if(rec){micEnd=Date.now();try{rec.stop()}catch(e){}}}
 function micOn(){
- if(listening)return;listening=true;el.mic.setAttribute("aria-pressed","true");
- if(!SR){hint("Hold to talk needs the Scenapse phone app. Here, type your question.");return}
+ /* the last question is still on its way in (a stop takes a moment to end): a press now waits for it, up to 3 s */
+ if(listening||(micEnd&&Date.now()-micEnd<3000))return;micEnd=0;listening=true;el.mic.setAttribute("aria-pressed","true");
+ if(!SR){listening=false;el.mic.setAttribute("aria-pressed","false");hint("Hold to talk needs the Scenapse phone app. Here, type your question.");return}
  heard="";hint("Listening. Let go to send.");
  rec=new SR();rec.lang="en-US";rec.interimResults=false;
- rec.onresult=r=>{heard=[...r.results].map(x=>x[0].transcript).join(" ")};rec.onerror=()=>{listening=false;el.mic.setAttribute("aria-pressed","false")};
- rec.onend=()=>{if(heard){hint("");ask(heard)}else hint("I didn\u2019t catch that. Try again, or type it.")};
- try{rec.start()}catch(err){hint("The microphone isn\u2019t available here. Type your question.")}}
-el.mic.addEventListener("pointerdown",e=>{e.preventDefault();held=true;micOn()});
-["pointerup","pointercancel","pointerleave"].forEach(t=>el.mic.addEventListener(t,()=>{if(held){held=false;if(listening)micOff()}}));
+ let micSaid="";const micMe=rec;
+ rec.onresult=r=>{if(rec===micMe)heard=[...r.results].map(x=>x[0].transcript).join(" ")};
+ rec.onerror=e=>{micSaid=micErr(e);if(rec!==micMe)return;listening=false;micTapped=false;el.mic.setAttribute("aria-pressed","false")};
+ rec.onend=()=>{if(rec!==micMe)return;micEnd=0;listening=false;micTapped=false;clearTimeout(micCap);el.mic.setAttribute("aria-pressed","false");if(heard){hint("");ask(heard)}else hint(micSaid||"I didn\u2019t catch that. Try again, or type it.")};
+ try{rec.start()}catch(err){listening=false;el.mic.setAttribute("aria-pressed","false");hint("The microphone isn\u2019t available here. Type your question.")}}
+/* hold to talk, or tap to start and tap again to send: a quick tap no longer starts and stops in the same breath,
+   a touch the system takes away (the first-use microphone question) keeps listening, and any press while
+   listening sends. Listening stops by itself after 30 s. An error shows its own words. */
+let micTapped=false,micDownAt=0,micCap=0;
+function micKeep(){micTapped=true;hint("Listening. Tap the mic again to send.");clearTimeout(micCap);micCap=setTimeout(()=>{if(listening)micOff()},30000)}
+function micErr(e){if(!e)return "";if(e.message)return String(e.message);const c=e.error||e.code||"";
+ return c==="not-allowed"||c==="service-not-allowed"?"The microphone is blocked. Allow it for this site, or type your question.":c==="audio-capture"?"No microphone was found. Type your question.":c==="network"?"Speech needs a connection right now. Type your question.":""}
+el.mic.addEventListener("pointerdown",e=>{e.preventDefault();if(listening&&!held){micTapped=false;clearTimeout(micCap);micOff();return}held=true;micDownAt=Date.now();micOn()});
+el.mic.addEventListener("pointerup",()=>{if(!held)return;held=false;if(!listening)return;if(Date.now()-micDownAt<400)micKeep();else micOff()});
+el.mic.addEventListener("pointercancel",()=>{if(!held)return;held=false;if(listening)micKeep()});
+el.mic.addEventListener("pointerleave",e=>{if(held&&e.pointerType==="mouse"){held=false;if(listening)micOff()}});
 el.mic.addEventListener("click",e=>{if(e.detail===0){if(listening)micOff();else micOn()}});
 
 /* ---------- Save: keep an answer in your Room ---------- */

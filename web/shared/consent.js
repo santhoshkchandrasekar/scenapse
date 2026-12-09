@@ -61,10 +61,12 @@ function render(only) {
  }).join("");
  return d;
 }
-/* the small "Report a bug" button: only while the server says so (bug_button), never over a full screen cassette or an embedded one */
+/* the small "Report a bug" button: only while the server says so (bug_button), never over a full screen cassette or an embedded one,
+   and never over an opening: the landing's opening and its first screen (html.opening, html.th-zone, as the bar and the Download tab)
+   or the Room's entrance after sign-in (html.enter) */
 function bug(d) {
  if (!d || d.bug_button !== true || !W.scBug || !W.scBug.float) return;
- if (!D.getElementById("bug-hide")) { var st = D.createElement("style"); st.id = "bug-hide"; st.textContent = "html.imm #bug-fab,html.embed #bug-fab,html.sc-rec #bug-fab{display:none!important}"; D.head.appendChild(st); }
+ if (!D.getElementById("bug-hide")) { var st = D.createElement("style"); st.id = "bug-hide"; st.textContent = "html.imm #bug-fab,html.embed #bug-fab,html.sc-rec #bug-fab,html.opening #bug-fab,html.th-zone #bug-fab,html.enter #bug-fab{display:none!important}"; D.head.appendChild(st); }
  W.scBug.float();
 }
 function read(el) { var g = {}; [].forEach.call(el.querySelectorAll("input[data-c]"), function (i) { g[i.getAttribute("data-c")] = !!i.checked; }); return g; }
@@ -143,13 +145,14 @@ function gate(e) {
  if (!STATE || !LEGAL || (STATE.grants && STATE.grants.voice)) return;
  var m = e.target.closest && e.target.closest(MICS); if (!m) return;
  e.preventDefault(); e.stopImmediatePropagation();
- if (asking || e.type !== "click") return;
+ /* a finger: the held back touchstart means no click follows, so the sheet opens as the finger lifts */
+ if (asking || (e.type !== "click" && e.type !== "touchend")) return;
  asking = true;
  sheet({ head: "Answer by voice?", only: ["voice"], go: "Allow voice", no: "Type instead", early: "Tick the box to use the mic.",
   ready: function (bx) { return !!read(bx).voice; }, grants: function () { return { voice: true }; },
   done: function () { asking = false; try { m.focus({ preventScroll: true }); } catch (x) {} } });
 }
-["pointerdown", "mousedown", "touchstart", "click"].forEach(function (t) { D.addEventListener(t, gate, { capture: true, passive: false }); });
+["pointerdown", "mousedown", "touchstart", "touchend", "click"].forEach(function (t) { D.addEventListener(t, gate, { capture: true, passive: false }); });
 
 W.ScenapseConsent = { ok: function () { return !boxes || !LEGAL || needOk(boxes); }, early: "Tick the two boxes to continue.", state: function () { return STATE; } };
 if (INDEX) {

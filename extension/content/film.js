@@ -26,6 +26,8 @@
   function title() {
     var t = null;
     (SITE && SITE.title || []).some(function (sel) { var e = document.querySelector(sel); t = e && e.textContent.trim(); return !!t; });
+    // The page title first: single-page players change it on every new film, while og:title often keeps the first film's name.
+    if (!t) { var dt = clean(document.title); if (dt && !generic(dt)) t = dt; }
     if (!t) { var og = document.querySelector('meta[property="og:title"]'); t = og && og.content; }
     if (!t || /^(netflix|prime video|disney\+|max|hulu|youtube)$/i.test(t)) t = clean(document.title);
     if (window.top !== window) {
@@ -44,7 +46,9 @@
     var n = SITE ? SITE.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
     if (n) t = t.replace(new RegExp("\\s*[|\\-\u2013\u2014:]\\s*(" + n + "|Prime Video|Disney\\+|HBO Max|JioHotstar|Hotstar)\\s*$", "i"), "")
                 .replace(new RegExp("^(" + n + "|Prime Video|Amazon\\.com)\\s*:\\s*", "i"), "");
-    return t.replace(/^Watch\s+/i, "").replace(/\s+Online$/i, "").trim();
+    t = t.replace(/\s*[|\-\u2013\u2014]\s*(watch|stream)\b.*\b(on|at)\s+\S.*$/i, "");   // "Top Gun - Watch Full Movie on Paramount Plus"
+    t = t.replace(/^Watch\s+/i, "").replace(/\s+Online$/i, "");
+    return t.replace(/\s+(Full\s+(Movie|Film|Episode|Series|Show)s?|in\s+HD|HD|4K)$/i, "").trim();   // "Jawan Full Movie"
   }
   var TOP = null;
   function topTitle(s) {
@@ -545,7 +549,13 @@
   function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.ticks = {}; S.shown = []; S.wait = 0;
     hold(v); S.phase = "ask"; render();
-    bg("film", S.ask).then(function (f) { if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); } });
+    bg("film", S.ask).then(function (f) {
+      // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
+      if (f && f.status === "waiting_for_name" && !S.film) { S.film = { key: "", status: "ready", title: "", questions: f.questions || [], trivia: [], steps: [] }; if (S.phase !== "idle") render(); }
+      if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); }
+      // the page shows only the site's name, but the server knows this id's name from an earlier Watch
+      if (f && f.title && f.named_from === "service_id") realName(f.title);
+    });
     devices();
   }
   function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
@@ -561,7 +571,7 @@
       }
       S.watchId = r.watch.id;
       // the name showed up while the Watch was being opened
-      if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null });
+      if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
       goPoll(); pollGo = setInterval(goPoll, 1500);
     });
     pollFilm = setInterval(function () {
@@ -631,7 +641,7 @@
     S.ask.title = t;
     bg("film", S.ask).then(function (f) {
       if (f && f.key) { S.film = f; if (S.phase !== "idle" && S.phase !== "live") render(); }
-      if (S.watchId) bg("retitle", { id: S.watchId, title: t, film_ref: (f && f.ref) || null });
+      if (S.watchId) bg("retitle", { id: S.watchId, title: t, film_ref: (f && f.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
     });
     if (S.phase !== "idle" && S.phase !== "live") render();
   }

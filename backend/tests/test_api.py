@@ -243,3 +243,25 @@ def test_watch_takes_its_real_title_later():
     c.post("/api/signup", json={"name": "Ot", "viewer_name": "ot.v", "email": "ot@x.io", "password": "longenough"})
     other = c.post("/api/signin", json={"who": "ot.v", "password": "longenough", "device": "ext"}).json()["token"]
     assert c.post(f"/api/watches/{w['id']}/title", json={"title": "Mine now"}, headers=H(other)).status_code == 404
+
+
+def test_site_name_only_pages_are_named_from_the_service_id():
+    # Netflix with the controls hidden: the page says only "Netflix". First viewer: nothing is guessed or searched.
+    c.post("/api/signup", json={"name": "Sv", "viewer_name": "sv.v", "email": "sv@x.io", "password": "longenough"})
+    ext = c.post("/api/signin", json={"who": "sv.v", "password": "longenough", "device": "ext"}).json()["token"]
+    q = {"title": "Netflix", "service": "Netflix", "service_id": "81993540", "duration_s": 3000}
+    f = c.post("/api/films/resolve", json=q, headers=H(ext)).json()
+    assert f["key"] == "" and f["status"] == "waiting_for_name" and len(f["questions"]) == 3
+    # the controls show the name once: it is kept for that id
+    f = c.post("/api/films/resolve", json=dict(q, title="Stranger Things"), headers=H(ext)).json()
+    assert f["title"] == "Stranger Things" and f["named_from"] == "page"
+    # the next time the page says only "Netflix", the name comes from the id
+    f = c.post("/api/films/resolve", json=q, headers=H(ext)).json()
+    assert f["title"] == "Stranger Things" and f["named_from"] == "service_id" and f["key"]
+    # another id is not confused with it; a generic name is never stored
+    assert c.post("/api/films/resolve", json=dict(q, service_id="1"), headers=H(ext)).json()["status"] == "waiting_for_name"
+    # a rename from a Watch teaches the table too
+    w = c.post("/api/watches", json={"title": "Max", "media_s": 0, "duration_s": 3600, "wall_ms": backend.now_ms() - 5000}, headers=H(ext)).json()
+    c.post(f"/api/watches/{w['id']}/title", json={"title": "The Last of Us", "service": "Max", "service_id": "abc-123"}, headers=H(ext))
+    f = c.post("/api/films/resolve", json={"title": "Max", "service": "Max", "service_id": "abc-123"}, headers=H(ext)).json()
+    assert f["title"] == "The Last of Us"

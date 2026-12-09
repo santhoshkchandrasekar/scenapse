@@ -127,6 +127,8 @@ class Captions(BaseModel):
 class Retitle(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     film_ref: Optional[str] = Field(default=None, max_length=80)
+    service: str = Field(default="", max_length=60)
+    service_id: str = Field(default="", max_length=80)
 
 
 class Resolve(BaseModel):
@@ -507,6 +509,7 @@ def register(app):
         t = " ".join(b.title.split())
         with core.db() as con:
             core.own_watch(con, watch_id, me.viewer_id)
+            film_finder.remember_service_title(con, b.service, b.service_id, t)
             if b.film_ref:
                 con.execute("update watches set title=?, film_ref=? where id=?", (t, b.film_ref, watch_id))
             else:

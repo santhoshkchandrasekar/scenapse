@@ -207,7 +207,7 @@ var handlers = {
   retitle: async function (m) {
     var s = await sess();
     if (s.live && s.live.id === +m.id) { s.live.title = m.title; await setSess({ live: s.live }); statusCache = { at: 0, d: null }; }
-    try { return await api("/api/watches/" + encodeURIComponent(+m.id) + "/title", { body: { title: m.title, film_ref: m.film_ref || null } }); }
+    try { return await api("/api/watches/" + encodeURIComponent(+m.id) + "/title", { body: { title: m.title, film_ref: m.film_ref || null, service: m.service || "", service_id: m.service_id || "" } }); }
     catch (e) { return { ok: false, status: e.status }; }   // an older server has no rename: the Watch keeps its first name
   },
   film: function (m) { return api("/api/films/resolve", { body: { title: m.title, service: m.service, service_id: m.service_id || "", url: m.url, duration_s: m.duration_s } }); },
