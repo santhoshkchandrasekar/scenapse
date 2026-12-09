@@ -164,6 +164,8 @@ function build() {
    '<div class="pf-card"><div class="pf-chips" id="pf-taste"></div><p class="pf-sub">More genres</p><div class="pf-chips" id="pf-more"></div></div>' +
    '<p class="pf-h" role="heading" aria-level="3">Where you watch</p>' +
    '<div class="pf-card"><div class="pf-chips" id="pf-where"></div></div>' +
+   '<div id="pf-hx" hidden><p class="pf-h" role="heading" aria-level="3">Seen before</p>' +
+   '<button class="pf-go" type="button" id="pf-hist" style="margin-top:0"><span id="pf-hn">The films you brought with you</span>' + IC.go + '</button></div>' +
 
    '<div id="pf-al"' + (HAND || APP ? "" : " hidden") + '><p class="pf-h" role="heading" aria-level="3">REelVIEW alerts</p>' +
    '<label class="pf-card pf-sw"><span><b>Tell me when a REelVIEW is ready</b><small>One alert on your phone, for your own Watches only.</small></span><input type="checkbox" id="pf-ntf" role="switch"></label></div>' +
@@ -176,6 +178,19 @@ function build() {
   '</div></div>';
  D.body.appendChild(root);
  root.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) close(); });
+ /* Seen before: the films brought from Letterboxd, IMDb or Netflix (shared/history.js, on the pages that load it) */
+ (function () {
+  var HX = W.ScenapseHistory, box = root.querySelector("#pf-hx"), lab = root.querySelector("#pf-hn");
+  if (!HX || !box) return;
+  box.hidden = false;
+  function count() {
+   HX.list({ limit: 1, sample: false }).then(function (d) {
+    lab.textContent = d && d.all ? Number(d.all).toLocaleString("en-US") + (d.all === 1 ? " film" : " films") + " you brought with you" : "Bring the films you have already seen";
+   }, function () {});
+  }
+  count(); if (HX.onChange) HX.onChange(count);
+  root.querySelector("#pf-hist").addEventListener("click", function () { close(); HX.open({ sources: true }); });
+ })();
  root.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { e.preventDefault(); close(); return; }
   if (e.key !== "Tab") return;

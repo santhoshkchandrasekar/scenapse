@@ -1173,6 +1173,10 @@ account_api.register(app)
 # and the website opened signed in from the app (profile_api.py, Dec 8 2026).
 import profile_api  # noqa: E402
 profile_api.register(app)
+# The films a viewer brings from Letterboxd, IMDb or Netflix: the files are read on their own device and only the
+# film lines are kept here (history_api.py, Dec 9 2026).
+import history_api  # noqa: E402
+history_api.register(app)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():
