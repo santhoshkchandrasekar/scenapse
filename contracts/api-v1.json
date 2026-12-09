@@ -4,6 +4,12 @@
    "authorization": false
   }
  },
+ "DELETE /api/me/history": {
+  "params": {
+   "authorization": false,
+   "source": false
+  }
+ },
  "GET /": {
   "params": {}
  },
@@ -73,6 +79,15 @@
  "GET /api/me/export": {
   "params": {
    "authorization": false
+  }
+ },
+ "GET /api/me/history": {
+  "params": {
+   "authorization": false,
+   "limit": false,
+   "offset": false,
+   "q": false,
+   "source": false
   }
  },
  "GET /api/me/profile": {
@@ -351,6 +366,11 @@
   }
  },
  "POST /api/me/email/verify": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/history": {
   "params": {
    "authorization": false
   }
