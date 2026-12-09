@@ -4,6 +4,8 @@
    COLOUR Unspoken peach #FFB08E, Spoken blush #F3E3E0, Splice marquee amber #FFC94D, velvet #7A1422, house dark #120809.
    TYPE   Bricolage Grotesque display, Instrument Sans body, Space Mono labels, Urbanist 300 only in the wordmark.
    LAYOUT 56px wall; logo left, ROOM HOUSE BOOTH centred, WIRE check + lights + you on the right. */
+/* no browser tap box in the apps or on phones; keyboard focus rings stay */
+html{-webkit-tap-highlight-color:transparent}:focus:not(:focus-visible){outline:none}
 :root{
   --velvet:#7A1422;--house:#120809;--well:#0A0405;--stage:#0B0506;--wine:#2A0A10;
   --blush:#F3E3E0;--peach:#FFB08E;--red:#E0485A;--red-btn:#C8283E;--red-ink:#B01E34;

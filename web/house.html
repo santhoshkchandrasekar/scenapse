@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+
 <title>Scenapse</title>
 <meta name="scenapse-build" content="V3 seq 99">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
@@ -120,10 +121,9 @@ h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}
 /* ---------- the prop ---------- */
 .h-stage{--sh:clamp(150px,21vw,420px);background:#120809;padding-bottom:calc(var(--sh)*.92)}
 :root.lights .h-stage{background:#F1D6CA}
-.h-prop{--air:#120809;--seat:#2A1317;--roll:#4A262E;--shade:#1A0B0E;--head:#0A0405;--rim:rgba(243,227,224,.28);
- background:radial-gradient(ellipse 62% 70% at 50% -8%,rgba(243,227,224,.2),rgba(243,227,224,.07) 45%,transparent 75%)}
-:root.lights .h-prop{--air:#F1D6CA;--seat:#7A1422;--roll:#8E1C2C;--shade:#5E0F1A;--head:#46101B;--rim:transparent;
- background:radial-gradient(ellipse 62% 70% at 50% -8%,rgba(255,252,246,.95),rgba(255,246,238,.45) 50%,transparent 78%)}
+.h-prop{--air:#120809;--seat:#2A1317;--roll:#4A262E;--shade:#1A0B0E;--head:#0A0405;--rim:rgba(243,227,224,.28)}
+:root.lights .h-prop{--air:#F1D6CA;--seat:#7A1422;--roll:#8E1C2C;--shade:#5E0F1A;--head:#46101B;--rim:transparent}
+html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
 .h-prop svg{top:auto;bottom:0;height:var(--sh)}
 .h-prop .row{--mx:calc(var(--m)*100%)}
 .h-prop .bk{fill:color-mix(in srgb,var(--seat) var(--mx),var(--air))}
@@ -432,8 +432,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 #booth .b-velv img{position:absolute;display:block;max-width:none}
 #booth .b-vb{inset:0;width:100%;height:100%}
 #booth .b-vr{width:var(--d);left:calc(var(--x) - var(--d) / 2);top:calc(var(--y) - var(--d) * .9426 / 2);transform-origin:50% 50%}
-#booth .b-sill{top:calc(var(--ly) + var(--pw) * .4294)}
-#booth .b-sill{position:absolute;left:0;top:calc(80px + var(--pw) * .964);width:calc(var(--gutter) + var(--ox) - 12px);height:2px;background:linear-gradient(90deg,transparent,var(--pj-o) 14%,var(--pj-o) 70%,transparent);opacity:.5}
+#booth .b-sill{position:absolute;left:0;top:calc(var(--ly) + var(--pw) * .435);width:calc(var(--gutter) + var(--ox) - 12px);height:2px;background:linear-gradient(90deg,transparent,var(--pj-o) 14%,var(--pj-o) 70%,transparent);opacity:.5}
 #booth .b-p-leg{fill:var(--pj2);stroke:var(--pj-o);stroke-width:1.6;stroke-linejoin:round}
 #booth .b-p-arm{stroke:var(--pj-o);stroke-width:5;stroke-linecap:round}
 #booth .b-p-rim{fill:var(--pj2);stroke:var(--pj-l);stroke-width:2.4}
@@ -775,7 +774,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 <section class="sc-stage h-stage" id="splices">
  <div class="sc-prop h-prop" id="h-prop" aria-hidden="true"></div>
  <div class="sc-wrap">
-  <h1 class="sc-h"><span data-ic="splice"></span>Splices <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up people and Watches, so you can see how a Splice Watch reads."></button></span></h1>
+  <h1 class="sc-h"><span data-ic="splice"></span>Splices<button type="button" class="sc-i sc-hi" data-i-title="Splices" aria-label="About Splices" data-i="A film you watched together, with everyone&rsquo;s Reels on one cassette. See where you moved as one and where you split."></button> <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up people and Watches, so you can see how a Splice Watch reads."></button></span></h1>
   <div class="sc-deck h-deck" id="h-deck">
    <ol class="h-rack" id="h-rack" aria-label="Your Splice Watches, newest first"></ol>
    <article class="sc-card h-play" id="h-screen">
@@ -813,7 +812,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 <section class="sc-sec h-wv" id="worlds-view" aria-labelledby="h-wv-t">
  <div class="h-prop h-wvprop" id="h-wvprop" aria-hidden="true"></div>
  <div class="sc-wrap">
-  <h2 class="sc-h" id="h-wv-t"><span data-ic="world"></span>World&rsquo;s View <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up Watches, so you can see how the World reads a film. The line sums up everyone&rsquo;s Unspoken in body terms."></button></span></h2>
+  <h2 class="sc-h" id="h-wv-t"><span data-ic="world"></span>World&rsquo;s View<button type="button" class="sc-i sc-hi" data-i-title="World&rsquo;s View" aria-label="About World&rsquo;s View" data-i="How everyone who WIREd a film reacted to it, scene by scene. Only the whole room is shown, never one Viewer."></button> <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up Watches, so you can see how the World reads a film. The line sums up everyone&rsquo;s Unspoken in body terms."></button></span></h2>
   <ol class="sc-card h-wvl" id="h-wvl" aria-label="Trending films"></ol>
  </div>
 </section>
@@ -890,7 +889,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 <!-- 2. Mixtapes -->
 <section class="sc-sec b-mix" id="b-mixtapes" aria-labelledby="b-mx-t">
  <div class="sc-wrap">
-  <h2 class="sc-h" id="b-mx-t"><span data-ic="mixtape"></span>Mixtapes</h2>
+  <h2 class="sc-h" id="b-mx-t"><span data-ic="mixtape"></span>Mixtapes<button type="button" class="sc-i sc-hi" data-i-title="Mixtapes" aria-label="About Mixtapes" data-i="Scenes cut from across your cassettes and joined by one thread, such as every scene that kept you still."></button></h2>
   <div class="b-rack" id="b-rackm">
    <ol class="b-shelf" id="b-shelf"></ol>
    <div class="sc-card b-panel b-decks" id="b-decks"></div>
@@ -901,7 +900,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 <!-- 3. Before you watch -->
 <section class="sc-sec b-call" id="b-call" aria-labelledby="b-call-t">
  <div class="sc-wrap">
-  <h2 class="sc-h" id="b-call-t"><span data-ic="call"></span>Before you watch</h2>
+  <h2 class="sc-h" id="b-call-t"><span data-ic="call"></span>Before you watch<button type="button" class="sc-i sc-hi" data-i-title="Before you watch" aria-label="About Before you watch" data-i="A guess at how a coming film will sit with you, drawn in pencil from your own Rack. It is not a recording."></button></h2>
   <div class="b-rack" id="b-rackc">
    <ul class="b-posters" id="b-prog" aria-label="Coming films"></ul>
    <div class="sc-card b-panel b-callbox" id="b-callbox">
