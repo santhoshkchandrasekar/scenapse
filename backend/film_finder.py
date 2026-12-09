@@ -81,6 +81,17 @@ create table if not exists films(
   created_ms integer not null,
   updated_ms integer not null
 );
+-- What a streaming site's own id is called. Netflix, Max, Peacock and Paramount+ name their player page only
+-- with the site's name while the controls are hidden; once any viewer's extension sees the real name for that
+-- id, every later Watch of the same id is named at once. Only names a page actually showed are kept.
+create table if not exists service_titles(
+  service text not null,
+  service_id text not null,
+  title text not null,
+  seen integer not null default 1,
+  updated_ms integer not null,
+  primary key(service, service_id)
+);
 """
 
 # Asked while the film info loads. Answers are kept with the Watch as Spoken context from before
@@ -108,8 +119,11 @@ def clean_title(t: str) -> tuple[str, Optional[int], str]:
     """Page title to (film title, year if the page shows one, kind)."""
     t = unicodedata.normalize("NFKC", t or "").strip()
     t = re.sub(r"^\(\d+\)\s*", "", t)                                       # YouTube unread count
-    t = re.sub(r"\s*[|\-–]\s*(Netflix|YouTube|Prime Video|Disney\+|Max|Hulu|Apple TV\+?|JioHotstar|MUBI|Crunchyroll)\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*[|\-–]\s*(Netflix|YouTube|Prime Video|Disney\+|Max|HBO Max|Hulu|Apple TV\+?|JioHotstar|Hotstar|MUBI|Crunchyroll|Peacock|Paramount\+|Paramount Plus|Plex)\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*[|\-–—]\s*(Watch|Stream)\b.*\b(on|at)\s+\S.*$", "", t, flags=re.I)    # "- Watch Full Movie on Paramount Plus"
     t = re.sub(r"^(Watch|Watching)\s+", "", t, flags=re.I)
+    t = re.sub(r"\s+Online$", "", t, flags=re.I)
+    t = re.sub(r"\s+(Full\s+(Movie|Film|Episode|Series|Show)s?|in\s+HD|HD|4K)$", "", t, flags=re.I)   # "Jawan Full Movie"
     kind = "episode" if re.search(r"\b(S\d+\s*[:.]?\s*E\d+|Season \d+|Episode \d+|Ep\.? ?\d+)\b", t, re.I) else "film"
     year = None
     m = re.search(r"[\(\[]((?:19|20)\d\d)[\)\]]", t)
@@ -118,6 +132,38 @@ def clean_title(t: str) -> tuple[str, Optional[int], str]:
         t = (t[:m.start()] + t[m.end():]).strip()
     t = re.sub(r"\s*[-|:]\s*(Official|Full Movie|Full Film|HD|4K).*$", "", t, flags=re.I).strip()
     return t[:200] or "Untitled film", year, kind
+
+
+# Page titles that name only the site (or nothing): never a film's name.
+GENERIC = {"", "netflix", "prime video", "amazon prime video", "disney+", "max", "hbo max", "hulu", "youtube", "apple tv+",
+           "apple tv", "jiohotstar", "hotstar", "mubi", "crunchyroll", "peacock", "paramount+", "paramount plus", "plex",
+           "this film", "untitled film"}
+
+
+def is_generic(title: str, service: str = "") -> bool:
+    t = unicodedata.normalize("NFKC", title or "").strip().lower()
+    return t in GENERIC or (bool(service) and t == service.strip().lower())
+
+
+def _svc(service: str) -> str:
+    return (service or "").strip().lower()[:60]
+
+
+def remember_service_title(con, service: str, service_id: str, title: str) -> None:
+    """Keep the name a page showed for this site's id (newest wins), so the next viewer is not shown 'This film'."""
+    if not service_id or not service or is_generic(title, service):
+        return
+    t = " ".join(title.split())[:200]
+    con.execute("insert into service_titles(service, service_id, title, seen, updated_ms) values(?,?,?,1,?) "
+                "on conflict(service, service_id) do update set title=excluded.title, seen=seen+1, updated_ms=excluded.updated_ms",
+                (_svc(service), service_id[:80], t, core.now_ms()))
+
+
+def service_title(con, service: str, service_id: str) -> Optional[str]:
+    if not service_id or not service:
+        return None
+    r = con.execute("select title from service_titles where service=? and service_id=?", (_svc(service), service_id[:80])).fetchone()
+    return r["title"] if r else None
 
 
 def slug(s: str) -> str:
@@ -164,6 +210,17 @@ def as_json(r) -> dict:
 
 def resolve(page_title: str, service: str = "", service_id: str = "", url: str = "", duration_s: Optional[float] = None,
             viewer_id=None) -> dict:
+    named_from = "page"
+    with core.db() as con:
+        if is_generic(page_title, service) or is_generic(clean_title(page_title)[0], service):
+            # the page shows only the site's name: use the name seen before for this id, else wait for the page
+            known = service_title(con, service, service_id)
+            if not known:
+                return {"key": "", "ref": None, "title": "", "status": "waiting_for_name", "named_from": None,
+                        "questions": QUESTIONS, "trivia": [], "steps": []}
+            page_title, named_from = known, "service_id"
+        else:
+            remember_service_title(con, service, service_id, clean_title(page_title)[0])
     title, year, kind = clean_title(page_title)
     loc = match_local(title, year)
     if loc:
@@ -175,7 +232,7 @@ def resolve(page_title: str, service: str = "", service_id: str = "", url: str =
         fresh = r and (r["status"] == "retrieving" and now - r["updated_ms"] < 120_000 or
                        r["status"] == "ready" and now - r["updated_ms"] < 30 * 86400_000)
         if fresh:
-            return as_json(r)
+            return dict(as_json(r), named_from=named_from)
         steps = [{"id": "catalogue", "label": "Matching the film", "state": "working", "detail": ""},
                  {"id": "subtitles", "label": "Subtitle file", "state": "pending", "detail": ""},
                  {"id": "script", "label": "Screenplay", "state": "pending", "detail": ""},
@@ -188,7 +245,7 @@ def resolve(page_title: str, service: str = "", service_id: str = "", url: str =
         if key not in _running:
             _running.add(key)
             _pool.submit(_work, key, title, year, kind, duration_s, loc, viewer_id)
-    return as_json(r)
+    return dict(as_json(r), named_from=named_from)
 
 
 # ---------- the work ----------
