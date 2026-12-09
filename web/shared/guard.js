@@ -67,6 +67,9 @@
       if (!message) return;
       // Noise that is nobody's bug: other origins' scripts, the browser's own layout warning, browser extensions.
       if (/^Script error\.?$/.test(message) || /ResizeObserver loop/.test(message)) return;
+      // A page-to-page animation the browser skipped (the keyboard opened, the phone turned, the app went to the
+      // background). The page itself is fine: the browser just shows the next page without the slide.
+      if (/^(InvalidStateError|AbortError): (Transition was (aborted|skipped)|Skipping view transition)/.test(message)) return;
       message = message.replace(/\?[^\s"')]*/g, "");               // no query strings: sign-in codes ride in them
       detail = String(detail || "").replace(/\?[^\s"'):]*/g, "").slice(0, 1500);
       if (surface !== "ext" && /(chrome|moz|safari-web)-extension:\/\//.test(detail)) return;

@@ -476,5 +476,11 @@
    "authorization": false,
    "watch_id": true
   }
+ },
+ "POST /api/watches/{watch_id}/title": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
  }
 }

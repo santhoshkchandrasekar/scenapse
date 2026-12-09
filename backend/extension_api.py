@@ -124,6 +124,11 @@ class Captions(BaseModel):
     items: list[Caption] = Field(max_length=200)
 
 
+class Retitle(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    film_ref: Optional[str] = Field(default=None, max_length=80)
+
+
 class Resolve(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     service: str = Field(default="", max_length=60)
@@ -493,6 +498,20 @@ def register(app):
                             [(watch_id, round(c.media_s, 1), c.text.strip()) for c in b.items if c.text.strip()])
             added = con.total_changes - before
         return {"ok": True, "added": added}
+
+    @app.post("/api/watches/{watch_id}/title")
+    def retitle(watch_id: int, b: Retitle, me: core.Me = Depends(core.scoped("watch.events"))):
+        """The film's real name, sent once the streaming site shows it. Netflix names its page only "Netflix"
+        while the player controls are hidden, so a Watch can open under the site's name. A film_ref, when the
+        name now matches a known film, replaces the empty or wrong one. Only the Watch's own viewer can do this."""
+        t = " ".join(b.title.split())
+        with core.db() as con:
+            core.own_watch(con, watch_id, me.viewer_id)
+            if b.film_ref:
+                con.execute("update watches set title=?, film_ref=? where id=?", (t, b.film_ref, watch_id))
+            else:
+                con.execute("update watches set title=? where id=?", (t, watch_id))
+        return {"ok": True, "title": t}
 
     @app.post("/api/watches/{watch_id}/prewatch")
     def add_prewatch(watch_id: int, b: PreItems, me: core.Me = Depends(core.scoped("prewatch"))):
