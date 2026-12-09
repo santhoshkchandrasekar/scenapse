@@ -203,6 +203,13 @@ var handlers = {
   },
 
   // the film page
+  // the film's real name arrived after the Watch opened (Netflix hides it with its controls)
+  retitle: async function (m) {
+    var s = await sess();
+    if (s.live && s.live.id === +m.id) { s.live.title = m.title; await setSess({ live: s.live }); statusCache = { at: 0, d: null }; }
+    try { return await api("/api/watches/" + encodeURIComponent(+m.id) + "/title", { body: { title: m.title, film_ref: m.film_ref || null } }); }
+    catch (e) { return { ok: false, status: e.status }; }   // an older server has no rename: the Watch keeps its first name
+  },
   film: function (m) { return api("/api/films/resolve", { body: { title: m.title, service: m.service, service_id: m.service_id || "", url: m.url, duration_s: m.duration_s } }); },
   // poster art for the card: fetched here so the streaming page's own rules never block it
   art: async function (m) {
@@ -302,7 +309,7 @@ var handlers = {
 
 // Handlers that read and write the live Watch or the outbox run one at a time, in arrival order,
 // so two quick events (a seek and the play after it) can never overwrite each other.
-var SERIAL = { arm: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, signout: 1, setSite: 1, wire: 1, stopFromPopup: 1 };
+var SERIAL = { arm: 1, retitle: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, signout: 1, setSite: 1, wire: 1, stopFromPopup: 1 };
 var chain = Promise.resolve();
 // Sign-in, sign-out and settings only answer the extension's own pages (popup, welcome), never a
 // content script running inside a streaming page.

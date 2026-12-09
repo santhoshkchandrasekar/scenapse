@@ -229,3 +229,17 @@ def test_captions_are_stored_once_and_counted():
     assert c.post(f"/api/watches/{w['id']}/captions", json=lines, headers=H(ext)).json()["added"] == 0   # a retry
     assert c.post(f"/api/watches/{w['id']}/captions", json={"items": [{"media_s": 1, "text": "x" * 301}]}, headers=H(ext)).status_code == 422
     assert c.get(f"/api/watches/{w['id']}/summary", headers=H(ext)).json()["caption_lines"] == 2
+
+
+def test_watch_takes_its_real_title_later():
+    # Netflix names its page "Netflix" while the controls are hidden; the extension sends the real name once it shows
+    now = backend.now_ms()
+    c.post("/api/signup", json={"name": "Rt", "viewer_name": "rt.v", "email": "rt@x.io", "password": "longenough"})
+    ext = c.post("/api/signin", json={"who": "rt.v", "password": "longenough", "device": "ext"}).json()["token"]
+    w = c.post("/api/watches", json={"title": "Netflix", "media_s": 0, "duration_s": 3600, "wall_ms": now - 10_000}, headers=H(ext)).json()
+    r = c.post(f"/api/watches/{w['id']}/title", json={"title": "  Stranger   Things ", "film_ref": "scn:st"}, headers=H(ext))
+    assert r.status_code == 200 and r.json()["title"] == "Stranger Things"
+    assert c.get(f"/api/watches/{w['id']}/summary", headers=H(ext)).json()["title"] == "Stranger Things"
+    c.post("/api/signup", json={"name": "Ot", "viewer_name": "ot.v", "email": "ot@x.io", "password": "longenough"})
+    other = c.post("/api/signin", json={"who": "ot.v", "password": "longenough", "device": "ext"}).json()["token"]
+    assert c.post(f"/api/watches/{w['id']}/title", json={"title": "Mine now"}, headers=H(other)).status_code == 404

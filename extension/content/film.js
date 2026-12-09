@@ -31,6 +31,8 @@
     if (window.top !== window) { try { t = t || window.top.document.title; } catch (e) {} }
     return (t || "This film").replace(/\s+/g, " ").trim().slice(0, 300);
   }
+  // A generic title is the site's own name (Netflix shows the real one only while its controls are up).
+  function generic(t) { return !t || /^(netflix|prime video|disney\+|max|hbo max|hulu|youtube|this film)$/i.test(String(t).trim()) || (SITE && String(t).trim().toLowerCase() === String(SITE.name).toLowerCase()); }
   function serviceId() { try { var m = location.href.match(new RegExp(SITE.idRe)); return m ? m[1] : ""; } catch (e) { return ""; } }
   function isAd() { return !!document.querySelector(".ad-showing, .ad-interrupting"); }
   function isFilm(v) { var d = v.duration; return isFinite(d) && d >= MIN_S && !isAd() && v.offsetWidth >= 200; }
@@ -38,7 +40,8 @@
     return { title: title(), url: location.href.split("#")[0], service: SITE ? SITE.name : location.hostname, service_id: serviceId(),
              duration_s: isFinite(v.duration) ? Math.round(v.duration) : null, media_s: r1(v.currentTime), rate: v.playbackRate, wall_ms: Date.now() };
   }
-  function keyOf(v) { return title() + "|" + Math.round(v.duration || 0); }
+  // The film's identity: the site's own id when the address has one (/watch/<id>), else the title. Never a title that flickers.
+  function keyOf(v) { var id = serviceId(); return (id ? "id:" + id : title()) + "|" + Math.round(v.duration || 0); }
 
   // ---------- holding the film still until the viewer says yes or no ----------
   var holdT = null;
@@ -468,7 +471,8 @@
   function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
   function arm() {
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
-    var m = info(S.v); m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
+    var m = info(S.v); if (generic(m.title) && S.ask && !generic(S.ask.title)) m.title = S.ask.title;   // controls hid again: keep the name we saw
+    m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
     bg("arm", m).then(function (r) {
       if (r.error) {
         stopPolls();
@@ -476,6 +480,8 @@
         S.consent = r.code === "consent_needed"; S.phase = "ask"; render(); return;
       }
       S.watchId = r.watch.id;
+      // the name showed up while the Watch was being opened
+      if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null });
       goPoll(); pollGo = setInterval(goPoll, 1500);
     });
     pollFilm = setInterval(function () {
@@ -530,17 +536,34 @@
   function finish(quiet) {
     if (S.phase !== "live") return;
     ccFlush(); ev("end"); S.phase = quiet ? "idle" : "ended"; S.wireOff = false;
+    if (S.key) S.declined[S.key] = 1;        // the end stands: the same film is never offered again in this tab
     if (!quiet) render(); else close();
   }
 
   // A new film in the same tab (autoplay next, a click in the site's own menu) ends this Watch.
   // The page title or the film length must differ on two checks in a row, so a passing overlay
   // or a title the site rewrites for a moment never cuts a Watch short.
+  // Netflix shows the film's name only while its controls are up. A card or Watch opened under the site's
+  // name takes the real one as soon as it shows: the card repaints, the film is looked up again, and the
+  // server's Watch is renamed (with the film it now matches), so the Rack and the REelVIEW name the right film.
+  function realName(t) {
+    if (!S.ask || !generic(S.ask.title) || generic(t)) return;
+    S.ask.title = t;
+    bg("film", S.ask).then(function (f) {
+      if (f && f.key) { S.film = f; if (S.phase !== "idle" && S.phase !== "live") render(); }
+      if (S.watchId) bg("retitle", { id: S.watchId, title: t, film_ref: (f && f.ref) || null });
+    });
+    if (S.phase !== "idle" && S.phase !== "live") render();
+  }
+  setInterval(function () { if (S.ask && (S.phase === "ask" || S.phase === "w" || S.phase === "setup")) realName(title()); }, 2000);
   var drift = 0;
   setInterval(function () {
     if (S.phase !== "live" || !S.v || !S.ask) { drift = 0; return; }
-    var gone = !S.v.isConnected, t = title(), d = S.v.duration;
-    var other = gone || (t && t !== S.ask.title) || (isFinite(d) && S.ask.duration_s && Math.abs(d - S.ask.duration_s) > 60);
+    var gone = !S.v.isConnected, t = title(), d = S.v.duration, id = serviceId();
+    if (generic(S.ask.title) && !generic(t)) realName(t);              // the real name showed up: keep it, it is not a new film
+    var other = gone || (id && S.ask.service_id ? id !== S.ask.service_id
+                                                : (t && !generic(t) && !generic(S.ask.title) && t !== S.ask.title))
+              || (isFinite(d) && S.ask.duration_s && Math.abs(d - S.ask.duration_s) > 60);
     drift = other ? drift + 1 : 0;
     if (drift >= 2) { drift = 0; finish(); }
   }, 5000);
@@ -563,7 +586,8 @@
       var l = x && x.live; if (!l) return;
       var t = setInterval(function () {
         var v = [].slice.call(document.querySelectorAll("video")).filter(isFilm).sort(function (a, b) { return b.duration - a.duration; })[0];
-        if (!v || title() !== l.title) return;
+        if (!v) return;
+        var tt = title(); if (tt !== l.title && !generic(tt) && !generic(l.title)) return;
         clearInterval(t);
         S.v = v; S.key = keyOf(v); S.ask = info(v); S.watchId = l.id; S.phase = "live"; S.wireOff = !!l.wireOff; lastT = v.currentTime; lastSync = Date.now();
         sig("return"); if (!v.paused) ev("play");
