@@ -185,7 +185,12 @@
 
   /* ---- saved critiques (Booth saves, Room shows) ---- */
   var CKEY = 'scenapse-critiques';
-  function critiques() { try { return JSON.parse(localStorage.getItem(CKEY) || '[]') || []; } catch (e) { return []; } }
+  /* the two sample answers the preview seeds (each marked Sample) stay for a signed-in viewer until their own first one */
+  function signedIn() { var L = window.ScenapseLive; return !!(L && L.signed); }
+  function critiques() { var a; try { a = JSON.parse(localStorage.getItem(CKEY) || '[]') || []; } catch (e) { a = []; }
+    if (!signedIn()) return a;
+    var own = a.filter(function (c) { return c && !c.sample; });
+    return own.length ? own : a; }
   function saveCritique(c) {
     var a = critiques(); c.id = c.id || 'c' + Date.now().toString(36); c.ts = c.ts || Date.now();
     a = a.filter(function (x) { return x.id !== c.id && !(x.q === c.q && x.film === c.film); }); a.unshift(c);
@@ -292,8 +297,8 @@
     };
   }
   /* ---- v2, phones: Scenapse's own words arrive one at a time. Each is introduced once, in a line, at the place the viewer first
-     meets it, and never again (localStorage "scenapse-seen"). One hint shows at a time; a tap anywhere, a scroll past it or eight
-     seconds puts it away. Nothing is removed: the "i" keys still hold the full explanations. ---- */
+     meets it, and never again (localStorage "scenapse-seen"). One hint shows at a time; a tap anywhere (it also goes through to
+     whatever is under the hint), a scroll past it or eight seconds puts it away. Nothing is removed: the "i" keys still hold the full explanations. ---- */
   (function () {
     var PHONE = window.matchMedia ? matchMedia('(max-width:640px)') : null; if (!PHONE) return;
     var KEY = 'scenapse-seen', seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { }
@@ -312,7 +317,7 @@
       '.sc-hint{position:absolute;z-index:58;left:12px;right:12px;margin:0 auto;width:max-content;max-width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 13px;border-radius:16px;' +
       'background:#F3E3E0;color:#2A0A10;font:500 14.5px/1.4 "Instrument Sans",system-ui,sans-serif;text-align:left;box-shadow:0 18px 40px -14px rgba(8,1,3,.7),0 0 0 1px rgba(42,10,16,.08);' +
       'opacity:0;transform:translateY(6px) scale(.98);transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1);pointer-events:none}' +
-      '.sc-hint.on{opacity:1;transform:none;pointer-events:auto}' +
+      '.sc-hint.on{opacity:1;transform:none;pointer-events:none}' +
       '.sc-hint b{display:block;margin-bottom:2px;font:700 11px/1.3 "Space Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#B01E34}' +
       '.sc-hint::before{content:"";position:absolute;left:var(--ax,50%);width:12px;height:12px;margin-left:-6px;background:#F3E3E0;transform:rotate(45deg);border-radius:2px}' +
       '.sc-hint.below::before{top:-5px}.sc-hint.above::before{bottom:-5px}' +
@@ -324,12 +329,23 @@
     function save(k) { seen[k] = 1; try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { } }
     function put() { if (!cur) return; var n = cur; cur = null; curEl = null; clearTimeout(timer); n.classList.remove('on'); setTimeout(function () { n.remove(); }, 320); }
     function blocked() { var r = document.documentElement; return !PHONE.matches || r.classList.contains('embed') || r.classList.contains('sc-embed') || r.classList.contains('imm-ui') || r.classList.contains('sc-more-on') || r.classList.contains('sc-asleep') || r.classList.contains('enter') || !!window.__scAsleep || (function(){try{var f=window.frameElement;return !!(f&&f.id==='sc-tab'&&!parent.document.documentElement.classList.contains('sc-tabon'))}catch(e){return false}})() || !!document.querySelector('.ww.on,.sc-ipop.on,.sc-shs.on,.sc-cover:not(.done)') ; }
+    /* what a hint at x, y would sit on: 0 nothing, 1 a button or a link, 2 a WIRE up key */
+    function covers(x, y, w, h, t) {
+      var k = document.querySelectorAll('button,a[href],input,textarea,select,[role="button"],.kcta,.b-wire'), i, q, m = 0;
+      for (i = 0; i < k.length; i++) { if (t.contains(k[i]) || k[i].contains(t)) continue; q = k[i].getBoundingClientRect();
+        if (q.width && q.height && q.right > x && q.left < x + w && q.bottom > y && q.top < y + h) { if (k[i].closest('.kcta,.b-wire')) return 2; m = 1; } }
+      return m;
+    }
     function show(h, e) {
       var r = e.getBoundingClientRect(), n = document.createElement('div'); n.className = 'sc-hint'; n.setAttribute('role', 'status');
       n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = h[2]; n.lastChild.textContent = h[3];
       document.body.appendChild(n);
       var hh = n.offsetHeight, w = n.offsetWidth, below = r.top < hh + 84;
       var left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+      /* a hint keeps off keys: when this side covers more (a WIRE up key above all) than the other side, and the other side
+         fits, it takes the other side. Taps go through a hint in any case (pointer-events none), and still put it away */
+      var at = function (b) { return b ? r.bottom + 12 : r.top - hh - 12; }, other = !below, fits = other ? r.bottom + 12 + hh <= innerHeight - 8 : r.top >= hh + 84;
+      var c0 = covers(left, at(below), w, hh, e); if (c0 && fits && covers(left, at(other), w, hh, e) < c0) below = other;
       n.style.right = 'auto'; n.style.left = left + 'px'; n.style.top = (scrollY + (below ? r.bottom + 12 : r.top - hh - 12)) + 'px';
       n.style.setProperty('--ax', Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left)) + 'px'); n.classList.add(below ? 'below' : 'above');
       cur = n; curEl = e; save(h[1]); requestAnimationFrame(function () { n.classList.add('on'); });

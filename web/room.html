@@ -1305,7 +1305,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
         <a class="sc-btn crq sm" id="rcrq" href="house.html#booth" aria-label="Critique, ask about your Rack"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
         <div class="rslot" id="rslot"></div>
       </div>
-      <p class="sc-insight insight"><span class="ins-ic" data-ic="ask" aria-hidden="true"></span><span class="ins-t" data-stat="10" data-unit="minutes each, your 2 longest still stretches" data-line="Practice in Whiplash and Brendan in Sing Street.">Practice in Whiplash and Brendan in Sing Street.</span></p>
+      <p class="sc-insight insight"><span class="ins-ic" data-ic="ask" aria-hidden="true"></span><span class="ins-t" data-stat="10" data-unit="minutes each, your 3 longest still stretches" data-line="The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street.">The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street.</span></p>
       <div class="rackrow">
         <div class="rack" id="rack" role="group" aria-label="Cassettes"></div>
         <div class="deckcol" id="deckcol"><aside class="rdeck" id="rdeck" aria-label="Cassette preview">
@@ -1813,7 +1813,7 @@ window.scenapseFlow={open,go:s=>{if(F.hidden)open("Sinners");go(s)},set:o=>Objec
 <script src="shared/reelmini.js"></script>
 <script src="shared/palette.js"></script>
 <script src="shared/watches.js"></script>
-<script src="shared/live.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script>
+<script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script>
 <script src="shared/wirewatch.js"></script>
 <script>
 /* Scenapse full build v1, Room additions (integration thread). Runs after the Room's own script. */
@@ -1859,10 +1859,16 @@ const rowHTML=(f,k)=>{
   const sp=SPL[f.id],m=META[f.id],others=sp?sp.people.filter(p=>p!=="You"):[];
   return `<button type="button" class="spine${sp?" spliced":""}" style="--c1:${f.c1};--ac:${f.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(f.id):""}" data-film="${k}" data-id="${f.id}" data-kind="${sp?"splice":"single"}" aria-label="${esc(f.t)}, ${sp?"Splice Watch with "+esc(and(others)):"Single Watch"}">
    <span class="wl" aria-hidden="true">${ScenapseKit.icon(sp?"splice":"single")}</span><span class="st"><strong>${esc(f.t)}</strong><small><span class="kw">${sp?"Splice":"Single"} Watch · </span>${esc(m[0])}</small></span>
-   ${sp?`<span class="spx" aria-hidden="true"><span class="ws">${sp.people.map(p=>`<b>${p==="You"?"S":esc(p[0])}</b>`).join("")}</span></span>`:""}
+   ${sp?`<span class="spx" aria-hidden="true"><span class="ws">${sp.people.map(p=>`<b>${p==="You"?((/^lw\d+$/.test(f.id)&&window.__youA)||"S"):esc(p[0])}</b>`).join("")}</span></span>`:""}
    ${f.need?`<span class="todo">Introspect</span>`:""}<span class="yr">${typeof f.y==="number"?f.y:f.id==="filmx"?"Sample":""}</span></button>`};
 rack.insertAdjacentHTML("beforeend",FILMS.map(rowHTML).join(""));
 const rows=$$(".rack .spine");
+/* a signed-in viewer's own Rack, still empty: one quiet card in its place (shared/live-own.js words it), and nothing to preview */
+const rackEmpty=on=>{let e=rack.querySelector(".rk-empty");
+  if(on&&!e){e=document.createElement("div");e.className="rk-empty";e.setAttribute("role","status");rack.appendChild(e);if(window.ScenapseOwn)ScenapseOwn.rackEmpty(e)}
+  else if(!on&&e)e.parentNode.removeChild(e);
+  document.documentElement.classList.toggle("rk-none",!!on)};
+rackEmpty(!FILMS.length);
 
 const wideMQ=matchMedia("(min-width:1101px)"),hoverMQ=matchMedia("(hover:hover)");
 let sel=0,view=-1,bgi=0;
@@ -1941,7 +1947,7 @@ rows.forEach(bind);
 /* a Watch that just ended: its cassette goes on top of the Rack */
 window.scRack={add(w){
   let k=FILMS.findIndex(f=>f.id===w.id);
-  if(k<0){FILMS.push(asFilm(w));k=FILMS.length-1;META[w.id]=[w.date,w.time];
+  if(k<0){rackEmpty(false);FILMS.push(asFilm(w));k=FILMS.length-1;META[w.id]=[w.date,w.time];
     const t=document.createElement("template");t.innerHTML=rowHTML(FILMS[k],k).trim();const r=t.content.firstChild;
     rack.prepend(r);rows[k]=r;bind(r);
     document.querySelectorAll("#rslot .sc-seg button").forEach(b=>{const f=b.dataset.f,i=b.querySelector("i");if(i&&(f==="all"||f==="single"))i.textContent=+i.textContent+1});
@@ -1951,7 +1957,7 @@ window.scRack={add(w){
 rack.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&wideMQ.matches&&sel!=null)render(sel)});
 rack.addEventListener("focusout",e=>{if(wideMQ.matches&&!rack.contains(e.relatedTarget)&&sel!=null)render(sel)});
 wideMQ.addEventListener("change",()=>{
-  if(wideMQ.matches){const v=rows.find(r=>!r.hidden);pick(sel==null?idx(v):sel,true)}
+  if(wideMQ.matches){const v=rows.find(r=>!r.hidden);if(sel==null&&!v)return fold();pick(sel==null?idx(v):sel,true)}
   else if(sel!=null)pick(sel,true);else fold();
 });
 
@@ -1971,7 +1977,7 @@ tog.querySelectorAll("button").forEach(b=>b.onclick=()=>{
 });
 
 /* start: wide shows the first cassette; phones start folded */
-if(wideMQ.matches)pick(0,true);else fold();
+if(wideMQ.matches&&FILMS.length)pick(0,true);else fold();
 /* the Rack's line: always one line, sized to fit the screen it is on; on a phone a press or a hold lifts it, large, in front of the page */
 (function(){const el=document.querySelector(".insight"),t=el&&el.querySelector(".ins-t");if(!t)return;
  const ph=()=>matchMedia("(max-width:640px)").matches;
@@ -1999,7 +2005,7 @@ const SV={
  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19M10 8.6l-1.8 1.7L10 12M14 8.6l1.8 1.7L14 12"/></svg>',
  buds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4a3.5 3.5 0 0 0 0 7h1.5v8.5"/><path d="M16 4a3.5 3.5 0 0 1 0 7h-1.5v8.5"/></svg>'};
 const gad=$("#c-gad");
-[["Phone","phone",true],["Smartwatch","watch",true],["Earbuds","buds",false],["Extension","ext",true,"Santhosh\u2019s laptop"]].forEach(([n,ic,on,dev])=>{
+[["Phone","phone",true],["Smartwatch","watch",true],["Earbuds","buds",false],["Extension","ext",true,"Your laptop"]].forEach(([n,ic,on,dev])=>{
   const b=document.createElement("button");b.type="button";b.className="sc-chip chp";b.setAttribute("aria-pressed",on);
   const paint=()=>{const p=b.getAttribute("aria-pressed")==="true";b.innerHTML=`${SV[ic]}<span>${n}</span>${dev?`<span class="dv">${dev}</span>`:""}${p?"":'<span class="st">'+(dev?"Add":"Pair")+'</span>'}<span class="dot" aria-hidden="true"></span>`;b.setAttribute("aria-label",`${n}${dev?" on "+dev:""}, ${p?"on":"off. Turn on"}`)};
   paint();
@@ -2035,10 +2041,10 @@ const e=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">
 /* preview only: the first time the key has never been set, two sample entries */
 try{if(localStorage.getItem("scenapse-critiques")===null){
   localStorage.setItem("scenapse-critiques",JSON.stringify([
-   {id:"sample-1",q:"When do I go still?",a:"Practice in Whiplash and Brendan in Sing Street.",ev:{stat:"10",unit:"minutes each, your 2 longest still stretches",line:"Practice in Whiplash and Brendan in Sing Street."},sub:"",film:"",films:["filmx","whiplash","lalaland","singstreet"],src:"rack",ts:Date.now()-86400000,sample:true},
+   {id:"sample-1",q:"When do I go still?",a:"The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street.",ev:{stat:"10",unit:"minutes each, your 3 longest still stretches",line:"The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street."},sub:"",film:"",films:["filmx","whiplash","lalaland","singstreet"],src:"rack",ts:Date.now()-86400000,sample:true},
    {id:"sample-2",q:"Who do I sync with most?",a:"Dev and Tara, 3 times each.",ev:{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the clap in The Conjuring."},sub:"",film:"whiplash",films:["whiplash","singstreet"],src:"splices",ts:Date.now()-172800000,sample:true}]))}}catch(x){}
-try{(function(){var K="scenapse-critiques",L=JSON.parse(localStorage.getItem(K)||"null"),A={"sample-1":["Through songs and quiet talk.","Practice in Whiplash and Brendan in Sing Street.",{stat:"10",unit:"minutes each, your 2 longest still stretches",line:"Practice in Whiplash and Brendan in Sing Street."}],"sample-2":["Dev, most of all.","Dev and Tara, 3 times each.",{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the clap in The Conjuring."}]},ch=0;
-  if(Array.isArray(L))L.forEach(function(c){var x=c&&c.sample&&A[c.id];if(x&&c.a===x[0]){c.a=x[1];c.ev=x[2];ch=1}});if(ch)localStorage.setItem(K,JSON.stringify(L))})()}catch(x){}
+try{(function(){var K="scenapse-critiques",L=JSON.parse(localStorage.getItem(K)||"null"),A={"sample-1":["Through songs and quiet talk.|Practice in Whiplash and Brendan in Sing Street.","The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street.",{stat:"10",unit:"minutes each, your 3 longest still stretches",line:"The move in The Conjuring, Practice in Whiplash and Brendan in Sing Street."}],"sample-2":["Dev, most of all.","Dev and Tara, 3 times each.",{stat:"3",unit:"Syncs each with Dev and Tara",line:"All in Whiplash. Meera once, at the clap in The Conjuring."}]},ch=0;
+  if(Array.isArray(L))L.forEach(function(c){var x=c&&c.sample&&A[c.id];if(x&&x[0].split("|").indexOf(c.a)>=0){c.a=x[1];c.ev=x[2];ch=1}});if(ch)localStorage.setItem(K,JSON.stringify(L))})()}catch(x){}
 const byId={};FILMS.forEach(f=>byId[f.id]=f);
 const srcIc=s=>/splice/i.test(s||"")?"splice":/world/i.test(s||"")?"world":"rack";
 const srcName={rack:"Rack",splice:"Splice",world:"World"};

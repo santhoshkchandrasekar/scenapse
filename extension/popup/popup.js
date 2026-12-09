@@ -259,10 +259,13 @@ async function sites() {
   } catch (e) {}
 }
 $("addSite").onclick = function () {
-  var matches = ["*://" + tabHost + "/*"], id = "c-" + tabHost;
+  // the whole site, not only this host: many players live on a sibling host (Dailymotion's on geo.dailymotion.com)
+  var parts = tabHost.split("."), n = /^(co|com|org|net|ac|gov|edu)\.[a-z]{2}$/.test(parts.slice(-2).join(".")) ? 3 : 2;
+  var dom = parts.length > n ? parts.slice(-n).join(".") : tabHost.replace(/^www\./, "");
+  var matches = /^\d+\.\d+\.\d+\.\d+$/.test(tabHost) || tabHost === "localhost" ? ["*://" + tabHost + "/*"] : ["*://*." + dom + "/*"], id = "c-" + dom;
   chrome.permissions.request({ origins: matches }).then(function (ok) {
     if (!ok) return;
-    bg("setSite", { id: id, on: true, custom: { name: tabHost.replace(/^www\./, ""), matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });
+    bg("setSite", { id: id, on: true, custom: { name: dom, matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });
   });
 };
 $("min").onchange = function () { bg("setMin", { minMinutes: +$("min").value }); };

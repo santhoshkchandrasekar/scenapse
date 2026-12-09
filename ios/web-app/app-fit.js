@@ -27,21 +27,7 @@
 
   var pass = function () {
     var W = innerWidth;
-    // Landing top bar: Sign in must stay on screen next to the wordmark and the lights key.
-    // The wordmark is drawn letter by letter, so it is never scaled; the Sign in text and the projector give way.
-    var si = D.getElementById("signin"), lw = D.getElementById("lights");
-    if (si) {
-      var fits = function () { return R(si).right <= W - 12; };
-      var wr = D.querySelector("#bar .wrap");
-      reset(si); if (lw) lw.style.removeProperty("zoom");
-      if (wr) { wr.style.removeProperty("padding-left"); wr.style.removeProperty("padding-right"); wr.style.removeProperty("column-gap"); }
-      shrink(si, fits, 0.8);
-      if (wr && !fits()) { wr.style.setProperty("padding-left", "12px"); wr.style.setProperty("padding-right", "12px"); wr.style.setProperty("column-gap", "8px"); }
-      if (lw && !fits()) zoomDown(lw, fits, 0.8);
-      // only a 320-wide phone at the largest text gets here: the projector steps aside (House lights stays in every app page's menu)
-      if (lw) lw.style.removeProperty("display");
-      if (lw && !fits()) lw.style.setProperty("display", "none");
-    }
+    // (Landing Sign in key: fixed in the site itself, V3 seq 70, QA W3.)
     // What's next cassettes: the film title stays between its genre line and the reel window.
     [].forEach.call(D.querySelectorAll(".klab"), function (k) {
       var t = k.querySelector(".kt"), w = k.querySelector(".kwin"), r = k.querySelector(".krow");
@@ -62,27 +48,7 @@
   pass = function () { _pass(); fitWords(".facts .fact dd b", 0.7); };
   window.__appFit = function () { pass(); };
 
-  // Booth: removing a saved CritAIsism on the same page left the answer above it marked "Saved". The page
-  // repaints its Save key on a "storage" event, which browsers only send to other tabs, so after a removal
-  // here the app sends that same event to this page and the page's own logic decides Save or Saved.
-  function unsave() {
-    var ev;
-    try { ev = new StorageEvent("storage", { key: "scenapse-critiques" }); }
-    catch (e) { ev = D.createEvent("Event"); ev.initEvent("storage", false, false); ev.key = "scenapse-critiques"; }
-    dispatchEvent(ev);
-  }
-  function hookSaves() {
-    var K = window.ScenapseKit;
-    if (!K || !K.removeCritique || K.removeCritique.__fit) return;
-    var orig = K.removeCritique;
-    K.removeCritique = function () {
-      var out = orig.apply(this, arguments);
-      try { unsave(); } catch (e) { }
-      return out;
-    };
-    K.removeCritique.__fit = true;
-  }
-  addEventListener("load", hookSaves);
+  // (Booth Saved key after Remove: fixed in the site itself, V3 seq 70 shared/kit.js, QA W4.)
 
   var q = 0;
   function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; pass(); }); }

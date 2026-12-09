@@ -76,6 +76,15 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
 .pp i b{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#8A7A7C;border:2px solid var(--house)}
 .pp.on i b{background:var(--ok)}
 .pp.sk{opacity:.45}
+button.pp{background:none;border:0;padding:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
+.pp.new i{animation:ppnew 1.6s ease-out 2}
+@keyframes ppnew{0%{box-shadow:0 0 0 0 var(--ok)}60%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.pp.new i{animation:none;box-shadow:0 0 0 2px var(--ok)}}
+.joined{margin:0 0 8px;font-size:14px;color:var(--ok);min-height:20px}
+.rm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.rm p{margin:0;flex:1 1 180px;font-size:15px}
+.rm .btn{width:auto;min-height:40px;padding:0 16px;margin:0;font-size:14px}
 .pp span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .count{font:600 17px var(--body);margin:8px 0 16px}
 .skip{margin:0 0 8px}
@@ -88,8 +97,22 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
 .tape small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 .taplog{font:400 12px/1.5 var(--mono);color:var(--muted);opacity:.7;white-space:pre-wrap;margin:16px 0 0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.listen .dot{animation:none;opacity:.6}}
+/* ---- consent step, Settings rows, Forgot password (consumer-ready spec, Dec 8; same structure as the Android app) ---- */
+.check{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:start;padding:14px 0;margin:0;font:400 16px/1.4 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+.check+.check{border-top:1px solid var(--line)}
+.check input{width:22px;height:22px;margin:1px 0 0;padding:0;accent-color:var(--accent);-webkit-appearance:auto;appearance:auto}
+.check b{font-weight:650;overflow-wrap:anywhere}.check span{grid-column:2;color:var(--muted);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.check em{font-style:normal;color:var(--accent);font-weight:600}
+.legal{font-size:14px;color:var(--muted);margin:0 0 16px}.legal a{color:var(--ink);text-underline-offset:3px}
+.forgot{display:flex;align-items:center;justify-content:center;min-height:44px;margin:4px 0 0;color:var(--ink);font-size:15px;text-underline-offset:3px}
+.setrow{display:flex;width:100%;min-height:52px;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:var(--ink);font:inherit;padding:12px 0;text-align:left;cursor:pointer}
+.setrow+.setrow{border-top:1px solid var(--line)}
+.setrow span{min-width:0}.setrow b{display:block;font-weight:600}
+.setrow small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.setrow i{flex:none;font-style:normal;color:var(--muted);font-size:20px}
 </style>
 <script src="app-config.js" onerror="this.remove()"></script>
+<script src="app-bugreport.js" defer></script>
 </head>
 <body>
 <div class="top"><a class="back" href="room.html"><span aria-hidden="true">&larr;</span> Room</a><span class="pill" id="who" hidden></span></div>
@@ -106,7 +129,18 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
     <button class="btn" type="submit" id="inBtn">Sign in</button>
     <p class="err" id="eIn" role="alert"></p>
+    <a class="forgot" id="forgot" href="#">Forgot password?</a>
   </form>
+</section>
+
+<section id="vConsent" hidden>
+  <h1>Before you WIRE</h1>
+  <p class="sub">Scenapse records only what you tick here. You can change any of it later in Settings, Account and data.</p>
+  <div class="card" id="cBoxes"></div>
+  <p class="legal">Read the <a href="#" id="cPriv">Privacy Policy</a> and the <a href="#" id="cTerms">Terms</a>.</p>
+  <button class="btn" id="cGo" type="button" disabled>Continue</button>
+  <button class="btn ghost" id="cNo" type="button">Not now</button>
+  <p class="err" id="cErr" role="alert"></p>
 </section>
 
 <section id="vReady" hidden>
@@ -133,6 +167,14 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   </ol>
   <button class="btn ghost" id="joinBtn" type="button">Join a Splice</button>
   <button class="btn ghost" id="tapTest" type="button" hidden>Share the double tap log</button>
+  <div class="card" id="setCard">
+    <span class="lab">Settings</span>
+    <button class="setrow" type="button" data-go="/account" data-signed="1"><span><b>Account and data</b><small>Your choices, your data, delete your account</small></span><i aria-hidden="true">&rsaquo;</i></button>
+    <button class="setrow" type="button" data-go="/privacy"><span><b>Privacy</b></span><i aria-hidden="true">&rsaquo;</i></button>
+    <button class="setrow" type="button" data-go="/terms"><span><b>Terms</b></span><i aria-hidden="true">&rsaquo;</i></button>
+    <button class="setrow" type="button" data-go="/support?surface=ios"><span><b>Help and feedback</b></span><i aria-hidden="true">&rsaquo;</i></button>
+    <button class="setrow" type="button" data-bug="settings"><span><b>Report a bug</b><small>Tell the team what went wrong, with a screenshot if you like</small></span><i aria-hidden="true">&rsaquo;</i></button>
+  </div>
   <button class="btn ghost" id="out" type="button">Sign out</button>
 </section>
 
@@ -157,6 +199,8 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   <p class="code" id="sCode">····</p>
   <p class="codesub">Or they enter this code in their Scenapse app</p>
   <div class="people" id="sPeople"></div>
+  <p class="joined" id="sJoined" role="status" aria-live="polite"></p>
+  <div class="rm" id="sRm" hidden><p id="sRmT"></p><button class="btn" id="sRmGo" type="button">Take out</button><button class="btn ghost" id="sRmNo" type="button">Keep</button></div>
   <p class="count" id="sCount"></p>
   <div id="sSkips"></div>
   <p class="tapsub">When everyone is in, tap your pocket twice. The film waits for everyone.</p>
@@ -187,6 +231,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   <p class="sub" id="doneTxt"></p>
   <button class="btn" id="eKey">Introspect</button>
   <button class="link" id="again">Later</button>
+  <button class="link" type="button" data-bug="watch-done">Something went wrong? Report a bug</button>
 </section>
 
 
@@ -199,17 +244,23 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   var KEY = "scenapse-app";
   var S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  var VIEWS = ["vIn", "vReady", "vDetect", "vSplice", "vJoin", "vDone"], now = "";
+  var VIEWS = ["vIn", "vConsent", "vReady", "vDetect", "vSplice", "vJoin", "vDone"], now = "";
   function view(v) {
     // Signed out inside the app: the welcome screen holds the sign-in now (app-welcome.html).
     if (v === "vIn" && native) { location.replace("app-welcome.html#signin"); return; }
-    now = v;
+    now = v; bugHost();
     VIEWS.forEach(function (k) { $(k).hidden = k !== v; });
     $("who").textContent = S.who || ""; $("who").hidden = !S.who;
     document.querySelector(".top").hidden = v === "vSplice";
     window.scrollTo(0, 0);
   }
   function setPill(el, text, cls) { el.textContent = text; el.className = "pill" + (cls ? " " + cls : ""); }
+  // Report a bug (app-bugreport.js): this page holds the phone sign-in, not a website token, so hand it the server and
+  // token here; the app itself fills in the iPhone model, iOS version and build (window.scBugInfo).
+  function bugHost() {
+    var i = window.scBugInfo = window.scBugInfo || {};
+    i.server = base() || window.SCENAPSE_SERVER || "https://scenapse.fly.dev"; i.token = S.token || ""; i.surface = "ios";
+  }
   function base() { return (S.server || "").replace(/\/+$/, ""); }
 
   async function api(path, opt) {
@@ -253,20 +304,135 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     } catch (er) { $("eIn").textContent = er.status ? er.message : "Could not reach that server. Is it running?"; }
     $("inBtn").disabled = false;
   });
-  $("out").onclick = function () { try { sessionStorage.removeItem("scenapse-web-token"); sessionStorage.removeItem("scenapse-web-server"); } catch (e) {} api("/api/signout", { method: "POST" }).catch(function () {}); S = { server: S.server }; save(); view("vIn"); };
+  $("out").onclick = async function () {
+    // the app sends what is waiting with the sign-in still good, then forgets it (WireBridge signOut)
+    if (R && R.signOut) { try { await R.signOut(); } catch (er) { $("aNote").textContent = er.message || String(er); return; } }
+    try { localStorage.removeItem("scenapse-consent"); sessionStorage.removeItem("scenapse-web-token"); sessionStorage.removeItem("scenapse-web-server"); } catch (e) {}
+    await api("/api/signout", { method: "POST" }).catch(function () {});
+    S = { server: S.server }; save(); view("vIn");
+  };
   $("again").onclick = function () { ready(); };
 
   // ---- the laptop's Watch: asked every 2 s while this screen is in front ----
   var cur = null, pollT = null, rec = null;      // rec = the recorder's last status (app only)
   function dismissed(id) { return (S.dismissed || []).indexOf(id) >= 0; }
   async function poll() {
-    if (!S.token || document.hidden || shown) return;
+    if (!S.token || document.hidden || shown || gone) return;
     try {
       var d = await api("/api/devices/ping", { method: "POST" });
       var was = cur; cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
       if (cur) { S.last = { id: cur.id, title: cur.title, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
+      if (was && was.splice && !was.splice.you_are_host && !cur && await removed(was.splice.id)) return;
       route(was);
-    } catch (er) { if (er.status === 401) { S = { server: S.server }; save(); view("vIn"); } }
+    } catch (er) { if (er.status === 401) revoked(); }
+  }
+  // A 401 on the phone token means every token was revoked (password reset, account deleted): stop the recorder,
+  // drop the chunks that can never be sent now, forget the token and go to sign-in.
+  function revoked() {
+    if (R && R.signedOut) R.signedOut().catch(function () {}); else if (R) R.stop().catch(function () {});
+    try { localStorage.removeItem(CKEY); sessionStorage.removeItem("scenapse-web-token"); sessionStorage.removeItem("scenapse-web-server"); } catch (e) {}
+    CONS = { known: false, ok: false }; clearInterval(pollT);
+    S = { server: S.server }; save(); view("vIn");
+  }
+
+  // ---- consent step (consumer-ready spec, Dec 8): before the first WIRE up, and whenever the server says
+  // consent_needed. Wording comes from GET /api/legal; a server without it (404) skips the step. ----
+  var CKEY = "scenapse-consent", CONS = { known: false, ok: false };
+  var consentLook = 0;
+  function keepGrants(g) {
+    try { localStorage.setItem(CKEY, JSON.stringify(g || {})); } catch (e) {}
+    if (R && R.setConsent) R.setConsent({ pulse: !!(g && g.pulse) }).catch(function () {});
+  }
+  async function loadConsent() {
+    if (!S.token) return true;
+    var legal, st;
+    try { legal = await api("/api/legal"); }
+    catch (er) { if (er.status === 404) { CONS = { known: true, ok: true, none: true }; return true; } return true; }   // offline: never block a Watch
+    try { st = await api("/api/me/consent"); } catch (er) { if (er.status === 401) { revoked(); return false; } return true; }
+    keepGrants(st.grants);
+    CONS = { known: true, ok: !!(st.complete && st.grants.motion), legal: legal, st: st };
+    return CONS.ok;
+  }
+  function showConsent(why) {
+    var L = CONS.legal, st = CONS.st; if (!L || !st) return Promise.resolve(true);
+    var back = now;
+    view("vConsent"); $("cErr").textContent = why || "";
+    var box = $("cBoxes"); box.textContent = "";
+    L.consents.forEach(function (k) {
+      var lab = document.createElement("label"); lab.className = "check";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.k = k.id; cb.checked = !!st.grants[k.id];
+      var b = document.createElement("b"); b.textContent = k.title;
+      if (k.required || k.id === "motion") { var em = document.createElement("em"); em.textContent = k.required ? " (needed)" : " (needed to record)"; b.appendChild(em); }
+      var sp = document.createElement("span"); sp.textContent = k.text;
+      lab.appendChild(cb); lab.appendChild(b); lab.appendChild(sp); box.appendChild(lab);
+      cb.onchange = check;
+    });
+    function picks() { var g = {}; box.querySelectorAll("input").forEach(function (c) { g[c.dataset.k] = c.checked; }); return g; }
+    function check() {
+      var g = picks(), ok = L.consents.every(function (k) { return !(k.required || k.id === "motion") || g[k.id]; });
+      $("cGo").disabled = !ok;
+    }
+    check();
+    return new Promise(function (done) {
+      $("cGo").onclick = async function () {
+        $("cErr").textContent = ""; $("cGo").disabled = true;
+        try {
+          var after = await api("/api/me/consent", { json: { grants: picks(), version: L.version, surface: "ios" } });
+          keepGrants(after.grants);
+          CONS = { known: true, ok: !!(after.complete && after.grants.motion), legal: L, st: after };
+          if (CONS.ok) { done(true); if (now === "vConsent") (back && back !== "vConsent" && back !== "vIn" ? view(back) : ready()); }
+        } catch (er) {
+          if (er.status === 409) { CONS.known = false; await loadConsent(); return showConsent(er.message).then(done); }
+          if (er.status === 401) { done(false); return revoked(); }
+          $("cErr").textContent = er.status ? er.message : "Could not reach the server.";
+        }
+        check();
+      };
+      $("cNo").onclick = function () { done(false); ready(); };
+    });
+  }
+  async function needConsent() {
+    if (CONS.known && CONS.ok) return true;
+    if (await loadConsent()) return true;
+    return showConsent();
+  }
+  // Every recorder start goes through the consent step, and carries the pulse choice to the recorder.
+  async function rstart(o) {
+    if (!(await needConsent())) throw new Error("Recording needs your consent first.");
+    var g = {}; try { g = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (x) {}
+    if (!CONS.none) o.pulse = !!g.pulse;
+    return R.start(o);
+  }
+  // The server's own pages. In the app they open in a sheet over this page, with Done to come back.
+  async function openWeb(path, signed) {
+    var srv = base() || window.SCENAPSE_SERVER || "https://scenapse.fly.dev";
+    var url = srv + path + (path.indexOf("?") < 0 ? "?" : "&") + "app=ios";
+    if (signed && S.token) {
+      try {
+        var d = await api("/api/app/web-token", { method: "POST" });
+        if (d && d.token) url += "#wt=" + encodeURIComponent(d.token);
+      } catch (er) { if (er.status === 401) return revoked(); }
+    }
+    location.href = url;
+  }
+  document.querySelectorAll(".setrow[data-go]").forEach(function (b) { b.onclick = function () { openWeb(b.dataset.go, !!b.dataset.signed); }; });
+  $("cPriv").onclick = function (e) { e.preventDefault(); openWeb("/privacy"); };
+  $("cTerms").onclick = function (e) { e.preventDefault(); openWeb("/terms"); };
+  $("forgot").onclick = function (e) { e.preventDefault(); openWeb("/reset"); };
+  var gone = false;
+  // A friend the host took out: their Watch ends and the Splice answers 404. Say so, then go home (the Room).
+  async function removed(id) {
+    try { await api("/api/splices/" + id); return false; }
+    catch (er) {
+      if (er.status !== 404 && er.status !== 403) return false;
+      clearInterval(pollT); gone = true;
+      if (R) { try { await R.disarmKnock(); } catch (e) {} }
+      var msg = "The host took you out of this Splice.";
+      var el = now === "vDetect" ? $("dErr") : now === "vJoin" ? $("jErr") : $("aNote");
+      if (el) el.textContent = msg;
+      setTimeout(function () { location.replace("room.html"); }, 3000);
+      return true;
+    }
   }
   function startPolling() { clearInterval(pollT); poll(); pollT = setInterval(poll, 2000); }
   document.addEventListener("visibilitychange", function () {
@@ -278,7 +444,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   /** Which screen the Watch asks for. Join and the host's Splice screen stay up until left. */
   function route(was) {
     paintReady();
-    if (now === "vIn" || now === "vJoin") return;
+    if (now === "vIn" || now === "vJoin" || now === "vConsent") return;
     if (cur && cur.needs_arm && !dismissed(cur.id)) {
       if (now === "vSplice") return paintSplice();
       if (now !== "vDetect") enterDetect();
@@ -300,7 +466,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     listenFor = cur.id;
     try {
       var st = await R.status();
-      if (!st.on) await R.start({ server: base(), token: S.token, watchId: cur.id });
+      if (!st.on) await rstart({ server: base(), token: S.token, watchId: cur.id });
       await R.armKnock({ windowMs: 120000, watchId: cur.id });
     } catch (er) { $("dErr").textContent = er.message || String(er); }
   }
@@ -339,7 +505,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
       cur.armed = true; cur.needs_arm = false;
       if (R) {
         var st = await R.status();
-        if (!st.on) await R.start({ server: base(), token: S.token, watchId: cur.id });
+        if (!st.on) await rstart({ server: base(), token: S.token, watchId: cur.id });
         await R.setArmed();
       }
       poll();
@@ -371,15 +537,19 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) p.push("M" + c + " " + r + "h1v1h-1z");
     return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#120809" d="' + p.join("") + '"/></svg>';
   }
-  function people(el, members) {
+  function people(el, members, o) {
+    o = o || {};
     el.textContent = "";
     (members || []).forEach(function (m) {
-      var d = document.createElement("div");
-      d.className = "pp" + (m.armed ? " on" : "") + (m.skipped ? " sk" : "");
+      var pick = o.pick && !m.you;                 // the host can take a friend out: the friend's circle is a button
+      var d = document.createElement(pick ? "button" : "div");
+      if (pick) { d.type = "button"; d.onclick = function () { o.pick(m); }; }
+      d.className = "pp" + (m.armed ? " on" : "") + (m.skipped ? " sk" : "") + (o.fresh && o.fresh[m.viewer_id] ? " new" : "") + (o.picked === m.viewer_id ? " pick" : "");
       d.innerHTML = "<i><b></b></i><span></span>";
       d.querySelector("i").insertBefore(document.createTextNode(first(m.name).charAt(0).toUpperCase()), d.querySelector("i b"));
       d.querySelector("span").textContent = m.you ? "You" : first(m.name);
       d.title = first(m.name) + (m.armed ? ", tapped" : m.skipped ? ", starting without" : ", not tapped yet");
+      if (pick) d.setAttribute("aria-label", d.title + ". Take " + first(m.name) + " out of this Splice");
       el.appendChild(d);
     });
   }
@@ -389,7 +559,26 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     if (qrFor !== url) { qrFor = url; try { $("sQr").innerHTML = qrSvg(url); } catch (e) { $("sQr").textContent = url; } }
     $("sCode").textContent = sp.code;
     $("sFilm").textContent = (cur.title ? cur.title + ". " : "") + "Friends scan this to watch with you, each with their own phone.";
-    people($("sPeople"), sp.members);
+    // Who just joined: anyone new since the last look (first look: joined in the last 60 s by the server's clock,
+    // measured against the newest join so the phone's own clock does not matter). Shown for 8 s.
+    var ids = {}, newest = 0, nowMs = Date.now();
+    sp.members.forEach(function (m) { ids[m.viewer_id] = 1; newest = Math.max(newest, m.joined_ms || 0); });
+    sp.members.forEach(function (m) {
+      if (m.you || seenIds[m.viewer_id]) return;
+      if (seenOnce || (m.joined_ms && newest - m.joined_ms < 60000 && m.role !== "host")) fresh[m.viewer_id] = nowMs;
+    });
+    seenIds = ids; seenOnce = true;
+    var names = [];
+    Object.keys(fresh).forEach(function (id) {
+      if (nowMs - fresh[id] > 8000 || !ids[id]) { delete fresh[id]; return; }
+      var m = sp.members.filter(function (x) { return String(x.viewer_id) === id; })[0]; if (m) names.push(first(m.name));
+    });
+    $("sJoined").textContent = names.length ? names.join(" and ") + " just joined." + (sp.you_are_host ? " Not yours? Tap them to take them out." : "") : "";
+    if (picked && !ids[picked]) closeRm();
+    people($("sPeople"), sp.members, { fresh: fresh, picked: picked, pick: sp.you_are_host !== true ? null : function (m) {
+      picked = m.viewer_id; $("sRmT").textContent = "Take " + first(m.name) + " out of this Splice?";
+      $("sRm").hidden = false; $("sErr").textContent = ""; paintSplice(); $("sRmNo").focus();
+    } });
     var g = cur.go || { armed: [], total: sp.members.length, waiting: [] };
     $("sCount").textContent = sp.members.length < 2 ? "Waiting for friends to join" : g.armed.length + " of " + g.total + " tapped";
     var box = $("sSkips"); box.textContent = "";
@@ -402,7 +591,17 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     var me = (sp.members || []).filter(function (m) { return m.you; })[0];
     $("sNow").hidden = !!(me && me.armed);
   }
-  $("sBack").onclick = function () { view("vDetect"); paintDetect(); };
+  var seenIds = {}, seenOnce = false, fresh = {}, picked = 0;
+  function closeRm() { picked = 0; $("sRm").hidden = true; }
+  $("sRmNo").onclick = function () { closeRm(); paintSplice(); };
+  $("sRmGo").onclick = async function () {
+    var sp = cur && cur.splice; if (!sp || !picked) return closeRm();
+    this.disabled = true;
+    try { cur.splice = await api("/api/splices/" + sp.id + "/remove", { json: { viewer_id: picked } }); closeRm(); paintSplice(); }
+    catch (er) { $("sErr").textContent = er.status ? er.message : "Could not reach the server."; }
+    this.disabled = false;
+  };
+  $("sBack").onclick = function () { closeRm(); view("vDetect"); paintDetect(); };
   $("sNow").onclick = function () { armButton($("sErr")); };
 
   // ---- Join (friend) ----
@@ -462,7 +661,8 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
       var b = await R.bodySources(), w = b.watch || {};
       $("hrNote").textContent = b.hrName ? b.hrName + " records with every Watch" : "A chest strap, or a watch that broadcasts heart rate";
       $("hrBtn").textContent = b.hrName ? "Remove" : "Add";
-      if (w.live) { setPill($("wPill"), "On", "ok"); $("wNote").textContent = "Pulse and wrist motion coming in"; }
+      var pz = true; try { pz = (JSON.parse(localStorage.getItem(CKEY) || "{}") || {}).pulse !== false; } catch (x) {}
+      if (w.live) { setPill($("wPill"), "On", "ok"); $("wNote").textContent = pz ? "Pulse and wrist motion coming in" : "Wrist motion coming in. Pulse is off."; }
       else if (w.installed) { setPill($("wPill"), "Ready"); $("wNote").textContent = "Starts by itself when you WIRE up"; }
       else if (w.paired) { setPill($("wPill"), "Install", "warn"); $("wNote").textContent = "Install Scenapse on the watch: Watch app on this iPhone, then Available Apps"; }
       else { setPill($("wPill"), "Optional"); $("wNote").textContent = "No Apple Watch paired with this iPhone"; }
@@ -474,6 +674,10 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   $("hrBtn").onclick = async function () {
     var b = await R.bodySources();
     if (b.hrName) { await R.forgetHeartRate(); $("hrList").hidden = true; return sources(); }
+    // pulse consent comes before the Bluetooth permission
+    var g = {}; try { g = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (x) {}
+    if (!CONS.known) await loadConsent();
+    if (CONS.st && !g.pulse) { $("hrList").hidden = false; $("hrList").innerHTML = '<p class="err">Pulse is off. Turn it on in Settings, Account and data, then add the strap.</p>'; return; }
     $("hrBtn").textContent = "Looking"; $("hrBtn").disabled = true; $("hrList").hidden = false; $("hrList").textContent = "";
     try {
       var r = await R.scanHeartRate();
@@ -506,14 +710,21 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
   }
 
   // ---- recording: the app draws the black recording screen over this page; the page only follows it ----
-  var shown = false;
+  var shown = false, bugHidden = false;
   function paint(s) {
     if (!s) return;
     rec = s;
+    if (s.signedOut && S.token) return revoked();   // the recorder's ping got a 401: every token was revoked
     var waiting = (now === "vDetect" || now === "vSplice" || now === "vJoin") && !s.armed;
+    if (window.scBug && window.scBug.hide && !!s.on !== bugHidden) { bugHidden = !!s.on; window.scBug.hide(bugHidden); }   // no bug button while recording
     if (s.on && !waiting) { shown = true; return; }
     if (!s.on && shown) { shown = false; showDone(s); return; }
     if (now === "vDetect") paintDetect();
+    // the server held a chunk back for consent: the chunks wait on the phone; ask once the recording is over
+    if (s.consentNeeded && !s.on && now !== "vConsent" && S.token && Date.now() - consentLook > 60000) {
+      consentLook = Date.now(); CONS.known = false;
+      loadConsent().then(function (ok) { if (!ok && now !== "vConsent") showConsent("Your recording is kept on this iPhone. It uploads once this is done."); });
+    }
   }
   function showDone(s) {
     var L = S.last || {};
@@ -550,7 +761,7 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
     if (!R) { $("aNote").textContent = "Install the Scenapse app to record."; return; }
     $("arm").disabled = true;
     try {
-      var s = await R.start({ server: base(), token: S.token, watchId: cur ? cur.id : undefined });
+      var s = await rstart({ server: base(), token: S.token, watchId: cur ? cur.id : undefined });
       if (cur) S.last = { id: cur.id, title: cur.title, splice: cur.splice ? cur.splice.id : null, armed: true }, save();
       paint(Object.assign({}, s, { on: true }));
     } catch (er) { $("aNote").textContent = er.message || String(er); }

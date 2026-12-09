@@ -5,7 +5,7 @@
 (function () {
   if (window.__scnFilm) return; window.__scnFilm = true;
 
-  var SITE = null, MIN_S = 600, SIGNED = false;
+  var SITE = null, MIN_S = 600, SIGNED = false, returning = false;
   var S = { phase: "idle", v: null, key: "", film: null, devices: null, watchId: null, live: null,
             ask: null, answers: {}, ticks: {}, shown: [], wait: 0, declined: {}, hold: false };
   var host = null, root = null, hideT = null, pollFilm = null, pollDev = null, pollGo = null;
@@ -27,14 +27,44 @@
     var t = null;
     (SITE && SITE.title || []).some(function (sel) { var e = document.querySelector(sel); t = e && e.textContent.trim(); return !!t; });
     if (!t) { var og = document.querySelector('meta[property="og:title"]'); t = og && og.content; }
-    if (!t || /^(netflix|prime video|disney\+|max|hulu|youtube)$/i.test(t)) t = document.title;
-    if (window.top !== window) { try { t = t || window.top.document.title; } catch (e) {} }
-    return (t || "This film").replace(/\s+/g, " ").trim().slice(0, 300);
+    if (!t || /^(netflix|prime video|disney\+|max|hulu|youtube)$/i.test(t)) t = clean(document.title);
+    if (window.top !== window) {
+      try { t = t || clean(window.top.document.title); } catch (e) {}
+      // a player in its own frame (Crunchyroll's, embeds): its page title is the player's ("Vilos"), so the
+      // tab's title names the film, without the site's own name around it
+      if (TOP && TOP.title && !document.querySelector('meta[property="og:title"]') && !(SITE && (SITE.title || []).some(function (sel) { return document.querySelector(sel); })))
+        t = topTitle(TOP.title);
+    }
+    t = (t || "").replace(/\s+/g, " ").trim().slice(0, 300);
+    return !t || generic(t) ? "This film" : t;
+  }
+  // Page titles wrap the film in the site's words: "(1) ", "Watch ... Online | Hulu", "Prime Video: ...", "... - YouTube".
+  function clean(t) {
+    t = String(t || "").replace(/\s+/g, " ").trim().replace(/^\(\d+\)\s*/, "").replace(/^[\u25B6\u25BA]\s*/, "");
+    var n = SITE ? SITE.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
+    if (n) t = t.replace(new RegExp("\\s*[|\\-\u2013\u2014:]\\s*(" + n + "|Prime Video|Disney\\+|HBO Max|JioHotstar|Hotstar)\\s*$", "i"), "")
+                .replace(new RegExp("^(" + n + "|Prime Video|Amazon\\.com)\\s*:\\s*", "i"), "");
+    return t.replace(/^Watch\s+/i, "").replace(/\s+Online$/i, "").trim();
+  }
+  var TOP = null;
+  function topTitle(s) {
+    var n = SITE ? String(SITE.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
+    s = String(s).replace(/^\s*(watch|stream)\s+/i, "");
+    if (n) s = s.replace(new RegExp("\\s*[-|\u2013\u2014:]\\s*" + n + "\\s*$", "i"), "");
+    return s.replace(/\s*[-|\u2013\u2014]\s*(watch|stream)(ing)? online.*$/i, "").trim();
   }
   // A generic title is the site's own name (Netflix shows the real one only while its controls are up).
   function generic(t) { return !t || /^(netflix|prime video|disney\+|max|hbo max|hulu|youtube|this film)$/i.test(String(t).trim()) || (SITE && String(t).trim().toLowerCase() === String(SITE.name).toLowerCase()); }
-  function serviceId() { try { var m = location.href.match(new RegExp(SITE.idRe)); return m ? m[1] : ""; } catch (e) { return ""; } }
+  function serviceId() {
+    try {
+      if (!SITE.idRe) return "";
+      var re = new RegExp(SITE.idRe), m = location.href.match(re);
+      if (!m && TOP && TOP.url) m = TOP.url.match(re);                      // the id is in the tab's address, not the player frame's
+      return m ? m[1] : "";
+    } catch (e) { return ""; }
+  }
   function isAd() { return !!document.querySelector(".ad-showing, .ad-interrupting"); }
+  function preview(v) { return v.muted && !serviceId(); }
   function isFilm(v) { var d = v.duration; return isFinite(d) && d >= MIN_S && !isAd() && v.offsetWidth >= 200; }
   function info(v) {
     return { title: title(), url: location.href.split("#")[0], service: SITE ? SITE.name : location.hostname, service_id: serviceId(),
@@ -56,7 +86,46 @@
 
   // ---------- events from every video on the page (media events do not bubble, so capture) ----------
   var lastT = 0, seekFrom = null, seekTimer = null, stalled = false, pausedAt = 0, lastSync = 0, lastVol = null, volT = null, lowT = null, ended = false;
-  function on(type, fn) { document.addEventListener(type, function (e) { if (e.target && e.target.tagName === "VIDEO") fn(e.target, e); }, true); }
+  // Media events do not leave a shadow root, so players built as web components (a <video> inside a custom
+  // element's shadow DOM) are heard by hooking each open shadow root as well as the document.
+  // While an ad plays in the film's own element (YouTube mid-rolls), its clock is not the film's: nothing
+  // from it is sent, the Watch is not ended by it, and the ad is noted as one signal with its length.
+  var HOOKS = [], hooked = new WeakSet(), adOn = 0;
+  function on(type, fn) {
+    var h = function (e) {
+      var v = e.composedPath ? e.composedPath()[0] : e.target;
+      if (!v || v.tagName !== "VIDEO") return;
+      if (S.phase === "live" && v === S.v && type !== "volumechange" && adCheck()) return;
+      fn(v, e);
+    };
+    HOOKS.push([type, h]); document.addEventListener(type, h, true);
+  }
+  function adCheck() {
+    var ad = isAd();
+    if (ad && !adOn) { adOn = Date.now(); sig("ad_start"); }
+    else if (!ad && adOn) { sig("ad_end", { length_ms: Date.now() - adOn }); adOn = 0; }
+    return ad;
+  }
+  function hookShadows(rootNode) {
+    var els = (rootNode || document).querySelectorAll("*");
+    for (var i = 0; i < els.length; i++) {
+      var sr = els[i].shadowRoot; if (!sr) continue;
+      if (!hooked.has(sr)) { hooked.add(sr); HOOKS.forEach(function (x) { sr.addEventListener(x[0], x[1], true); }); }
+      hookShadows(sr);
+    }
+  }
+  function allVideos(rootNode, out) {
+    out = out || []; rootNode = rootNode || document;
+    [].push.apply(out, [].slice.call(rootNode.querySelectorAll("video")));
+    var els = rootNode.querySelectorAll("*");
+    for (var i = 0; i < els.length; i++) if (els[i].shadowRoot) allVideos(els[i].shadowRoot, out);
+    return out;
+  }
+  // a new film may be offered while idle, or while the last one's "It's on your Rack" card is still up
+  // (the next episode rolls on by itself); the film that just ended is never offered again
+  function canOffer(v) {
+    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)];
+  }
 
   on("play", function (v) {
     if (S.hold && v === S.v) {
@@ -64,7 +133,7 @@
       if (S.phase === "setup") nudge();
       return;
     }
-    if (S.phase === "idle" && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)]) offer(v);
+    if (canOffer(v) && !returning && !preview(v)) offer(v);
   });
   on("playing", function (v) {
     if (S.phase !== "live" || v !== S.v) return;
@@ -93,9 +162,9 @@
   // element, or swap films without a new "play". So while idle, a playing film is also caught here.
   var lastLook = 0;
   function look(v) {
-    if (S.phase !== "idle" || !SIGNED || !SITE || v.paused || Date.now() - lastLook < 1000) return;
+    if ((S.phase !== "idle" && S.phase !== "ended") || !SIGNED || !SITE || returning || v.paused || preview(v) || Date.now() - lastLook < 1000) return;
     lastLook = Date.now();
-    if (isFilm(v) && !S.declined[keyOf(v)]) offer(v);
+    if (canOffer(v)) offer(v);
   }
   on("durationchange", look);
   on("playing", look);
@@ -462,7 +531,18 @@
   }
 
   // ---------- the flow ----------
+  // One Watch at a time: while another tab is WIREd, a film here is not asked about (asking would take over
+  // that Watch). The check is the background's, which knows the tabs; it answers in a few milliseconds.
+  var asking = false;
   function offer(v) {
+    if (asking) return; asking = true;
+    bg("busy").then(function (b) {
+      asking = false;
+      if (b && b.busy) { S.declined[keyOf(v)] = 1; return; }                 // asked again only after a reload
+      if (S.phase === "idle" || S.phase === "ended") { if (S.phase === "ended") close(); askNow(v); }
+    });
+  }
+  function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.ticks = {}; S.shown = []; S.wait = 0;
     hold(v); S.phase = "ask"; render();
     bg("film", S.ask).then(function (f) { if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); } });
@@ -558,16 +638,24 @@
   setInterval(function () { if (S.ask && (S.phase === "ask" || S.phase === "w" || S.phase === "setup")) realName(title()); }, 2000);
   var drift = 0;
   setInterval(function () {
-    if (S.phase !== "live" || !S.v || !S.ask) { drift = 0; return; }
+    if (S.phase !== "live" || !S.v || !S.ask || adCheck()) { drift = 0; return; }   // an ad plays in the film's own element: not a new film
+    if (!S.v.isConnected) rebind();                                      // the player swapped its video element
     var gone = !S.v.isConnected, t = title(), d = S.v.duration, id = serviceId();
     if (generic(S.ask.title) && !generic(t)) realName(t);              // the real name showed up: keep it, it is not a new film
-    var other = gone || (id && S.ask.service_id ? id !== S.ask.service_id
+    var sameId = !!(id && S.ask.service_id && id === S.ask.service_id);
+    var other = gone || (id && S.ask.service_id ? !sameId
                                                 : (t && !generic(t) && !generic(S.ask.title) && t !== S.ask.title))
-              || (isFinite(d) && S.ask.duration_s && Math.abs(d - S.ask.duration_s) > 60);
+              || (!sameId && isFinite(d) && S.ask.duration_s && Math.abs(d - S.ask.duration_s) > 60);
     drift = other ? drift + 1 : 0;
     if (drift >= 2) { drift = 0; finish(); }
   }, 5000);
 
+  function rebind() {
+    var want = S.ask.duration_s || S.v.duration;
+    var v = [].slice.call(document.querySelectorAll("video")).filter(function (x) { return x !== S.v && isFilm(x) && (!want || Math.abs(x.duration - want) <= 60); })[0];
+    if (!v) return;
+    S.v = v; lastT = v.currentTime; lastSync = Date.now(); ev(v.paused ? "pause" : "play"); render();
+  }
   // the live chip: one quiet pill with the film clock, faded until the pointer comes near
   function paintChip() { var tc = root && root.querySelector(".tc"); if (tc && S.v) tc.textContent = clock(S.v.currentTime); }
   function fadeChip() {
@@ -580,24 +668,30 @@
   // ---------- start ----------
   bg("siteFor", { url: location.href }).then(function (r) {
     if (!r || !r.site) return;
-    SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn;
+    SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
     // Came back to a film whose Watch is still open: carry on, no question asked.
+    returning = true;
+    hookShadows(); setInterval(function () { if (S.phase !== "live") hookShadows(); }, 3000);
+    if (window.top !== window) { bg("top").then(function (x) { TOP = x && x.url ? x : null; }); setInterval(function () { bg("top").then(function (x) { if (x && x.url) TOP = x; }); }, 4000); }
     bg("live").then(function (x) {
-      var l = x && x.live; if (!l) return;
+      // only the tab that holds the Watch (reloaded) picks it up, or any tab once that tab is closed
+      var l = x && x.live; if (!l || x.here === false) { returning = false; return; }
       var t = setInterval(function () {
-        var v = [].slice.call(document.querySelectorAll("video")).filter(isFilm).sort(function (a, b) { return b.duration - a.duration; })[0];
+        var v = allVideos().filter(isFilm).sort(function (a, b) { return b.duration - a.duration; })[0];
         if (!v) return;
-        var tt = title(); if (tt !== l.title && !generic(tt) && !generic(l.title)) return;
-        clearInterval(t);
+        var tt = title(); if (tt !== l.title && !generic(tt) && !generic(l.title)) { returning = false; return; }
+        clearInterval(t); returning = false;
+        if (S.hold) { S.hold = false; clearInterval(holdT); }
+        if (S.phase !== "idle" && S.phase !== "live") stopPolls();
         S.v = v; S.key = keyOf(v); S.ask = info(v); S.watchId = l.id; S.phase = "live"; S.wireOff = !!l.wireOff; lastT = v.currentTime; lastSync = Date.now();
         sig("return"); if (!v.paused) ev("play");
         render();
       }, 1000);
-      setTimeout(function () { clearInterval(t); }, 60000);
+      setTimeout(function () { clearInterval(t); returning = false; }, 60000);
     });
     // a film already playing when the script arrived (the site was just switched on)
-    var v0 = [].slice.call(document.querySelectorAll("video")).find(function (v) { return !v.paused && isFilm(v); });
-    if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle") offer(v0); }, 1200);
+    var v0 = allVideos().find(function (v) { return !v.paused && isFilm(v) && !preview(v); });
+    if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle" && !returning && !S.declined[keyOf(v0)]) offer(v0); }, 1200);   // a fast "Not now" stands
   });
   chrome.runtime.onMessage.addListener(function (m, sender, reply) {
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });

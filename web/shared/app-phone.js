@@ -38,16 +38,38 @@
   function rdy(tries){
     var bar=D.getElementById("appbar"),src=bar&&bar.querySelector(".sc-rdy"),pop=bar&&bar.querySelector(".sc-pop");
     if(!src||!pop){if(tries<30)setTimeout(function(){rdy(tries+1)},100);return}
-    if(D.querySelector(".ap-wire")||D.getElementById("c3d"))return;
+    if(D.querySelector(".ap-wire")||D.getElementById("c3d")||(window.ScenapsePeek&&ScenapsePeek.on))return;
     var rows=[].slice.call(pop.querySelectorAll(".sc-row"));
     var w=D.createElement("div");w.className="ap-wire";
     var icons=rows.map(function(r){var s=r.querySelector("svg");return '<i class="ap-dev">'+(s?s.outerHTML:"")+'</i>'}).join("");
-    var list=rows.map(function(r){var s=r.querySelector("svg"),n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
-      return '<li><i class="ap-ic">'+(s?s.outerHTML:"")+'</i><span class="ap-nm"><b>'+(n?n.textContent:"")+'</b><small>'+(m?m.textContent:"")+'</small></span><em>'+(st?st.textContent:"")+'</em></li>'}).join("");
+    var lis=function(){return rows.map(function(r){var s=r.querySelector("svg"),n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
+      return '<li><i class="ap-ic">'+(s?s.outerHTML:"")+'</i><span class="ap-nm"><b>'+(n?n.textContent:"")+'</b><small>'+(m?m.textContent:"")+'</small></span><em>'+(st?st.textContent:"")+'</em></li>'}).join("")},list=lis();
     w.innerHTML='<button type="button" class="ap-wh" aria-expanded="false" aria-controls="ap-wbody"><span class="ap-lt"></span><b class="ap-wt">Ready to WIRE</b><span class="ap-devs">'+icons+'</span><svg class="ap-cv" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="ap-wb" id="ap-wbody"><div><ul class="ap-wl">'+list+'</ul></div></div>';
     var sc=D.createElement("div");sc.className="ap-wscrim";
     var head=w.querySelector(".ap-wh"),title=w.querySelector(".ap-wt");
-    function sync(){var b2=src.querySelector("b"),live=src.classList.contains("wwlive");title.textContent=live&&b2?b2.textContent:"Ready to WIRE";w.classList.toggle("live",live)}
+    /* a signed-in viewer: the title and the three rows are the viewer's own (shared/live-setup.js writes them into the bar's panel) */
+    var LV=window.ScenapseLive,own=!!(LV&&LV.signed),ul=w.querySelector(".ap-wl"),devs=w.querySelectorAll(".ap-dev");
+    /* signed in: Ready to WIRE is where a missing gadget is said (Santhosh, Dec 8): the light turns into an amber
+       warning, the gadget's icon is ringed, its row says Not connected and carries the fix. Rows change in place */
+    var SRV=(LV&&LV.server&&LV.server())||"https://scenapse.fly.dev",AD=SRV.replace(/^https?:\/\//,"")+"/get";
+    function okOf(r){var st=r.querySelector("em");return r.hasAttribute("data-ok")?r.getAttribute("data-ok")==="1":!!st&&/^(Connected|Paired)$/.test(st.textContent.trim())}
+    function txt(e,t){if(e&&e.textContent!==t)e.textContent=t}
+    function fix(li,k,need){var f=li.querySelector(".ap-wfix");
+      if(!need||(k!=="ext"&&k!=="phone")){if(f)f.parentNode.removeChild(f);return}
+      if(f)return;f=D.createElement("div");f.className="ap-wfix";
+      if(k==="ext"){f.innerHTML='<button type="button" class="ap-wsend">Send it to my laptop</button><p class="ap-wsay" role="status" aria-live="polite">Or open <b></b> on your laptop.</p>';
+        f.querySelector("b").textContent=AD;var sb=f.querySelector(".ap-wsend"),sy=f.querySelector(".ap-wsay");
+        sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){sy.textContent=t});else sy.textContent="On your laptop, open "+AD+"."})}
+      else{var a=D.createElement("a");a.className="ap-wsend";a.textContent="Get the phone app";a.href=SRV+"/get";f.appendChild(a)}
+      li.appendChild(f)}
+    function sync(){var b2=src.querySelector("b"),live=src.classList.contains("wwlive");title.textContent=(live||own)&&b2?b2.textContent:"Ready to WIRE";w.classList.toggle("live",live);
+      if(!own)return;var all=true;
+      rows.forEach(function(r,i){var ok=okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=k!=="watch"&&!ok,li=ul&&ul.children[i];if(need)all=false;
+        if(devs[i]){devs[i].classList.toggle("ap-off",!ok&&!need);devs[i].classList.toggle("ap-need",need)}
+        if(!li)return;var n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
+        txt(li.querySelector(".ap-nm b"),n?n.textContent:"");txt(li.querySelector(".ap-nm small"),m?m.textContent:"");txt(li.querySelector("em"),st?st.textContent:"");
+        li.classList.toggle("ap-need",need);li.classList.toggle("ap-opt",!ok&&!need);fix(li,k,need)});
+      w.classList.toggle("ap-unset",!all&&!live)}
     sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,subtree:true,characterData:true});
     function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false")}
     head.addEventListener("click",function(){set(!w.classList.contains("on"))});
@@ -116,10 +138,10 @@
         [].forEach.call(dots.children,function(d,j){d.classList.toggle("on",j===k)})},{passive:true});
       var sub=D.querySelector(".ap-sub");if(sub)sub.remove();
     }
-    var rh=D.getElementById("rackh"),n2=D.querySelectorAll("#rack .spine").length;
-    if(rh&&!rh.querySelector(".ap-cnt")){var c=el("small","ap-cnt",(n2||7)+" cassettes");var tag=rh.querySelector(".sc-tag");rh.insertBefore(c,tag||null)}
+    var rh=D.getElementById("rackh"),n2=D.querySelectorAll("#rack .spine").length,LV=window.ScenapseLive,smp=!!(LV&&LV.signed&&D.querySelector('#rack .spine[data-id="filmx"]')),n3=LV&&LV.signed?n2-(smp?1:0):(n2||7),nc=n3===1?"1 cassette":n3?n3+" cassettes":"No cassettes yet";
+    if(rh&&!rh.querySelector(".ap-cnt")){var c=el("small","ap-cnt",nc);var tag=rh.querySelector(".sc-tag");rh.insertBefore(c,tag||null)}
     var ins=D.querySelector("#racksec .insight");
-    if(ins){var cap=ins.querySelector(".ap-cap");if(cap&&!cap.querySelector(".ai"))cap.innerHTML='Crit<b class="ai">AI</b>que, from your '+(n2||7)+' cassettes';
+    if(ins){var cap=ins.querySelector(".ap-cap");if(cap&&!cap.querySelector(".ai"))cap.innerHTML='Crit<b class="ai">AI</b>que, from your '+(n3===1?"cassette":n3+" cassettes");
       if(!ins.querySelector(".ap-key"))ins.appendChild(el("span","ap-key",'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'));}
     var you=D.getElementById("you");
     if(you&&!you.querySelector(".ap-see")){
@@ -139,7 +161,7 @@
   function who(t){
     var w=D.querySelector(".sc-who");if(!w){if(t<30)setTimeout(function(){who(t+1)},150);return}
     if(w.__ap)return;w.__ap=1;w.setAttribute("role","button");w.setAttribute("tabindex","0");w.style.cursor="pointer";
-    w.addEventListener("click",function(){var m=D.querySelector(".sc-more");if(window.__apYou){if(m&&D.documentElement.classList.contains("sc-more-on"))m.click();window.__apYou(true)}else location.href="room.html#you"});
+    w.addEventListener("click",function(){if(window.ScenapseProfile)return;var m=D.querySelector(".sc-more");if(window.__apYou){if(m&&D.documentElement.classList.contains("sc-more-on"))m.click();window.__apYou(true)}else location.href="room.html#you"});
   }
   function go(){room();who(0)}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();

@@ -10,7 +10,7 @@ var SITES = [
   { id: "hulu", name: "Hulu", matches: ["*://*.hulu.com/*"], idRe: "/watch/([\\w-]+)", title: [".ClampedText", "[data-automationid='player-title']"], cc: [".CaptionBox"] },
   { id: "appletv", name: "Apple TV+", matches: ["*://tv.apple.com/*"], idRe: "/movie/[^/]+/([\\w.-]+)", title: [] },
   { id: "youtube", name: "YouTube", matches: ["*://*.youtube.com/*"], idRe: "[?&]v=([\\w-]{6,})", title: ["h1.ytd-watch-metadata", "#title h1"], cc: [".ytp-caption-segment"] },
-  { id: "hotstar", name: "JioHotstar", matches: ["*://*.hotstar.com/*"], idRe: "/(\\d{6,})", title: [] },
+  { id: "hotstar", name: "JioHotstar", matches: ["*://*.hotstar.com/*", "*://*.jiohotstar.com/*"], idRe: "/(\\d{6,})", title: [] },
   { id: "mubi", name: "MUBI", matches: ["*://*.mubi.com/*"], idRe: "/films/([\\w-]+)", title: [] },
   { id: "crunchyroll", name: "Crunchyroll", matches: ["*://*.crunchyroll.com/*"], idRe: "/watch/([\\w]+)", title: [] },
   { id: "peacock", name: "Peacock", matches: ["*://*.peacocktv.com/*"], idRe: "/watch/playback/[^/]+/([\\w-]+)", title: [] },

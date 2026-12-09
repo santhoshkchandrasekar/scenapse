@@ -92,6 +92,10 @@ html.lights .btn.go{box-shadow:0 12px 24px rgba(122,20,34,.22)}
 .what{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:4px auto 0;padding:0 12px;color:var(--muted);font:500 15px/1 var(--text)}
 .what span{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:5px}
 .what svg{width:14px;height:14px;opacity:.8}
+/* Sneak Peek (Dec 8): the signed-out sample app, read-only, beside What is Scenapse */
+.alts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;margin-top:4px}
+.alts .what{margin:0;padding:0 8px;gap:6px}
+.what.pk svg{width:17px;height:17px;opacity:1}
 :is(.btn,.what,.fld input,.eye,.x,.lnk):focus-visible{outline:2px solid var(--peach);outline-offset:3px}
 
 /* ---------- the ticket: paper, two punched notches, one perforation (the website's ticket, stood upright) ---------- */
@@ -201,7 +205,10 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
   <div class="acts">
     <button class="btn go" id="bUp" type="button">Create account</button>
     <button class="btn alt" id="bIn" type="button">Sign in</button>
+    <div class="alts">
+    <button class="what pk" id="bPeek" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Sneak Peek</span></button>
     <button class="what" id="bWhat" type="button"><span>What is Scenapse</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"/></svg></button>
+    </div>
   </div>
 </main>
 
@@ -502,7 +509,18 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
       frame = D.createElement("iframe"); frame.title = "What is Scenapse"; frame.src = "landing.html";
       // If the website's own Sign in is used in there, come back to the app's ticket instead of wandering off.
       frame.addEventListener("load", function () {
-        try { if (!/landing\.html$|index\.html$|\/$/.test(frame.contentWindow.location.pathname)) { shut(true); open("pIn"); } } catch (e) {}
+        try {
+          var fl = frame.contentWindow.location;
+          if (/landing\.html$|index\.html$|\/$/.test(fl.pathname)) return;
+          // "Pick it up" opens the sample cassette full screen, the same as on the phone website: no account needed.
+          // The Room and the House open as a Sneak Peek, so their record keys ask for an account instead.
+          if (/(^|\/)(cassette|room|house)\.html$/.test(fl.pathname)) {
+            if (!/cassette\.html$/.test(fl.pathname)) { try { sessionStorage.setItem("scenapse-peek", "1"); } catch (e2) {} }
+            location.href = fl.pathname.replace(/^.*\//, "") + fl.search + fl.hash;
+            return;
+          }
+          shut(true); open("pIn");
+        } catch (e) {}
       });
       site.insertBefore(frame, site.firstChild);
     }
@@ -567,6 +585,9 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     else if (m.scenapseApp === "enter" && made) { ctrSrv = ""; enterRoom(); }
   });
   $("bWhat").onclick = what;
+  // Sneak Peek: the sample app, read-only. shared/peek.js keeps the server, the AI and the recorder off and
+  // sends every record, save or Ask key to this screen (#create or #signin). The flag goes once the phone signs in.
+  $("bPeek").onclick = function () { try { sessionStorage.setItem("scenapse-peek", "1"); } catch (e) {} location.href = "room.html?peek=1"; };
   $("bk").onclick = function () { shut(); };
   // The phone's back key closes whatever is open, then leaves the app as usual.
   window.addEventListener("popstate", function () { shut(true); close(true); });

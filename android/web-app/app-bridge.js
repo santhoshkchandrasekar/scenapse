@@ -38,6 +38,10 @@
     var list = D.querySelector(".ap-wl");
     if (!list) { if (tries < 40) setTimeout(function () { addRow(tries + 1); }, 150); return; }
     if (list.querySelector(".ap-rec")) return;
+    // Sneak Peek (V3 seq 113): a signed-out tour keeps the sample sheet as it is; peek.js answers its taps.
+    var peek = "", signed = false;
+    try { peek = sessionStorage.getItem("scenapse-peek") || ""; signed = !!(JSON.parse(localStorage.getItem("scenapse-app") || "{}") || {}).token; } catch (e) {}
+    if (peek === "1" && !signed) return;
     // In the app, the sheet's phone row becomes the way into the pocket recorder (no second phone row).
     var li = [].slice.call(list.children).filter(function (x) { var b = x.querySelector("b"); return b && /phone/i.test(b.textContent); })[0];
     if (!li) {

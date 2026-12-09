@@ -1,4 +1,9 @@
 {
+ "DELETE /api/me/avatar": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /": {
   "params": {}
  },
@@ -66,6 +71,11 @@
   }
  },
  "GET /api/me/export": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/me/profile": {
   "params": {
    "authorization": false
   }
@@ -189,6 +199,11 @@
    "watch_id": true
   }
  },
+ "GET /avatar/{key}": {
+  "params": {
+   "key": true
+  }
+ },
  "GET /connect": {
   "params": {}
  },
@@ -204,6 +219,9 @@
   "params": {
    "name": true
   }
+ },
+ "GET /email-change": {
+  "params": {}
  },
  "GET /film-art/{name}": {
   "params": {
@@ -224,6 +242,9 @@
   }
  },
  "GET /live.js": {
+  "params": {}
+ },
+ "GET /open": {
   "params": {}
  },
  "GET /ops": {
@@ -285,6 +306,9 @@
    "authorization": false
   }
  },
+ "POST /api/email/change": {
+  "params": {}
+ },
  "POST /api/email/confirm": {
   "params": {}
  },
@@ -306,12 +330,22 @@
    "authorization": false
   }
  },
+ "POST /api/me/avatar": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/me/consent": {
   "params": {
    "authorization": false
   }
  },
  "POST /api/me/delete": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/email": {
   "params": {
    "authorization": false
   }
@@ -331,12 +365,32 @@
    "authorization": false
   }
  },
+ "POST /api/me/profile": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/send-extension": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/signins/signout": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/me/taste": {
   "params": {
    "authorization": false
   }
  },
  "POST /api/me/viewer-name": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/web-link": {
   "params": {
    "authorization": false
   }
@@ -482,5 +536,8 @@
    "authorization": false,
    "watch_id": true
   }
+ },
+ "POST /api/web/claim": {
+  "params": {}
  }
 }
