@@ -1,30 +1,51 @@
 /* Scenapse · the bar's "Ready to WIRE" panel for a signed-in viewer.
    The panel is drawn by appbar.js with sample devices. Here it reads the viewer's own devices from the server
    (GET /api/me -> devices {phone, ext, watch: {state: "ready" | ..., label}}), sets each row to match, and leads a
-   viewer who left sign-up midway back to the gadgets step (index.html#setup). Sample pages are left as they are. */
+   viewer who left sign-up midway back to the gadgets step (index.html#setup). Sample pages are left as they are.
+   Ready to WIRE is THE place for a gadget's status (Santhosh, Dec 8 2026): while the extension or the phone is
+   missing, the title names it ("Extension not connected"), the bar key carries an amber warning, the row says
+   Not connected, and the devices are read again every 20 s (while the page is in view) so the warning leaves on
+   its own once the gadget checks in. Each row carries data-k (ext | phone | watch) and data-ok (1 | 0) for the
+   phone strip (shared/app-phone.js), which mirrors this panel. Window event "scenapse-live-devices" {detail: devices}. */
 (function (W) {
 "use strict";
 var D = W.document, L = W.ScenapseLive;
 if (!L || !L.ready || !L.api) return;
 var KEYS = ["ext", "phone", "watch"];
-var TXT = { ext: ["On the laptop you watch on", "Not added yet", "Connected", "Add"], phone: ["Signed in to this account", "Not signed in yet", "Connected", "Get it"], watch: ["Adds pulse", "Optional, adds pulse", "Paired", "Not paired"] };
+var TXT = { ext: ["On the laptop you watch on", "Not added yet", "Connected", "Not connected"], phone: ["Signed in to this account", "Not signed in yet", "Connected", "Not connected"], watch: ["Adds pulse", "Optional, adds pulse", "Paired", "Not paired"] };
+var NEED = false;
+if (L.signed && !D.getElementById("ls-css")) {
+ var css = D.createElement("style"); css.id = "ls-css";
+ css.textContent =
+  /* the bar key: an amber warning before the reels while a gadget is missing (never during a live Watch) */
+  ".sc-bar .sc-rdy.lo-need:not(.wwlive)::before{content:\"!\";display:grid;place-items:center;flex:none;width:18px;height:18px;margin-right:6px;border-radius:50%;background:#F5B83D;color:#1A0B0E;font:800 12px/1 \"Instrument Sans\",system-ui,sans-serif;letter-spacing:0;text-transform:none}" +
+  ":root.lights .sc-bar .sc-rdy.lo-need:not(.wwlive)::before{background:#B86E00;color:#fff}" +
+  "@media (min-width:901px){.sc-bar .sc-rdy.lo-need:not(.wwlive)::before{margin-right:0}}" +
+  /* the panel row of a missing gadget: its state as an amber pill */
+  ".sc-row.lo-need em{padding:5px 9px;border-radius:99px;background:#F5B83D;color:#1A0B0E!important;opacity:1!important}" +
+  ":root.lights .sc-row.lo-need em{background:#B86E00;color:#fff!important}";
+ (D.head || D.documentElement).appendChild(css);
+}
 function draw(devs) {
  var pop = D.getElementById("sc-pop"); if (!pop) return;
  var rows = pop.querySelectorAll(".sc-row"), on = {}, i;
  for (i = 0; i < rows.length && i < 3; i++) {
   var k = KEYS[i], d = devs && devs[k], ok = !!d && d.state === "ready", t = TXT[k], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
   on[k] = ok;
+  rows[i].setAttribute("data-k", k); rows[i].setAttribute("data-ok", ok ? "1" : "0");
+  rows[i].classList.toggle("lo-need", !ok && k !== "watch");
   if (s) s.textContent = ok && d.label ? d.label : t[ok ? 0 : 1];
-  if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ok ? "" : ".6"; }
+  if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ok || k !== "watch" ? "" : ".6"; }
  }
  var head, line;
  if (on.ext && on.phone) { head = "Ready to WIRE"; line = "Start any film on your laptop and put your phone in your pocket."; }
  else if (!on.ext && !on.phone) { head = "Set up to WIRE"; line = "Add the browser extension and the phone app to WIRE a Watch."; }
- else if (!on.ext) { head = "1 step left"; line = "Add the browser extension on the laptop you watch on."; }
- else { head = "1 step left"; line = "Get the phone app and sign in to this account."; }
+ else if (!on.ext) { head = "Extension not connected"; line = "Add the Scenapse extension on the laptop you watch on."; }
+ else { head = "Phone not connected"; line = "Get the Scenapse phone app and sign in to this account."; }
  var h = pop.querySelector("h3"), p = pop.querySelector("p"), b = D.querySelector(".sc-rdy b"), btn = D.querySelector(".sc-rdy");
  if (h) h.textContent = head; if (p) p.textContent = line; if (b) b.textContent = head; if (btn) btn.setAttribute("aria-label", head);
- var need = !(on.ext && on.phone), a = pop.querySelector(".rdy-fin");
+ var need = NEED = !(on.ext && on.phone), a = pop.querySelector(".rdy-fin");
+ if (btn) btn.classList.toggle("lo-need", need);
  if (need && !a) {
   a = D.createElement("a"); a.className = "rdy-fin"; a.href = "index.html#setup"; a.textContent = "Finish setting up";
   a.style.cssText = "display:inline-block;margin-top:16px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:4px";
@@ -46,10 +67,21 @@ function notify(v) {
  }
  l.querySelector("input").checked = !!v.notify;
 }
+/* the devices the strip just read go to the rest of the page (Room's gadget tiles) */
+function share(devs) {
+ if (!devs) return;
+ var m = L.me && L.me(); if (m) m.devices = devs;
+ try { W.dispatchEvent(new CustomEvent("scenapse-live-devices", { detail: devs })); } catch (e) {}
+}
 function start() {
- var pull = function () { L.api("/api/me").then(function (d) { draw(d && d.devices); notify(d && d.viewer); }, function () {}); };
+ var pull = function () { L.api("/api/me").then(function (d) { var devs = d && d.devices; draw(devs); notify(d && d.viewer); share(devs); }, function () {}); };
  pull();
  D.addEventListener("visibilitychange", function () { if (!D.hidden) pull(); });
+ /* while a gadget is missing: read again every 20 s, so the warning leaves once it checks in */
+ setInterval(function () { if (NEED && !D.hidden) pull(); }, 20000);
 }
+/* a signed-in tab draws the last devices it knew (or none) at once, so the sample rows never show */
+function early() { if (!L.signed) return; var m = L.me && L.me(); draw(m && m.devices ? m.devices : null); }
+if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", early); else early();
 L.ready(function () { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start(); });
 })(window);

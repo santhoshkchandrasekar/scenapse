@@ -102,10 +102,33 @@
       .then(function (t) { inflight = null; return t; });
     return inflight;
   }
+  var R = C.Plugins && C.Plugins.WireRecorder;
   window.ScenapseApp = {
     server: server,
     webToken: function () { return get(KEY); },
-    refreshWebToken: function () { return refresh(false); }
+    refreshWebToken: function () { return refresh(false); },
+    // Sign the phone out (Profile sheet, Dec 8): the server forgets the phone token, the app forgets it too and goes
+    // back to its own sign-in screen. Refused while a Watch is recording (same as iOS), so nothing is cut short.
+    signOut: function () {
+      var a = {}; try { a = JSON.parse(localStorage.getItem("scenapse-app") || "{}"); } catch (e) {}
+      var srv = (a.server || server).replace(/\/+$/, ""), tok = a.token || A.token;
+      var on = R && R.status ? R.status().then(function (st) { return !!(st && st.on); }, function () { return false; }) : Promise.resolve(false);
+      return on.then(function (rec) {
+        if (rec) throw new Error("Scenapse is recording a Watch. End it first, then sign out.");
+      var bye = tok && srv ? fetch(srv + "/api/signout", { method: "POST", headers: { Authorization: "Bearer " + tok } }).catch(function () {}) : Promise.resolve();
+      return bye.then(function () {
+        try { localStorage.setItem("scenapse-app", JSON.stringify({ server: a.server || server })); } catch (e) {}
+        A = {}; put("");
+        window.location.replace("app-welcome.html#signin");
+      });
+      });
+    }
+  };
+  // Open a page in the phone's own browser, not in the app (needs an APK with WireRecorder.openExternal; older
+  // ones leave it undefined so the page shows its Copy link instead). https only.
+  if (R && typeof R.openExternal === "function") window.ScenapseApp.openExternal = function (url) {
+    if (!/^https:\/\//i.test(String(url || ""))) return Promise.reject(new Error("https links only"));
+    return R.openExternal({ url: String(url) });
   };
   // A phone signed in to a different server (or signed out) must not reuse an old web token.
   var have = get(KEY), haveSrv = get(SKEY), exp = +get(XKEY) || 0;

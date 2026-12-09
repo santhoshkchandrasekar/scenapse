@@ -1037,3 +1037,28 @@ html.ap #h-chips .h-grp > .h-ghost > :not(.ap-dl){display:none!important}
 html.ap #h-chips .h-grp > .h-ghost + .sc-chip{border-top:1px dashed rgba(26,16,18,.18)!important}
 html.ap #h-chips .h-grp > #h-detail{box-sizing:border-box}
 html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px}
+
+/* ===== Ready to WIRE, signed in, a gadget missing (Dec 8): the light becomes an amber warning, the missing gadget is
+   ringed amber, its row says Not connected and carries the fix. Green = ready, amber = something missing, red = live */
+.ap-wire.ap-unset .ap-lt{display:grid;place-items:center;width:18px;height:18px;margin:0 -2px 0 -4px;background:#F5B83D}
+.ap-wire.ap-unset .ap-lt::after{content:"!";position:static;inset:auto;background:none;opacity:1;animation:none;color:#1A0B0E;font:800 12px/1 "Instrument Sans",system-ui,sans-serif}
+:root.lights .ap-wire.ap-unset .ap-lt{background:#B86E00}
+:root.lights .ap-wire.ap-unset .ap-lt::after{background:none;color:#fff}
+.ap-wire.ap-unset .ap-dev:not(.ap-need){display:none}
+.ap-dev.ap-need{box-shadow:inset 0 0 0 1.5px #F5B83D;color:#F5B83D}
+:root.lights .ap-dev.ap-need{box-shadow:inset 0 0 0 1.5px #B86E00;color:#9A5A00}
+.ap-dev.ap-off{color:#9C8584}
+:root.lights .ap-dev.ap-off{color:#A88F8A}
+.ap-wl li.ap-need em{color:#F5B83D}
+:root.lights .ap-wl li.ap-need em{color:#9A5A00}
+.ap-wl li.ap-opt em{color:#B9A3A0}
+:root.lights .ap-wl li.ap-opt em{color:#7A5E59}
+.ap-wire .ap-wfix{grid-column:2/-1;display:grid;justify-items:start;gap:8px;padding:2px 0 4px}
+.ap-wire .ap-wsend{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:99px;background:#F3E3E0;color:#7A1422;font:600 15px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root.lights .ap-wire .ap-wsend{background:#C8283E;color:#fff}
+.ap-wire .ap-wsend:focus-visible{outline:2px solid #FFB08E;outline-offset:2px}
+.ap-wire .ap-wsend:disabled{cursor:default}
+.ap-wire .ap-wsend.q{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.ap-wire .ap-wsay{margin:0;font:500 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:#D9C5C1}
+:root.lights .ap-wire .ap-wsay{color:#6E4A43}
+.ap-wire .ap-wsay b{font-weight:650;color:inherit}

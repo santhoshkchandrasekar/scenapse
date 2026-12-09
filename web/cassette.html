@@ -547,7 +547,7 @@ try{var __b=ScenapseKit.back();document.getElementById("appbar").setAttribute("d
 <script src="shared/reelmini.js"></script>
 <script src="shared/palette.js"></script>
 <script src="shared/watches.js"></script>
-<script src="shared/live.js"></script>
+<script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/live-setup.js"></script>
 <script src="shared/introspect.js"></script>
 <script src="shared/splicecast.js"></script>
 <script src="shared/live-ai.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/fingers.js"></script>
@@ -715,7 +715,7 @@ function renderE(f){
   var chips=rows.map(function(c,k){var g=c.kind==="cross"?GL.cross:GL.sync;
     return'<button type="button" class="sc-chip" data-k="'+k+'" aria-pressed="'+(k===0?"true":"false")+'" data-say="'+esc(rowText(md,c).p)+'"><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="'+g+'"/></svg>'+SC.T(c.kind==="still"?c.a:c.m)+'</button>'}).join("");
   var aria="The SpliceReel of "+F.title+": "+cap(numw(md.n))+" Reels added onto one.";
-  var avs='<span class="who am" role="img" aria-label="'+esc(md.P.map(function(p){return nmOf(md,md.P.indexOf(p))}).join(", "))+'">'+md.P.map(function(p){return'<i'+(p.you?' class="me"':"")+' title="'+esc(p.you?"You":p.name)+'">'+esc(p.you?"S":p.name.charAt(0))+'</i>'}).join("")+'</span>';
+  var avs='<span class="who am" role="img" aria-label="'+esc(md.P.map(function(p){return nmOf(md,md.P.indexOf(p))}).join(", "))+'">'+md.P.map(function(p){return'<i'+(p.you?' class="me"':"")+' title="'+esc(p.you?"You":p.name)+'">'+esc(p.you?((/^lw\d+$/.test(f.id)&&window.__youA)||"S"):p.name.charAt(0))+'</i>'}).join("")+'</span>';
   var splice='<article class="tile" id="e-splice"><header class="th"><p class="k">'+(window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon("splice"):"")+'<b>Splice</b>'+info("Splice","Your Reel and everyone else’s, added onto one. A Sync is where you rose together. An Async is where some rose and others sat still.")+'</p>'+avs+'</header><svg viewBox="40 40 420 420" role="img" aria-label="'+esc(aria)+'">'+SPR.draw(md,{noBeads:true})+'<g class="marks">'+marks+'</g></svg>'+
     '<div class="chips">'+chips+'</div><p class="say" aria-live="polite">'+esc(rows.length?rowText(md,rows[0]).p:"")+'</p>'+
     '<a class="sc-btn sm" data-from="'+from+'" href="house.html#splice-'+f.id+'">Open Splice '+ARROW+'</a></article>';

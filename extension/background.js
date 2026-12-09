@@ -235,6 +235,7 @@ var handlers = {
   },
   arm: async function (m, sender) {
     // Yes, WIRE up: open the Watch now (the film is held), so the phone can see it and start.
+    if (!(sender && sender.url && sender.url.indexOf(OWN) === 0) && await otherTab(await sess(), sender)) { var b = new Error("A film is already WIREd in another tab."); b.status = 409; b.code = "busy_elsewhere"; throw b; }
     syncClock();
     // no Watch until the needed consent is in; check again first, the viewer may have just finished it
     var cs = (await cfg()).consent;
@@ -288,9 +289,14 @@ var handlers = {
     return { ok: true };
   },
   stop: async function () { return handlers.ev({ kind: "end", wall_ms: Date.now() }); },
-  live: async function () { var s = await sess(); return { live: s.live }; },
+  // only the tab that holds the Watch may pick it up after a reload; another tab may once that tab is gone
+  live: async function (m, sender) { var s = await sess(); return { live: s.live, here: s.live ? !(await otherTab(s, sender)) : null }; },
+  // one Watch at a time: a film in another tab is not asked about while this one is WIREd
+  busy: async function (m, sender) { var s = await sess(); return { busy: await otherTab(s, sender) }; },
+  // a player in its own frame reads the tab's address and title (the film's id and name are there)
+  top: async function (m, sender) { return topOf(sender) || {}; },
 
-  siteFor: async function (m) {
+  siteFor: async function (m, sender) {
     var c = await cfg(), u = new URL(m.url), all = SITES.concat(c.custom);
     var hit = all.find(function (s) {
       return c.sites.indexOf(s.id) >= 0 && s.matches.some(function (p) {
@@ -298,7 +304,7 @@ var handlers = {
         return host === "*" || (host.indexOf("*.") === 0 ? (u.hostname === host.slice(2) || u.hostname.endsWith(host.slice(1))) : u.hostname === host);
       });
     });
-    return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token };
+    return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
   },
 
   // streaming list
@@ -315,10 +321,21 @@ var chain = Promise.resolve();
 // content script running inside a streaming page.
 var PRIVATE = { bugInfo: 1, openConnect: 1, signout: 1, setSite: 1, setMin: 1, config: 1, sites: 1, rack: 1, summary: 1, setLights: 1, stopFromPopup: 1 };
 var OWN = chrome.runtime.getURL("");
+// Is the live Watch held by a different tab that is still open? Then a content script in this tab must not
+// write to it (two films WIREd at once would mix their clocks into one Watch).
+async function otherTab(s, sender) {
+  if (!s || !s.live || !s.live.tab || !sender || !sender.tab || sender.tab.id === s.live.tab) return false;
+  try { await chrome.tabs.get(s.live.tab); return true; } catch (e) { return false; }
+}
+function topOf(sender) { return sender && sender.frameId && sender.tab ? { url: sender.tab.url || "", title: sender.tab.title || "" } : null; }
+var TAB_BOUND = { ev: 1, sig: 1, captions: 1, pre: 1, cancel: 1, wire: 1, retitle: 1, go: 1, stop: 1 };
 chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (!m || !m.sc || !handlers[m.sc]) return;
   if (PRIVATE[m.sc] && !(sender && sender.url && sender.url.indexOf(OWN) === 0)) { reply({ error: "Not allowed here." }); return; }
-  var run = function () { return Promise.resolve(handlers[m.sc](m, sender)); };
+  var run = async function () {
+    if (TAB_BOUND[m.sc] && sender && sender.tab && !(sender.url && sender.url.indexOf(OWN) === 0) && await otherTab(await sess(), sender)) return { ok: false, error: "Another tab holds the Watch." };
+    return handlers[m.sc](m, sender);
+  };
   var p = SERIAL[m.sc] ? (chain = chain.then(run, run)) : run();
   p.then(reply, function (e) { if (!e.status || e.status >= 500) noteProblem("handler", e.message || String(e), m.sc); reply({ error: e.message || String(e), status: e.status || 0, code: e.code || "" }); });
   return true;

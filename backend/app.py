@@ -1169,6 +1169,10 @@ guard_api.register(app)
 # Consent, legal pages, delete and download my data, password reset, feedback, numbers (account_api.py).
 import account_api  # noqa: E402
 account_api.register(app)
+# The viewer's own profile: photo, name and ViewerName, email change, sign-ins, the extension link by email,
+# and the website opened signed in from the app (profile_api.py, Dec 8 2026).
+import profile_api  # noqa: E402
+profile_api.register(app)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():

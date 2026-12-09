@@ -920,7 +920,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 </main>
 <script src="shared/appbar.js"></script>
 <script src="shared/kit.js"></script>
-<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/live.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
+<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
 <script>
 /* Scenapse Reels for the House and the Booth.
    The spiral is the Reelview's own: r = 50 + 49·θ/2π, three turns, starting at the top,
@@ -1257,7 +1257,7 @@ function apWho(c){const m=md(cur),P=m.P,nm=i=>P[i].you?"you":P[i].name,one=a=>a.
  if(c.kind==="cross")return`${cap(list(c.up.map(nm)))} ${one(c.up)?"rises":"rise"}. ${cap(list(c.still.map(nm)))} ${one(c.still)?"stays":"stay"} still.`;
  if(c.kind==="still")return`${c.who.length===m.n?"All "+num(m.n)+" of you":cap(list(c.who.map(nm)))} still for ${num(c.len)} minutes.`;
  return c.who.length===m.n?`All ${num(m.n)} of you rise.`:`${cap(list(c.who.map(nm)))} rise together.`}
-function apLine(name,you,q){return`<span class="ap-dl${you?" y":""}"><i class="ap-av" aria-hidden="true">${you?"S":esc(name[0])}</i><span class="tx"><b class="c">${esc(you?"You":name)}</b><span class="d">${esc(q)}</span></span></span>`}
+function apLine(name,you,q){return`<span class="ap-dl${you?" y":""}"><i class="ap-av" aria-hidden="true">${you?((/^lw\d+$/.test(cur)&&window.__youA)||"S"):esc(name[0])}</i><span class="tx"><b class="c">${esc(you?"You":name)}</b><span class="d">${esc(q)}</span></span></span>`}
 function usDetail(c){const m=md(cur),P=m.P,nm=i=>P[i].you?"you":P[i].name;let who;
  if(c.kind==="cross")who=`${list(c.up.map(nm))}, not ${list(c.still.map(nm))}`;
  else if(c.kind==="still")who=`${c.who.length===m.n?"all "+m.n+" of you":list(c.who.map(nm))} · still · ${c.len} min`;
@@ -1272,7 +1272,7 @@ function marksFor(m){return rows.map(c=>({t:Math.min(.98,Math.max(.02,c.m/m.M)),
 function showSplice(){const {S}=SPL[IDS.indexOf(cur)],m=md(cur),F=m.F;RD=read(m);rows=[...RD.syncs,...RD.crosses];pin=-1;
  $("h-meta").textContent=`${S.date} · ${S.place}`;$("h-title").textContent=F.title;
  const ppl=[...S.people].sort((a,b)=>(b.you?1:0)-(a.you?1:0));
- $("h-cast").innerHTML=ppl.map(p=>`<b tabindex="0" role="img" aria-label="${p.you?"You":esc(p.name)}" data-n="${p.you?"You":esc(p.name)}">${p.you?"S":esc(p.name[0])}</b>`).join("");
+ $("h-cast").innerHTML=ppl.map(p=>`<b tabindex="0" role="img" aria-label="${p.you?"You":esc(p.name)}" data-n="${p.you?"You":esc(p.name)}">${p.you?((/^lw\d+$/.test(cur)&&window.__youA)||"S"):esc(p.name[0])}</b>`).join("");
  $("h-open").href=`cassette.html#${F.id}-explore`;$("h-open").setAttribute("data-from-hash","splice-"+F.id);$("h-crit").href="#critique-"+F.id}
 function chipsUs(){const ns=RD.syncs.length,ch=(c,k)=>`<button type="button" class="sc-chip" data-k="${k}" aria-pressed="false" aria-label="${c.kind==="cross"?"Async":"Sync"} at ${T(c.kind==="still"?c.a:c.m)}, ${esc(c.scene)}">${c.kind==="cross"?CRS:SYN}<span class="t">${T(c.kind==="still"?c.a:c.m)}</span><span class="n">${esc(c.scene)}</span><span class="ap-w">${esc(apWho(c))}</span>${(n=>n?`<span class="qn" aria-label="${n} line${n>1?"s":""} said">\u201C<b>${n}</b></span>`:"")(linesFor(c).length)}</button>`;
  const grp=(ic,t,d,body)=>`<div class="h-grp" role="group" aria-label="${t}"><span class="h-gl">${ic}<b>${t}</b><button type="button" class="sc-i" data-i-title="${t}" data-i="${d}"></button></span>${body}</div>`;
@@ -1355,10 +1355,10 @@ const WBTN={0:`<button type="button" class="sc-btn sm" data-w="1">Wind up</butto
  2:`<button type="button" class="sc-btn ghost sm wnd-off" data-w="0" disabled aria-disabled="true">Rewind</button><button type="button" class="sc-btn sm" data-w="1">Spool back</button>`};
 function lanes(){const m=md(cur),M=m.M;
  if(mode==="world"){const B=SCW.youIn(cur),S=SCW.share(cur),y=t=>(B.mv[t]||0)+.6*Math.max(0,B.pu[t]||0);let ym=.001,sm=.001;for(let t=0;t<=M;t++){ym=Math.max(ym,y(t));sm=Math.max(sm,S[t]||0)}
-  return{M,L:[{n:"You",a:"S",me:1,v:t=>y(t)/ym},{n:"World",a:"",w:1,v:t=>(S[t]||0)/sm}],
+  return{M,L:[{n:"You",a:((/^lw\d+$/.test(cur)&&window.__youA)||"S"),me:1,v:t=>y(t)/ym},{n:"World",a:"",w:1,v:t=>(S[t]||0)/sm}],
    ties:wrows.map((x,k)=>({k,a:x.r.a,b:x.r.b,m:(x.r.a+x.r.b)/2,kind:"span",on:[0,1],off:[]}))}}
  const P=m.P,ord=P.map((p,i)=>i).sort((a,b)=>(P[b].you?1:0)-(P[a].you?1:0)),pos=i=>ord.indexOf(i);
- return{M,L:ord.map(i=>({n:P[i].you?"You":P[i].name,a:P[i].you?"S":P[i].name[0],me:!!P[i].you,v:t=>Math.min(1,RD.L(i,t)),q:(P[i].says||[])})),
+ return{M,L:ord.map(i=>({n:P[i].you?"You":P[i].name,a:P[i].you?((/^lw\d+$/.test(cur)&&window.__youA)||"S"):P[i].name[0],me:!!P[i].you,v:t=>Math.min(1,RD.L(i,t)),q:(P[i].says||[])})),
   ties:rows.map((c,k)=>c.kind==="cross"?{k,m:c.m,kind:"cross",on:c.up.map(pos),off:c.still.map(pos)}:c.kind==="still"?{k,a:c.a,b:c.b,m:c.m,kind:"still",on:c.who.map(pos),off:[]}:{k,m:c.m,kind:"sync",on:c.who.map(pos),off:[]})}}
 function drawStrip(){const D=lanes(),M=D.M,n=D.L.length,f=v=>v.toFixed(1);
  const phone=matchMedia("(max-width:700px)").matches;

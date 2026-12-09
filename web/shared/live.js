@@ -20,12 +20,22 @@ var api0 = { on: false, ready: function () {}, room: function () {}, cassette: f
 function ss(k) { try { return W.sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
 var TOK = ss("scenapse-web-token"), SRV = (ss("scenapse-web-server") || (/^https?:$/.test(location.protocol) ? location.origin : "")).replace(/\/+$/, "");
 var inApp = !!W.ScenapseApp;
-if (!TOK && !inApp) { W.ScenapseLive = api0; return; }
+/* a Sneak Peek (shared/peek.js) is the signed-out sample app, in the apps too: nothing here runs */
+if ((W.ScenapsePeek && W.ScenapsePeek.on) || (!TOK && !inApp)) { W.ScenapseLive = api0; return; }
 WS = WS || null;
 
 var KEY = "scenapse-live:" + SRV, C = null, waiters = [], t0 = Date.now();
 try { C = JSON.parse(W.localStorage.getItem(KEY) || "null"); } catch (e) { C = null; }
 if (!C || !Array.isArray(C.list)) C = null;
+/* signed in (a token in this tab, or the app, which only opens these pages once signed in): the samples never show.
+   A cache left by another sign-in in this tab is not drawn: the landing page clears it on every sign-in, and the
+   token it was read with is kept beside it (a short hash, never the token). */
+var SIGNED = true;
+if (C && TOK && C.tk !== hash(TOK).toString(36)) C = null;   /* no mark (an older cache) or another sign-in: read afresh */
+var DRAWN = C ? C.list.length : 0;
+/* the "You" avatar in samples shows the signed-in viewer's own initial (signed out it stays the sample's) */
+function youA(m) { var n = String((m && (m.name || m.viewer_name)) || "").trim(); if (n) W.__youA = n.charAt(0).toUpperCase(); }
+if (C && C.me) youA(C.me);   /* what this page drew from the cache: an empty Rack that stays empty needs no reload */
 function keep() { try { W.localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} }
 
 /* ---------- the server ---------- */
@@ -34,8 +44,8 @@ function api(path, opt) {
  var go = function (retry) {
   if (!TOK) return Promise.reject(Object.assign(new Error("Not signed in"), { status: 401 }));
   var h = { Authorization: "Bearer " + TOK };
-  if (opt.json) h["Content-Type"] = "application/json";
-  return fetch(SRV + path, { method: opt.method || (opt.json ? "POST" : "GET"), headers: h, body: opt.json ? JSON.stringify(opt.json) : undefined })
+  if (opt.json) h["Content-Type"] = "application/json"; else if (opt.type) h["Content-Type"] = opt.type;
+  return fetch(SRV + path, { method: opt.method || (opt.json || opt.body ? "POST" : "GET"), headers: h, body: opt.json ? JSON.stringify(opt.json) : opt.body })
    .then(function (r) {
     if (r.status === 401 && retry && W.ScenapseApp && W.ScenapseApp.refreshWebToken) {
      return Promise.resolve(W.ScenapseApp.refreshWebToken()).then(function (t) { if (!t) throw Object.assign(new Error("Signed out"), { status: 401 }); TOK = t; return go(false); });
@@ -108,8 +118,9 @@ WS.prime = function (id) { var r = /^lw\d+$/.test(String(id)) && rec(String(id))
 var busy = null;
 function pull() {
  if (busy) return busy;
- busy = Promise.all([api("/api/me"), api("/api/watches"), api("/api/rack?limit=48").catch(function () { return { items: [] }; })]).then(function (a) {
-  var me = a[0] && a[0].viewer, ws = (a[1] || []).slice(0, 48), rk = {};
+ busy = Promise.all([api("/api/me"), api("/api/watches"), api("/api/rack?limit=48").catch(function () { return { items: [] }; }),
+  api("/api/me/profile").catch(function () { return null; })]).then(function (a) {
+  var me = a[0] && a[0].viewer, devs = (a[0] && a[0].devices) || null, prof = a[3] || null, ws = (a[1] || []).slice(0, 48), rk = {};
   ((a[2] && a[2].items) || []).forEach(function (x) { rk[x.id] = x; });
   var old = {}; list().forEach(function (r) { old[r.live.watch] = r; });
   /* a closed Watch's cassette doesn't change much: read it once, then again only for one that was still open */
@@ -121,9 +132,14 @@ function pull() {
     .then(function (x) { var r = record(w, rk[w.id], x[0], x[1], me && (me.name || "").split(" ")[0]); r._sig = sig1(w); return r; });
   })).then(function (recs) {
    var sig = recs.map(function (r) { return r.id + ":" + r._sig + ":" + r.need; }).join("|"), was = C && C.sig;
-   C = { sig: sig, at: Date.now(), me: me ? { name: me.name } : null, list: recs }; keep(); recs.forEach(reg);
+   var vid = me ? me.id : null, other = !!(C && C.vid != null && vid != null && C.vid !== vid);
+   C = { sig: sig, at: Date.now(), vid: vid, tk: TOK ? hash(TOK).toString(36) : (C && C.tk) || "",
+    me: me ? { id: me.id, name: me.name, viewer_name: me.viewer_name || me.watcher_name, taste: me.taste || {}, notify: !!me.notify,
+     email: me.email, avatar: prof && prof.avatar ? (/^https?:/.test(prof.avatar) ? prof.avatar : SRV + prof.avatar) : null, devices: devs } : null, list: recs };
+   keep(); recs.forEach(reg); youA(C.me);
    busy = null; W.ScenapseLive.on = true;
-   return { changed: sig !== was, first: !was, recs: recs };
+   try { W.dispatchEvent(new CustomEvent("scenapse-live-me", { detail: C.me })); } catch (e) {}
+   return { changed: sig !== was || other, first: !was, recs: recs };
   });
  }, function (e) {
   busy = null;
@@ -140,7 +156,7 @@ function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x();
 function first() {
  return pull().then(function (o) {
   fire();
-  if (o.changed && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} location.reload(); return; }
+  if (o.changed && (DRAWN || o.recs.length) && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} location.reload(); return; }
   if (o.changed) refreshRack(o.recs);
   try { W.sessionStorage.removeItem("scenapse-live-once"); } catch (e) {}
   follow();
@@ -181,9 +197,11 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden && W.Scenapse
 var PAGE = /(^|\/)house\.html$/.test(location.pathname) ? "house" : /(^|\/)cassette\.html$/.test(location.pathname) ? "cassette" : "room";
 function room(FILMS, SPL, META) {
  var recs = list().filter(function (r) { return !r.live.open; });
- if (!recs.length) return;
- /* the real Rack: the viewer's own cassettes, plus any recorded in this browser; the samples step aside */
- for (var i = FILMS.length - 1; i >= 0; i--) { var f = FILMS[i]; if (!/^lw\d+$/.test(f.id) && !G0(f.id)) FILMS.splice(i, 1); }
+ if (!recs.length && !SIGNED) return;
+ /* the real Rack: the viewer's own cassettes, plus any recorded in this browser; the samples step aside.
+    One sample stays, marked Sample (The Conjuring), until the viewer's first own cassette lands (Santhosh, Dec 8) */
+ for (var i = FILMS.length - 1; i >= 0; i--) { var f = FILMS[i]; if (!/^lw\d+$/.test(f.id) && !G0(f.id) && f.id !== "filmx") FILMS.splice(i, 1); }
+ if (FILMS.some(function (x) { return x.id !== "filmx"; })) { for (var j = FILMS.length - 1; j >= 0; j--) if (FILMS[j].id === "filmx" && !G0("filmx")) FILMS.splice(j, 1); }
  recs.forEach(function (r) {
   META[r.id] = [r.date, r.kind === "splice" ? r.time : r.time];
   if (r.kind === "splice") SPL[r.id] = { date: r.date, place: r.place, people: ["You"].concat(r.with) };
@@ -225,7 +243,8 @@ function house() {
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 if (PAGE === "house") { var hb = function () { house(); ready(house); }; if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", hb); else setTimeout(hb, 0); }
 
-W.ScenapseLive = { on: !!C, ready: ready, api: api, room: room, cassette: cassette, refresh: pull, rec: rec, list: list, splice: function (id) { return api("/api/splices/" + id); }, server: function () { return SRV; } };
+function meNow() { return C && C.me ? C.me : null; }
+W.ScenapseLive = { on: !!C, signed: SIGNED, me: meNow, ready: ready, api: api, room: room, cassette: cassette, refresh: pull, rec: rec, list: list, splice: function (id) { return api("/api/splices/" + id); }, server: function () { return SRV; } };
 
 function boot() { if (TOK) first(); }
 if (TOK) boot();
