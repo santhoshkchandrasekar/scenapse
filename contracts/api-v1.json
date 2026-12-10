@@ -219,6 +219,12 @@
    "key": true
   }
  },
+ "GET /cassette": {
+  "params": {}
+ },
+ "GET /cassette.html": {
+  "params": {}
+ },
  "GET /connect": {
   "params": {}
  },
@@ -251,6 +257,15 @@
    "kind": true
   }
  },
+ "GET /house": {
+  "params": {}
+ },
+ "GET /house.html": {
+  "params": {}
+ },
+ "GET /index.html": {
+  "params": {}
+ },
  "GET /join/{code}": {
   "params": {
    "code": true
@@ -274,10 +289,28 @@
  "GET /reset": {
   "params": {}
  },
+ "GET /room": {
+  "params": {}
+ },
+ "GET /room.html": {
+  "params": {}
+ },
+ "GET /signin": {
+  "params": {}
+ },
+ "GET /signup": {
+  "params": {}
+ },
  "GET /support": {
   "params": {}
  },
  "GET /terms": {
+  "params": {}
+ },
+ "GET /tests": {
+  "params": {}
+ },
+ "GET /tests.html": {
   "params": {}
  },
  "GET /v1/events": {

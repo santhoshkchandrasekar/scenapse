@@ -53,6 +53,10 @@ html.ad .ap-dl .d{font:400 15px/1.4 "Courier Prime",ui-monospace,monospace;color
 :root.lights.ad .ap-dl{background:rgba(122,20,34,.07);color:#1A1012}
 :root.lights.ad .ap-dl .c{color:#7A1422}
 :root.lights.ad .ap-dl .ap-av{background:#7A1422;color:#F3E3E0}
+/* on the House screen the lines sit on the film colour, in both lights: keep them light */
+:root.lights.ad #h-screen .ap-dl{background:rgba(243,227,224,.1);color:#F3E3E0}
+:root.lights.ad #h-screen .ap-dl .c{color:#FFB08E}
+:root.lights.ad #h-screen .ap-dl .ap-av{background:#FFB08E;color:#2A0A10}
 html.ad #h-detail q,html.ad .h-detail q{display:none}
 html.ad .ap-dl .tx,html.ad .ap-dl .c,html.ad .ap-dl .d{text-align:left}
 

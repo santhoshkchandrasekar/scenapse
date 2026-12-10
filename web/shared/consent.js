@@ -121,7 +121,7 @@ function counter() {
 function links() {
  var pop = D.getElementById("sc-pop"); if (!pop || pop.querySelector(".cns-lnk")) return;
  css();
- var b = base(), pg = /house\.html/.test(location.pathname) ? (/#booth/.test(location.hash) ? "booth" : "house") : /cassette\.html/.test(location.pathname) ? "cassette" : "room";
+ var b = base(), pg = /(^|\/)house(\.html)?$/.test(location.pathname) ? (/#booth/.test(location.hash) ? "booth" : "house") : /(^|\/)cassette(\.html)?$/.test(location.pathname) ? "cassette" : "room";
  var n = D.createElement("nav"); n.className = "cns-lnk"; n.setAttribute("aria-label", "Account");
  n.innerHTML = '<a href="' + b + '/account">Account</a><a href="#" data-bug>Report a bug</a><a href="' + b + "/support?from=" + pg + '">Feedback</a><a href="' + b + '/privacy">Privacy</a><a href="' + b + '/terms">Terms</a>';
  n.addEventListener("click", function (e) { e.stopPropagation(); });

@@ -778,7 +778,7 @@ W.ScenapseHistory = { NAMES: NAMES, signed: signed, read: read, save: save, forg
  onChange: function (f) { listeners.push(f); } };
 
 /* the Room draws its shelf once the page is there (and once the live data has said who is signed in) */
-if (/(^|\/)room\.html$/.test(location.pathname) || D.getElementById("racksec")) {
+if (/(^|\/)room(\.html)?$/.test(location.pathname) || D.getElementById("racksec")) {
  var start = function () { var L = W.ScenapseLive; if (L && L.signed && L.ready) L.ready(shelf); else shelf(); };
  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
 }

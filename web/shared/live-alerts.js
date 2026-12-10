@@ -19,7 +19,7 @@ function css() {
  D.head.appendChild(st);
 }
 function tag(k) { var s = D.createElement("span"); s.className = "lal-tag"; s.textContent = WORD[k]; return s; }
-function here() { var m = /#lw(\d+)/.exec(location.hash); return m && /cassette\.html/.test(location.pathname) ? +m[1] : null; }
+function here() { var m = /#lw(\d+)/.exec(location.hash); return m && /(^|\/)cassette(\.html)?$/.test(location.pathname) ? +m[1] : null; }
 function draw() {
  css();
  [].slice.call(D.querySelectorAll(".lal-tag,.lal-dot")).forEach(function (e) { e.remove(); });

@@ -127,7 +127,7 @@ function houseDraw(noPull) {
 }
 
 var path = location.pathname;
-if (/(^|\/)house\.html$/.test(path)) {
+if (/(^|\/)house(\.html)?$/.test(path)) {
  var start = function () {
   houseDraw();
   /* live.js redraws its list when the Rack arrives: dress the new one too */
@@ -135,7 +135,7 @@ if (/(^|\/)house\.html$/.test(path)) {
   if (host && W.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) if (ms[i].addedNodes[j].id === "lv-spl") { houseDraw(); return; } }).observe(host, { childList: true, subtree: true });
  };
  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); }); else setTimeout(start, 0);
-} else if (!/(^|\/)cassette\.html$/.test(path)) {
+} else if (!/(^|\/)cassette(\.html)?$/.test(path)) {
  if (roomDraw()) { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", roomCap); else roomCap(); L.ready(roomPull); }
  else L.ready(function () { if (recs().length && roomDraw()) { roomCap(); roomPull(); } });
 }

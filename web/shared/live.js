@@ -194,7 +194,7 @@ function follow() {
 D.addEventListener("visibilitychange", function () { if (!D.hidden && W.ScenapseLive.on) follow(); });
 
 /* ---------- page hooks ---------- */
-var PAGE = /(^|\/)house\.html$/.test(location.pathname) ? "house" : /(^|\/)cassette\.html$/.test(location.pathname) ? "cassette" : "room";
+var PAGE = /(^|\/)house(\.html)?$/.test(location.pathname) ? "house" : /(^|\/)cassette(\.html)?$/.test(location.pathname) ? "cassette" : "room";
 function room(FILMS, SPL, META) {
  var recs = list().filter(function (r) { return !r.live.open; });
  if (!recs.length && !SIGNED) return;

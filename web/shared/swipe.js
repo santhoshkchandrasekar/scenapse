@@ -10,7 +10,7 @@
 var W = window, D = document, R = D.documentElement;
 var PH = W.matchMedia("(max-width:860px) and (pointer:coarse)"), RM = W.matchMedia("(prefers-reduced-motion:reduce)");
 var ORDER = ["room", "house", "booth"], BOOTH = /^#(booth|ask|mixtapes|mix-[\w-]+|call|call-[\w-]+|critique-[\w-]+|critique|saved)$/;
-var HOUSE = /(^|\/)house\.html$/.test(location.pathname);
+var HOUSE = /(^|\/)house(\.html)?$/.test(location.pathname);
 function key() { return !HOUSE ? "room" : ((D.body && D.body.dataset.view) || (BOOTH.test(location.hash) ? "booth" : "house")); }
 function sheet() { return D.getElementById("wrap") || D.querySelector("main.hb") || D.querySelector("main"); }
 function other() { try { var f = D.getElementById("sc-tab"); if (f && f.contentWindow && f.contentWindow !== W) return f.contentWindow; if (W.name === "sc-tab" && W.parent !== W) return W.parent; } catch (e) {} return null; }

@@ -106,8 +106,8 @@
       var m = /[?&]from=(room|house|booth)/.exec(location.search || '');
       var ref = document.referrer || '';
       if (m) v = { p: m[1], h: '' };
-      else if (/house\.html[^#]*#booth/.test(ref)) v = { p: 'booth', h: '' };
-      else if (/house\.html/.test(ref)) v = { p: 'house', h: '' };
+      else if (/\/house(\.html)?(\?[^#]*)?#booth/.test(ref)) v = { p: 'booth', h: '' };
+      else if (/\/house(\.html)?([?#]|$)/.test(ref)) v = { p: 'house', h: '' };
       else v = { p: 'room', h: '' };
     }
     var base = PAGES[v.p];
@@ -150,9 +150,9 @@
   var ORDER = { room: 0, house: 1, booth: 2 }, NAVKEY = 'scenapse-nav';
   function where(url) {
     var u; try { u = new URL(url, location.href); } catch (e) { return 'room'; }
-    if (/cassette\.html/.test(u.pathname)) return 'cassette';
-    if (/house\.html/.test(u.pathname)) return /^#(booth|ask|critique|mix|call|saved)/.test(u.hash) ? 'booth' : 'house';
-    if (/room\.html/.test(u.pathname)) return 'room';
+    if (/(^|\/)cassette(\.html)?$/.test(u.pathname)) return 'cassette';
+    if (/(^|\/)house(\.html)?$/.test(u.pathname)) return /^#(booth|ask|critique|mix|call|saved)/.test(u.hash) ? 'booth' : 'house';
+    if (/(^|\/)room(\.html)?$/.test(u.pathname)) return 'room';
     return 'other';
   }
   function dirOf(a, b) {

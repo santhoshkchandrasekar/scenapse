@@ -8,12 +8,16 @@
 (function () {
   "use strict";
   var W = window, D = document, R = D.documentElement;
-  var PAGE = /(^|\/)house\.html$/.test(location.pathname) ? "house" : "room", OTHER = PAGE === "room" ? "house" : "room";
+  var PAGE = /(^|\/)house(\.html)?$/.test(location.pathname) ? "house" : "room", OTHER = PAGE === "room" ? "house" : "room";
   var FILE = { room: "room.html", house: "house.html" };
+  /* on the live site the pages answer at /room and /house: addresses this file writes or loads use those names there, and a
+     link that says room.html or house.html still counts as the same page */
+  var CLEAN = /^https?:$/.test(location.protocol) && /(^|\/)(room|house)$/.test(location.pathname);
+  function addr(p) { return CLEAN ? p : FILE[p]; }
   var BOOTH = /^#(booth|ask|mixtapes|mix-[\w-]+|call|call-[\w-]+|critique-[\w-]+|critique|saved)$/;
   function pageOf(k) { return k === "room" ? "room" : "house"; }
-  function urlOf(k) { return FILE[pageOf(k)] + (k === "booth" ? "#booth" : ""); }
-  function fileOf(u) { return (u.pathname || "").split("/").pop() || "index.html"; }
+  function urlOf(k) { return addr(pageOf(k)) + (k === "booth" ? "#booth" : ""); }
+  function fileOf(u) { var f = (u.pathname || "").split("/").pop() || "index.html"; return /^(room|house)$/.test(f) ? f + ".html" : f; }
   var framed = false; try { framed = W.name === "sc-tab" && W.parent !== W && !!W.parent.__scTabs; } catch (e) { framed = false; }
   var bare = /(^|-)embed$|filmx-sample/.test(location.hash.slice(1));
 
@@ -48,7 +52,7 @@
   /* House and Booth share a document: change its view without a history entry of its own */
   function ownView(k) {
     if (PAGE !== "house") return;
-    try { history.replaceState(history.state, "", FILE.house + (k === "booth" ? "#booth" : "")); } catch (e) { }
+    try { history.replaceState(history.state, "", addr("house") + (k === "booth" ? "#booth" : "")); } catch (e) { }
     if (W.hbRoute) W.hbRoute();
   }
 
@@ -165,7 +169,7 @@
   W.__scTabs = {
     show: show,
     note: function (k, replace) { vis = k; put(k, replace); },   /* House and Booth changed inside the frame */
-    mirror: function () { if (!on || !fw) return; try { history.replaceState(history.state, "", FILE[OTHER] + fw.location.hash); } catch (e) { } },
+    mirror: function () { if (!on || !fw) return; try { history.replaceState(history.state, "", addr(OTHER) + fw.location.hash); } catch (e) { } },
     childReady: function () {
       childOK = true;
       try { if (want && fw.__scTab) { fw.__scTab.view(want); } } catch (e) { } want = null;
