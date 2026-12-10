@@ -232,7 +232,7 @@ function hook() {
 }
 hook();
 var here = widOf(pageFilm());
-if (here && /cassette\.html/.test(location.pathname)) L.ready(function () { css(); check(here); });
+if (here && /(^|\/)cassette(\.html)?$/.test(location.pathname)) L.ready(function () { css(); check(here); });
 D.addEventListener("visibilitychange", function () { if (!D.hidden && here && last && (WAIT[last.status] || last.status === "waiting_introspect" || last.status === "waiting_phone" || last.later)) check(here); });
 W.ScenapseLiveAI = { reelData: reelData, check: check, overdub: overdub, tag: tag };
 })(window);

@@ -27,7 +27,7 @@ from typing import Annotated, Literal, Optional
 
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -1177,6 +1177,37 @@ profile_api.register(app)
 # film lines are kept here (history_api.py, Dec 9 2026).
 import history_api  # noqa: E402
 history_api.register(app)
+
+# Clean page addresses (Dec 9 2026): /room, /house, /cassette and /tests serve the page files, and the old
+# .html addresses forward to them. The query is kept here; the browser keeps the #part by itself. The links
+# inside the pages still say room.html and so on, because the phone apps open the same files from their own
+# bundle, where only the file names exist.
+CLEAN_PAGES = ("room", "house", "cassette", "tests")
+
+
+def _clean_page(name: str):
+    def page():
+        p = LANDING_DIR / (name + ".html")
+        if not p.is_file():
+            raise HTTPException(404, "not found")
+        return FileResponse(p, media_type="text/html")
+    return page
+
+
+def _old_page(target: str):
+    def old(request: Request):
+        q = request.url.query
+        return RedirectResponse(target + ("?" + q if q else ""), status_code=301)
+    return old
+
+
+for _n in CLEAN_PAGES:
+    app.add_api_route("/" + _n, _clean_page(_n), methods=["GET", "HEAD"], name="page_" + _n)
+    app.add_api_route("/" + _n + ".html", _old_page("/" + _n), methods=["GET", "HEAD"], name="old_" + _n)
+app.add_api_route("/index.html", _old_page("/"), methods=["GET", "HEAD"], name="old_index")
+# /signin and /signup are the landing with the ticket or the counter already open (the page reads the address).
+for _n in ("signin", "signup"):
+    app.add_api_route("/" + _n, landing, methods=["GET", "HEAD"], response_class=HTMLResponse, name="page_" + _n)
 
 # Everything else in the landing folder (room.html, posters, sound) is served as is.
 if LANDING_DIR.exists():

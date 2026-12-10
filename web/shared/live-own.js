@@ -14,7 +14,7 @@
 var D = W.document, L = W.ScenapseLive, R = D.documentElement;
 if (!L || !L.signed) return;
 R.classList.add("lo-signed");
-var PAGE = /(^|\/)house\.html$/.test(location.pathname) ? "house" : /(^|\/)cassette\.html$/.test(location.pathname) ? "cassette" : "room";
+var PAGE = /(^|\/)house(\.html)?$/.test(location.pathname) ? "house" : /(^|\/)cassette(\.html)?$/.test(location.pathname) ? "cassette" : "room";
 var HAND = !W.matchMedia("(min-width:861px) and (hover:hover)").matches;   /* a phone or tablet in the hand */
 function $(id) { return D.getElementById(id); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
