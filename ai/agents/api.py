@@ -12,20 +12,26 @@ import voice_gate as V
 VERSION='ai-core/2'
 class AIError(Exception):
     """A model provider failed. code: 'no_credit' (do not retry until topped up), 'rate_limited' or 'timeout' (retry later), 'provider' (anything else)."""
-    def __init__(s,code,detail): super().__init__(f'{code}: {detail}'); s.code=code; s.detail=detail
+    def __init__(s,code,detail): super().__init__(f'{code}: {detail}'); s.code=code; s.detail=detail; s.usage=None
 def _code(e):
     t=(type(e).__name__+' '+str(e)).lower()
-    if 'credit' in t or 'billing' in t or '402' in t or 'quota' in t: return 'no_credit'
-    if '429' in t or 'ratelimit' in t: return 'rate_limited'
+    # OpenAI says "insufficient_quota" when the account is empty; Gemini says 402 when prepaid credit is gone. A bare "quota" or
+    # RESOURCE_EXHAUSTED (Gemini's per-minute limit) is a rate limit: retry later, do not pause every AI job for ten minutes.
+    if 'insufficient_quota' in t or 'credit' in t or 'billing' in t or '402' in t or 'prepayment' in t: return 'no_credit'
+    if '429' in t or 'ratelimit' in t or 'rate limit' in t or 'resource_exhausted' in t or 'quota' in t: return 'rate_limited'
     if 'timeout' in t or 'timed out' in t: return 'timeout'
     return 'provider'
 def _call(binders,fn):
+    spent=[]
     def run():
         for b,v in binders: b(v)
-        tally=usage.start(); t0=time.time(); out=V.unfence_all(fn()); out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally)); return out
+        tally=usage.start(); spent.append(tally); t0=time.time(); out=V.unfence_all(fn()); out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally)); return out
     try: return contextvars.copy_context().run(run)        # bindings never leak out of the call
     except (ValueError,KeyError,RuntimeError): raise
-    except Exception as e: raise AIError(_code(e),str(e)[:200]) from None
+    except Exception as e:
+        err=AIError(_code(e),str(e)[:200])
+        err.usage=usage.summary(spent[0]) if spent else None   # tokens paid for before the failure still count against the day's ceiling
+        raise err from None
 def models():
     """Which model each role uses right now (after environment overrides)."""
     return dict(reelview={r:':'.join(R.model_for('reelview',r,R.CFG[r])) for r in('analyst','writer','checker')},
@@ -37,7 +43,7 @@ def run_reelview(watch:dict,targets:list,readings:dict=None)->dict:
         o=R.graph.invoke(dict(targets=targets,trace=[],**(dict(readings=readings) if readings else {})),{"recursion_limit":40}); slot={t['id']:t['slot'] for t in targets}
         card=lambda i,l: dict(id=i,slot=slot.get(i),line=l.get('line'),stat=l.get('stat'),unit=l.get('unit'),footing=l.get('footing'),proof=l.get('proof') or [],
                               overdub=l.get('footing') in('seen','mixed','unclear'))     # a guessed line invites the viewer's Overdub
-        missing=[t['id'] for t in targets if t['id'] not in o['lines']]
+        missing=[t['id'] for t in targets if t['id'] not in o['lines'] and t['id'] not in o['issues']]      # a missing line is already in issues ('no line written'): list it once
         return dict(shown=[card(i,l) for i,l in o['lines'].items() if i not in o['issues']],
                     withheld=[dict(id=i,slot=slot.get(i),why=o['issues'][i],draft=(o['lines'].get(i) or {}).get('line')) for i in o['issues']]+[dict(id=i,slot=slot.get(i),why=['no line came back']) for i in missing],
                     rewrites=o.get('round'),readings=o.get('readings'))

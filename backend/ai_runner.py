@@ -31,6 +31,27 @@ PAUSE_S = 600
 SCAN_S = 60                     # how often the scans look for work nobody asked for yet (a film that needs its scene map)
 
 
+def add_usage(old: Optional[str], new: Optional[dict]) -> Optional[str]:
+    """Add one try's usage to what the job already spent (a job may be tried three times; every try is paid for)."""
+    if not new:
+        return old
+    try:
+        tot = json.loads(old) if old else {}
+    except ValueError:
+        tot = {}
+    by = tot.setdefault("by_model", {})
+    for m, v in (new.get("by_model") or {}).items():
+        t = by.setdefault(m, {})
+        for k in ("calls", "input_tokens", "output_tokens", "usd"):
+            t[k] = round((t.get(k) or 0) + (v.get(k) or 0), 5)
+        if v.get("estimated"):
+            t["estimated"] = True
+    tot["calls"] = sum(v.get("calls") or 0 for v in by.values())
+    tot["usd_total"] = round(sum(v.get("usd") or 0 for v in by.values()), 4)
+    tot["tries_paid"] = (tot.get("tries_paid") or 0) + 1
+    return S.jdump(tot)
+
+
 def keys_present() -> bool:
     return bool(os.environ.get("OPENAI_API_KEY")) and bool(os.environ.get("GEMINI_API_KEY"))
 
@@ -198,7 +219,7 @@ class Runner:
                 u = res.get("usage")                 # tokens and known dollars, per model (agents usage.py)
                 with core.db() as con:               # the paid-for result is marked done first, in its own transaction
                     con.execute("update ai_jobs set status='done', finished_ms=?, ms=?, usage=? where id=?",
-                                (core.now_ms(), took, S.jdump(u) if u else None, jid))
+                                (core.now_ms(), took, add_usage(job["usage"], u), jid))
                 h = self.handlers.get(job["kind"])
                 if h:
                     try:
@@ -216,6 +237,9 @@ class Runner:
                             log.exception("ai job %s: failure handler failed too", jid)
             else:
                 code, err = msg.get("code") or "provider", (msg.get("error") or "")[:500]
+                if msg.get("usage"):                 # a failed try is still paid for: count it before any retry
+                    with core.db() as con:
+                        con.execute("update ai_jobs set usage=? where id=?", (add_usage(job["usage"], msg.get("usage")), jid))
                 log.warning("ai job %s (%s) failed: %s %s", jid, job["kind"], code, err[:200])
                 if code == "no_credit":
                     self.paused_until, self.pause_why = time.time() + PAUSE_S, "no_credit"

@@ -28,6 +28,17 @@ jobs:
           python-version: "3.13"
       - name: Code loads
         run: python -m compileall -q ai
+      - name: Install agent libraries
+        run: pip install -r backend/requirements-ai.txt
+      - name: Offline agent tests (stand-in model, no keys, no cost)
+        env:
+          SCENAPSE_AI_FAKE: "1"
+        run: |
+          cd ai/agents
+          python test_api.py
+          python test_fence.py
+          python test_faults.py
+          python test_grounding.py
       - name: Model run (manual only)
         if: github.event_name == 'workflow_dispatch' && inputs.model != ''
         env:

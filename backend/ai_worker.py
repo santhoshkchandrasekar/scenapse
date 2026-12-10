@@ -80,7 +80,8 @@ def main() -> int:
         try:
             send({"id": jid, "ok": True, "result": fn(**fit(fn, msg.get("args") or {}))})
         except AIError as e:
-            send({"id": jid, "ok": False, "code": getattr(e, "code", None) or "provider", "error": str(e)[:500]})
+            send({"id": jid, "ok": False, "code": getattr(e, "code", None) or "provider", "error": str(e)[:500],
+                  "usage": getattr(e, "usage", None)})      # what the failed try spent, so the dollar ceiling sees it
         except (ValueError, KeyError, TypeError) as e:
             traceback.print_exc()
             send({"id": jid, "ok": False, "code": "bad_input", "error": f"{type(e).__name__}: {e}"[:500]})
