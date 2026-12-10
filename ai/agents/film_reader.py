@@ -56,6 +56,7 @@ Return JSON only: {"scenes":[{"id","label","ref","film_side","same_as_previous"}
 - film_side: one sentence, at most 22 words, on what happens, using only what the lines establish: who speaks if a name is said, what is said, asked, decided, revealed. Never describe action, looks, music, camera or setting unless a line states it. If the lines do not make clear what is happening, say what is talked about and nothing more.
 - same_as_previous: true only when this run plainly continues the same conversation as the one before it.
 - Use the names the dialogue uses. Never use what you may know about this film from elsewhere. No dashes."""
+REDO="""Your description of one scene was sent back. Rewrite only film_side so the objection is met: say less rather than guess. Return JSON only: {"film_side": one sentence}."""
 CHECK="""You check a scene description written from subtitles alone. You get the lines spoken and the description. Return JSON only: {"verdict":"pass"|"revise","objection": one sentence or null}. Send it back if it states anything the lines do not establish (an action, a place, a look, a person not named in the lines, an event from elsewhere in the film), or if it misstates what is said. Otherwise pass."""
 ARCS="""You get a film's scenes in order (id, start time, name, what happens, from the dialogue alone). Say where each new arc of the story begins: an arc is a major movement of the story (a setup, a confrontation, a resolution), and it turns where the situation changes for good, not at an even share of the running time. Three arcs is common; use two, four or five if the story has them. Never use what you may know about this film from elsewhere.
 Return JSON only: {"arc_starts":[scene ids, the first scene of each arc, in film order; the first id must be the film's first scene],"why":[one short reason per arc start]}"""
@@ -102,14 +103,22 @@ def read_film(srt_text,title,runtime_min=None,check=True):
         def one(b):
             s=named.get(b['id'])
             if not s: return dict(id=b['id'],why='no description came back')
-            iss=None
-            if re.search(r'[—–]|--',json.dumps(s,ensure_ascii=False)): iss='code: dash'
-            elif len((s.get('film_side') or '').split())>26: iss='code: description too long'
-            else:
+            def check(s):
+                if re.search(r'[—–]|--',json.dumps(s,ensure_ascii=False)): return 'code: dash',False
+                if len((s.get('film_side') or '').split())>26: return 'code: description too long',True
                 try:
-                    v=R.pj(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=_film(b['cues']),description=s.get('film_side'),label=s.get('label'))))]))) or {}
-                    if v.get('verdict')=='revise': iss='second reader: '+str(v.get('objection'))
-                except Exception as e: iss='unchecked: second reader unreachable'
+                    ok,code,why=R.verdict(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=_film(b['cues']),description=s.get('film_side'),label=s.get('label'))))])))
+                    return (None,False) if ok else ('second reader: '+str(why),code!='unreadable')
+                except Exception: return 'unchecked: second reader unreachable',False
+            iss,fixable=check(s)
+            if iss and fixable:            # one rewrite against the objection, then checked again (audit Dec 10: without it, 8 of 8 drill scenes were left blank)
+                try:
+                    d=R.pj(R.text(R.llm('reader','filmreader',MODELS['reader']).invoke([SystemMessage(READ+"\n\n"+REDO),HumanMessage(json.dumps(dict(lines=_film(b['cues']),your_description=s.get('film_side'),sent_back_because=iss)))]))) or {}
+                    if isinstance(d.get('film_side'),str) and d['film_side'].strip():
+                        s2=dict(s,film_side=d['film_side'].strip()); iss2,_=check(s2)
+                        if not iss2: s.update(film_side=s2['film_side']); iss=None
+                        else: iss=iss2
+                except Exception: pass
             if iss:
                 was=s.get('film_side'); s['film_side']=None; return dict(id=b['id'],why=iss,was=was)
         import contextvars

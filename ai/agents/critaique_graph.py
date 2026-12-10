@@ -83,14 +83,16 @@ def review(st):
     if re.search(r"\b(I|I'm|we|me|my|our)\b",R.nq(line)): iss.append('code: first person')
     if re.search(r'percent|%|bpm|beats per',str(o.get('stat'))+' '+str(o.get('unit')),re.I): iss.append('code: the tag must be a duration, a count or a film-clock time')
     iss+=['code: '+x for x in V.check_tag(o.get('stat'),o.get('unit'))]
+    g=R.grounded_stat(o.get('stat'),o.get('proof') or []) if o.get('action')!='decline' else None
+    if g and o.get('stat') and str(o.get('stat')).strip()!=str(W.get('viewer_watches_total')): iss.append('code: stat not in the data: '+g)
     if o.get('action')=='decline' and o.get('proof'): iss.append('code: proof must be empty on a decline')
     if o.get('action')!='decline' and not o.get('proof'): iss.append('code: an answer needs proof scene ids')
     for q in re.findall(r'"([^"]+)"',line):
         if q.strip(' .,').lower() not in ' '.join(x['text'] for x in W['spoken']).lower(): iss.append(f'code: quoted words the viewer did not say: "{q}"')
     facts=dict(rack=json.loads(rack_status.invoke({})),scenes=[SC[p] for p in (o.get('proof') or []) if p in SC],events=W['events'],viewer_words=W['spoken'])
     try:
-        v=R.pj(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=st['q'],answer=o,facts=facts)))]))) or {}
-        if v.get('verdict')=='revise': iss.append('second reader: '+str(v.get('objection')))
+        ok,_,why=R.verdict(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=st['q'],answer=o,facts=facts)))])))
+        if not ok: iss.append('second reader: '+str(why))
     except Exception as e: iss.append('unchecked: second reader unreachable '+str(e)[:80])
     return dict(issues=iss)
 def bump(st): return dict(round=st['round']+1)

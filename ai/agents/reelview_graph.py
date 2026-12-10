@@ -47,6 +47,15 @@ def pj(t):
     m=re.search(r'\{.*\}',t or '',re.S)
     try: return json.loads(m.group(0)) if m else None
     except Exception: return None
+def verdict(t):
+    """Read a second reader's reply. FAIL CLOSED: only an explicit {"verdict":"pass"} clears a line. An empty, cut-off or prose reply,
+    an unknown verdict or two conflicting objects is not a pass. Returns (cleared, code, objection)."""
+    v=pj(t)
+    if not isinstance(v,dict) or not isinstance(v.get('verdict'),str): return False,'unreadable','the second reader gave no readable verdict, so this is not cleared: '+repr((t or '')[:80])
+    w=v['verdict'].strip().lower()
+    if w=='pass': return True,None,None
+    if w=='revise': return False,v.get('code'),v.get('objection') or 'sent back without a reason'
+    return False,'unreadable',f'the second reader answered "{v["verdict"][:20]}", which is not pass or revise, so this is not cleared'
 def secs(t):
     p=[int(x) for x in t.split(':')]; return p[0]*3600+p[1]*60+p[2] if len(p)==3 else p[0]*60+p[1]
 def dur(n): return f"{n//60} min {n%60} s" if n>=60 and n%60 else (f"{n//60} min" if n>=60 else f"{n} s")
@@ -132,6 +141,37 @@ HEDGE=V.HEDGES
 VERB=V.VERBS
 def nq(l): return re.sub(r'"[^"]*"','',l or '')
 def words(s): return len(re.findall(r"[\w'’]+",s or ''))
+def _clock_s(t):
+    try: return secs(t)
+    except Exception: return None
+def grounded_stat(stat,ids):
+    """Is the tag's number one the cited scenes really carry? Returns None if grounded, else the reason.
+    A duration must be the length of a cited scene or of a run of cited scenes back to back (rounded the way the tag is written);
+    a film-clock time must be where a cited scene starts or ends or a timed event inside one; a count must be no more than the
+    places cited, the events in them, or the Watches on the Rack. Anything else is a number the record does not hold."""
+    if stat in (None,''): return None
+    st=str(stat).strip().lower(); ids=[i for i in ids if i in SC]
+    if not ids: return 'the tag has a number but the line cites no scene of this Watch'
+    order=[i for i in ORDER if i in ids]
+    if re.fullmatch(r'\d{1,2}:\d{2}(:\d{2})?',st):
+        t=_clock_s(st); marks={_clock_s(SC[i][k]) for i in order for k in ('t0','t1')}|{_clock_s(e['t']) for e in W['events'] if e.get('scene') in ids}
+        return None if any(m is not None and abs(m-t)<=2 for m in marks) else f'film-clock time {stat} is not where a cited scene starts or ends, nor a timed event in one'
+    m=re.fullmatch(r'(?:(\d+)\s*(?:h|hr|hours?)\s*)?(?:(\d+)\s*(?:min|mins|minutes?)\s*)?(?:(\d+)\s*(?:s|sec|secs|seconds?))?',st)
+    if m and any(m.groups()):
+        h,mi,se=(int(x or 0) for x in m.groups()); t=h*3600+mi*60+se
+        pos={i:ORDER.index(i) for i in order}; runs=set()
+        for a in range(len(order)):
+            tot=0
+            for b in range(a,len(order)):
+                if b>a and pos[order[b]]!=pos[order[b-1]]+1: break
+                tot+=SC[order[b]]['secs']; runs.add(tot)
+        tol=2 if m.group(3) else 30        # "7 min" is a rounded duration; "6 min 10 s" is exact
+        return None if any(abs(r-t)<=tol for r in runs) else f'duration {stat} is not the length of a cited scene or of cited scenes back to back'
+    m=re.fullmatch(r'(\d+)(\s+[a-z ]+)?',st)
+    if m:
+        n=int(m.group(1)); ev=sum(1 for e in W['events'] if e.get('scene') in ids)
+        return None if 1<=n<=max(len(ids),ev,W.get('viewer_watches_total') or 1) else f'count {stat} is more than the places, events or Watches the line cites'
+    return f'tag {stat} is not a duration, a count or a film-clock time'
 def code_gate(targets,lines):
     iss=collections.defaultdict(list); L={l['id']:l for l in lines}
     spoken=' '.join(q['text'] for q in W['spoken'])
@@ -151,7 +191,8 @@ def code_gate(targets,lines):
         for q in re.findall(r'"([^"]+)"',s):
             if q.strip(' .,').lower() not in spoken.lower(): iss[t['id']].append(f'quoted words not said by the viewer: "{q}"')
         if re.search(r'percent|%|bpm|beats per',(str(l.get('stat') or '')+' '+str(l.get('unit') or '')),re.I): iss[t['id']].append('the tag must be a duration, a count or a time on the film clock: no percent and no pulse rate')
-        if l.get('stat') and not any(str(n) in json.dumps(W.cur()) for n in re.findall(r'\d+',l['stat'])): iss[t['id']].append(f"stat not in the data: {l['stat']}")
+        g=grounded_stat(l.get('stat'),list(l.get('proof') or [])+[x['id'] for x in t.get('scenes') or []])
+        if g: iss[t['id']].append('stat not in the data: '+g)
         iss[t['id']]+=[x for x in V.check_tag(l.get('stat'),l.get('unit')) if x not in iss[t['id']]]
         iss[t['id']]+=V.check_injection(s+' '+str(l.get('unit') or ''))
         if t['slot']=='beat_view_quoted' and '"' in V._norm_quotes(s): iss[t['id']].append('a quoted Beat View carries no quote marks: the page prints their words beside it; say what the film did there')
@@ -209,8 +250,9 @@ def review(st:S):
         ev=dict(slot=T[i]['slot'],line=l,scenes=[SC[p] for p in ids],events=[e for e in W['events'] if e['scene'] in ids],viewer_words=[q for q in W['spoken'] if q.get('scene') in ids or set(ids)&set(q.get('span') or [])],watches_on_rack=W['viewer_watches_total'],reading=st['readings'].get(i))
         jobs.append((i,ev))
     def read(ev):
-        try: return pj(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))]))) or {}
+        try: ok,code,why=verdict(text(ck.invoke([SystemMessage(CHECKER),HumanMessage(json.dumps(ev))])))
         except Exception as e: return {'verdict':'revise','code':'unchecked','objection':'the second reader could not be reached, so this line is not cleared: '+str(e)[:120]}
+        return {'verdict':'pass'} if ok else {'verdict':'revise','code':code,'objection':why}
     if jobs:
         with ThreadPoolExecutor(max_workers=min(8,len(jobs))) as ex: out=list(ex.map(read,[ev for _,ev in jobs]))
         for (i,ev),v in zip(jobs,out):

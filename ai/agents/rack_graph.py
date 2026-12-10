@@ -91,8 +91,8 @@ def review(st):
     if o.get('action') in('answer','partial') and not o.get('evidence'): iss.append('code: an answer needs evidence cards')
     facts=dict(sources=json.loads(sources.invoke({})),history=K.ledger(),splices=[K.splice_marks(f) for f in K.SPLICES],sync_with=K.sync_counts())
     try:
-        v=R.pj(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=st['q'],answer=o,facts=facts)))]))) or {}
-        if v.get('verdict')=='revise': iss.append('second reader: '+str(v.get('objection')))
+        ok,_,why=R.verdict(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=st['q'],answer=o,facts=facts)))])))
+        if not ok: iss.append('second reader: '+str(why))
     except Exception as e: iss.append('unchecked: second reader unreachable '+str(e)[:80])
     return dict(issues=iss)
 g=StateGraph(S)
@@ -125,8 +125,8 @@ def write(kind,facts,shape,extra=''):
             if m: iss.append(f'code: a SpliceCast question may not say or hint what someone did: "{m.group(0)}" (in: {sq.get("question")})')
         if not iss:
             try:
-                v=R.pj(R.text(llm('reader').invoke([SystemMessage("You are the second reader. You get lines written for a film-watching app and the facts they must rest on. Return JSON only: {\"verdict\":\"pass\"|\"revise\",\"objection\": one sentence or null}. Send back if any film, scene, name, count or time is not in the facts; a detail of a film is invented; a feeling or a why is stated that nobody said; a person is labelled, advised or scored; a question meant for one person could embarrass or single them out as wrong. Otherwise pass."),HumanMessage(json.dumps(dict(lines=out,facts=facts)))]))) or {}
-                if v.get('verdict')=='revise': iss=['second reader: '+str(v.get('objection'))]
+                v=R.verdict(R.text(llm('reader').invoke([SystemMessage("You are the second reader. You get lines written for a film-watching app and the facts they must rest on. Return JSON only: {\"verdict\":\"pass\"|\"revise\",\"objection\": one sentence or null}. Send back if any film, scene, name, count or time is not in the facts; a detail of a film is invented; a feeling or a why is stated that nobody said; a person is labelled, advised or scored; a question meant for one person could embarrass or single them out as wrong. Otherwise pass."),HumanMessage(json.dumps(dict(lines=out,facts=facts)))])))
+                if not v[0]: iss=['second reader: '+str(v[2])]
             except Exception as e: iss=['unchecked: second reader unreachable']
         if not iss: break
     return dict(out=out,open_issues=iss,rounds=r+1)

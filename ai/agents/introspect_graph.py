@@ -73,8 +73,8 @@ def review(st):
     iss=['code: '+i for i in V.check_question(q,asked=[t.get('q') or '' for t in st.get('turns') or []])]      # one gate, shared with the server
     if not iss:
         try:
-            v=R.pj(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=q,said_so_far=st['turns'],place=st['target'])))]))) or {}
-            if v.get('verdict')=='revise': iss.append('second reader: '+str(v.get('objection')))
+            ok,_,why=R.verdict(R.text(llm('reader').invoke([SystemMessage(READER),HumanMessage(json.dumps(dict(question=q,said_so_far=st['turns'],place=st['target'])))])))
+            if not ok: iss.append('second reader: '+str(why))
         except Exception: iss.append('unchecked: second reader unreachable')
     return dict(issues=iss)
 g=StateGraph(S)
