@@ -85,3 +85,24 @@ def test_extension_zip_still_downloads():
     os.environ["SCENAPSE_EXTENSION"] = str(ext)
     r = make().get("/download/extension.zip")
     assert r.status_code == 200 and r.content[:2] == b"PK"
+
+
+def test_app_latest_is_empty_without_a_file():
+    r = make().get("/api/app/latest")
+    assert r.status_code == 200 and r.json() == {}
+    assert "max-age=300" in r.headers["cache-control"]
+
+
+def test_app_latest_passes_on_android_and_ios_only():
+    d = Path(tempfile.mkdtemp(prefix="dl-"))
+    (d / "latest.json").write_text('{"android": {"version_code": 2026121006, "version_name": "2026.12.10", "url": "/download/scenapse.apk"},'
+                                   ' "ios": {"build": 2026121006, "version": "2026.12.10", "url": "/get/ios"}, "other": {"x": 1}}')
+    j = make(downloads=d).get("/api/app/latest").json()
+    assert set(j) == {"android", "ios"} and j["android"]["version_code"] == 2026121006 and j["ios"]["url"] == "/get/ios"
+
+
+def test_app_latest_survives_a_broken_file():
+    d = Path(tempfile.mkdtemp(prefix="dl-"))
+    (d / "latest.json").write_text("{not json")
+    r = make(downloads=d).get("/api/app/latest")
+    assert r.status_code == 200 and r.json() == {}

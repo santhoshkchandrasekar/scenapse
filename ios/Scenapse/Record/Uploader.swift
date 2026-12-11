@@ -21,6 +21,27 @@ final class Uploader {
 
     struct Creds { let server: String; let token: String }
 
+    /// The server held a chunk back because the viewer has not finished the consent step (403 "consent_needed",
+    /// only once enforcement is on). The chunks stay waiting on the phone; the page shows the step, then they go up.
+    static var consentHeld = false
+    static let consentCode = 4031
+
+    /// Forgets the sign-in only (a sign-out the viewer chose). Chunks that are still waiting stay.
+    static func forgetSignIn() {
+        Keychain.set(nil, for: "token")
+        Keychain.set(nil, for: "server")
+        consentHeld = false
+    }
+
+    /// Forgets the sign-in and every chunk still waiting (after a 401: password reset or account deleted, so
+    /// those chunks can never be sent).
+    static func forget() {
+        Keychain.set(nil, for: "token")
+        Keychain.set(nil, for: "server")
+        consentHeld = false
+        for f in ChunkStore.pending + ChunkStore.rejected { try? FileManager.default.removeItem(at: f) }
+    }
+
     static var creds: Creds? {
         guard let s = Keychain.get("server"), let t = Keychain.get("token"), !s.isEmpty, !t.isEmpty else { return nil }
         return Creds(server: s, token: t)
@@ -51,7 +72,10 @@ final class Uploader {
             }
             let code = post(c, file: f, name: n, watchId: n.watchId)
             if code == 200 {
-                try? FileManager.default.removeItem(at: f); sent += 1; err = ""
+                try? FileManager.default.removeItem(at: f); sent += 1; err = ""; Uploader.consentHeld = false
+            } else if code == Uploader.consentCode {
+                Uploader.consentHeld = true
+                err = "Finish setting up on Scenapse to send this recording. It is kept on the phone."; break
             } else if code == 401 {
                 err = "Signed out. Sign in again; your recording is kept on the phone."; break
             } else if code >= 400 && code < 500 && code != 408 && code != 429 {
@@ -77,7 +101,7 @@ final class Uploader {
             guard let n = ChunkStore.Name(fileName: f.lastPathComponent) else { continue }
             let code = post(c, file: f, name: n, watchId: -1)
             if code == 200 { try? FileManager.default.removeItem(at: f); sent += 1 }
-            else if code == 401 || code <= 0 || code >= 500 || code == 408 || code == 429 { break }
+            else if code == 401 || code == Uploader.consentCode || code <= 0 || code >= 500 || code == 408 || code == 429 { break }
         }
         return sent
     }
@@ -114,7 +138,11 @@ final class Uploader {
         r.httpMethod = "POST"
         r.setValue("Bearer " + c.token, forHTTPHeaderField: "Authorization")
         r.setValue("multipart/form-data; boundary=" + b, forHTTPHeaderField: "Content-Type")
-        return Uploader.send(session, r, body: body).code
+        let res = Uploader.send(session, r, body: body)
+        if res.code == 403, let d = res.data, let t = String(data: d, encoding: .utf8), t.contains("consent_needed") {
+            return Uploader.consentCode
+        }
+        return res.code
     }
 
     /// Blocking request for use on a background queue. Returns (status, body); status 0 = no answer.

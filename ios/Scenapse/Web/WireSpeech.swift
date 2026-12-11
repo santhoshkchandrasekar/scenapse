@@ -20,6 +20,8 @@ final class WireSpeech {
     private var lastText = ""
     private var delivered = false
     private var session = 0          // so a late callback from an earlier hold never ends the current one
+    private var asked = 0            // bumps on every start, stop and abort: a start still waiting on a permission
+                                     // question is dropped if the page let go meanwhile, so the mic never opens unheard
 
     func available() -> [String: Any] {
         let r = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
@@ -29,16 +31,25 @@ final class WireSpeech {
     }
 
     func start(lang: String) async {
+        asked += 1
+        let me = asked
         // First use: the two one-time questions (microphone, then speech recognition).
         let micOK = await AVAudioApplication.requestRecordPermission()
+        guard me == asked else { return }   // let go (stop or abort) while the question was up: the page already had "end"
         guard micOK else { fail("not-allowed", "Microphone not allowed. Turn it on in Settings, Scenapse."); return }
         let speechOK = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }
+        guard me == asked else { return }
         guard speechOK else { fail("not-allowed", "Speech recognition not allowed. Turn it on in Settings, Scenapse."); return }
 
-        guard let rec = SFSpeechRecognizer(locale: Locale(identifier: lang.isEmpty ? "en-US" : lang)) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
-              rec.isAvailable, rec.supportsOnDeviceRecognition else {
+        // The page asks for the phone's own language (for example en-IN). If that one can't run on the phone
+        // itself, fall back to US English rather than fail.
+        func onPhone(_ id: String) -> SFSpeechRecognizer? {
+            guard let r = SFSpeechRecognizer(locale: Locale(identifier: id)), r.isAvailable, r.supportsOnDeviceRecognition else { return nil }
+            return r
+        }
+        guard let rec = onPhone(lang.isEmpty ? "en-US" : lang) ?? onPhone("en-US") else {
             fail("unavailable", "This iPhone can't recognise speech on the phone itself. You can type instead.")
             return
         }
@@ -59,6 +70,13 @@ final class WireSpeech {
             try audio.setActive(true, options: .notifyOthersOnDeactivation)
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
+            // No usable input (the Simulator without a Mac mic, or another app holding it): installTap would
+            // stop the app with an exception, so say so instead.
+            guard format.sampleRate > 0, format.channelCount > 0 else {
+                try? audio.setActive(false, options: .notifyOthersOnDeactivation)
+                fail("audio-capture", "No microphone is available right now. You can type instead.")
+                return
+            }
             input.removeTap(onBus: 0)
             input.installTap(onBus: 0, bufferSize: 1024, format: format, block: WireSpeech.tap(req))
             engine.prepare()
@@ -91,7 +109,7 @@ final class WireSpeech {
 
     /// Let go: stop listening and deliver what was heard.
     func stop() {
-        guard request != nil else { emit?("end", [:]); return }
+        guard request != nil else { asked += 1; emit?("end", [:]); return }
         engine.stop()
         engine.inputNode.removeTap(onBus: 0)
         request?.endAudio()
@@ -104,6 +122,7 @@ final class WireSpeech {
     }
 
     func abort() {
+        asked += 1
         task?.cancel()
         release()
         emit?("end", [:])

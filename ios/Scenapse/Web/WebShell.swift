@@ -12,6 +12,8 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     private var pocketPending = false
     @Published private(set) var lights = false
     @Published private(set) var status = WireStatus()
+    /// A Scenapse server page (Account and data, Privacy, Terms, Help, Reset password) shown in a sheet over the app.
+    @Published var serverPage: ServerPage?
 
     let bridge = WireBridge()
     private(set) lazy var webView: WKWebView = makeWebView()
@@ -28,6 +30,28 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(recorderChanged), name: Recorder.changed, object: nil)
         nc.addObserver(self, selector: #selector(textSizeChanged), name: UIContentSizeCategory.didChangeNotification, object: nil)
+        nc.addObserver(self, selector: #selector(wentAway), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(cameBack), name: UIApplication.willEnterForegroundNotification, object: nil)
+        LiveUpdate.shared.checkSoon(force: true)
+    }
+
+    // MARK: live screen updates (LiveUpdate in AppSchemeHandler.swift)
+
+    private var awaySince: Date?
+
+    @objc private func wentAway() { awaySince = Date() }
+
+    /// Back after 2+ minutes away: newer screens that were staged meanwhile switch in (never while recording),
+    /// the same rule as the Android app. Then look for newer ones (at most every 6 hours).
+    @objc private func cameBack() {
+        let away = awaySince.map { Date().timeIntervalSince($0) } ?? 0
+        awaySince = nil
+        if away >= 120, !recording, LiveUpdate.shared.adoptStaged() { webView.reload() }
+        LiveUpdate.shared.checkSoon()
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if webView.url?.scheme == AppSchemeHandler.scheme { LiveUpdate.shared.markGood() }
     }
 
     private func makeWebView() -> WKWebView {
@@ -38,6 +62,9 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.dataDetectorTypes = []
         let ucc = cfg.userContentController
         ucc.addUserScript(WKUserScript(source: WireShim.source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // What "Report a bug" (shared/bugreport.js) cannot see from inside the page: the iPhone model, iOS version and
+        // which app and screens build this is. Our own pages only, frames included (the welcome's framed landing).
+        ucc.addUserScript(WKUserScript(source: AppModel.bugInfoScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false))
         ucc.add(bridge, name: "wire")
 
         let wv = WKWebView(frame: .zero, configuration: cfg)
@@ -145,6 +172,33 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
 
     func endWatch() { Recorder.shared.stop() }
 
+    // MARK: bug reports
+
+    static func bugInfoScript() -> String {
+        var u = utsname()
+        uname(&u)
+        let machine = withUnsafeBytes(of: &u.machine) { raw in
+            String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
+        }
+        let info = Bundle.main.infoDictionary ?? [:]
+        let app = "app \(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
+        // the screens in use: built in, or a live update (LiveUpdate.root); name line plus the bundle number
+        func line(_ f: String) -> String? {
+            (try? String(contentsOf: LiveUpdate.shared.root.appendingPathComponent(f), encoding: .utf8))?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let screens = [line("bundle-name.txt"), line("bundle-version.txt").map { "#" + $0 }].compactMap { $0 }.joined(separator: " ")
+        let screensOr = screens.isEmpty ? "unknown" : screens
+        let d: [String: String] = [
+            "device": machine.isEmpty ? UIDevice.current.model : "\(UIDevice.current.model) (\(machine))",   // e.g. iPhone (iPhone17,1)
+            "os": "iOS " + UIDevice.current.systemVersion,
+            "version": app + ", screens " + screensOr,
+            "surface": "ios",
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: d)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return "if(location.protocol==='scenapse:'){window.scBugInfo=Object.assign(\(json),window.scBugInfo||{});}"
+    }
+
     // MARK: deep links (scenapse://join/CODE from the Splice QR page)
 
     private var launchLink = ""
@@ -152,9 +206,27 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     /// A link the app was opened with. The page asks for it once it loads (takeLaunchLink), and a page
     /// that is already open hears it as the "link" event.
     func open(_ url: URL) {
-        guard url.scheme?.lowercased() == "scenapse", url.host?.lowercased() != "app" else { return }
+        guard url.scheme?.lowercased() == "scenapse" else { return }
+        if url.host?.lowercased() == "app" {
+            // scenapse://app/<page>: a server page sending the viewer back into the app (for example "Back to
+            // Scenapse" after a password reset). Close the sheet and show that page of the app.
+            serverPage = nil
+            var page = String(url.path.drop(while: { $0 == "/" }))
+            if page.isEmpty { page = "index.html" }
+            if let f = url.fragment, !f.isEmpty { page += "#" + f }
+            show(page)
+            return
+        }
         launchLink = url.absoluteString
         bridge.emit("link", ["url": launchLink])
+    }
+
+    /// Opens one of the app's own pages (a tapped REelVIEW or Splice notification). Only plain page names
+    /// such as "room.html" or "cassette.html#id", never another site.
+    func show(_ page: String) {
+        guard page.range(of: "^[a-z-]+\\.html([?#][A-Za-z0-9=&#_.-]*)?$", options: .regularExpression) != nil,
+              let url = URL(string: "scenapse://app/" + page) else { return }
+        webView.load(URLRequest(url: url))
     }
 
     func takeLaunchLink() -> String {
@@ -168,8 +240,15 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = navigationAction.request.url, let scheme = url.scheme?.lowercased() else { return .cancel }
         if scheme == AppSchemeHandler.scheme || scheme == "about" || scheme == "blob" || scheme == "data" { return .allow }
-        // embedded frames load in place; a page link to the web opens in Safari
+        // embedded frames load in place
         if let frame = navigationAction.targetFrame, !frame.isMainFrame { return .allow }
+        // the viewer's own Scenapse server pages open in a sheet over the app, with Done to come back;
+        // the app's page underneath stays as it was
+        if AppModel.isScenapseServer(url) {
+            serverPage = ServerPage(url: url)
+            return .cancel
+        }
+        // anything else on the web opens in Safari
         _ = await UIApplication.shared.open(url, options: [:])
         return .cancel
     }
@@ -178,13 +257,10 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = navigationAction.request.url {
             if url.scheme == AppSchemeHandler.scheme { webView.load(URLRequest(url: url)) }
+            else if AppModel.isScenapseServer(url) { serverPage = ServerPage(url: url) }
             else { UIApplication.shared.open(url) }
         }
         return nil
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        LiveUpdate.shared.markGood() // live web updates: this bundle loads, keep it
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

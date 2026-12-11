@@ -30,10 +30,11 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     /// Asks once for the HealthKit access the watch workout needs. Calls back on the main queue.
+    /// Heart rate is asked for only when the viewer agreed to pulse recording (consent before permission).
     func authorize(_ done: @escaping (Bool) -> Void) {
         guard HKHealthStore.isHealthDataAvailable() else { DispatchQueue.main.async { done(false) }; return }
         let share: Set<HKSampleType> = [HKObjectType.workoutType()]
-        let read: Set<HKObjectType> = [HKQuantityType(.heartRate)]
+        let read: Set<HKObjectType> = Consent.pulse ? [HKQuantityType(.heartRate)] : []
         health.requestAuthorization(toShare: share, read: read) { ok, _ in
             DispatchQueue.main.async { done(ok) }
         }
@@ -44,16 +45,18 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /// Shows the HealthKit sheet at most once per launch (iOS itself shows it only until it is answered).
     func authorizeOnce() {
         lock.lock(); let asked = askedHealth; askedHealth = true; lock.unlock()
-        if !asked { authorize { _ in } }
+        if !asked, Consent.pulse { authorize { _ in } }
     }
 
     func startWatch(take: String) {
         guard WCSession.isSupported() else { return }
         let s = WCSession.default
         guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { return }
-        let msg: [String: Any] = [WireLink.kind: WireLink.start, WireLink.take: take, WireLink.at: Date().timeIntervalSince1970]
+        let hr = Consent.pulse   // the watch reads pulse only with the viewer's pulse consent; otherwise wrist motion only
+        let msg: [String: Any] = [WireLink.kind: WireLink.start, WireLink.take: take, WireLink.at: Date().timeIntervalSince1970,
+                                  WireLink.hr: hr]
         try? s.updateApplicationContext([WireLink.kind: WireLink.state, WireLink.on: true, WireLink.take: take,
-                                         WireLink.at: Date().timeIntervalSince1970])
+                                         WireLink.at: Date().timeIntervalSince1970, WireLink.hr: hr])
         if s.isReachable { s.sendMessage(msg, replyHandler: nil, errorHandler: nil) }
         let cfg = HKWorkoutConfiguration()
         cfg.activityType = .other

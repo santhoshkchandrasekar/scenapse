@@ -7,8 +7,9 @@
 BUNDLE_PREFIX = app.scenapse.ios
 
 MARKETING_VERSION = 1.0
-CURRENT_PROJECT_VERSION = 1
+// The build number, a yyyymmddHH stamp (UTC) set each time a new zip is made. "Update available" compares it
+// with GET https://<SCENAPSE_HOST>/api/app/latest -> ios.build. The watch app shares it (Apple requires the same).
+CURRENT_PROJECT_VERSION = 2026121006
 
-// Host the app pulls newer screens from, without https:// (empty = live updates off).
-// Example: SCENAPSE_HOST = scenapse.fly.dev
-SCENAPSE_HOST =
+// The Scenapse host for live screen updates (/app-bundle/ios) and the update check. No https://. Empty = off.
+SCENAPSE_HOST = scenapse.fly.dev

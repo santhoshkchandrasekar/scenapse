@@ -145,6 +145,34 @@ public class WireRecorderPlugin extends Plugin {
     @PluginMethod
     public void status(PluginCall call) { call.resolve(snapshot()); }
 
+    /** Open an https page in the phone's default browser (Profile sheet: "Open Scenapse on the web"). */
+    @PluginMethod
+    public void openExternal(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null || !url.toLowerCase(java.util.Locale.ROOT).startsWith("https://")) { call.reject("https links only"); return; }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            i.addCategory(Intent.CATEGORY_BROWSABLE);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("No browser to open it"); }
+    }
+
+    /** For "Report a bug": the phone model, Android release and this app's version. */
+    @PluginMethod
+    public void appInfo(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("device", (Build.MANUFACTURER + " " + Build.MODEL).trim());
+        o.put("os", "Android " + Build.VERSION.RELEASE);
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            o.put("versionName", pi.versionName);
+            o.put("versionCode", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+        } catch (Exception e) { o.put("versionName", "?"); }
+        call.resolve(o);
+    }
+
     /** The consent choices, kept on the phone so the recorder honours them: { pulse }. */
     @PluginMethod
     public void setConsent(PluginCall call) {

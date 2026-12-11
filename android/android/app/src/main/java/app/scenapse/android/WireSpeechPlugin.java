@@ -33,6 +33,11 @@ public class WireSpeechPlugin extends Plugin {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private SpeechRecognizer sr;
+    // A start can wait on the microphone question. If the page lets go (stop or abort) before the mic opens, that
+    // start must not open it later with nobody listening: every start, stop and abort moves this counter on, and a
+    // start that finds it moved drops itself. (Same fix as iOS, Dec 9.)
+    private final java.util.concurrent.atomic.AtomicInteger gen = new java.util.concurrent.atomic.AtomicInteger();
+    private volatile boolean pending;
 
     @PluginMethod
     public void available(PluginCall call) {
@@ -44,6 +49,8 @@ public class WireSpeechPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
+        call.getData().put("gen", gen.incrementAndGet());
+        pending = true;
         if (getPermissionState("mic") != PermissionState.GRANTED) {
             // first use: ask; once allowed it starts listening straight away
             requestPermissionForAlias("mic", call, "afterMic");
@@ -54,7 +61,9 @@ public class WireSpeechPlugin extends Plugin {
 
     @PermissionCallback
     private void afterMic(PluginCall call) {
+        if (call.getInt("gen", -1) != gen.get()) { call.resolve(); return; }   // let go while the question was up
         if (getPermissionState("mic") == PermissionState.GRANTED) { begin(call); return; } // allowed: listen now
+        pending = false;
         JSObject e = new JSObject();
         e.put("code", "not-allowed");
         e.put("message", "Microphone not allowed.");
@@ -74,7 +83,10 @@ public class WireSpeechPlugin extends Plugin {
 
     private void begin(PluginCall call) {
         lang = cleanLang(call.getString("lang", "en-US"));
+        final int g = call.getInt("gen", -1);
         main.post(() -> {
+            if (g != gen.get()) { call.resolve(); return; }   // a stop or abort came first: stay closed
+            pending = false;
             if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
                 JSObject e = new JSObject();
                 e.put("code", "unavailable");
@@ -105,11 +117,16 @@ public class WireSpeechPlugin extends Plugin {
     /** Let go: finish and deliver what was heard. */
     @PluginMethod
     public void stop(PluginCall call) {
-        main.post(() -> { if (sr != null) sr.stopListening(); call.resolve(); });
+        main.post(() -> {
+            if (sr != null) sr.stopListening();
+            else if (pending) { gen.incrementAndGet(); pending = false; notifyListeners("end", new JSObject()); }   // let go before the mic opened
+            call.resolve();
+        });
     }
 
     @PluginMethod
     public void abort(PluginCall call) {
+        gen.incrementAndGet(); pending = false;
         main.post(() -> { release(); notifyListeners("end", new JSObject()); call.resolve(); });
     }
 

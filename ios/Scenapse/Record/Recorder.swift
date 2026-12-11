@@ -39,6 +39,8 @@ struct WireStatus {
     var storageFreeMb: Int64 = -1
     var keepAwake = ""       // "" | "mirror" | "workout": what keeps the app recording when the iPhone locks
     var backfilledRows: Int64 = 0  // readings recovered from the system's own recorder for time spent off screen
+    var consentNeeded = false // the server is holding chunks until the viewer finishes the consent step
+    var signedOut = false     // the server answered 401 to the ping: every token was revoked (password reset, account deleted)
 
     func dict() -> [String: Any] {
         [
@@ -51,7 +53,7 @@ struct WireStatus {
             "elapsedMs": startedMs > 0 ? max(0, WireCSV.nowMs() - startedMs) : 0,
             "gaps": gaps, "gapMs": gapMs, "maxGapMs": maxGapMs, "hz": hz, "sensorRestarts": sensorRestarts,
             "resumes": resumes, "droppedRows": droppedRows, "storageFreeMb": storageFreeMb,
-            "keepAwake": keepAwake, "backfilledRows": backfilledRows,
+            "keepAwake": keepAwake, "backfilledRows": backfilledRows, "consentNeeded": consentNeeded, "signedOut": signedOut,
         ]
     }
 }
@@ -139,6 +141,7 @@ final class Recorder {
             self.q.async {
                 self.st.sent += sent
                 self.st.pending = waiting
+                self.st.consentNeeded = Uploader.consentHeld
                 if !err.isEmpty { self.st.lastError = err } else if sent > 0, self.st.lastError.hasPrefix("Offline") || self.st.lastError.hasPrefix("Server") { self.st.lastError = "" }
                 self.publish()
             }
@@ -271,7 +274,7 @@ final class Recorder {
             self.q.async { self.st.headOn = connected && self.st.headRows > 0; self.publish() }
         }
 
-        if HeartRateStrap.savedId != nil {
+        if HeartRateStrap.savedId != nil, Consent.pulse {   // no pulse consent, no strap
             HeartRateStrap.shared.onReading = { [weak self] bpm, rr, contact in
                 guard let self = self else { return }
                 let ms = WireCSV.nowMs()
@@ -607,6 +610,16 @@ final class Recorder {
         pingSession.dataTask(with: r) { [weak self] data, resp, _ in
             guard let self = self else { return }
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 401 {
+                // the token was revoked: stop now; the page hears signedOut, forgets the sign-in and drops the chunks
+                self.q.async {
+                    guard self.st.on else { return }
+                    self.st.signedOut = true
+                    HealthLog.shared.add("signed-out", "401 on ping")
+                    self.finish("signed out")
+                }
+                return
+            }
             guard code == 200, let data = data,
                   let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
             let w = o["current_watch"] as? [String: Any]

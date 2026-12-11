@@ -64,7 +64,7 @@ struct WatchHome: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Scenapse")
                 .font(.headline)
-            Text("Start a Watch on your iPhone. This watch records your pulse and wrist by itself.")
+            Text(WorkoutRecorder.pulseAllowed ? "Start a Watch on your iPhone. This watch records your pulse and wrist by itself." : "Start a Watch on your iPhone. This watch records your wrist movement by itself.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -96,15 +96,22 @@ struct WatchHome: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Wired. Recording.")
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(rec.bpm > 0 ? "\(rec.bpm)" : "--")
-                    .font(.system(.largeTitle, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
-                Text("bpm")
+            if WorkoutRecorder.pulseAllowed {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(rec.bpm > 0 ? "\(rec.bpm)" : "--")
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                    Text("bpm")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                Text("Wrist movement only. Pulse is off.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityElement(children: .combine)
 
             if let t = rec.startedAt {
                 Text(t, style: .timer)

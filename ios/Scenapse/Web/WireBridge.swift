@@ -45,7 +45,8 @@ enum WireShim {
         Plugins: {
           WireRecorder: plugin("WireRecorder", ["start", "stop", "status", "batteryStatus", "openBatterySettings", "bodySources",
             "scanHeartRate", "setHeartRate", "forgetHeartRate", "watchStatus", "openSettings",
-            "armKnock", "disarmKnock", "setArmed", "knockLog", "shareKnockLog", "takeLaunchLink"]),
+            "armKnock", "disarmKnock", "setArmed", "knockLog", "shareKnockLog", "takeLaunchLink", "postAlert",
+            "setConsent", "signedOut", "signOut", "openExternal", "appInfo"]),
           WireSpeech: plugin("WireSpeech", ["available", "start", "stop", "abort"])
         }
       };
@@ -62,6 +63,16 @@ enum WireShim {
       document.addEventListener("DOMContentLoaded", theme);
     })();
     """#
+}
+
+/// The viewer's recording choices from the consent step (GET/POST /api/me/consent), as the page last passed them.
+/// Pulse off: no HealthKit heart-rate ask, no strap, and the watch records wrist motion only.
+/// Never set (a server without the consent step): pulse on, as before Dec 8.
+enum Consent {
+    static var pulse: Bool {
+        get { UserDefaults.standard.object(forKey: "consent-pulse") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "consent-pulse") }
+    }
 }
 
 @MainActor
@@ -100,11 +111,50 @@ final class WireBridge: NSObject, WKScriptMessageHandler {
             let server = a["server"] as? String ?? ""
             let token = a["token"] as? String ?? ""
             let wid = (a["watchId"] as? NSNumber)?.int64Value
+            if let p = a["pulse"] as? Bool { Consent.pulse = p }
             if let err = rec.start(server: server, token: token, watchId: wid) { done(false, err) }
             else { var d = rec.snapshot.dict(); d["on"] = true; done(true, d) }
         case "stop":
             rec.stop()
             done(true, rec.snapshot.dict())
+        case "setConsent":
+            // after the consent step: remember the pulse choice, and send any chunks the server was holding for it
+            if let p = a["pulse"] as? Bool { Consent.pulse = p }
+            if !Consent.pulse { HeartRateStrap.shared.disconnect() }
+            Uploader.consentHeld = false
+            Uploader.shared.kick()
+            done(true, NSNull())
+        case "signedOut":
+            // A 401 on the phone token: every token was revoked (password reset or account deleted). Stop, forget the
+            // sign-in, and drop the chunks that can never be sent now (once the recorder has written its last one).
+            KnockDetector.shared.disarm()
+            rec.stop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Uploader.shared.kick { Uploader.forget() } }
+            done(true, NSNull())
+        case "signOut":
+            // The viewer signed out on purpose (Profile sheet or the recorder page). Send what is waiting first, with
+            // the sign-in still good, then forget the sign-in. Anything that still could not go up (offline) stays on
+            // the phone and goes up after the next sign-in; nothing is deleted here.
+            if rec.snapshot.on { done(false, "End the Watch first."); return }
+            KnockDetector.shared.disarm()
+            Uploader.shared.kick {
+                Uploader.forgetSignIn()
+                let waiting = ChunkStore.waitingCount
+                DispatchQueue.main.async { done(true, ["waiting": waiting]) }
+            }
+        case "openExternal":
+            // "Open Scenapse on the web": the phone's own browser (Safari), never the in-app sheet. https only.
+            guard let s = a["url"] as? String, let u = URL(string: s), u.scheme?.lowercased() == "https" else {
+                done(false, "Not a web address."); return
+            }
+            UIApplication.shared.open(u, options: [:]) { ok in done(ok, ok ? NSNull() : "Safari did not open.") }
+        case "appInfo":
+            // "Update available" (app-early.js): this build's number, compared with GET /api/app/latest -> ios.build.
+            // CFBundleVersion is CURRENT_PROJECT_VERSION in Config/Scenapse.xcconfig, a yyyymmddHH stamp (UTC) per zip.
+            let info = Bundle.main.infoDictionary ?? [:]
+            let build = Int((info["CFBundleVersion"] as? String) ?? "") ?? 0
+            done(true, ["versionCode": build, "versionName": (info["CFBundleShortVersionString"] as? String) ?? "",
+                        "nativeLevel": LiveUpdate.nativeLevel])
         case "status":
             var d = rec.snapshot.dict()
             d["knockPeaks"] = KnockDetector.shared.recentPeaks().joined(separator: "\n")
@@ -141,6 +191,12 @@ final class WireBridge: NSObject, WKScriptMessageHandler {
             done(true, NSNull())
         case "takeLaunchLink":
             done(true, ["url": AppModel.shared.takeLaunchLink()])
+        case "postAlert":
+            // {id, title, body, page}: one local notification per alert id (opt-in decided on the server)
+            Alerts.shared.post(id: a["id"] as? String ?? "", title: a["title"] as? String ?? "",
+                               body: a["body"] as? String ?? "", page: a["page"] as? String ?? "room.html") { ok in
+                Task { @MainActor in done(true, ["posted": ok]) }
+            }
         case "batteryStatus":
             UIDevice.current.isBatteryMonitoringEnabled = true
             let d = UIDevice.current

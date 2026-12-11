@@ -64,12 +64,26 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
 
     // MARK: start / stop (main queue)
 
-    /// Asks for Health access without starting anything (shown once, on the first open).
+    /// The viewer's pulse consent, as the iPhone last sent it with a start. Off: the workout runs (it is what keeps
+    /// the app recording with the screen down) but the watch neither asks for nor reads heart rate; wrist motion only.
+    /// Never told (a server without the consent step, or an iPhone app older than Dec 8): pulse on, as before.
+    static var pulseAllowed: Bool {
+        get { UserDefaults.standard.object(forKey: "pulseAllowed") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "pulseAllowed") }
+    }
+    /// True only once the iPhone has said yes. The first-open Health ask waits for it (consent before permission).
+    private static var pulseConfirmed: Bool { UserDefaults.standard.object(forKey: "pulseAllowed") as? Bool == true }
+
+    private func readTypes() -> Set<HKObjectType> {
+        WorkoutRecorder.pulseAllowed ? [HKQuantityType(.heartRate)] : []
+    }
+
+    /// Asks for Health access without starting anything (shown once, on the first open), and only after the
+    /// viewer has agreed to pulse recording on the iPhone.
     func authorize() {
-        guard HKHealthStore.isHealthDataAvailable() else { return }
+        guard HKHealthStore.isHealthDataAvailable(), WorkoutRecorder.pulseConfirmed else { return }
         let share: Set<HKSampleType> = [HKObjectType.workoutType()]
-        let read: Set<HKObjectType> = [HKQuantityType(.heartRate)]
-        store.requestAuthorization(toShare: share, read: read) { _, _ in }
+        store.requestAuthorization(toShare: share, read: readTypes()) { _, _ in }
     }
 
     func start() {
@@ -77,8 +91,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
         guard HKHealthStore.isHealthDataAvailable() else { note = "Health is not available on this watch."; return }
         starting = true
         let share: Set<HKSampleType> = [HKObjectType.workoutType()]
-        let read: Set<HKObjectType> = [HKQuantityType(.heartRate)]
-        store.requestAuthorization(toShare: share, read: read) { _, _ in
+        store.requestAuthorization(toShare: share, read: readTypes()) { _, _ in
             DispatchQueue.main.async { self.begin() }
         }
     }
@@ -128,7 +141,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, HKWorkoutSessionDelegat
         // Mirror the session to the iPhone: iOS wakes the iPhone app and keeps it able to record
         // when the phone locks. Harmless when the iPhone app is not there.
         s.startMirroringToCompanionDevice { _, _ in }
-        startHeartRate(from: t0)
+        if WorkoutRecorder.pulseAllowed { startHeartRate(from: t0) }
 
         on = true
         note = ""

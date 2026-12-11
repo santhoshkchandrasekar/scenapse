@@ -5,7 +5,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const B='http://localhost:8000', APP='http://localhost:8790/', OUT='/home/user/ios/check/flow/';
 async function j(path, body, tok, method){ const r=await fetch(B+path,{method:method||(body?'POST':'GET'),headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined}); const t=await r.text(); if(!r.ok) throw new Error(path+' '+r.status+' '+t); return JSON.parse(t); }
 async function person(name, vn){ const pw='longenough'; await j('/api/signup',{name,viewer_name:vn,email:vn+'@x.io',password:pw}).catch(()=>{});
-  const ext=(await j('/api/signin',{who:vn,password:pw,device:'ext'})).token, phone=(await j('/api/signin',{who:vn,password:pw,device:'phone'})).token; return {ext,phone,vn}; }
+  const ext=(await j('/api/signin',{who:vn,password:pw,device:'ext'})).token, phone=(await j('/api/signin',{who:vn,password:pw,device:'phone'})).token; await j('/api/me/consent',{grants:{terms:true,age18:true,motion:true,pulse:true,voice:true},surface:'ios'},phone).catch(()=>{}); return {ext,phone,vn}; }
 const MOCK = `(function(){ if(window.top!==window) return; var L={}, st={on:false,armed:false,knockWaiting:false,knockSession:false,rows:0,sent:0,pending:0,elapsedMs:0,pausedMs:0}, cfg={};
  function emit(e,d){(L[e]||[]).forEach(function(f){f(d)})}
  function pub(){ var o=Object.assign({},st); emit('status',o); return o; }
@@ -65,7 +65,7 @@ let fails=0; function check(name, ok, extra){ console.log((ok?'PASS ':'FAIL ')+n
   await F.evaluate(()=>window.__end()); await F.waitForTimeout(1500);
   check('friend end screen offers SpliceCast', await vis(F)==='vDone' && (await F.textContent('#eKey')).trim()==='SpliceCast', await F.textContent('#eMeta'));
   await F.screenshot({path:OUT+'6-friend-done'+sfx+'.png'});
-  await F.click('#eKey'); await F.waitForTimeout(9000);
+  await F.click('#eKey'); await F.waitForSelector('.scx-card',{timeout:15000}).catch(()=>{}); await F.waitForTimeout(1000);
   check('SpliceCast opens on the cassette page', /cassette\.html/.test(F.url()) && await F.evaluate(()=>!!document.querySelector('.scx-card')), [F.url().replace(APP,''), await F.evaluate(()=>document.querySelectorAll('.scx-card').length)]);
   check('in-app web token used', await F.evaluate(()=>!!sessionStorage.getItem('scenapse-web-token')));
   await F.screenshot({path:OUT+'7-friend-splicecast'+sfx+'.png'});

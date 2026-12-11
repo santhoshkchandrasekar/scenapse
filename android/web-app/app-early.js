@@ -157,3 +157,60 @@
       .then(function (t) { t = (t || "").trim(); if (/^\d{1,20}$/.test(t)) { screens = t; ver(); } }).catch(function () {});
   } catch (e) {}
 })();
+
+/* "Update available" (Santhosh, Dec 10). Pages update themselves (live bundle). The app itself can't, so on open the
+   top window asks the server which app build is current: GET <server>/api/app/latest ->
+   { android: { version_code, version_name, url } }. When this app's versionCode is lower, a slim bar offers
+   "Update available / A newer Scenapse app is out." with Get it (opens <server>/get/android in the phone's
+   browser) and an X that hides it for a day (wording agreed with the iOS app). Asked at most every 6 hours. Old servers (404) and old APKs (no appInfo) show nothing. */
+(function () {
+  var C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform() || window.top !== window) return;
+  var R = C.Plugins && C.Plugins.WireRecorder;
+  if (!R || !R.appInfo || !R.openExternal) return;
+  if (/app-record\.html$/.test(location.pathname)) return;          // never over the recorder
+  var A = {}; try { A = JSON.parse(localStorage.getItem("scenapse-app") || "{}"); } catch (e) {}
+  var srv = String(A.server || window.SCENAPSE_SERVER || "").replace(/\/+$/, "");
+  if (!/^https:\/\//.test(srv)) return;
+  var K = "scenapse-update", st = {}; try { st = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) {}
+  var now = Date.now();
+  if (st.later && now < st.later) return;
+  function show(L) {
+    if (document.getElementById("sc-upd")) return;
+    var b = document.createElement("div"); b.id = "sc-upd"; b.setAttribute("role", "status");
+    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:99999;display:flex;align-items:center;gap:10px;" +
+      "padding:10px 12px 10px 16px;border-radius:16px;background:#1C0E11;color:#F3E3E0;border:1px solid rgba(243,227,224,.18);box-shadow:0 8px 30px rgba(0,0,0,.45);font:500 15px/1.3 system-ui,sans-serif";
+    var t = document.createElement("span"); t.style.flex = "1";
+    var t1 = document.createElement("b"); t1.textContent = "Update available"; t1.style.display = "block";
+    var t2 = document.createElement("small"); t2.textContent = "A newer Scenapse app is out."; t2.style.cssText = "display:block;opacity:.7;font-size:13px";
+    t.appendChild(t1); t.appendChild(t2);
+    var go = document.createElement("button"); go.type = "button"; go.textContent = "Get it";
+    go.style.cssText = "border:0;border-radius:999px;padding:9px 16px;background:#C8283E;color:#F3E3E0;font:600 15px system-ui,sans-serif";
+    var no = document.createElement("button"); no.type = "button"; no.textContent = "\u00d7"; no.setAttribute("aria-label", "Dismiss");
+    no.style.cssText = "border:0;background:none;color:rgba(243,227,224,.7);font:400 24px/1 system-ui,sans-serif;padding:6px 8px";
+    go.onclick = function () { var u = "/get/android"; if (u.charAt(0) === "/") u = srv + u; R.openExternal({ url: u }).catch(function () {}); };
+    no.onclick = function () { st.later = Date.now() + 24 * 3600e3; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} b.remove(); };
+    b.appendChild(t); b.appendChild(go); b.appendChild(no);
+    (document.body || document.documentElement).appendChild(b);
+  }
+  function check(L, mine) { if (L && +L.version_code > +mine) { if (document.body) show(L); else document.addEventListener("DOMContentLoaded", function () { show(L); }); } }
+  R.appInfo().then(function (a) {
+    var mine = +a.versionCode || 0;
+    if (st.L && now - (st.at || 0) < 6 * 3600e3) return check(st.L, mine);
+    // Second trigger (agreed with iOS): the live screens need native code this app lacks (min_native above
+    // LiveUpdate.NATIVE_LEVEL, 1 in this build).
+    var NATIVE = 1;
+    var man = fetch(srv + "/app-bundle/android/manifest.txt", { headers: { Range: "bytes=0-199" } })
+      .then(function (r) { return r.ok || r.status === 206 ? r.text() : ""; })
+      .then(function (t) { var h = String(t || "").split("\n")[0].trim().split(" "); return h[0] === "scenapse-bundle" ? +h[3] || 0 : 0; })
+      .catch(function () { return 0; });
+    return Promise.all([fetch(srv + "/api/app/latest").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), man]).then(function (x) {
+      var d = x[0], min = x[1];
+      var L = d && d.android;
+      if (min > NATIVE) L = { version_code: Math.max(+(L && L.version_code) || 0, mine + 1) };
+      if (!L) return;
+      st.L = L; st.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {}
+      check(L, mine);
+    });
+  }).catch(function () {});
+})();
