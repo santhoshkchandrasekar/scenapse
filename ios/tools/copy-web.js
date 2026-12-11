@@ -31,7 +31,7 @@ for (const f of fs.readdirSync(www)) {
   fs.writeFileSync(p, s);
 }
 // The guard goes first on every screen, app-only ones included: a script error on a phone reaches the team
-// (web/shared/guard.js). Pages from the site already carry the line.
+// (web/shared/guard.js). Pages from the site already carry the line. (From the repo's copy, Dec 10.)
 for (const f of fs.readdirSync(www)) {
   if (!f.endsWith(".html")) continue;
   const p = path.join(www, f); let s = fs.readFileSync(p, "utf8");
@@ -39,5 +39,17 @@ for (const f of fs.readdirSync(www)) {
   const g = '<script src="shared/guard.js"></script>';
   s = /<head[^>]*>/i.test(s) ? s.replace(/<head[^>]*>/i, m => m + g) : g + "\n" + s;
   fs.writeFileSync(p, s);
+}
+// Which screens this build carries, for bug reports (window.scBugInfo.version): the V3 build meta if the site has one,
+// else the date and a short fingerprint of the pages.
+{
+  const crypto = require("crypto"), h = crypto.createHash("sha256");
+  for (const f of fs.readdirSync(src).filter(f => f.endsWith(".html")).sort()) h.update(fs.readFileSync(path.join(src, f)));
+  const meta = (fs.readFileSync(path.join(src, "index.html"), "utf8").match(/<meta name="scenapse-build" content="([^"]{1,40})"/) || [])[1];
+  // bundle-version.txt: the screens' version for LiveUpdate (AppSchemeHandler.swift), a bare integer in unix seconds, the same
+  // number the host's /app-bundle/ios manifest carries (tools/build-app-bundle.js in the repo overwrites it with its own).
+  // Only a bundle built after these screens replaces them. bundle-name.txt is the human line for bug reports.
+  fs.writeFileSync(path.join(www, "bundle-version.txt"), String(process.env.SCENAPSE_BUNDLE_STAMP || Math.floor(Date.now() / 1000)) + "\n");
+  fs.writeFileSync(path.join(www, "bundle-name.txt"), (meta ? (/^V3/.test(meta) ? meta : "V3 " + meta) + ", " : "V3 ") + new Date().toISOString().slice(0, 10) + " " + h.digest("hex").slice(0, 8));
 }
 console.log("www built from " + src + ", bridge added to " + n + " pages");

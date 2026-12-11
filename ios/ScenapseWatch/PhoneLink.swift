@@ -51,6 +51,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         let at = (m[WireLink.at] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970
         let fresh = abs(Date().timeIntervalSince1970 - at) < 120
         let rec = WorkoutRecorder.shared
+        if let hr = m[WireLink.hr] as? Bool { WorkoutRecorder.pulseAllowed = hr }
         switch k {
         case WireLink.start:
             if fresh { rec.start() }

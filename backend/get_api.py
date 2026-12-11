@@ -19,11 +19,12 @@ scenapse.apk and scenapse-watch.apk. A missing file shows "Coming soon" instead 
 from __future__ import annotations
 
 import html
+import json
 import os
 from pathlib import Path
 
 from fastapi import HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 import app as core
 
@@ -149,6 +150,23 @@ def register(app) -> None:
         if store:
             return RedirectResponse(store, status_code=302)
         return _page([kind], kind)
+
+    @app.get("/api/app/latest")
+    def app_latest():
+        """Which app builds are current, so an installed app can offer "Update available".
+
+        The hosting side writes latest.json in the downloads folder whenever it swaps an app file, for example
+        {"android": {"version_code": ..., "version_name": ..., "url": "/download/scenapse.apk"},
+         "ios": {"build": ..., "version": ..., "url": "/get/ios"}}. Public, no sign-in; {} when there is no file.
+        Only objects keyed android or ios are passed on, so a stray file cannot put anything else in front of apps."""
+        out = {}
+        try:
+            raw = json.loads((DOWNLOADS / "latest.json").read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                out = {k: v for k, v in raw.items() if k in ("android", "ios") and isinstance(v, dict)}
+        except (OSError, ValueError):
+            out = {}
+        return JSONResponse(out, headers={"Cache-Control": "public, max-age=300"})
 
     @app.api_route("/download/{name}", methods=["GET", "HEAD"])
     def download_apk(name: str):

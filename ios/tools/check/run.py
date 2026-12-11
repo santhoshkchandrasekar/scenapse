@@ -101,7 +101,7 @@ if __name__ == "__main__":
                      ("app-welcome.html", S_OUT, "document.getElementById('bUp').click()", "signup")]
             r = run(pages, pick(DEVICES + ZOOM), ["off", "on"], "wel")
         elif which == "landing":
-            pages = [("landing.html", ""), ("landing.html#home", "")]
+            pages = [("landing.html", "localStorage.setItem('scenapse-calm','1')"), ("landing.html#home", "localStorage.setItem('scenapse-calm','1')")]
             r = run(pages, pick(DEVICES + ZOOM), ["off", "on"], "land")
         elif which == "kbd":
             # keyboard open: visual viewport shrinks by the keyboard (SE 260 px, notch phones 336 px)

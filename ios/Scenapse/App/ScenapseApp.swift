@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         WatchLink.shared.activate()
+        Alerts.shared.activate()
         _ = Recorder.shared
         // chunks left from an earlier Watch (no signal, app closed) go up as soon as the app opens
         Uploader.shared.kick()
@@ -41,5 +42,9 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.35), value: model.recording)
         .preferredColorScheme(model.recording ? .dark : (model.lights ? .light : .dark))
         .onOpenURL { url in model.open(url) }
+        .sheet(item: $model.serverPage) { page in
+            ServerPageView(page: page) { model.serverPage = nil }
+                .preferredColorScheme(model.lights ? .light : .dark)
+        }
     }
 }

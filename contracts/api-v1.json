@@ -26,6 +26,9 @@
    "authorization": false
   }
  },
+ "GET /api/app/latest": {
+  "params": {}
+ },
  "GET /api/booth/asks": {
   "params": {
    "authorization": false,

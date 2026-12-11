@@ -12,6 +12,7 @@ enum WireLink {
     static let bpm = "bpm"
     static let on = "on"
     static let at = "at"
+    static let hr = "hr"         // phone -> watch, with start/state: may the watch read pulse (the viewer's pulse consent)
     // metadata sent with each chunk file from the watch
     static let suffix = "suffix" // "-whr" (pulse) or "-wrist" (wrist motion)
     static let idx = "idx"

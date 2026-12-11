@@ -40,6 +40,8 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Scenapse connects to a heart-rate strap you choose, to record your pulse during a film.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scenapse uses the camera only when you take a photo yourself: a profile picture, or a picture for a bug report.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Scenapse uses the microphone only while you hold to talk, to answer a question after a film. The sound stays on your iPhone.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

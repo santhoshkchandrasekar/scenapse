@@ -11,6 +11,10 @@ needs no change.
 You need: the Mac, Xcode 16 or later (Xcode 26 or 27 is fine), an iPhone XS or later on iOS 17+,
 and optionally an Apple Watch Series 4 or later on watchOS 10+, paired with that iPhone.
 
+0. **Unzip both files into the same folder.** `ios-app.zip` is the project; `ios-app-films.zip` holds the
+   pictures for the landing page's films section (Scenapse/www/img/closing, 18 MB, split off because one
+   zip would be too big to copy). Unzip ios-app.zip, then unzip ios-app-films.zip in the same place and let
+   it merge into the existing Scenapse folder. Without it the app still works; that one section has no pictures.
 1. **Open the project.** Double-click `Scenapse.xcodeproj`. Wait for Xcode to finish indexing.
 2. **Sign in to Xcode.** Xcode > Settings > Accounts > + > Apple Account. Any Apple Account works
    (see "Which account" below).
@@ -44,6 +48,21 @@ and optionally an Apple Watch Series 4 or later on watchOS 10+, paired with that
 For the course demo the free account is enough: build on the demo iPhone within 7 days of the demo.
 For the team to install it without the Mac, pay for the program and use TestFlight
 (Product > Archive > Distribute App > TestFlight).
+
+### Keeping installed iPhones up to date (added Dec 10)
+
+- **Screens update themselves.** On every open the app asks scenapse.fly.dev for newer screens (`/app-bundle/ios`).
+  New ones download in the background, are checked file by file, and switch in at the next open, or when you
+  come back to the app after 2+ minutes away (never during a recording). If new screens fail to load twice,
+  the app goes back to the screens it was built with. `SCENAPSE_HOST` in `Config/Scenapse.xcconfig` turns this
+  on; leave it as `scenapse.fly.dev`.
+- **The app itself can't update itself** on a free Apple account. When a newer build is out, the app shows a bar:
+  "Update available / A newer Scenapse app is out." with **Get it** (opens scenapse.fly.dev/get/ios) and an X.
+  Then run it again from Xcode on that iPhone; the data stays.
+- **Every iPhone you installed before Dec 10 has neither**, so it keeps the screens it was built with (some still
+  show old sample text). Reinstall each one once from this zip; after that, screens arrive on their own.
+- The build number (`CURRENT_PROJECT_VERSION` in `Config/Scenapse.xcconfig`, a date and hour stamp) is what the
+  bar compares. Don't change it by hand.
 
 ## Use it
 
@@ -93,6 +112,28 @@ errors are in `StayAwakePhoneWorkout.swift`, its header says how to switch that 
 Then run the device test plan in `RELIABILITY.md`. Row 9 (lock the iPhone mid-recording) matters
 most, and only your devices can prove it.
 
+### Consent, Settings and account pages (added Dec 8)
+
+- Before the first WIRE up the app shows "Before you WIRE": terms, age 18, motion (needed to record),
+  pulse, voice and the course study, nothing pre-ticked. The wording comes from the server; a server
+  without it skips the step.
+- Pulse off means no Health heart-rate ask, no strap, and the Apple Watch records wrist movement only
+  (its screen says so). Voice off means hold to talk never asks for the microphone.
+- Ready to WIRE has Settings rows: Account and data (signed in, and where an account is deleted),
+  Privacy, Terms, Help and feedback. They open in a sheet over the app; tap Done to come back.
+  "Forgot password?" on the welcome screen opens the reset page the same way.
+- After a password reset or account deletion the app stops recording, forgets the sign-in and any
+  chunks it can no longer send, and goes to sign-in. If the server holds chunks back for consent,
+  they stay on the iPhone and the consent step comes up once the Watch is over.
+- "Report a bug" sits in Settings and under "Watch recorded". The report carries the iPhone model, iOS
+  version and app build by itself. Please check that "Add a screenshot" opens your photos (and that
+  Take Photo asks for the camera once instead of closing the app).
+- The Profile sheet (three-dot menu, your name) has "Open Scenapse on the web": it opens Safari already
+  signed in (a one-time link, 5 minutes). Sign out there or on Ready to WIRE sends anything still waiting,
+  then signs the iPhone out. Please check both, and "Add a photo" for a profile picture.
+- Please check: tap each Settings row and Done, the sheet in Lights on and off, and that turning
+  pulse off in Account and data (then WIRE up) shows "Pulse is off" on the watch.
+
 ## What records
 
 | Source | Stream | How |
@@ -130,6 +171,28 @@ To take a newer V3: `node tools/copy-web.js "<folder with room.html>"`, then Run
   no clipped text, nothing under the notch, no script errors. Final run on V3 seq 57 to 59 (Dec 7): landing 16 runs, Room,
   House and Cassette 60 runs, recorder screens 80 runs, keyboard 6 runs. The Cassette's 3D stage is
   wider than the screen on purpose and is clipped by its frame.
+- V3 seq 80 (Dec 7, 10:05 PM ET): waiting states (Introspect typing dots, "Your REelVIEW is being built", Overdub "Laying over"). Site, flow test and Introspect mic test pass.
+- V3 seq 79 (Dec 7, 9:50 PM ET): rebuilt; the download column stays hidden in the app; flow test all pass.
+- V3 seq 77 (Dec 7, 9:30 PM ET): the website's landing now tells iPhone visitors "App coming soon".
+  Inside the app (the landing, and What is Scenapse on the welcome screen) the whole "On your phone"
+  download column is hidden, so the app never tells you to go get the app; "In your browser" stays.
+  Landing 12 runs clean, flow test all pass.
+- V3 seq 75 (Dec 7, 9:10 PM ET): voice answers in the Introspect. With the app's speech bridge the mic
+  shows, a tap fills the answer box with the words, Send keeps the answer (tools/check/introspect-mic.js).
+  The iPhone recognizer now falls back to US English when the page asks for a language it can't run on
+  the phone itself. Please check on the iPhone: the first mic tap asks for Microphone and Speech
+  Recognition once, later taps don't.
+- V3 seq 74 (Dec 7, 8:45 PM ET): no pale fade behind the bottom tab bar, Pick it up opens the cassette
+  full screen, Booth questions go to the server when signed in. Room/House/Cassette 24 runs and landing
+  12 clean; flow test all pass.
+- V3 seq 70 (Dec 7, 8:20 PM ET): on iPhone the landing is calm (no opening run, no falling cassette).
+  The landing Sign in fix and the Booth Saved fix now live in the site, so the app's own copies were
+  removed. Landing 16 runs, Room/House/Cassette 24, welcome 12 clean; flow test all pass.
+- Final welcome screen (Dec 7, 7:30 PM ET): velvet with slow film reels, wordmark above the cassette,
+  Create account (opens the website's Ticket counter from scenapse.fly.dev), Sign in, What is Scenapse.
+  In WebKit: the reels draw tinted and move in both themes; Create account loads the Ticket counter and
+  receives its "ready" hand-off; Sign in lands in the Room; What is Scenapse opens the site over the
+  screen. Rebuilt on the 7:20 PM V3 (Room, House, Cassette, landing and the flow test clean again).
 - Live server and welcome screen (Dec 7, 5:30 PM ET): the app opens on the same welcome screen as the
   Android app and signs in to scenapse.fly.dev. Welcome, sign in and create account ran clean in
   WebKit at SE, 16, Pro Max and the largest text in both themes (24 runs); the Watch and Splice flow

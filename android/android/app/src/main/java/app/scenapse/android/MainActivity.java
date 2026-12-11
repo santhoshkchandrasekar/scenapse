@@ -59,7 +59,46 @@ public class MainActivity extends BridgeActivity {
                 bridge.setServerAssetPath("public"); // a dropped or outdated live copy: back to the built-in screens
             }
         } catch (Exception ignored) { }
-        new Thread(() -> live().check(), "live-update").start(); // a newer bundle starts on the next launch
+        checkLive();
+    }
+
+    // ---------- newer screens without waiting for a cold start (Dec 10) ----------
+    // Android keeps the app's process for hours, so "the next launch" can be days away: a fresh install kept
+    // showing the screens it shipped with. A staged bundle is now switched in at once when that is harmless:
+    // within the first 90 s after the app starts (the viewer is on the welcome or Room screen), or when the app
+    // comes back after 2 minutes or more away. Never while a Watch is recording. The check itself runs again on
+    // return when the last one is 30 minutes old.
+    private final long startedAt = android.os.SystemClock.elapsedRealtime();
+    private volatile long lastCheck, pausedAt;
+    private volatile boolean staged;
+
+    private void checkLive() {
+        lastCheck = android.os.SystemClock.elapsedRealtime();
+        new Thread(() -> {
+            if (!live().check()) return;
+            staged = true;
+            if (android.os.SystemClock.elapsedRealtime() - startedAt < 90_000) runOnUiThread(this::applyStaged);
+        }, "live-update").start();
+    }
+
+    private void applyStaged() {
+        if (!staged || bridge == null || RecorderService.status.on) return;
+        staged = false;
+        File d = live().activeDir();
+        if (d == null) return;
+        try {
+            if (d.getPath().equals(bridge.getServerBasePath())) return;
+            bridge.setServerBasePath(d.getPath()); // loads the start page from the new folder
+            bridge.addWebViewListener(new com.getcapacitor.WebViewListener() {
+                @Override public void onPageLoaded(android.webkit.WebView v) { live().markGood(); }
+            });
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        pausedAt = android.os.SystemClock.elapsedRealtime();
     }
 
     /** scenapse://join/CODE from the QR page (or any scenapse:// link): the page picks it up. */
@@ -77,6 +116,9 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         applyTextZoom(); // the font size setting can change while the app is in the background
+        long t = android.os.SystemClock.elapsedRealtime();
+        if (pausedAt > 0 && t - pausedAt >= 120_000) applyStaged();
+        if (lastCheck > 0 && t - lastCheck >= 30 * 60_000) checkLive();
     }
 
     /**
