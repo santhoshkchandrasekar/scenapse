@@ -27,7 +27,7 @@ function addr() { var s = (L.server && L.server()) || location.origin || "https:
 
 var css = D.createElement("style"); css.id = "lo-css";
 css.textContent = [
- "html.lo-signed .pline,html.lo-signed #rackh .sc-tag{display:none!important}",
+ "html.lo-signed .pline,html.lo-signed #you#you .pline.pline,html.lo-signed #rackh .sc-tag{display:none!important}",
  "html.rk-none #rslot#rslot#rslot,html.rk-none #deckcol#deckcol#deckcol,html.rk-none #racksec#racksec#racksec .insight.insight.insight{display:none!important}",
  "html.rk-none #racksec .rackrow{display:block}",
  /* the one sample cassette: the CritAIque line over the Rack speaks of the whole sample Rack, so it waits for the viewer's own */
