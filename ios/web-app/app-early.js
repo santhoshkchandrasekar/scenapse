@@ -195,3 +195,21 @@
     });
   }).catch(function () {});
 })();
+
+/* LIVE UPDATE CHECK MARKER (Dec 11, temporary). Ships only through the live bundle, never in an Xcode build, so seeing it
+   on an iPhone proves the screens updated themselves. Remove with the next publish. */
+(function () {
+  var C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform() || window.top !== window) return;
+  if (C.getPlatform && C.getPlatform() !== "ios") return;
+  try { if (sessionStorage.getItem("scenapse-livecheck")) return; sessionStorage.setItem("scenapse-livecheck", "1"); } catch (e) {}
+  function put() {
+    var b = document.createElement("div"); b.id = "sc-livecheck"; b.setAttribute("role", "status");
+    b.textContent = "Live update check 1 arrived. Tap to close.";
+    b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:99999;" +
+      "padding:9px 16px;border-radius:999px;background:#FF9A6B;color:#1C0E11;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100% - 24px);text-align:center";
+    b.onclick = function () { b.remove(); };
+    (document.body || document.documentElement).appendChild(b);
+  }
+  if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
+})();
