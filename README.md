@@ -42,3 +42,7 @@ android    node tools/build-app-bundle.js && cd android && npm ci && npx cap syn
 ios        node tools/build-app-bundle.js, then open ios/Scenapse.xcodeproj in Xcode
 ai         see ai/evals/README.md
 ```
+
+## How we used AI
+
+**How we used AI.** Scenapse was built with AI coding agents (Claude Code) under our direction. We set the product, design and every decision; agents wrote and refactored much of the code, interface and docs, which we reviewed and tested. AI models also helped with research and with analysing our field-test recordings. The app's own agents (Gemini, GPT) are described in the report.

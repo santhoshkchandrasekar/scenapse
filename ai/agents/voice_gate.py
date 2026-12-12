@@ -141,6 +141,9 @@ def check_tag(stat, unit) -> list[str]:
     m = re.search(r"\b(" + TAG_WORDS + r")\b", un, re.I)
     if m:
         iss.append(f'rule 1: the unit uses a measuring word ("{m.group(0)}"); name the place or the thing counted instead')
+    m = re.search(r"\b(" + RETIRED + r")\b", f"{st} {un}", re.I)
+    if m:
+        iss.append(f'the tag uses a retired word ("{m.group(0)}"); count scenes, beats or the thing itself ("2 times in the battle")')
     m = re.fullmatch(r"(\d+) s", st)
     if m and int(m.group(1)) < 10:
         iss.append("rule 1: a stat of a few seconds means nothing to a viewer; give the film-clock time or leave the tag empty")

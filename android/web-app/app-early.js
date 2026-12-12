@@ -214,3 +214,13 @@
     });
   }).catch(function () {});
 })();
+
+/* Status bar icons from the first frame (Dec 12): before the page has painted, guess from the saved House lights
+   (Lights on = light page = dark icons). app-bridge.js then reads the real colours under the bars. */
+(function () {
+  var C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform() || window.top !== window) return;
+  var SB = C.Plugins && C.Plugins.SystemBars; if (!SB || !SB.setStyle) return;
+  var on = false; try { on = localStorage.getItem("scenapse-lights") === "1"; } catch (e) {}
+  SB.setStyle({ style: on ? "LIGHT" : "DARK" }).catch(function () {});
+})();

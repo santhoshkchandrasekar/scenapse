@@ -124,7 +124,8 @@ def read_film(srt_text,title,runtime_min=None,check=True):
         import contextvars
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(8) as ex:          # eight checks at a time keeps a two hour film to a few minutes
-            withheld=[x for x in ex.map(lambda b:contextvars.copy_context().run(one,b),talk) if x]
+            cx=[contextvars.copy_context() for _ in talk]      # copied in the calling thread, so each check's spend reaches this call's tally
+            withheld=[x for x in ex.map(lambda p:p[0].run(one,p[1]),zip(cx,talk)) if x]
     scenes=[]
     for b in blocks:
         s=named.get(b['id']) or {}

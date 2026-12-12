@@ -37,7 +37,7 @@ def model_for(graph,role,default):
 def llm(role,graph='reelview',default=None):
     p,m=model_for(graph,role,default or CFG[role])
     if os.environ.get('SCENAPSE_AI_FAKE'):
-        import fake; return fake.Fake(role=role,graph=graph)
+        import fake,usage; return fake.Fake(role=role,graph=graph,callbacks=[usage.Meter(graph,role,m)])      # metered like a real model (zero tokens), so tests can see every call reach the tally
     import usage; cb=[usage.Meter(graph,role,m)]
     return ChatOpenAI(model=m,timeout=TIMEOUT,max_retries=2,callbacks=cb) if p=='openai' else ChatGoogleGenerativeAI(model=m,google_api_key=os.environ['GEMINI_API_KEY'],timeout=TIMEOUT,max_retries=2,callbacks=cb)
 def text(msg):
@@ -133,6 +133,7 @@ pattern: claims something across films with one Watch
 plot_question: asks the viewer what happens in the story, or poses the film's own question, instead of asking which thing on screen caught them
 who_held: states as fact which character or detail inside a scene held the viewer when the evidence only shows that the scene did (two candidates or a question is fine)
 dead: says nothing a viewer would care to read (a bare restatement of the tag). The viewer's own quoted words with the place in the film named is NOT dead
+Slot beat_view_quoted is read differently, because the page prints the viewer's own words (viewer_words) right beside the line. The line's whole job is to name, in a few flat words, what the film did at the place those words are about. It is NOT dead, and is not sent back, for carrying no reaction, no quote, no tag (stat and unit are null by rule) or no mention of the viewer. Send it back only if what it says happened on screen is not in the cited scenes (wrong_fact), if the scene it names is not the one their words are about (unverified_join), or for misquote, feeling_as_fact, label_advice_norm.
 Otherwise pass. Do not send a line back for being interpretive when the evidence points that way."""
 
 import voice_gate as V
@@ -254,7 +255,8 @@ def review(st:S):
         except Exception as e: return {'verdict':'revise','code':'unchecked','objection':'the second reader could not be reached, so this line is not cleared: '+str(e)[:120]}
         return {'verdict':'pass'} if ok else {'verdict':'revise','code':code,'objection':why}
     if jobs:
-        with ThreadPoolExecutor(max_workers=min(8,len(jobs))) as ex: out=list(ex.map(read,[ev for _,ev in jobs]))
+        import contextvars; cx=[contextvars.copy_context() for _ in jobs]      # copied here, in the calling thread: a pool thread starts with an empty context, and the spend tally lives in one
+        with ThreadPoolExecutor(max_workers=min(8,len(jobs))) as ex: out=list(ex.map(lambda p:p[0].run(read,p[1]),zip(cx,[ev for _,ev in jobs])))
         for (i,ev),v in zip(jobs,out):
             if v.get('verdict')=='revise': iss[i].append(f"second reader ({v.get('code')}): {v.get('objection')}"); n+=1
             else: cleared[i]=json.dumps(lines[i],sort_keys=True)

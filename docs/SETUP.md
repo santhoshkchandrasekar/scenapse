@@ -15,7 +15,7 @@ Never paste a key into a file in the repository or into a chat. Keys go into Git
 2. `git remote add origin https://github.com/yourname/scenapse.git`
 3. `git push -u origin main`. The workflows start on their own.
 
-Add Harrish and Pradyuman under Settings > Collaborators so they can pull and push.
+Add Harrish under Settings > Collaborators so they can pull and push.
 
 ## 3. Hosting (site + backend)
 

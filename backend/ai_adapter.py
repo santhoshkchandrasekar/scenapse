@@ -41,6 +41,7 @@ STILL_PCT, RESTLESS_PCT = 8, 40
 HOLD_S = 180                           # a still scene this long is a hold worth asking about (a feature film)
 HOLD_SHORT_S = 60                      # in a film under half an hour
 MAX_EVENTS = 8
+MAX_REACTION_BEATS = 4                  # clean reactions taken before the holds; more join only if the cassette has room
 
 
 def hms(s: float) -> str:
@@ -588,10 +589,13 @@ def targets_for(W: dict, first_watch: bool = False, max_targets: int = 10) -> tu
             best = list(run)
     if len(best) >= 3:
         take("scene_reading", best, "drift")
-    # 3. clean reactions nobody mentioned
+    # 3. clean reactions nobody mentioned, the strongest first (never the first ones in film order: a small early
+    #    movement must not take the place of the jolt that came later). One beat per scene, at its strongest reaction.
+    clean = sorted([e for e in W["events"] if e["kind"] == "reaction" and not e["position_shift"]],
+                   key=lambda e: (-(e.get("size_vs_calm") or 0), secs(e["t"])))
     n = 0
-    for e in W["events"]:
-        if n < 2 and e["kind"] == "reaction" and not e["position_shift"] and take("beat_view_unsaid", [e["scene"]], "clean reaction", e["t"]):
+    for e in clean:
+        if n < MAX_REACTION_BEATS and take("beat_view_unsaid", [e["scene"]], "clean reaction", e["t"]):
             n += 1
     # 4. the longest holds: the longest gets a scene reading, the next a beat
     holds = sorted([s for s in W["scenes"] if s["id"] in SC and s["state"] == "still" and s["secs"] >= W.get("hold_s", HOLD_S)], key=lambda s: -s["secs"])
@@ -608,6 +612,12 @@ def targets_for(W: dict, first_watch: bool = False, max_targets: int = 10) -> tu
     for sp in W["spoken"]:
         if sp.get("span") and q < 2 and take("beat_view_quoted", sp["span"][:1], "named by the viewer"):
             q += 1
+    # 7. room left in the cassette: the remaining evidence, strongest first. Every place taken here has its own
+    #    reaction or hold on record; a scene with neither still gets no line.
+    for e in clean:
+        take("beat_view_unsaid", [e["scene"]], "clean reaction", e["t"])
+    for s in holds:
+        take("beat_view_unsaid", [s["id"]], "long hold")
     top = [ids[0] for _, ids, _, _ in picked][:3]
     targets, why = [], {}
     for j, (slot, ids, w_, at) in enumerate(sorted(picked, key=lambda p: secs(SC[p[1][0]]["t0"]))):
