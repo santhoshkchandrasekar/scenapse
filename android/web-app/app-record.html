@@ -155,7 +155,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
   <ol class="howto">
     <li>Snug front pocket. A loose pocket loses the pulse.</li>
     <li>Do Not Disturb on. The screen can go off.</li>
-    <li>It stops by itself 15 s after the film ends on the laptop.</li>
+    <li>It keeps recording through the credits, then stops by itself once the phone has been set down (20 minutes after the film at most). Press and hold the end key to stop sooner.</li>
   </ol>
   <button class="btn ghost" id="joinBtn">Join a Splice</button>
   <button class="btn ghost" id="tapTest" hidden>Share the double tap log</button>
@@ -754,7 +754,19 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     $("eKey").textContent = L.splice ? "SpliceCast" : "Introspect";
     var id = pick(IDS, L.title) || "filmx";
     var q = "?watch=" + encodeURIComponent(L.id || "") + (L.splice ? "&splice=" + encodeURIComponent(L.splice) : "");
-    $("eKey").onclick = function () { location.href = "cassette.html" + q + "#" + id + "-introspect"; };
+    // Hand the cassette page a website sign-in before it loads, so live.js starts signed in at once instead of
+    // drawing the sample Introspect while it waits (Dec 11: answers given there never reached the server).
+    $("eKey").onclick = async function () {
+      try {
+        var d = await api("/api/app/web-token", { method: "POST" });
+        if (d && d.token) {
+          sessionStorage.setItem("scenapse-web-token", d.token); sessionStorage.setItem("scenapse-web-server", base());
+          sessionStorage.setItem("scenapse-web-at", String(Date.now()));
+          sessionStorage.setItem("scenapse-web-exp", String(Date.now() + (d.idle_ms || 3600000)));
+        }
+      } catch (e) {}
+      location.href = "cassette.html" + q + "#" + id + "-introspect";
+    };
   }
   if (R) {
     R.addListener("status", paint);

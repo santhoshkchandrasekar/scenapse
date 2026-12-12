@@ -257,9 +257,20 @@
       var box = document.createElement("div"); box.className = "scn"; root.appendChild(box);
       fonts();
     }
-    var parent = document.fullscreenElement && document.fullscreenElement.tagName !== "VIDEO" ? document.fullscreenElement : document.documentElement;
+    // a player inside a modal dialog or an open popover is in the browser's top layer, above every z-index:
+    // the card and the leader have to live in there with it, the same as with a fullscreen player
+    var parent = document.fullscreenElement && document.fullscreenElement.tagName !== "VIDEO" ? document.fullscreenElement : (topLayer(S && S.v) || document.documentElement);
     if (host.parentNode !== parent) parent.appendChild(host);
     return root.querySelector(".scn");
+  }
+  function topLayer(v) {
+    var n = v && v.closest ? v.closest("dialog[open],[popover]") : null;
+    while (n) {
+      try { if (n.matches(":modal")) return n; } catch (e) {}
+      try { if (n.matches(":popover-open")) return n; } catch (e) {}
+      n = n.parentElement ? n.parentElement.closest("dialog[open],[popover]") : null;
+    }
+    return null;
   }
   function fonts() {
     if (document.getElementById("scn-fonts")) return;
@@ -807,7 +818,7 @@
     ".chip .menu button:hover{background:rgba(255,236,230,.18)}",
     ".chip.off{opacity:1!important}.chip.off b{color:var(--wait)}",
     /* the leader: fixed over the player, never in the page's flow */
-    ".ldr{position:fixed;left:0;top:0;pointer-events:auto;cursor:pointer;background:#14040A;overflow:hidden;animation:ldin .2s ease-out both;contain:strict;will-change:transform,opacity}",
+    ".ldr{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:auto;cursor:pointer;background:#14040A;overflow:hidden;animation:ldin .2s ease-out both;contain:strict;will-change:transform,opacity}",
     ".ldr video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}",
     ".ldr.out{opacity:0;transition:opacity .28s ease-out;pointer-events:none}",
     ".lh{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 8px;border-radius:999px;background:rgba(20,4,10,.5);font:500 13px/16px 'Scn Sans','Instrument Sans',system-ui,sans-serif;color:rgba(255,226,214,.8);white-space:nowrap}",
