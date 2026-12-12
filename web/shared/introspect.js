@@ -106,6 +106,61 @@ function prompts(w) {
  });
 }
 
+/* ----- waves on the Spoken reel (Santhosh, Dec 12 2026): nothing is pinned to a scene while the Introspect runs. Each
+   word sends one wave from the middle of the tape, where the two reels meet, round the Spoken reel to its hub: small
+   ones while the answer is typed or spoken, a fuller set when it is sent. One fixed, slow speed; nothing is left behind
+   that could add up to a total. env: svg() -> the reel's svg or null, refresh() repaints the cassette window, on() -> the
+   Introspect is the chapter in view. ----- */
+function waves(env) {
+ var WV = [], raf = 0, RT = null, RTsvg = null, wn = 0, last = 0, STEP = 4, DUR = 3800, PK = 170;
+ function near(p, q) { return Math.hypot(p[0] - q[0], p[1] - q[1]); }
+ function route(sv) {
+  var raw = [], c = [530, 250], tp = [].slice.call(sv.querySelectorAll("g.rm-R > path.rm-tp")), k;
+  function ends(el) { var L = el.getTotalLength(), a = el.getPointAtLength(0), b = el.getPointAtLength(L); return Math.min(near([a.x, a.y], c), near([b.x, b.y], c)); }
+  tp.sort(function (a, b) { return ends(a) - ends(b); });
+  tp.forEach(function (el) {
+   var L = el.getTotalLength(), a = [], i, pt; for (i = 0; i <= 24; i++) { pt = el.getPointAtLength(L * i / 24); a.push([pt.x, pt.y]); }
+   var from = raw.length ? raw[raw.length - 1] : c; if (near(a[a.length - 1], from) < near(a[0], from)) a.reverse(); raw = raw.concat(a);
+  });
+  for (k = 600; k >= 0; k--) raw.push(G.flip(G.xy(k / 600)));
+  /* the same line again in even steps, so a wave moves at one speed */
+  var out = [raw[0]], d = 0, need = STEP, a0, b0, seg, f;
+  for (k = 1; k < raw.length; k++) { a0 = raw[k - 1]; b0 = raw[k]; seg = near(a0, b0); while (seg > 0 && d + seg >= need) { f = (need - d) / seg; a0 = [a0[0] + (b0[0] - a0[0]) * f, a0[1] + (b0[1] - a0[1]) * f]; out.push(a0); seg = near(a0, b0); d = 0; need = STEP; } d += seg; }
+  RT = out; RTsvg = sv;
+ }
+ function wave(amp, gap) {
+  if (RM.matches || !env.on() || !env.svg() || WV.length >= 6) return;
+  var now = performance.now(); if (now - last < gap) return; last = now;
+  WV.push([now, amp]); if (!raf) raf = requestAnimationFrame(tick);
+ }
+ function tick(now) {
+  raf = 0;
+  var sv = env.on() ? env.svg() : null; if (!sv) { WV = []; return; }
+  if (RTsvg !== sv || !RT) try { route(sv); } catch (e) { WV = []; return; }
+  var el = sv.querySelector(".in-wv");
+  if (!el) { el = D.createElementNS(NS, "path"); el.setAttribute("class", "rm-s in-wv"); el.setAttribute("fill", "none"); el.setAttribute("stroke-width", "2.6"); el.setAttribute("stroke-linecap", "round"); el.setAttribute("stroke-linejoin", "round"); sv.appendChild(el); }
+  var N = RT.length, half = PK / STEP / 2, d = "";
+  WV = WV.filter(function (w) { return now - w[0] < DUR; });
+  WV.forEach(function (w) {
+   var x = (now - w[0]) / DUR, mid = -half + (N + 2 * half) * x, i, a, b, p, nx, ny, l, u, amp, first = true;
+   for (i = Math.max(1, Math.ceil(mid - half)); i <= Math.min(N - 2, Math.floor(mid + half)); i++) {
+    a = RT[i - 1]; b = RT[i + 1]; p = RT[i]; nx = -(b[1] - a[1]); ny = b[0] - a[0]; l = Math.hypot(nx, ny) || 1; u = (i - mid) / half;
+    amp = w[1] * Math.pow(Math.cos(u * Math.PI / 2), 2) * Math.sin(u * Math.PI * 3.5) * (1 - .35 * x);
+    d += (first ? "M" : "L") + (p[0] + nx / l * amp).toFixed(1) + " " + (p[1] + ny / l * amp).toFixed(1); first = false;
+   }
+  });
+  el.setAttribute("d", d || "M0 0");
+  if (env.refresh) try { env.refresh(); } catch (e) {}
+  if (WV.length) raf = requestAnimationFrame(tick);
+ }
+ return {
+  /* while the answer is being given: one small wave for each new word (typed: each finished word), never more than one a second */
+  words: function (v, spoken) { var n = spoken ? (String(v).trim().match(/\S+/g) || []).length : (String(v).match(/\S+\s/g) || []).length; if (n > wn) wave(4.5, 1000); wn = n; },
+  /* the answer as sent: about one wave for every four words, six at most; none for a skip */
+  sent: function (text) { wn = 0; var k, n = text ? Math.min(6, Math.ceil((String(text).trim().match(/\S+/g) || []).length / 4)) : 0; for (k = 0; k < n; k++) setTimeout(function () { wave(9, 400); }, 150 + k * 620); }
+ };
+}
+
 function mount(o) {
  var w = WS.get(o.id), host = o.host; if (!w || !host) return null;
  if (!D.getElementById("in-css")) { var st = D.createElement("style"); st.id = "in-css"; st.textContent = CSS; D.head.appendChild(st); }
@@ -118,15 +173,12 @@ function mount(o) {
  /* ----- the reel in the cassette window ----- */
  function pos(t) { return G.flip(G.xy(t)); }
  function reel() {
-  var q = cur(), opts = { quotes: said.filter(function (s) { return s.t != null && s.q; }).map(function (s) { return { t: s.t, q: s.q }; }), focus: q && active ? "both" : "s", lit: q && active ? [Math.max(0, q.t - .022), Math.min(1, q.t + (q.type === "still" ? q.n / F.min : .022))] : null };
-  svg = o.redraw(opts); if (!svg) return;
-  mk = D.createElementNS(NS, "g"); mk.setAttribute("class", "in-mk");
-  var h = "";
-  Q.forEach(function (p) { var a = pos(p.t); h += '<circle class="tk' + (answered(p) ? " on" : "") + '" cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5.5"/>'; });
-  h += '<g class="hd"' + (q && active ? "" : ' style="display:none"') + '><circle class="r" r="11"/><circle class="d" r="6.5"/></g>';
-  mk.innerHTML = h; svg.appendChild(mk);
-  place(headT);
+  /* while the Introspect runs the Spoken reel is whole and bare; what was said goes on the reel once it is over */
+  var open = active && step <= Q.length;
+  svg = o.redraw({ quotes: open ? [] : said.filter(function (s) { return s.t != null && s.q; }).map(function (s) { return { t: s.t, q: s.q }; }), focus: active ? "both" : "s", lit: null });
+  mk = null;
  }
+ var WVS = waves({ svg: function () { return svg; }, refresh: o.refresh, on: function () { return active; } });
  function place(t) { if (!mk) return; var a = pos(t), hd = mk.querySelector(".hd"); if (hd) hd.setAttribute("transform", "translate(" + a[0].toFixed(1) + " " + a[1].toFixed(1) + ")"); }
  function glide(to) { /* the marker runs along the timeline to the scene */
   cancelAnimationFrame(anim); var from = headT, t0 = performance.now(), dur = RM.matches ? 0 : 900;
@@ -155,7 +207,7 @@ function mount(o) {
    (said.length ? '<ol class="in-log" aria-label="What you said">' + logHTML() + "</ol>" : "") + "</div>";
   var inp = host.querySelector("input"), send = host.querySelector(".in-send"), mic = host.querySelector(".in-mic"), skip = host.querySelector(".in-skip"), goB = host.querySelector(".in-go");
   if (inp) {
-   inp.oninput = function () { send.disabled = !inp.value.trim(); };
+   inp.oninput = function () { send.disabled = !inp.value.trim(); WVS.words(inp.value); };
    inp.onkeydown = function (e) { if (e.key === "Enter" && inp.value.trim()) answer(inp.value.trim()); };
    send.onclick = function () { if (inp.value.trim()) answer(inp.value.trim()); };
    mic.onclick = function () { listening ? stopMic() : startMic(inp, mic, send); };
@@ -180,8 +232,7 @@ function mount(o) {
   step++;
   var done = step > Q.length;
   w = WS.patch(w.id, { said: said, step: step, need: done ? null : "introspect" }) || w;
-  draw(true); reel();
-  var n = cur(); if (n) glide(n.t);
+  draw(true); reel(); WVS.sent(text);
   var inp = host.querySelector("input"); if (inp) try { inp.focus({ preventScroll: true }); } catch (e) {}
   reveal();
  }
@@ -197,7 +248,7 @@ function mount(o) {
   if (!SR) { hint("No mic in this browser. Type instead."); return; }
   try {
    rec = new SR(); rec.lang = document.documentElement.lang || navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
-   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); };
+   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); WVS.words(t, true); };
    rec.onerror = function (e) { hint(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The mic is blocked here. Type instead." : e.error === "no-speech" ? "Nothing heard. Try again, or type." : "The mic did not work. Type instead."); };
    rec.onend = function () { listening = false; mic.classList.remove("live"); mic.setAttribute("aria-pressed", "false"); if (host.querySelector(".in-hint") && host.querySelector(".in-hint").textContent === "Listening") hint(""); };
    rec.start(); listening = true; mic.classList.add("live"); mic.setAttribute("aria-pressed", "true"); hint("Listening");
@@ -284,5 +335,5 @@ function reelData(id) {
  var head = !spread ? "An even Reel from start to finish." : flat && busy && flat !== busy ? "Flattest in " + sref(c, flat.name, flat.sk) + ", busiest in " + sref(c, busy.name, busy.sk) + "." : busy ? "Busiest in " + sref(c, busy.name, busy.sk) + "." : flat ? "Flattest in " + sref(c, flat.name, flat.sk) + "." : "An even Reel from start to finish.";
  return { id: id, head: head, title: esc(w.t), min: F.min, arcs: [list[2] ? list[2][0] : Math.round(F.min * .3), list[4] ? list[4][0] : Math.round(F.min * .7)], mv: mv, pu: pu, beats: beats, scenes: scenes, bill: bill, counts: scenes.length + " scenes · " + beats.length + " beats · 3 arcs · " + WS.dur(F.min) };
 }
-root.ScenapseIntro = { mount: mount, prompts: prompts, reelData: reelData };
+root.ScenapseIntro = { waves: waves, mount: mount, prompts: prompts, reelData: reelData };
 })(window);

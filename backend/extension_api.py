@@ -411,9 +411,11 @@ def register(app):
     def rack(limit: int = 12, me: core.Me = Depends(core.scoped("rack"))):
         limit = max(1, min(limit, 48))
         with core.db() as con:
-            rows = con.execute("select * from watches where viewer_id=? order by started_ms desc limit ?",
-                               (me.viewer_id, limit)).fetchall()
-            total = con.execute("select count(*) n from watches where viewer_id=?", (me.viewer_id,)).fetchone()["n"]
+            # a cassette the viewer took out of their Rack (watch_hidden) is not listed; its Reel is still on its Splice
+            rows = con.execute("select * from watches where viewer_id=? and id not in (select watch_id from watch_hidden) "
+                               "order by started_ms desc limit ?", (me.viewer_id, limit)).fetchall()
+            total = con.execute("select count(*) n from watches where viewer_id=? and id not in (select watch_id from watch_hidden)",
+                                (me.viewer_id,)).fetchone()["n"]
             items = []
             for w in rows:
                 f = film_finder.get(con, w["film_ref"]) if w["film_ref"] else None

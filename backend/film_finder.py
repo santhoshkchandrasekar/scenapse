@@ -115,11 +115,21 @@ def init(c):
 
 # ---------- titles ----------
 
+_MEDIA_EXT = r"\.(webm|ogv|ogg|mp4|m4v|mkv|mov|avi)$"
+
+
 def clean_title(t: str) -> tuple[str, Optional[int], str]:
     """Page title to (film title, year if the page shows one, kind)."""
     t = unicodedata.normalize("NFKC", t or "").strip()
     t = re.sub(r"^\(\d+\)\s*", "", t)                                       # YouTube unread count
     t = re.sub(r"\s*[|\-–]\s*(Netflix|YouTube|Prime Video|Disney\+|Max|HBO Max|Hulu|Apple TV\+?|JioHotstar|Hotstar|MUBI|Crunchyroll|Peacock|Paramount\+|Paramount Plus|Plex)\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*[|\-–—]\s*(Wikimedia Commons|Wikipedia)\s*$", "", t, flags=re.I)
+    if re.match(r"File:", t, re.I) or re.search(_MEDIA_EXT, t, re.I):         # a media file's name: "File:Tears of Steel 1080p.webm"
+        t = re.sub(r"^File:\s*", "", t, flags=re.I)
+        t = re.sub(_MEDIA_EXT, "", t, flags=re.I).replace("_", " ")
+        t = re.sub(r"[\s.\-(\[]*\b(2160p|1440p|1080p|720p|480p|360p|240p|\d{3,4}x\d{3,4}|x26[45]|h\.?26[45]|vp[89]|av1|hevc)\b[)\]]*", " ", t, flags=re.I)
+        t = re.sub(r"\s+[-–—]\s+[^-–—]*\b(open movie|short film|animated short)\b[^-–—]*$", "", t, flags=re.I)
+        t = re.sub(r"[\s\-–—.]+$", "", re.sub(r"\s+", " ", t)).strip()
     t = re.sub(r"\s*[|\-–—]\s*(Watch|Stream)\b.*\b(on|at)\s+\S.*$", "", t, flags=re.I)    # "- Watch Full Movie on Paramount Plus"
     t = re.sub(r"^(Watch|Watching)\s+", "", t, flags=re.I)
     t = re.sub(r"\s+Online$", "", t, flags=re.I)

@@ -149,6 +149,8 @@ function introspect(o, wid, M, I) {
  css();
  /* the Introspect's own styles live inside its mount: draw it once off the page so they are there */
  try { if (!D.getElementById("in-css")) M.call(I, { host: D.createElement("div"), id: o.id, redraw: function () { return null; }, done: function () {} }); } catch (e) {}
+ /* the waves on the Spoken reel, the same as on a sample Watch (shared/introspect.js) */
+ var svgN = null, act = false, WVS = I.waves ? I.waves({ svg: function () { return svgN && svgN.isConnected ? svgN : (svgN = o.redraw ? o.redraw({}) : null); }, refresh: o.refresh, on: function () { return act; } }) : { words: function () {}, sent: function () {} };
  var base = "/api/watches/" + wid + "/introspect";
  function over() { return !!S && (S.done || S.status === "done" || S.status === "skipped"); }
  function log() {
@@ -174,7 +176,7 @@ function introspect(o, wid, M, I) {
   host.innerHTML = '<div class="in">' + h + log() + "</div>";
   var inp = host.querySelector("input"), send = host.querySelector(".in-send"), mic = host.querySelector(".in-mic"), skip = host.querySelector(".in-skip"), goB = host.querySelector(".in-go");
   if (inp) {
-   inp.oninput = function () { send.disabled = !inp.value.trim(); };
+   inp.oninput = function () { send.disabled = !inp.value.trim(); WVS.words(inp.value); };
    inp.onkeydown = function (e) { if (e.key === "Enter" && inp.value.trim()) answer(inp.value.trim()); };
    send.onclick = function () { if (inp.value.trim()) answer(inp.value.trim()); };
    mic.onclick = function () { listening ? stopMic() : startMic(inp, mic, send); };
@@ -195,7 +197,7 @@ function introspect(o, wid, M, I) {
  function poll() { L.api(base).then(take, function () { pt = setTimeout(poll, 6000); }); }
  function answer(text) {
   if (sending || !S || !S.turn) return; sending = true; stopMic();
-  var n = S.turn.n; S.turn.answered = true; S.turn.answer = text; draw();
+  var n = S.turn.n; S.turn.answered = true; S.turn.answer = text; draw(); WVS.sent(text);
   L.api(base + "/answer", { json: { n: n, answer: text, declined: !text } }).then(function (s) { sending = false; take(s); }, function (e) { S.turn.answered = false; draw(); var i = host.querySelector("input"); if (i) { i.value = text; } fail(e); });
  }
  function end(skipped) { if (sending) return; sending = true; L.api(base + "/end", { json: { skipped: !!skipped } }).then(function (s) { sending = false; take(s); }, fail); }
@@ -204,7 +206,7 @@ function introspect(o, wid, M, I) {
   if (!SR) { hint("No mic in this browser. Type instead."); return; }
   try {
    rec = new SR(); rec.lang = document.documentElement.lang || navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
-   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); };
+   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; send.disabled = !t.trim(); WVS.words(t, true); };
    rec.onerror = function (e) { hint(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The mic is blocked here. Type instead." : e.error === "no-speech" ? "Nothing heard. Try again, or type." : "The mic did not work. Type instead."); };
    rec.onend = function () { listening = false; mic.classList.remove("live"); mic.setAttribute("aria-pressed", "false"); var h = host.querySelector(".in-hint"); if (h && h.textContent === "Listening") hint(""); };
    rec.start(); listening = true; mic.classList.add("live"); mic.setAttribute("aria-pressed", "true"); hint("Listening");
@@ -215,7 +217,7 @@ function introspect(o, wid, M, I) {
  L.ready(function () {
   L.api(base).then(function (s) { if (s.status === "not_started") return L.api(base + "/next", { method: "POST" }); return s; }).then(take, function (e) { if (e && e.status === 409) { err = "The Watch is still running."; draw(); } else if (e && e.status === 404) { err = "This Watch is not on the server."; draw(); } else { err = e && e.message ? e.message : "The Introspect could not open."; draw(); } });
  });
- return { chapter: function (k) { if (k !== "i") stopMic(); }, pending: function () { return !over(); } };
+ return { chapter: function (k) { act = k === "i"; if (!act) stopMic(); }, pending: function () { return !over(); } };
 }
 
 /* ---------- take over the Introspect and the Reelview data for a server Watch ---------- */

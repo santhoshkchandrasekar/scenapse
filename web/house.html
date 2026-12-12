@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=5"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
-
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="scenapse-build" content="V3 seq 99">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
@@ -340,6 +339,8 @@ body[data-view="house"] .hb{padding-bottom:0}
 .h-prop .fl{fill:color-mix(in srgb,var(--shade) 55%,var(--air));opacity:.6}
 /* room for the couch: the five heads clear the deck */
 section.h-stage.h-stage{padding-bottom:calc(var(--sh)*.62)}
+/* the couch heads rise sh*.14 over the deck's foot: the screen keeps that much, and a clear gap, free under its last line */
+section.h-stage.h-stage #h-screen{padding-bottom:calc(var(--sh)*.14 + 30px)}
 
 /* zoom on the unspooled Splice: the key sits on the Wind row, clear of the lanes; on phones it moves onto the strip only once zoomed */
 .h-reel .sc-zoom{top:calc(100% + 12px);right:0}
@@ -774,7 +775,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 <section class="sc-stage h-stage" id="splices">
  <div class="sc-prop h-prop" id="h-prop" aria-hidden="true"></div>
  <div class="sc-wrap">
-  <h1 class="sc-h"><span data-ic="splice"></span>Splices<button type="button" class="sc-i sc-hi" data-i-title="Splices" aria-label="About Splices" data-i="A film you watched together, with everyone&rsquo;s Reels on one cassette. See where you moved as one and where you split."></button> <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up people and Watches, so you can see how a Splice Watch reads."></button></span></h1>
+  <h1 class="sc-h"><span data-ic="splice"></span>Splices<button type="button" class="sc-i sc-hi" data-i-title="Splices" aria-label="About Splices" data-i="A film you watched together, with everyone&rsquo;s Reels on one joined reel. See where you moved as one and where you split."></button> <span class="sc-tag">Sample<button type="button" class="sc-i" data-i-title="Sample" data-i="Made-up people and Watches, so you can see how a Splice Watch reads."></button></span></h1>
   <div class="sc-deck h-deck" id="h-deck">
    <ol class="h-rack" id="h-rack" aria-label="Your Splice Watches, newest first"></ol>
    <article class="sc-card h-play" id="h-screen">
@@ -788,7 +789,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
       <div class="sc-seg" role="group" aria-label="View">
        <button type="button" id="h-segu" aria-pressed="true" data-m="us"><span data-ic="splice"></span>Us</button><button type="button" id="h-segw" aria-pressed="false" data-m="world"><span data-ic="world"></span>World</button>
       </div>
-      <a class="sc-btn sm" id="h-open" href="cassette.html#filmx-explore" data-from="house" data-from-hash="splice-filmx">Open</a><a class="sc-btn ghost sm" id="h-crit" href="#critique-filmx"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
+      <a class="sc-btn sm" id="h-open" href="cassette.html#filmx-explore" data-from="house" data-from-hash="splice-filmx">Open my cassette</a><a class="sc-btn ghost sm" id="h-crit" href="#critique-filmx"><span data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>que</span></a>
      </div>
     </header>
     <figure class="h-reel">
@@ -919,7 +920,7 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 </main>
 <script src="shared/appbar.js"></script>
 <script src="shared/kit.js"></script>
-<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/history.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
+<script src="shared/palette.js"></script><script src="shared/reelmini.js"></script><script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/bin.js"></script><script src="shared/profile.js"></script><script src="shared/history.js"></script><script src="shared/live-setup.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-booth.js"></script><!-- kit.js: i popovers and Back origin -->
 <script>
 /* Scenapse Reels for the House and the Booth.
    The spiral is the Reelview's own: r = 50 + 49·θ/2π, three turns, starting at the top,

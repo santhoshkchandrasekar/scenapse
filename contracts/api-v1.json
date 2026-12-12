@@ -10,6 +10,18 @@
    "source": false
   }
  },
+ "DELETE /api/watches/{watch_id}": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "DELETE /api/watches/{watch_id}/hide": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
  "GET /": {
   "params": {}
  },
@@ -122,6 +134,12 @@
    "limit": false
   }
  },
+ "GET /api/poster-art": {
+  "params": {
+   "authorization": false,
+   "u": true
+  }
+ },
  "GET /api/qr.svg": {
   "params": {
    "d": true
@@ -151,6 +169,12 @@
   }
  },
  "GET /api/splices/{splice_id}/cards": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
+ "GET /api/splices/{splice_id}/left": {
   "params": {
    "authorization": false,
    "splice_id": true
@@ -534,6 +558,12 @@
   }
  },
  "POST /api/watches/{watch_id}/events": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/hide": {
   "params": {
    "authorization": false,
    "watch_id": true

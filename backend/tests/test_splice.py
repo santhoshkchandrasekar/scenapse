@@ -184,7 +184,9 @@ def test_splice_end_to_end():
     # Tara leaves: her words come off the Splice
     assert c.post(f"/api/splices/{sp['id']}/leave", json={}, headers=H(t_ph)).json()["ok"]
     assert len(c.get(f"/api/splices/{sp['id']}/turns", headers=H(d_ph)).json()) == 1
-    assert c.post(f"/api/splices/{sp['id']}/leave", json={}, headers=H(s_ph)).status_code == 409   # host stays
+    # the film is over, so the host is one more Viewer: no taking people out, and free to leave
+    assert c.post(f"/api/splices/{sp['id']}/remove", json={"viewer_id": next(m["viewer_id"] for m in cas["watch"]["splice"]["members"] if m["name"].startswith("Dev"))}, headers=H(s_ph)).status_code == 409
+    assert c.post(f"/api/splices/{sp['id']}/leave", json={}, headers=H(s_ph)).json()["ok"]
 
 
 def test_skip_after_wait(monkeypatch):

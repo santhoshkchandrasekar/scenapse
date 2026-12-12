@@ -27,6 +27,7 @@ function css() {
   "#lv-spl .lvl-tag{font:500 13px/1.35 \"Instrument Sans\",system-ui,sans-serif;opacity:.72}" +
   "#lv-spl .lvl-r{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:baseline;font:400 13px/1.45 \"Instrument Sans\",system-ui,sans-serif}" +
   "#lv-spl .lvl-r b{font:600 12px/1.45 \"Instrument Sans\",system-ui,sans-serif;opacity:.72}#lv-spl .lvl-r i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.72}" +
+  "#lv-spl .lvl-left{display:block;margin-top:6px}" +
   "#lv-spl .lvl-w{font:400 13px/1.35 \"Instrument Sans\",system-ui,sans-serif;opacity:.72}";
  D.head.appendChild(st);
 }
@@ -92,6 +93,8 @@ function spliceHtml(st) {
  var row = function (name) { return function (x) { return x && has(x.line) ? '<span class="lvl-r"><b>' + name + "</b><i>" + esc(has(x.at) ? x.at : "") + "</i><span>" + esc(x.line) + "</span></span>" : ""; }; };
  h += (l.syncs || []).map(row("Sync")).join("") + (l.asyncs || []).map(row("Async")).join("");
  if (!h && STATE[st.status]) h = '<span class="lvl-w">' + STATE[st.status] + "</span>";
+ /* someone came off this Splice: the ones still on it are told here, once for each person */
+ (st.left || []).forEach(function (g) { if (g && has(g.name)) h += '<span class="lvl-w lvl-left">' + esc(g.name) + " left this Splice." + (g.dropped > 0 ? " The Syncs and Asyncs that named " + esc(g.name) + " went too." : "") + "</span>"; });
  return h;
 }
 function spliceDraw(li, sid) {
@@ -112,9 +115,15 @@ var asked = {}, tries = {};
 function splicePull(sid) {
  L.api("/api/splices/" + sid + "/lines").then(function (s) {
   if (!s) return;
-  C.sp[sid] = { status: s.status, lines: s.lines || null }; keep(); houseDraw(true);
+  C.sp[sid] = { status: s.status, lines: s.lines || null, left: (C.sp[sid] || {}).left || null }; keep(); houseDraw(true);
   if ((s.status === "queued" || s.status === "recording" || s.status === "building") && (tries[sid] = (tries[sid] || 0) + 1) < (s.status === "building" ? 80 : 12)) setTimeout(function () { splicePull(sid); }, s.status === "queued" ? 5000 : 30000);
  }, function () {});
+}
+function leftPull(sid) {
+ L.api("/api/splices/" + sid + "/left").then(function (s) {
+  var l = s && s.left && s.left.length ? s.left : null; if (!C.sp[sid] && !l) return;
+  C.sp[sid] = C.sp[sid] || { status: null, lines: null }; C.sp[sid].left = l; keep(); houseDraw(true);
+ }, function () { /* an older server: no note */ });
 }
 function houseDraw(noPull) {
  var ul = D.getElementById("lv-spl"); if (!ul) return;
@@ -122,7 +131,7 @@ function houseDraw(noPull) {
  [].slice.call(ul.children).forEach(function (li) {
   var sid = spliceOf(li); if (!sid) return;
   spliceDraw(li, sid);
-  if (!noPull && !asked[sid]) { asked[sid] = 1; L.ready(function () { splicePull(sid); }); }
+  if (!noPull && !asked[sid]) { asked[sid] = 1; L.ready(function () { splicePull(sid); leftPull(sid); }); }
  });
 }
 

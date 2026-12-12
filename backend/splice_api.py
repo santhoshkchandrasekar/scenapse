@@ -56,6 +56,13 @@ create table if not exists splice_members(
   skipped_ms integer,
   primary key(splice_id, viewer_id)
 );
+create table if not exists splice_left(
+  splice_id integer not null,
+  viewer_id integer not null,
+  at_ms integer not null,
+  dropped integer not null default 0,
+  primary key(splice_id, viewer_id)
+);
 create table if not exists arms(
   watch_id integer primary key references watches(id),
   viewer_id integer not null,
@@ -151,6 +158,13 @@ def _splice_of_watch(con, watch_id: int):
 def _members(con, s, with_left=False):
     q = "select * from splice_members where splice_id=?" + ("" if with_left else " and left_ms is null")
     return con.execute(q + " order by joined_ms", (s["id"],)).fetchall()
+
+
+def _lines_without(con, splice_id: int, viewer_id: int) -> None:
+    """Someone came off the Splice: what the others were shown loses the lines that name them. Plain code, no model
+    call and no job (delete_api.member_gone)."""
+    import delete_api
+    delete_api.member_gone(con, splice_id, viewer_id)
 
 
 def _member(con, splice_id: int, viewer_id: int):
@@ -561,9 +575,9 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
             for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
                 core.close_watch(con, w, min(t, core.last_activity(con, w)))
             cur = con.execute(
-                "insert into watches(viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, "
-                "started_ms, splice_id, clock_watch_id) values(?,?,?,?,?,?,?,?,?,?,?,?)",
-                (me.viewer_id, hw["title"], "", hw["service"], hw["mode"], hw["screen"], "splice", hw["film_ref"],
+                "insert into watches(id, viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, "
+                "started_ms, splice_id, clock_watch_id) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (core.next_watch_id(con), me.viewer_id, hw["title"], "", hw["service"], hw["mode"], hw["screen"], "splice", hw["film_ref"],
                  hw["duration_s"], t, s["id"], hw["id"]))
             for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (hw["id"],)):
                 _copy_event(con, cur.lastrowid, dict(e))
@@ -603,10 +617,14 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
                 raise HTTPException(403, "Only the host can take someone out.")
             if b.viewer_id == me.viewer_id:
                 raise HTTPException(409, "The host can't leave their own Splice.")
+            hw = con.execute("select ended_ms from watches where id=?", (s["host_watch_id"],)).fetchone()
+            if hw and hw["ended_ms"] is not None:     # after the Watch the host has no say over the others
+                raise HTTPException(409, "The Watch is over, so nobody can be taken out now.")
             m = _member(con, splice_id, b.viewer_id)
             t = core.now_ms()
             con.execute("update splice_members set left_ms=?, removed_ms=? where splice_id=? and viewer_id=?", (t, t, splice_id, b.viewer_id))
             con.execute("delete from sc_turns where splice_id=? and (answerer_id=? or asker_id=?)", (splice_id, b.viewer_id, b.viewer_id))
+            _lines_without(con, splice_id, b.viewer_id)
             w = con.execute("select * from watches where id=? and ended_ms is null", (m["watch_id"],)).fetchone()
             if w:
                 core.close_watch(con, w, min(t, core.last_activity(con, w)))
@@ -617,13 +635,26 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
         """Leave a Splice: your Reel and SpliceCast words come off it. Your own cassette stays yours."""
         with core.db() as con:
             m = _member(con, splice_id, me.viewer_id)
-            if m["role"] == "host":
-                raise HTTPException(409, "The host can't leave their own Splice.")
+            if m["role"] == "host":     # once the film is over the host is one more Viewer: they may leave like anyone
+                hw = con.execute("select w.ended_ms from splices s join watches w on w.id=s.host_watch_id where s.id=?",
+                                 (splice_id,)).fetchone()
+                if not hw or hw["ended_ms"] is None:
+                    raise HTTPException(409, "The host can't leave while the Watch is running. End the Watch first.")
             con.execute("update splice_members set left_ms=? where splice_id=? and viewer_id=?",
                         (core.now_ms(), splice_id, me.viewer_id))
             con.execute("delete from sc_turns where splice_id=? and (answerer_id=? or asker_id=?)",
                         (splice_id, me.viewer_id, me.viewer_id))
+            _lines_without(con, splice_id, me.viewer_id)
             return {"ok": True}
+
+    @app.get("/api/splices/{splice_id}/left")
+    def left(splice_id: int, me: core.Me = Depends(core.scoped("splice"))):
+        """Who came off this Splice, for the ones still on it: first name, when, and how many lines went with them."""
+        with core.db() as con:
+            _member(con, splice_id, me.viewer_id)
+            rows = con.execute("select viewer_id, at_ms, dropped from splice_left where splice_id=? and viewer_id!=? order by at_ms",
+                               (splice_id, me.viewer_id)).fetchall()
+            return {"left": [{"name": _name(con, r["viewer_id"]), "at_ms": r["at_ms"], "dropped": r["dropped"]} for r in rows]}
 
     @app.get("/api/splices/{splice_id}/cards")
     def cards(splice_id: int, me: core.Me = Depends(core.scoped("splicecast"))):
