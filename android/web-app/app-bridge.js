@@ -24,15 +24,56 @@
   var R = C.Plugins.WireRecorder;
   appOnly();
 
-  // Status and navigation bar icons follow House lights: light icons on Lights off, dark icons on Lights on.
+  // Status and navigation bar icons (Dec 12, after white icons were seen on a white bar). The page draws behind both
+  // bars (edge to edge), so the icons must contrast with whatever is actually under them, not with a guess:
+  // read the colour painted at the top (status bar) and at the bottom (navigation bar), looking through same-origin
+  // frames (the Room and House tabs live in frames), and pick dark icons on a light colour, light icons on a dark one.
+  // Only the top window decides; frames used to set the style from their own html class and could undo it.
+  // SystemBars "LIGHT" = dark icons for a light background, "DARK" = light icons (Capacitor SystemBars.java).
   var SB = C.Plugins.SystemBars;
-  function bars() {
-    if (!SB || !SB.setStyle) return;
-    var on = D.documentElement.classList.contains("lights");
-    SB.setStyle({ style: on ? "LIGHT" : "DARK" }).catch(function () { });
+  function rgba(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null; var p = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+  function lum(c) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); }
+  function paintAt(doc, x, y, depth) {
+    var el = doc.elementFromPoint(x, y);
+    if (el && el.tagName === "IFRAME" && depth < 3) {
+      try { var r = el.getBoundingClientRect(), fd = el.contentDocument; if (fd) { var got = paintAt(fd, x - r.left, y - r.top, depth + 1); if (got) return got; } } catch (e) { }
+    }
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      var cs = doc.defaultView.getComputedStyle(n), c = rgba(cs.backgroundColor);
+      if (c && c.a >= 0.5) return c;
+      if (cs.backgroundImage && cs.backgroundImage !== "none") break;   // an image or gradient: fall back to the page theme
+    }
+    var root = rgba(doc.defaultView.getComputedStyle(doc.body || doc.documentElement).backgroundColor);
+    return root && root.a >= 0.5 ? root : null;
   }
-  bars();
-  new MutationObserver(bars).observe(D.documentElement, { attributes: true, attributeFilter: ["class"] });
+  var lastS = "", lastN = "";
+  function bars() {
+    if (!SB || !SB.setStyle || window.top !== window) return;
+    var on = D.documentElement.classList.contains("lights"), guess = on ? "LIGHT" : "DARK";
+    // Five points across the bar, majority wins, so one pill or picture under the middle cannot flip it.
+    // 0.18 is where dark and light icons give equal contrast (WCAG luminance).
+    function pick(y) {
+      var light = 0, dark = 0;
+      [0.08, 0.3, 0.5, 0.7, 0.92].forEach(function (f) {
+        var c = null; try { c = paintAt(D, Math.round(innerWidth * f), y, 0); } catch (e) { }
+        if (c) { if (lum(c) > 0.18) light++; else dark++; }
+      });
+      return light + dark === 0 ? guess : (light > dark ? "LIGHT" : "DARK");
+    }
+    var s = pick(2), n = pick(innerHeight - 2);
+    if (s !== lastS) { lastS = s; SB.setStyle({ style: s, bar: "StatusBar" }).catch(function () { }); }
+    if (n !== lastN) { lastN = n; SB.setStyle({ style: n, bar: "NavigationBar" }).catch(function () { }); }
+  }
+  var bt = 0;
+  function soon() { clearTimeout(bt); bt = setTimeout(bars, 60); }
+  if (window.top === window) {
+    bars();
+    new MutationObserver(soon).observe(D.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    addEventListener("load", soon); addEventListener("hashchange", soon); addEventListener("resize", soon);
+    addEventListener("scroll", soon, { passive: true, capture: true });   // also scrolls inside panels
+    addEventListener("transitionend", soon, true); addEventListener("animationend", soon, true);
+    setInterval(bars, 1500);   // frames, sheets and tab changes that fire none of the above
+  }
 
   function addRow(tries) {
     var list = D.querySelector(".ap-wl");

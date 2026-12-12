@@ -14,5 +14,7 @@ jobs:
         run: |
           # Model names the product calls (for example in ai/ and the backend) are fine; authoring marks are not.
           P='claude\.ai|claude code|claude:|claude doc|co-authored-by|generated with|noreply@anthropic'
-          if git grep -I -i -n -E "$P" -- . ':!.github/workflows/guard.yml'; then echo "::error::Remove the lines above."; exit 1; fi
+          if git grep -I -i -n -E "$P" -- . ':!.github/workflows/guard.yml' ':!README.md'; then echo "::error::Remove the lines above."; exit 1; fi
+          # README.md may name the tools once, in its "How we used AI" paragraph (a disclosure, not an authoring mark).
+          if grep -i -n -E "$P" README.md | grep -v -F '**How we used AI.**'; then echo "::error::README.md names a tool outside its How we used AI paragraph."; exit 1; fi
           if git log --format='%an %ae %cn %ce %B' | grep -i -n -E "$P|claude"; then echo "::error::A commit message or author carries an attribution."; exit 1; fi
