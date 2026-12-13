@@ -46,6 +46,14 @@
     var n = SITE ? SITE.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
     if (n) t = t.replace(new RegExp("\\s*[|\\-\u2013\u2014:]\\s*(" + n + "|Prime Video|Disney\\+|HBO Max|JioHotstar|Hotstar)\\s*$", "i"), "")
                 .replace(new RegExp("^(" + n + "|Prime Video|Amazon\\.com)\\s*:\\s*", "i"), "");
+    t = t.replace(/\s*[|\-\u2013\u2014]\s*(Wikimedia Commons|Wikipedia)\s*$/i, "");
+    // a media file's name as the title ("File:Tears of Steel 1080p.webm"): drop the prefix, the extension, picture and codec tags
+    if (/^File:/i.test(t) || /\.(webm|ogv|ogg|mp4|m4v|mkv|mov|avi)$/i.test(t)) {
+      t = t.replace(/^File:\s*/i, "").replace(/\.(webm|ogv|ogg|mp4|m4v|mkv|mov|avi)$/i, "").replace(/_/g, " ")
+           .replace(/[\s.\-(\[]*\b(2160p|1440p|1080p|720p|480p|360p|240p|\d{3,4}x\d{3,4}|x26[45]|h\.?26[45]|vp[89]|av1|hevc)\b[)\]]*/gi, " ")
+           .replace(/\s+[-\u2013\u2014]\s+[^-\u2013\u2014]*\b(open movie|short film|animated short)\b[^-\u2013\u2014]*$/i, "")
+           .replace(/\s+/g, " ").replace(/[\s\-\u2013\u2014.]+$/, "").trim();
+    }
     t = t.replace(/\s*[|\-\u2013\u2014]\s*(watch|stream)\b.*\b(on|at)\s+\S.*$/i, "");   // "Top Gun - Watch Full Movie on Paramount Plus"
     t = t.replace(/^Watch\s+/i, "").replace(/\s+Online$/i, "");
     return t.replace(/\s+(Full\s+(Movie|Film|Episode|Series|Show)s?|in\s+HD|HD|4K)$/i, "").trim();   // "Jawan Full Movie"

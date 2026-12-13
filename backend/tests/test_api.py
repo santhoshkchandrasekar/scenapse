@@ -265,3 +265,13 @@ def test_site_name_only_pages_are_named_from_the_service_id():
     c.post(f"/api/watches/{w['id']}/title", json={"title": "The Last of Us", "service": "Max", "service_id": "abc-123"}, headers=H(ext))
     f = c.post("/api/films/resolve", json={"title": "Max", "service": "Max", "service_id": "abc-123"}, headers=H(ext)).json()
     assert f["title"] == "The Last of Us"
+
+
+def test_media_file_names_become_film_titles():
+    import film_finder
+    c = film_finder.clean_title
+    assert c("File:Tears of Steel 1080p.webm - Wikimedia Commons")[0] == "Tears of Steel"
+    assert c("File:Caminandes - Gran Dillama - Blender Foundation's new Open Movie.webm - Wikimedia Commons")[0] == "Caminandes - Gran Dillama"
+    assert c("File:Sintel (2010) 720p h264.ogv") == ("Sintel", 2010, "film")
+    assert c("File:Big_Buck_Bunny_4K.webm")[0] == "Big Buck Bunny"
+    assert c("Dune: Part Two | Netflix")[0] == "Dune: Part Two"

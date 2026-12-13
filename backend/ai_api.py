@@ -480,9 +480,32 @@ def _turns(con, watch_id: int) -> list:
     return con.execute("select * from ai_turns where watch_id=? order by n", (watch_id,)).fetchall()
 
 
-def _turn_json(r) -> dict:
+def _film_spans(con, w) -> dict:
+    """{scene id: (start s, end s)} from the film's scene map, {} when there is none. A look-up: no model is called."""
+    try:
+        film = A.film_for(con, w)
+        return {x["id"]: (A.secs(x["t0"]), A.secs(x["t1"])) for x in (film or {}).get("scenes") or []}
+    except Exception:
+        return {}
+
+
+def _span(ids, spans: dict) -> Optional[dict]:
+    """Where a set of scenes sits on the film: {scene_ids, t0_s, t1_s}, or None when none of them is on the map."""
+    ids = [i for i in ids or [] if i in spans]
+    if not ids:
+        return None
+    return {"scene_ids": ids, "t0_s": min(spans[i][0] for i in ids), "t1_s": max(spans[i][1] for i in ids)}
+
+
+def _turn_json(r, spans: Optional[dict] = None) -> dict:
+    """`at`: the place the question asks about. `said_at`: the scenes the answer was placed on, one entry each (null until
+    it is placed, [] when it is about no scene). Both are for pinning the turn on the Spoken reel while the viewer answers."""
+    spans = spans or {}
+    placed = S.jload(r["scenes"], None) if r["scenes"] is not None else None
     return {"n": r["n"], "question": r["question"], "about": r["about"], "answer": r["answer"],
-            "declined": None if r["declined"] is None else bool(r["declined"]), "answered": r["answered_ms"] is not None}
+            "declined": None if r["declined"] is None else bool(r["declined"]), "answered": r["answered_ms"] is not None,
+            "at": _span(S.jload(r["asked_scenes"], []), spans),
+            "said_at": None if placed is None else [x for x in (_span([i], spans) for i in placed) if x]}
 
 
 def _intro_json(con, w) -> dict:
@@ -493,8 +516,10 @@ def _intro_json(con, w) -> dict:
     st = i["status"] if i else "not_started"
     if st == "open" and not open_q:
         st = "thinking" if job else "open"
+    spans = _film_spans(con, w) if ts else {}
     return {"watch_id": w["id"], "status": st, "done": bool(i and i["status"] in ("done", "skipped")),
-            "turn": _turn_json(open_q) if open_q else None, "turns": [_turn_json(t) for t in ts],
+            "turn": _turn_json(open_q, spans) if open_q else None, "turns": [_turn_json(t, spans) for t in ts],
+            "film_s": max((b for _, b in spans.values()), default=None),      # the map's last second, to turn t0_s into a position
             "of_at_most": 5, "ai": RUNNER.status()["why"]}
 
 
@@ -526,6 +551,75 @@ def _refill_splice_lines(con, w) -> None:
         if S.latest(con, w["viewer_id"], "splice.lines", splice_id=s["id"]):
             queue_splice_lines(con, s, w["viewer_id"])
             con.commit()
+
+
+_GROUP_WORDS = {2: ("both", "two"), 3: ("three",), 4: ("four",), 5: ("five",), 6: ("six",), 7: ("seven",), 8: ("eight",)}
+
+
+def _leans_on(text, name: Optional[str], was_n: int) -> bool:
+    """True when a stored Splice line names the person who is gone, or counts the group as it was with them."""
+    t = (text or "").lower()
+    if name and re.search(r"(?<![a-z])" + re.escape(name.lower()) + r"(?![a-z])", t):
+        return True
+    return any(re.search(r"\b" + w + r"\b", t) for w in _GROUP_WORDS.get(was_n, ()))
+
+
+def splice_member_gone(con, splice_id: int, viewer_id: int, name: Optional[str] = None) -> dict:
+    """Someone's Reel is gone from a Splice that stays (they deleted their Watch, or left). Costs nothing: no job is
+    queued and no model is called (Santhosh, Dec 12 2026: a delete must not cost money). The caller holds the transaction.
+
+    - Everything written for the person who is gone goes: their lines, their jobs, their alert.
+    - The others keep the lines they already have, minus every line that names that person or counts the group as it
+      was with them ("the three of you"). A line about the whole room that names nobody stays: what held everyone
+      also held everyone who is left. With one person left there is no Splice to describe, so their lines go too.
+    - Jobs still waiting or running for this Splice are cancelled (they were built from that Reel), and every job
+      loses its input, which held it. No job row is deleted, so what each one cost stays on the books.
+    - The release and the others' alerts stand: nobody is told twice.
+    Lines are written afresh only by what already writes them: a first open by someone who never had lines, or a
+    member finishing their own Introspect."""
+    name = name if name is not None else A._first(con, viewer_id)
+    if not name or name in ("You", "Someone"):
+        name = None
+    left = [m["viewer_id"] for m in con.execute("select viewer_id from splice_members where splice_id=? and left_ms is null "
+                                                "and viewer_id!=?", (splice_id, viewer_id))]
+    was_n, out = len(left) + 1, {"members": len(left), "kept": 0, "dropped": 0}
+    con.execute("delete from ai_outputs where splice_id=? and viewer_id=?", (splice_id, viewer_id))
+    con.execute("delete from ai_alerts where splice_id=? and viewer_id=?", (splice_id, viewer_id))
+    # No job row is deleted: the daily limits and the dollar ceiling are counted from them. Waiting and running ones are
+    # cancelled (a cancelled job is never counted and its late answer is dropped); every one loses its input.
+    con.execute("update ai_jobs set status='cancelled', finished_ms=? where splice_id=? and status in ('queued','running')",
+                (core.now_ms(), splice_id))
+    con.execute("update ai_jobs set payload='{}' where splice_id=?", (splice_id,))
+    for vid in left:
+        cur = S.latest(con, vid, "splice.lines", splice_id=splice_id)
+        if not cur:
+            continue
+        if len(left) < 2:
+            con.execute("delete from ai_outputs where splice_id=? and viewer_id=? and slot='splice.lines'", (splice_id, vid))
+            core.publish(con, vid, "view.updated", slot="splice.lines", data={"splice_id": splice_id})
+            continue
+        data = S.jload(cur["data"], {})
+        sh, n0 = dict(data.get("lines") or {}), 0
+        if sh.get("headline"):
+            n0 += 1
+            if _leans_on((sh["headline"] or {}).get("line") if isinstance(sh["headline"], dict) else sh["headline"], name, was_n):
+                sh["headline"] = None
+        for k in ("syncs", "asyncs"):
+            n0 += len(sh.get(k) or [])
+            sh[k] = [x for x in sh.get(k) or [] if not _leans_on(x.get("line") if isinstance(x, dict) else x, name, was_n)]
+        n0 += len(sh.get("splicecast") or [])
+        same = lambda a: bool(name) and str(a or "").strip().lower() == name.lower()  # noqa: E731
+        sh["splicecast"] = [x for x in sh.get("splicecast") or []
+                            if not same(x.get("for")) and not same(x.get("about")) and not _leans_on(x.get("question"), name, was_n)]
+        n1 = (1 if sh.get("headline") else 0) + sum(len(sh.get(k) or []) for k in ("syncs", "asyncs", "splicecast"))
+        v = S.store(con, vid, "splice.lines", {k: x for k, x in dict(data, lines=sh).items() if k != "version"},
+                    work={"trimmed": n0 - n1, "why": "a member's Reel left the Splice"}, final=bool(cur["final"]), splice_id=splice_id)
+        con.execute("delete from ai_outputs where splice_id=? and viewer_id=? and slot='splice.lines' and version<?", (splice_id, vid, v))
+        core.publish(con, vid, "view.updated", slot="splice.lines", version=str(v), data={"splice_id": splice_id})
+        out["kept"] += n1
+        out["dropped"] += n0 - n1
+    log.info("splice %s: a member's Reel left, %s lines kept, %s dropped, no job queued", splice_id, out["kept"], out["dropped"])
+    return out
 
 
 def _place_unplaced(con, w) -> int:
@@ -624,6 +718,7 @@ def _on_introspect(con, job, ok: bool, res: dict) -> None:
         return                                    # it was late and the viewer was moved on
     if p.get("place_only"):                       # an earlier answer getting its scenes; nothing is asked
         con.execute("update ai_turns set scenes=? where id=? and scenes is null", (S.jdump((res.get("scenes") or []) if ok else []), job["ref_id"]))
+        core.publish(con, w["viewer_id"], "view.updated", watch_id=w["id"], slot="introspect", data={"placed": True})   # said_at is there now
         left = con.execute("select count(*) from ai_jobs where kind='introspect' and watch_id=? and status in ('queued','running') and id!=?",
                            (w["id"], job["id"])).fetchone()[0]
         i = con.execute("select status from ai_introspect where watch_id=?", (w["id"],)).fetchone()

@@ -73,7 +73,22 @@ function bodyOf(b, min) {
  for (m = 0; m <= min; m++) mv[m] = n[m] ? 1 - Math.exp(-(mv[m] / n[m]) / .5) : 0;
  return { mv: mv, pu: pu };
 }
+/* a title that is a file's name (a film watched from a file page, such as "File:Tears of Steel 1080p.webm") reads as the film:
+   the "File:" label, the file ending and the picture-size words come off. The server keeps what the page said. */
+function nice(t) {
+ var s = String(t == null ? "" : t).trim(), o = s;
+ s = s.replace(/^file\s*:\s*/i, "");
+ var ext = /\.(webm|mp4|m4v|mkv|mov|avi|ogv|ogg|wmv|flv|mpe?g)$/i.test(s);
+ if (ext || s !== o) {
+  s = s.replace(/\.(webm|mp4|m4v|mkv|mov|avi|ogv|ogg|wmv|flv|mpe?g)$/i, "");
+  if (!/\s/.test(s)) s = s.replace(/[._]+/g, " "); else s = s.replace(/_+/g, " ");
+  s = s.replace(/[\s\-([]*\b(2160p|1440p|1080p|720p|480p|360p|4k|uhd|hdr|x26[45]|h\.?26[45]|hevc|av1|vp9|web-?dl|webrip|bluray|brrip|dvdrip)\b[\])]*/ig, " ");
+  s = s.replace(/\s{2,}/g, " ").replace(/[\s\-–:,.]+$/, "").trim();
+ }
+ return s || o;
+}
 function record(w, rk, cas, sp, meName) {
+ if (w && w.title) { var nt = nice(w.title); if (nt !== w.title) w = Object.assign({}, w, { title: nt }); }
  var c = (WS && WS.cat(w.title)) || null, h = hash(String(w.title || w.id)), sh = SH[h % SH.length];
  var pl = (cas && cas.record && cas.record.played) || {}, body = cas && cas.record && cas.record.body;
  var endS = Math.max((body && body.film_end_s) || 0, pl.played_s || 0, w.duration_s || 0, (rk && rk.played_s) || 0, 60);
@@ -85,7 +100,7 @@ function record(w, rk, cas, sp, meName) {
   min: min, at: w.started_ms, date: day(w.started_ms), time: hour(w.started_ms), service: w.service || "", mode: w.mode === "theatre" ? "Theatre" : "Streaming",
   place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false,
   scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
-  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false },
+  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden },
   body: body && body.movement && body.movement.length ? bodyOf(body, min) : null
  };
  return r;
@@ -99,6 +114,9 @@ function reg(r) {
 function list() { return C ? C.list : []; }
 function rec(id) { var a = list(); for (var i = 0; i < a.length; i++) if (a[i].id === id || a[i].live.watch === +id) return a[i]; return null; }
 list().forEach(reg);
+/* each real cassette wears its own poster's colours (shared/palette.js) */
+function pal() { try { if (W.ScenapsePalette && W.ScenapsePalette.learn) W.ScenapsePalette.learn(list()); } catch (e) {} }
+pal();
 
 /* ScenapseWatches learns the real Watches (the store in this browser stays as it is) */
 var G0 = WS ? WS.get : function () { return null; };
@@ -106,7 +124,7 @@ if (WS) {
 var L0 = WS.list, CAT0 = WS.cat, PR0 = WS.prime;
 /* an Introspect answered on this device is kept here (the server has no Introspect store yet): it rides on the real Watch */
 function merged(r) { var l = G0(r.id); return l ? Object.assign({}, r, { need: l.need, said: l.said && l.said.length ? l.said : r.said, step: l.step }) : r; }
-WS.list = function () { var a = L0().filter(function (w) { return !/^lw\d+$/.test(w.id); }); return list().filter(function (r) { return !r.live.open; }).map(merged).concat(a).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }); };
+WS.list = function () { var a = L0().filter(function (w) { return !/^lw\d+$/.test(w.id); }); return list().filter(function (r) { return !r.live.open && !r.live.hid; }).map(merged).concat(a).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }); };
 WS.get = function (id) { var r = /^lw\d+$/.test(id) && rec(id); return r ? merged(r) : G0(id); };
 var PA0 = WS.patch; WS.patch = function (id, o) { if (!/^lw\d+$/.test(id) || !rec(id)) return PA0(id, o); var w = WS.get(id); Object.assign(w, o); return WS.save(w); };
 var SV0 = WS.save; WS.save = function (w) { var o = SV0(w); var r = w && /^lw\d+$/.test(w.id) && rec(w.id); if (r) reg(r); return o; };
@@ -155,8 +173,8 @@ function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x();
 /* the first read: a page drawn from an older Rack (or from samples) reloads once while it is still new */
 function first() {
  return pull().then(function (o) {
-  fire();
-  if (o.changed && (DRAWN || o.recs.length) && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} location.reload(); return; }
+  pal(); fire();
+  if (o.changed && (DRAWN || o.recs.length) && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} reloadWanted(); return; }
   if (o.changed) refreshRack(o.recs);
   try { W.sessionStorage.removeItem("scenapse-live-once"); } catch (e) {}
   follow();
@@ -196,7 +214,8 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden && W.Scenapse
 /* ---------- page hooks ---------- */
 var PAGE = /(^|\/)house(\.html)?$/.test(location.pathname) ? "house" : /(^|\/)cassette(\.html)?$/.test(location.pathname) ? "cassette" : "room";
 function room(FILMS, SPL, META) {
- var recs = list().filter(function (r) { return !r.live.open; });
+ /* a Splice cassette taken out of the Rack (live.hid) is not in the Room; its Splice in the House still opens it */
+ var recs = list().filter(function (r) { return !r.live.open && !r.live.hid; });
  if (!recs.length && !SIGNED) return;
  /* the real Rack: the viewer's own cassettes, plus any recorded in this browser; the samples step aside.
     One sample stays, marked Sample (The Conjuring), until the viewer's first own cassette lands (Santhosh, Dec 8) */
@@ -218,7 +237,14 @@ function cassette(FILMS) {
   if (r.kind === "splice") { f.kind = "splice"; f.withN = r.with.slice(); f.who = [(r.me || "Y")[0]].concat(r.with.map(function (n) { return n[0]; })); f.splice = r.live.splice; f.liveWatch = r.live.watch; }
  });
  if (q && !r0) openWait(q[1]);
+ /* a link to a real Watch (#lw<number>-...) this browser has not read yet, such as a first visit in a new browser:
+    the same cover, never the sample under the viewer's own link */
+ else if (!q) { var hw = location.hash.match(/^#lw(\d+)(?:-|$)/); if (hw && !rec(hw[1])) { WANT = location.hash; openWait(hw[1]); } }
 }
+/* the cassette page puts its sample's name in the address when it does not know the film: a reload must go back to the
+   link the viewer came with */
+var WANT = "";
+function reloadWanted() { if (WANT) try { history.replaceState(history.state, "", location.pathname + location.search + WANT); } catch (e) {} location.reload(); }
 /* ?watch=ID for a Watch this page does not know yet (it has just ended, or the sign-in is still on its way): the sample
    cassette must never stand in for it, or its Introspect would be answered into the sample and never reach the server.
    A plain cover says so, the Rack is read again every 2 s, and the page reloads onto the real Watch once it is there. */
@@ -236,9 +262,9 @@ function openWait(id) {
  function fail() { cv.querySelector("#lv-open-t").textContent = "This Watch isn’t ready yet."; cv.querySelector("#lv-open-k").style.display = "flex"; }
  function again() { if (++n > 20) return fail(); setTimeout(tick, 2000); }
  function tick() {
-  if (rec(id)) { location.reload(); return; }
+  if (rec(id)) { reloadWanted(); return; }
   if (!TOK) return again();   /* the app's sign-in for these pages has not arrived yet */
-  pull().then(function () { if (rec(id)) location.reload(); else again(); }, again);
+  pull().then(function () { if (rec(id)) reloadWanted(); else again(); }, again);
  }
  tick();
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=5"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
+<!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
 <meta name="scenapse-build" content="V3 seq 99">
@@ -493,7 +493,15 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
 @media (max-width:340px){#wire#wire button{padding:0 5px}#wire#wire span{font-size:10px}}
 /* share is the last key of the R card's action row: round, icon only, same height and ring as Rewind */
 #card .rvx-acts>.sc-shk.in-row{position:static;flex:none!important;width:46px;height:46px;min-width:0;background:transparent;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px var(--a-hair2,rgba(243,227,224,.28))}
-#card .rvx-acts>.sc-shk.in-row svg{width:18px;height:18px}
+#card .rvx-acts>.sc-shk.in-row svg{width:20px;height:20px}
+/* every key of the row sits on one centre line, whatever its height */
+#card .rvx-acts{align-items:center}
+#card .rvx-acts>.sc-shk.in-row{align-self:center;margin:0;top:auto;right:auto;bottom:auto;left:auto}
+#fast2[style*="none"]{display:none!important}
+/* Speed up wears the share key's ring, so it reads as a key beside the filled one */
+#fast2.rvx-btn{box-shadow:inset 0 0 0 1.5px var(--a-hair2,rgba(243,227,224,.28))!important;min-width:142px!important}
+#fast2.rvx-btn:disabled{cursor:default}
+@media (max-width:899px){html.embed #fast2{display:none!important}}
 @media (max-width:640px){#card .rvx-acts>.sc-shk.in-row{width:52px;height:52px}}
 html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:46px;height:46px;color:var(--pill-tx);box-shadow:inset 0 0 0 1px var(--pill-ring)}
 @media (hover:hover){#card .rvx-acts>.sc-shk.in-row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
@@ -771,6 +779,13 @@ function makeCassette(f,face,k0){
   try{c=Scenapse3D.cassette(host,o)}finally{EP.getBoundingClientRect=GB}
   rootFix();
   setSlot(k0||"w",true);
+  /* dragging: the Reel is in the window the moment side B comes round (his ask), not after the turn has settled.
+     While a drag is held the slot is lit; the engine itself hides it whenever side B faces away. A press that turns nothing puts it back. */
+  (function(){var held=null,k0d=null,busyS=function(){var s=$("#stage");return !s||s.classList.contains("rv-in")||s.classList.contains("rv-out")},
+      key=function(){var e=D.querySelector('#wire [aria-current="true"],#ew [aria-current="true"]');return e?e.dataset.k:""};
+    host.addEventListener("pointerdown",function(e){if(!c||!c.slot||busyS()||(e.button&&e.button!==0))return;var st=c.slot.style;if(held===null){held=st.opacity||"0";k0d=key()}st.transition="none";st.opacity="1"},true);
+    var up=function(){if(held===null)return;setTimeout(function(){if(held===null)return;var h=held;held=null;if(key()===k0d&&c&&c.slot&&!busyS()){c.slot.style.transition="none";c.slot.style.opacity=h}},1100)};
+    addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)})();
   requestAnimationFrame(function(){host.classList.add("ready");$("#stage").classList.add("ready");window.ScenapseLoader&&ScenapseLoader.done()});
   return c;
 }
@@ -896,7 +911,7 @@ function mountFilm(id,k0){
   }
   else miniReel(f,k);
   if(f.watch&&mini&&window.ScenapseIntro){
-    intro=ScenapseIntro.mount({host:$("#intro"),id:f.id,
+    intro=ScenapseIntro.mount({host:$("#intro"),id:f.id,refresh:function(){if(c&&c.refreshBack)try{c.refreshBack()}catch(e){}},
       redraw:function(o){try{mini.update(o)}catch(e){}var sv=c&&c.slot?c.slot.querySelector("svg"):null;if(sv){sv.setAttribute("width","1060");sv.setAttribute("height","500");sv.style.display="block"}if(c&&c.refreshBack)try{c.refreshBack()}catch(e){}return sv},
       done:function(){location.hash="#"+f.id+"-retrospect";location.reload()}});
   }

@@ -57,6 +57,14 @@ for i in range(60 * SLOW):
     if r["status"] in ("ready", "partial", "failed"): break
     time.sleep(0.5)
 print("reelview:", r["status"], "version", r["version"], r.get("error"))
+# each turn says where it sits on the film, so the page can pin it on the Spoken reel (a look-up, no model call)
+it = c.get(f"/api/watches/{wid}/introspect", headers=H).json()
+print("introspect places:", [(t["n"], t["at"] and (t["at"]["t0_s"], t["at"]["t1_s"]), t["said_at"] and [(x["scene_ids"][0], x["t0_s"]) for x in t["said_at"]]) for t in it["turns"]], "film_s", it["film_s"])
+assert it["film_s"] and all("at" in t and "said_at" in t for t in it["turns"]), it
+for t in it["turns"]:
+    for sp in ([t["at"]] if t["at"] else []) + (t["said_at"] or []):
+        assert 0 <= sp["t0_s"] < sp["t1_s"] <= it["film_s"] and sp["scene_ids"], t
+assert any(t["at"] for t in it["turns"]), "no question carried its place on the film"
 pb = r["playback"]
 if pb:
     print(json.dumps({k: pb[k] for k in ("head", "rack_line", "withheld", "notes")}, indent=1)[:900])

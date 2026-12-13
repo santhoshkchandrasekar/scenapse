@@ -82,6 +82,13 @@ The REelVIEW job starts by itself when the Introspect ends (about 2 minutes).
 ```
 
 - `about` is the scene the question is about (a scene label), or null for question 1. Show it small above the question.
+- **Where a turn sits on the film** (Dec 12 2026, for pinning turns on the Spoken reel while the viewer answers; a
+  look-up in the scene map, no model call). Every turn carries `at`: `{scene_ids, t0_s, t1_s}` for the place the
+  question asks about, or null (question 1, the open follow-ups, a film with no map). And `said_at`: null until the
+  answer has been placed, then a list with one `{scene_ids: [id], t0_s, t1_s}` per scene the words were placed on
+  (`[]` when they are about no scene, or the turn was a pass). The answer carries `film_s`, the map's last second
+  (null with no map), so a position is `t0_s / film_s`. An answer placed later (the map arrived after it was given)
+  sends `view.updated`, slot `introspect`, `data.placed`.
 - `answer` takes the viewer's words exactly as typed or spoken (up to 2000 characters). Send `declined: true` with an
   empty answer for "pass".
 - `POST answer` waits up to 12 s for the next question. If it returns `status: "thinking"` with `turn: null`, poll
@@ -194,6 +201,12 @@ the Rack, the latest one, or null if the title matched none: then show the card 
   Introspect ends. SpliceCast questions are not held: they are dealt as before. On the server,
   `ai_api.splicecast_questions(con, splice_row)` returns those questions as `[{asker_id, target_id, text}]` (empty until
   they exist) for dealing SpliceCast cards.
+- **A Reel leaving a Splice costs nothing** (Santhosh, Dec 12 2026: a delete must not cost money). When a member's
+  Watch is deleted or they leave, the server code calls `ai_api.splice_member_gone(con, splice_id, viewer_id)` inside
+  its own transaction. No job is queued and no model is called. That person's lines and alert go, and waiting jobs for the Splice are cancelled (no job row is deleted: limits and dollars are counted from them). Everyone
+  else keeps their lines minus any that name that person or count the group as it was ("the three of you"), stored
+  as a new version with one `view.updated` (`splice.lines`). With one person left the lines go (the answer is then
+  `no_scenes`). The release and the others' alerts stand, so nobody is told twice.
 
 ## Events (`GET /v1/events`)
 

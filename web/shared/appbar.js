@@ -45,9 +45,9 @@ var PROJ='<svg viewBox="0 0 60 30" aria-hidden="true"><defs><linearGradient id="
 
 /* tabs: each is its icon; the open one is its word (same slot on every page, so the bar never shifts) */
 var TI={
- room:'<path d="M8.2 4.5h7.6l2.7 7.5h-13z"/><path d="M12 12v7.5M8.5 19.500h7"/><path d="M14.8 12v2.6" stroke-width="1.2"/>',
- house:'<path d="M3.5 11.2 12 4.200l8.500 7"/><path d="M5.800 9.800V19.500h12.400V9.800"/><circle cx="12" cy="14.200" r="2.900"/><path d="M12 12.700v.600M12 15.100v.600M10.500 14.200h.600M12.900 14.200h.600" stroke-width="1.200"/>',
- booth:'<rect x="14" y="3.500" width="6.500" height="6.500" rx="1.800"/><path d="M14 6 4 11.500M18.700 10l-4.200 10"/><path d="M4 11.500c1.600 4.300 5.300 7.300 10.500 8.500" stroke-dasharray=".2 2.700"/><path d="M12.300 11.300l-2.300 3.400" stroke-width="1.200"/>'};
+ room:'<path d="M8.2 4.5h7.6l2.7 7.5h-13z" fill="currentColor"/><path d="M12 12v7.5M8.5 19.5h7"/>',
+ house:'<path d="M2 6.6q10-2.4 20 0v7.2q-10-2.4-20 0z" fill="currentColor" stroke-linejoin="round"/><path d="M5.2 18.6h.01M9.7 18.6h.01M14.3 18.6h.01M18.8 18.6h.01" stroke-width="2.8"/>',
+ booth:'<rect x="4" y="11.200" width="11.500" height="6.800" rx="1.500" fill="currentColor"/><circle cx="7.300" cy="7.200" r="3"/><circle cx="13.400" cy="7.900" r="2.300"/><path d="M15.500 13.200h2.300l2.700-1.700v6.200l-2.700-1.700h-2.300"/><path d="M6.500 18v2M13 18v2"/>'};
 function tab(href,k,name){return '<a href="'+href+'" data-k="'+k+'" aria-label="'+name+'" data-n="'+name+'"><svg class="sc-ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TI[k]+'</svg><span class="sc-tw">'+name+'</span></a>'}
 /* Ready to WIRE: the brand's own two reels, turning slowly while everything is connected */
 function hubg(cx){var d="",k,a;for(k=0;k<3;k++){a=k*Math.PI*2/3;d+='<path d="M'+(cx+2.6*Math.cos(a)).toFixed(2)+" "+(8+2.6*Math.sin(a)).toFixed(2)+"L"+(cx+4.600*Math.cos(a)).toFixed(2)+" "+(8+4.600*Math.sin(a)).toFixed(2)+'"/>'}return '<g class="rh" style="transform-origin:'+cx+'px 8px"><circle cx="'+cx+'" cy="8" r="6.200"/>'+d+'</g>'}

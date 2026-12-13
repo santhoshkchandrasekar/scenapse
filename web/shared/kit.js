@@ -307,7 +307,7 @@
       [function () { var f = document.querySelectorAll('.kcta'), i; for (i = 0; i < f.length; i++) if (f[i].offsetWidth && /WIRE up/.test(f[i].textContent)) { var q = f[i].getBoundingClientRect(); if (q.left >= 0 && q.right <= innerWidth) return f[i]; } return txt(/^WIRE up$/)(); }, 'wireup', 'WIRE up', 'Press it when your film starts. Your phone records the Watch from your pocket.'],
       ['#rackh', 'rack', 'Rack', 'Every film you WIRE is kept here as a cassette. Tap one to look inside.'],
       ['#rcrq', 'critaique', 'CritAIque', 'Ask the AI about your own Watches.'],
-      ['h1.sc-h', 'splice', 'Splice', 'A film you watched together, everyone’s Reels on one cassette.'],
+      ['h1.sc-h', 'splice', 'Splice', 'A film you watched together, everyone’s Reels on one joined reel.'],
       ['#h-wv-t', 'world', 'World’s View', 'How everyone who WIREd a film reacted to it.'],
       ['#wire', 'wire', 'W I R E', 'The four sides of a cassette: Watch, Introspect, Retrospect, Explore.'],
       ['#card .rvx-k .rv-tag', 'reelview', 'REelVIEW', 'Your review of the film, drawn as a reel: what your body did and what you said.'],

@@ -185,6 +185,8 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 :root.lights .sc-tabs a[aria-current="page"]{color:#2A0A10}
 .sc-tabs a[aria-current="page"] .sc-ti{display:block;width:18px;height:18px;flex:none;stroke-width:2;color:#B01E34}
 .sc-tabs a[aria-current="page"] .sc-tw{display:block;padding-top:1px}
+/* filled tab icons: one solid colour, dimmed as a whole, so fill and outline never show as two tones */
+.sc-tabs a:not([aria-current="page"]) .sc-ti{color:#F3E3E0;opacity:.78;transition:opacity .2s}.sc-tabs a:not([aria-current="page"]):hover .sc-ti,.sc-tabs a:not([aria-current="page"]):focus-visible .sc-ti{opacity:1}
 .sc-tabs a[aria-current="page"]::after{content:none}
 @media (hover:hover){.sc-tabs a:not([aria-current="page"]):hover{background:rgba(243,227,224,.14);color:#FFF1EA}:root.lights .sc-tabs a:not([aria-current="page"]):hover{color:#FFF1EA}}
 @media (max-width:640px){.sc-tabs{gap:0;padding:3px}.sc-tabs a{width:44px;height:44px;padding:0}.sc-tabs a .sc-ti{width:22px;height:22px}

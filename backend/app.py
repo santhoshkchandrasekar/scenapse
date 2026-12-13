@@ -95,6 +95,16 @@ create table if not exists watches(
   started_ms integer not null,
   ended_ms integer
 );
+create table if not exists watch_hidden(
+  watch_id integer primary key,
+  viewer_id integer not null,
+  at_ms integer not null
+);
+create table if not exists watch_gone(
+  id integer primary key,
+  viewer_id integer not null,
+  gone_ms integer not null
+);
 create table if not exists events(
   id integer primary key,
   watch_id integer not null references watches(id),
@@ -610,6 +620,8 @@ def clean(d: dict) -> dict:
 def watch_json(con, w, full=False) -> dict:
     d = {k: w[k] for k in w.keys() if k != "viewer_id"}
     d["open"] = w["ended_ms"] is None
+    # taken out of the viewer's own Rack only (delete_api: POST /api/watches/{id}/hide); its Reel stays on its Splice
+    d["rack_hidden"] = bool(con.execute("select 1 from watch_hidden where watch_id=?", (w["id"],)).fetchone())
     if full:
         d["events"] = [clean(dict(e)) for e in con.execute(
             f"select {EVENT_COLS}, seq, v, offset_ms, rtt_ms from events where watch_id=? order by wall_ms, id", (w["id"],))]
@@ -729,13 +741,21 @@ def start_watch(b: WatchStart, me: Me = Depends(scoped("watch.start"))):
         for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
             close_watch(con, w, min(t, last_activity(con, w)))
         cur = con.execute(
-            "insert into watches(viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, started_ms) "
-            "values(?,?,?,?,?,?,?,?,?,?)",
-            (me.viewer_id, b.title.strip(), b.url, b.service, b.mode, b.screen, b.identified_by, b.film_ref, b.duration_s, t))
+            "insert into watches(id, viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, started_ms) "
+            "values(?,?,?,?,?,?,?,?,?,?,?)",
+            (next_watch_id(con), me.viewer_id, b.title.strip(), b.url, b.service, b.mode, b.screen, b.identified_by, b.film_ref, b.duration_s, t))
         src = {"extension": "extension", "audio": "subtitle", "manual": "manual"}[b.identified_by]
         con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
                     (cur.lastrowid, "start", b.media_s, t, me.device, src))
         return current_watch(con, me.viewer_id)
+
+
+def next_watch_id(con) -> int:
+    """The number for a new Watch. SQLite alone would hand out the highest number in use plus one, so the number of a
+    deleted Watch (delete_api.py) could come back on a later Watch while something was still running for the old one.
+    Deleted numbers are kept in watch_gone and never given again."""
+    return max(con.execute("select coalesce(max(id), 0) from watches").fetchone()[0],
+               con.execute("select coalesce(max(id), 0) from watch_gone").fetchone()[0]) + 1
 
 
 REJOIN_MS = 15 * 60_000
@@ -1177,6 +1197,12 @@ profile_api.register(app)
 # film lines are kept here (history_api.py, Dec 9 2026).
 import history_api  # noqa: E402
 history_api.register(app)
+# The bin on a cassette: one Watch erased for good, website only (delete_api.py, Dec 11 2026).
+import delete_api  # noqa: E402
+delete_api.register(app)
+# Poster art for cassette colours: fetched once from TMDB, served from here (poster_api.py, Dec 12 2026).
+import poster_api  # noqa: E402
+poster_api.register(app)
 
 # Clean page addresses (Dec 9 2026): /room, /house, /cassette and /tests serve the page files, and the old
 # .html addresses forward to them. The query is kept here; the browser keeps the #part by itself. The links
