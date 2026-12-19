@@ -19,8 +19,8 @@
     '.sc-i:hover,.sc-i[aria-expanded="true"]{opacity:1}' +
     '.sc-i:focus-visible{outline:2px solid currentColor;outline-offset:3px}' +
     '.sc-ipop{position:fixed;z-index:90;max-width:min(300px,calc(100vw - 24px));padding:13px 16px 14px;border-radius:14px;' +
-    'background:#2A0A10;color:#F3E3E0;font:400 14.5px/1.45 "Instrument Sans",system-ui,sans-serif;' +
-    'box-shadow:0 0 0 1px rgba(243,227,224,.14),0 14px 34px -12px rgba(0,0,0,.55);opacity:0;transform:translateY(4px);' +
+    'background:var(--lo-float,#2E1C21);color:#F3E3E0;font:400 14.5px/1.45 "Instrument Sans",system-ui,sans-serif;' +
+    'box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 14px 34px -12px rgba(0,0,0,.55);opacity:0;transform:translateY(4px);' +
     'transition:opacity .16s,transform .16s;pointer-events:none}' +
     '.sc-ipop.on{opacity:1;transform:none;pointer-events:auto}' +
     '.sc-ipop b{display:block;font:700 11px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#FFB08E;margin-bottom:7px}' +

@@ -2,8 +2,8 @@
    One product: every page builds from these parts and does not restyle them locally.
    Surfaces flip with the lights: off = house dark, on = warm paper. Stages (top driver sections) carry the page's prop. */
 :root{
-  --a-ground:#120809;--a-surface:#1B0E10;--a-surface2:#24141A;--a-fg:#F3E3E0;--a-mut:rgba(243,227,224,.68);
-  --a-hair:rgba(243,227,224,.13);--a-hair2:rgba(243,227,224,.28);--a-accent:#E0485A;--a-btn:#C8283E;--a-btnfg:#F3E3E0;
+  --a-ground:#120809;--a-surface:var(--lo-raise);--a-surface2:var(--lo-float);--a-fg:#F3E3E0;--a-mut:rgba(243,227,224,.68);
+  --a-hair:var(--lo-raise-ring);--a-hair2:rgba(243,227,224,.28);--a-accent:#E0485A;--a-btn:#C8283E;--a-btnfg:#F3E3E0;
   --a-u:var(--unspoken);--a-s:var(--spoken);--a-sp:var(--splice);--a-head:#FFB08E;
   --a-r:26px;--a-r-sm:14px;--a-wrap:1480px;--a-pad:clamp(18px,2.2vw,30px)
 }
