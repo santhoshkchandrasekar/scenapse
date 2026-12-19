@@ -73,8 +73,8 @@ function css() {
  st.textContent =
   ".bug-ov{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:end center;padding:16px;background:rgba(10,4,5,.78);overflow:auto}" +
   "@media (min-width:641px){.bug-ov{place-items:center}}" +
-  ".bug-sh{box-sizing:border-box;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:24px;background:#1A0D0F;color:#F3E3E0;" +
-  "box-shadow:0 0 0 1px rgba(243,227,224,.14),0 40px 80px -30px #000;font:400 15px/1.45 \"Instrument Sans\",system-ui,-apple-system,\"Segoe UI\",sans-serif;text-align:left}" +
+  ".bug-sh{box-sizing:border-box;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:24px;background:var(--lo-float,#2E1C21);color:#F3E3E0;" +
+  "box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 40px 80px -30px #000;font:400 15px/1.45 \"Instrument Sans\",system-ui,-apple-system,\"Segoe UI\",sans-serif;text-align:left}" +
   ":root.lights .bug-sh,:root[data-lights=on] .bug-sh{background:#FBEFE9;color:#2A1114;box-shadow:0 0 0 1px rgba(42,17,20,.14),0 40px 80px -30px rgba(0,0,0,.5)}" +
   ".bug-sh *{box-sizing:border-box}.bug-sh h2{margin:0 0 4px;font:600 20px/1.25 inherit;font-family:inherit}.bug-sh p{margin:0}" +
   ".bug-sub{opacity:.72}" +

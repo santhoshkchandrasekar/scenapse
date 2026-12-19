@@ -38,6 +38,7 @@ on:
       - "ios/web-app/**"
       - "tools/**"
       - "VERSION"
+      - ".github/workflows/site-and-backend.yml"
   workflow_dispatch:
     inputs:
       force:
@@ -48,8 +49,37 @@ env:
 concurrency:
   group: site-and-backend-${{ github.ref }}
   cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
 jobs:
-  test:
+  # A merge to main carries the same files its PR already tested. If this exact tree passed every check on a
+  # PR from this repository (not a fork), main skips the repeat and goes straight to deploy. Any other tree
+  # (main moved, stacked PRs, a direct push) runs the full set below. No check is dropped, only repeats.
+  already-tested:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.look.outputs.skip }}
+      tree: ${{ steps.look.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TREE=$(git rev-parse HEAD^{tree}); echo "tree=$TREE" >> "$GITHUB_OUTPUT"
+          SKIP=false
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            HIT=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-tree-$TREE&per_page=20" \
+              --jq "[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == ${{ github.repository_id }})] | length")
+            [ "${HIT:-0}" -gt 0 ] && SKIP=true
+          fi
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+          if [ "$SKIP" = true ]; then echo "::notice::Tree $TREE already passed every check on its PR: deploying without the repeat."; else echo "Tree $TREE: running every check."; fi
+
+  checks:
+    needs: already-tested
+    if: needs.already-tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,13 +87,14 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - run: pip install -r backend/requirements.txt pytest httpx
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-ai.txt
+      - run: pip install -r backend/requirements.txt -r backend/requirements-ai.txt pytest httpx
       - name: Backend tests
         run: cd backend && SCENAPSE_DATA="$RUNNER_TEMP/data" python -m pytest -q tests
       - name: AI flows with a stand-in model (no keys, no network)
         run: |
-          pip install -r backend/requirements-ai.txt
           for t in test_selector test_flow test_reader test_splice test_extras test_waiting test_caps test_spend test_prov; do
             SCENAPSE_DATA="$RUNNER_TEMP/ai-$t" python backend/tests_ai/$t.py
           done
@@ -84,13 +115,65 @@ jobs:
           node tools/build-app-bundle.js
       - name: Live-update bundles check (hashes, screens, no laptop addresses)
         run: python tools/bundle_check.py
-      - name: Site smoke test (every page and app screen, in Chrome, Safari and Firefox engines; the guard reports)
+
+  # One engine per job, side by side, instead of three in a row.
+  smoke:
+    needs: already-tested
+    if: needs.already-tested.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the pages and live-update bundles (same as the checks job)
+        run: |
+          python3 tools/versions.py write --pages
+          node tools/build-app-bundle.js
+      - name: Playwright browsers from cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('.github/workflows/site-and-backend.yml') }}-${{ matrix.browser }}
+      - name: Site smoke test in ${{ matrix.browser }} (every page and app screen; the guard reports)
         env:
-          BROWSERS: chromium,webkit,firefox
+          BROWSERS: ${{ matrix.browser }}
         run: |
           npm i --no-save playwright
-          npx playwright install --with-deps chromium webkit firefox
+          npx playwright install --with-deps ${{ matrix.browser }}
           node tools/site-smoke.js
+
+  browser-flows:
+    needs: already-tested
+    if: needs.already-tested.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt pillow
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the pages and live-update bundles (same as the checks job)
+        run: |
+          python3 tools/versions.py write --pages
+          node tools/build-app-bundle.js
+      - name: Playwright browsers from cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('.github/workflows/site-and-backend.yml') }}-chromium
+      - run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Sign-up gadgets step in a real browser (second account in one tab, phone and extension links)
         timeout-minutes: 5
         env:
@@ -103,12 +186,29 @@ jobs:
       - name: Regression tests from the QA sweep (reported, not yet blocking)
         continue-on-error: true
         timeout-minutes: 6
-        run: |
-          pip install pillow
-          node tools/qa/web-regress.js web
+        run: node tools/qa/web-regress.js web
+
+  # Written only when every blocking check above passed on a PR from this repository: main reads it.
+  record-tested-tree:
+    needs: [already-tested, checks, smoke, browser-flows]
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.already-tested.outputs.tree }}" > tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-tree-${{ needs.already-tested.outputs.tree }}
+          path: tree.txt
+          retention-days: 14
+
   deploy:
-    needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [already-tested, checks, smoke, browser-flows]
+    # Runs when every check passed on this commit, or when the same tree already passed them all on its PR.
+    if: >-
+      always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      needs.already-tested.result == 'success' &&
+      (needs.already-tested.outputs.skip == 'true' ||
+       (needs.checks.result == 'success' && needs.smoke.result == 'success' && needs.browser-flows.result == 'success'))
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

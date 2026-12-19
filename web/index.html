@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="scenapse-build" content="V3 seq 141">
+<meta name="scenapse-build" content="V3 seq 143">
 <script>/* /signin and /signup open the landing with the ticket or the counter up: handed to the page as its own #signin and #join */try{var __pg=location.pathname.replace(/\/+$/,"");if(/^https?:$/.test(location.protocol)&&(__pg==="/signin"||__pg==="/signup"))history.replaceState(null,"","/"+location.search+(__pg==="/signup"?"#join":"#signin"))}catch(e){}</script>
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>/* calm landing: on iPhones the page scrolls plainly (no falling cassette, no travelling letters, no opening run). localStorage "scenapse-calm" 1 or 0 forces it either way. */
@@ -1103,15 +1103,16 @@ html body .s-gate{background:linear-gradient(180deg,rgba(243,227,224,.085),rgba(
 /* no caps tracking in keys */
 .g-key span,.g-two i,.g-two u i,i.un,u i{text-transform:none!important;letter-spacing:0!important}
 /* v115 Field tested: four real tests from before the app. Charts are drawn from the test data (see tests.html) */
-#tested{--ft-card:#1E1113;--ft-tape:#4D3F40;--ft-tick:#3C2E30;--ft-mid:#83594A;--ft-dip:#5D3E35;--ft-blush:#F3E3E0;--ft-pad:max(clamp(20px,3.4vw,48px),env(safe-area-inset-left,0px))}
+#tested{--ft-card:#28171B;--ft-tape:#4D3F40;--ft-tick:#3C2E30;--ft-mid:#83594A;--ft-dip:#5D3E35;--ft-blush:#F3E3E0;--ft-pad:max(clamp(20px,3.4vw,48px),env(safe-area-inset-left,0px))}
 .lights #tested{--ft-card:#832531;--ft-tape:#A55E65;--ft-tick:#994B54;--ft-mid:#BB645B;--ft-dip:#A64C4B}
+.lights #tested .ft-c{box-shadow:none}
 #tested .ft-key{display:flex;flex-wrap:wrap;gap:8px 28px;margin:clamp(18px,2vw,26px) 0 0;font:400 .95rem/1.3 var(--body);color:var(--muted)}
 #tested .ft-key span{display:inline-flex;align-items:center;gap:10px}
 #tested .ft-key i{flex:none;position:relative;width:14px;height:16px}
 #tested .ft-key i::before{content:"";position:absolute;left:5px;top:0;width:4px;height:16px;border-radius:2px;background:var(--unspoken)}
 #tested .ft-key i.o::before{left:1px;top:2px;width:12px;height:12px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.8px var(--ft-blush)}
 #tested .ft-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:16px;margin-top:22px}
-#tested .ft-c{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:18px;margin:0;padding:24px 22px 26px;border-radius:24px;background:var(--ft-card);color:var(--fg)}
+#tested .ft-c{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:18px;margin:0;padding:24px 22px 26px;border-radius:24px;background:var(--ft-card);box-shadow:inset 0 0 0 1px rgba(243,227,224,.18);color:var(--fg)}
 @font-face{font-family:"Big Shoulders Display";src:url(fonts/big-shoulders-display.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;size-adjust:118%}
 #tested .ft-h{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:16px;align-items:start}
 #tested .ft-h .ft-p{grid-row:1 / span 2;width:92px;height:132px;object-fit:cover;border-radius:10px;display:block}

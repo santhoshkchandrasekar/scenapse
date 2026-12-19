@@ -47,6 +47,19 @@ No Home page and no border: cassettes stacked by their top edge. A click lifts o
 His ask: the All, Single, Splice pills were too bright and took a row of their own, when the Rack and its cassettes should lead. The Rack heading's count filters: "2 Single · 1 Splice"; tap a kind for only it, tap it again for all. Shown only when the Rack holds both kinds; one kind reads "3 Single"; the sample alone shows no count. Desktop keeps the pills.
 - Rejected: quiet tabs (the three words with an underline); icon keys (ring icons with count badges).
 
+### APP-20 · "I want to watch" and the booked Watch `TAKEN` · 2026-12-19 · Santhosh
+His ask: under What's next a line "I want to watch ____"; typing a film lists films with icons of the places they play; picking one opens a window with the film, small Cassetted and Spliced numbers and Where to watch; then Schedule a Watch, Single or Splice, with place (streaming or theatre), day, time, a reminder and the calendar; a Splice invites by ViewerName. "Like a movie theatre booking", smooth, not floating buttons. Built from the mockup he reviewed ("everything good" after two fixes).
+- The line is a sentence with a blank, not a search box. The blank reads as a field: a faint fill, a peach underline and a dim italic film name (his fix: an underline alone "doesn't seem like a text box").
+- The booking is a theatre booking: seats for a Splice (the house holds five, "Give a seat" by ViewerName), a row of days, start times, then a printed ticket with a perforated stub for the reminder and the calendar.
+- "Stays fixed": the next booked Watch hangs from Ready to WIRE as a blush ticket tab (NEXT, NOW at the start, an amber SEAT when someone kept you one). No second floating element. The What's next cassette carries the date in its label line with the seats under the name (his fix: a mono chip there "doesn't look good at all").
+- Splice invites go only to viewers already on Scenapse, for now (his word). A viewer is found by the start of their ViewerName; nothing else about them is shown. A declined seat is never offered again.
+- The same film cannot be booked twice for the same time.
+- Cassetted and Spliced numbers stay hidden until a film has 20 finished Watches, so a new film never shows a zero.
+- Places come from TMDB's watch providers (JustWatch data), credited in the window. Theatres are typed by the viewer: there is no free showtimes feed ([LCH-06](LCH.md)).
+- Reminders are the opt-in kind [CPT-10](CPT.md) allows: chosen per booking, told once. The calendar entry carries its own alarm, which is the reminder that works with Scenapse closed.
+- Rejected: a search box with a button; a second pinned bar for the booked Watch; invite links for people outside Scenapse; lettered stand-in tiles for places (real logos, or the first letter when a logo does not load).
+- `OPEN` Phone notifications for a reminder or a seat need the next app build; blocking and reporting a viewer before invites widen; a showtimes feed; TMDB's commercial licence before any paid launch.
+
 ### APP-09 · The Rack's headline is the way into CritAIque `TAKEN` · 2026-12-06 · Santhosh
 The Rack's insight line becomes its headline, with "From your N cassettes". The sentence is the key: first press "Ask CritAIque?", second goes to the Booth with the whole Rack tagged.
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.

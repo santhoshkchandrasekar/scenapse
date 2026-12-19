@@ -10,6 +10,7 @@ Every Scenapse word in one line, with the decision that set it. Use the words ex
 | Async | A place where one viewer reacted while another was completely still, within 2 minutes. Code key `cross`. | [VOC-12](decisions/VOC.md), [APP-14](decisions/APP.md) |
 | Beat | The smallest place in a film where something lands. | [VOC-02](decisions/VOC.md) |
 | Before you watch | The Booth's pencil call: a pencilled Reel of what tends to hold you, made before a Watch. | [AI-20](decisions/AI.md), [APP-17](decisions/APP.md) |
+| Booked Watch | A Watch with a film, a place, a day and a time set ahead, made from the "I want to watch" line. Its ticket hangs from Ready to WIRE. | [APP-20](decisions/APP.md) |
 | Booth | The tab that talks to Scenapse about your Rack: Ask your Rack, CritAIque, Mixtapes, Before you watch. | [VOC-09](decisions/VOC.md), [APP-17](decisions/APP.md) |
 | Cassette | One Viewer's single Watch, drawn as a 3D cassette with a letter of WIRE on each face. Never a Splice. | [VOC-05](decisions/VOC.md), [CAS-02](decisions/CAS.md) |
 | CritAIque | Asking the Booth about your Rack. | [VOC-13](decisions/VOC.md) |
@@ -30,6 +31,7 @@ Every Scenapse word in one line, with the decision that set it. Use the words ex
 | Room | Your private tab: the Rack, Your things, Seen before, CritAIsism. | [VOC-09](decisions/VOC.md), [APP-07](decisions/APP.md) |
 | Sample | Demo data shown so no page is empty; marked "Sample" for signed-in viewers, leaves as your own data arrives. | [APP-05](decisions/APP.md) |
 | Scene | A part of a film between an Arc and a Beat. | [VOC-02](decisions/VOC.md) |
+| Seat | A place in a booked Splice Watch. The house holds five; the host gives seats by ViewerName. | [APP-20](decisions/APP.md) |
 | Seen before | Your imported film history, as a row in your Room. | [APP-02](decisions/APP.md) |
 | Side A, Side B | The cassette's faces: A Introspect, B Retrospect. Top edge Watch, bottom edge Explore. | [CAS-02](decisions/CAS.md) |
 | Sneak Peek | A read-only tour of Room, House and Booth with no account. | [APP-04](decisions/APP.md) |

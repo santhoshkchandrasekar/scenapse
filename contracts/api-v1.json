@@ -66,6 +66,21 @@
    "authorization": false
   }
  },
+ "GET /api/film-places": {
+  "params": {
+   "authorization": false,
+   "ref": true,
+   "region": false,
+   "title": false
+  }
+ },
+ "GET /api/film-search": {
+  "params": {
+   "authorization": false,
+   "q": false,
+   "region": false
+  }
+ },
  "GET /api/films/{key}": {
   "params": {
    "authorization": false,
@@ -152,6 +167,17 @@
    "days": false
   }
  },
+ "GET /api/plans": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "GET /api/plans/{plan_id}/calendar.ics": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
  "GET /api/poster-art": {
   "params": {
    "authorization": false,
@@ -215,6 +241,12 @@
  },
  "GET /api/version": {
   "params": {}
+ },
+ "GET /api/viewers/search": {
+  "params": {
+   "authorization": false,
+   "q": false
+  }
  },
  "GET /api/watches": {
   "params": {
@@ -501,6 +533,46 @@
  },
  "POST /api/password/reset": {
   "params": {}
+ },
+ "POST /api/plans": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/plans/seen": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/plans/{plan_id}": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
+ "POST /api/plans/{plan_id}/answer": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
+ "POST /api/plans/{plan_id}/cancel": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
+ "POST /api/plans/{plan_id}/invite": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
+ "POST /api/plans/{plan_id}/seats/remove": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
  },
  "POST /api/problems": {
   "params": {}
