@@ -107,7 +107,7 @@ html.ad #h-rack li:first-child:has(>[aria-pressed="true"])::before{display:none}
 /* V3 desktop: World's View uses the phone formula. Each film is its own card coloured from its poster (the Rack blend,
    app-desk.js sets --ap-wv) under a dark veil, light inks, poster flush on the left edge, 8px between cards. */
 html.ad #h-wvl{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
-html.ad #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2B1B20);
+html.ad #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2A0E0F);
   --rm-u:#FFB08E;--rm-s:#F3E3E0;--rm-w:#CDB9B5;--rm-bg:transparent;--unspoken:#FFB08E;--spoken:#F3E3E0;--a-fg:#F3E3E0;--a-mut:rgba(243,227,224,.72)}
 html.ad #h-wvl .h-wv-it:last-child{margin-bottom:0}
 html.ad #h-wvl .h-wv-it+.h-wv-it{box-shadow:none!important}

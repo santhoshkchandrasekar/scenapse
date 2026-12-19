@@ -29,6 +29,14 @@ Rules set: one gradient, identical in both themes; in Lights On it never goes ne
 - Rejected: the diagonal sweep ("childish, low standard"; a corner-to-corner sweep reads as stock CSS; low-alpha peach over velvet turns pink).
 - Candidate: "Bloom" (mostly exact velvet, peach blooming from one corner). Where it may appear (a few signature places only, never buttons, bars or body backgrounds) and the final pick are his to decide.
 
+### BRD-17 · Lights Off is velvet black with a quiet velvet step `TAKEN` · 2026-12-19 · Santhosh
+His words: the Lights Off surface colour "looks AI", and "the black shouldn't be too black, blend velvet to it". The seq 142 surfaces (#28171B, #2E1C21) measured as grey with a pink tint: a fifth of the velvet's colour strength, at a pinker hue.
+- Ground: velvet black #130102. Card: #260B0C. Sheet, popover, tab bar: #321112. All three sit on the velvet's own hue, a step apart in lightness.
+- It follows the way dark themes are built (near-black ground, a subtly lighter container; Material and Apple both show height by lightness), in our colour and not in grey. Measured: card on ground 1.10:1 (Material's own step is 1.12:1), blush text on the card 14.9:1, the red button on the card 3.4:1.
+- No thin edge on cards or sheets: "the reddish borders make it look like AI". The step in lightness is the edge.
+- Brand velvet #7A1422 stays an accent in both modes; Lights On is untouched.
+- Rejected, each seen on the real screens: pure black ground (most apps avoid it); full brand velvet cards (compete with red cassettes and buttons); Oxblood #420910 (turned brown); Garnet #5C010F ("too bright") and its darker steps; Bordeaux, Black cherry, Theatre maroon; a lit rim on the cards ("Nap"); a deeper velvet ground #1E0204 (cards sink into it).
+
 ## Type
 
 ### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh

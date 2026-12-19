@@ -11,7 +11,7 @@
   css.textContent =
     ".rv-tag.pr-w{cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;outline-offset:4px}" +
     ".rv-tag.pr-w:focus-visible{outline:2px solid #FFB08E}" +
-    ".pr-card{position:absolute;z-index:60;width:max-content;min-width:232px;max-width:min(344px,calc(100vw - 24px));box-sizing:border-box;padding:20px 20px 18px;border-radius:18px;background:var(--lo-float,#2E1C21);color:#F3E3E0;" +
+    ".pr-card{position:absolute;z-index:60;width:max-content;min-width:232px;max-width:min(344px,calc(100vw - 24px));box-sizing:border-box;padding:20px 20px 18px;border-radius:18px;background:var(--lo-float,#321112);color:#F3E3E0;" +
     "box-shadow:inset 0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 18px 36px -18px rgba(8,1,3,.8);font:400 14px/1.45 \"Instrument Sans\",system-ui,sans-serif;text-align:center;opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease;pointer-events:none}" +
     ".pr-card.on{opacity:1;transform:none;pointer-events:auto}" +
     ":root.lights .pr-card{background:#FFFFFF;color:#2A0A10;box-shadow:inset 0 0 0 1px rgba(42,10,16,.12),0 18px 36px -20px rgba(42,10,16,.45)}" +
@@ -20,7 +20,7 @@
     ".pr-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px;padding:0;list-style:none}.pr-ways[hidden]{display:none}" +
     ".pr-ways li{height:34px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;background:#3A2A2C;color:#F3E3E0;font:600 14px/1 \"Instrument Sans\",system-ui,sans-serif;white-space:nowrap}" +
     ":root.lights .pr-ways li{background:#F1E2DA;color:#2A0A10}" +
-    ".pr-ways li.said{background:#F3E3E0;color:#120809}:root.lights .pr-ways li.said{background:#2A0A10;color:#FAF1EB}" +
+    ".pr-ways li.said{background:#F3E3E0;color:#130102}:root.lights .pr-ways li.said{background:#2A0A10;color:#FAF1EB}" +
     ".pr-row{display:flex;align-items:center;justify-content:center;gap:12px}" +
     ".pr-go{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:99px;background:#C8283E;color:#FFF4F1;font:700 15px/1 \"Instrument Sans\",system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     ".pr-go:focus-visible{outline:2px solid #FFB08E;outline-offset:2px}.pr-go[disabled]{cursor:default}" +
