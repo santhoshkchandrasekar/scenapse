@@ -187,20 +187,37 @@
   var CKEY = 'scenapse-critiques';
   /* the two sample answers the preview seeds (each marked Sample) stay for a signed-in viewer until their own first one */
   function signedIn() { var L = window.ScenapseLive; return !!(L && L.signed); }
-  function critiques() { var a; try { a = JSON.parse(localStorage.getItem(CKEY) || '[]') || []; } catch (e) { a = []; }
-    if (!signedIn()) return a;
-    var own = a.filter(function (c) { return c && !c.sample; });
-    return own.length ? own : a; }
+  /* each saved answer carries the viewer who saved it (vid), so on a shared phone or laptop the next account never sees the
+     last one's (Dec 14 2026). Answers saved before that carry none: the first signed-in viewer here takes them over.
+     Until the viewer is known (a first open, before the server answers) only the samples show. */
+  function vidNow() { var L = window.ScenapseLive, m = L && L.me && L.me(); return m && m.id != null ? m.id : null; }
+  function readAll() { var a; try { a = JSON.parse(localStorage.getItem(CKEY) || '[]') || []; } catch (e) { a = []; } return a; }
+  function critiques() { var a = readAll();
+    if (!signedIn()) return a.filter(function (c) { return c && (c.sample || c.vid == null); });
+    var v = vidNow(), samples = a.filter(function (c) { return c && c.sample; });
+    if (v == null) return samples;
+    var took = false;
+    a.forEach(function (c) { if (c && !c.sample && c.vid == null) { c.vid = v; took = true; } });
+    if (took) try { localStorage.setItem(CKEY, JSON.stringify(a)); } catch (e) { }
+    var own = a.filter(function (c) { return c && !c.sample && c.vid === v; });
+    return own.length ? own : samples; }
+  /* writes keep every other viewer's answers as they are, and change only this viewer's */
+  function store(mine) { var v = signedIn() ? vidNow() : null;
+    var rest = readAll().filter(function (c) { return c && !c.sample && (signedIn() ? c.vid !== v : c.vid != null); });
+    try { localStorage.setItem(CKEY, JSON.stringify(mine.concat(rest))); } catch (e) { } }
   function saveCritique(c) {
     var a = critiques(); c.id = c.id || 'c' + Date.now().toString(36); c.ts = c.ts || Date.now();
+    if (signedIn() && vidNow() != null) c.vid = vidNow();
     a = a.filter(function (x) { return x.id !== c.id && !(x.q === c.q && x.film === c.film); }); a.unshift(c);
-    try { localStorage.setItem(CKEY, JSON.stringify(a.slice(0, 24))); } catch (e) { }
+    store(a.slice(0, 24));
     return c;
   }
   /* browsers send "storage" only to other tabs: the Booth repaints its Save key on that event, so a removal on this page announces itself here too */
-  function removeCritique(id) { var a = critiques().filter(function (x) { return x.id !== id; }); try { localStorage.setItem(CKEY, JSON.stringify(a)); } catch (e) { }
+  function removeCritique(id) { var a = critiques().filter(function (x) { return x.id !== id; }); store(a);
     try { dispatchEvent(new StorageEvent("storage", { key: CKEY })); } catch (e) { }
     return a; }
+  /* the viewer becomes known after the page drew: the places that show saved answers paint again */
+  addEventListener("scenapse-live-me", function () { try { dispatchEvent(new StorageEvent("storage", { key: CKEY })); } catch (e) { } });
   /* ---- zoom: any unspooled Reel can be zoomed and panned. view = the box that clips, target = what is scaled (CSS transform: SVG and
      type are redrawn sharp at the new size). Pinch, the wheel over the Reel, the keys of the little pill (shown only once zoomed, never on phones), double tap or double click;
      drag to pan once zoomed; one finger still scrolls the page at rest, and at the top or bottom edge of a zoomed Reel. ---- */

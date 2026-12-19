@@ -39,10 +39,12 @@
     if (v) napT = setTimeout(function () { if (asleep) R.classList.add("sc-asleep"); }, 400);
     else { R.classList.remove("sc-asleep"); var qq = q; q = []; for (var i = 0; i < qq.length; i++) raf(qq[i][1]); }
   }
-  /* something this page shows was changed from the other tab while it slept */
+  /* something this page shows was changed from the other tab while it slept. Only the browser's own storage events count:
+     a page that sends itself one to repaint (shared/kit.js, on every read of the server) changed nothing elsewhere, and
+     a reload for it made the sleeping Room reload itself over and over on a slow server (Dec 14 2026) */
   var IGNORE = /^(scenapse-lights$|scenapse-seen$|sc-sk:|sc-bh:)/, stale = false;
   addEventListener("storage", function (e) {
-    if (!asleep || !e.key || IGNORE.test(e.key)) return;
+    if (!e.isTrusted || !asleep || !e.key || IGNORE.test(e.key)) return;
     /* a CritAIsism removed or saved in the Room: the Booth repaints its own Save mark, no reload (it would lose the answer) */
     if (PAGE === "house" && e.key === "scenapse-critiques") return;
     if (framed) { try { location.reload(); } catch (x) { } } else stale = true;
