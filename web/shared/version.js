@@ -2,18 +2,20 @@
 
    Every surface shows and reports the same line, built from real numbers, never typed:
      website            Scenapse 1.0 · site 137
-     Android / iPhone   Scenapse 1.0 · site 137 · app 1.0.142        (site = the screens this app is running)
-     extension popup    Scenapse 1.0 · site 137 · ext 0.3.18         (site = what the server serves)
+     Android / iPhone   Scenapse 1.0 · site 137 · app 1.0 (2026121306)   (site = the screens this app is running)
+     extension popup    Scenapse 1.0 · site 137 · ext 0.3.19             (site = what the server serves)
 
    Where the numbers come from:
      product, site   version.json next to the screens (CI writes it, tools/versions.py), else GET <server>/api/version
-     app             Android: WireRecorder.appInfo() versionName; iPhone: the "app 1.0 (2026121006)" the shell puts in scBugInfo
+     app             Android: WireRecorder.appInfo() versionName "1.0 (2026121306)"; iPhone: the "app 1.0 (2026121306)" the shell puts in scBugInfo
      ext             chrome.runtime.getManifest().version
 
    Loaded by shared/guard.js on every page, or as its own script (the extension popup).
    window.scVersion = { line, title, detail, parts, ready(fn), fill() }   line is "" until known; ready(fn) calls fn(line, parts) once it is.
    On screen (any element with data-version-line) people see two lines, the usual way apps show it:
-     "Version 1.0.142" (span.v-ttl) and, small, "Site 137" (span.v-det). Reports carry the full line.
+     "Version 1.0 (2026121306)" (span.v-ttl) and, small, "Site 137" (span.v-det). Reports carry the full line.
+   Extension only: when the server serves a newer extension than the one installed (unpacked installs never update
+   themselves), the small line becomes a link, "Update to 0.3.20", to <server>/get/extension.
    Fills any element with data-version-line (present at load, or call scVersion.fill() after adding one). Bug reports (bugreport.js) and problem reports (guard.js) carry the line. */
 (function (W) {
 "use strict";
@@ -22,7 +24,7 @@ var D = W.document, C = W.Capacitor, waiting = [], native = "", ext = "";
 try { if (C && C.isNativePlatform && C.isNativePlatform()) native = C.getPlatform && C.getPlatform() === "ios" ? "ios" : "android"; } catch (e) { }
 try { if (/^(chrome|moz)-extension:$/.test(location.protocol) && W.chrome && chrome.runtime && chrome.runtime.getManifest) ext = String(chrome.runtime.getManifest().version || "").split(".").slice(0, 3).join("."); } catch (e) { }
 
-var V = W.scVersion = { line: "", parts: {}, ready: function (fn) { if (V.line) fn(V.line, V.parts); else waiting.push(fn); } };
+var V = W.scVersion = { line: "", parts: {}, update: "", ready: function (fn) { if (V.line) fn(V.line, V.parts); else waiting.push(fn); } };
 var got = { base: null, device: !native && !ext ? "" : null };
 
 function ss(k) { try { return W.sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
@@ -39,6 +41,11 @@ function getJSON(url, ms) {
    .then(function (j) { clearTimeout(t); ok(j); }, function (e) { clearTimeout(t); no(e); });
  });
 }
+function newer(a, b) {      /* "0.3.20" is newer than "0.3.19" */
+ var x = String(a || "").split("."), y = String(b || "").split(".");
+ for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d > 0; }
+ return false;
+}
 function done() {
  if (got.base === null || got.device === null) return;
  var b = got.base || {}, bits = ["Scenapse" + (b.product ? " " + b.product : "")];   /* unknown parts are left out, never guessed */
@@ -54,6 +61,7 @@ function done() {
  if (!native && !ext && b.commit) det.push(b.commit);
  V.title = own && own !== "?" ? "Version " + own : "";
  V.detail = det.join(" \u00b7 ");
+ V.update = ext && b.ext && /^\d+(\.\d+)*$/.test(String(b.ext)) && newer(b.ext, ext) ? String(b.ext) : "";
  fill();
  var w = waiting.splice(0); w.forEach(function (fn) { try { fn(V.line, V.parts); } catch (e) { } });
 }
@@ -64,10 +72,14 @@ function fill() {
   var el = els[i];
   if (el.getAttribute("data-version-done") === V.line) continue;
   el.textContent = "";
-  [["v-ttl", V.title || V.line], ["v-det", V.title ? V.detail : ""]].forEach(function (x) {
+  [["v-ttl", V.title || V.line], ["v-det", V.title && !V.update ? V.detail : ""]].forEach(function (x) {
    if (!x[1]) return;
    var s = D.createElement("span"); s.className = x[0]; s.textContent = x[1]; el.appendChild(s);
   });
+  if (V.update && server()) {     /* the extension is older than the one the server gives out */
+   var a = D.createElement("a"); a.className = "v-up"; a.textContent = "Update to " + V.update;
+   a.href = server() + "/get/extension"; a.target = "_blank"; a.rel = "noopener"; el.appendChild(a);
+  }
   el.setAttribute("data-version-done", V.line);
  }
 }

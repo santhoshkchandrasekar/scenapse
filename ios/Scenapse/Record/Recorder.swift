@@ -579,6 +579,12 @@ final class Recorder {
 
     // MARK: the laptop's Watch (on q)
 
+    /// "app 1.0 (2026121306)": sent with each ping so the server keeps which build recorded each Watch (docs/VERSIONS.md).
+    private let appVersion: String = {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return "app \(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
+    }()
+
     private func pingBody() -> Data {
         let wearLive = WireCSV.nowMs() - lastWatchMs < 30_000
         let watch = wearLive || st.hrState == "on"
@@ -596,6 +602,7 @@ final class Recorder {
             "watch_id": widValue,
             "streams": streams,
             "gadgets": ["watch": watch, "earbuds": st.headOn],
+            "version": appVersion,
         ]
         return (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8)
     }

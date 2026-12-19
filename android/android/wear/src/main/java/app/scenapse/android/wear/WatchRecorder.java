@@ -337,9 +337,23 @@ public class WatchRecorder extends Service implements SensorEventListener {
     static void heard() { lastPhoneAt = SystemClock.elapsedRealtime(); }
 
     private void sendPulse(int bpm) {
+        // [int bpm][utf-8 versionName]: the name lets the phone report which watch build recorded (docs/VERSIONS.md).
+        // Phone apps from before Dec 13 2026 read only the first 4 bytes, so they keep working.
+        byte[] v = versionName().getBytes(StandardCharsets.UTF_8);
+        byte[] msg = ByteBuffer.allocate(4 + v.length).putInt(bpm).put(v).array();
         Wearable.getNodeClient(this).getConnectedNodes().addOnSuccessListener(nodes -> {
-            for (Node n : nodes) Wearable.getMessageClient(this).sendMessage(n.getId(), PATH_PULSE, ByteBuffer.allocate(4).putInt(bpm).array());
+            for (Node n : nodes) Wearable.getMessageClient(this).sendMessage(n.getId(), PATH_PULSE, msg);
         });
+    }
+
+    private String verName;
+    /** This watch app's versionName, e.g. "1.0 (2026121306)" (CI stamps it; at most 40 characters are sent). */
+    private String versionName() {
+        if (verName == null) {
+            try { verName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { verName = ""; }
+            if (verName == null || verName.length() > 40) verName = "";
+        }
+        return verName;
     }
 
     private static byte[] readAll(File f) throws Exception {

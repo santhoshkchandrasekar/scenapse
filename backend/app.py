@@ -592,6 +592,9 @@ class PingState(BaseModel):
     watch_id: Optional[int] = None
     streams: list[Literal["phone", "watch", "earbuds"]] = Field(default=[], max_length=3)   # streams being recorded now
     gadgets: dict[str, bool] = Field(default={}, max_length=6)   # e.g. {"watch": true, "earbuds": false}: connected now
+    # what this device runs, e.g. "app 1.0 (2026121306)" or "ext 0.3.19" (docs/VERSIONS.md). Kept per Watch by version_api.
+    version: Optional[str] = Field(default=None, max_length=80)
+    watch_version: Optional[str] = Field(default=None, max_length=80)   # the Wear OS watch app the phone hears, "watch 1.0 (...)"
 
 
 # Other modules add what a device should hear on its ping (ai_api: alerts for built things that are ready).

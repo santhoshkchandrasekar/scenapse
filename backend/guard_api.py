@@ -239,6 +239,12 @@ def register(app) -> None:
         if checks["disk"] == "full":
             hard.append("disk")
         checks["bundles"] = bundle_versions()
+        try:                                   # which build is answering (docs/VERSIONS.md)
+            import version_api
+            s = version_api.served()
+            checks["version"] = {"line": s["line"], "commit": s["commit"], "ext": s["ext"], "ai": s["ai"]}
+        except Exception:
+            checks["version"] = None
         checks["site"] = "ok" if core.landing_file() else "missing"
         if checks["site"] != "ok":
             hard.append("site")

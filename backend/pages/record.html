@@ -128,7 +128,8 @@ small{color:var(--muted);font-size:13px}
   }
   async function poll() {
     try {
-      var d = await api("/api/devices/ping", { method: "POST" });
+      // like the apps: say what this page is doing, so the server can keep which build recorded each Watch (docs/VERSIONS.md)
+      var d = await api("/api/devices/ping", { json: { recording: !!(rec && rec.on), watch_id: rec && rec.on && cur && cur.open ? cur.id : null, version: "web recorder" } });
       var was = cur; cur = d.current_watch; paintFilm();
       if (rec.on) { paintPocket(); tryArm(); }
       if (rec.on && was && !cur) endSoon();        // the film ended on the laptop

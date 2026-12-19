@@ -1,6 +1,7 @@
 # android/ only (phone app + Wear OS module). Runs when native code changes. Screen changes in
 # web/ do NOT come through here: installed apps pull those from the host (docs/UPDATES.md).
-# Every APK is signed with the same key, so a new one installs over the old one, data kept.
+# Every APK is signed with the same key, so a new one installs over the old one, data kept. Before a
+# release, a check compares the new APK's key with the APK on the site and stops on any difference.
 name: Android
 on:
   push:
@@ -21,8 +22,14 @@ jobs:
       SCENAPSE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-      - name: Version (always higher than the last build; product part from VERSION, docs/VERSIONS.md)
-        run: python3 tools/versions.py android-env >> "$GITHUB_ENV"
+      - name: Version (code yyyymmddHH, always above the last release and the laptop builds; docs/VERSIONS.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          LAST_CODE=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq '[.[].tag_name | select(test("^android-[0-9]{10}$")) | ltrimstr("android-") | tonumber] | max // empty' 2>/dev/null || true)
+          echo "Last Android release: ${LAST_CODE:-none}"
+          LAST_CODE="$LAST_CODE" python3 tools/versions.py android-env | tee -a "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -51,29 +58,83 @@ jobs:
           tail -1 "$RUNNER_TEMP/knock.txt" | grep -q "ALL PASS"
       - name: Web screens into the app
         run: |
+          python3 tools/versions.py write --pages
           PLATFORMS=android node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
           cd android && npm ci && npx cap sync android
       - name: Signing key
         if: env.SIGNING_B64 != ''
+        env:
+          # Only for a key file that holds several keys (docs/SETUP.md, step 4)
+          ALIAS_VAR: ${{ vars.ANDROID_KEY_ALIAS }}
         run: |
           echo "$SIGNING_B64" | base64 -d > "$RUNNER_TEMP/scenapse-signing"
           echo "SCENAPSE_KEYSTORE=$RUNNER_TEMP/scenapse-signing" >> "$GITHUB_ENV"
+          # The key inside: ANDROID_KEY_ALIAS when set, else the file's only key. Masked, never printed.
+          A="$ALIAS_VAR"
+          if [ -z "$A" ]; then
+            A=$(keytool -list -keystore "$RUNNER_TEMP/scenapse-signing" -storepass "$SCENAPSE_KEYSTORE_PASSWORD" 2>/dev/null | awk -F, '/PrivateKeyEntry/ {print $1; exit}') || true
+          fi
+          if [ -z "$A" ]; then
+            echo "::error::Could not open the signing key file. Check ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD (docs/SETUP.md, step 4)."
+            exit 1
+          fi
+          echo "::add-mask::$A"
+          echo "SCENAPSE_KEY_ALIAS=$A" >> "$GITHUB_ENV"
       - name: Build
         run: cd android/android && chmod +x gradlew && ./gradlew :app:assembleDebug :wear:assembleDebug
       - name: Collect
         run: |
           mkdir out
-          cp android/android/app/build/outputs/apk/debug/*.apk "out/Scenapse-$VERSION_NAME.apk"
-          cp android/android/wear/build/outputs/apk/debug/*.apk "out/Scenapse-watch-$VERSION_NAME.apk"
+          cp android/android/app/build/outputs/apk/debug/*.apk "out/Scenapse-$VERSION_CODE.apk"
+          cp android/android/wear/build/outputs/apk/debug/*.apk "out/Scenapse-watch-$VERSION_CODE.apk"
+          # read by the deploy, which writes it into the site's latest.json for "Update available" in the apps
+          printf '{"version_code": %s, "version_name": "%s"}\n' "$VERSION_CODE" "$VERSION_NAME" > out/latest-android.json
+          echo "Android $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: scenapse-android
           path: out/*.apk
+      - name: Same key as the app on phones (a build phones would refuse never reaches the site)
+        if: env.SIGNING_B64 != ''
+        env:
+          # "yes" only for the one release that moves to a new key on purpose (docs/SETUP.md, step 4)
+          KEY_CHANGE: ${{ vars.ANDROID_KEY_CHANGE }}
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT=$(ls -1d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          if [ ! -x "$BT/apksigner" ]; then echo "::error::No apksigner under $SDK/build-tools, so the key could not be checked."; exit 1; fi
+          signer() { "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | awk '/certificate SHA-256 digest/ {print $NF; exit}' || true; }
+          NEW=$(signer "out/Scenapse-$VERSION_CODE.apk")
+          WATCH=$(signer "out/Scenapse-watch-$VERSION_CODE.apk")
+          if [ -z "$NEW" ]; then echo "::error::Could not read the key of the new phone APK."; exit 1; fi
+          echo "New phone app signed by $NEW"
+          if [ "$WATCH" != "$NEW" ]; then
+            echo "::error::The watch app is signed by another key than the phone app, so the two could not talk."
+            exit 1
+          fi
+          if [ -z "$SCENAPSE_HOST" ]; then echo "::notice::SCENAPSE_HOST is not set, so there is no APK on the site to compare with."; exit 0; fi
+          CODE=$(curl -sS -o "$RUNNER_TEMP/site.apk" -w '%{http_code}' "https://$SCENAPSE_HOST/download/scenapse.apk") || true
+          case "$CODE" in
+            200) OLD=$(signer "$RUNNER_TEMP/site.apk") ;;
+            404) echo "::notice::No APK on the site yet, so there is nothing to compare with."; exit 0 ;;
+            *) echo "::error::Could not fetch the APK on the site (HTTP ${CODE:-none}), so the key could not be checked. Run the workflow again later."; exit 1 ;;
+          esac
+          echo "APK on the site signed by ${OLD:-an unreadable key}"
+          if [ -n "$OLD" ] && [ "$NEW" = "$OLD" ]; then
+            echo "Same key as the APK on the site: phones update in place." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$KEY_CHANGE" = "yes" ]; then
+            echo "::warning::Signing key changed on purpose (ANDROID_KEY_CHANGE=yes): every phone must uninstall the old app once. Delete the variable after this release."
+            exit 0
+          fi
+          echo "::error::This build is signed by another key than the APK on the site, so it would not install over the app on phones. Check ANDROID_KEYSTORE_B64 (docs/SETUP.md, step 4)."
+          exit 1
       - name: Release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.SIGNING_B64 != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "android-$VERSION_NAME" out/*.apk --title "Android $VERSION_NAME" --notes "Install over the existing app. No uninstall needed."
+        run: gh release create "android-$VERSION_CODE" out/*.apk out/latest-android.json --title "Android $VERSION_NAME" --notes "Install over the existing app. No uninstall needed."
       - name: Put the new apps on the site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.SIGNING_B64 != ''
         env:

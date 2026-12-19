@@ -24,7 +24,9 @@ jobs:
       - name: Native contract (screens only call what this app has)
         run: python3 tools/native_contract.py check
       - name: Web screens into the app
-        run: PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+        run: |
+          python3 tools/versions.py write --pages
+          PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
       - name: Version (MARKETING_VERSION from VERSION, build = yyyymmddHH UTC; docs/VERSIONS.md)
         run: python3 tools/versions.py ios-stamp
       - name: Compile (no signing)

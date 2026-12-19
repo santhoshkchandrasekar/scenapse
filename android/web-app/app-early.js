@@ -176,7 +176,9 @@
   if (R && R.appInfo) R.appInfo().then(function (a) {
     if (a.device) I.device = a.device;
     if (a.os) I.os = a.os;
-    app = (a.versionName || "?") + " (" + (a.versionCode || "?") + ")"; ver();
+    // builds from Dec 13 2026 are named "1.0 (2026121306)": the code is already in the name, so it is not added twice
+    var n = String(a.versionName || "?"), c = String(a.versionCode || "?");
+    app = n.indexOf(c) >= 0 ? n : n + " (" + c + ")"; ver();
   }).catch(function () {});
   try {
     fetch("bundle-version.txt").then(function (r) { return r.ok ? r.text() : ""; })

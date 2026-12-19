@@ -108,13 +108,15 @@ async function badge() {
 }
 
 var statusCache = { at: 0, d: null }, alertCount = 0;
+function extVersion() { try { return String(chrome.runtime.getManifest().version || "?").split(".").slice(0, 3).join("."); } catch (e) { return "?"; } }
 async function status(force) {
   var c = await cfg();
   if (!c.token) { alertCount = 0; return { signedIn: false, server: base(c) }; }
   if (!force && statusCache.d && Date.now() - statusCache.at < 2500) return statusCache.d;
   var s = await sess();
   // the ping doubles as the Watch heartbeat, so a Watch with the film paused for a long break stays open
-  var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null } });
+  // "version" lets the server keep which extension build took part in each Watch (docs/VERSIONS.md)
+  var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null, version: "ext " + extVersion() } });
   if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) { await setSess({ live: null }); s.live = null; badge(); }
   // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
   var alerts = Array.isArray(d.alerts) ? d.alerts.slice(0, 5) : [];

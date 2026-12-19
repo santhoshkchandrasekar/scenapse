@@ -18,3 +18,17 @@ jobs:
           # README.md may name the tools once, in its "How we used AI" paragraph (a disclosure, not an authoring mark).
           if grep -i -n -E "$P" README.md | grep -v -F '**How we used AI.**'; then echo "::error::README.md names a tool outside its How we used AI paragraph."; exit 1; fi
           if git log --format='%an %ae %cn %ce %B' | grep -i -n -E "$P|claude"; then echo "::error::A commit message or author carries an attribution."; exit 1; fi
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version numbers (changed extension means a new version; numbers never go down; docs/VERSIONS.md)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 tools/versions.py check
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse -q --verify HEAD^1 || true); fi
+          if [ -z "$BASE" ]; then echo "Nothing older to compare with."; exit 0; fi
+          python3 tools/versions.py bumps "$BASE"

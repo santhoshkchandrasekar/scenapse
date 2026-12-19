@@ -19,6 +19,11 @@ def make(seq=137, ext="0.3.19", stamped=None):
     (site / "index.html").write_text(f'<!doctype html><meta name="scenapse-build" content="V3 seq {seq}"><title>S</title>', encoding="utf-8")
     if stamped:
         (site / "version.json").write_text(json.dumps(stamped), encoding="utf-8")
+    (site / "room.html").write_text("<!doctype html><title>Room</title>", encoding="utf-8")
+    (site / "shared").mkdir()
+    (site / "shared" / "guard.js").write_text("/* guard */", encoding="utf-8")
+    (site / "img").mkdir()
+    (site / "img" / "x.png").write_bytes(b"\x89PNG\r\n\x1a\n")
     ex = Path(tempfile.mkdtemp(prefix="ext-"))
     (ex / "manifest.json").write_text(json.dumps({"manifest_version": 3, "version": ext}), encoding="utf-8")
     os.environ["SCENAPSE_LANDING"], os.environ["SCENAPSE_EXTENSION"] = str(site), str(ex)
@@ -72,3 +77,111 @@ def test_old_problems_table_gains_the_column():
                                        "get": lambda *a, **k: (lambda f: f), "head": lambda *a, **k: (lambda f: f)})())
     with mod.db() as con:
         assert "version" in {r[1] for r in con.execute("pragma table_info(problems)")}
+
+
+def viewer(c, name):
+    """An extension sign-in and two phone sign-ins for one viewer."""
+    c.post("/api/signup", json={"name": "V", "viewer_name": name, "email": name + "@example.com", "password": "longenough1"})
+    tok = lambda d: {"Authorization": "Bearer " + c.post("/api/signin", json={"who": name, "password": "longenough1", "device": d}).json()["token"]}
+    return tok("ext"), tok("phone"), tok("phone")
+
+
+def test_pings_keep_which_builds_recorded_each_watch():
+    c, mod = make()
+    ext, phone, web_rec = viewer(c, "verpings")
+    w = c.post("/api/watches", json={"title": "Sintel", "url": "https://example.com/v", "service": "example"}, headers=ext).json()
+    wid = w.get("id") or w["watch"]["id"]
+    ping = lambda h, **b: c.post("/api/devices/ping", json=b, headers=h)
+    assert ping(ext, recording=True, watch_id=wid, version="ext 0.3.20").status_code == 200
+    for _ in range(2):
+        assert ping(phone, recording=True, watch_id=wid, streams=["phone", "watch"], version="app 1.0 (2026121306)",
+                    watch_version="watch 1.0 (2026121306)").status_code == 200
+    assert c.post("/api/devices/ping", headers=phone).status_code == 200      # older apps: an empty ping still works
+    ping(web_rec, recording=True, watch_id=wid, version="web recorder")       # the server's own page: the server's build
+    other_ext, other_phone, _ = viewer(c, "someoneelse")
+    ping(other_phone, recording=True, watch_id=wid, version="app 0.9 (1)")    # not their Watch: kept for the device only
+    with mod.db() as con:
+        rows = sorted(tuple(r) for r in con.execute("select device, version from watch_versions where watch_id=?", (wid,)))
+        fleet = sorted(tuple(r) for r in con.execute("select device, version from device_versions"))
+    assert rows == [("ext", "ext 0.3.20"), ("phone", "app 1.0 (2026121306)"),
+                    ("phone", "web recorder · Scenapse " + (HERE.parent / "VERSION").read_text().strip() + " · site 137 abcdef1"),
+                    ("watch", "watch 1.0 (2026121306)")]
+    assert ("phone", "app 0.9 (1)") in fleet and len(fleet) == 5
+
+
+def test_ops_versions_needs_the_ops_token_and_counts_each_device_once():
+    c, mod = make()
+    os.environ.pop("SCENAPSE_OPS_TOKEN", None)
+    assert c.get("/api/ops/versions").status_code == 404                   # no ops token on this server: the route is hidden
+    os.environ["SCENAPSE_OPS_TOKEN"] = "ops-v"
+    try:
+        assert c.get("/api/ops/versions").status_code == 401
+        assert c.get("/api/ops/versions", headers={"Authorization": "Bearer nope"}).status_code == 401
+        ext, phone, _ = viewer(c, "fleet")
+        c.post("/api/devices/ping", json={"version": "app 1.0 (2026121306)"}, headers=phone)
+        with mod.db() as con:                                               # an hour later the phone has the new app
+            con.execute("update device_versions set last_ms=last_ms-3600000")
+            con.execute("update device_status set updated_ms=updated_ms-3600000")
+        c.post("/api/devices/ping", json={"version": "app 1.0 (2026121407)"}, headers=phone)
+        c.post("/api/devices/ping", json={"version": "ext 0.3.20"}, headers=ext)
+        r = c.get("/api/ops/versions", headers={"Authorization": "Bearer ops-v"})
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+        d = r.json()
+        assert d["server"]["commit"] == "abcdef1"
+        assert [x["version"] for x in d["devices"]["phone"]] == ["app 1.0 (2026121407)"] and d["devices"]["phone"][0]["sign_ins"] == 1
+        assert d["devices"]["ext"][0]["version"] == "ext 0.3.20"
+    finally:
+        os.environ.pop("SCENAPSE_OPS_TOKEN", None)
+
+
+def test_a_version_too_long_or_odd_is_refused_or_cleaned():
+    c, mod = make()
+    ext, phone, _ = viewer(c, "oddver")
+    assert c.post("/api/devices/ping", json={"version": "x" * 81}, headers=phone).status_code == 422
+    c.post("/api/devices/ping", json={"version": "app <b>1.0</b>"}, headers=phone)
+    with mod.db() as con:
+        assert [r[0] for r in con.execute("select version from device_versions")] == ["app b1.0b"]
+
+
+def test_pages_and_scripts_are_checked_for_a_newer_copy_on_every_visit():
+    c, _ = make()
+    for path in ("/room", "/shared/guard.js"):
+        r = c.get(path)
+        assert r.status_code == 200 and r.headers.get("cache-control") == "no-cache", path
+    assert c.get("/").headers["cache-control"] == "no-store"                  # pages that already say something keep it
+    assert c.get("/api/version").headers["cache-control"] == "public, max-age=60"
+    assert "cache-control" not in c.get("/img/x.png").headers                 # pictures may be cached as before
+    r = c.get("/shared/guard.js", headers={"If-None-Match": c.get("/shared/guard.js").headers["etag"]})
+    assert r.status_code == 304                                               # the check is cheap when nothing changed
+
+
+def test_deep_health_says_which_build_answers():
+    c, _ = make()
+    k = c.get("/api/health/deep").json()["checks"]
+    assert k["version"]["commit"] == "abcdef1" and k["version"]["ext"] == "0.3.19" and k["version"]["line"].endswith("site 137")
+
+
+def test_ledger_times_are_us_eastern_whatever_offset_the_commit_carries():
+    import importlib.util
+    import sys
+    from datetime import datetime, timedelta, timezone
+    spec = importlib.util.spec_from_file_location("versions_tool", Path(__file__).resolve().parents[2] / "tools" / "versions.py")
+    vt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vt)
+    assert vt.eastern("2026-12-07T20:35:29+00:00") == "2026-12-07 15:35"      # a cloud commit
+    assert vt.eastern("2026-12-07T15:49:26-05:00") == "2026-12-07 15:49"      # a laptop commit
+    assert vt.eastern("2026-07-04T16:00:00Z") == "2026-07-04 12:00"           # summer time
+    want = {}
+    t = datetime(2026, 3, 1, tzinfo=timezone.utc)
+    while t < datetime(2027, 12, 1, tzinfo=timezone.utc):                    # both changes, two years, hour by hour
+        want[t.isoformat()] = vt.eastern(t.isoformat())
+        t += timedelta(hours=1)
+    saved = sys.modules.get("zoneinfo")
+    sys.modules["zoneinfo"] = None                                            # a Windows laptop without tzdata
+    try:
+        assert {k: vt.eastern(k) for k in want} == want
+    finally:
+        if saved is None:
+            del sys.modules["zoneinfo"]
+        else:
+            sys.modules["zoneinfo"] = saved

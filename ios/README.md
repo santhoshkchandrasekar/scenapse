@@ -62,7 +62,8 @@ For the team to install it without the Mac, pay for the program and use TestFlig
 - **Every iPhone you installed before Dec 10 has neither**, so it keeps the screens it was built with (some still
   show old sample text). Reinstall each one once from this zip; after that, screens arrive on their own.
 - The build number (`CURRENT_PROJECT_VERSION` in `Config/Scenapse.xcconfig`, a date and hour stamp) is what the
-  bar compares. Don't change it by hand.
+  bar compares. Before each build you hand to people, run `python3 tools/versions.py ios-stamp` from the repository
+  root: it sets a new stamp, never lower than the last (docs/VERSIONS.md). Don't change it by hand.
 
 ## Use it
 
