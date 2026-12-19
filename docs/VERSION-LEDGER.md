@@ -1,7 +1,7 @@
 # Version ledger
 
 Every release on main, with the version of each part as it was in that commit. Rebuilt from git and GitHub by
-`python3 tools/versions.py history main --github` (Dec 14 2026), never typed from memory. How to read it is in
+`python3 tools/versions.py history main --github` (Dec 19 2026), never typed from memory. How to read it is in
 `docs/VERSIONS.md` (section "Past releases"). Rows run from the first commit on Dec 7 to the latest merge.
 
 - **Product** is empty until the `VERSION` file exists (it starts at 1.0 with the version line change).
@@ -47,6 +47,20 @@ Every release on main, with the version of each part as it was in that commit. R
 | 2026-12-11 23:17 | 24 | 4784e3f |  | **132** | **0.3.15** | 2026121006 | 59e6f235 | success | Extension 0.3.15 with the app icon, site seq 132: the end key opens the real Watch |
 | 2026-12-11 23:34 | 25 | 343acb7 |  | 132 | 0.3.15 | 2026121006 | **6b19c515** | success | Android screens, ReelView fix, README note on how we used AI |
 | 2026-12-12 19:02 | 26 | 915ecb4 |  | **136** | **0.3.17** | 2026121006 | 6b19c515 | success | Site seq 136, extension 0.3.17 with cassette icons, delete and leave routes |
+| 2026-12-19 00:08 | 27 | bce927a |  | 136 | 0.3.17 | 2026121006 | 6b19c515 | success | New cassette touch icon |
+| 2026-12-19 00:21 | 28 | 51e57b0 |  | 136 | 0.3.17 | 2026121006 | 6b19c515 | success | Android: keep the saved Rack on a cold start |
+| 2026-12-19 00:33 | 29 | dc656f2 |  | 136 | **0.3.18** | 2026121006 | 6b19c515 | success | Extension 0.3.18: only the sites you switched on |
+| 2026-12-19 00:45 | 30 | 2fe734b | **1.0** | **137** | **0.3.19** | 2026121006 | 6b19c515 | success | Site seq 137 and a version line on every surface |
+| 2026-12-19 00:56 | 31 | e3e3844 | 1.0 | **138** | 0.3.19 | 2026121006 | 6b19c515 | success | Site seq 138: no more "Set up to WIRE" flash on a cold start |
+| 2026-12-19 01:08 | 32 | 0f5c85d | 1.0 | 138 | **0.3.20** | 2026121006 | 6b19c515 | success | Bug sweep: cold starts and account state, extension 0.3.20 |
+| 2026-12-19 01:18 | 33 | 667bf22 | 1.0 | **139** | 0.3.20 | 2026121006 | 6b19c515 | success | Site seq 139: one account's things never show for another |
+| 2026-12-19 01:31 | 34 | abf285f | 1.0 | 139 | **0.3.21** | 2026121006 | 6b19c515 | success | Versions audit, extension 0.3.21 |
+| 2026-12-19 01:43 | 35 | 4957d27 | 1.0 | 139 | 0.3.21 | 2026121006 | 6b19c515 | none | Docs: the decision map |
+| 2026-12-19 01:54 | 36 | be9a4a4 | 1.0 | 139 | 0.3.21 | 2026121006 | **a3ab6a2f** | success | MLOps: provenance, traces and a weekly regression for the AI |
+| 2026-12-19 02:16 | 37 | fc46f2c | 1.0 | 139 | 0.3.21 | 2026121006 | a3ab6a2f | none | AI docs: say the viewer instead of a name |
+| 2026-12-19 02:26 | 38 | a0d796b | 1.0 | 139 | 0.3.21 | 2026121006 | a3ab6a2f | success | Film finder: try a dash in a title as a colon |
+| 2026-12-19 10:29 | 39 | 3ae4d3b | 1.0 | **140** | **0.3.22** | 2026121006 | a3ab6a2f | success | Site seq 140, extension 0.3.22: the gadget you are on comes first |
+| 2026-12-19 10:54 | 40 | 79f43bd | 1.0 | **141** | 0.3.22 | 2026121006 | a3ab6a2f | success | Site seq 141: film posters and their colours |
+| 2026-12-19 11:51 | 41 | 62e8308 | 1.0 | 141 | 0.3.22 | 2026121006 | a3ab6a2f | success | Fix the AI job queue test that failed at random |
 
 Bold = changed in that merge. Rebuilt from git by `python3 tools/versions.py history --github`.
-

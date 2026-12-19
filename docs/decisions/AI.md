@@ -97,7 +97,7 @@ Log tokens per call; reuse readings; rerun only what changed; an unchanged casse
 Only cite drills and results that have a stored result file. Never claim a Writer model "won": three blind rounds had three different leaders at n=10. Agent vs single call 7 of 10 is not significant.
 
 ### AI-26 · Right-sized MLOps `TAKEN` · 2026-12-13
-Being built (in progress on 2026-12-13): a provenance stamp on every stored AI output (prompt, model, graph version, input hash), a weekly capped regression run (GitHub Actions cron), stored traces and an AI section on /ops, a blind human-agreement sheet for the second reader. What was rejected and why: [OPS-15](OPS.md).
+Live 2026-12-19 (PR 36): a provenance stamp on every stored AI output (prompts, model per role, graph, AI release, input hash, deployed commit), a trace per model call kept 180 days, an AI section on /ops, a weekly capped regression in GitHub Actions, and a blind human-agreement sheet for the second reader. The paid runs need the AI keys in the repository's secrets ([OPS-08](OPS.md)). What was rejected and why: [OPS-15](OPS.md).
 
 ### AI-27 · Waiting `RULE` · 2026-12-07 21:37 · Santhosh
 Live steps never wait (the next Introspect question within 12 s, a late one dropped after 15 s for an open follow-up). Built things cook in the background and alert once. A correction may pause ("Laying over"). Splices release to everyone 30 min after the film or when the host taps Release now; members without an Introspect show Unspoken only until their words arrive.

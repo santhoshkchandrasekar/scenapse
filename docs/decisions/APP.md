@@ -43,6 +43,10 @@ Room = the personal, private space. House = the hub where the world comes. Booth
 No Home page and no border: cassettes stacked by their top edge. A click lifts one cassette over a dimmed Rack; tap a side to open that section. "Off the Rack, turned to its face": the tape slides out of the spine and turns to face you (2026-12-06). Hovering a cassette shows a mini Reelview over the poster. Long film names take two lines on phones, then cut at a word with an ellipsis; one line on wider screens (2026-12-12).
 - Rejected: a Rack that expands; one band per film (posters hide the spines); a ticket-stub switcher; prints that fan out on hover.
 
+### APP-19 · On phones the count is the filter `TAKEN` · 2026-12-19 · Santhosh
+His ask: the All, Single, Splice pills were too bright and took a row of their own, when the Rack and its cassettes should lead. The Rack heading's count filters: "2 Single · 1 Splice"; tap a kind for only it, tap it again for all. Shown only when the Rack holds both kinds; one kind reads "3 Single"; the sample alone shows no count. Desktop keeps the pills.
+- Rejected: quiet tabs (the three words with an underline); icon keys (ring icons with count badges).
+
 ### APP-09 · The Rack's headline is the way into CritAIque `TAKEN` · 2026-12-06 · Santhosh
 The Rack's insight line becomes its headline, with "From your N cassettes". The sentence is the key: first press "Ask CritAIque?", second goes to the Booth with the whole Rack tagged.
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.
@@ -61,7 +65,7 @@ Asked back by him on 2026-11-28 as habits with evidence counts, never a score; t
 ## House
 
 ### APP-13 · House = Splices + World `TAKEN` · 2026-12-04 and 2026-12-05 · Santhosh
-Room shows only your own W I R E; Splice cassettes carry a Splice mark and an All, Single, Splice filter; Explore inside a cassette is a mini House. Splice Watches sit in a common Splice Rack (the Room's spine style) with the newest Splice's Spliceview below. The Splice panel takes the selected Splice's poster colour (on phones that exact colour spreads down from the tab) and follows the lights.
+Room shows only your own W I R E; Splice cassettes carry a Splice mark and an All, Single, Splice filter (on phones the count is the filter, APP-19); Explore inside a cassette is a mini House. Splice Watches sit in a common Splice Rack (the Room's spine style) with the newest Splice's Spliceview below. The Splice panel takes the selected Splice's poster colour (on phones that exact colour spreads down from the tab) and follows the lights. Each Splice tab shows its film's poster as a small 2:3 chip in place of the Splice icon (2026-12-19).
 - World's View: trending films plus a short View summing everyone's Unspoken. One privacy line, "Keep mine out". Locked until 200 shared Watches.
 - Rejected: House v1 ("too crowded, lot of explanations, like dashboards"); circuit diagrams (Reels connect "via the reels itself, that is splicing"); a braid ("doesn't mean splice"); a Takes Reel; rings and floating dots for beat marks; legends, cards, toggles and meters.
 

@@ -6,10 +6,12 @@ Status words: `TAKEN` decided and in force · `RULE` standing constraint · `REJ
 
 ## The cassette
 
-### CAS-01 · Each cassette takes its colours from its film `RULE` · 2026-12-05 18:20 · Santhosh
+### CAS-01 · Each cassette takes its colours from its film `RULE` · 2026-12-05 18:20, amended 2026-12-19 · Santhosh
 Three colours blended from the film's poster, the same in the Rack and when opened, the same in both lights. Premium matte, grained, deep muted tones. The film-colour label replaces the cream label. The poster itself appears only small, as a credited J-card, never as the face.
 - Rejected: bright colours ("look super AI"); all-white shells; one velvet or blush shell for every film.
-- `OPEN` Poster colours read from each film's TMDB poster for new cassettes: drafted, not approved. A poster proxy route shipped; a TMDB credit line is needed if adopted.
+- Amended 2026-12-19, his ask ("this has to be coded") and his yes on the result: the colours are read from each poster in code, for every film (`web/shared/palette.js`). A washed-out poster gives a muted shell. The body is darkened until blush text on it reads at 4.5:1, the accent end at 3:1. A film whose poster cannot be read takes its colours from its title, or else the house velvet. Live in seq 141.
+- Posters also show small on Splice tabs ([APP-13](APP.md)).
+- `OPEN` TMDB's credit line is not on the site yet ([LCH-06](LCH.md)).
 
 ### CAS-02 · A 3D object with a letter of WIRE on each face `TAKEN` · 2026-11-28 · Santhosh
 Top edge = Watch details only (no Reel; this edge is also the Rack preview). Side A = Introspect. Side B = Retrospect, whose window holds the live REelVIEW. Bottom edge = Explore. W lights the Unspoken, I the Spoken, R both plus Wind. Drag or flip only at rest.
@@ -66,6 +68,9 @@ A review of the Watch in experience words (his example: "You were immersed, espe
 It happens in the same frame, from the reel: no separate frame, no camera pan. The View lifts to the top as the headline; the rest pays out below as a straight timeline, vertical on phones (the priority), horizontal on desktop. The cassette stays; the tape drops out of it.
 - "The heartbeat of Scenapse, needs to look wow": the Unspoken reel beats with the pulse only at rest, never during playback or scrubbing. Playback of the Watch takes about 33 s with a peach play-arrow head.
 - `OPEN` Unspooled Splice reel as a "clean score" (one band and one named pill per Sync or Async): recommended on a card, his tap never recorded.
+
+### CAS-21 · An open View on phones `TAKEN` · 2026-12-19 · Santhosh
+His asks, after the open card sat hidden behind the phone's bars: a tapped View opens its card right under it, in the flow, and the Views after it move down; a second tap closes it. The open View's stretch of tape grows to the height of the View and its card, in a frame, while the rest of the tape steps back. The two columns are labelled Reel and Views. In Lights Off the card is lifted a step and ringed, and the Overdub field gets its own edge, so neither blends into the page.
 
 ### CAS-14 · Lights on for the Reel `TAKEN` · 2026-12-03 20:40 · Santhosh
 A paper Reelview window for lights on. Paper inks: Unspoken #B5481F, Spoken wine #2A0A10.

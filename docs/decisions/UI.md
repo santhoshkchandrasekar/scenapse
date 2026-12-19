@@ -71,6 +71,11 @@ Pages load behind skeleton placeholders captured from the real page, and content
 ### UI-14 · Ready to WIRE holds every gadget alert `RULE` · 2026-12-08 · Santhosh
 Extension, phone app and smartwatch status, and any "not connected" alert, live in Ready to WIRE, never above the Rack. Desktop: an amber "!" on the bar key. Phone: the strip lists only missing gadgets.
 
+### UI-27 · Ready to WIRE puts the device you are on first `TAKEN` · 2026-12-19 09:05 · Santhosh
+His ask: the device you are on stands out. Its row comes first, under its own heading, "This phone" or "This browser"; the others follow under "Your other gadgets", past a hairline. The same in the laptop panel, the phone's list and the extension popup. The phone's list offers no fix for the phone in hand.
+- How a page knows: the phone apps say so themselves. On a laptop the Scenapse extension (0.3.22 on) says hello to Scenapse's own pages, not `/connect`, and the row is pinned only when the extension's signed-in Viewer is the page's. It reads nothing from the page ([EXT-01](EXT.md)).
+- Rejected: Tag (a light icon tile and a pill); Card (a filled row with a ring).
+
 ### UI-15 · First-time hints, one at a time `TAKEN` · 2026-12-06
 Phones: WIRE up, Rack, CritAIque, Splice, World's View, W I R E, REelVIEW, Wind up. Touch-only first hint on the cassette: "Drag to turn it. Each side is a letter of WIRE."
 
