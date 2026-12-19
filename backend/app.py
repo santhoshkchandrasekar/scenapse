@@ -1202,6 +1202,9 @@ ai_api.register(app)
 # Safeguards: problem reports from devices, crash capture, deep health, disk guard (guard_api.py).
 import guard_api  # noqa: E402
 guard_api.register(app)
+# AI ops view: cost per day, withheld lines, latency, second-reader flags, prompt and model versions (ai_ops.py, ops token).
+import ai_ops  # noqa: E402
+ai_ops.register(app)
 
 # Consent, legal pages, delete and download my data, password reset, feedback, numbers (account_api.py).
 import account_api  # noqa: E402

@@ -4,6 +4,7 @@ No HTTP, no auth, no database, no tokens: the backend owns those. Nothing is rea
 and bound to that call only. Model ids come from the environment (SCENAPSE_MODEL_<GRAPH>_<ROLE>=provider:model), with the defaults in models().
 SCENAPSE_AI_FAKE=1 swaps every model for a stand-in so the backend's tests need no keys. SCENAPSE_AI_TIMEOUT_S bounds each model call (default 120).
 
+Every result carries `usage` (tokens and dollars per model) and `trace` (one record per model call, see usage.py).
 Every result separates `shown` (cleared the code gate and the second reader) from `withheld` (did not). Never draw a withheld line."""
 import contextvars,time
 import usage
@@ -12,7 +13,7 @@ import voice_gate as V
 VERSION='ai-core/2'
 class AIError(Exception):
     """A model provider failed. code: 'no_credit' (do not retry until topped up), 'rate_limited' or 'timeout' (retry later), 'provider' (anything else)."""
-    def __init__(s,code,detail): super().__init__(f'{code}: {detail}'); s.code=code; s.detail=detail; s.usage=None
+    def __init__(s,code,detail): super().__init__(f'{code}: {detail}'); s.code=code; s.detail=detail; s.usage=None; s.trace=[]
 def _code(e):
     t=(type(e).__name__+' '+str(e)).lower()
     # OpenAI says "insufficient_quota" when the account is empty; Gemini says 402 when prepaid credit is gone. A bare "quota" or
@@ -25,17 +26,20 @@ def _call(binders,fn):
     spent=[]
     def run():
         for b,v in binders: b(v)
-        tally=usage.start(); spent.append(tally); t0=time.time(); out=V.unfence_all(fn()); out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally)); return out
+        tally=usage.start(); spent.append((tally,usage.trace())); t0=time.time(); out=V.unfence_all(fn())
+        out.update(ms=int((time.time()-t0)*1000),version=VERSION,usage=usage.summary(tally),trace=list(usage.trace() or [])); return out
     try: return contextvars.copy_context().run(run)        # bindings never leak out of the call
     except (ValueError,KeyError,RuntimeError): raise
     except Exception as e:
         err=AIError(_code(e),str(e)[:200])
-        err.usage=usage.summary(spent[0]) if spent else None   # tokens paid for before the failure still count against the day's ceiling
+        err.usage=usage.summary(spent[0][0]) if spent else None   # tokens paid for before the failure still count against the day's ceiling
+        err.trace=list(spent[0][1] or []) if spent else []        # and the calls it made are kept for the ops view
         raise err from None
 def models():
     """Which model each role uses right now (after environment overrides)."""
     return dict(reelview={r:':'.join(R.model_for('reelview',r,R.CFG[r])) for r in('analyst','writer','checker')},
-                **{g:{r:':'.join(R.model_for(g,r,d)) for r,d in m.MODELS.items()} for g,m in(('critaique',C),('rack',G),('introspect',I))})
+                **{g:{r:':'.join(R.model_for(g,r,d)) for r,d in m.MODELS.items()} for g,m in(('critaique',C),('rack',G),('introspect',I))},
+                **{g:{r:':'.join(R.model_for(g,r,d)) for r,d in __import__(mod).MODELS.items()} for g,mod in(('filmreader','film_reader'),('extras','booth_extras'))})
 
 def run_reelview(watch:dict,targets:list,readings:dict=None)->dict:
     """The lines of one cassette. Slow (about 90 s): run it as a job. targets = [{id, slot, max_chars, max_words, scenes:[scene dicts]}]."""

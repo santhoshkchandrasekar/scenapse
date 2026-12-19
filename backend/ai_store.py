@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import time
+from contextvars import ContextVar
 from typing import Optional
 
 import app as core
@@ -119,7 +120,45 @@ create table if not exists ai_films(
   source text,
   made_ms integer not null
 );
+create table if not exists ai_traces(
+  id integer primary key,
+  job_id integer not null,
+  kind text not null,
+  n integer not null,               -- order of the call inside the job (all tries of a job, in order)
+  try_n integer not null default 1,
+  graph text,
+  role text,
+  model text,
+  at_ms integer,
+  ms integer,
+  input_tokens integer,
+  output_tokens integer,
+  usd real,
+  estimated integer,
+  error text
+);
+create index if not exists ai_traces_job on ai_traces(job_id);
+create index if not exists ai_traces_at on ai_traces(at_ms);
 """
+
+# Provenance (agents prov.py): every stored AI output keeps the id of the job that made it and that job's provenance
+# (prompt hashes, model per role, graph and code hashes, input hash). Added to tables that existed before, so the live
+# database gets them by "alter table" (tools/schema_contract.py checks this).
+PROV_COLUMNS = [("ai_jobs", "prov", "text"), ("ai_jobs", "outcome", "text"),
+                ("ai_outputs", "job_id", "integer"), ("ai_outputs", "prov", "text"),
+                ("ai_turns", "job_id", "integer"), ("ai_turns", "prov", "text"), ("ai_turns", "scenes_job_id", "integer"),
+                ("ai_asks", "job_id", "integer"), ("ai_asks", "prov", "text"),
+                ("ai_films", "job_id", "integer"), ("ai_films", "prov", "text")]
+TRACE_KEEP_DAYS = int(os.environ.get("SCENAPSE_AI_TRACE_DAYS", "180"))
+
+# The job whose result is being stored right now, and its provenance. ai_runner sets it around a handler; store() and
+# the handlers in ai_api.py read it with stamp(). Outside a handler (plain code, no model) both are None.
+CURRENT: ContextVar = ContextVar("ai_current_job", default=(None, None))
+
+
+def stamp() -> tuple:
+    """(job id, provenance JSON) of the AI job whose result is being stored, or (None, None)."""
+    return CURRENT.get()
 
 # Per viewer per day (UTC), and for the whole server per hour. A cap reached returns 429 with a plain sentence.
 CAPS = {"reelview": 6, "introspect": 40, "booth": 30, "rack_line": 10, "splice_lines": 10, "film_reader": 4, "mixtapes": 10,
@@ -131,6 +170,11 @@ INTERACTIVE = {"introspect", "booth"}          # a viewer is waiting on the scre
 def init() -> None:
     with core.db() as con:
         con.executescript(SCHEMA)
+        for table, col, decl in PROV_COLUMNS:
+            if col not in {r[1] for r in con.execute(f"pragma table_info({table})")}:
+                con.execute(f"alter table {table} add column {col} {decl}")
+        # traces are for operating the service, not a record of anyone: kept TRACE_KEEP_DAYS, then dropped
+        con.execute("delete from ai_traces where at_ms < ?", (core.now_ms() - TRACE_KEEP_DAYS * 86400_000,))
         # a server restart leaves no job half run: anything running goes back in the queue
         con.execute("update ai_jobs set status='queued' where status='running'")
 
@@ -274,8 +318,11 @@ def store(con, viewer_id: int, slot: str, data: dict, work: Optional[dict] = Non
                     "coalesce(watch_id, -1)=coalesce(?, -1) and coalesce(splice_id, -1)=coalesce(?, -1)",
                     (viewer_id, slot, watch_id, splice_id)).fetchone()[0]
     data = dict(data, version=r)
-    con.execute("insert into ai_outputs(viewer_id, watch_id, splice_id, slot, version, final, data, work, made_ms) values(?,?,?,?,?,?,?,?,?)",
-                (viewer_id, watch_id, splice_id, slot, r, 1 if final else 0, jdump(data), jdump(work) if work else None, core.now_ms()))
+    job_id, prov = stamp()
+    con.execute("insert into ai_outputs(viewer_id, watch_id, splice_id, slot, version, final, data, work, made_ms, job_id, prov) "
+                "values(?,?,?,?,?,?,?,?,?,?,?)",
+                (viewer_id, watch_id, splice_id, slot, r, 1 if final else 0, jdump(data), jdump(work) if work else None, core.now_ms(),
+                 job_id, prov))
     return r
 
 
@@ -289,3 +336,62 @@ def latest(con, viewer_id: int, slot: str, watch_id=None, splice_id=None):
 def latest_data(con, viewer_id: int, slot: str, watch_id=None, splice_id=None) -> Optional[dict]:
     r = latest(con, viewer_id, slot, watch_id, splice_id)
     return jload(r["data"]) if r else None
+
+
+# ---------- traces and outcomes (for the ops view, guard_api / ai_ops.py) ----------
+
+def _why_list(x) -> list:
+    if not x:
+        return []
+    if isinstance(x, str):
+        return [x]
+    if isinstance(x, dict):
+        return _why_list(x.get("why"))
+    if isinstance(x, list):
+        out = []
+        for i in x:
+            out += _why_list(i) if isinstance(i, (dict, list)) else [str(i)]
+        return out
+    return [str(x)]
+
+
+def _count(x) -> int:
+    if not x:
+        return 0
+    if isinstance(x, list):
+        return len(x)
+    return 1
+
+
+def outcome(fn: Optional[str], res: dict) -> dict:
+    """What came back, in counts: lines shown, lines withheld, and why (cut short). The same shape for every agent."""
+    if fn == "introspect_turn":
+        res = res.get("next") or {}
+    if fn == "read_film":
+        shown, held = res.get("scenes"), res.get("withheld")
+    elif fn in ("introspect_next", "introspect_turn"):
+        shown, held = (1 if res.get("question") else 0), res.get("withheld")
+    else:
+        shown, held = res.get("shown"), res.get("withheld")
+    # a list of reason strings is ONE thing held back for those reasons; a list of objects is one per line
+    n_held = 1 if isinstance(held, list) and held and all(isinstance(h, str) for h in held) else _count(held)
+    out = {"shown": _count(shown), "withheld": n_held, "why": [w[:160] for w in _why_list(held)[:12]]}
+    if res.get("rewrites") is not None:
+        out["rewrites"] = res.get("rewrites")
+    return out
+
+
+def add_traces(con, job, calls, try_n: int) -> None:
+    """One row per model call of one try of a job (agents usage.py records them)."""
+    if not calls:
+        return
+    n0 = con.execute("select coalesce(max(n), 0) from ai_traces where job_id=?", (job["id"],)).fetchone()[0]
+    rows = []
+    for i, c in enumerate(calls[:200]):
+        if not isinstance(c, dict):
+            continue
+        rows.append((job["id"], job["kind"], n0 + i + 1, try_n, c.get("graph"), c.get("role"), c.get("model"), c.get("at_ms"),
+                     c.get("ms"), c.get("input_tokens"), c.get("output_tokens"), c.get("usd"), 1 if c.get("estimated") else 0,
+                     (c.get("error") or None) and str(c.get("error"))[:200]))
+    con.executemany("insert into ai_traces(job_id, kind, n, try_n, graph, role, model, at_ms, ms, input_tokens, output_tokens, usd, "
+                    "estimated, error) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)

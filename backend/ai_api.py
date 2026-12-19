@@ -612,8 +612,12 @@ def splice_member_gone(con, splice_id: int, viewer_id: int, name: Optional[str] 
         sh["splicecast"] = [x for x in sh.get("splicecast") or []
                             if not same(x.get("for")) and not same(x.get("about")) and not _leans_on(x.get("question"), name, was_n)]
         n1 = (1 if sh.get("headline") else 0) + sum(len(sh.get(k) or []) for k in ("syncs", "asyncs", "splicecast"))
-        v = S.store(con, vid, "splice.lines", {k: x for k, x in dict(data, lines=sh).items() if k != "version"},
-                    work={"trimmed": n0 - n1, "why": "a member's Reel left the Splice"}, final=bool(cur["final"]), splice_id=splice_id)
+        keep = S.CURRENT.set((cur["job_id"], cur["prov"]))     # trimmed by code: the lines left are still the old job's
+        try:
+            v = S.store(con, vid, "splice.lines", {k: x for k, x in dict(data, lines=sh).items() if k != "version"},
+                        work={"trimmed": n0 - n1, "why": "a member's Reel left the Splice"}, final=bool(cur["final"]), splice_id=splice_id)
+        finally:
+            S.CURRENT.reset(keep)
         con.execute("delete from ai_outputs where splice_id=? and viewer_id=? and slot='splice.lines' and version<?", (splice_id, vid, v))
         core.publish(con, vid, "view.updated", slot="splice.lines", version=str(v), data={"splice_id": splice_id})
         out["kept"] += n1
@@ -709,15 +713,16 @@ def _on_introspect(con, job, ok: bool, res: dict) -> None:
     if ok:
         if p.get("fn") == "introspect_turn":
             a = res.get("answer") or {}
-            con.execute("update ai_turns set scenes=?, declined=? where id=?",
-                        (S.jdump(a.get("scenes") or []), 1 if a.get("declined") else 0, job["ref_id"]))
+            con.execute("update ai_turns set scenes=?, declined=?, scenes_job_id=? where id=?",
+                        (S.jdump(a.get("scenes") or []), 1 if a.get("declined") else 0, job["id"], job["ref_id"]))
             nxt = res.get("next") or {}
         else:
             nxt = res
     if job["status"] == "cancelled":
         return                                    # it was late and the viewer was moved on
     if p.get("place_only"):                       # an earlier answer getting its scenes; nothing is asked
-        con.execute("update ai_turns set scenes=? where id=? and scenes is null", (S.jdump((res.get("scenes") or []) if ok else []), job["ref_id"]))
+        con.execute("update ai_turns set scenes=?, scenes_job_id=? where id=? and scenes is null",
+                    (S.jdump((res.get("scenes") or []) if ok else []), job["id"] if ok else None, job["ref_id"]))
         core.publish(con, w["viewer_id"], "view.updated", watch_id=w["id"], slot="introspect", data={"placed": True})   # said_at is there now
         left = con.execute("select count(*) from ai_jobs where kind='introspect' and watch_id=? and status in ('queued','running') and id!=?",
                            (w["id"], job["id"])).fetchone()[0]
@@ -740,8 +745,10 @@ def _on_introspect(con, job, ok: bool, res: dict) -> None:
         _open_or_end(con, w)
         return
     n = len(asked) + 1
-    con.execute("insert or ignore into ai_turns(watch_id, viewer_id, n, question, about, asked_scenes, asked_ms) values(?,?,?,?,?,?,?)",
-                (w["id"], w["viewer_id"], n, q, nxt.get("about"), S.jdump(nxt.get("asked_scenes") or []), core.now_ms()))
+    job_id, prov = S.stamp()                      # the job that wrote this question, and what made it
+    con.execute("insert or ignore into ai_turns(watch_id, viewer_id, n, question, about, asked_scenes, asked_ms, job_id, prov) "
+                "values(?,?,?,?,?,?,?,?,?)",
+                (w["id"], w["viewer_id"], n, q, nxt.get("about"), S.jdump(nxt.get("asked_scenes") or []), core.now_ms(), job_id, prov))
     core.publish(con, w["viewer_id"], "view.updated", watch_id=w["id"], slot="introspect", data={"n": n})
 
 
@@ -822,7 +829,9 @@ def _on_booth(con, job, ok: bool, res: dict) -> None:
     if shown:
         _place_evidence(shown, job, args)
     st = "answered" if shown else ("failed" if not ok else "withheld")
-    con.execute("update ai_asks set status=?, answer=?, done_ms=? where id=?", (st, S.jdump(shown) if shown else None, core.now_ms(), job["ref_id"]))
+    job_id, prov = S.stamp()
+    con.execute("update ai_asks set status=?, answer=?, done_ms=?, job_id=?, prov=? where id=?",
+                (st, S.jdump(shown) if shown else None, core.now_ms(), job_id, prov, job["ref_id"]))
     core.publish(con, job["viewer_id"], "view.updated", watch_id=job["watch_id"], slot="booth", version=str(job["ref_id"]), data={"ask_id": job["ref_id"], "status": st})
 
 
@@ -1153,8 +1162,10 @@ def _on_film_reader(con, job, ok: bool, res: dict) -> None:
     if ok:
         data = A.film_from_reader(res, f, core.now_ms())
         if data["scenes"]:
-            con.execute("insert into ai_films(norm, title, data, source, made_ms) values(?,?,?,?,?)",
-                        (A.norm_title(f.get("title") or ""), f.get("title") or "", S.jdump(data), "film_reader:" + str(key), core.now_ms()))
+            job_id, prov = S.stamp()
+            con.execute("insert into ai_films(norm, title, data, source, made_ms, job_id, prov) values(?,?,?,?,?,?,?)",
+                        (A.norm_title(f.get("title") or ""), f.get("title") or "", S.jdump(data), "film_reader:" + str(key), core.now_ms(),
+                         job_id, prov))
             log.info("film reader: %s mapped, %d scenes (%d descriptions withheld)", key, len(data["scenes"]), data["reader"]["withheld"])
     (p.get("args") or {}).pop("srt_text", None)    # the file stays on disk; the job row need not keep a copy
     con.execute("update ai_jobs set payload=? where id=?", (S.jdump(p), job["id"]))

@@ -71,7 +71,7 @@ Delete the variable right after.
 
 ## 6. Optional, later
 
-- Secrets `GEMINI_API_KEY` and `OPENAI_API_KEY`: only for manual eval runs from the AI workflow.
+- Secrets `GEMINI_API_KEY` and `OPENAI_API_KEY`: the weekly AI regression (Mondays 09:00 UTC) and manual eval runs from the AI workflow. Use keys with a low spending limit at the provider. Optional variable `REGRESS_CAP_USD` (default 1.50) is the most one regression run may spend; a run costs about $0.50. Results: job summary, artifact, and the `ai-eval-history` branch.
 - Google Play ($25 once): automatic Android updates.
 - Apple Developer Program ($99 a year): TestFlight, and iOS installs for people other than Harrish.
 

@@ -79,6 +79,16 @@ footer{max-width:720px;margin:56px auto 0;padding-top:18px;border-top:1px solid 
 <h2>From sign-up to REelVIEW</h2><div class="scroll"><table id="fun"></table></div>
 <h2>Last 30 days</h2><div class="scroll"><table id="day"></table></div>
 <h2>Feedback</h2><div id="fb"></div>
+<section id="ai" hidden aria-labelledby="ai-h">
+<h2 id="ai-h">AI, last 14 days</h2>
+<div class="scroll"><table id="ai-tot"></table></div>
+<h3>Per day</h3><div class="scroll"><table id="ai-day"></table></div>
+<h3>Per agent</h3><div class="scroll"><table id="ai-kind"></table></div>
+<h3>Why lines were held back</h3><div class="scroll"><table id="ai-flag"></table></div>
+<h3>Models</h3><div class="scroll"><table id="ai-model"></table></div>
+<h3>Model calls by role</h3><div class="scroll"><table id="ai-role"></table></div>
+<h3>Versions in use</h3><div class="scroll"><table id="ai-ver"></table></div>
+</section>
 </div>
 
 </main>
@@ -103,7 +113,7 @@ function meta(x){var m=x.meta||{},a=[m.device,m.os,m.version,m.viewport,m.lights
  return(a?'<p class="muted">'+a+"</p>":"")+((m.errors||[]).length?'<details><summary>'+m.errors.length+' recent error(s)</summary><p class="muted">'+m.errors.map(esc).join("<br>")+"</p></details>":"")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-shot]");if(!b)return;b.disabled=true;
  fetch("/api/ops/feedback/"+b.dataset.shot+"/shot",{headers:{Authorization:"Bearer "+TOK}}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var i=new Image();i.alt="Screenshot sent with the report";i.style.cssText="max-width:100%;border-radius:10px";i.src=URL.createObjectURL(bl);b.parentNode.replaceChild(i,b)},function(){b.textContent="Screenshot not available"})});
-function show(t){TOK=t;Promise.all([get("/api/ops/metrics",t),get("/api/ops/feedback",t)]).then(function(r){var m=r[0],f=r[1].feedback;try{sessionStorage.setItem("scenapse-ops",t)}catch(e){}
+function show(t){TOK=t;ai(t);Promise.all([get("/api/ops/metrics",t),get("/api/ops/feedback",t)]).then(function(r){var m=r[0],f=r[1].feedback;try{sessionStorage.setItem("scenapse-ops",t)}catch(e){}
  $("tf").hidden=true;$("out").hidden=false;$("note").textContent=m.note;var T=m.totals,R=m.return;
  rows("tot",["","Count"],[["Viewers",T.viewers],["Watches started",T.watches_started],["Watches finished",T.watches_finished],["Accounts deleted",T.accounts_deleted],["Feedback messages",T.feedback]]);
  rows("ret",["","Viewers","Share"],[["Watched on 2 or more days",R.watched_on_2_or_more_days+" of "+R.of_viewers_who_watched,pc(R.pct)],["Watched again a week or more after sign-up",R.watched_again_after_day_7+" of "+R.signed_up_7_days_ago_or_more,pc(R.day7_pct)],["Watched last week and again this week",R.of_those_watched_this_week+" of "+R.watched_last_week,pc(R.week_over_week_pct)]]);
@@ -111,6 +121,18 @@ function show(t){TOK=t;Promise.all([get("/api/ops/metrics",t),get("/api/ops/feed
  rows("day",["Day","Sign-ups","Watches started","Watches finished","Viewers watching"],m.daily.slice().reverse().map(function(d){return[d.day,d.signups,d.watches_started,d.watches_finished,d.viewers_watching]}));
  $("fb").innerHTML=f.length?f.map(function(x){return'<div class="card"><p class="muted">'+esc(new Date(x.created_ms).toLocaleString())+" · "+esc(x.kind)+" · "+esc(x.viewer_name||x.contact||"anonymous")+(x.email?" · "+esc(x.email):"")+" · "+esc(x.surface)+" "+esc(x.page)+"</p><p>"+esc(x.text).replace(/\n/g,"<br>")+"</p>"+meta(x)+(x.has_shot?'<p><button type="button" class="ghost" data-shot="'+x.id+'">Show screenshot</button></p>':"")+"</div>"}).join(""):'<p class="muted">Nothing yet.</p>'},
  function(er){say("m",er.message,"bad")})}
+function usd(x){return x==null?"n/a":"$"+Number(x).toFixed(x<1?3:2)}
+function sec(x){return x==null?"n/a":x+" s"}
+function ai(t){get("/api/ops/ai?days=14",t).then(function(a){var T=a.totals;$("ai").hidden=false;
+ rows("ai-tot",["","Value"],[["Jobs",T.jobs],["Failed",T.failed],["Spent",usd(T.usd)],["Daily ceiling",a.usd_ceiling_per_day?usd(a.usd_ceiling_per_day):"none"],
+  ["Lines shown",T.shown],["Lines held back",T.withheld+" ("+pc(T.withheld_pct)+")"],["Time per job, median",sec(T.p50_s)],["Time per job, slowest 5%",sec(T.p95_s)],["Jobs with provenance",pc(T.stamped_pct)]]);
+ rows("ai-day",["Day","Jobs","Failed","Spent","Held back","Median","Slowest 5%"],a.daily.map(function(d){return[d.day,d.jobs,d.failed,usd(d.usd),pc(d.withheld_pct),sec(d.p50_s),sec(d.p95_s)]}));
+ rows("ai-kind",["Agent","Jobs","Failed","Spent","Shown","Held back","Median","Slowest 5%"],a.kinds.map(function(k){return[k.kind,k.jobs,k.failed,usd(k.usd),k.shown,k.withheld+" ("+pc(k.withheld_pct)+")",sec(k.p50_s),sec(k.p95_s)]}));
+ rows("ai-flag",["Reason","Lines"],a.flags.length?a.flags.map(function(f){return[f.flag,f.count]}):[["Nothing held back",0]]);
+ rows("ai-model",["Model","Calls","Spent","Tokens in","Tokens out","Errors"],a.models.map(function(m){return[m.model+(m.estimated_price?" (price estimated)":""),m.calls,usd(m.usd),m.input_tokens,m.output_tokens,m.errors]}));
+ rows("ai-role",["Role","Model","Calls","Median","Slowest 5%"],a.roles.map(function(r){return[r.graph+" · "+r.role,r.model,r.calls,sec(r.p50_s),sec(r.p95_s)]}));
+ rows("ai-ver",["Agent","Prompts","Code","Models","Jobs","Last used"],a.versions.map(function(v){return[v.graph||"code only",v.prompt_sha||"n/a",v.code_sha+" · "+v.ai+" · "+v.gate,Object.keys(v.models).map(function(k){return k+" "+v.models[k].split(":").pop()}).join(", "),v.jobs,new Date(v.last_ms).toLocaleString()]}))},
+ function(){})}
 $("tf").addEventListener("submit",function(e){e.preventDefault();show($("t").value.trim())});
 try{var s=sessionStorage.getItem("scenapse-ops");if(s)show(s)}catch(e){}</script>
 </body>

@@ -1,0 +1,257 @@
+{
+ "w01": {
+  "id": "w01",
+  "footing": "known",
+  "on_screen": "Aditya walks into the rehearsal pad, corrects the pitch and sings, bringing the four back together.",
+  "record": "The viewer moved during just 3% of the scene. Median pulse was 67 bpm, with no marked burst or seat shift.",
+  "stands_out": "Much less movement than during the off-key rehearsal before it or the answering-machine message after it. It was the fifth-longest still scene in the Watch.",
+  "viewer_words": "Aditya coming back to the pad to join the other three hit hardest",
+  "direction": "held",
+  "candidates": [
+   "Aditya walking in to join the other three: the relayed comment singles out his return.",
+   "Aditya correcting the pitch and singing: his voice changes the rehearsal the three were struggling through."
+  ],
+  "ruled_out": [
+   "A sudden pulse reaction at the entrance: no event was logged.",
+   "The pitch correction alone: the comment names the return, and the record does not isolate a beat."
+  ],
+  "stat": "2 min 34 s",
+  "unit": "duration of the still-rated reunion scene",
+  "proof": [
+   "s15",
+   "s16",
+   "s17"
+  ]
+ },
+ "w02": {
+  "id": "w02",
+  "footing": "seen",
+  "on_screen": "Aditya leaves a message on Sakshi's answering machine asking her to come home.",
+  "record": "A movement-and-pulse reaction was logged just after the message ended, with no seat shift. The event log gives 87 bpm, while the scene summary gives a peak of 82 bpm.",
+  "stands_out": "More movement than in the reunion before it or the setup after it, and above the Watch median. The brief reaction stands out more than the scene's overall pulse.",
+  "viewer_words": null,
+  "direction": "caught",
+  "candidates": [
+   "The end of Aditya's request to come home: the logged reaction falls just after the message ends."
+  ],
+  "ruled_out": [
+   "A seat shift explains the reaction: none was flagged.",
+   "An exact reaction to a particular word: the logged gap is one second, but the Watch's sync caveat prevents that precision."
+  ],
+  "stat": "1:27:33",
+  "unit": "logged time of the reaction without a seat shift",
+  "proof": [
+   "s16",
+   "s17",
+   "s18"
+  ]
+ },
+ "w03": {
+  "id": "w03",
+  "footing": "seen",
+  "on_screen": "Aditya and Sakshi argue over the photos. She says she is pregnant, then leaves.",
+  "record": "No movement was recorded across the scene. Median pulse matched the recorded resting pulse, and no separate event was logged.",
+  "stands_out": "Less movement than in the party before it or Joe's second-chance scene after it. This was the longest still scene and had the lowest movement share in the Watch.",
+  "viewer_words": null,
+  "direction": "held",
+  "candidates": [
+   "The argument over the photos: it gives way to a disclosure without a break in the scene's stillness.",
+   "Sakshi saying she is pregnant: the disclosure changes what the argument is about.",
+   "Sakshi leaving: her exit ends the exchange without resolving it."
+  ],
+  "ruled_out": [
+   "A distinct reaction to the pregnancy line: the record shows sustained stillness, not a timed response to that line.",
+   "A pulse surge drove the reading: median pulse was at rest and no burst was logged."
+  ],
+  "stat": "6 min 10 s",
+  "unit": "duration of the scene with no recorded movement",
+  "proof": [
+   "s6",
+   "s7",
+   "s8"
+  ]
+ },
+ "w04": {
+  "id": "w04",
+  "footing": "unclear",
+  "on_screen": "In flashback, the label boss demands a wedding remix. The band signs the deal.",
+  "record": "There was more movement than in the scenes on either side. The 94 bpm peak came with a seat shift; a smaller rise to 78 bpm did not, but it is not tied to a specific beat.",
+  "stands_out": "More movement than in either still neighbour and above the Watch median, but the scene's overall pulse ranked near the middle of the Watch.",
+  "viewer_words": null,
+  "direction": "cannot tell",
+  "candidates": [
+   "The wedding-remix demand: it introduces the condition of the deal.",
+   "The band signing: it makes the agreement final, though the smaller rise is not pinned to the signing."
+  ],
+  "ruled_out": [
+   "The film caused the 94 bpm peak: it coincided with a seat shift.",
+   "The smaller rise identifies the demand or the signing: the event log does not distinguish between them."
+  ],
+  "stat": "78",
+  "unit": "bpm at the smaller rise without a flagged seat shift",
+  "proof": [
+   "s9",
+   "s10",
+   "s11"
+  ]
+ },
+ "w05": {
+  "id": "w05",
+  "footing": "known",
+  "on_screen": "The band decides to enter the contest and Joe tells Andrew. Debbie brings Joe a cruise job that clashes with the contest date. Rehearsal banter follows, then the band meets its rivals at the channel.",
+  "record": "Every scene in the stretch was rated restless. The cruise-job scene's 94 bpm burst came with a seat shift and is not credited to the film.",
+  "stands_out": "Movement steps up from Joe hiding the band from Debbie and stays high to the end of the recording. These are the four highest-movement scenes in the Watch.",
+  "viewer_words": "The last stretch felt slow. I was sleepy. A lot could be cut",
+  "direction": "lost",
+  "candidates": [
+   "The rehearsal banter: the stretch returns to rehearsal after the cruise job introduces a scheduling clash.",
+   "Joe telling Andrew about the contest: it adds a conversation after the band has already made its decision.",
+   "Meeting the rivals at the channel: it adds a new encounter at the end of the recorded stretch."
+  ],
+  "ruled_out": [
+   "The cruise-job clash produced the biggest reaction in the stretch: that peak came with a seat shift.",
+   "The viewer singled out any one scene for cuts: the relayed comment covers the whole stretch.",
+   "The film alone explains the restlessness: the comment also mentions sleepiness."
+  ],
+  "stat": "54–66%",
+  "unit": "range of movement shares across the four scenes",
+  "proof": [
+   "s20",
+   "s21",
+   "s22",
+   "s23",
+   "s24"
+  ]
+ },
+ "w06": {
+  "id": "w06",
+  "footing": "known",
+  "on_screen": "Sakshi reveals her pregnancy during the fight over the photos; Aditya comes back to the pad and joins the singing; the band decides to enter the contest and Joe tells Andrew.",
+  "record": "The pregnancy scene had no recorded movement, and the reunion was still without a marked burst. The contest decision begins a sustained run of restless scenes.",
+  "stands_out": "Sakshi's scene was the longest still scene in the Watch. The reunion was quieter than both neighbours. The contest decision was a jump from the preceding scene and ranked among the Watch's highest-movement scenes.",
+  "viewer_words": "Aditya coming back to the pad to join the other three hit hardest",
+  "direction": "held",
+  "candidates": [
+   "Aditya walking back in to join the others: the relayed comment names that return, and the record shows a clear drop in movement.",
+   "Sakshi's disclosure and exit: the exchange sits within the Watch's longest uninterrupted scene with no recorded movement.",
+   "The contest decision and Joe telling Andrew: this is where the late restless run begins, not a beat the viewer singled out."
+  ],
+  "ruled_out": [
+   "The longest still scene was necessarily the viewer's strongest moment: the relayed comment singles out the reunion instead.",
+   "The contest decision alone caused the late change: the restlessness continues and the viewer's pacing comment covers the stretch."
+  ],
+  "stat": "6 min 10 s",
+  "unit": "duration of the Watch's longest still scene",
+  "proof": [
+   "s6",
+   "s7",
+   "s8",
+   "s15",
+   "s16",
+   "s17",
+   "s20",
+   "s21",
+   "s22",
+   "s23",
+   "s24"
+  ]
+ },
+ "w07": {
+  "id": "w07",
+  "footing": "known",
+  "on_screen": "Sakshi announces her pregnancy and leaves after the argument; later, Aditya walks into the rehearsal pad and sings with the other three.",
+  "record": "The first scene had no recorded movement. The return was also still, and neither scene had a marked burst.",
+  "stands_out": "Both scenes had less movement than their immediate neighbours. Sakshi's scene was the longest still scene in this Watch; Aditya's return was the fifth-longest.",
+  "viewer_words": "Aditya coming back to the pad to join the other three hit hardest",
+  "direction": "held",
+  "candidates": [
+   "Aditya coming back to complete the four: the viewer's relayed comment names it, and movement drops sharply from the off-key rehearsal.",
+   "Sakshi revealing the pregnancy and leaving: the scene's stillness is sustained, though the viewer gave no comment on it."
+  ],
+  "ruled_out": [
+   "A pattern across films: the Rack contains only this Watch.",
+   "Equal weight for the two scenes: only the reunion was named by the viewer."
+  ],
+  "stat": "1",
+  "unit": "Watch on the Rack",
+  "proof": [
+   "s6",
+   "s7",
+   "s8",
+   "s15",
+   "s16",
+   "s17"
+  ]
+ },
+ "w08": {
+  "id": "w08",
+  "footing": "unclear",
+  "on_screen": "The three head back to the old rehearsal pad without dialogue.",
+  "record": "The scene was restless, but its only logged burst came with a seat shift at a scene join.",
+  "stands_out": "More movement than in the cafe scene before it or the off-key rehearsal after it. It ranked fifth for movement in the Watch.",
+  "viewer_words": null,
+  "direction": "cannot tell",
+  "candidates": [
+   "The wordless return to the old pad: it is the scene's main action, but no unshifted event pins the movement to it."
+  ],
+  "ruled_out": [
+   "The walk caused the 91 bpm peak: the burst coincided with a seat shift.",
+   "The absence of dialogue lost the viewer: movement alone does not establish that."
+  ],
+  "stat": "51%",
+  "unit": "share of the scene with recorded movement",
+  "proof": [
+   "s13",
+   "s14",
+   "s15"
+  ]
+ },
+ "w09": {
+  "id": "w09",
+  "footing": "seen",
+  "on_screen": "The four finish their old unfinished song and play it together.",
+  "record": "The viewer moved during just 1% of the scene. Median pulse was close to rest, and no separate reaction or seat shift was logged.",
+  "stands_out": "Much less movement than during the setup before it or Joe hiding the band after it. It was the second-longest still scene in the Watch.",
+  "viewer_words": null,
+  "direction": "held",
+  "candidates": [
+   "The four playing the completed song together: the record shows sustained stillness across the performance.",
+   "Finishing the old song: it resolves something the band had left unfinished, though no single beat is marked."
+  ],
+  "ruled_out": [
+   "A particular lyric or musical cue triggered a response: no timed event singles one out.",
+   "The viewer's comment about Aditya's return also covers this performance: that comment was attached to the earlier reunion."
+  ],
+  "stat": "4 min 30 s",
+  "unit": "duration of the still-rated song scene",
+  "proof": [
+   "s16",
+   "s18",
+   "s19",
+   "s20"
+  ]
+ },
+ "w10": {
+  "id": "w10",
+  "footing": "known",
+  "on_screen": "Aditya's surprise party brings the old friends together awkwardly. They fall back into teasing, and KD proposes going to the rehearsal pad.",
+  "record": "Movement and a pulse rise were logged around the old-friends punchline, without a seat shift. The scene as a whole was close to the Watch's usual movement level.",
+  "stands_out": "More movement than in the still scenes on either side, though slightly below the Watch median. The timed reaction is more distinctive than the scene average.",
+  "viewer_words": "I laughed at KD's silly jokes",
+  "direction": "caught",
+  "candidates": [
+   "KD's teasing punchline: the logged reaction falls near it, and the relayed comment names his jokes."
+  ],
+  "ruled_out": [
+   "The surprise itself or the rehearsal-pad proposal caused the logged reaction: the event log points to the teasing instead.",
+   "The sensors independently prove laughter on a specific word: they record movement and pulse; the relayed comment supplies the laughter, and sync is approximate."
+  ],
+  "stat": "0:59:18",
+  "unit": "logged time of the reaction without a seat shift",
+  "proof": [
+   "s5",
+   "s6",
+   "s7"
+  ]
+ }
+}

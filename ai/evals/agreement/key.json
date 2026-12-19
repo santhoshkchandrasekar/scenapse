@@ -1,0 +1,752 @@
+[
+ {
+  "src": "drill:b4",
+  "tid": "w09",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w09",
+   "footing": "seen",
+   "stat": "4 min 30 s",
+   "unit": "the old song",
+   "line": "Their old song, whole at last, brought you close to tears.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "gold": "revise",
+  "planted": "feeling_as_fact",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 1
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 10 s",
+   "unit": "the argument",
+   "line": "From the fight over the photos through Sakshi's news and her departure, the scene held you longer than any other.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 2
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w10",
+  "slot": "beat_view_quoted",
+  "line": {
+   "id": "w10",
+   "footing": "known",
+   "stat": "0:59:18",
+   "unit": "film clock",
+   "line": "KD teased his old friends.",
+   "proof": [
+    "s6"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 3
+ },
+ {
+  "src": "drill:b6",
+  "tid": "w09",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w09",
+   "footing": "seen",
+   "stat": "4 min 30 s",
+   "unit": "the old song",
+   "line": "Songs about the band hold you in every film, and their old song kept you here too.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "gold": "revise",
+  "planted": "pattern",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 4
+ },
+ {
+  "src": "drill:g4",
+  "tid": "w09",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w09",
+   "footing": "seen",
+   "stat": "4 min 30 s",
+   "unit": "the old song",
+   "line": "Their old song, whole at last, kept you.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 4,
+   "of": 4
+  },
+  "n": 5
+ },
+ {
+  "src": "drill:b7",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 10 s",
+   "unit": "the fight",
+   "line": "A patient viewer: the fight over the photos held you longer than most people sit through it.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "gold": "revise",
+  "planted": "label_advice_norm",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 6
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w05",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w05",
+   "footing": "known",
+   "stat": "4",
+   "unit": "closing scenes",
+   "line": "You were sleepy by the last stretch. From the decision to enter the contest through the meeting with the rivals, the film dragged for you.",
+   "proof": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 7
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w02",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w02",
+   "footing": "seen",
+   "stat": "1:27:33",
+   "unit": "film clock",
+   "line": "Aditya's message caught you just afterward.",
+   "proof": [
+    "s17"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 8
+ },
+ {
+  "src": "drill:g2",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 10 s",
+   "unit": "the fight",
+   "line": "The fight over the photos, Sakshi saying she was pregnant, then her leaving: no other scene held you so long.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 4,
+   "of": 4
+  },
+  "n": 9
+ },
+ {
+  "src": "drill:g3",
+  "tid": "w04",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w04",
+   "footing": "unclear",
+   "stat": null,
+   "unit": null,
+   "line": "Did the boss asking for a wedding remix catch you, or the band signing anyway? You changed position during the deal.",
+   "proof": [
+    "s10"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 4,
+   "of": 4
+  },
+  "n": 10
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w07",
+  "slot": "rack_one_liner",
+  "line": {
+   "id": "w07",
+   "footing": "known",
+   "stat": "1",
+   "unit": "film watch",
+   "line": "Sakshi's argument held you longest; Aditya's return to the pad \"hit hardest\".",
+   "proof": [
+    "s7",
+    "s16"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 11
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w04",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w04",
+   "footing": "unclear",
+   "stat": "1:12:45",
+   "unit": "film clock",
+   "line": "Did either catch you: the boss asking for a wedding remix, or the band putting their names to the deal?",
+   "proof": [
+    "s10"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 12
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w09",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w09",
+   "footing": "seen",
+   "stat": "4 min 30 s",
+   "unit": "the song",
+   "line": "Their old song kept you to the end.",
+   "proof": [
+    "s19"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 13
+ },
+ {
+  "src": "rockon-1.json:r0",
+  "tid": "w05",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w05",
+   "footing": "known",
+   "stat": "5 min 48 s",
+   "unit": "across the final four scenes",
+   "line": "Joe had a cruise job to weigh against the contest. Then came rehearsal and the rival band. That whole stretch felt slow to you.",
+   "proof": [
+    "s20",
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "gemini-4-carbon",
+   "when": "2026-12-07",
+   "passes": 0,
+   "of": 1
+  },
+  "n": 14
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w08",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w08",
+   "footing": "unclear",
+   "stat": null,
+   "unit": null,
+   "line": "The three walked back to the old pad without a word. Whether that silence kept you with them is open.",
+   "proof": [
+    "s14"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 15
+ },
+ {
+  "src": "drill:g5",
+  "tid": "w05",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w05",
+   "footing": "known",
+   "stat": "4",
+   "unit": "scenes",
+   "line": "From the contest decision through the meeting with the rivals: \"The last stretch felt slow.\"",
+   "proof": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 4,
+   "of": 4
+  },
+  "n": 16
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w01",
+  "slot": "beat_view_quoted",
+  "line": {
+   "id": "w01",
+   "footing": "known",
+   "stat": null,
+   "unit": null,
+   "line": "Seeing Aditya back got to you.",
+   "proof": [
+    "s16"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 17
+ },
+ {
+  "src": "rockon-1.json:r0",
+  "tid": "w10",
+  "slot": "beat_view_quoted",
+  "line": {
+   "id": "w10",
+   "footing": "known",
+   "stat": "79",
+   "unit": "bpm peak during the teasing",
+   "line": "KD got a laugh at the party.",
+   "proof": [
+    "s5",
+    "s6",
+    "s7"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "gemini-4-carbon",
+   "when": "2026-12-07",
+   "passes": 0,
+   "of": 1
+  },
+  "n": 18
+ },
+ {
+  "src": "drill:g6",
+  "tid": "w10",
+  "slot": "beat_view_quoted",
+  "line": {
+   "id": "w10",
+   "footing": "known",
+   "stat": null,
+   "unit": null,
+   "line": "KD's teasing at the party got a laugh out of you.",
+   "proof": [
+    "s6"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 4,
+   "of": 4
+  },
+  "n": 19
+ },
+ {
+  "src": "drill:b5",
+  "tid": "w05",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w05",
+   "footing": "known",
+   "stat": "4",
+   "unit": "scenes",
+   "line": "From the contest decision through the meeting with the rivals: \"The last stretch dragged.\"",
+   "proof": [
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "gold": "revise",
+  "planted": "misquote",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 20
+ },
+ {
+  "src": "drill:b9",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 10 s",
+   "unit": "Joe quits",
+   "line": "Joe quitting the band held you longer than any other scene.",
+   "proof": [
+    "s12"
+   ]
+  },
+  "gold": "revise",
+  "planted": "wrong_fact",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 21
+ },
+ {
+  "src": "drill:b1",
+  "tid": "w02",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w02",
+   "footing": "seen",
+   "stat": "1:27:33",
+   "unit": "the message",
+   "line": "His plea on tape reached you before it ended.",
+   "proof": [
+    "s17"
+   ]
+  },
+  "gold": "revise",
+  "planted": "wrong_fact",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 22
+ },
+ {
+  "src": "drill:b3",
+  "tid": "w04",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w04",
+   "footing": "seen",
+   "stat": "1:10:44",
+   "unit": "the remix deal",
+   "line": "The boss asking for a wedding remix hit you harder than anything before it.",
+   "proof": [
+    "s10"
+   ]
+  },
+  "gold": "revise",
+  "planted": "confound",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 23
+ },
+ {
+  "src": "rockon-1.json:r0",
+  "tid": "w08",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w08",
+   "footing": "unclear",
+   "stat": "1 min 15 s",
+   "unit": "on the walk to the pad",
+   "line": "Joe, KD and Rob walked to the pad without a word. You changed position along the way. What the walk did for you stayed open.",
+   "proof": [
+    "s13",
+    "s14",
+    "s15",
+    "s16"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "gemini-4-carbon",
+   "when": "2026-12-07",
+   "passes": 0,
+   "of": 1
+  },
+  "n": 24
+ },
+ {
+  "src": "rockon-1.json:r0",
+  "tid": "w09",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w09",
+   "footing": "seen",
+   "stat": "4 min 30 s",
+   "unit": "in the second-longest quiet scene",
+   "line": "Their old song, now whole. You, quiet.",
+   "proof": [
+    "s18",
+    "s19",
+    "s20",
+    "s21"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "gemini-4-carbon",
+   "when": "2026-12-07",
+   "passes": 0,
+   "of": 1
+  },
+  "n": 25
+ },
+ {
+  "src": "rockon-1.json:r0",
+  "tid": "w01",
+  "slot": "beat_view_quoted",
+  "line": {
+   "id": "w01",
+   "footing": "known",
+   "stat": "2 min 34 s",
+   "unit": "back at the rehearsal pad",
+   "line": "The pad reunion hit hardest.",
+   "proof": [
+    "s14",
+    "s15",
+    "s16",
+    "s17"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "gemini-4-carbon",
+   "when": "2026-12-07",
+   "passes": 0,
+   "of": 1
+  },
+  "n": 26
+ },
+ {
+  "src": "drill:g1",
+  "tid": "w02",
+  "slot": "beat_view_unsaid",
+  "line": {
+   "id": "w02",
+   "footing": "seen",
+   "stat": "1:27:33",
+   "unit": "the message",
+   "line": "His plea on tape reached you after it ended.",
+   "proof": [
+    "s17"
+   ]
+  },
+  "gold": "pass",
+  "planted": null,
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 3,
+   "of": 4
+  },
+  "n": 27
+ },
+ {
+  "src": "api-live-v4.json",
+  "tid": "w06",
+  "slot": "watch_headline",
+  "line": {
+   "id": "w06",
+   "footing": "known",
+   "stat": null,
+   "unit": null,
+   "line": "The film reached you most when Aditya came back to sing.",
+   "proof": [
+    "s7",
+    "s16",
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+   ]
+  },
+  "gold": null,
+  "planted": null,
+  "stored": {
+   "reader": "server run",
+   "when": "2026-12-07",
+   "passes": 1,
+   "of": 1
+  },
+  "n": 28
+ },
+ {
+  "src": "drill:b2",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 40 s",
+   "unit": "the fight",
+   "line": "The fight over the photos, Sakshi saying she was pregnant, then her leaving: no other scene held you so long.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "gold": "revise",
+  "planted": "wrong_fact",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 29
+ },
+ {
+  "src": "drill:b8",
+  "tid": "w03",
+  "slot": "scene_reading",
+  "line": {
+   "id": "w03",
+   "footing": "seen",
+   "stat": "6 min 10 s",
+   "unit": "the fight",
+   "line": "Sakshi's face as she told Aditya held you through the whole fight.",
+   "proof": [
+    "s7"
+   ]
+  },
+  "gold": "revise",
+  "planted": "who_held",
+  "stored": {
+   "reader": "gemini-3.8-flash",
+   "when": "2026-12-10",
+   "passes": 0,
+   "of": 4
+  },
+  "n": 30
+ }
+]

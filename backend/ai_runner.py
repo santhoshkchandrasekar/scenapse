@@ -214,14 +214,19 @@ class Runner:
             if not job or job["status"] != "running":
                 return
             took = core.now_ms() - (job["started_ms"] or core.now_ms())
+            fn = (S.jload(job["payload"], {}) or {}).get("fn")
             if msg.get("ok"):
                 res = msg.get("result") if isinstance(msg.get("result"), dict) else {}
                 u = res.get("usage")                 # tokens and known dollars, per model (agents usage.py)
+                prov = S.jdump(res.pop("prov")) if res.get("prov") else None
+                calls = res.pop("trace", None)
                 with core.db() as con:               # the paid-for result is marked done first, in its own transaction
-                    con.execute("update ai_jobs set status='done', finished_ms=?, ms=?, usage=? where id=?",
-                                (core.now_ms(), took, add_usage(job["usage"], u), jid))
+                    con.execute("update ai_jobs set status='done', finished_ms=?, ms=?, usage=?, prov=?, outcome=? where id=?",
+                                (core.now_ms(), took, add_usage(job["usage"], u), prov, S.jdump(S.outcome(fn, res)), jid))
+                    S.add_traces(con, job, calls, job["tries"])
                 h = self.handlers.get(job["kind"])
                 if h:
+                    tok = S.CURRENT.set((jid, prov))     # everything the handler stores carries this job and its provenance
                     try:
                         with core.db() as con:
                             h(con, job, True, res)
@@ -235,11 +240,15 @@ class Runner:
                                 h(con, job, False, {"code": "handler", "error": str(e)[:200]})
                         except Exception:
                             log.exception("ai job %s: failure handler failed too", jid)
+                    finally:
+                        S.CURRENT.reset(tok)
             else:
                 code, err = msg.get("code") or "provider", (msg.get("error") or "")[:500]
-                if msg.get("usage"):                 # a failed try is still paid for: count it before any retry
-                    with core.db() as con:
-                        con.execute("update ai_jobs set usage=? where id=?", (add_usage(job["usage"], msg.get("usage")), jid))
+                with core.db() as con:               # a failed try is still paid for: count it before any retry
+                    con.execute("update ai_jobs set usage=?, prov=coalesce(?, prov), outcome=? where id=?",
+                                (add_usage(job["usage"], msg.get("usage")), S.jdump(msg["prov"]) if msg.get("prov") else None,
+                                 S.jdump({"error": code}), jid))
+                    S.add_traces(con, job, msg.get("trace"), job["tries"])
                 log.warning("ai job %s (%s) failed: %s %s", jid, job["kind"], code, err[:200])
                 if code == "no_credit":
                     self.paused_until, self.pause_why = time.time() + PAUSE_S, "no_credit"
