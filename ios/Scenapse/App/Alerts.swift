@@ -2,7 +2,9 @@ import Foundation
 import UIKit
 import UserNotifications
 
-/// "Your REelVIEW is ready" and "Your Splice is ready" as local notifications (Dec 7 decision).
+/// Local notifications: "Your REelVIEW is ready", "Your Splice is ready" (Dec 7 decision), and since Dec 19 2026
+/// "your Introspect is waiting", a seat kept for the viewer, and booked Watch reminders kept on iOS's own clock.
+/// Every kind is opt-in on the server (Profile, Notifications); the page only hands over what was switched on.
 ///
 /// The viewer opts in once at sign-up; the server only lists alerts for a phone whose viewer said yes, and the
 /// page (app-bridge.js) hands each new one here. iOS is asked for permission the first time one arrives, so a
@@ -13,6 +15,7 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Alerts()
     private let center = UNUserNotificationCenter.current()
     private let key = "alerts-posted"
+    private let planPrefix = "scenapse-plan-"
 
     /// Called once at launch so a tap on a notification reaches the app even when it was closed.
     func activate() { center.delegate = self }
@@ -36,6 +39,58 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
                     UserDefaults.standard.set(Array(posted.suffix(100)), forKey: self.key)
                 }
                 done(err == nil)
+            }
+        }
+    }
+
+    /// "granted", "ask" (iOS has not been asked yet) or "denied": what Profile, Notifications shows for this phone.
+    func state(_ done: @escaping (String) -> Void) {
+        center.getNotificationSettings { s in
+            switch s.authorizationStatus {
+            case .authorized, .provisional, .ephemeral: done("granted")
+            case .notDetermined: done("ask")
+            default: done("denied")
+            }
+        }
+    }
+
+    /// Asks iOS if it was never asked, then answers like `state`.
+    func request(_ done: @escaping (String) -> Void) {
+        allowed { ok in done(ok ? "granted" : "denied") }
+    }
+
+    /// Booked Watch reminders, kept by iOS so they arrive with Scenapse closed. The whole list
+    /// [{id, title, body, atMs, page}] replaces the one before it: a reminder no longer listed is called off.
+    func schedule(_ list: [[String: Any]], done: @escaping (Int) -> Void) {
+        let prefix = planPrefix
+        let now = Date().timeIntervalSince1970 * 1000
+        var rows: [(String, String, String, String, Double)] = []
+        for o in list.prefix(40) {
+            let id = o["id"] as? String ?? ""
+            let title = o["title"] as? String ?? ""
+            let at = (o["atMs"] as? NSNumber)?.doubleValue ?? 0
+            if id.isEmpty || title.isEmpty || at <= now + 1000 { continue }
+            rows.append((id, title, o["body"] as? String ?? "", o["page"] as? String ?? "room.html", at))
+        }
+        let plan = rows
+        center.getPendingNotificationRequests { [weak self] reqs in
+            guard let self else { done(0); return }
+            let old = reqs.map { $0.identifier }.filter { $0.hasPrefix(prefix) }
+            self.center.removePendingNotificationRequests(withIdentifiers: old)
+            if plan.isEmpty { done(0); return }
+            self.allowed { [weak self] ok in
+                guard let self, ok else { done(0); return }
+                for r in plan {
+                    let c = UNMutableNotificationContent()
+                    c.title = r.1
+                    if !r.2.isEmpty { c.body = r.2 }
+                    c.sound = .default
+                    c.userInfo = ["page": r.3]
+                    let wait = max(1, (r.4 - Date().timeIntervalSince1970 * 1000) / 1000)
+                    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)
+                    self.center.add(UNNotificationRequest(identifier: prefix + r.0, content: c, trigger: trigger), withCompletionHandler: nil)
+                }
+                done(plan.count)
             }
         }
     }

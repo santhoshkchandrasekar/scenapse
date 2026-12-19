@@ -47,7 +47,7 @@ html.lights .rvx{--rv-fg:#2A0A10;--rv-mut:#6E4A43;--rv-un:#B5481F;--rv-sp:#2A0A1
 .rvw svg,.rvbox svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* the Reel out of the shell: a flat box on the stage, same place, same size, real pixels */
-.rvbox{position:absolute;z-index:4;display:none;color:#F3E3E0;--rvw:#F3E3E0;--rvred:#FFB08E;--rvcard:#1D1214;--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--soft:rgba(243,227,224,.86)}
+.rvbox{position:absolute;z-index:4;display:none;color:#F3E3E0;--rvw:#F3E3E0;--rvred:#FFB08E;--rvcard:#1D0708;--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--soft:rgba(243,227,224,.86)}
 .rvbox.on{display:block}
 .rvbox svg{display:block;width:100%;height:auto}
 html.lights .rvbox{--rvcard:#FFFDFB}
@@ -108,15 +108,15 @@ html.lights .rvbox .rv-tl .bl.on{--fg:#2A0A10;--muted:#6E4A43;--rv-un:#B5481F;--
 
 /* v1.3 inks. The Reel is coloured by variables (defaults = the dark window). The window and the flat box follow the lights:
    lights off = peach and blush lines on a deep warm wine-brown; lights on = rust (Unspoken) and wine (Spoken) inks on smoked paper. */
-.rvw,.rvbox{--rv-u:#FFB08E;--rv-s:#F3E3E0;--rv-n:#B9A4A0;--rv-pen:#8d7c7f;--rv-bg:#2A1317;--rv-hi:#FFE6D2;--rv-hi2:#FFF6EE}
+.rvw,.rvbox{--rv-u:#FFB08E;--rv-s:#F3E3E0;--rv-n:#B9A4A0;--rv-pen:#8d7c7f;--rv-bg:#240A0B;--rv-hi:#FFE6D2;--rv-hi2:#FFF6EE}
 html.lights .rvw,html.lights .rvbox{--rv-u:#B5481F;--rv-s:#2A0A10;--rv-n:#6E4A43;--rv-pen:#8A6B65;--rv-bg:#EBD6CC;--rv-hi:#B5481F;--rv-hi2:#7A1422}
 html.lights .rvbox{color:#2A0A10;--rvw:#2A0A10;--rvred:#B5481F;--fg:#2A0A10;--muted:#6E4A43;--soft:#4A2622}
 
 /* Dec 19 2026: the open View on a phone. Lights Off: the card and the Overdub field were nearly the page's own dark,
    so the card is lifted a step, ringed, and the field gets its own edge. Lights On keeps its white card, with a ring. */
-.rvbox{--rvcard:var(--lo-float,#2E1C21);--rvring:var(--lo-float-ring,rgba(243,227,224,.2));--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
+.rvbox{--rvcard:var(--lo-float,#321112);--rvring:var(--lo-float-ring,rgba(243,227,224,.2));--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
 html.lights .rvbox{--rvcard:#FFFDFB;--rvring:rgba(122,20,34,.16);--rv-field:rgba(122,20,34,.05);--rv-fieldring:rgba(122,20,34,.22)}
-html.embed.lights .rvbox{--rvcard:var(--lo-float,#2E1C21);--rvring:var(--lo-float-ring,rgba(243,227,224,.2));--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
+html.embed.lights .rvbox{--rvcard:var(--lo-float,#321112);--rvring:var(--lo-float-ring,rgba(243,227,224,.2));--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
 .rvbox .rv-tl .bl.on{box-shadow:inset 0 0 0 1px var(--rvring),0 16px 32px -18px rgba(8,1,3,.85)}
 .rvbox .sc textarea{box-shadow:inset 0 0 0 1px var(--rv-fieldring)}
 .rvbox .sc textarea::placeholder{color:var(--muted);opacity:1}

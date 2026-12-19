@@ -20,7 +20,7 @@ function css() {
   /* the question */
   ".sc-binq{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(10,4,5,.66);opacity:0;transition:opacity .16s}" +
   ".sc-binq.in{opacity:1}" +
-  ".sc-binq .bq{box-sizing:border-box;width:min(372px,100%);padding:24px 22px 20px;border-radius:20px;background:var(--lo-float,#2E1C21);color:#F3E3E0;text-align:center;box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 24px 60px -24px rgba(0,0,0,.8)}" +
+  ".sc-binq .bq{box-sizing:border-box;width:min(372px,100%);padding:24px 22px 20px;border-radius:20px;background:var(--lo-float,#321112);color:#F3E3E0;text-align:center;box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 24px 60px -24px rgba(0,0,0,.8)}" +
   ":root.lights .sc-binq .bq{background:#FFFFFF;color:#2A0A10}" +
   ".sc-binq .bq-i{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#C8283E;color:#FFF4F1}.sc-binq .bq-i svg{width:21px;height:21px}" +
   ".sc-binq h3{margin:0 0 8px;font:700 21px/1.15 var(--display,inherit);letter-spacing:-.02em;color:inherit}" +

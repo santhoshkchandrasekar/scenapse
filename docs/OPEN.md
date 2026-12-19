@@ -64,7 +64,8 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When
 - Apple Developer Program and TestFlight ([LCH-01](decisions/LCH.md)).
 - Chrome Web Store listing ([LCH-02](decisions/LCH.md), [EXT-12](decisions/EXT.md)).
 - Google Play: a new signing key, the closed test and developer verification ([LCH-04](decisions/LCH.md), [REC](decisions/REC.md), [OPS-19](decisions/OPS.md)).
-- Booked Watches ([APP-20](decisions/APP.md)): blocking and reporting a viewer before seat invites widen; phone notifications for a reminder or a seat in the next app build.
+- Booked Watches ([APP-20](decisions/APP.md)): blocking and reporting a viewer before seat invites widen.
+- Notifications ([APP-21](decisions/APP.md)): the native part (level 2) needs a new Android and iPhone build and a try on real phones; Android delivers a reminder a few minutes late while the phone sleeps (no exact-alarm permission is asked for). A seat or an Introspect note cannot reach a closed phone app, or a closed browser, without a push service (Firebase and Apple push for the apps, web push for browsers): not built.
 - Film data licences for TMDB and OpenSubtitles, and TMDB's credit line on the site ([LCH-06](decisions/LCH.md), [CAS-01](decisions/CAS.md)).
 - Health data law: consent, policy, processor agreements ([LCH-07](decisions/LCH.md)).
 - Paid, no-training model tiers for body data ([LCH-08](decisions/LCH.md)).

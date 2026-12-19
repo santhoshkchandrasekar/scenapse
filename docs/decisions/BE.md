@@ -56,6 +56,12 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 `plan_api.py`: bookings (`watch_plans`), seats (`plan_seats`), told-once notes (`plan_alerts`) and a 24 hour copy of where each film plays (`film_places`). No timer runs: a due reminder is noticed when the viewer's page or a device ping asks, and a booking is tied to the Watch it became the same way. Film search asks TMDB once per film and keeps the answer; the same letters typed again within 10 minutes cost nothing; without `TMDB_TOKEN` the search answers from the local film notes and claims no places. Booking routes take website sign-ins only. Deleting an account removes its bookings and seats with everything else, because both tables carry `viewer_id`.
 - Rejected: a scheduler or push service for reminders (a second moving part on one machine, and [CPT-10](CPT.md) wants Scenapse quiet until opened).
 
+### BE-15 · Notification choices live on the account, and still no timer `TAKEN` · 2026-12-19
+`notify_api.py`: `notify_prefs` holds only what the viewer chose (one JSON row; the rest follows the defaults) and `notify_sent` holds one row per told Introspect note. Every sender asks it: the device ping lists a kind for a device only while its switch is on. `viewers.notify` stays as the older apps' single switch and is true while either "ready" switch is on. A booked Watch carries up to four reminders (`remind_more`; `remind_min` stays the nearest one for older pages and the calendar alarm).
+- "Your Introspect is waiting" is worked out on a ping, like booked Watches ([BE-14](BE.md)): a Watch that ended in the last two hours with nothing answered. The recording phone hears it on the same ping that tells it the Watch ended.
+- With Scenapse closed, the phone's own clock carries the reminders; the server still runs nothing on a timer.
+- Rejected for now: web push (a service worker, VAPID keys and a ticking thread on the one machine); it is the way to reach a closed browser and is listed in [OPEN](../OPEN.md).
+
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.

@@ -284,7 +284,7 @@ function reloadWanted() { if (WANT) try { history.replaceState(history.state, ""
 function openWait(id) {
  var cv = D.createElement("div"); cv.id = "lv-open"; cv.setAttribute("role", "status"); cv.setAttribute("aria-live", "polite");
  cv.style.cssText = "position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;align-content:center;gap:20px;padding:32px;text-align:center;" +
-  "background:" + (D.documentElement.classList.contains("lights") ? "#7A1422" : "#120809") + ";color:#F3E3E0;font:600 18px/1.4 var(--body,\"Instrument Sans\",system-ui,sans-serif)";
+  "background:" + (D.documentElement.classList.contains("lights") ? "#7A1422" : "#130102") + ";color:#F3E3E0;font:600 18px/1.4 var(--body,\"Instrument Sans\",system-ui,sans-serif)";
  cv.innerHTML = '<p id="lv-open-t" style="margin:0">Opening your Watch…</p><div id="lv-open-k" style="display:none;gap:12px;flex-wrap:wrap;justify-content:center">' +
   '<button type="button" id="lv-open-r" style="min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#C8283E;color:#FFF4F1;font:700 16px/1 inherit;font-family:inherit;cursor:pointer">Try again</button>' +
   '<a href="room.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;background:#F3E3E0;color:#2A0A10;font:700 16px/1 inherit;font-family:inherit;text-decoration:none">Back to your Room</a></div>';

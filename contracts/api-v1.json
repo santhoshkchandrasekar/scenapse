@@ -120,6 +120,11 @@
    "source": false
   }
  },
+ "GET /api/me/notifications": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/me/profile": {
   "params": {
    "authorization": false
@@ -484,6 +489,16 @@
   }
  },
  "POST /api/me/history": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/notifications": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/notifications/asked": {
   "params": {
    "authorization": false
   }

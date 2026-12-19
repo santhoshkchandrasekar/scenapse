@@ -1,7 +1,7 @@
 /* Scenapse · Profile (Dec 8 2026). Opens from the viewer's own initial or photo in the bar (desktop) and from the
    name row in the three-dot sheet (phones and both apps). Only for a signed-in tab (ScenapseLive.signed).
    Photo (cropped here to a 320 px square, kept on the server), name and ViewerName, email (changed by a link sent to
-   the new address), the devices signed in (each can be signed out), taste and where they watch, REelVIEW alerts
+   the new address), the devices signed in (each can be signed out), taste and where they watch, the way to Notifications (shared/notify.js)
    (phones), the account page (password, data, consent, delete), "Open Scenapse on the web" (apps only) and Sign out.
    Server: GET/POST /api/me/profile, POST/DELETE /api/me/avatar, POST /api/me/email, POST /api/me/signins/signout,
    POST /api/me/taste, POST /api/me/notify, POST /api/me/web-link, POST /api/signout (backend/profile_api.py).
@@ -43,7 +43,7 @@ var IC = {
 
 var css = D.createElement("style"); css.id = "pf-css";
 css.textContent = [
- ".pf{position:fixed;inset:0;z-index:2147483000;--pf-bg:var(--lo-float,#2E1C21);--pf-fg:#F3E3E0;--pf-mu:rgba(243,227,224,.72);--pf-ln:rgba(243,227,224,.14);--pf-cd:#3A262B;--pf-in:#0B0506;--pf-ir:rgba(243,227,224,.26);--pf-b:#C8283E;--pf-bf:#FFF4F1;--pf-ok:#8FD6A8;--pf-bad:#FF9C8A;--pf-av:#F3E3E0;--pf-avf:#7A1422;--pf-hd:#FFB08E;--pf-t2:#282021;--pf-ch:#F3E3E0;--pf-chf:#120809;--pf-wn:#FFC857;--pf-wnb:#3B2A10;--pf-okb:#16301F;--pf-ic:#7A1422;--pf-icf:#F3E3E0;font:400 15px/1.45 var(--body,\"Instrument Sans\",system-ui,sans-serif);color:var(--pf-fg)}",
+ ".pf{position:fixed;inset:0;z-index:2147483000;--pf-bg:var(--lo-float,#321112);--pf-fg:#F3E3E0;--pf-mu:rgba(243,227,224,.72);--pf-ln:rgba(243,227,224,.14);--pf-cd:#3A262B;--pf-in:#0B0506;--pf-ir:rgba(243,227,224,.26);--pf-b:#C8283E;--pf-bf:#FFF4F1;--pf-ok:#8FD6A8;--pf-bad:#FF9C8A;--pf-av:#F3E3E0;--pf-avf:#7A1422;--pf-hd:#FFB08E;--pf-t2:#282021;--pf-ch:#F3E3E0;--pf-chf:#130102;--pf-wn:#FFC857;--pf-wnb:#3B2A10;--pf-okb:#16301F;--pf-ic:#7A1422;--pf-icf:#F3E3E0;font:400 15px/1.45 var(--body,\"Instrument Sans\",system-ui,sans-serif);color:var(--pf-fg)}",
  ":root.lights .pf{--pf-bg:#F6E7DF;--pf-fg:#2A0A10;--pf-mu:#6E4A43;--pf-ln:rgba(42,10,16,.14);--pf-cd:#FFFFFF;--pf-in:#FFFFFF;--pf-ir:rgba(42,10,16,.24);--pf-b:#C8283E;--pf-bf:#FFF4F1;--pf-ok:#17603A;--pf-bad:#A3210F;--pf-av:#7A1422;--pf-avf:#F3E3E0;--pf-hd:#7A1422;--pf-t2:#F1E2DA;--pf-ch:#2A0A10;--pf-chf:#FAF1EB;--pf-wn:#6B4300;--pf-wnb:#FFE3A6;--pf-okb:#DDF1E3;--pf-ic:#7A1422;--pf-icf:#F3E3E0}",
  ".pf[hidden]{display:none}",
  ".pf-scrim{position:absolute;inset:0;background:rgba(8,3,4,.72)}",
@@ -53,7 +53,7 @@ css.textContent = [
  "@media (max-width:640px){.pf-sh{top:auto;left:0;width:100%;max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);border-radius:24px 24px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.45);transform:translateY(100%)}}",
  ".pf-hdl{display:none}",
  "@media (max-width:640px){.pf-hdl{display:block;width:40px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--pf-ln)}}",
- ".pf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--pf-ln)}",
+ ".pf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}",
  ".pf-tt{margin:0;font:700 20px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);letter-spacing:-.01em;color:var(--pf-fg)}",
  ".pf-x{display:grid;place-items:center;width:44px;height:44px;margin:-6px -10px -6px 0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}",
  ".pf-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:20px 20px calc(28px + env(safe-area-inset-bottom,0px))}",
@@ -82,7 +82,7 @@ css.textContent = [
  ".pf-tag{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:99px;font:600 12.5px/1 var(--body,\"Instrument Sans\",system-ui,sans-serif);background:var(--pf-wnb);color:var(--pf-wn)}",
  ".pf-tag.ok{background:var(--pf-okb);color:var(--pf-ok)}",
  ".pf-ins{list-style:none;padding:4px 16px}",
- ".pf-ins li{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid var(--pf-ln)}",
+ ".pf-ins li{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0}",
  ".pf-ins li:first-child{border-top:0}",
  ".pf-dic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pf-ic);color:var(--pf-icf)}",
  ".pf-dic svg{width:18px;height:18px}",
@@ -103,7 +103,7 @@ css.textContent = [
  ".pf-sw input:checked{background:var(--pf-b)}.pf-sw input:checked::after{transform:translateX(20px)}",
  ":root.lights .pf-sw input:checked::after{background:#fff}.pf-sw input:checked::after{background:var(--pf-bf)}",
  ".pf-links{padding:4px 16px}",
- ".pf-links a,.pf-go{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--pf-ln);color:inherit;text-decoration:none;font-weight:500}",
+ ".pf-links a,.pf-go{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;color:inherit;text-decoration:none;font-weight:500}",
  ".pf-links a:first-child{border-top:0}",
 
  ".pf-go{width:100%;margin-top:12px;padding:0 16px;border:0;border-radius:18px;background:var(--pf-t2);color:var(--pf-fg);font:600 15px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);cursor:pointer;text-align:left}",
@@ -169,8 +169,7 @@ function build() {
    '<div id="pf-hx" hidden><p class="pf-h" role="heading" aria-level="3">Seen before</p>' +
    '<button class="pf-go" type="button" id="pf-hist" style="margin-top:0"><span id="pf-hn">The films you brought with you</span>' + IC.go + '</button></div>' +
 
-   '<div id="pf-al"' + (HAND || APP ? "" : " hidden") + '><p class="pf-h" role="heading" aria-level="3">REelVIEW alerts</p>' +
-   '<label class="pf-card pf-sw"><span><b>Tell me when a REelVIEW is ready</b><small>One alert on your phone, for your own Watches only.</small></span><input type="checkbox" id="pf-ntf" role="switch"></label></div>' +
+   '<button class="pf-go" type="button" id="pf-ntg" style="margin-top:28px"><span>Notifications</span>' + IC.go + '</button>' +
 
    '<p class="pf-h" role="heading" aria-level="3">Account</p>' +
    '<nav class="pf-card pf-links" aria-label="Account" id="pf-acc"></nav>' +
@@ -291,7 +290,7 @@ function save() {
    .then(function () { if (W.ScenapseOwn) W.ScenapseOwn.paint(); }, function () { say("pf-is", "Your taste didn't save. Check your connection and try again.", "bad"); });
  }, 450);
 }
-function fillAlerts() { var c = $("pf-ntf"); if (c) c.checked = !!(me() || {}).notify; }
+function fillAlerts() { var g = $("pf-ntg"); if (g) g.hidden = !W.ScenapseNotify; }
 function fillAccount() {
  var b = srv(), t = "";
  try { if (APP && APP.webToken) t = APP.webToken() || ""; } catch (e) {}
@@ -383,12 +382,9 @@ function wire() {
   }, function (er) { b.disabled = false; b.textContent = "Sign out"; say("pf-is", (er && er.message) || "Couldn't sign it out just now.", "bad"); });
  });
  /* alerts */
- var ntf = $("pf-ntf");
- if (ntf) ntf.addEventListener("change", function () {
-  var on = ntf.checked;
-  L.api("/api/me/notify", { json: { on: on } }).then(function (r) { var m = me(); if (m) m.notify = r && typeof r.notify === "boolean" ? r.notify : on; ntf.checked = !!(m ? m.notify : on); },
-   function () { ntf.checked = !on; });
- });
+ /* every notification has its switch on its own page (shared/notify.js) */
+ var ntg = $("pf-ntg");
+ if (ntg) { if (!W.ScenapseNotify) ntg.hidden = true; ntg.addEventListener("click", function () { if (W.ScenapseNotify) W.ScenapseNotify.open(); }); }
  /* the website, signed in, from the app */
  var web = $("pf-web");
  if (web) web.addEventListener("click", function () {

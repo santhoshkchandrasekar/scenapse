@@ -550,6 +550,11 @@ def set_notify(b: NotifyChoice, me: Me = Depends(scoped("notify"))):
     """The viewer's choice on "Tell me when a REelVIEW is ready?". The website and the phone may change it."""
     with db() as con:
         con.execute("update viewers set notify=? where id=?", (1 if b.on else 0, me.viewer_id))
+        try:
+            import notify_api                        # the per-kind choices follow the older single switch
+            notify_api.legacy(con, me.viewer_id, b.on)
+        except Exception:
+            pass
         return {"ok": True, "notify": b.on}
 
 
@@ -1230,6 +1235,10 @@ version_api.register(app)
 # (plan_api.py, Dec 19 2026).
 import plan_api  # noqa: E402
 plan_api.register(app)
+
+# Notifications: one switch per kind, reminder times, "your Introspect is waiting" (notify_api.py, Dec 19 2026).
+import notify_api  # noqa: E402
+notify_api.register(app)
 
 # Clean page addresses (Dec 9 2026): /room, /house, /cassette and /tests serve the page files, and the old
 # .html addresses forward to them. The query is kept here; the browser keeps the #part by itself. The links

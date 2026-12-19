@@ -2,7 +2,7 @@
    System: 16px margins, 8px grid. Five sizes: 30 page, 22 section, 17 item, 15 body, 13 caption.
    Belonging comes from tonal surfaces (no hairlines, no shadows, no glow) and tight section rhythm. */
 :root{
-  --a-surface:#1E1113; --a-surface2:#2B181C; --a-hair:transparent; --a-hair2:rgba(243,227,224,.22);
+  --a-surface:#1C0708; --a-surface2:#280C0D; --a-hair:transparent; --a-hair2:rgba(243,227,224,.22);
   --a-r:16px; --a-r-sm:12px; --a-pad:16px; --a-mut:rgba(243,227,224,.66);
   --p-gap:32px; --p-m:16px;
 }
@@ -37,7 +37,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-card{ box-shadow:none!important; border-radius:var(--a-r)!important }
 
 /* ---------- Room: the stage ---------- */
-#v-rack > .sc-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 34%,#1A0A0D 72%,var(--a-ground) 100%)!important; box-shadow:none!important; padding-bottom:8px!important }
+#v-rack > .sc-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 34%,#150505 72%,var(--a-ground) 100%)!important; box-shadow:none!important; padding-bottom:8px!important }
 :root.lights #v-rack > .sc-stage{ background:linear-gradient(180deg,#7A1422 0,#9A3A3C 30%,#E3B9AB 66%,var(--a-ground) 100%)!important }
 .room-prop .rp-wall, .room-prop .rp-shelf, .room-prop .rp-skirt, .room-prop .rp-glow{ display:none!important }
 .sc-stage .sc-h.hero{ color:#F3E3E0!important }
@@ -99,7 +99,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-tabs a .sc-tw, .sc-tw{ text-transform:none!important; letter-spacing:0!important; font:700 14px/1 "Instrument Sans",system-ui,sans-serif!important }
 
 /* ---------- House ---------- */
-.h-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 220px,#1A0A0D 420px,var(--a-ground) 640px)!important; box-shadow:none!important; padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important; }
+.h-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 220px,#150505 420px,var(--a-ground) 640px)!important; box-shadow:none!important; padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important; }
 :root.lights .h-stage{ background:linear-gradient(180deg,#7A1422 0,#9A3A3C 200px,#E3B9AB 420px,var(--a-ground) 640px)!important }
 .h-stage .sc-h{ font-size:30px!important; letter-spacing:-.03em!important; color:#F3E3E0!important; margin-bottom:14px!important }
 .h-spine{ box-shadow:none!important }
@@ -144,12 +144,12 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
    PASS 2: one rhythm, fewer boxes, calmer base
    margin 16 | heading to content 12 | section to section 36
    ===================================================================== */
-:root{--ap-m:16px;--ap-hc:12px;--ap-sec:36px;--a-surface:#1B1516!important;--a-surface2:#282021!important}
+:root{--ap-m:16px;--ap-hc:12px;--ap-sec:36px;--a-surface:#1E0809!important;--a-surface2:#2D0F10!important}
 :root.lights,:root.lights body{--a-ground:#FAF1EB!important;--bg:#FAF1EB!important;--paper:#FAF1EB!important;--tabfade:#FAF1EB!important;--a-surface:#FFFFFF!important;--a-surface2:#F1E2DA!important}
 :root.lights body{background:#FAF1EB!important}
 
 /* page tops: short clean wash */
-#v-rack > .sc-stage,.h-stage{background:linear-gradient(180deg,#5C101F 0,#4A0E1A 56px,#33101A 128px,#1F0C10 210px,#150A0C 280px,var(--a-ground) 350px)!important}
+#v-rack > .sc-stage,.h-stage{background:linear-gradient(180deg,#5C101F 0,#4A0E1A 56px,#33101A 128px,#190606 210px,#130102 280px,var(--a-ground) 350px)!important}
 :root.lights #v-rack > .sc-stage,:root.lights .h-stage{background:linear-gradient(180deg,#F4C3AF 0,#F6D2C2 90px,#F8E2D7 200px,var(--a-ground) 330px)!important}
 :root.lights .nxh h1,:root.lights .nxh .sc-h,:root.lights .h-stage .sc-h,:root.lights .ap-sub{color:#2A0A10!important}
 
@@ -319,7 +319,7 @@ html.imm-ui .ap-rdy{display:none}
    PASS 4
    ===================================================================== */
 :root{--ap-top:calc(env(safe-area-inset-top,0px) + 76px);--ap-hc:8px;
-  --ap-wash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#170A0C 260px,var(--a-ground) 340px)}
+  --ap-wash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px,var(--a-ground) 340px)}
 :root.lights{--ap-wash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#F9EBE3 260px,var(--a-ground) 340px)}
 
 /* one top for every tab */
@@ -332,7 +332,7 @@ html.imm-ui .ap-rdy{display:none}
   background:rgba(255,236,230,.09);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);color:#F7EAE6;
   transition:background-color .3s,box-shadow .3s,border-radius .3s}
 :root.lights .ap-wire{background:rgba(255,255,255,.66);color:#2A0A10}
-.ap-wire.on{background:var(--lo-float);box-shadow:0 0 0 1px var(--lo-float-ring),0 24px 48px -20px rgba(0,0,0,.75);border-radius:22px}
+.ap-wire.on{background:var(--lo-float);box-shadow:0 24px 48px -20px rgba(0,0,0,.75);border-radius:22px}
 :root.lights .ap-wire.on{background:#FFFDFB;box-shadow:0 24px 48px -22px rgba(42,10,16,.4)}
 .ap-wh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ap-wh:focus-visible{outline:2px solid #FFB08E;outline-offset:2px;border-radius:24px}
@@ -458,7 +458,7 @@ html.imm-ui .ap-wire{display:none}
    PASS 5: the approved phone screens (Dec 6 mockups)
    spacing steps 4 / 8 / 16 / 24 only; page title rows 48
    ========================================================= */
-:root{--ap-band:#1C1013;--ap-card2:var(--lo-float);--ap-sheet:var(--lo-float);--ap-link:#FFB08E;--ap-serif:"Instrument Serif",Georgia,serif}
+:root{--ap-band:#1B0607;--ap-card2:var(--lo-float);--ap-sheet:var(--lo-float);--ap-link:#FFB08E;--ap-serif:"Instrument Serif",Georgia,serif}
 :root.lights{--ap-band:#F3E5DE;--ap-card2:#FFFFFF;--ap-sheet:#FFF8F4;--ap-link:#B5481F}
 
 /* Room, What's next: one shelf */
@@ -656,8 +656,8 @@ html.ap #h-wvl .h-wv-ps{width:80px!important;aspect-ratio:auto!important;height:
 
 /* ===== PASS 7 (Dec 6): his six V3 comments ===== */
 /* Ready to WIRE: inner padding, calmer pills */
-.ap-wire{background:rgba(26,8,12,.62)!important;box-shadow:inset 0 0 0 1px rgba(243,227,224,.08)}
-:root.lights .ap-wire{background:rgba(255,255,255,.92)!important;box-shadow:0 8px 24px -14px rgba(42,10,16,.35),inset 0 0 0 1px rgba(42,10,16,.06)}
+.ap-wire{background:rgba(26,8,12,.62)!important;box-shadow:none}
+:root.lights .ap-wire{background:rgba(255,255,255,.92)!important;box-shadow:0 8px 24px -14px rgba(42,10,16,.35)}
 .ap-wire.on{background:var(--lo-float)!important}
 :root.lights .ap-wire.on{background:#FFFDFB!important}
 .ap-wh{padding:0 16px 0 20px!important;gap:12px!important}
@@ -775,7 +775,7 @@ html.ap #wireup{--pos:center!important}
 :root.lights.ap .sc-h .ai,:root.lights.ap #b-ask-t .ai{-webkit-text-fill-color:currentColor}
 
 /* World's View: each film in one card, coloured from its own poster, the poster hugged inside */
-html.ap #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2B1B20)}
+html.ap #h-wvl .h-wv-it{border-radius:16px;overflow:hidden;margin:0 0 8px;box-shadow:none!important;background:linear-gradient(rgba(10,2,4,.34),rgba(10,2,4,.34)),var(--ap-wv,#2A0E0F)}
 html.ap #h-wvl .h-wv-it:last-child{margin-bottom:0}
 html.ap #h-wvl .h-wv-row,html.ap #h-wvl .h-wv-it:last-child .h-wv-row{padding:8px 16px 8px 8px!important;color:#F3E3E0!important;background:none!important}
 html.ap #h-wvl .h-wv-hd{padding-top:8px}
@@ -874,7 +874,7 @@ html.ap #h-chips .h-grp > .sc-chip .n{grid-area:n;font:700 15px/1.3 "Courier Pri
 html.ap #h-chips .h-grp > .sc-chip .t{grid-area:t;font:400 15px/1.3 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;color:#8A5A00!important;opacity:1!important}
 html.ap #h-chips .h-grp > .sc-chip .ap-w{display:block!important;grid-area:w;font:400 15px/1.4 "Courier Prime",ui-monospace,monospace;color:#3A2A2C;white-space:normal}
 html.ap #h-chips .h-grp > .sc-chip[aria-pressed="true"] .n{color:#7A1422!important}
-html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail) + .sc-chip{border-top:1px dashed rgba(26,16,18,.18)!important}
+html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail) + .sc-chip{}
 html.ap #h-chips .h-grp > .sc-chip:first-of-type{border-radius:12px 12px 0 0!important}
 html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail):last-child{border-radius:0 0 12px 12px!important}
 html.ap #h-chips .h-grp > .sc-chip:first-of-type:last-child{border-radius:12px!important}
@@ -1037,14 +1037,14 @@ html.ap #h-chips .h-grp > .sc-chip .qn b{font:700 12px/1 "Instrument Sans",syste
 html.ap #h-chips .h-grp > .sc-chip[aria-pressed="true"] .qn{background:#7A1422;color:#F6EFE6}
 html.ap #h-chips .h-grp > .h-ghost{display:block!important;margin:0!important;border-radius:0!important;padding:0 16px 16px;background:#F6EFE6!important;color:#1A1012;font-size:0;border:0;box-sizing:border-box}
 html.ap #h-chips .h-grp > .h-ghost > :not(.ap-dl){display:none!important}
-html.ap #h-chips .h-grp > .h-ghost + .sc-chip{border-top:1px dashed rgba(26,16,18,.18)!important}
+html.ap #h-chips .h-grp > .h-ghost + .sc-chip{}
 html.ap #h-chips .h-grp > #h-detail{box-sizing:border-box}
 html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px}
 
 /* ===== Ready to WIRE, signed in, a gadget missing (Dec 8): the light becomes an amber warning, the missing gadget is
    ringed amber, its row says Not connected and carries the fix. Green = ready, amber = something missing, red = live */
 .ap-wire.ap-unset .ap-lt{display:grid;place-items:center;width:18px;height:18px;margin:0 -2px 0 -4px;background:#F5B83D}
-.ap-wire.ap-unset .ap-lt::after{content:"!";position:static;inset:auto;background:none;opacity:1;animation:none;color:#1A0B0E;font:800 12px/1 "Instrument Sans",system-ui,sans-serif}
+.ap-wire.ap-unset .ap-lt::after{content:"!";position:static;inset:auto;background:none;opacity:1;animation:none;color:#160505;font:800 12px/1 "Instrument Sans",system-ui,sans-serif}
 :root.lights .ap-wire.ap-unset .ap-lt{background:#B86E00}
 :root.lights .ap-wire.ap-unset .ap-lt::after{background:none;color:#fff}
 .ap-wire.ap-unset .ap-dev:not(.ap-need){display:none}
@@ -1075,7 +1075,7 @@ html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px
    browser) and the others follow under "Your other gadgets", past a hairline. shared/live-setup.js marks the row,
    shared/app-phone.js pins it here */
 .ap-wl li.ap-wsec{display:block;grid-template-columns:none;padding:10px 8px 0;font:700 12.5px/1.2 "Instrument Sans",system-ui,sans-serif;color:#FFB08E;letter-spacing:.03em}
-.ap-wl li.ap-wsec2{margin-top:6px;padding-top:14px;border-top:1px solid #3E1A21;border-radius:0}
+.ap-wl li.ap-wsec2{margin-top:6px;padding-top:14px;border-radius:0}
 :root.lights .ap-wl li.ap-wsec{color:#7A1422}
 :root.lights .ap-wl li.ap-wsec2{border-top-color:#EBD9D3}
 /* Rack: the count is the filter (kinds() in app-phone.js); the All / Single / Splice row is hidden */

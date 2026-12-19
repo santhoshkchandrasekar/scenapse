@@ -37,6 +37,9 @@ import java.util.Map;
  *   status()                             { on, take, rows, sent, pending, lastError, watchOpen, watchTitle, wirePaused, screenOffSeen, elapsedMs }
  *   batteryStatus() / openBatterySettings()   Samsung and others may pause apps that are not exempt
  *   addListener('status', cb)            fired on every change while the app is open
+ *   alertPermission() / requestAlertPermission()   { state: granted | ask | denied } for notifications
+ *   postAlert({ id, title, body })       one local notification, never the same id twice -> { posted }
+ *   scheduleAlerts({ alerts:[{ id, title, body, atMs }] })   the whole list of booked Watch reminders -> { set }
  *   bodySources()                        what can record right now: heart-rate sensor set, earbud head tracker present
  *   scanHeartRate()                      8 s Bluetooth scan for heart-rate sensors: { devices: [{ name, address }] }
  *   setHeartRate({ address, name })      remember one sensor; it records with every Watch from then on
@@ -385,6 +388,51 @@ public class WireRecorderPlugin extends Plugin {
         getContext().getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE).edit()
             .remove(RecorderService.PREF_HR_ADDR).remove(RecorderService.PREF_HR_NAME).apply();
         call.resolve();
+    }
+
+    // ---------- notifications a page asks for (Alerts.java; Profile, Notifications) ----------
+
+    private String alertState() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            PermissionState st = getPermissionState("notifications");
+            if (st == PermissionState.DENIED) return "denied";
+            if (st != PermissionState.GRANTED) return "ask";          // not asked yet
+        }
+        return Alerts.allowed(getContext()) ? "granted" : "denied";
+    }
+
+    @PluginMethod
+    public void alertPermission(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("state", alertState());
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void requestAlertPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "afterAlertPerm");
+            return;
+        }
+        alertPermission(call);
+    }
+
+    @PermissionCallback
+    private void afterAlertPerm(PluginCall call) { alertPermission(call); }
+
+    @PluginMethod
+    public void postAlert(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("posted", Alerts.post(getContext(), call.getString("id", ""), call.getString("title", ""), call.getString("body", "")));
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void scheduleAlerts(PluginCall call) {
+        JSArray list = call.getArray("alerts", new JSArray());
+        JSObject o = new JSObject();
+        o.put("set", Alerts.schedule(getContext(), list));
+        call.resolve(o);
     }
 
     void pushStatus() { notifyListeners("status", snapshot()); }

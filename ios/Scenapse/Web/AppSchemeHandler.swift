@@ -110,7 +110,7 @@ final class AppSchemeHandler: NSObject, WKURLSchemeHandler {
 /// repo's tools/build-app-bundle.js), the same number as the manifest; www/bundle-name.txt is the human line.
 final class LiveUpdate {
     /// Raise by one whenever the native side gains something the web screens start to rely on.
-    static let nativeLevel = 1
+    static let nativeLevel = 2
     static let shared = LiveUpdate()
 
     private let base: URL

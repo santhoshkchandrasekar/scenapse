@@ -58,7 +58,7 @@ if (L.signed && !D.getElementById("ls-css")) {
   ":root.lights .sc-row.lo-need em{background:#B86E00;color:#fff!important}" +
   /* this device first, under its own heading; the rest under "Your other gadgets", past a hairline */
   ".sc-pop .sc-wsec{margin:0 2px 8px;font:700 12.5px/1.2 \"Instrument Sans\",system-ui,sans-serif;letter-spacing:.03em;text-transform:none;color:#FFB08E}" +
-  ".sc-pop .sc-wsec2{margin-top:14px;padding-top:14px;border-top:1px solid rgba(243,227,224,.12)}" +
+  ".sc-pop .sc-wsec2{margin-top:14px;padding-top:14px}" +
   ":root.lights .sc-pop .sc-wsec{color:#7A1422}" +
   ":root.lights .sc-pop .sc-wsec2{border-top-color:#EBD9D3}";
  (D.head || D.documentElement).appendChild(css);
@@ -98,7 +98,7 @@ function notify(v) {
  var l = pop.querySelector(".rdy-ntf");
  if (!l) {
   l = D.createElement("label"); l.className = "rdy-ntf";
-  l.style.cssText = "display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(128,128,128,.28);font-weight:500;cursor:pointer";
+  l.style.cssText = "display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;font-weight:500;cursor:pointer";
   l.innerHTML = '<input type="checkbox" style="width:20px;height:20px;flex:none;accent-color:currentColor"><span>Tell me when a REelVIEW is ready</span>';
   var fin = pop.querySelector(".rdy-fin"); pop.insertBefore(l, fin || null);
   var c0 = l.querySelector("input");
