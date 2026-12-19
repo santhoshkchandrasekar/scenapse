@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 141">
+<meta name="scenapse-build" content="V3 seq 142">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -42,7 +42,7 @@ html.embed:has(#stage.rv-below){overflow-x:hidden!important;overflow-y:auto!impo
   --well:rgba(10,4,5,.5);--line:rgba(243,227,224,.16);--btn:#C8283E;--btn-fg:#F3E3E0;--focus:#F3E3E0;--chip:rgba(243,227,224,.1);--chip-ring:rgba(243,227,224,.5);
   --sink:#FFC94D;
   --s-tx:#F3E3E0;--s-mut:rgba(243,227,224,.74);
-  --pill:#1A0B0E;--pill-ring:rgba(243,227,224,.2);--pill-tx:rgba(243,227,224,.74);--pill-on:#C8283E;--pill-on-tx:#F3E3E0;
+  --pill:var(--lo-float);--pill-ring:var(--lo-float-ring);--pill-tx:rgba(243,227,224,.74);--pill-on:#C8283E;--pill-on-tx:#F3E3E0;
   --win-bg:#2A1317;--win-ink:rgba(243,227,224,.7);
   --dock:76px;--px:.04;--py:.07;
 }
@@ -397,7 +397,7 @@ html.embed .ew button:focus-visible{outline-color:#F3E3E0}
    page's padding, its top always in view under the cassette, and the frame scrolls to hold the Views and the unspooled Reel. Only on the R key. */
 html.embed{--embc:0px}html.embed.emb-r{--embc:132px}
 html.embed #stage{height:calc(100svh - var(--embc));transition:height .45s cubic-bezier(.2,.7,.2,1)}
-html.embed body>.rvx{display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 32px),940px);margin:0 auto 16px;padding:20px 26px 20px;border-radius:24px;background:#1A0B0E;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0}
+html.embed body>.rvx{display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 32px),940px);margin:0 auto 16px;padding:20px 26px 20px;border-radius:24px;background:var(--lo-raise);box-shadow:inset 0 0 0 1px var(--lo-raise-ring);color:#F3E3E0}
 html.embed:not(.emb-r) body>.rvx{display:none!important}
 html.embed body>.rvx .rvx-k{order:0}
 html.embed body>.rvx.rvx .rvx-acts{position:static;order:1;align-self:center;width:auto;margin:10px auto 20px;padding:0;gap:10px;flex-wrap:nowrap;justify-content:center;background:none;box-shadow:none;border-radius:0}

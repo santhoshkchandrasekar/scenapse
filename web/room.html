@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 141">
+<meta name="scenapse-build" content="V3 seq 142">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -604,7 +604,7 @@ html.enter .welcome{animation:wel 2.3s 1.05s both}
 /* V3: no empty wait. The Room is there as the skeleton lifts; the welcome line rides in under the bar for a moment */
 html.enter .nx{animation:rfade .5s both}
 html.enter #v-rack > section:not(.stage),html.enter .foot{animation:rfade .6s .1s both}
-.welcome.wb{inset:auto;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translateX(-50%);z-index:60;display:block;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:#2B1B20;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 18px/1.3 var(--f-display);letter-spacing:0;color:#F3E3E0}
+.welcome.wb{inset:auto;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translateX(-50%);z-index:60;display:block;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:var(--lo-float);box-shadow:0 0 0 1px var(--lo-float-ring),0 12px 32px rgba(0,0,0,.45);font:600 18px/1.3 var(--f-display);letter-spacing:0;color:#F3E3E0}
 :root.lights .welcome.wb{background:#FBF2EE;color:#2A0E14;box-shadow:0 12px 32px rgba(90,15,26,.18)}
 :root.lights .welcome.wb b{color:#A3283C}
 html.enter .welcome.wb{animation:welb 2.6s .3s both}
@@ -919,7 +919,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
 :root.lights .rp-glow{opacity:0}
 .rp-shelf{left:0;right:0;bottom:calc(var(--sh) - 12px);height:12px;background:linear-gradient(180deg,#2A171C,#201014);box-shadow:inset 0 1px 0 rgba(243,227,224,.16),0 14px 18px -8px rgba(0,0,0,.55);transition:background .8s,box-shadow .8s}
 :root.lights .rp-shelf{background:linear-gradient(180deg,#E2BFB1,#D9B2A4);box-shadow:inset 0 1px 0 rgba(255,250,246,.7),0 14px 18px -8px rgba(122,20,34,.22)}
-.rp-skirt{left:0;right:0;bottom:0;height:30px;background:#1D1013;box-shadow:inset 0 1px 0 rgba(243,227,224,.09);transition:background .8s,box-shadow .8s}
+.rp-skirt{left:0;right:0;bottom:0;height:30px;background:var(--lo-raise);box-shadow:inset 0 1px 0 var(--lo-raise-ring);transition:background .8s,box-shadow .8s}
 :root.lights .rp-skirt{background:#E6C6B8;box-shadow:inset 0 1px 0 rgba(122,20,34,.16)}
 .room-prop svg.rp-lamp{position:absolute;inset:auto auto 4px auto;left:calc(max(0px,(100% - 1600px)/2) + 44px + 6px);width:200px;height:420px;overflow:visible}
 .rp-lamp *{transition:fill .8s var(--ease),stroke .8s var(--ease),opacity .8s}
@@ -954,7 +954,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
 .ins-ov{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:rgba(13,7,8,0);transition:background-color .28s}
 .ins-ov.on{background:rgba(13,7,8,.74)}
 :root.lights .ins-ov.on{background:rgba(42,10,16,.46)}
-.ins-card{width:min(340px,100%);padding:26px 24px 30px;border-radius:26px;background:#1A0B0E;box-shadow:inset 0 0 0 1px rgba(243,227,224,.14),0 30px 60px -20px rgba(0,0,0,.7);transform:translate(var(--fx,0),var(--fy,0)) scale(.46);opacity:0;transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .22s}
+.ins-card{width:min(340px,100%);padding:26px 24px 30px;border-radius:26px;background:var(--lo-float);box-shadow:inset 0 0 0 1px var(--lo-float-ring),0 30px 60px -20px rgba(0,0,0,.7);transform:translate(var(--fx,0),var(--fy,0)) scale(.46);opacity:0;transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .22s}
 :root.lights .ins-card{background:#FFFDFB;box-shadow:inset 0 0 0 1px rgba(42,10,16,.1),0 30px 60px -24px rgba(42,10,16,.45)}
 .ins-ov.on .ins-card{transform:none;opacity:1}
 .ins-card .sc-ic{display:block;width:28px;height:28px;margin:0 0 16px;color:var(--ai-ink)}

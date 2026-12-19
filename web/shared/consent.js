@@ -31,7 +31,7 @@ function css() {
   ".cns-r a{color:inherit;text-decoration:underline;text-underline-offset:3px}" +
   ".cns-k{margin:12px 0 0;font:600 13px/1.3 \"Instrument Sans\",system-ui,sans-serif;opacity:.6}" +
   ".cns-ov{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;padding:16px;background:rgba(10,4,5,.78);overflow:auto}" +
-  ".cns-sh{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:24px;background:#1A0D0F;color:#F3E3E0;box-shadow:0 0 0 1px rgba(243,227,224,.14),0 40px 80px -30px #000;font:400 15px/1.45 \"Instrument Sans\",system-ui,sans-serif}" +
+  ".cns-sh{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:24px;background:var(--lo-float,#2E1C21);color:#F3E3E0;box-shadow:0 0 0 1px rgba(243,227,224,.2),0 40px 80px -30px #000;font:400 15px/1.45 \"Instrument Sans\",system-ui,sans-serif}" +
   ":root.lights .cns-sh{background:#FBEFE9;color:#2A1114;box-shadow:0 0 0 1px rgba(42,17,20,.14),0 40px 80px -30px rgba(0,0,0,.5)}" +
   ".cns-sh h2{margin:0 0 8px;font:600 20px/1.25 \"Instrument Sans\",system-ui,sans-serif}.cns-sh p{margin:0}" +
   ".cns-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}" +
