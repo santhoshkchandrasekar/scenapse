@@ -62,8 +62,15 @@ struct WatchHome: View {
 
     private var idle: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Scenapse")
-                .font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Scenapse")
+                    .font(.headline)
+                Spacer(minLength: 4)
+                // the version, small (docs/VERSIONS.md): same MARKETING_VERSION and build as the iPhone app
+                Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
+            }
             Text(WorkoutRecorder.pulseAllowed ? "Start a Watch on your iPhone. This watch records your pulse and wrist by itself." : "Start a Watch on your iPhone. This watch records your wrist movement by itself.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

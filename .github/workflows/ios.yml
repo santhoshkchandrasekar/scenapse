@@ -6,7 +6,7 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ["ios/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "VERSION", ".github/workflows/ios.yml"]
   pull_request:
     paths: ["ios/**"]
   workflow_dispatch:
@@ -25,6 +25,8 @@ jobs:
         run: python3 tools/native_contract.py check
       - name: Web screens into the app
         run: PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+      - name: Version (MARKETING_VERSION from VERSION, build = yyyymmddHH UTC; docs/VERSIONS.md)
+        run: python3 tools/versions.py ios-stamp
       - name: Compile (no signing)
         run: |
           set -o pipefail

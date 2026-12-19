@@ -42,6 +42,7 @@ create table if not exists problems(
   detail text not null default '',
   bundle text not null default '',
   agent text not null default '',
+  version text not null default '',
   count integer not null default 1,
   first_ms integer not null,
   last_ms integer not null
@@ -73,18 +74,27 @@ def scrub(s: object, n: int) -> str:
     return s[:n]
 
 
-def record(kind: str, surface: str, page: str = "", message: str = "", detail: str = "", bundle: str = "", agent: str = "") -> None:
+def record(kind: str, surface: str, page: str = "", message: str = "", detail: str = "", bundle: str = "", agent: str = "",
+           version: str = "") -> None:
     if kind not in KINDS or surface not in SURFACES:
         return
     page, message, detail = scrub(page, 120), scrub(message, 300), scrub(detail, 2000)
     bundle, agent = scrub(bundle, 40), scrub(agent, 200)
-    fp = hashlib.sha256("|".join((kind, surface, page, message, bundle)).encode()).hexdigest()[:24]
+    if kind == "server":                       # the server knows its own version (docs/VERSIONS.md)
+        try:
+            import version_api
+            version = version_api.served()["line"]
+        except Exception:
+            version = ""
+    version = scrub(version, 80)
+    # the version is part of what makes a problem the same one: the same error after a release is a new row
+    fp = hashlib.sha256("|".join((kind, surface, page, message, bundle, version)).encode()).hexdigest()[:24]
     now = core.now_ms()
     try:
         with core.db() as con:
-            con.execute("insert into problems(fingerprint, kind, surface, page, message, detail, bundle, agent, first_ms, last_ms) "
-                        "values(?,?,?,?,?,?,?,?,?,?) on conflict(fingerprint) do update set count=count+1, last_ms=excluded.last_ms",
-                        (fp, kind, surface, page, message, detail, bundle, agent, now, now))
+            con.execute("insert into problems(fingerprint, kind, surface, page, message, detail, bundle, agent, version, first_ms, last_ms) "
+                        "values(?,?,?,?,?,?,?,?,?,?,?) on conflict(fingerprint) do update set count=count+1, last_ms=excluded.last_ms",
+                        (fp, kind, surface, page, message, detail, bundle, agent, version, now, now))
             extra = con.execute("select count(*) from problems").fetchone()[0] - MAX_ROWS
             if extra > 0:
                 con.execute("delete from problems where id in (select id from problems order by last_ms limit ?)", (extra,))
@@ -150,6 +160,9 @@ def ai_over_budget(con) -> bool:
 def register(app) -> None:
     with core.db() as con:
         con.executescript(SCHEMA)
+        # databases made before Dec 13 2026 lack the version column (the line from web/shared/version.js)
+        if "version" not in {r[1] for r in con.execute("pragma table_info(problems)")}:
+            con.execute("alter table problems add column version text not null default ''")
 
     @app.middleware("http")
     async def watchman(request: Request, call_next):
@@ -188,7 +201,7 @@ def register(app) -> None:
         for it in items[:5]:
             if isinstance(it, dict) and it.get("kind") != "server":          # only the server reports server problems
                 record(str(it.get("kind", "")), str(it.get("surface", "")), it.get("page", ""), it.get("message", ""),
-                       it.get("detail", ""), it.get("bundle", ""), agent)
+                       it.get("detail", ""), it.get("bundle", ""), agent, str(it.get("version", "") or ""))
         return Response(status_code=204)
 
     # Uptime monitors ask with HEAD (UptimeRobot's free plan cannot do anything else), so both health addresses answer it.
@@ -246,6 +259,6 @@ def register(app) -> None:
         if not got or not core.secrets.compare_digest(got, want):
             raise HTTPException(401, "Ops token needed.")
         with core.db() as con:
-            rows = con.execute("select kind, surface, page, message, detail, bundle, agent, count, first_ms, last_ms "
+            rows = con.execute("select kind, surface, page, message, detail, bundle, agent, version, count, first_ms, last_ms "
                                "from problems order by last_ms desc limit ?", (max(1, min(limit, 500)),)).fetchall()
         return {"problems": [dict(r) for r in rows]}

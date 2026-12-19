@@ -195,6 +195,9 @@
  "GET /api/time": {
   "params": {}
  },
+ "GET /api/version": {
+  "params": {}
+ },
  "GET /api/watches": {
   "params": {
    "authorization": false

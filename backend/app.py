@@ -1203,6 +1203,9 @@ delete_api.register(app)
 # Poster art for cassette colours: fetched once from TMDB, served from here (poster_api.py, Dec 12 2026).
 import poster_api  # noqa: E402
 poster_api.register(app)
+# One version line for every surface: GET /api/version (version_api.py, docs/VERSIONS.md, Dec 13 2026).
+import version_api  # noqa: E402
+version_api.register(app)
 
 # Clean page addresses (Dec 9 2026): /room, /house, /cassette and /tests serve the page files, and the old
 # .html addresses forward to them. The query is kept here; the browser keeps the #part by itself. The links

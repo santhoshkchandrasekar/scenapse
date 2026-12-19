@@ -1890,7 +1890,7 @@ function render(k){
   {const rv=$("#rdeck .dk-rv");let nd=rv.querySelector(".rv-need");if(!nd){nd=document.createElement("span");nd.className="rv-need";rv.insertBefore(nd,rv.firstChild)}
    const tg=rv.querySelector(":scope>.rv-tag"),sk=$("#rdeck .dk-acts>.sc-shk");nd.hidden=!f.need;if(tg)tg.hidden=!!f.need;if(sk)sk.hidden=!!f.need;
    if(f.need)nd.innerHTML='Complete <a class="rv-in" href="cassette.html#'+f.id+'-introspect" data-from="room" aria-label="Introspect '+f.t.replace(/"/g,"&quot;")+'">Introspect</a> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span>'}
-  const dt=$("#dkt");dt.style.setProperty("--tl",f.t.length);
+  const dt=$("#dkt");dt.style.setProperty("--tl",f.t.length);dt.title=f.t;if(window.dkFit)dkFit();
   $("#dkm").textContent=m[0]+" · "+m[1];
   const tt=$("#dkm");tt.classList.remove("sw");if(!first&&!RM.matches){void tt.offsetWidth;tt.classList.add("sw")}
   const o2=$("#dkopen");o2.href="cassette.html#"+f.id+(f.need?"-introspect":"");o2.textContent=f.need?"Introspect":"Open";o2.setAttribute("aria-label",(f.need?"Introspect ":"Open ")+f.t);
@@ -2220,6 +2220,17 @@ html .kas .scr{background:radial-gradient(circle at 35% 30%,#4a3338,#1a0c0f);box
 html .dk-lab{background:rgba(10,2,4,.2);color:#F3E3E0;box-shadow:none}
 html .dk-t{font:700 clamp(24px,7.6cqw,38px)/1 "Bricolage Grotesque","Instrument Sans",system-ui,sans-serif!important;letter-spacing:-.02em;color:#F3E3E0}
 html .dk-mk{color:#FFB08E;font:600 13px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+/* seq 137: the cassette keeps one size whatever the film is called. On phones the label is always two lines tall;
+   a long name steps down in size until it fits those two lines (dkFit below), and one still too long ends in an ellipsis.
+   Wider screens keep one line: the name steps down first, then the ellipsis. The full name is on the cassette page. */
+html #dkcas #dkt{font-size:var(--dkf,clamp(24px,7.6cqw,38px))!important}
+@media (max-width:640px){
+ html #dkcas .dk-lab{box-sizing:border-box;min-height:0;height:calc(2.1 * clamp(24px,7.6cqw,38px) + 2.8cqw + 8px)}
+ html #dkcas #dkt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;line-height:1.05!important}
+}
+/* seq 137: four keys on a phone (Open, CritAIque, share, bin) left CritAIque too little room: when a key's words do not
+   fit, Open takes its own line and the rest share the next (dkRow below) */
+@media (max-width:640px){.dk-acts.dk-2r>.sc-btn:first-child{flex:1 1 100%!important}}
 </style>
 <script>
 /* V3: each What's next window gets two tape packs on Rack hubs (left full, right nearly empty, as on a fresh tape) */
@@ -2233,6 +2244,42 @@ html .dk-mk{color:#FFB08E;font:600 13px/1 "Instrument Sans",system-ui,sans-serif
     return s}
   function go(){document.querySelectorAll(".kas .kwin").forEach(function(w){if(w.querySelector(".khub"))return;var l=reel(-1.9,false,82),r=reel(-1.9,true,58);if(!l||!r)return;w.insertBefore(l,w.firstChild);w.appendChild(r)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script>
+<script>
+/* seq 137: the cassette label's film name steps down in size until it fits (two lines on phones, one line elsewhere);
+   past the smallest step the ellipsis takes over, so the cassette never grows with a long name */
+(function(){
+ function lines(t,f){const r=document.createRange();r.selectNodeContents(t);const ys=[];for(const x of r.getClientRects()){if(!x.width)continue;const y=x.top;if(!ys.some(v=>Math.abs(v-y)<f*.45))ys.push(y)}return ys.length}
+ window.dkFit=function(){
+  const t=document.getElementById("dkt");if(!t||!t.offsetWidth)return;
+  const full=t.title||t.textContent;if(!full)return;if(t.textContent!==full)t.textContent=full;
+  t.style.removeProperty("--dkf");
+  const cs=getComputedStyle(t),two=cs.whiteSpace!=="nowrap",f0=parseFloat(cs.fontSize)||24;
+  const over=f=>two?lines(t,f)>2:t.scrollWidth>t.clientWidth+1;
+  /* phones step further (two lines carry a long name); one line stops at about three quarters, then the ellipsis */
+  let f=f0;for(const k of two?[.9,.8,.72,.64]:[.9,.8,.72]){if(!over(f))return;f=f0*k;t.style.setProperty("--dkf",f.toFixed(1)+"px")}
+  /* still more than two lines at the smallest step: the name is cut at a word and ends in an ellipsis, so no third line
+     is ever laid out under the label (the full name stays in the title and on the cassette page) */
+  if(two&&over(f)){const w=full.split(/\s+/);let n=w.length-1;while(n>1){t.textContent=w.slice(0,n).join(" ").replace(/[\s\-\u2013:,.]+$/,"")+"\u2026";if(!over(f))break;n--}}
+ };
+ const lab=document.querySelector("#dkcas .dk-lab");let w=0,q=0;
+ const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(window.dkFit)};
+ if(lab&&window.ResizeObserver)new ResizeObserver(e=>{const n=Math.round(e[0].contentRect.width);if(n!==w){w=n;go()}}).observe(lab);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+})();
+/* seq 137: the deck's keys. When a key needs more room than the row gives it (four keys on a phone), Open takes its own line */
+(function(){
+ const a=document.querySelector("#rdeck .dk-acts");if(!a)return;let q=0;
+ const fit=()=>{a.classList.remove("dk-2r");if(!matchMedia("(max-width:640px)").matches)return;
+  const ks=[...a.querySelectorAll(":scope>.sc-btn")].filter(k=>!k.hidden&&k.offsetWidth);
+  /* a key's own width (words, icon and padding) against the width the row gives it */
+  const nat=k=>{const st=k.style,f=st.flex,w=st.width;st.flex="none";st.width="max-content";const n=k.offsetWidth;st.flex=f;st.width=w;return n};
+  if(ks.length>1&&ks.some(k=>{const have=k.offsetWidth;return nat(k)>have+1}))a.classList.add("dk-2r")};
+ const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fit)};
+ new MutationObserver(go).observe(a,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","href"]});
+ if(window.ResizeObserver)new ResizeObserver(go).observe(a);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();
 })();
 </script>
 </body>

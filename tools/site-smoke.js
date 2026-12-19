@@ -27,6 +27,7 @@ function serve(dir, reports) {
         q.on("end", () => { try { reports.push(...[].concat(JSON.parse(body))); } catch (e) { reports.push({ bad: body }); } r.writeHead(204); r.end(); });
         return;
       }
+      if (p === "/api/version") { r.writeHead(200, { "Content-Type": "application/json" }); return r.end('{"product":"1.0","site":0}'); } // stands in for the real server
       if (p === "/__broken.html") { r.writeHead(200, { "Content-Type": "text/html" }); return r.end(BROKEN); }
       const f = path.join(dir, p);
       if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end("not found"); }

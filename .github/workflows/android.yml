@@ -5,7 +5,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["VERSION", "android/**", ".github/workflows/android.yml"]
   pull_request:
     paths: ["android/**"]
   workflow_dispatch:
@@ -21,10 +21,8 @@ jobs:
       SCENAPSE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-      - name: Version (always higher than the last build)
-        run: |
-          echo "VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=1.0.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Version (always higher than the last build; product part from VERSION, docs/VERSIONS.md)
+        run: python3 tools/versions.py android-env >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 24

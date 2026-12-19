@@ -15,6 +15,10 @@ COPY extension extension
 # APK files for /get/android: start.sh copies any that are here onto the volume, where the site serves them from.
 # The folder is empty until a signed Android release exists, and then the copies already on the volume stay.
 COPY downloads downloads
+# The product version (docs/VERSIONS.md) and, from a CI deploy, the commit: GET /api/version reads both.
+COPY VERSION VERSION
+ARG SCENAPSE_COMMIT=""
+ENV SCENAPSE_COMMIT=$SCENAPSE_COMMIT
 COPY start.sh start.sh
 RUN chmod +x start.sh
 # /data is the Fly volume: the SQLite file, phone recordings and found subtitles live there.

@@ -32,6 +32,9 @@ if (!C || !Array.isArray(C.list)) C = null;
    token it was read with is kept beside it (a short hash, never the token). */
 var SIGNED = true;
 if (C && TOK && C.tk !== hash(TOK).toString(36)) C = null;   /* no mark (an older cache) or another sign-in: read afresh */
+/* names saved before a clean-up existed (a "File:" name, a year in brackets) are tidied as the page loads, so a saved
+   Rack never shows them and nothing has to reload for it */
+if (C) C.list.forEach(function (r) { if (!r || !r.t) return; var y = yearOf(r.t), t = nice(r.t); if (t !== r.t) { r.t = t; if (!r.y && y) r.y = y; } });
 var DRAWN = C ? C.list.length : 0;
 /* the "You" avatar in samples shows the signed-in viewer's own initial (signed out it stays the sample's) */
 function youA(m) { var n = String((m && (m.name || m.viewer_name)) || "").trim(); if (n) W.__youA = n.charAt(0).toUpperCase(); }
@@ -75,7 +78,7 @@ function bodyOf(b, min) {
 }
 /* a title that is a file's name (a film watched from a file page, such as "File:Tears of Steel 1080p.webm") reads as the film:
    the "File:" label, the file ending and the picture-size words come off. The server keeps what the page said. */
-function nice(t) {
+function nice0(t) {
  var s = String(t == null ? "" : t).trim(), o = s;
  s = s.replace(/^file\s*:\s*/i, "");
  var ext = /\.(webm|mp4|m4v|mkv|mov|avi|ogv|ogg|wmv|flv|mpe?g)$/i.test(s);
@@ -87,16 +90,25 @@ function nice(t) {
  }
  return s || o;
 }
+/* the name shown: as above, and a release year in brackets at the end ("Lights Out (2013)") is the year, not the name */
+function nice(t) {
+ var s = nice0(t), o = s;
+ s = s.replace(/\s*[([]\s*(1[89]\d\d|20\d\d)\s*[)\]]\s*$/, "").trim();
+ return s || o;
+}
+function yearOf(t) { var m = /[([]\s*(1[89]\d\d|20\d\d)\s*[)\]]\s*$/.exec(String(t || "").trim()); return m ? m[1] : ""; }
 function record(w, rk, cas, sp, meName) {
+ var yr = w && yearOf(w.title), hk = w && w.title ? nice0(w.title) : "";
  if (w && w.title) { var nt = nice(w.title); if (nt !== w.title) w = Object.assign({}, w, { title: nt }); }
- var c = (WS && WS.cat(w.title)) || null, h = hash(String(w.title || w.id)), sh = SH[h % SH.length];
+ /* the shell colour is chosen from the name as seq 136 read it (no year rule), so no cassette changes colour now */
+ var c = (WS && WS.cat(w.title)) || null, h = hash(String(hk || w.title || w.id)), sh = SH[h % SH.length];
  var pl = (cas && cas.record && cas.record.played) || {}, body = cas && cas.record && cas.record.body;
  var endS = Math.max((body && body.film_end_s) || 0, pl.played_s || 0, w.duration_s || 0, (rk && rk.played_s) || 0, 60);
  var min = w.open && !(body && body.film_end_s) ? Math.max((c && c.min) || 120, Math.round(endS / 60) + 30) : Math.max(1, Math.round(endS / 60)), seen = (pl.spans || []).map(function (s) { return [Math.max(0, s.media_from_s / 60 / min), Math.min(1, s.media_to_s / 60 / min)]; }).filter(function (s) { return s[1] - s[0] > .002; });
  var said = (cas && cas.record && cas.record.spoken && cas.record.spoken.answers || []).map(function (a) { return { t: a.at_s != null ? a.at_s / 60 / min : null, q: a.answer, by: a.asker && a.asker.name }; });
  var mates = sp ? sp.members.filter(function (m) { return !m.you; }).map(function (m) { return m.name; }) : [];
  var r = {
-  id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
+  id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || yr || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
   min: min, at: w.started_ms, date: day(w.started_ms), time: hour(w.started_ms), service: w.service || "", mode: w.mode === "theatre" ? "Theatre" : "Streaming",
   place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false,
   scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
@@ -166,7 +178,7 @@ function pull() {
  });
  return busy;
 }
-function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].join(","); }
+function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].concat(w.rack_hidden ? ["h"] : []).join(","); }
 function ready(fn) { if (W.ScenapseLive.on) fn(); else waiters.push(fn); }
 function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x(); } catch (e) {} }); }
 

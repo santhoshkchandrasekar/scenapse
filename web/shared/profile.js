@@ -108,6 +108,7 @@ css.textContent = [
 
  ".pf-go{width:100%;margin-top:12px;padding:0 16px;border:0;border-radius:18px;background:var(--pf-t2);color:var(--pf-fg);font:600 15px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);cursor:pointer;text-align:left}",
  ".pf-url{display:block;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--pf-in);box-shadow:inset 0 0 0 1px var(--pf-ir);font:500 13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}",
+ ".pf-ver{margin:20px 0 0;text-align:center;color:var(--pf-mu);font-variant-numeric:tabular-nums}.pf-ver:empty{display:none}.pf-ver span{display:block}.pf-ver .v-ttl{font-size:13px;line-height:1.4}.pf-ver .v-det{font-size:11.5px;line-height:1.4;opacity:.75;user-select:all}",
  ".pf-out{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:28px;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1.5px var(--pf-bad);color:var(--pf-bad);font:600 15px/1 var(--body,\"Instrument Sans\",system-ui,sans-serif);cursor:pointer}",
  ".pf button:focus-visible,.pf a:focus-visible,.pf input:focus-visible,.pf label:focus-within{outline:2px solid var(--pf-fg);outline-offset:2px}",
  /* the way in: the bar's initial, and the name row of the three-dot sheet */
@@ -176,6 +177,7 @@ function build() {
    (APP ? '<button class="pf-go" type="button" id="pf-web"><span>Open Scenapse on the web</span>' + IC.go + '</button><div class="pf-card" id="pf-webx" hidden style="margin-top:12px"></div>' : "") +
    '<button class="pf-out" type="button" id="pf-out"' + (APP && typeof APP.signOut !== "function" ? " hidden" : "") + '>' + IC.out + 'Sign out</button>' +
    '<p class="pf-say" id="pf-os" role="status" aria-live="polite"></p>' +
+   '<p class="pf-ver" id="pf-ver" data-version-line title="The Scenapse version, sent with bug reports"></p>' +
   '</div></div>';
  D.body.appendChild(root);
  root.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) close(); });
@@ -448,6 +450,7 @@ function open() {
  var more = D.querySelector(".sc-more"); if (R.classList.contains("sc-more-on") && more) more.click();
  if (W.__apYou && R.classList.contains("ap-you")) W.__apYou(false);
  say("pf-phs", ""); say("pf-ns", ""); say("pf-es", ""); say("pf-is", "");
+ if (W.scVersion) W.scVersion.ready(W.scVersion.fill);      /* the version line at the foot (shared/version.js) */
  fill(); root.hidden = false; void root.offsetWidth; root.classList.add("in");
  R.style.overflow = "hidden";
  setTimeout(function () { var x = root.querySelector(".pf-x"); if (x) x.focus({ preventScroll: true }); }, 30);
