@@ -20,7 +20,7 @@ public class WireActivity extends Activity {
 
     private static final int VELVET = 0xFF7A1422, PEACH = 0xFFFFB08E, BLUSH = 0xFFF3E3E0, HOUSE = 0xFF120809;
     private Button btn;
-    private TextView line, note;
+    private TextView line, note, ver;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -58,6 +58,16 @@ public class WireActivity extends Activity {
         lp.topMargin = 12; lp.bottomMargin = 8;
         root.addView(btn, lp);
         root.addView(note);
+
+        // the version, small, only while idle (docs/VERSIONS.md): the same name CI gives the phone app
+        ver = new TextView(this);
+        ver.setTextColor(Color.argb(110, 243, 227, 224));
+        ver.setTextSize(9);
+        ver.setGravity(Gravity.CENTER);
+        try { ver.setText("v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName); } catch (Exception e) { ver.setText(""); }
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        vp.topMargin = 6;
+        root.addView(ver, vp);
         setContentView(root);
 
         if (getIntent().getBooleanExtra("autostart", false) && !WatchRecorder.on) toggle();
@@ -95,6 +105,7 @@ public class WireActivity extends Activity {
     private void paint() {
         boolean on = WatchRecorder.on;
         btn.setText(on ? "End" : "WIRE up");
+        if (ver != null) ver.setVisibility(on ? android.view.View.GONE : android.view.View.VISIBLE);
         line.setTextColor(on ? PEACH : BLUSH);
         line.setText(on ? ("WIREd · " + (WatchRecorder.lastBpm > 0 ? WatchRecorder.lastBpm + " bpm" : "finding pulse")) : "Scenapse");
         if (!WatchRecorder.lastNote.isEmpty()) note.setText(WatchRecorder.lastNote);

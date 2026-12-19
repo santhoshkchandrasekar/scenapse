@@ -2,7 +2,7 @@
    Load it first on every page, as a file of its own: script src="shared/guard.js" (never pasted inline).
 
    What it sends (POST <server>/api/problems): the kind of problem, the page name, the error text, a short stack,
-   and which build of the screens is running. Never: who the viewer is, their token, anything they typed, query strings.
+   which build of the screens is running, and the version line (shared/version.js, which this file loads). Never: who the viewer is, their token, anything they typed, query strings.
    At most 5 reports per page load, each distinct problem once. If the server is not a Scenapse server (a preview,
    a static host), the first failed send turns the guard off for that page.
 
@@ -17,6 +17,15 @@
     native = !!(C && C.isNativePlatform && C.isNativePlatform());
     if (native) surface = C.getPlatform && C.getPlatform() === "ios" ? "ios" : "android";
     else if (/^(chrome|moz)-extension:$/.test(location.protocol)) surface = "ext";
+  } catch (e) { }
+
+  // The one version line (docs/VERSIONS.md) lives in shared/version.js, next to this file: load it on every page this one is on.
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    if (me && !window.scVersion && !document.querySelector('script[src$="version.js"]')) {
+      var vs = document.createElement("script"); vs.src = me.replace(/guard\.js(\?.*)?$/, "version.js"); vs.async = true;
+      (document.head || document.documentElement).appendChild(vs);
+    }
   } catch (e) { }
 
   function page() { return (location.pathname.split("/").pop() || "index.html").slice(0, 80); }
@@ -50,7 +59,8 @@
     prepare(function () {
       var srv = server(), batch = queue.splice(0, queue.length);
       if (!srv) { busy = false; off = true; return; }
-      batch.forEach(function (p) { p.bundle = bundle || ""; });
+      var ver = (window.scVersion && window.scVersion.line) || "";
+      batch.forEach(function (p) { p.bundle = bundle || ""; if (ver) p.version = ver; });
       try {
         // text/plain keeps this a "simple" request: no preflight, works from the apps' own origin
         fetch(srv + "/api/problems", { method: "POST", body: JSON.stringify(batch), keepalive: true, mode: "cors",

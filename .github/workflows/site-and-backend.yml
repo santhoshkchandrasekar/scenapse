@@ -23,6 +23,7 @@ on:
       - "ios/Scenapse/Web/**"
       - "android/android/app/src/main/java/**"
       - "Dockerfile"
+      - "VERSION"
       - "start.sh"
       - "fly.toml"
       - ".github/workflows/site-and-backend.yml"
@@ -36,6 +37,7 @@ on:
       - "android/web-app/**"
       - "ios/web-app/**"
       - "tools/**"
+      - "VERSION"
   workflow_dispatch:
     inputs:
       force:
@@ -65,6 +67,8 @@ jobs:
           for t in test_selector test_flow test_reader test_splice test_extras test_waiting test_caps test_spend; do
             SCENAPSE_DATA="$RUNNER_TEMP/ai-$t" python backend/tests_ai/$t.py
           done
+      - name: Versions (one line everywhere, docs/VERSIONS.md)
+        run: python3 tools/versions.py check
       - name: API contract (older apps must keep working)
         run: python tools/api_contract.py check
       - name: Database contract (the live database must survive this code)
@@ -75,7 +79,9 @@ jobs:
         with:
           node-version: 24
       - name: Live-update bundles build
-        run: node tools/build-app-bundle.js
+        run: |
+          python3 tools/versions.py write
+          node tools/build-app-bundle.js
       - name: Live-update bundles check (hashes, screens, no laptop addresses)
         run: python tools/bundle_check.py
       - name: Site smoke test (every page and app screen, in Chrome, Safari and Firefox engines; the guard reports)
@@ -137,6 +143,7 @@ jobs:
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
         run: |
+          python3 tools/versions.py write
           node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
           REQUIRE_HOST=1 python3 tools/bundle_check.py
       - name: Fetch the latest signed Android apps for /get/android
@@ -178,7 +185,7 @@ jobs:
       - name: Deploy
         if: steps.ready.outputs.ok == 'true'
         # --ha=false: exactly one machine, always (the volume and SQLite are single-writer)
-        run: flyctl deploy --remote-only --ha=false
+        run: flyctl deploy --remote-only --ha=false --build-arg SCENAPSE_COMMIT="${GITHUB_SHA::7}"
       - name: Live check (go or no-go, then sign-up, a Watch, a three-person Splice on the real host)
         if: steps.ready.outputs.ok == 'true' && env.SCENAPSE_HOST != ''
         id: live

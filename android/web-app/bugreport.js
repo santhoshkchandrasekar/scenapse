@@ -49,7 +49,10 @@ function system() {
  return { device: info().device || dev, os: (info().os || os) + (br && surface() !== "android" && surface() !== "ios" ? ", " + br : "") };
 }
 function version() {
- if (info().version) return String(info().version);
+ /* the one version line (shared/version.js), then what the host knows beyond it (the app's screens bundle) */
+ var line = (W.scVersion && W.scVersion.line) || "", host = info().version ? String(info().version) : "";
+ if (line) return host && !/^extension /.test(host) ? line + " | " + host : line;
+ if (host) return host;
  try { if (W.chrome && chrome.runtime && chrome.runtime.getManifest) return "extension " + chrome.runtime.getManifest().version; } catch (e) { }
  var m = D.querySelector('meta[name="scenapse-build"]');
  return (m && m.content) || W.SCENAPSE_BUILD || "";
