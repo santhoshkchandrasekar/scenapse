@@ -325,25 +325,41 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   const ov=document.createElement("div");ov.className="rv-tl "+(VERT?"v":"h");ov.style.visibility="hidden";host.style.position="relative";host.appendChild(ov);
   const arcN=ts=>{if(XD&&XD.arcAt){const n=XD.arcAt[ts];return n?`<em>Arc ${usRom[n-1]||n}</em>`:""}const i=[S0,...ARCS].indexOf(ts);return i<0?"":`<em>Arc ${usRom[i]}</em>`},
    item=(sc,j)=>`<span class="rv-time">${usHM(sc.ts)}</span><span class="rv-kick">${arcN(sc.ts)}${arcN(sc.ts)?" ":""}${VERT?"":`${usHM(sc.ts)} · `}${sc.n}</span><b>${sc.v}</b>${sc.q?(VERT&&document.documentElement.classList.contains("ap")?`<span class="ap-dl y"><i class="ap-av" aria-hidden="true">S</i><span class="tx"><b class="c">You</b><span class="d">${sc.q}</span></span></span>`:`<i>“${VERT?sc.q:cut(sc.q)}”</i>`):""}${sc.od.length?`<span class="rv-od">+ your overdub</span>`:""}`;
-  const els=SCENES.map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>pick(j));return e});
+  const els=SCENES.map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
   gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");
   let open=-1;const card=extra.list;
+  // on a phone the two columns say what they are: the tape is the Reel, the words beside it are its Views
+  const labs=VERT?["Reel","Views"].map((t,i)=>{const e=document.createElement("span");e.className="rv-lab"+(i?" rv-lab-v":" rv-lab-r");e.textContent=t;ov.appendChild(e);return e}):null;
+  // the open View's stretch of tape grows to the height of the View and its card, in a frame; the rest of the tape steps back
+  const zg=document.createElementNS(NSV,"g");zg.setAttribute("class","rv-zoom");g.appendChild(zg);
+  const zoom=()=>{zg.innerHTML="";const on=VERT&&open>=0&&card.classList.contains("on");g.classList.toggle("rv-dimmed",on);if(!on)return;
+   const sc=SCENES[open],e=els[open],y0=vy+(e.offsetTop-6)/k0,y1=vy+(card.offsetTop+card.offsetHeight+6)/k0,X=LY.Xr,hw=11/k0,pad=10/k0,Z=1.5,ix=[];
+   smp.forEach((q,i)=>{if(i>=8&&q.t>=sc.ts&&q.t<=sc.te)ix.push(i)});if(ix.length<2||y1-y0<3*pad)return;
+   const P=i=>{const q=smp[i];return f(X+q.ex*Z)+" "+f(y0+pad+(q.t-sc.ts)/((sc.te-sc.ts)||1)*(y1-y0-2*pad))},cid=`rvzc${k}`,rx=f(12/k0);
+   let h=`<clipPath id="${cid}"><rect x="${f(X-hw)}" y="${f(y0)}" width="${f(2*hw)}" height="${f(y1-y0)}" rx="${rx}"/></clipPath><rect class="rv-zf" x="${f(X-hw)}" y="${f(y0)}" width="${f(2*hw)}" height="${f(y1-y0)}" rx="${rx}" stroke-width="${f(1.4/k0)}"/><g clip-path="url(#${cid})" stroke="${RED}">`;
+   for(let a=0;a<ix.length-1;a+=3){const b=Math.min(ix.length-1,a+3);let w=0,o=0,d="M"+P(ix[a]);for(let m=a+1;m<=b;m++){d+="L"+P(ix[m]);w+=smp[ix[m]].w;o+=smp[ix[m]].op}h+=`<path d="${d}" stroke-width="${f(w/(b-a)*1.25)}" opacity="${(o/(b-a)).toFixed(2)}"/>`}
+   ix.forEach((i,m)=>{const q=smp[i];if(!m||!q.u)return;h+=`<path d="M${P(ix[m-1])}L${P(i)}" stroke="${inkCol(q.u)}" stroke-width="${f((1.5+3.3*q.u)*1.25)}"/>`});
+   zg.innerHTML=h+"</g>"};
   const layout=()=>{// positions in px of the final frame
    if(VERT){const left=(LY.Xr-vx)*k0+16,wd=Math.max(140,Wpx-left-12);let lim=-1e9;
-    els.forEach((e,j)=>{const y=(tickAt(SCENES[j].ts)[1]-vy)*k0-8;e.style.left=left+"px";e.style.width=wd+"px";const tp=Math.max(y,lim);e.style.top=tp+"px";e.querySelector(".rv-time").style.left=(-(left-8))+"px";e.querySelector(".rv-time").style.width=(left-32)+"px";lim=tp+e.offsetHeight+14});
-    if(open>=0){const e=els[open];card.style.top=(e.offsetTop+e.offsetHeight+10)+"px";card.style.left=(parseFloat(e.style.left)-12)+"px";card.style.width=(Wpx-parseFloat(e.style.left)+4)+"px"}
-    const last=els[els.length-1],bot=Math.max(last.offsetTop+last.offsetHeight,open>=0?card.offsetTop+card.offsetHeight:0,(LY.top+TOT-vy)*k0)+28;LY.VHf=bot/k0}
+    els.forEach((e,j)=>{const y=(tickAt(SCENES[j].ts)[1]-vy)*k0-8;e.style.left=left+"px";e.style.width=wd+"px";const tp=Math.max(y,lim);e.style.top=tp+"px";e.querySelector(".rv-time").style.left=(-(left-8))+"px";e.querySelector(".rv-time").style.width=(left-32)+"px";lim=tp+e.offsetHeight+14;
+     // the open View's card sits right under it and the Views after it move down below the card, so it never lies over them
+     if(j===open){card.style.top=(tp+e.offsetHeight+10)+"px";card.style.left=(left-2)+"px";card.style.width=(Wpx-left-6)+"px";lim=tp+e.offsetHeight+10+card.offsetHeight+22}});
+    if(labs){const t0=els[0].offsetTop-34;labs[0].style.top=labs[1].style.top=t0+"px";labs[0].style.left=(LY.Xr-vx)*k0+"px";labs[1].style.left=left+"px"}
+    const last=els[els.length-1],bot=Math.max(last.offsetTop+last.offsetHeight,open>=0?card.offsetTop+card.offsetHeight:0,(LY.top+TOT-vy)*k0)+28;LY.VHf=bot/k0;zoom()}
    else{const kf=LY.kf,vxf=xc-Wpx/kf/2,rows={up:[],dn:[]},rh={up:0,dn:0};
     els.forEach((e,j)=>{const side=j%2?"dn":"up";e.classList.add(side);const w=e.offsetWidth,x=(tickAt(SCENES[j].ts)[0]-vxf)*kf,l=cl(x-w/2,6,Wpx-6-w);let r=rows[side].findIndex(end=>end+12<=l);if(r<0){r=rows[side].length;rows[side].push(0)}rows[side][r]=l+w;e.dataset.row=r;e.style.left=l+"px";e.style.setProperty("--lx",(x-l).toFixed(1)+"px");rh[side]=Math.max(rh[side],e.offsetHeight)});
     const RH={up:rh.up+10,dn:rh.dn+10},need={up:0,dn:0};els.forEach(e=>{const up=e.classList.contains("up"),sd=up?"up":"dn";need[sd]=Math.max(need[sd],12+(+e.dataset.row)*RH[sd]+e.offsetHeight)});
     const railPx=headB+18+need.up;LY.vyf=LY.Yr-railPx/kf;LY.VHf=(railPx+need.dn+20)/kf;
     els.forEach(e=>{const r=+e.dataset.row,up=e.classList.contains("up"),off=12+r*RH[up?"up":"dn"];if(up)e.style.top=(railPx-off-e.offsetHeight)+"px";else e.style.top=(railPx+off)+"px";e.style.setProperty("--lh",(off-2)+"px")})}};
+  // a second tap on the open View closes it, the same as Close
+  const shut=()=>{open=-1;card.classList.remove("on");card.innerHTML="";els.forEach(e=>e.classList.remove("sel"));layout();fit()};
   const pick=j=>{open=j;els.forEach((e,i)=>e.classList.toggle("sel",i===j));const sc=SCENES[j];card.classList.add("on");
    card.innerHTML=`<div class="sc"><span class="kd">${sc.n} · ${usHM(sc.ts)} to ${usHM(sc.te)}</span><b>${sc.v}</b><p class="rd"${sc.lay===1?` style="opacity:.45"`:""}>${sc.r}</p>${sc.q?`<q>${sc.q}</q>`:sc.od.length?"":`<em>Nothing said here.</em>`}${sc.od.map((o,oi)=>`<p class="odl"${sc.lay===1&&oi===sc.od.length-1?` role="status"`:""}><span${sc.lay===1&&oi===sc.od.length-1?` class="lai-wait"`:""}>${sc.lay===1&&oi===sc.od.length-1?"Laying over<i></i><i></i><i></i>":"Your overdub"}</span>${usEsc(o)}</p>`).join("")}${sc.lay===2?`<p class="odl" role="alert"><span>That did not lay over</span>The View is as it was.</p>`:""}<div class="rv-cta">${(XD&&XD.live&&!sc.oid)||sc.lay===1?"":`<button type="button" class="odb btn main">${sc.lay===2?"Try again":"Overdub"}</button>`}${VERT?`<button type="button" class="rv-close btn ghost">Close</button>`:""}</div><div class="odf" hidden><textarea rows="3" placeholder="Add, correct or comment on this View"></textarea><div><button type="button" class="lay btn main">Lay it down</button><button type="button" class="cx btn ghost">Cancel</button></div></div></div>`;
    if(VERT&&card.parentNode!==ov)ov.appendChild(card);
-   const fm=card.querySelector(".odf"),ta=fm.querySelector("textarea"),cta=card.querySelector(".rv-cta");if(sc.lay===2&&sc.odTry)ta.value=sc.odTry;(card.querySelector(".odb")||{}).onclick=()=>{fm.hidden=false;cta.hidden=true;ta.focus()};card.querySelector(".cx").onclick=()=>{fm.hidden=true;cta.hidden=false;if(VERT)layout()};
-   const xb=card.querySelector(".rv-close");if(xb)xb.onclick=()=>{open=-1;card.classList.remove("on");card.innerHTML="";els.forEach(e=>e.classList.remove("sel"));layout();fit()};
+   const fm=card.querySelector(".odf"),ta=fm.querySelector("textarea"),cta=card.querySelector(".rv-cta");if(sc.lay===2&&sc.odTry)ta.value=sc.odTry;(card.querySelector(".odb")||{}).onclick=()=>{fm.hidden=false;cta.hidden=true;ta.focus({preventScroll:true});if(VERT){layout();fit()}card.scrollIntoView({block:"nearest",behavior:"smooth"})};card.querySelector(".cx").onclick=()=>{fm.hidden=true;cta.hidden=false;if(VERT)layout()};
+   const xb=card.querySelector(".rv-close");if(xb)xb.onclick=shut;
    card.querySelector(".lay").onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}sc.od.push(v);let pr=null;if(XD&&XD.overdub)try{pr=XD.overdub(sc,v)}catch(e){}
     if(XD&&XD.live&&pr&&pr.then){sc.lay=1;sc.odTry="";pr.then(r=>{if(r!==null)return;const k=sc.od.lastIndexOf(v);if(k>=0)sc.od.splice(k,1);sc.lay=2;sc.odTry=v;els[j].innerHTML=item(sc,j);layout();fit();if(open===j)pick(j)})}
     els[j].innerHTML=item(sc,j);layout();fit();pick(j)};

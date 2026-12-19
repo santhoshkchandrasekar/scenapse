@@ -310,15 +310,17 @@ function house() {
  if (!sp.length) return;
  if (!D.getElementById("lv-css")) { var st = D.createElement("style"); st.id = "lv-css"; st.textContent =
   "#lv-spl{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}" +
-  "#lv-spl li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 8px 8px 16px;border-radius:16px;background:rgba(243,227,224,.06);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0}" +
+  "#lv-spl li{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 8px 8px 8px;border-radius:16px;background:rgba(243,227,224,.06);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0}" +
   ":root.lights #lv-spl li{background:#FFF9F5;box-shadow:inset 0 0 0 1px rgba(122,20,34,.16);color:#2A0A10}" +
   "#lv-spl .lv-t{display:grid;gap:4px;min-width:0;flex:1}#lv-spl b{font:600 17px/1.2 var(--display);overflow-wrap:anywhere}#lv-spl small{font:400 13px/1.35 var(--body);color:rgba(243,227,224,.72)}:root.lights #lv-spl small{color:#6E4A43}" +
+  "#lv-spl .lv-p{position:relative;flex:none;width:36px;height:54px;border-radius:5px;overflow:hidden;display:grid;place-items:center;background:var(--c1)}#lv-spl .lv-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#lv-spl .lv-p b{font:italic 400 22px/1 'Instrument Serif',serif!important;color:#F3E3E0}" +
   "#lv-spl a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}";
   D.head.appendChild(st); }
  var ul = D.createElement("ul"); ul.id = "lv-spl"; ul.setAttribute("aria-label", "Your Splice Watches");
  ul.innerHTML = sp.map(function (r) {
   var w = r.with.length > 1 ? r.with.slice(0, -1).join(", ") + " and " + r.with[r.with.length - 1] : (r.with[0] || "");
-  return '<li><span class="lv-t"><b>' + esc(r.t) + "</b><small>" + esc((w ? "With " + w + " · " : "") + r.date) + '</small></span><a class="sc-btn sm" href="cassette.html#' + r.id + '-introspect" data-from="house">' + (W.ScenapseKit ? ScenapseKit.icon("splice") : "") + "SpliceCast</a></li>";
+  var pc = '<span class="lv-p" aria-hidden="true" style="--c1:' + esc(r.c1 || "#5A0F1A") + '">' + (r.p ? '<img src="' + esc(r.p) + '" alt="" decoding="async">' : "<b>" + esc((r.t || "A").replace(/^(the|a|an)\s+/i, "")[0]) + "</b>") + "</span>";
+  return '<li>' + pc + '<span class="lv-t"><b>' + esc(r.t) + "</b><small>" + esc((w ? "With " + w + " · " : "") + r.date) + '</small></span><a class="sc-btn sm" href="cassette.html#' + r.id + '-introspect" data-from="house">' + (W.ScenapseKit ? ScenapseKit.icon("splice") : "") + "SpliceCast</a></li>";
  }).join("");
  h1.after(ul);
 }

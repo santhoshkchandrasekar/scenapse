@@ -153,6 +153,7 @@
     }
     var rh=D.getElementById("rackh"),n2=D.querySelectorAll("#rack .spine").length,LV=window.ScenapseLive,smp=!!(LV&&LV.signed&&D.querySelector('#rack .spine[data-id="filmx"]')),n3=LV&&LV.signed?n2-(smp?1:0):(n2||7),nc=n3===1?"1 cassette":n3?n3+" cassettes":"No cassettes yet";
     if(rh&&!rh.querySelector(".ap-cnt")){var c=el("small","ap-cnt",nc);var tag=rh.querySelector(".sc-tag");rh.insertBefore(c,tag||null)}
+    kinds();
     var ins=D.querySelector("#racksec .insight");
     if(ins){var cap=ins.querySelector(".ap-cap");if(cap&&!cap.querySelector(".ai"))cap.innerHTML='Crit<b class="ai">AI</b>que, from your '+(n3===1?"cassette":n3+" cassettes");
       if(!ins.querySelector(".ap-key"))ins.appendChild(el("span","ap-key",'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'));}
@@ -169,6 +170,34 @@
       if(/#you\b/.test(location.hash))setTimeout(function(){open(true)},300);
       window.__apYou=open;
     }
+  }
+  /* Rack: the count is the filter. "2 Single · 1 Splice" on the Rack line drives the All / Single / Splice buttons (their row is hidden);
+     a tap shows one kind, a second tap shows all. Shown only when the Rack holds both kinds; one kind is a plain count; the sample alone, nothing. */
+  function kinds(){
+    var rh=D.getElementById("rackh"),rack=D.getElementById("rack"),seg=D.querySelector("#rslot .sc-seg");
+    if(!rh||!rack||!seg||rh.querySelector(".ap-kinds"))return;
+    D.documentElement.classList.add("ap-kf");
+    var box=el("span","ap-kinds");box.setAttribute("role","group");box.setAttribute("aria-label","Show cassettes");rh.appendChild(box);
+    var K=[["single","Single"],["splice","Splice"]];
+    var btn=function(f){return seg.querySelector('button[data-f="'+f+'"]')};
+    var on=function(){var b=seg.querySelector('button[aria-pressed="true"]');return b?b.getAttribute("data-f"):"all"};
+    var draw=function(){
+      var rows=[].slice.call(rack.querySelectorAll(".spine")),n={},LV=window.ScenapseLive,
+        smp=!!(LV&&LV.signed&&rows.length&&rows.every(function(r){return r.getAttribute("data-id")==="filmx"}));
+      K.forEach(function(k){n[k[0]]=rows.filter(function(r){return r.getAttribute("data-kind")===k[0]}).length});
+      var both=n.single>0&&n.splice>0,f=on(),cnt=rh.querySelector(".ap-cnt");
+      if(cnt)cnt.hidden=true;
+      if(smp||!rows.length){box.innerHTML="";box.hidden=true;return}
+      box.hidden=false;
+      if(!both){var k=n.single?K[0]:K[1];box.innerHTML='<span class="ap-kn"><b>'+n[k[0]]+'</b>'+k[1]+'</span>';if(f!=="all"&&btn("all"))btn("all").click();return}
+      box.classList.toggle("ap-kon",f!=="all");
+      box.innerHTML=K.map(function(k){return '<button type="button" data-f="'+k[0]+'" aria-pressed="'+(f===k[0])+'" aria-label="'+n[k[0]]+" "+k[1]+(f===k[0]?", showing only these. Press again to show all":", show only these")+'"><b>'+n[k[0]]+'</b>'+k[1]+'</button>'}).join('<i aria-hidden="true">·</i>');
+    };
+    box.addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;var f=b.getAttribute("data-f"),t=btn(on()===f?"all":f);if(t)t.click();draw();
+      var nb=box.querySelector('button[data-f="'+f+'"]');if(nb)nb.focus()});
+    draw();
+    new MutationObserver(function(){clearTimeout(box._t);box._t=setTimeout(draw,30)}).observe(rack,{childList:true});
+    new MutationObserver(draw).observe(seg,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});
   }
   /* three dots: Signed in opens Your things (on the Room as a sheet, elsewhere it goes there) */
   function who(t){
@@ -203,7 +232,7 @@
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     return set;
   }
-  var FIL={filmx:["The Conjuring",""],rockon:["Rock On!!","img/p-rockon.jpg"],whiplash:["Whiplash","img/p-whiplash.jpg"],lalaland:["La La Land","img/p-lalaland.jpg"],almost:["Almost Famous","img/p-almost.jpg"],singstreet:["Sing Street","img/p-sing.jpg"],llewyn:["Inside Llewyn Davis","img/p-llewyn.jpg"]};
+  var FIL={filmx:["The Conjuring","img/p-conjuring.jpg"],rockon:["Rock On!!","img/p-rockon.jpg"],whiplash:["Whiplash","img/p-whiplash.jpg"],lalaland:["La La Land","img/p-lalaland.jpg"],almost:["Almost Famous","img/p-almost.jpg"],singstreet:["Sing Street","img/p-sing.jpg"],llewyn:["Inside Llewyn Davis","img/p-llewyn.jpg"]};
   var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   function saved(){
     var K=window.ScenapseKit,mix=D.getElementById("b-mixtapes");if(!K||!mix||!K.critiques)return;
@@ -316,7 +345,7 @@
     var ins=D.querySelector("#racksec .insight");if(!ins||ins.querySelector(".ap-ev"))return;
     var ev=D.createElement("span");ev.className="ap-ev";var it=ins.querySelector(".ins-t"),dd=it?it.dataset:{};ev.innerHTML=block(dd.stat?[dd.stat,dd.unit||"",dd.line||""]:["10","minutes, your longest stillness","At Practice, in Whiplash."]);
     var pr=D.createElement("span");pr.className="ap-pr";pr.setAttribute("aria-hidden","true");
-    pr.innerHTML='<b data-t="The Conjuring">C</b><img src="img/p-whiplash.jpg" alt=""><img src="img/p-lalaland.jpg" alt=""><img src="img/p-sing.jpg" alt="">';
+    pr.innerHTML='<img src="img/p-conjuring.jpg" alt=""><img src="img/p-whiplash.jpg" alt=""><img src="img/p-lalaland.jpg" alt=""><img src="img/p-sing.jpg" alt="">';
     var t=ins.querySelector(".ins-t");ins.insertBefore(ev,t?t.nextSibling:null);ins.insertBefore(pr,ev.nextSibling);
     ins.classList.add("ap-evon");
     if(window.__apSize)window.__apSize();   /* posters take their height in the same frame, under the skeleton */
@@ -405,9 +434,13 @@
     if(!st.classList.contains("rv-out")){c.style.removeProperty("margin-top");return}
     var vs=st.querySelectorAll(".rv-tl .rv-view");if(!vs.length)return;var last=0;
     for(var i=0;i<vs.length;i++){var r=vs[i].getBoundingClientRect();if(r.height&&r.bottom>last)last=r.bottom}
+    /* an open View's card (tap to read it in full, Overdub) sits below its View: the title waits below the card too, never over it */
+    var oc=st.querySelector("#bl2.on");if(oc){var rc=oc.getBoundingClientRect();if(rc.height&&rc.bottom>last)last=rc.bottom}
     c.style.removeProperty("margin-top");var top=c.getBoundingClientRect().top,mt=parseFloat(getComputedStyle(c).marginTop)||0;
-    var want=last+24,m=Math.round(mt-(top-want));if(m<mt)c.style.setProperty("margin-top",m+"px","important")}
-  var t=0;function later(){clearTimeout(t);t=setTimeout(fit,80)}
+    var want=last+24,m=Math.round(mt-(top-want));if(m<mt)c.style.setProperty("margin-top",m+"px","important");
+    /* the page only grew just now, so a card opened near the end gets its scroll again, once per opening */
+    if(oc&&oc.firstChild!==seen){seen=oc.firstChild;oc.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(!oc)seen=null}
+  var seen=null,t=0;function later(){clearTimeout(t);t=setTimeout(fit,80)}
   function go(){var st=D.getElementById("stage");if(!st)return;new MutationObserver(later).observe(st,{attributes:true,attributeFilter:["class","style"],subtree:true});addEventListener("resize",later)}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
 })();
