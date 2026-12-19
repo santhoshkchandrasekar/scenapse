@@ -181,6 +181,7 @@ def init_db() -> None:
         for table, col, decl in [("viewers", "notify", "integer not null default 0"),     # opt-in: tell me when it is ready
                                  # a website sign-in made for the phone app's built-in pages: it ends with its phone sign-in
                                  ("tokens", "parent_hash", "text"), ("tokens", "expires_ms", "integer"),
+                                 ("tokens", "install", "text"),
                                  # a salted hash of the address an account was made from (never the address):
                                  # accounts made in one place share one AI allowance
                                  ("viewers", "signup_ip", "text"),
@@ -224,13 +225,21 @@ def sha(s: str) -> str:
 
 
 def issue_token(con, viewer_id: int, device: str, label: str, parent_hash: Optional[str] = None,
-                life_ms: Optional[int] = None) -> str:
-    """parent_hash: the sign-in this one was made from (it is deleted with it). life_ms: a hard end, whatever the use."""
+                life_ms: Optional[int] = None, install: str = "") -> str:
+    """parent_hash: the sign-in this one was made from (it is deleted with it). life_ms: a hard end, whatever the use.
+    install: which app or extension is signing in (an id it keeps across its own sign-outs). The same one signing in
+    again replaces its older sign-in (and the website sign-ins made from it), so Profile never lists one phone twice
+    (Dec 14 2026: a reinstalled Android app left a second "Phone app" row and Ready to WIRE kept counting it)."""
     tok = secrets.token_urlsafe(32)
     t = now_ms()
+    install = (install or "").strip()[:64]
+    if install and device != "web":
+        for (old,) in con.execute("select token_hash from tokens where viewer_id=? and device=? and install=? and parent_hash is null",
+                                  (viewer_id, device, install)).fetchall():
+            con.execute("delete from tokens where token_hash=? or parent_hash=?", (old, old))
     con.execute(
-        "insert into tokens(token_hash, viewer_id, device, label, created_ms, last_seen_ms, parent_hash, expires_ms) values(?,?,?,?,?,?,?,?)",
-        (sha(tok), viewer_id, device, label[:60], t, t, parent_hash, t + life_ms if life_ms else None),
+        "insert into tokens(token_hash, viewer_id, device, label, created_ms, last_seen_ms, parent_hash, expires_ms, install) values(?,?,?,?,?,?,?,?,?)",
+        (sha(tok), viewer_id, device, label[:60], t, t, parent_hash, t + life_ms if life_ms else None, install or None),
     )
     if device != "web":
         con.execute("delete from skips where viewer_id=? and device=?", (viewer_id, device))
@@ -330,6 +339,7 @@ class SignUp(BaseModel):
     device: Literal["phone", "ext", "watch", "web"] = "web"
     label: str = ""
     invite: str = ""                  # only read when the host sets SCENAPSE_INVITE
+    install: str = Field(default="", max_length=64)   # the app's own id, so signing in again replaces its old sign-in
     notify: bool = False              # "Tell me when a REelVIEW is ready?" Asked once at sign-up, off unless the viewer says yes
 
 
@@ -338,6 +348,7 @@ class SignIn(BaseModel):
     password: str = Field(min_length=1, max_length=200)
     device: Literal["phone", "ext", "watch", "web"] = "web"
     label: str = ""
+    install: str = Field(default="", max_length=64)
 
 
 TasteItem = Annotated[str, Field(max_length=60)]
@@ -429,9 +440,12 @@ def devices_for(con, viewer_id: int) -> dict:
     out = {}
     skipped = {r["device"] for r in con.execute("select device from skips where viewer_id=?", (viewer_id,))}
     for kind in ("phone", "ext", "watch"):
+        # only a sign-in that still works counts: one idle past its limit (TOKEN_IDLE_MS) is signed out, even though
+        # its row stays until something tries it (Dec 14 2026: Ready to WIRE kept calling such a gadget ready)
         r = con.execute(
-            "select label, created_ms, last_seen_ms from tokens where viewer_id=? and device=? "
-            "order by last_seen_ms desc limit 1", (viewer_id, kind)).fetchone()
+            "select label, created_ms, last_seen_ms from tokens where viewer_id=? and device=? and last_seen_ms>=? "
+            "and (expires_ms is null or expires_ms>?) order by last_seen_ms desc limit 1",
+            (viewer_id, kind, t - TOKEN_IDLE_MS.get(kind, TOKEN_IDLE_MS["web"]), t)).fetchone()
         if r:
             out[kind] = {"state": "ready", "label": r["label"], "checked_in_ms": r["created_ms"],
                          "last_seen_ms": r["last_seen_ms"], "online": t - r["last_seen_ms"] < ONLINE_S * 1000}
@@ -492,7 +506,7 @@ def signup(b: SignUp, request: Request):
         except sqlite3.IntegrityError:
             # the same details arrived twice at once (a double tap): the first made the account, this one says so plainly
             raise HTTPException(409, "That ViewerName or email already has a ticket. Sign in instead.")
-        tok = issue_token(con, cur.lastrowid, b.device, b.label)
+        tok = issue_token(con, cur.lastrowid, b.device, b.label, install=b.install)
         row = con.execute("select * from viewers where id=?", (cur.lastrowid,)).fetchone()
         return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
 
@@ -510,7 +524,7 @@ def signin(b: SignIn, request: Request):
         row = con.execute("select * from viewers where watcher_name=? or email=?", (who, who)).fetchone()
         if not row or not check_pw(b.password, row["pw_hash"]):
             raise HTTPException(401, "That ViewerName and password do not match.")
-        tok = issue_token(con, row["id"], b.device, b.label)
+        tok = issue_token(con, row["id"], b.device, b.label, install=b.install)
         return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
 
 

@@ -83,6 +83,7 @@ SIGNAL_KINDS = (
 class Claim(BaseModel):
     code: str = Field(min_length=10, max_length=80)
     label: str = Field(default="", max_length=80)
+    install: str = Field(default="", max_length=64)   # this extension's own id: signing in again replaces its old sign-in
 
 
 class Signal(BaseModel):
@@ -389,7 +390,7 @@ def register(app):
             # two racing claims: only the one that flips used 0 -> 1 gets a token
             if con.execute("update ext_codes set used=1 where code_hash=? and used=0", (row["code_hash"],)).rowcount != 1:
                 raise HTTPException(401, "That sign-in link has expired. Open Scenapse from the extension again.")
-            tok = core.issue_token(con, row["viewer_id"], "ext", b.label)
+            tok = core.issue_token(con, row["viewer_id"], "ext", b.label, install=b.install)
             v = con.execute("select * from viewers where id=?", (row["viewer_id"],)).fetchone()
             return {"token": tok, "viewer": core.viewer_json(v), "devices": core.devices_for(con, v["id"])}
 

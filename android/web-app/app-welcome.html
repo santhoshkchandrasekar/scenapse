@@ -393,6 +393,25 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     return d;
   }
   var LABEL = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "iPhone app" : /Android/.test(navigator.userAgent) ? "Android app" : "Scenapse app";
+  // Which install is signing in (Dec 14 2026), so the server replaces this phone's older sign-in instead of listing the
+  // phone twice in Profile. Android names the phone model, which outlives a reinstall; otherwise an id this app keeps
+  // across its own sign-outs. Never sent anywhere but the viewer's own Scenapse server.
+  var INSTALL = "";
+  (function () {
+    var K = "scenapse-install", id = "";
+    try { id = localStorage.getItem(K) || ""; } catch (e) {}
+    if (!id) {
+      id = "app:" + Array.prototype.map.call((window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(12)) : [Date.now() % 251, Math.random() * 251 | 0],
+        function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      try { localStorage.setItem(K, id); } catch (e) {}
+    }
+    INSTALL = id;
+    var C = window.Capacitor, R = C && C.Plugins && C.Plugins.WireRecorder;
+    if (/Android/.test(navigator.userAgent) && R && R.appInfo) R.appInfo().then(function (a) {
+      var d = String((a && a.device) || "").trim().toLowerCase();
+      if (d) INSTALL = ("android:" + d).slice(0, 64);
+    }).catch(function () {});
+  })();
 
   // ---- the sheet ----
   var sheet = $("sheet"), last = null;
@@ -476,7 +495,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     if (!who) return bad("inWho", err, "Enter your ViewerName or email.");
     if (!pw) return bad("inPw", err, "Enter your password.");
     busy(this, true, "Signing in");
-    try { admit(this, srv, await post(srv, "/api/signin", { who: who, password: pw, device: "phone", label: LABEL }), false); }
+    try { admit(this, srv, await post(srv, "/api/signin", { who: who, password: pw, device: "phone", label: LABEL, install: INSTALL }), false); }
     catch (er) { fail(er, err, this); }
   });
 
@@ -489,7 +508,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     if (!/^[A-Za-z0-9_.]{3,20}$/.test(vn)) return bad("upVn", err, "Pick a ViewerName: 3 to 20 letters, numbers, dots or underscores.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return bad("upEm", err, "That email does not look right.");
     if (pw.length < 8) return bad("upPw", err, "Use at least 8 characters for the password.");
-    var body = { name: name, viewer_name: vn, email: em, password: pw, device: "phone", label: LABEL, notify: $("upNt").checked };
+    var body = { name: name, viewer_name: vn, email: em, password: pw, device: "phone", label: LABEL, install: INSTALL, notify: $("upNt").checked };
     if (!$("upInvF").hidden && $("upInv").value.trim()) body.invite = $("upInv").value.trim();
     busy(this, true, "Printing your ticket");
     try { admit(this, srv, await post(srv, "/api/signup", body), true); }
