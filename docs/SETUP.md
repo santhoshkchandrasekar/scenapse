@@ -34,18 +34,30 @@ In the repository: Settings > Secrets and variables > Actions.
 
 ## 4. Android signing key (once, keep it forever)
 
-On the laptop, in a folder outside the repository (PowerShell):
+CI signs with the same key as every APK made so far, so the apps people have update in place
+(decided Dec 14 2026). On the laptop, in PowerShell with `gh` signed in:
 
 ```
-keytool -genkeypair -v -keystore scenapse-release.jks -alias scenapse -keyalg RSA -keysize 2048 -validity 10000
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("scenapse-release.jks")) | Set-Clipboard
+$ks = Read-Host "Path to the key file"
+gh secret set ANDROID_KEYSTORE_B64 --repo santhoshkchandrasekar/scenapse --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes($ks)))
+$pw = Read-Host "Its password" -AsSecureString
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo santhoshkchandrasekar/scenapse --body ([Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw)))
+gh workflow run android.yml --repo santhoshkchandrasekar/scenapse --ref main
 ```
 
-- Secret `ANDROID_KEYSTORE_B64`: paste from the clipboard.
-- Secret `ANDROID_KEYSTORE_PASSWORD`: the password you typed.
+The workflow finds the key's alias by itself. Set the repository variable `ANDROID_KEY_ALIAS` only for
+a key file that holds several keys. Before anything is published, the workflow checks that the new APK
+carries the same key as the APK on the site (and that the watch app matches the phone app) and stops
+if not, so a wrong file can never reach phones.
 
-Keep `scenapse-release.jks` and its password in your Classified folder and one backup. Every future
+Keep the key file and its password backed up somewhere safe, never in this repository. Every future
 update depends on this exact file.
+
+**Moving to a new key** (Google Play does not accept a debug key): make one outside the repository with
+`keytool -genkeypair -v -keystore scenapse-release.jks -alias scenapse -keyalg RSA -keysize 2048 -validity 10000`,
+store it with the lines above, and set the repository variable `ANDROID_KEY_CHANGE` to `yes` for the one
+release that switches. Every phone then uninstalls the old app once (upload unsent recordings first).
+Delete the variable right after.
 
 ## 5. Chrome Web Store (when the extension should update by itself)
 

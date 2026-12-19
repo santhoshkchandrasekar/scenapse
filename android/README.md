@@ -51,6 +51,12 @@ The backend's `/api/recordings` takes a new optional `source` field for this (ph
    (Wi-Fi debugging on the watch). Phone and watch apps must be signed with the same key.
 4. In Android Studio: plug in the phone (Developer options, USB debugging on), press Run.
    Or Build > Build App Bundle(s) / APK(s) > Build APK(s), and send the APK to teammates.
+5. An APK you hand to people needs a version code above the one on their phones, or Android refuses it
+   (docs/VERSIONS.md). Build it from PowerShell in `android\android` of the repository instead:
+   ```powershell
+   python ..\..\tools\versions.py android-env --ps | Invoke-Expression
+   .\gradlew :app:assembleDebug :wear:assembleDebug
+   ```
 
 ## Use it
 

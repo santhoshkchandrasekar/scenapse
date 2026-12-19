@@ -16,6 +16,7 @@ jobs:
     env:
       SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
       SCENAPSE_OPS_TOKEN: ${{ secrets.SCENAPSE_OPS_TOKEN }}
+      DEPLOY_FREEZE: ${{ vars.DEPLOY_FREEZE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,3 +27,6 @@ jobs:
           if [ -z "$SCENAPSE_HOST" ]; then echo "::notice::SCENAPSE_HOST is not set: nothing to check."; exit 0; fi
           pip install -q requests
           python tools/preflight.py "https://$SCENAPSE_HOST" ${{ github.event_name == 'workflow_dispatch' && '--full' || '' }}
+      - name: Is main live? (fails when main was merged more than 6 hours ago and the site still runs an older commit)
+        if: env.SCENAPSE_HOST != ''
+        run: python3 tools/versions.py live "https://$SCENAPSE_HOST" --drift 6

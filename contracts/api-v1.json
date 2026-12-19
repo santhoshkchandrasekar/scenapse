@@ -134,6 +134,12 @@
    "limit": false
   }
  },
+ "GET /api/ops/versions": {
+  "params": {
+   "authorization": false,
+   "days": false
+  }
+ },
  "GET /api/poster-art": {
   "params": {
    "authorization": false,

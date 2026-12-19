@@ -970,6 +970,20 @@ public class RecorderService extends Service implements SensorEventListener {
     /** Last time the Wear OS app was heard from (pulse or chunk). */
     static volatile long lastWatchMs;
 
+    /** The Wear OS app's versionName, from its pulses (watch apps built from Dec 13 2026 send it). Empty until heard. */
+    static volatile String watchVersion = "";
+    static void noteWatchVersion(String v) { if (v != null && v.matches("[\\w .()+-]{1,40}")) watchVersion = v; }
+
+    private String appVersionLine;
+    /** "app 1.0 (2026121306)": sent with each ping so the server keeps which build recorded each Watch (docs/VERSIONS.md). */
+    private String appVersion() {
+        if (appVersionLine == null) {
+            try { appVersionLine = "app " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { appVersionLine = "app ?"; }
+        }
+        return appVersionLine;
+    }
+
     /** Ping body for the extension's Ready to WIRE pill: what records now and which gadgets are live. */
     private String pingBody() {
         try {
@@ -991,6 +1005,8 @@ public class RecorderService extends Service implements SensorEventListener {
             g.put("watch", watch);
             g.put("earbuds", status.headOn);
             b.put("gadgets", g);
+            b.put("version", appVersion());
+            if (wearLive && !watchVersion.isEmpty()) b.put("watch_version", "watch " + watchVersion);
             return b.toString();
         } catch (Exception e) { return "{}"; }
     }

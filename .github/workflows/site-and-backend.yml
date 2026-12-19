@@ -80,7 +80,7 @@ jobs:
           node-version: 24
       - name: Live-update bundles build
         run: |
-          python3 tools/versions.py write
+          python3 tools/versions.py write --pages
           node tools/build-app-bundle.js
       - name: Live-update bundles check (hashes, screens, no laptop addresses)
         run: python tools/bundle_check.py
@@ -143,7 +143,7 @@ jobs:
       - name: Build live-update bundles into web/app-bundle
         if: steps.ready.outputs.ok == 'true'
         run: |
-          python3 tools/versions.py write
+          python3 tools/versions.py write --pages
           node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
           REQUIRE_HOST=1 python3 tools/bundle_check.py
       - name: Fetch the latest signed Android apps for /get/android
@@ -158,6 +158,14 @@ jobs:
           for f in "$RUNNER_TEMP"/apk/*.apk; do
             case "$(basename "$f")" in Scenapse-watch-*) cp "$f" downloads/scenapse-watch.apk ;; *) cp "$f" downloads/scenapse.apk ;; esac
           done
+          # "Update available" in the apps compares their own versionCode with latest.json: write it from the same
+          # release, so the file and the APK on the site can never disagree. The iPhone part that is live is kept.
+          if gh release download "$TAG" --pattern "latest-android.json" --dir "$RUNNER_TEMP/apk"; then
+            python3 tools/versions.py latest-json "$RUNNER_TEMP/apk/latest-android.json" "https://$SCENAPSE_HOST" > downloads/latest.json
+            cat downloads/latest.json
+          else
+            echo "::warning::$TAG has no latest-android.json (released before Dec 13 2026): latest.json on the host is left as it is."
+          fi
           ls -la downloads
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.ready.outputs.ok == 'true'
@@ -192,6 +200,12 @@ jobs:
         run: |
           pip install requests
           python tools/preflight.py "https://$SCENAPSE_HOST" --full
+      - name: The live site now runs this commit (docs/VERSIONS.md)
+        if: steps.ready.outputs.ok == 'true' && env.SCENAPSE_HOST != ''
+        run: |
+          set -o pipefail
+          python3 tools/versions.py live "https://$SCENAPSE_HOST" "${GITHUB_SHA::7}" --wait 180 | tee "$RUNNER_TEMP/live.txt"
+          { echo "### Live after this deploy"; cat "$RUNNER_TEMP/live.txt"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Roll back (the new version failed its live check)
         if: failure() && steps.live.conclusion == 'failure' && steps.prev.outputs.image != ''
         env:

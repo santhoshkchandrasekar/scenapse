@@ -94,10 +94,14 @@ The host permissions are already optional for that reason; keep new ones optiona
 - **Screens:** live update, above. This covers most changes.
 - **Native code:** the workflow builds an APK signed with one fixed key. Same key plus a higher
   version number means the new APK installs over the old one and keeps sign-in and recordings.
-- **One-time cost:** APKs built on the laptop so far were signed with that laptop's debug key. The
-  first CI-signed APK has a different signature, so that one switch needs an uninstall. After it,
-  never again, as long as the key in GitHub Secrets is kept. Losing that key means one more
-  uninstall for everyone, so keep a copy somewhere safe.
+- **The key:** CI signs with the same key as every APK made so far (decided Dec 14 2026; setup in
+  docs/SETUP.md, step 4), so new APKs install over the ones people have. Before a release the workflow
+  checks that the new APK has the same key as the APK on the site, and that the watch app matches the
+  phone app, and stops if not. Google Play does not accept this debug key, so going to Play means a new
+  key and one uninstall for everyone then (docs/SETUP.md, "Moving to a new key"). Losing the key also
+  means one uninstall for everyone, so keep a copy somewhere safe.
+- **Version codes:** every build is numbered by its date and hour (docs/VERSIONS.md), above the laptop's
+  Dec 10 build (`2026121006`), so a new APK is never refused as older.
 - **Fully automatic native updates** need Google Play ($25 once). Internal testing takes up to 100
   testers and has no waiting period; the "12 testers for 14 days" rule only gates a public
   production release on a new personal account.

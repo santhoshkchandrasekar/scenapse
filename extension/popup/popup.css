@@ -226,4 +226,5 @@ body.page h1{font-size:32px}
 .legal .lnk:hover{color:var(--fg,inherit)}
 .ver{margin:0;padding:0 0 2px;text-align:center;font-size:11px;line-height:14px;color:var(--mut);opacity:.8;font-variant-numeric:tabular-nums}.ver span{margin:0 4px}.ver .v-det{opacity:.75;user-select:all}
 .ver:empty{display:none}
+.ver .v-up{margin:0 4px;color:var(--link);font-weight:600;text-decoration:none}.ver .v-up:hover{text-decoration:underline}
 .setup .btn{height:36px;padding:0 14px;font-size:13px}

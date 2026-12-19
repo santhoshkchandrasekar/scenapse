@@ -42,6 +42,8 @@ public class WearBridge extends WearableListenerService {
         if (PATH_PULSE.equals(e.getPath())) {
             byte[] d = e.getData();
             if (d.length >= 4) RecorderService.noteWatchPulse(ByteBuffer.wrap(d).getInt());
+            // watch apps built from Dec 13 2026 add their versionName after the pulse: [int bpm][utf-8 name] (docs/VERSIONS.md)
+            if (d.length > 4 && d.length <= 44) RecorderService.noteWatchVersion(new String(d, 4, d.length - 4, StandardCharsets.UTF_8));
             return;
         }
         if (!PATH_CHUNK.equals(e.getPath())) return;
