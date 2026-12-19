@@ -1,8 +1,8 @@
 # Scenapse hosting (Fly.io)
 
-Live at https://scenapse.fly.dev (app "scenapse", one 256 MB machine, region ewr). Always deploy with `--ha=false`.
+Live at https://scenapse.fly.dev (app "scenapse", one 256 MB machine with 512 MB swap, region ewr). Always deploy with `--ha=false`.
 
-One Machine runs the server, which also serves the V3 site. Data sits on a 1 GB volume at /data.
+One Machine runs the server, which also serves the V3 site. Data sits on a 3 GB volume at /data (extended on 2026-12-07).
 
     fly launch --copy-config --no-deploy     (first time only; pick the name, keep the config)
     fly deploy                               (every release)
@@ -22,7 +22,9 @@ live (docs/VERSIONS.md). Deploy from a clean main: a by-hand deploy of a branch 
 build on the site that no commit describes.
 Never run more than one Machine: the volume and SQLite are single-writer. backup.ps1 is in tools/.
 
-Secrets (optional; the server runs without them): fly secrets set TMDB_TOKEN=... OPENSUBTITLES_KEY=...
-ANTHROPIC_API_KEY=... SCENAPSE_INVITE=...  Never write key values into any file here.
+Secrets (the server starts without them; AI and film lookup need them):
+fly secrets set OPENAI_API_KEY=... GEMINI_API_KEY=... TMDB_TOKEN=... OPENSUBTITLES_KEY=... SCENAPSE_INVITE=...
+ANTHROPIC_API_KEY is optional: only the film finder's web scout reads it. SCENAPSE_OPS_TOKEN and
+SCENAPSE_AI_USD_PER_DAY are covered in RUNBOOK.md. Never write key values into any file here.
 
 Fly keeps a daily snapshot of the volume for 14 days (fly volumes snapshots list <volume id>).

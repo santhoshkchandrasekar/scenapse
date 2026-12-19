@@ -36,15 +36,15 @@ Always `--ha=false`. One machine, one volume, one SQLite writer.
 ## One-time setup for the safeguards
 
 1. **Ops token** (lets you read problem reports):
-   `fly secrets set SCENAPSE_OPS_TOKEN=<a long random string>`. Keep the same string in your Classified folder
+   `fly secrets set SCENAPSE_OPS_TOKEN=<a long random string>`. Keep the same string somewhere private
    and add it as the GitHub secret `SCENAPSE_OPS_TOKEN` so the daily check can list problems.
 2. **AI dollar ceiling:** `fly secrets set SCENAPSE_AI_USD_PER_DAY=10`.
    Both secrets in one go: add `--stage` to each, then deploy once, for a single restart.
 3. **Uptime monitor** (free, two minutes): create an HTTP monitor on a service such as UptimeRobot for
    `https://scenapse.fly.dev/api/health/deep`, every 5 minutes, alert by email. That address answers 503
    whenever the database, the disk or the site is not usable, so a plain status-code monitor is enough.
-4. **Bigger volume:** `fly volumes extend <volume id> -s 3` (about 30 cents a month more, still inside the
-   free allowance at current usage).
+4. **Bigger volume:** done on 2026-12-07; the volume is 3 GB. To grow it again:
+   `fly volumes extend <volume id> -s <GB>`.
 5. After the first deploy that includes the safeguards, record the released database shape:
    `python tools/schema_contract.py update`, commit `contracts/schema-v1.json`.
 
@@ -59,6 +59,7 @@ Always `--ha=false`. One machine, one volume, one SQLite writer.
 
 ## GitHub Actions minutes
 
-The repository is private, so the free allowance is finite and macOS minutes count ten times. The daily live
-check costs about a minute a day. The three-browser smoke test adds about two minutes to each site run. If the
-allowance runs low, the iOS compile is the one to trigger less often.
+The repository has been public since 2026-12-11. GitHub's billing docs say standard GitHub-hosted runners are
+free for public repositories; larger runners are billed. The daily live check takes about a minute a day and the
+three-browser smoke test about two minutes per site run. If the repository ever goes private again, the free
+allowance becomes finite and macOS minutes count ten times: trigger the iOS compile less often.
