@@ -52,6 +52,10 @@ A menu row plus a small floating icon that "doesn't hide anything and doesn't br
 ### BE-13 · Wording `RULE` · 2026-12-08 · Santhosh
 In the product, say "the builder" ("It goes straight to the builder."). Footer links (Privacy, Terms, ...) stay on one line, never wrapping.
 
+### BE-14 · Booked Watches cost nothing while Scenapse is closed `TAKEN` · 2026-12-19
+`plan_api.py`: bookings (`watch_plans`), seats (`plan_seats`), told-once notes (`plan_alerts`) and a 24 hour copy of where each film plays (`film_places`). No timer runs: a due reminder is noticed when the viewer's page or a device ping asks, and a booking is tied to the Watch it became the same way. Film search asks TMDB once per film and keeps the answer; the same letters typed again within 10 minutes cost nothing; without `TMDB_TOKEN` the search answers from the local film notes and claims no places. Booking routes take website sign-ins only. Deleting an account removes its bookings and seats with everything else, because both tables carry `viewer_id`.
+- Rejected: a scheduler or push service for reminders (a second moving part on one machine, and [CPT-10](CPT.md) wants Scenapse quiet until opened).
+
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.

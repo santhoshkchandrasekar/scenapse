@@ -15,7 +15,11 @@ What shipped when, newest first. Times are US Eastern. What each number means, a
 
 ## Waiting to ship
 
-Prepared and tested, not on `main`: nothing as of 2026-12-19. Each round needs the owner's typed word ([OPS-05](decisions/OPS.md)).
+Prepared and tested, not on `main`. Each round needs the owner's typed word ([OPS-05](decisions/OPS.md)).
+
+| Branch | Prepared | What it holds |
+|---|---|---|
+| `schedule-a-watch` | 2026-12-19 | Seq 143, on top of the Lights Off pass (seq 142): "I want to watch" under What's next, where a film plays, booking a Single or Splice Watch with seats, a reminder and the calendar, the ticket on Ready to WIRE ([APP-20](decisions/APP.md), [BE-14](decisions/BE.md)) |
 
 ## Merged to main
 
@@ -88,6 +92,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 139 | Site half of the bug sweep |
 | 140 | Ready to WIRE puts the device you are on first |
 | 141 | An open View on phones; the count as the Rack filter on phones; posters on Splice tabs; shell colours read from posters |
+| 143 | "I want to watch": film search with places, the film window, booking with seats, the ticket on Ready to WIRE (waiting to ship) |
 
 ## Extension
 

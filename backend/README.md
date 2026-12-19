@@ -138,3 +138,24 @@ The film finder (film_finder.py) uses, when set: `TMDB_TOKEN` (catalogue and pos
 model `SCENAPSE_SCOUT_MODEL`, default claude-opus-5-5 at low effort, once per film). With none set it uses the
 local film notes in films/catalogue.json and subtitle files dropped in films/<key>/. `pip install anthropic` for
 the Claude step. The Cassette JSON gains `record.context` (signals, pre-film answers, time away from the tab).
+
+
+## Booked Watches (added Dec 19 2026, plan_api.py)
+
+Website sign-ins only. Nothing runs on a timer: reminders and the link from a booking to its Watch are worked out when the viewer's page or a device asks.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | /api/film-search?q=&region= | films by name, each with up to four places it plays (TMDB watch providers, JustWatch data); the local film notes without `TMDB_TOKEN` |
+| GET | /api/film-places?ref=&region= | one film: places to stream, rent and buy, an in-theatres hint, Cassetted and Spliced counts once there are 20 |
+| GET | /api/viewers/search?q= | viewers whose ViewerName starts with q (two letters or more); ViewerName and letter only |
+| POST | /api/plans | book a Watch: film, mode (single, splice), place_kind (streaming, theatre), place, at_ms, tz, remind_min (0, 15, 60 or none), invite (ViewerNames) |
+| GET | /api/plans | booked Watches this viewer hosts or holds a seat in, and what is due to be told |
+| POST | /api/plans/{id} | the host changes mode, place, time or reminder |
+| POST | /api/plans/{id}/cancel | the host calls it off |
+| POST | /api/plans/{id}/invite, /seats/remove | the host gives a seat (five with the host) or takes one back |
+| POST | /api/plans/{id}/answer | a guest takes or declines a seat; a declined seat is not offered again |
+| POST | /api/plans/seen | mark a reminder or a seat as seen |
+| GET | /api/plans/{id}/calendar.ics | the Watch as a calendar entry with its own alarm; the JSON also carries a Google Calendar link |
+
+A device ping answers with `plan_alerts` as well: a due reminder goes to every device, a seat goes to a phone only when the viewer turned alerts on.
