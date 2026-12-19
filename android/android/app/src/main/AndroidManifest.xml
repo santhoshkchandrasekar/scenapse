@@ -51,6 +51,15 @@
             android:stopWithTask="false"
             android:foregroundServiceType="health|connectedDevice" />
 
+        <!-- Booked Watch reminders the viewer asked for, kept on the phone's clock; set again after a restart -->
+        <receiver
+            android:name=".AlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Receives pulse and wrist-motion chunks from the Scenapse Wear OS app -->
         <service
             android:name=".WearBridge"
@@ -81,6 +90,8 @@
     <!-- One short buzz when the double tap in the pocket is heard -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- so booked Watch reminders survive a phone restart -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
 
     <!-- Heart rate from a Bluetooth sensor (chest strap, or a watch broadcasting heart rate) -->

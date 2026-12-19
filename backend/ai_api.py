@@ -226,7 +226,15 @@ def _ping_alerts(con, me, out: dict) -> None:
     the viewer said yes to "Tell me when a REelVIEW is ready?": otherwise its list is empty and nothing can be posted."""
     on = _notify_on(con, me.viewer_id)
     out["notify"] = on
-    out["alerts"] = alerts_for(con, me.viewer_id) if (on or me.device != "phone") else []
+    alerts = alerts_for(con, me.viewer_id) if (on or me.device != "phone") else []
+    if me.device == "phone" and alerts:           # each kind has its own switch (notify_api); notify is "either is on"
+        try:
+            import notify_api
+            p = notify_api.prefs(con, me.viewer_id)
+            alerts = [a for a in alerts if p["splice" if a["kind"] == "splice_ready" else "reelview"]]
+        except Exception:
+            pass
+    out["alerts"] = alerts
 
 
 _AHEAD: set = set()            # viewers whose Rack changed: the next scan makes their Booth offerings (kept out of job handlers,

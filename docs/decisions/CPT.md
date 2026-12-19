@@ -43,7 +43,8 @@ No nudges, no prompts. The review waits until the viewer looks ("any app that nu
 Allowed exceptions, all opt-in:
 1. Pre-Watch reminder (2026-11-23): asked at sign-up, "Remind me to WIRE before a Watch?"; if yes and a Watch is coming with a device not set up: "Upcoming Watch. WIRE it?".
 2. Ready alert (2026-12-07): one alert per finished thing (REelVIEW ready, Splice ready), never a second. Phone notifications are asked at sign-up and are off by default; everyone gets the in-app Rack alert. Local notifications only (no push service yet).
-- Rejected: one soft in-character notification per viewing (Nov 21 idea, overtaken by the two above).
+3. Booked Watch reminders, seats and the Introspect note (2026-12-19): each has its own switch in Profile, Notifications ([APP-21](APP.md)). A reminder is chosen when booking; a seat kept for you is on by default because a person sent it; "your Introspect is waiting" is one notification per Watch, never repeated, and is offered once after a first Watch.
+- Rejected: one soft in-character notification per viewing (Nov 21 idea, overtaken by the three above).
 
 ### CPT-11 · Live steps never wait; built things cook and alert once `RULE` · 2026-12-07 21:37 · Santhosh
 The Introspect never makes the viewer wait for a question. The REelVIEW and Splice lines are built in the background; the viewer may leave. Full rule in [AI-27](AI.md).

@@ -20,6 +20,7 @@ Prepared and tested, not on `main`. Each round needs the owner's typed word ([OP
 | Branch | Prepared | What it holds |
 |---|---|---|
 | `release-next` | 2026-12-19 | One release: seq 142, the Lights Off contrast pass; seq 143, "I want to watch" under What's next, where a film plays, booking a Single or Splice Watch with seats, a reminder and the calendar, the ticket on Ready to WIRE ([APP-20](decisions/APP.md), [BE-14](decisions/BE.md)); faster site checks (parallel jobs, no repeat run on main for a tree its PR already passed) |
+| `watch-notifications` | 2026-12-19 | Seq 144: a Notifications page in Profile with one switch per kind, reminder times you pick (several per Watch, in minutes, hours or days), "your Introspect is waiting" once when a Watch ends, browser notifications while a tab is open; Android and iPhone native level 2 (reminders on the phone's clock, seat and Introspect notes), which needs new app builds ([APP-21](decisions/APP.md), [BE-15](decisions/BE.md)) |
 
 ## Merged to main
 

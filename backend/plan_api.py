@@ -21,8 +21,9 @@ Rules kept here:
     TMDB_TOKEN the local film notes answer and no place is claimed. Theatres are typed by the viewer: no showtimes feed.
   * Seats go only to viewers already on Scenapse, found by ViewerName. A turned-down seat cannot be offered again.
   * Cassetted and Spliced counts are shown only from SCENAPSE_PLAN_COUNT_MIN Watches up, so a new film never reads "0".
-  * A reminder exists only where its viewer asked for one (CPT-10). It is told once: in the plan list as `due`, and to a
-    device on its ping as `plan_alerts`. A seat that was given is told to a phone only when the viewer opted in to alerts.
+  * A reminder exists only where its viewer asked for one (CPT-10); a Watch can carry up to four. Each is told once:
+    in the plan list as `due`, and to a device on its ping as `plan_alerts`. What a device may post follows the
+    viewer's switches in Profile, Notifications (notify_api.py): reminders, a seat kept for you, seat answers.
   * No model runs anywhere in this file.
 """
 from __future__ import annotations
@@ -78,7 +79,7 @@ create table if not exists plan_alerts(
   id integer primary key,
   viewer_id integer not null,
   plan_id integer not null,
-  kind text not null,                    -- watch_due | watch_invite
+  kind text not null,                    -- watch_due | watch_due@<minutes> | watch_invite | seat_answer@<guest id>
   created_ms integer not null,
   seen_ms integer,
   unique(viewer_id, plan_id, kind)
@@ -101,7 +102,9 @@ TZ_OK = re.compile(r"^[A-Za-z0-9_+\-/]{1,64}$")
 IMG = "https://image.tmdb.org/t/p/"
 MAX_GUESTS = 4                    # five seats with the host
 MAX_OPEN = 30
-REMIND = (0, 15, 60)
+MAX_LEAD_MIN = 14 * 24 * 60     # a reminder can be up to 14 days before
+MAX_REMINDERS = 4
+NEAR_FOR_MS = 30 * 60_000         # an early reminder (not the last one) is worth telling this long
 PLACES_KEEP_MS = 24 * 3600_000    # where a film plays changes slowly
 DUE_FOR_MS = 30 * 60_000          # a reminder is still worth telling this long after the start
 SHOWN_FOR_MS = 4 * 3600_000       # a booked Watch stays in the list this long after its start
@@ -127,6 +130,7 @@ class PlanNew(BaseModel):
     at_ms: int
     tz: str = Field(default="", max_length=64)
     remind_min: Optional[int] = None
+    remind_mins: Optional[list[int]] = Field(default=None, max_length=12)   # several reminders; wins over remind_min
     invite: list[str] = Field(default_factory=list, max_length=MAX_GUESTS)
 
 
@@ -137,6 +141,7 @@ class PlanEdit(BaseModel):
     at_ms: Optional[int] = None
     tz: Optional[str] = Field(default=None, max_length=64)
     remind_min: Optional[int] = None
+    remind_mins: Optional[list[int]] = Field(default=None, max_length=12)
     remind_off: bool = False            # remind_min=None means "leave it"; this turns the reminder off
 
 
@@ -147,11 +152,12 @@ class Who(BaseModel):
 class Answer(BaseModel):
     going: bool
     remind_min: Optional[int] = None
+    remind_mins: Optional[list[int]] = Field(default=None, max_length=12)
 
 
 class SeenPlan(BaseModel):
     plan_id: int
-    kind: Optional[Literal["watch_due", "watch_invite"]] = None
+    kind: Optional[Literal["watch_due", "watch_invite", "seat_answer"]] = None
 
 
 # ---------- films ----------
@@ -307,9 +313,46 @@ def _find_viewer(con, viewer_name: str):
 def _remind(v: Optional[int]) -> Optional[int]:
     if v is None:
         return None
-    if v not in REMIND:
-        raise HTTPException(422, "Pick a reminder from the list.")
+    if isinstance(v, bool) or v < 0 or v > MAX_LEAD_MIN:
+        raise HTTPException(422, "A reminder can be up to 14 days before.")
     return v
+
+
+def _reminds(one: Optional[int], many: Optional[list]) -> tuple:
+    """(remind_min, remind_more) to store. remind_min is the reminder nearest the start, which older pages and the
+    calendar alarm read; remind_more is every reminder as JSON, farthest first. No reminder: (None, None)."""
+    if many is None:
+        v = _remind(one)
+        return v, (json.dumps([v]) if v is not None else None)
+    got = sorted({_remind(x) for x in many}, reverse=True)
+    if len(got) > MAX_REMINDERS:
+        raise HTTPException(422, f"Keep up to {MAX_REMINDERS} reminders for one Watch.")
+    return (got[-1], json.dumps(got)) if got else (None, None)
+
+
+def _leads(row) -> list:
+    """Every reminder on a plan or seat row, minutes before, farthest first."""
+    if row is None or row["remind_min"] is None:
+        return []
+    try:
+        more = json.loads(row["remind_more"]) if row["remind_more"] else None
+    except Exception:
+        more = None
+    if isinstance(more, list) and more and all(isinstance(x, int) and not isinstance(x, bool) for x in more):
+        return sorted(set(more), reverse=True)
+    return [row["remind_min"]]
+
+
+def _due_leads(at_ms: int, leads: list, now: int) -> list:
+    """Which reminders are worth telling now: the last one until half an hour past the start, an earlier one for half
+    an hour from its own time."""
+    out = []
+    for i, m in enumerate(leads):
+        t = at_ms - m * 60_000
+        end = at_ms + DUE_FOR_MS if i == len(leads) - 1 else min(t + NEAR_FOR_MS, at_ms + DUE_FOR_MS)
+        if t <= now < end:
+            out.append(m)
+    return out
 
 
 def _when(at_ms: int) -> int:
@@ -343,7 +386,8 @@ def _ics_text(s: str) -> str:
     return re.sub(r"[\x00-\x1f\x7f]", " ", s or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
 
 
-def ics(p, remind_min: Optional[int]) -> str:
+def ics(p, leads) -> str:
+    leads = [] if leads is None else ([leads] if isinstance(leads, int) else list(leads))
     f = "%Y%m%dT%H%M%SZ"
     start = datetime.fromtimestamp(p["at_ms"] / 1000, tz=timezone.utc)
     end = datetime.fromtimestamp((p["at_ms"] + (p["runtime_s"] or 7200) * 1000) / 1000, tz=timezone.utc)
@@ -353,8 +397,8 @@ def ics(p, remind_min: Optional[int]) -> str:
              "DESCRIPTION:" + _ics_text(("Splice" if p["mode"] == "splice" else "Single") + " Watch, booked on Scenapse.")]
     if p["place"]:
         lines.append("LOCATION:" + _ics_text(p["place"]))
-    if remind_min is not None:
-        lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + _ics_text("Watch: " + p["title"]), f"TRIGGER:-PT{int(remind_min)}M", "END:VALARM"]
+    for m in leads:
+        lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + _ics_text("Watch: " + p["title"]), f"TRIGGER:-PT{int(m)}M", "END:VALARM"]
     lines += ["END:VEVENT", "END:VCALENDAR"]
     out = []
     for ln in lines:                                   # calendar files fold long lines at 75 bytes
@@ -372,19 +416,19 @@ def ics(p, remind_min: Optional[int]) -> str:
 def _json(con, p, viewer_id: int) -> dict:
     host = _viewer(con, p["viewer_id"])
     mine = p["viewer_id"] == viewer_id
-    seats, my_state, my_remind = [], "host" if mine else None, p["remind_min"] if mine else None
+    seats, my_state, my_remind, my_leads = [], "host" if mine else None, p["remind_min"] if mine else None, _leads(p) if mine else []
     for s in con.execute("select s.*, v.watcher_name from plan_seats s join viewers v on v.id=s.viewer_id where s.plan_id=? order by s.invited_ms, s.viewer_id",
                          (p["id"],)):
         me = s["viewer_id"] == viewer_id
         if me:
-            my_state, my_remind = s["state"], s["remind_min"]
+            my_state, my_remind, my_leads = s["state"], s["remind_min"], _leads(s)
         if mine or me or s["state"] == "in":          # a guest sees who is coming, not who was asked or said no
             seats.append({"viewer_name": s["watcher_name"], "letter": _letter(s["watcher_name"]), "state": s["state"], "me": me})
     now = core.now_ms()
-    due = my_remind is not None and my_state in ("host", "in") and p["at_ms"] - my_remind * 60_000 <= now < p["at_ms"] + DUE_FOR_MS
+    due = my_state in ("host", "in") and bool(_due_leads(p["at_ms"], my_leads, now))
     return {"id": p["id"], "title": p["title"], "year": p["year"], "film_ref": p["film_ref"], "poster": p["poster"], "wide": p["wide"], "runtime_s": p["runtime_s"],
             "mode": p["mode"], "place_kind": p["place_kind"], "place": p["place"], "at_ms": p["at_ms"], "tz": p["tz"],
-            "remind_min": my_remind, "my_state": my_state, "due": bool(due),
+            "remind_min": my_remind, "remind_mins": my_leads, "my_state": my_state, "due": bool(due),
             "host": {"viewer_name": host["watcher_name"] if host else "", "letter": _letter(host["watcher_name"] if host else ""), "me": mine},
             "seats": seats, "seat_count": 1 + sum(1 for s in seats if s["state"] == "in") if not mine else 1 + sum(1 for s in seats if s["state"] != "out"),
             "calendar": {"google": google_link(p), "ics": f"/api/plans/{p['id']}/calendar.ics"}}
@@ -412,31 +456,50 @@ def _tick(con, viewer_id: int) -> None:
             con.execute("update watch_plans set done_watch=? where id=?", (w["id"], p["id"]))
     for p in _open_plans(con, viewer_id):
         if p["viewer_id"] == viewer_id:
-            rm = p["remind_min"]
+            leads = _leads(p)
         else:
-            s = con.execute("select state, remind_min from plan_seats where plan_id=? and viewer_id=?", (p["id"], viewer_id)).fetchone()
-            rm = s["remind_min"] if s and s["state"] == "in" else None
-        if rm is not None and p["at_ms"] - rm * 60_000 <= now < p["at_ms"] + DUE_FOR_MS:
-            con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)", (viewer_id, p["id"], "watch_due", now))
+            s = con.execute("select state, remind_min, remind_more from plan_seats where plan_id=? and viewer_id=?", (p["id"], viewer_id)).fetchone()
+            leads = _leads(s) if s and s["state"] == "in" else []
+        for m in _due_leads(p["at_ms"], leads, now):                 # the last reminder keeps the plain kind older apps know
+            kind = "watch_due" if m == leads[-1] else f"watch_due@{m}"
+            con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)", (viewer_id, p["id"], kind, now))
 
 
-def alerts_for(con, viewer_id: int, invites: bool = True) -> list:
+def _choices(con, viewer_id: int) -> dict:
+    try:
+        import notify_api
+        return notify_api.prefs(con, viewer_id)
+    except Exception:
+        return {"remind": True, "seat": True, "seat_answer": False}
+
+
+def alerts_for(con, viewer_id: int, invites: bool = True, reminders: bool = True, answers: bool = True) -> list:
     out = []
     for a in con.execute("select a.id, a.kind, a.plan_id, a.created_ms, p.title, p.at_ms, p.place from plan_alerts a join watch_plans p on p.id=a.plan_id "
                          "where a.viewer_id=? and a.seen_ms is null and p.cancelled_ms is null and a.created_ms>=? order by a.id desc limit 20",
                          (viewer_id, core.now_ms() - 12 * 3600_000)):
-        if a["kind"] == "watch_invite" and not invites:
+        kind, _, tail = a["kind"].partition("@")
+        if (kind == "watch_invite" and not invites) or (kind == "watch_due" and not reminders) or (kind == "seat_answer" and not answers):
             continue
-        out.append({"id": "p" + str(a["id"]), "kind": a["kind"], "plan_id": a["plan_id"], "title": a["title"], "at_ms": a["at_ms"], "place": a["place"]})
+        row = {"id": "p" + str(a["id"]), "kind": kind, "plan_id": a["plan_id"], "title": a["title"], "at_ms": a["at_ms"], "place": a["place"]}
+        if kind == "watch_due":
+            row["lead_min"] = int(tail) if tail.isdigit() else max(0, round((a["at_ms"] - a["created_ms"]) / 60_000))
+        if kind == "seat_answer":
+            who = con.execute("select v.watcher_name, s.state from plan_seats s join viewers v on v.id=s.viewer_id where s.plan_id=? and s.viewer_id=?",
+                              (a["plan_id"], int(tail) if tail.isdigit() else -1)).fetchone()
+            if not who or who["state"] not in ("in", "out"):
+                continue
+            row["viewer_name"], row["going"] = who["watcher_name"], who["state"] == "in"
+        out.append(row)
     return out
 
 
 def _ping(con, me, out: dict) -> None:
-    """A reminder its viewer asked for is told to every device. A seat that was given is told to a phone only when
-    the viewer opted in to alerts (the same rule as a ready REelVIEW)."""
+    """What a device may post as a notification: each kind only while its switch is on (notify_api). The page itself
+    still shows a booked Watch, a seat and an answer whatever the switches say."""
     _tick(con, me.viewer_id)
-    v = _viewer(con, me.viewer_id)
-    out["plan_alerts"] = alerts_for(con, me.viewer_id, invites=bool(me.device != "phone" or (v and v["notify"])))
+    c = _choices(con, me.viewer_id)
+    out["plan_alerts"] = alerts_for(con, me.viewer_id, invites=bool(c["seat"]), reminders=bool(c["remind"]), answers=bool(c["seat_answer"]))
 
 
 def _mine(con, plan_id: int, viewer_id: int):
@@ -473,6 +536,9 @@ def register(app) -> None:
     core = core_mod
     with core.db() as con:
         con.executescript(SCHEMA)
+        for table in ("watch_plans", "plan_seats"):          # several reminders per Watch (Dec 19 2026)
+            if "remind_more" not in {r["name"] for r in con.execute(f"pragma table_info({table})")}:
+                con.execute(f"alter table {table} add column remind_more text")
     if _ping not in core.PING_HOOKS:
         core.PING_HOOKS.append(_ping)
 
@@ -531,10 +597,10 @@ def register(app) -> None:
                            "(lower(title)=lower(?) or (film_ref is not null and film_ref=?))", (me.viewer_id, int(b.at_ms), title, ref or "")).fetchone():
                 raise HTTPException(409, "You already booked this film for that time.")
             cur = con.execute(
-                "insert into watch_plans(viewer_id, title, year, film_ref, poster, wide, runtime_s, mode, place_kind, place, at_ms, tz, remind_min, created_ms) "
-                "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "insert into watch_plans(viewer_id, title, year, film_ref, poster, wide, runtime_s, mode, place_kind, place, at_ms, tz, remind_min, remind_more, created_ms) "
+                "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (me.viewer_id, title, b.year, ref, poster, wide, b.runtime_s, b.mode, b.place_kind, _place(b.place_kind, b.place), _when(b.at_ms), tz,
-                 _remind(b.remind_min), core.now_ms()))
+                 *_reminds(b.remind_min, b.remind_mins), core.now_ms()))
             p = con.execute("select * from watch_plans where id=?", (cur.lastrowid,)).fetchone()
             missed = []
             for vn in b.invite:
@@ -559,8 +625,8 @@ def register(app) -> None:
         with core.db() as con:
             q, args = "update plan_alerts set seen_ms=? where viewer_id=? and plan_id=? and seen_ms is null", [core.now_ms(), me.viewer_id, b.plan_id]
             if b.kind:
-                q += " and kind=?"
-                args.append(b.kind)
+                q += " and (kind=? or kind like ?)"
+                args += [b.kind, b.kind + "@%"]
             con.execute(q, args)
             return {"ok": True, "alerts": alerts_for(con, me.viewer_id)}
 
@@ -571,15 +637,20 @@ def register(app) -> None:
             kind = b.place_kind or p["place_kind"]
             place = _place(kind, b.place if b.place is not None else p["place"])
             at = _when(b.at_ms) if b.at_ms is not None else p["at_ms"]
-            remind = None if b.remind_off else (_remind(b.remind_min) if b.remind_min is not None else p["remind_min"])
+            if b.remind_off:
+                remind, more = None, None
+            elif b.remind_mins is not None or b.remind_min is not None:
+                remind, more = _reminds(b.remind_min, b.remind_mins)
+            else:
+                remind, more = p["remind_min"], p["remind_more"]
             mode = b.mode or p["mode"]
             tz = b.tz if b.tz is not None and TZ_OK.match(b.tz) else p["tz"]
-            con.execute("update watch_plans set mode=?, place_kind=?, place=?, at_ms=?, tz=?, remind_min=? where id=?", (mode, kind, place, at, tz, remind, plan_id))
+            con.execute("update watch_plans set mode=?, place_kind=?, place=?, at_ms=?, tz=?, remind_min=?, remind_more=? where id=?", (mode, kind, place, at, tz, remind, more, plan_id))
             if mode == "single":
                 con.execute("delete from plan_seats where plan_id=?", (plan_id,))
                 con.execute("delete from plan_alerts where plan_id=? and kind='watch_invite'", (plan_id,))
-            if at != p["at_ms"]:                                  # a moved Watch is reminded at its new time
-                con.execute("delete from plan_alerts where plan_id=? and kind='watch_due'", (plan_id,))
+            if at != p["at_ms"] or more != p["remind_more"]:      # a moved Watch, or new reminder times: told afresh
+                con.execute("delete from plan_alerts where plan_id=? and kind like 'watch_due%'", (plan_id,))
             return {"plan": _json(con, con.execute("select * from watch_plans where id=?", (plan_id,)).fetchone(), me.viewer_id)}
 
     @app.post("/api/plans/{plan_id}/cancel")
@@ -614,21 +685,25 @@ def register(app) -> None:
             s = con.execute("select * from plan_seats where plan_id=? and viewer_id=?", (plan_id, me.viewer_id)).fetchone() if p else None
             if not s:
                 raise HTTPException(404, "No such booked Watch.")
-            con.execute("update plan_seats set state=?, remind_min=?, answered_ms=? where plan_id=? and viewer_id=?",
-                        ("in" if b.going else "out", _remind(b.remind_min) if b.going else None, core.now_ms(), plan_id, me.viewer_id))
+            remind, more = _reminds(b.remind_min, b.remind_mins) if b.going else (None, None)
+            con.execute("update plan_seats set state=?, remind_min=?, remind_more=?, answered_ms=? where plan_id=? and viewer_id=?",
+                        ("in" if b.going else "out", remind, more, core.now_ms(), plan_id, me.viewer_id))
+            con.execute("delete from plan_alerts where plan_id=? and viewer_id=? and kind=?", (plan_id, p["viewer_id"], f"seat_answer@{me.viewer_id}"))
+            con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)",
+                        (p["viewer_id"], plan_id, f"seat_answer@{me.viewer_id}", core.now_ms()))     # the host hears it once
             con.execute("update plan_alerts set seen_ms=? where plan_id=? and viewer_id=? and kind='watch_invite' and seen_ms is null",
                         (core.now_ms(), plan_id, me.viewer_id))
             if not b.going:
-                con.execute("delete from plan_alerts where plan_id=? and viewer_id=? and kind='watch_due'", (plan_id, me.viewer_id))
+                con.execute("delete from plan_alerts where plan_id=? and viewer_id=? and kind like 'watch_due%'", (plan_id, me.viewer_id))
             return {"ok": True, "plan": _json(con, p, me.viewer_id) if b.going else None}
 
     @app.get("/api/plans/{plan_id}/calendar.ics")
     def plan_calendar(plan_id: int, me: core.Me = Depends(core.scoped("plans"))):
         with core.db() as con:
             p = con.execute("select * from watch_plans where id=? and cancelled_ms is null", (plan_id,)).fetchone()
-            s = con.execute("select state, remind_min from plan_seats where plan_id=? and viewer_id=?", (plan_id, me.viewer_id)).fetchone() if p else None
+            s = con.execute("select state, remind_min, remind_more from plan_seats where plan_id=? and viewer_id=?", (plan_id, me.viewer_id)).fetchone() if p else None
             if not p or not (p["viewer_id"] == me.viewer_id or (s and s["state"] in ("invited", "in"))):
                 raise HTTPException(404, "No such booked Watch.")
-            remind = p["remind_min"] if p["viewer_id"] == me.viewer_id else (s["remind_min"] if s else None)
-        return Response(ics(p, remind), media_type="text/calendar; charset=utf-8",
+            leads = _leads(p) if p["viewer_id"] == me.viewer_id else _leads(s)
+        return Response(ics(p, leads), media_type="text/calendar; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="scenapse-watch-{plan_id}.ics"', "Cache-Control": "no-store"})

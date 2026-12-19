@@ -143,7 +143,7 @@ def test_bad_bookings_are_refused():
     t = web("plan_b1")
     assert book(t, at_ms=backend.now_ms() - HOUR).status_code == 422
     assert book(t, at_ms=backend.now_ms() + 400 * 24 * HOUR).status_code == 422
-    assert book(t, remind_min=7).status_code == 422
+    assert book(t, remind_min=-5).status_code == 422 and book(t, remind_min=15 * 24 * 60).status_code == 422
     assert book(t, place_kind="theatre", place="").status_code == 422
     assert book(t, title="   ").status_code == 422
     p = book(t, poster="https://evil.example/x.jpg", wide="//evil.example/w.jpg", film_ref="javascript:1").json()["plan"]
@@ -222,15 +222,15 @@ def test_a_reminder_is_told_once_and_only_when_asked():
     assert far["due"] is False
 
 
-def test_a_phone_hears_of_a_seat_only_if_the_viewer_opted_in():
+def test_a_phone_hears_of_a_seat_unless_the_viewer_turned_it_off():
     host, guest = web("plan_n1"), web("plan_n2")
     book(host, mode="splice", invite=["plan_n2"])
     with backend.db() as con:
         gid = con.execute("select id from viewers where watcher_name='plan_n2'").fetchone()[0]
         phone = backend.issue_token(con, gid, "phone", "Phone")
-    assert c.post("/api/devices/ping", headers=H(phone)).json()["plan_alerts"] == []
-    c.post("/api/me/notify", json={"on": True}, headers=H(guest))
     assert [a["kind"] for a in c.post("/api/devices/ping", headers=H(phone)).json()["plan_alerts"]] == ["watch_invite"]
+    c.post("/api/me/notifications", json={"seat": False}, headers=H(guest))
+    assert c.post("/api/devices/ping", headers=H(phone)).json()["plan_alerts"] == []
     assert c.get("/api/plans", headers=H(phone)).status_code == 403      # a phone sign-in cannot read or book: the website does
 
 

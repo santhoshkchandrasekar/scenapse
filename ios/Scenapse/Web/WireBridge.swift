@@ -46,6 +46,7 @@ enum WireShim {
           WireRecorder: plugin("WireRecorder", ["start", "stop", "status", "batteryStatus", "openBatterySettings", "bodySources",
             "scanHeartRate", "setHeartRate", "forgetHeartRate", "watchStatus", "openSettings",
             "armKnock", "disarmKnock", "setArmed", "knockLog", "shareKnockLog", "takeLaunchLink", "postAlert",
+            "alertPermission", "requestAlertPermission", "scheduleAlerts",
             "setConsent", "signedOut", "signOut", "openExternal", "appInfo"]),
           WireSpeech: plugin("WireSpeech", ["available", "start", "stop", "abort"])
         }
@@ -196,6 +197,19 @@ final class WireBridge: NSObject, WKScriptMessageHandler {
             Alerts.shared.post(id: a["id"] as? String ?? "", title: a["title"] as? String ?? "",
                                body: a["body"] as? String ?? "", page: a["page"] as? String ?? "room.html") { ok in
                 Task { @MainActor in done(true, ["posted": ok]) }
+            }
+        case "alertPermission":
+            Alerts.shared.state { st in
+                Task { @MainActor in done(true, ["state": st]) }
+            }
+        case "requestAlertPermission":
+            Alerts.shared.request { st in
+                Task { @MainActor in done(true, ["state": st]) }
+            }
+        case "scheduleAlerts":
+            // {alerts: [{id, title, body, atMs, page}]}: the whole list of booked Watch reminders
+            Alerts.shared.schedule(a["alerts"] as? [[String: Any]] ?? []) { n in
+                Task { @MainActor in done(true, ["set": n]) }
             }
         case "batteryStatus":
             UIDevice.current.isBatteryMonitoringEnabled = true

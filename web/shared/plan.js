@@ -48,7 +48,12 @@ function when(t, comma) {
  if (n === 1) return "Tomorrow" + sep + c;
  return dateOf(t) + sep + c;
 }
-function remindSay(m) { return m == null ? "No reminder" : m === 0 ? "Reminder at the start" : m === 60 ? "Reminder 1 hour before" : "Reminder " + m + " min before"; }
+function leadSay(m) { return !m ? "at the start" : m % 1440 === 0 ? m / 1440 + (m === 1440 ? " day" : " days") + " before" : m % 60 === 0 ? m / 60 + (m === 60 ? " hour" : " hours") + " before" : m + " min before"; }
+function leadsOf(p) { return p ? (Array.isArray(p.remind_mins) ? p.remind_mins.slice() : (p.remind_min != null ? [p.remind_min] : [])) : []; }
+function remindSay(l) { l = (l || []).slice().sort(function (a, b) { return b - a; }); return !l.length ? "No reminder" : (l.length === 1 ? "Reminder " : "Reminders ") + l.map(leadSay).join(", "); }
+/* the reminder times a new booking starts with: the viewer's own (Profile, Notifications), none when reminders are off */
+function myLeads() { var N = W.ScenapseNotify, pr = N && N.prefs && N.prefs(); if (pr && pr.remind === false) return []; var t = N && N.times ? N.times() : null; return t ? t : [15]; }
+function tellPhone() { try { if (W.ScenapseNotify) W.ScenapseNotify.sync(); } catch (e) {} }
 function run(s) { if (!s) return ""; var m = Math.round(s / 60); return Math.floor(m / 60) + "h " + (m % 60 < 10 ? "0" : "") + (m % 60) + "m"; }
 
 /* a poster or a logo: the picture when it loads, the letter on a tint when it does not */
@@ -70,11 +75,11 @@ function load() {
  return LV.api("/api/plans").then(function (d) {
   if (!d || !d.plans) return;
   S.plans = d.plans; S.alerts = d.alerts || []; if (d.now_ms) S.skew = d.now_ms - Date.now();
-  paint();
+  paint(); tellPhone();
  }, function () {});
 }
-function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].id === p.id) break; S.plans[i] = p; S.plans.sort(function (a, b) { return a.at_ms - b.at_ms || a.id - b.id; }); paint(); }
-function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); }
+function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].id === p.id) break; S.plans[i] = p; S.plans.sort(function (a, b) { return a.at_ms - b.at_ms || a.id - b.id; }); paint(); tellPhone(); }
+function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); tellPhone(); }
 function asked() { return S.plans.filter(function (p) { return p.my_state === "invited"; })[0] || null; }
 function next() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; })[0] || null; }
 function paint() { tab(); cassette(); }
@@ -204,7 +209,7 @@ function film(f, from, plan) {
  if (dflt.getTime() < t0 + 10 * 60000) { dflt = new Date(t0 + 40 * 60000); dflt.setMinutes(dflt.getMinutes() < 30 ? 30 : 60, 0, 0); }
  var d0 = plan ? new Date(plan.at_ms) : dflt;
  var DR = { mode: plan ? plan.mode : "single", kind: plan ? plan.place_kind : "streaming", place: plan ? plan.place : null, day: day0(d0.getTime()), min: d0.getHours() * 60 + d0.getMinutes(),
-  remind: plan ? plan.remind_min : 15, cal: !plan, seats: plan ? plan.seats.slice() : [], places: [], busy: false };
+  reminds: plan ? leadsOf(plan) : myLeads(), cal: !plan, seats: plan ? plan.seats.slice() : [], places: [], busy: false };
  var box = el("div", "sw-win"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", f.title); box.setAttribute("data-tab", plan ? "when" : "where");
  box.innerHTML =
   '<button type="button" class="sw-close" aria-label="Close">' + IC.x + '</button>' +
@@ -286,7 +291,11 @@ function film(f, from, plan) {
   var tm = q(".sw-time");
   tr.appendChild(chip("sw-chip m", "Other", false, function () { tm.value = ("0" + Math.floor(DR.min / 60)).slice(-2) + ":" + ("0" + DR.min % 60).slice(-2); tm.style.pointerEvents = "auto"; try { if (tm.showPicker) tm.showPicker(); else { tm.focus(); tm.click(); } } catch (e) { tm.focus(); } tm.style.pointerEvents = ""; }));
   var rr = q(".sw-rem"); rr.innerHTML = "";
-  [[60, "1 hour before"], [15, "15 min before"], [0, "At start"]].forEach(function (r) { rr.appendChild(chip("sw-chip", r[1], DR.remind === r[0], function () { DR.remind = DR.remind === r[0] ? null : r[0]; draw(); })); });
+  var opts = DR.reminds.concat(myLeads()); [60, 15, 0].forEach(function (m) { if (opts.length < 5) opts.push(m); });
+  opts.filter(function (m, i) { return opts.indexOf(m) === i; }).sort(function (a, b) { return b - a; }).forEach(function (m) {
+   var lbl = leadSay(m); lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
+   rr.appendChild(chip("sw-chip", lbl, DR.reminds.indexOf(m) >= 0, function () { var i = DR.reminds.indexOf(m); if (i >= 0) DR.reminds.splice(i, 1); else if (DR.reminds.length < 4) DR.reminds.push(m); draw(); }));
+  });
   q(".sw-sw").setAttribute("aria-checked", DR.cal ? "true" : "false");
   sum();
   var on = dr.querySelector('[aria-pressed="true"]'); if (on && dr.scrollWidth > dr.clientWidth && (on.offsetLeft < dr.scrollLeft || on.offsetLeft + on.offsetWidth > dr.scrollLeft + dr.clientWidth)) dr.scrollLeft = on.offsetLeft - 24;
@@ -351,10 +360,10 @@ function film(f, from, plan) {
   if (DR.busy || problem()) { sum(); return; }
   DR.busy = true; sum();
   var body = { mode: DR.mode, place_kind: DR.kind, place: (DR.place || "").trim(), at_ms: at(), tz: zone() }, call;
-  if (plan) { if (DR.remind == null) body.remind_off = true; else body.remind_min = DR.remind; call = LV.api("/api/plans/" + plan.id, { json: body }); }
+  if (plan) { if (!DR.reminds.length) body.remind_off = true; else body.remind_mins = DR.reminds.slice(); call = LV.api("/api/plans/" + plan.id, { json: body }); }
   else {
    body.title = f.title; body.year = f.year || null; body.film_ref = f.ref || null; body.poster = f.poster || null; body.wide = f.wide || null; body.runtime_s = f.runtime_s || null;
-   body.remind_min = DR.remind; body.invite = DR.mode === "splice" ? held().map(function (s) { return s.viewer_name; }) : [];
+   body.remind_mins = DR.reminds.slice(); body.invite = DR.mode === "splice" ? held().map(function (s) { return s.viewer_name; }) : [];
    call = LV.api("/api/plans", { json: body });
   }
   call.then(function (d) {
@@ -392,11 +401,11 @@ function ticket(p, from, o) {
  function btn(cls, label, fn) { var b = el("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
  function fail(e) { msg.textContent = (e && e.message) || "That did not go through. Try again."; }
  if (!asked1) {
-  stub.appendChild(el("div", "", IC.bell + "<span>" + remindSay(p.remind_min) + "</span>"));
+  stub.appendChild(el("div", "", IC.bell + "<span>" + remindSay(leadsOf(p)) + "</span>"));
   var c = el("div", "", IC.cal + '<a target="_blank" rel="noopener noreferrer">Google Calendar</a>'); c.querySelector("a").href = p.calendar.google;
   if (!inApp()) { c.appendChild(el("i", "", "\u00b7")); c.appendChild(btn("", "Calendar file", function () { file(p).catch(fail); })); }
   stub.appendChild(c);
- } else stub.appendChild(el("div", "", IC.bell + "<span>Taking it sets a reminder 15 min before</span>"));
+ } else stub.appendChild(el("div", "", IC.bell + "<span>" + (myLeads().length ? "Taking it sets your " + (myLeads().length === 1 ? "reminder" : "reminders") : "Taking it sets no reminder") + "</span>"));
  if (host) {
   btns.appendChild(btn("sw-b2", "Change it", function () { film({ title: p.title, year: p.year, ref: p.film_ref, poster: p.poster, wide: p.wide, runtime_s: p.runtime_s }, lastFocus, p); }));
   btns.appendChild(btn("sw-b1", "Done", close));
@@ -406,7 +415,7 @@ function ticket(p, from, o) {
   box.appendChild(off);
  } else if (asked1) {
   btns.appendChild(btn("sw-b2", "Not this time", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: false } }).then(function () { drop(p.id); close(); }, fail); }));
-  btns.appendChild(btn("sw-b1", "Take the seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: true, remind_min: 15 } }).then(function (d) { upsert(d.plan); ticket(d.plan, lastFocus, { said: "You are in" }); }, fail); }));
+  btns.appendChild(btn("sw-b1", "Take the seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: true, remind_mins: myLeads() } }).then(function (d) { upsert(d.plan); ticket(d.plan, lastFocus, { said: "You are in" }); }, fail); }));
  } else {
   btns.appendChild(btn("sw-b2", "Give up my seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: false } }).then(function () { drop(p.id); close(); }, fail); }));
   btns.appendChild(btn("sw-b1", "Done", close));

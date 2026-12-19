@@ -149,7 +149,7 @@ Website sign-ins only. Nothing runs on a timer: reminders and the link from a bo
 | GET | /api/film-search?q=&region= | films by name, each with up to four places it plays (TMDB watch providers, JustWatch data); the local film notes without `TMDB_TOKEN` |
 | GET | /api/film-places?ref=&region= | one film: places to stream, rent and buy, an in-theatres hint, Cassetted and Spliced counts once there are 20 |
 | GET | /api/viewers/search?q= | viewers whose ViewerName starts with q (two letters or more); ViewerName and letter only |
-| POST | /api/plans | book a Watch: film, mode (single, splice), place_kind (streaming, theatre), place, at_ms, tz, remind_min (0, 15, 60 or none), invite (ViewerNames) |
+| POST | /api/plans | book a Watch: film, mode (single, splice), place_kind (streaming, theatre), place, at_ms, tz, remind_mins (up to four, minutes before; remind_min still read), invite (ViewerNames) |
 | GET | /api/plans | booked Watches this viewer hosts or holds a seat in, and what is due to be told |
 | POST | /api/plans/{id} | the host changes mode, place, time or reminder |
 | POST | /api/plans/{id}/cancel | the host calls it off |
@@ -158,4 +158,14 @@ Website sign-ins only. Nothing runs on a timer: reminders and the link from a bo
 | POST | /api/plans/seen | mark a reminder or a seat as seen |
 | GET | /api/plans/{id}/calendar.ics | the Watch as a calendar entry with its own alarm; the JSON also carries a Google Calendar link |
 
-A device ping answers with `plan_alerts` as well: a due reminder goes to every device, a seat goes to a phone only when the viewer turned alerts on.
+A device ping answers with `plan_alerts` as well (kinds `watch_due` with `lead_min`, `watch_invite`, `seat_answer`), each only while the viewer's switch for it is on.
+
+## Notifications (added Dec 19 2026, notify_api.py)
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | /api/me/notifications | every choice (remind, seat, seat_answer, introspect, reelview, splice), the reminder times in minutes, and what is always sent |
+| POST | /api/me/notifications | change any choice, or `times` (up to four, each up to 14 days before) |
+| POST | /api/me/notifications/asked | the one-time "Want a tap when the credits roll?" was answered: `{on}` |
+
+A device ping also answers with `notify_prefs`, `remind_times` and `watch_alerts` (`introspect_waiting`, once per Watch, only while that switch is on). `POST /api/me/notify` still works and moves both "ready" choices.

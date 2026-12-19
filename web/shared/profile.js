@@ -1,7 +1,7 @@
 /* Scenapse · Profile (Dec 8 2026). Opens from the viewer's own initial or photo in the bar (desktop) and from the
    name row in the three-dot sheet (phones and both apps). Only for a signed-in tab (ScenapseLive.signed).
    Photo (cropped here to a 320 px square, kept on the server), name and ViewerName, email (changed by a link sent to
-   the new address), the devices signed in (each can be signed out), taste and where they watch, REelVIEW alerts
+   the new address), the devices signed in (each can be signed out), taste and where they watch, the way to Notifications (shared/notify.js)
    (phones), the account page (password, data, consent, delete), "Open Scenapse on the web" (apps only) and Sign out.
    Server: GET/POST /api/me/profile, POST/DELETE /api/me/avatar, POST /api/me/email, POST /api/me/signins/signout,
    POST /api/me/taste, POST /api/me/notify, POST /api/me/web-link, POST /api/signout (backend/profile_api.py).
@@ -169,8 +169,7 @@ function build() {
    '<div id="pf-hx" hidden><p class="pf-h" role="heading" aria-level="3">Seen before</p>' +
    '<button class="pf-go" type="button" id="pf-hist" style="margin-top:0"><span id="pf-hn">The films you brought with you</span>' + IC.go + '</button></div>' +
 
-   '<div id="pf-al"' + (HAND || APP ? "" : " hidden") + '><p class="pf-h" role="heading" aria-level="3">REelVIEW alerts</p>' +
-   '<label class="pf-card pf-sw"><span><b>Tell me when a REelVIEW is ready</b><small>One alert on your phone, for your own Watches only.</small></span><input type="checkbox" id="pf-ntf" role="switch"></label></div>' +
+   '<button class="pf-go" type="button" id="pf-ntg" style="margin-top:28px"><span>Notifications</span>' + IC.go + '</button>' +
 
    '<p class="pf-h" role="heading" aria-level="3">Account</p>' +
    '<nav class="pf-card pf-links" aria-label="Account" id="pf-acc"></nav>' +
@@ -291,7 +290,7 @@ function save() {
    .then(function () { if (W.ScenapseOwn) W.ScenapseOwn.paint(); }, function () { say("pf-is", "Your taste didn't save. Check your connection and try again.", "bad"); });
  }, 450);
 }
-function fillAlerts() { var c = $("pf-ntf"); if (c) c.checked = !!(me() || {}).notify; }
+function fillAlerts() { var g = $("pf-ntg"); if (g) g.hidden = !W.ScenapseNotify; }
 function fillAccount() {
  var b = srv(), t = "";
  try { if (APP && APP.webToken) t = APP.webToken() || ""; } catch (e) {}
@@ -383,12 +382,9 @@ function wire() {
   }, function (er) { b.disabled = false; b.textContent = "Sign out"; say("pf-is", (er && er.message) || "Couldn't sign it out just now.", "bad"); });
  });
  /* alerts */
- var ntf = $("pf-ntf");
- if (ntf) ntf.addEventListener("change", function () {
-  var on = ntf.checked;
-  L.api("/api/me/notify", { json: { on: on } }).then(function (r) { var m = me(); if (m) m.notify = r && typeof r.notify === "boolean" ? r.notify : on; ntf.checked = !!(m ? m.notify : on); },
-   function () { ntf.checked = !on; });
- });
+ /* every notification has its switch on its own page (shared/notify.js) */
+ var ntg = $("pf-ntg");
+ if (ntg) { if (!W.ScenapseNotify) ntg.hidden = true; ntg.addEventListener("click", function () { if (W.ScenapseNotify) W.ScenapseNotify.open(); }); }
  /* the website, signed in, from the app */
  var web = $("pf-web");
  if (web) web.addEventListener("click", function () {

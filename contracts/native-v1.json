@@ -87,6 +87,110 @@
           ]
         }
       }
+    },
+    "2": {
+      "android": {
+        "WireRecorder": {
+          "events": [
+            "knock",
+            "knockEnd",
+            "link",
+            "status"
+          ],
+          "methods": [
+            "alertPermission",
+            "appInfo",
+            "armKnock",
+            "batteryStatus",
+            "bodySources",
+            "disarmKnock",
+            "forgetHeartRate",
+            "healthLog",
+            "knockLog",
+            "openBatterySettings",
+            "openExternal",
+            "postAlert",
+            "requestAlertPermission",
+            "requestBatteryExemption",
+            "scanHeartRate",
+            "scheduleAlerts",
+            "setArmed",
+            "setConsent",
+            "setHeartRate",
+            "shareHealthLog",
+            "shareKnockLog",
+            "signedOut",
+            "start",
+            "status",
+            "stop",
+            "takeLaunchLink"
+          ]
+        },
+        "WireSpeech": {
+          "events": [
+            "end",
+            "error",
+            "result"
+          ],
+          "methods": [
+            "abort",
+            "available",
+            "start",
+            "stop"
+          ]
+        }
+      },
+      "ios": {
+        "WireRecorder": {
+          "events": [
+            "knock",
+            "knockEnd",
+            "link",
+            "status"
+          ],
+          "methods": [
+            "alertPermission",
+            "appInfo",
+            "armKnock",
+            "batteryStatus",
+            "bodySources",
+            "disarmKnock",
+            "forgetHeartRate",
+            "knockLog",
+            "openBatterySettings",
+            "openExternal",
+            "openSettings",
+            "postAlert",
+            "requestAlertPermission",
+            "scanHeartRate",
+            "scheduleAlerts",
+            "setArmed",
+            "setConsent",
+            "setHeartRate",
+            "shareKnockLog",
+            "signOut",
+            "signedOut",
+            "start",
+            "status",
+            "stop",
+            "takeLaunchLink",
+            "watchStatus"
+          ]
+        },
+        "WireSpeech": {
+          "events": [
+            "end",
+            "error",
+            "result"
+          ],
+          "methods": [
+            "abort",
+            "available",
+            "start",
+            "stop"
+          ]
+        }
+      }
     }
   }
 }

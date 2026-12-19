@@ -11,6 +11,7 @@ Every Scenapse word in one line, with the decision that set it. Use the words ex
 | Beat | The smallest place in a film where something lands. | [VOC-02](decisions/VOC.md) |
 | Before you watch | The Booth's pencil call: a pencilled Reel of what tends to hold you, made before a Watch. | [AI-20](decisions/AI.md), [APP-17](decisions/APP.md) |
 | Booked Watch | A Watch with a film, a place, a day and a time set ahead, made from the "I want to watch" line. Its ticket hangs from Ready to WIRE. | [APP-20](decisions/APP.md) |
+| Introspect waiting | The one notification sent when a Watch ends and nothing was said yet. Off until the viewer asks for it; never repeated. | [APP-21](decisions/APP.md) |
 | Booth | The tab that talks to Scenapse about your Rack: Ask your Rack, CritAIque, Mixtapes, Before you watch. | [VOC-09](decisions/VOC.md), [APP-17](decisions/APP.md) |
 | Cassette | One Viewer's single Watch, drawn as a 3D cassette with a letter of WIRE on each face. Never a Splice. | [VOC-05](decisions/VOC.md), [CAS-02](decisions/CAS.md) |
 | CritAIque | Asking the Booth about your Rack. | [VOC-13](decisions/VOC.md) |
