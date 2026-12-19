@@ -64,12 +64,14 @@
       li.appendChild(f)}
     function sync(){var b2=src.querySelector("b"),live=src.classList.contains("wwlive");title.textContent=(live||own)&&b2?b2.textContent:"Ready to WIRE";w.classList.toggle("live",live);
       if(!own)return;var all=true;
-      rows.forEach(function(r,i){var ok=okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=k!=="watch"&&!ok,li=ul&&ul.children[i];if(need)all=false;
-        if(devs[i]){devs[i].classList.toggle("ap-off",!ok&&!need);devs[i].classList.toggle("ap-need",need)}
+      var waiting=false;
+      rows.forEach(function(r,i){var un=r.getAttribute("data-ok")==="?",ok=!un&&okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=!un&&k!=="watch"&&!ok,li=ul&&ul.children[i];if(need)all=false;if(un)waiting=true;
+        /* lit = connected to this account (filled disc); a green dot = it checked in within the last 90 s; ringed amber = missing */
+        if(devs[i]){devs[i].classList.toggle("ap-on",ok);devs[i].classList.toggle("ap-live",ok&&r.getAttribute("data-live")==="1");devs[i].classList.toggle("ap-off",!ok&&!need&&!un);devs[i].classList.toggle("ap-need",need)}
         if(!li)return;var n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
         txt(li.querySelector(".ap-nm b"),n?n.textContent:"");txt(li.querySelector(".ap-nm small"),m?m.textContent:"");txt(li.querySelector("em"),st?st.textContent:"");
         li.classList.toggle("ap-need",need);li.classList.toggle("ap-opt",!ok&&!need);fix(li,k,need)});
-      w.classList.toggle("ap-unset",!all&&!live)}
+      w.classList.toggle("ap-unset",!all&&!live);w.classList.toggle("ap-wait",waiting&&!live)}
     sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,subtree:true,characterData:true});
     function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false")}
     head.addEventListener("click",function(){set(!w.classList.contains("on"))});
