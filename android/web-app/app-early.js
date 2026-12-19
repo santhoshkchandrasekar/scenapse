@@ -132,6 +132,9 @@
   };
   // A phone signed in to a different server (or signed out) must not reuse an old web token.
   var have = get(KEY), haveSrv = get(SKEY), exp = +get(XKEY) || 0;
+  // Cold start (Dec 12): name the server at once, before the page scripts run. shared/live.js keys its saved Rack by
+  // this server; without it the first page drew the samples, then reloaded itself once the sign-in arrived.
+  if (A.token && server && !haveSrv) { try { sessionStorage.setItem(SKEY, server); } catch (e) {} }
   if (!A.token) put("");
   else if (!have || haveSrv !== server || (exp && exp - Date.now() < 5 * 60000)) refresh(true);
   else put(have, exp);   // a page load inside the same app run: keep it, re-arm the timer
