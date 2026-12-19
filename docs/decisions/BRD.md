@@ -37,6 +37,12 @@ His words: the Lights Off surface colour "looks AI", and "the black shouldn't be
 - Brand velvet #7A1422 stays an accent in both modes; Lights On is untouched.
 - Rejected, each seen on the real screens: pure black ground (most apps avoid it); full brand velvet cards (compete with red cassettes and buttons); Oxblood #420910 (turned brown); Garnet #5C010F ("too bright") and its darker steps; Bordeaux, Black cherry, Theatre maroon; a lit rim on the cards ("Nap"); a deeper velvet ground #1E0204 (cards sink into it).
 
+### BRD-18 · No dividing lines, no borders on containers and cards `TAKEN` · 2026-12-19 · Santhosh
+His words: "i dont want to see dividing lines anywhere, they are so bad", and "no borders for containers and cards". Both modes.
+- Rows in a list are set apart by spacing; a card or sheet is set apart from the ground by its tone alone.
+- Gone: row and section rules, the header underline, rings on cards, sheets, pills and the tab bar, the dashed empty CritAIque slot (now a quiet filled card).
+- Kept: outlines that make a control (chips, ghost buttons, inputs), edges that belong to a drawn object (cassette spines, the deck, the phone), ticket perforations, link underlines.
+
 ## Type
 
 ### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh
