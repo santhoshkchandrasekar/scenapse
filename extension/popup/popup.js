@@ -77,8 +77,11 @@ async function status() {
   $("lt").className = "lt " + cls; $("rT").textContent = t;
   var pOn = p.state === "ready", wOn = w.state === "ready", eOn = e.state === "ready";
   $("hdevs").innerHTML = '<i class="hdev">' + IC.browser + '</i><i class="hdev' + (pOn ? "" : " no") + '">' + IC.phone + '</i><i class="hdev' + (wOn ? "" : " no") + '">' + IC.watch + "</i>" + (eOn ? '<i class="hdev">' + IC.buds + "</i>" : "");
+  // this browser first under its own heading, the other gadgets under theirs ("Pinned", Santhosh, Dec 19 2026; as on the website)
   $("devs").innerHTML =
-    row(IC.browser, "Browser extension", "Chrome, this computer", "", "Connected") +
+    '<li class="wsec">This browser</li>' +
+    row(IC.browser, "Browser extension", hereName(), "", "Connected") +
+    '<li class="wsec wsec2">Your other gadgets</li>' +
     row(IC.phone, "Phone app", p.recording ? "Recording in your pocket" : pOn ? (p.online ? "Signed in, in reach" : "Not seen lately") : "Get Scenapse on your phone", p.recording ? "rec" : pOn ? (p.online ? "" : "wait") : "no", p.recording ? "Recording" : pOn ? (p.online ? "Connected" : "Away") : "Not set up") +
     row(IC.watch, "Smartwatch", "Optional, adds pulse", wOn ? "" : "no", wOn ? "Paired" : w.state === "skipped" ? "Skipped" : "Not paired") +
     row(IC.buds, "Earbuds", "Optional, for a single Watch", eOn ? "" : "no", eOn ? "Paired" : "Not paired");
@@ -99,6 +102,8 @@ function alerts(list) {
     b.onclick = function () { bg("openSite", { path: b.dataset.p }); /* the page it opens clears the alert */ window.close(); };
   });
 }
+// the name the website shows for this browser's row (background.js label(), sent with the sign-in)
+function hereName() { var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; return "Chrome on " + (/win/i.test(p) ? "Windows" : /mac/i.test(p) ? "Mac" : /cros/i.test(p) ? "ChromeOS" : /linux/i.test(p) ? "Linux" : "computer"); }
 function row(ic, name, sub, cls, st) { return '<li><i class="ic">' + ic + '</i><span class="nm"><b>' + esc(name) + "</b><small>" + esc(sub) + '</small></span><em class="' + cls + '">' + esc(st) + "</em></li>"; }
 $("ready").onclick = function () { var on = !$("wire").classList.contains("on"); $("wire").classList.toggle("on", on); $("ready").setAttribute("aria-expanded", on); };
 
