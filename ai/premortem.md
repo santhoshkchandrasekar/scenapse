@@ -9,5 +9,5 @@ Verdict: proceed with fixes. Resolutions are in Scenapse-AI-Core-Design.md.
 5. The Film Reader cannot see dialogue-free scenes; Bollywood SDH cues are sparse; cut mismatches shift times. Fix: hand-mapped libraries for the demo films; report the Film Reader's boundary score as its own result.
 6. Too much for 3 weeks; evaluation needs 10+ viewers; Tears of Steel too short. Fix: freeze scope, recruit 10 classmates now for 30-minute feature clips, claim only the eval actually run.
 7. Demo latency 40 to 100 s; preview models. Fix: pre-run cached Reelview for the demo; pin model ids in week 1.
-8. Heart-rate privacy: raw bpm sent to models; Harini's data at Google. Fix: send relative strength only; written consent or anonymise; consent screen and deletes in week 1; confirm paid-tier data terms.
+8. Heart-rate privacy: raw bpm sent to models; the viewer's data at Google. Fix: send relative strength only; written consent or anonymise; consent screen and deletes in week 1; confirm paid-tier data terms.
 9. Recognition test can pass with bland Views. Fix: headline metrics are "Did you know this" and "Sounds like me".

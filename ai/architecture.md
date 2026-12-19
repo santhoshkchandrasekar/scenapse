@@ -576,11 +576,11 @@ Fixed interfaces agreed on day 1 so all three can work in parallel: `body_engine
 
 ### Week 1: end to end on Rock On with stubs
 
-Goal by Friday: one button produces a Reelview JSON for Harini's Rock On Watch, all fake where needed, and the UI draws it.
+Goal by Friday: one button produces a Reelview JSON for the viewer's Rock On Watch, all fake where needed, and the UI draws it.
 
 | Who | Build | Fake or stub |
 |---|---|---|
-| B | Import script: Harini's phone CSV + watch HR into a Watch; synthetic clock events (start at film 46:13 at 9:50:00 PM, end 1:39:48) | Clock is synthetic, documented as such |
+| B | Import script: the viewer's phone CSV + watch HR into a Watch; synthetic clock events (start at film 46:13 at 9:50:00 PM, end 1:39:48) | Clock is synthetic, documented as such |
 | B | New tables, `GET /cassette` at 0.3, `GET /reelview` | |
 | A | Film Library JSON for Rock On hand-converted from the 24-scene map | Film Reader stubbed by the hand map |
 | A | `after_watch` graph skeleton with Q1, `interrupt()`, fixed Q2 to Q3 text, Writer on Opus 5.5, code gate C1 to C10 | Interviewer = fixed questions; Checker = code only |
@@ -593,7 +593,7 @@ Goal by Friday: one button produces a Reelview JSON for Harini's Rock On Watch, 
 |---|---|
 | A | Film Reader on the Rock On SDH file (the opensubtitles Netflix-timed file used for the scene map); boundary score against the hand map. Also Tears of Steel (12 min, already mapped) as the fast test film |
 | A | Interviewer agent with stopping rules; Checker on GPT 6.2 Sol; rewrite loop capped at 2 |
-| A | Writer A/B: Opus 5.5 vs Fable 5.2 on the same Rock On input, blind-rated by the team and Harini (about $1 total) |
+| A | Writer A/B: Opus 5.5 vs Fable 5.2 on the same Rock On input, blind-rated by the team and the viewer (about $1 total) |
 | B | Library build endpoint, introspect endpoints, `agent_runs` logging with cost, flush-on-end change on the phone page |
 | C | Unwind (film to arc to scene Views over Reel spans), zoom lines, size and colour, polling states |
 | All | Swap in the scientist's engine and formula as they land |
@@ -601,7 +601,7 @@ Goal by Friday: one button produces a Reelview JSON for Harini's Rock On Watch, 
 ### Week 3: real Watches, metrics, demo
 
 - Two or three fresh live Watches by the team (Tears of Steel, plus one feature with an SDH file), end to end through the browser.
-- Real Introspect with Harini on Rock On if she agrees (she has not been shown the burst times, so the Introspect is still fair); otherwise replay her Nov 25 answers, labelled as replayed.
+- Real Introspect with the viewer on Rock On if they agree (they have not been shown the burst times, so the Introspect is still fair); otherwise replay their Nov 25 answers, labelled as replayed.
 - Metrics for the presentation: latency to Q1 (target under 5 s), evidence coverage (100% by construction), code-gate and Checker catch counts, scene boundary accuracy of the Film Reader, viewer ratings per View ("sounds like something I'd say", "told me something I hadn't said").
 - Record a fallback demo video of the full loop.
 

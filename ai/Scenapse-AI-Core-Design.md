@@ -211,7 +211,7 @@ Full schemas: `architecture.md`, sections 3 and 4. Where it still uses the old f
 
 - **Evidence on every View.** Every View points to body event ids, scene ids and quote spans. Every quoted word is checked verbatim. No evidence, no View.
 - **Code gate rules:** banned words and forms (labels, clinical words, scores, advice, em dashes, the word "moments"), anticipation only with a cue, no confounded event called a reaction, 2 to 6 words, zoom under 30 words a line.
-- **Privacy:** raw sensor data and names never leave our server. Models get event kinds, scenes, relative strengths and the viewer's answers. Paid API tiers only. Consent screen before the first Watch, built in week 1. **Harini's Rock On data needs her written consent before it's shown at Google, or it gets anonymised.**
+- **Privacy:** raw sensor data and names never leave our server. Models get event kinds, scenes, relative strengths and the viewer's answers. Paid API tiers only. Consent screen before the first Watch, built in week 1. **The viewer's Rock On data needs their written consent before it's shown at Google, or it gets anonymised.**
 - **Cost:** about $0.45 per Watch ($0.69 if Fable wins the writing test), about $0.50 per film. Around $15 at course scale.
 - **Speed:** Q1 in under 3 s. The Reelview takes 40 to 100 s after the last answer. **For the demo, show a pre-run Reelview and run the live one as a bonus.**
 
@@ -240,7 +240,7 @@ Suggested owners: AI pipeline, backend and data, frontend. Harrish holds the Mac
 
 1. **Can a View be body-only (blush)?** Recommended: yes, with its Spoken side taken from the film's own words, and at most one blush View in the first look.
 2. **Is a watch required?** Recommended: no. Phone-only gave the same three Rock On Views; the watch deepens the zoom.
-3. **Harini's data at Google:** her consent, or anonymised as "Viewer A"?
+3. **The viewer's data at Google:** their consent, or anonymised as "Viewer A"?
 
 ## 16. Files
 
