@@ -4,38 +4,38 @@ What shipped when, newest first. Times are US Eastern. What each number means, a
 
 ## The numbers in one minute
 
-| Number | Example | Means | Live (last confirmed 2026-12-12) |
+| Number | Example | Means | Live on 2026-12-19 |
 |---|---|---|---|
-| Site seq | seq 136 | Website build; raised with every handed-over UI change. The phone apps run the same screens. | seq 136 |
-| Extension | 0.3.17 | Chrome extension version | 0.3.17 |
-| Android app | 1.0 (2026121306) | Product version plus the build's date and hour (UTC), never below the last release ([OPS-17](decisions/OPS.md)) | 2026121006, built on the laptop on 2026-12-10 |
+| Site seq | seq 141 | Website build; raised with every handed-over UI change. The phone apps run the same screens. | seq 141 |
+| Extension | 0.3.22 | Chrome extension version | 0.3.22 |
+| Android app | 1.0 (2026121306) | Product version plus the build's date and hour (UTC), never below the last release ([OPS-17](decisions/OPS.md)) | 2026121006, built on the laptop on 2026-12-10; CI builds start once the signing key is in the repository ([OPS-19](decisions/OPS.md)) |
 | iPhone app | 1.0 (2026121306) | Product version plus a date-hour build number | built on the Mac, not in a store |
-| Host release | v27 | One per deploy on Fly.io | v27 |
-| Product | 1.0 | One line for the whole product, from the file `VERSION` (arrives with the versions round) | not yet |
+| Host release | v40 | One per deploy on Fly.io | v40 |
+| Product | 1.0 | One line for the whole product, from the file `VERSION` | 1.0 |
 
 ## Waiting to ship
 
-Prepared and queued, not on `main` as of 2026-12-14. Each needs the owner's typed word ([OPS-05](decisions/OPS.md)).
-
-Approved, waiting for the push:
-
-- Touch icon: the cut-out cassette for home-screen shortcuts.
-- Android Rack fix.
-- Extension 0.3.18: never alters a non-streaming site ([EXT-01](decisions/EXT.md)). Approved 2026-12-12.
-- Site seq 137: Rack fixes from a real Android phone (long names, the CritAIque key on its own line, no double load after a delete, cleaned file-style names). With it, the version line: `VERSION` 1.0, `GET /api/version`, one version line in Profile and the popup, extension 0.3.19 ([OPS-16](decisions/OPS.md)). Approved 2026-12-13.
-- Site seq 138: Ready to WIRE says "Checking gadgets" until the account has loaded, instead of flashing a wrong state on a cold start; every page carries the current build meta. Approved 2026-12-14.
-
-Waiting for the owner's word:
-
-- Bug sweep: cold-start and account-state fixes in the apps, the extension and the backend (sign-out clears the last account's Rack, one device row per install, a phone signed out elsewhere goes back to sign-in). Extension 0.3.20.
-- Site seq 139: the site half of the bug sweep, plus two reload fixes (a read cut off during a reload no longer loads the page twice after a delete; a hidden tab no longer reloads itself).
-- Versions audit: per-Watch versions ([OPS-18](decisions/OPS.md)), date-hour Android codes ([OPS-17](decisions/OPS.md)), the Android signing check ([OPS-19](decisions/OPS.md)), a live check after every deploy, `no-cache` pages and scripts, an update link in the popup. Extension 0.3.21.
-- These decision map docs.
+Prepared and tested, not on `main`: nothing as of 2026-12-19. Each round needs the owner's typed word ([OPS-05](decisions/OPS.md)).
 
 ## Merged to main
 
 | PR | Merged | What shipped | Host |
 |---|---|---|---|
+| 41 | 2026-12-19 11:51 | The AI job queue test keeps the worker out, so it no longer fails at random (test only) | v40 |
+| 40 | 2026-12-19 10:54 | Seq 141: an open View on phones ([CAS-21](decisions/CAS.md)); on phones the count is the Rack filter ([APP-19](decisions/APP.md)); posters on Splice tabs and shell colours read from each poster in code ([CAS-01](decisions/CAS.md)) | v39 |
+| 39 | 2026-12-19 10:29 | Seq 140: Ready to WIRE puts the device you are on first ([UI-27](decisions/UI.md)); extension 0.3.22 | v38 |
+| 38 | 2026-12-19 02:26 | Title retry: a film name with a spaced dash is searched again with a colon ([EXT-07](decisions/EXT.md)) | v37 |
+| 37 | 2026-12-19 02:16 | AI design notes: wording | none (docs only) |
+| 36 | 2026-12-19 01:54 | MLOps: provenance on every AI output, a trace per model call, an AI section on /ops, the weekly AI regression and the second-reader agreement check in CI (paid, capped, off until the AI keys are added) | v36 |
+| 35 | 2026-12-19 01:43 | Decision map docs (this folder) | none (docs only) |
+| 34 | 2026-12-19 01:31 | Versions audit: per-Watch versions, date-hour Android codes, the Android signing check, a live check after every deploy, `no-cache` pages and scripts; extension 0.3.21 | v35 |
+| 33 | 2026-12-19 01:18 | Seq 139: the site half of the bug sweep, plus two reload fixes | v34 |
+| 32 | 2026-12-19 01:08 | Bug sweep: cold-start and account-state fixes in the apps, the extension and the backend; extension 0.3.20 | v33 |
+| 31 | 2026-12-19 00:56 | Seq 138: Ready to WIRE waits for the account; build meta on every page | v32 |
+| 30 | 2026-12-19 00:45 | Seq 137: Rack fixes from a real Android phone. The version line: `VERSION` 1.0, `GET /api/version`, one line in Profile and the popup; extension 0.3.19 | v31 |
+| 29 | 2026-12-19 00:33 | Extension 0.3.18: never alters a non-streaming site | v30 |
+| 28 | 2026-12-19 00:21 | Android Rack fix | v29 |
+| 27 | 2026-12-19 00:08 | Touch icon: the cut-out cassette for home-screen shortcuts | v28 |
 | 26 | 2026-12-12 19:02 | Seqs 133 to 136: Introspect waves, Remove from my Rack, the "left this Splice" note. Delete, hide, leave and poster routes with no AI cost. Extension 0.3.16 and 0.3.17. Cut-out cassette icons and link card. | v27 |
 | 25 | 2026-12-11 23:34 | Android status bar, README "How we used AI", legal pages, REelVIEW selector | v26 |
 | 24 | 2026-12-11 23:17 | Seq 132; extension 0.3.14 and 0.3.15 | v25 |
@@ -83,9 +83,11 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 123 to 127 | Clean addresses |
 | 131 | Key and chip colours from measured app conventions |
 | 133 to 136 | No-AI delete and leave, Introspect waves, Remove from my Rack |
-| 137 | Rack fixes (approved, waiting to ship) |
-| 138 | Ready to WIRE waits for the account; build meta on every page (approved, waiting to ship) |
-| 139 | Site half of the bug sweep (waiting to ship) |
+| 137 | Rack fixes from a real Android phone |
+| 138 | Ready to WIRE waits for the account; build meta on every page |
+| 139 | Site half of the bug sweep |
+| 140 | Ready to WIRE puts the device you are on first |
+| 141 | An open View on phones; the count as the Rack filter on phones; posters on Splice tabs; shell colours read from posters |
 
 ## Extension
 
@@ -109,10 +111,11 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 0.3.15 | 2026-12-11 | Film leader drawn above modal viewers |
 | 0.3.16 | 2026-12-12 | Media file names cleaned into titles |
 | 0.3.17 | 2026-12-12 | Cut-out cassette icons and link card |
-| 0.3.18 | waiting | Never alters a non-streaming site |
-| 0.3.19 | waiting | Version line in the popup |
-| 0.3.20 | waiting | One device row per browser install, kept across sign-outs (bug sweep) |
-| 0.3.21 | waiting | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
+| 0.3.18 | 2026-12-19 | Never alters a non-streaming site |
+| 0.3.19 | 2026-12-19 | Version line in the popup |
+| 0.3.20 | 2026-12-19 | One device row per browser install, kept across sign-outs (bug sweep) |
+| 0.3.21 | 2026-12-19 | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
+| 0.3.22 | 2026-12-19 | "This browser" first in the popup; says hello to Scenapse's own pages so their Ready to WIRE can put this browser first |
 
 ## Apps
 
@@ -122,7 +125,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 2026-12-07 | Welcome screen; live screen updates; opt-in local alerts when a REelVIEW is ready |
 | 2026-12-10 | "Update available" on Android and iPhone; live screen updates on iPhone; the whole iOS app in the repository (PR 21) |
 | 2026-12-11 | iOS live-update test marker (remove after the real-device check) |
-| waiting | "Version 1.0 (build)" in Profile; Android builds numbered by date and hour; each ping carries the app's and the Wear OS watch's version; cold-start and sign-out fixes (bug sweep) |
+| 2026-12-19 | "Version 1.0 (build)" in Profile; Android builds numbered by date and hour; each ping carries the app's and the Wear OS watch's version; cold-start and sign-out fixes (bug sweep). The native parts reach phones with the next Android APK, which CI builds once the signing key is in the repository. Not yet tried on a real phone. |
 
 ## Before the repository
 
@@ -138,4 +141,4 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 2026-12-06 | V2, then V3; extension 0.2; Android and iPhone apps |
 | 2026-12-07 | Repository created; first deploy on Fly.io |
 | 2026-12-12 | Course project submitted; seq 136 live |
-| 2026-12-13 | Decision map (this folder) |
+| 2026-12-13 | Decision map (this folder; on `main` 2026-12-19) |

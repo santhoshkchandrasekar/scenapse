@@ -10,7 +10,7 @@ builds and ships the part whose folder changed.
 | `extension/` | Chrome extension (MV3) | `extension.yml` | Packs it and sends it to the Chrome Web Store, which updates installed copies. |
 | `android/` | Android app + Wear OS module | `android.yml` | Builds a signed APK that installs over the old one. Only needed for native changes. |
 | `ios/` | iPhone app + Apple Watch app | `ios.yml` | Compiles to catch errors. Installing still happens on the Mac (see docs/UPDATES.md). |
-| `ai/` | Agents, prompts, evals | `ai.yml` | Checks the code loads. Model runs start by hand. |
+| `ai/` | Agents, prompts, evals | `ai.yml` | Checks the code loads and runs the offline tests. A capped weekly regression runs once the AI keys are added; other model runs start by hand. |
 
 Also here:
 

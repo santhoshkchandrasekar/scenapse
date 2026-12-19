@@ -5,7 +5,7 @@ The Chrome extension (MV3) detects the film, holds it while the Watch arms, keep
 Status words: `TAKEN` decided and in force · `RULE` standing constraint · `REJECTED` deliberately not done · `SUPERSEDED` replaced (see link) · `PARKED` maybe later · `OPEN` waiting on a decision · `LESSON` learned the hard way.
 
 ### EXT-01 · The extension never alters a non-streaming site `RULE` · 2026-12-12 · Santhosh
-"It shouldn't break anything, because that is one of the worst user experiences ever." Act only when the tab's own page is an enabled streaming site; never act inside embeds on other sites; whole-domain "Add site" refuses shared hosting (github.io, fly.dev and similar); the page bridge runs only on the Scenapse site.
+"It shouldn't break anything, because that is one of the worst user experiences ever." Act only when the tab's own page is an enabled streaming site; never act inside embeds on other sites; whole-domain "Add site" refuses shared hosting (github.io, fly.dev and similar); the page bridge, and the hello that tells Scenapse's own pages which browser they are on (0.3.22, [UI-27](UI.md)), run only on the Scenapse site.
 - Why: two leaks found in 0.3.17 (whole-domain Add site on shared hosting; the film script running inside YouTube embeds on any page, which paused videos and drew its card). Fixed in 0.3.18.
 
 ### EXT-02 · Hold the film and ask, don't auto-start `TAKEN` · 2026-12-06 · Santhosh
@@ -26,6 +26,7 @@ Also: next episode is taken from the ended card; the title comes from the top fr
 
 ### EXT-07 · Real film names `TAKEN` · 2026-12-08
 Page title before og:title; strip "Full Movie", "Online", "- Watch ... on X", media file names and codec tags. A crowd table maps a service's id to a name once any page has shown it; site-name-only titles wait for a name.
+- 2026-12-19: the film finder searches a title again with a spaced dash read as a colon ("Caminandes - Gran Dillama" is listed as "Caminandes: Gran Dillama"). Live since PR 38; the live match is not checked yet.
 - `OPEN` The first viewer of a new title sees "This film" until the player shows its name.
 
 ### EXT-08 · Watch ends `TAKEN` · 2026-12-07
