@@ -38,6 +38,16 @@ function css() {
  D.head.appendChild(s);
 }
 function L() { return W.ScenapseLive; }
+/* after a delete, a take-out or a leave the page reloads. The saved Rack is read again first, so the reloaded page
+   draws it as it is now and does not load a second time to correct itself. stale(l) says a read still shows the old
+   state (it began before the change): then one more read. Four seconds at most, then it reloads anyway. */
+function fresh(stale) {
+ var l = L(), done = false, go = function () { if (done) return; done = true; location.reload(); };
+ setTimeout(go, 4000);
+ if (!l || !l.refresh) return go();
+ var n = 0, read = function () { return Promise.resolve(l.refresh()).then(function () { if (stale && stale(l) && ++n < 3) return read(); }); };
+ read().then(go, go);
+}
 function rec(id) { var l = L(); try { return l && l.rec && /^lw\d+$/.test(id || "") ? l.rec(id) : null; } catch (e) { return null; } }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -100,14 +110,15 @@ function room(acts) {
      title: "Take this cassette out?",
      text: what + "Remove from my Rack: it leaves your Rack only, and your Reel stays on the Splice. Delete everywhere: it is erased for good, you come off the Splice, and the others see that you left.",
      no: "Keep it", yes: "Delete everywhere", doing: "Deleting", run: del,
-     alt: { yes: "Remove from my Rack", doing: "Removing", run: function () { return L().api("/api/watches/" + r.live.watch + "/hide", { json: {} }); } },
-     done: function () { location.reload(); }
+     alt: { yes: "Remove from my Rack", doing: "Removing", run: function () { return L().api("/api/watches/" + r.live.watch + "/hide", { json: {} }); },
+      done: function () { fresh(function (l) { var x = l.rec(r.id); return !!(x && !x.live.hid); }); } },
+     done: function () { fresh(function (l) { return !!l.rec(r.id); }); }
     });
     else ask({
      title: "Delete this cassette?",
      text: what + "Its Reel, your Introspect and its REelVIEW go for good.",
      no: "Keep it", yes: "Delete", doing: "Deleting", run: del,
-     done: function () { location.reload(); }
+     done: function () { fresh(function (l) { return !!l.rec(r.id); }); }
     });
    });
   }
@@ -125,7 +136,7 @@ function leave(r) {
   text: "Your Reel and your words come off the joined reel. The others keep the Splice, without the Syncs and Asyncs that name you, and they see that you left. Your own cassette of " + r.t + " stays in your Rack.",
   no: "Stay", yes: "Leave", doing: "Leaving",
   run: function () { return L().api("/api/splices/" + r.live.splice + "/leave", { json: {} }); },
-  done: function () { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} location.reload(); }
+  done: function () { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} fresh(function (l) { var x = l.rec(r.id); return !!(x && x.live.splice); }); }
  });
 }
 function spliceOf(a) {
