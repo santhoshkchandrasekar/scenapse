@@ -275,3 +275,25 @@ def test_media_file_names_become_film_titles():
     assert c("File:Sintel (2010) 720p h264.ogv") == ("Sintel", 2010, "film")
     assert c("File:Big_Buck_Bunny_4K.webm")[0] == "Big Buck Bunny"
     assert c("Dune: Part Two | Netflix")[0] == "Dune: Part Two"
+
+
+def test_catalogue_search_retries_a_dash_as_a_colon(monkeypatch):
+    import film_finder
+    assert film_finder.title_tries("Tears of Steel") == ["Tears of Steel"]
+    assert film_finder.title_tries("Caminandes - Gran Dillama") == ["Caminandes - Gran Dillama", "Caminandes: Gran Dillama"]
+    asked, saved = [], {}
+
+    def fake_http(url, headers=None, data=None, timeout=12):
+        if "/search/movie" in url:
+            q = film_finder.urllib.parse.parse_qs(url.split("?", 1)[1])["query"][0]
+            asked.append(q)
+            return {"results": [{"id": 7}] if ":" in q else []}
+        return {"id": 7, "title": "Caminandes: Gran Dillama", "release_date": "2013-11-22", "runtime": 3}
+
+    monkeypatch.setenv("TMDB_TOKEN", "t")
+    monkeypatch.delenv("OPENSUBTITLES_KEY", raising=False)
+    monkeypatch.setattr(film_finder, "_http", fake_http)
+    monkeypatch.setattr(film_finder, "_save", lambda key, **cols: saved.update(cols))
+    film_finder._work("k", "Caminandes - Gran Dillama", None, "film", 150, None)
+    assert asked == ["Caminandes - Gran Dillama", "Caminandes: Gran Dillama"]
+    assert saved.get("tmdb_id") == 7 and saved.get("title") == "Caminandes: Gran Dillama"
