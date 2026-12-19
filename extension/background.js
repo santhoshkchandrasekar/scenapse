@@ -297,13 +297,15 @@ var handlers = {
   top: async function (m, sender) { return topOf(sender) || {}; },
 
   siteFor: async function (m, sender) {
-    var c = await cfg(), u = new URL(m.url), all = SITES.concat(c.custom);
-    var hit = all.find(function (s) {
-      return c.sites.indexOf(s.id) >= 0 && s.matches.some(function (p) {
-        var host = p.split("://")[1].split("/")[0];
-        return host === "*" || (host.indexOf("*.") === 0 ? (u.hostname === host.slice(2) || u.hostname.endsWith(host.slice(1))) : u.hostname === host);
-      });
-    });
+    // The film script only wakes up when the TAB is on a switched-on streaming site. A script in a frame
+    // (a YouTube embed on a blog, a player on a sibling host) stays asleep unless the page around it is one
+    // of those sites too, so no other website is ever touched.
+    var c = await cfg(), all = SITES.concat(c.custom), on = all.filter(function (s) { return c.sites.indexOf(s.id) >= 0; });
+    var here = null, top = null;
+    try { here = new URL(m.url).hostname; } catch (e) {}
+    try { top = new URL(sender && sender.tab && sender.tab.url ? sender.tab.url : m.url).hostname; } catch (e) {}
+    var hit = here && top ? on.find(function (s) { return hostMatches(here, s.matches) && hostMatches(top, s.matches); }) : null;
+    if (!hit && here && top && sender && sender.frameId) hit = on.find(function (s) { return hostMatches(top, s.matches); }) && on.find(function (s) { return hostMatches(here, s.matches); }) || null;
     return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
   },
 
@@ -386,9 +388,21 @@ chrome.alarms.onAlarm.addListener(async function (a) {
   flush();
   var s = await sess(); if (s.live && Date.now() - s.offsetAt > 10 * 60 * 1000) syncClock();
 });
-chrome.runtime.onStartup.addListener(function () { badge(); syncScripts(); });
+// Before 0.3.18, "Add this site" on shared hosting switched on the whole hosting service ("*.github.io",
+// "*.vercel.app"): every site hosted there got the film script. Those entries are taken off; the viewer can
+// add the one host again from the popup, and now it is that host alone.
+async function narrowSites() {
+  var c = await cfg(), bad = c.custom.filter(function (x) {
+    return (x.matches || []).some(function (p) { var h = p.split("://")[1].split("/")[0]; return h === "*" || (h.indexOf("*.") === 0 && sharedHost(h.slice(2))); });
+  });
+  if (!bad.length) return;
+  var ids = bad.map(function (x) { return x.id; });
+  await chrome.storage.local.set({ custom: c.custom.filter(function (x) { return ids.indexOf(x.id) < 0; }), sites: c.sites.filter(function (x) { return ids.indexOf(x) < 0; }) });
+  for (var i = 0; i < bad.length; i++) { try { await chrome.permissions.remove({ origins: bad[i].matches }); } catch (e) {} }
+}
+chrome.runtime.onStartup.addListener(function () { badge(); narrowSites().then(syncScripts, syncScripts); });
 chrome.runtime.onInstalled.addListener(function (d) {
-  badge(); syncScripts();
+  badge(); narrowSites().then(syncScripts, syncScripts);
   // first run: ask "sign in or create an account" in a tab, the same screen the toolbar button shows
   if (d.reason === "install") chrome.tabs.create({ url: "popup/popup.html?welcome=1" });
   // 0.3.2 moved the default from a local server to the hosted one. A copy still on the old default

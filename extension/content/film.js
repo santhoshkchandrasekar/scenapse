@@ -1,4 +1,6 @@
 // Scenapse film script. Runs only on the streaming sites the viewer switched on in the popup.
+// Until the background confirms that this tab IS one of those sites, it changes nothing on the page:
+// no elements, no styles, no fonts, no timers that touch the DOM, no pausing of any video.
 // It reads the player's own state (position, paused, speed, volume), the page's title and, when the viewer
 // has subtitles on, the subtitle lines with their film time (the film's own words, which map its scenes).
 // It never reads the picture, the sound, or anything the viewer types or says.
@@ -700,7 +702,10 @@
     SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
     // Came back to a film whose Watch is still open: carry on, no question asked.
     returning = true;
-    hookShadows(); setInterval(function () { if (S.phase !== "live") hookShadows(); }, 3000);
+    hookShadows();
+    // walking the whole page for shadow roots is done when the browser is idle, never inside an animation frame
+    var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 2000 }); } : function (f) { setTimeout(f, 0); };
+    setInterval(function () { if (S.phase !== "live" && !document.hidden) idle(function () { hookShadows(); }); }, 3000);
     if (window.top !== window) { bg("top").then(function (x) { TOP = x && x.url ? x : null; }); setInterval(function () { bg("top").then(function (x) { if (x && x.url) TOP = x; }); }, 4000); }
     bg("live").then(function (x) {
       // only the tab that holds the Watch (reloaded) picks it up, or any tab once that tab is closed
