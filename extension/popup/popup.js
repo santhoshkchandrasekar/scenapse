@@ -252,17 +252,15 @@ async function sites() {
     var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     var u = t && t.url && new URL(t.url);
     if (u && /^https?:$/.test(u.protocol)) {
-      var known = all.some(function (s) { return s.matches.some(function (p) { var h = p.split("://")[1].split("/")[0]; return h === u.hostname || (h.indexOf("*.") === 0 && (u.hostname === h.slice(2) || u.hostname.endsWith(h.slice(1)))); }); });
+      var known = all.some(function (s) { return hostMatches(u.hostname, s.matches); });
       var mine = new URL(server).hostname === u.hostname;
       if (!known && !mine) { tabHost = u.hostname; $("addSite").hidden = false; $("addSite").textContent = "Add " + tabHost.replace(/^www\./, "") + " to the list"; }
     }
   } catch (e) {}
 }
 $("addSite").onclick = function () {
-  // the whole site, not only this host: many players live on a sibling host (Dailymotion's on geo.dailymotion.com)
-  var parts = tabHost.split("."), n = /^(co|com|org|net|ac|gov|edu)\.[a-z]{2}$/.test(parts.slice(-2).join(".")) ? 3 : 2;
-  var dom = parts.length > n ? parts.slice(-n).join(".") : tabHost.replace(/^www\./, "");
-  var matches = /^\d+\.\d+\.\d+\.\d+$/.test(tabHost) || tabHost === "localhost" ? ["*://" + tabHost + "/*"] : ["*://*." + dom + "/*"], id = "c-" + dom;
+  // the whole site (its player may be on a sibling host), but only this host on shared hosting (github.io, vercel.app ...)
+  var sc = siteScope(tabHost), matches = sc.matches, dom = sc.dom, id = "c-" + dom;
   chrome.permissions.request({ origins: matches }).then(function (ok) {
     if (!ok) return;
     bg("setSite", { id: id, on: true, custom: { name: dom, matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });

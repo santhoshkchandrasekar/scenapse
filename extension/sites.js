@@ -17,4 +17,32 @@ var SITES = [
   { id: "paramount", name: "Paramount+", matches: ["*://*.paramountplus.com/*"], idRe: "/video/([\\w-]+)", title: [] },
   { id: "plex", name: "Plex", matches: ["*://app.plex.tv/*"], idRe: "key=%2Flibrary%2Fmetadata%2F(\\d+)", title: [] }
 ];
-if (typeof self !== "undefined") self.SITES = SITES;
+
+// Hosting services where every customer's site is a sub-host of one shared domain. Adding one of these
+// sites must switch on that exact host only: "*.github.io" would switch the film script on for every
+// project page on GitHub, "*.vercel.app" for every Vercel app, and so on.
+var SHARED_HOSTS = ["github.io", "githubusercontent.com", "github.dev", "gitlab.io", "vercel.app", "netlify.app", "netlify.com", "pages.dev",
+  "workers.dev", "web.app", "firebaseapp.com", "appspot.com", "herokuapp.com", "onrender.com", "fly.dev", "railway.app", "up.railway.app",
+  "glitch.me", "replit.app", "replit.dev", "repl.co", "surge.sh", "trycloudflare.com", "ngrok-free.app", "ngrok-free.dev", "ngrok.io", "ngrok.app",
+  "azurestaticapps.net", "azurewebsites.net", "cloudfront.net", "amazonaws.com", "storage.googleapis.com", "blogspot.com", "wordpress.com",
+  "wixsite.com", "webflow.io", "framer.app", "framer.website", "notion.site", "carrd.co", "squarespace.com", "neocities.org", "codepen.io",
+  "codesandbox.io", "csb.app", "stackblitz.io", "webcontainer.io", "streamlit.app", "hf.space", "huggingface.co", "gradio.live", "deno.dev",
+  "claudeusercontent.com", "claude.site", "itch.io", "tumblr.com", "medium.com", "substack.com", "sharepoint.com", "on.fleek.co", "ipfs.io"];
+function sharedHost(h) { h = String(h || "").toLowerCase(); return SHARED_HOSTS.some(function (d) { return h === d || h.slice(-d.length - 1) === "." + d; }); }
+// What "Add this site" switches on. A whole site (its player may sit on a sibling host, like Dailymotion's
+// geo.dailymotion.com), except on shared hosting, local addresses and IPs, where it is this host alone.
+function siteScope(host) {
+  host = String(host || "").toLowerCase();
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host === "localhost" || host.indexOf(":") >= 0 || sharedHost(host)) return { dom: host, matches: ["*://" + host + "/*"] };
+  var parts = host.split("."), n = /^(co|com|org|net|ac|gov|edu)\.[a-z]{2}$/.test(parts.slice(-2).join(".")) ? 3 : 2;
+  var dom = parts.length > n ? parts.slice(-n).join(".") : host.replace(/^www\./, "");
+  return { dom: dom, matches: ["*://*." + dom + "/*"] };
+}
+// Does a page address fall under one of a site's match patterns?
+function hostMatches(hostname, patterns) {
+  return (patterns || []).some(function (p) {
+    var host = p.split("://")[1].split("/")[0];
+    return host.indexOf("*.") === 0 ? (hostname === host.slice(2) || hostname.endsWith(host.slice(1))) : hostname === host;
+  });
+}
+if (typeof self !== "undefined") { self.SITES = SITES; self.SHARED_HOSTS = SHARED_HOSTS; self.sharedHost = sharedHost; self.siteScope = siteScope; self.hostMatches = hostMatches; }
