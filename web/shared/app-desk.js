@@ -76,12 +76,12 @@
 })();
 
 /* V3 desktop: an opened cassette sits on its own film's poster. Sharp when the file is big enough for this screen;
-   when it is not, the same poster is softened just enough that it never shows pixels. The Conjuring sample has no poster: its velvet ground stays. */
+   when it is not, the same poster is softened just enough that it never shows pixels. */
 (function(){
   if(!matchMedia("(min-width:641px)").matches) return;
   var D=document;
   /* the Rack's films (same files as cassette.html's FILMS, which is private to its script); Rock On!! has a large key art */
-  var P={rockon:"img/poster.jpg",whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",almost:"img/p-almost.jpg"};
+  var P={filmx:"img/p-conjuring.jpg",rockon:"img/poster.jpg",whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",almost:"img/p-almost.jpg"};
   function film(){var m=location.hash.slice(1).toLowerCase().match(/^([a-z0-9]+)/),id=m?m[1]:"filmx",p=P[id];
     if(!p&&window.ScenapseWatches)try{var w=ScenapseWatches.get(id)||ScenapseWatches.cat(id);if(w&&w.p)p=w.p}catch(e){}
     return {id:id,p:p||"",pos:{rockon:"center 30%",whiplash:"center 22%",lalaland:"center 72%",almost:"center 30%",singstreet:"center 45%",llewyn:"80% 30%"}[id]||"center 22%"}}

@@ -111,3 +111,30 @@ html.lights .rvbox .rv-tl .bl.on{--fg:#2A0A10;--muted:#6E4A43;--rv-un:#B5481F;--
 .rvw,.rvbox{--rv-u:#FFB08E;--rv-s:#F3E3E0;--rv-n:#B9A4A0;--rv-pen:#8d7c7f;--rv-bg:#2A1317;--rv-hi:#FFE6D2;--rv-hi2:#FFF6EE}
 html.lights .rvw,html.lights .rvbox{--rv-u:#B5481F;--rv-s:#2A0A10;--rv-n:#6E4A43;--rv-pen:#8A6B65;--rv-bg:#EBD6CC;--rv-hi:#B5481F;--rv-hi2:#7A1422}
 html.lights .rvbox{color:#2A0A10;--rvw:#2A0A10;--rvred:#B5481F;--fg:#2A0A10;--muted:#6E4A43;--soft:#4A2622}
+
+/* Dec 19 2026: the open View on a phone. Lights Off: the card and the Overdub field were nearly the page's own dark,
+   so the card is lifted a step, ringed, and the field gets its own edge. Lights On keeps its white card, with a ring. */
+.rvbox{--rvcard:#2B1A1D;--rvring:rgba(243,227,224,.18);--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
+html.lights .rvbox{--rvcard:#FFFDFB;--rvring:rgba(122,20,34,.16);--rv-field:rgba(122,20,34,.05);--rv-fieldring:rgba(122,20,34,.22)}
+html.embed.lights .rvbox{--rvcard:#2B1A1D;--rvring:rgba(243,227,224,.18);--rv-field:rgba(243,227,224,.09);--rv-fieldring:rgba(243,227,224,.24)}
+.rvbox .rv-tl .bl.on{box-shadow:inset 0 0 0 1px var(--rvring),0 16px 32px -18px rgba(8,1,3,.85)}
+.rvbox .sc textarea{box-shadow:inset 0 0 0 1px var(--rv-fieldring)}
+.rvbox .sc textarea::placeholder{color:var(--muted);opacity:1}
+.rvbox .sc textarea:focus{box-shadow:inset 0 0 0 2px var(--rv-un,#FFB08E)}
+/* the open View itself reads as chosen */
+.rvbox .rv-tl.v .rv-view.sel .rv-time{color:var(--rvred,#FFB08E)}
+/* the column names over the tape and the Views */
+.rvbox .rv-tl .rv-lab{position:absolute;font:600 10.5px/1 var(--f-mono,ui-monospace,monospace);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;color:var(--muted)}
+.rvbox .rv-tl .rv-lab-r{transform:translateX(calc(-100% + 5px));color:var(--rvred,#FFB08E)}
+/* the open View's time steps left of the frame round its stretch of tape */
+.rvbox .rv-tl.v .rv-view.sel .rv-time{transform:translateX(-8px)}
+html.lights .rvbox .rv-tl .rv-lab-r{color:#B5481F}
+html.embed.lights .rvbox .rv-tl .rv-lab-r{color:#FFB08E}
+/* a View is open: its stretch of tape grows in a frame beside it, the rest of the tape steps back */
+.rvbox .rv-tape>.rv-line,.rvbox .rv-tape>.ink,.rvbox .rv-tape>.rv-arcs{transition:opacity .3s ease}
+.rvbox .rv-tape.rv-dimmed>.rv-line,.rvbox .rv-tape.rv-dimmed>.ink,.rvbox .rv-tape.rv-dimmed>.rv-arcs{opacity:.32}
+.rvbox .rv-zoom .rv-zf{fill:var(--rvcard);stroke:var(--rvred,#FFB08E);stroke-opacity:.7}
+html.lights .rvbox .rv-zoom .rv-zf{stroke:#B5481F}
+html.embed.lights .rvbox .rv-zoom .rv-zf{stroke:#FFB08E}
+@media (prefers-reduced-motion:no-preference){.rvbox .rv-zoom{animation:rvZoomIn .32s cubic-bezier(.2,.7,.2,1)}}
+@keyframes rvZoomIn{from{opacity:0}to{opacity:1}}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 140">
+<meta name="scenapse-build" content="V3 seq 141">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -223,7 +223,7 @@ nav.wire[data-hide="all"]{display:none}nav.wire[data-hide="wire"] button:not([da
 .spine .st{display:grid;gap:4px;min-width:0;flex:1}
 .spine strong{font:600 clamp(19px,2.1vw,25px)/1.1 var(--f-display);letter-spacing:-.01em}
 .spine small{font:400 11px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(241,231,226,.72)}
-.spine .yr{font:700 12px var(--f-mono);letter-spacing:.16em;color:var(--ac);flex:none}
+.spine .yr{font:700 12px var(--f-mono);letter-spacing:.16em;color:#F3E3E0;flex:none}
 @media (max-width:840px){.spine{gap:12px;padding:12px 14px 12px 20px}.spine:hover{transform:translateX(8px)}.spine .yr{display:none}}
 /* signed-in header: the landing page's velvet bar, logo left, three tabs in the middle */
 .appbar{position:fixed;inset:0 0 auto 0;z-index:25;height:56px;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#7A1422;color:#F3E3E0;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
@@ -884,7 +884,7 @@ html #rv .rvwin{background:none;box-shadow:none;padding:0;border-radius:0;margin
 .spine .spx .ws b{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:-6px;border-radius:50%;font:700 10.5px var(--f-display);color:#F3E3E0;background:color-mix(in srgb,var(--c1) 70%,#000);box-shadow:0 0 0 1.5px rgba(243,227,224,.75)}
 .spine .spx .ws b:first-child{margin-left:0;background:#FFB08E;color:#2A0A10;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c1) 70%,#000)}
 .spine.spliced .yr{margin-left:0}
-/* The Conjuring sample (filmx) has no poster: a title card in its place */
+
 @media (max-width:640px){.rtog .sg{width:100%}.rtog .sg button{flex:1;justify-content:center;padding:0 10px}.spine .spx{margin-right:4px;gap:6px;min-width:94px}.spine .spx .ws b{width:20px;height:20px;font-size:9.5px;margin-left:-5px}}
 @media (prefers-reduced-motion:reduce){.rack.fx .spine{animation:none}}
 /* ---- type floor: nothing under 11px (printed cassette labels scale with the cassette, but never below the floor) ---- */
@@ -1569,7 +1569,7 @@ const TALK=[["Which scene hit hardest?","Aditya coming back to the rehearsal pad
 document.getElementById("talk").innerHTML=TALK.map(([q,a],i)=>`<div><span class="n">0${i+1}</span><div class="q">${q}</div><q>${a}</q></div>`).join("");
 const NAMES={rack:"Scenapse",home:"Review Cassette",w:"Watch",i:"Introspect",r:"Retrospect",e:"Explore"};
 const FILMS=[
- {id:"filmx",t:"The Conjuring",y:"Sample",c1:"#5A0F1A",ac:"#FFB08E",p:"",real:true,w:"Splice Watch · Sat 29 Nov · Riya's place",q:"I went quiet at the clapping game."},
+ {id:"filmx",t:"The Conjuring",y:"Sample",c1:"#5A0F1A",ac:"#FFB08E",p:"img/p-conjuring.jpg",real:true,w:"Splice Watch · Sat 29 Nov · Riya's place",q:"I went quiet at the clapping game."},
  {id:"rockon",t:"Rock On!!",y:2008,c1:"#12343B",ac:"#F47C6A",p:"img/p-rockon.jpg",real:true,w:"Single Watch · 25 Nov, 9:50 PM · phone + smartwatch",q:"Aditya coming back hit me hardest."},
  {id:"whiplash",t:"Whiplash",p:"img/p-whiplash.jpg",y:2014,c1:"#1D1916",ac:"#C2A05A",real:true,w:"Splice Watch · Fri 21 Nov · Dorm, room 4B"},
  {id:"lalaland",t:"La La Land",p:"img/p-lalaland.jpg",y:2016,c1:"#20264A",ac:"#D8B65C",real:true,w:"Splice Watch · Sun 16 Nov · Coolidge Corner"},
@@ -1858,7 +1858,7 @@ if(WSX)WSX.list().slice().reverse().forEach(w=>{if(!FILMS.some(f=>f.id===w.id)){
 if(window.ScenapseLive)ScenapseLive.room(FILMS,SPL,META);
 const rowHTML=(f,k)=>{
   const sp=SPL[f.id],m=META[f.id],others=sp?sp.people.filter(p=>p!=="You"):[];
-  return `<button type="button" class="spine${sp?" spliced":""}" style="--c1:${f.c1};--ac:${f.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(f.id):""}" data-film="${k}" data-id="${f.id}" data-kind="${sp?"splice":"single"}" aria-label="${esc(f.t)}, ${sp?"Splice Watch with "+esc(and(others)):"Single Watch"}">
+  return `<button type="button" class="spine${sp?" spliced":""}" style="--c1:${f.c1};--ac:${window.ScenapsePalette?ScenapsePalette.of(f.id)[2]:f.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(f.id):""}" data-film="${k}" data-id="${f.id}" data-kind="${sp?"splice":"single"}" aria-label="${esc(f.t)}, ${sp?"Splice Watch with "+esc(and(others)):"Single Watch"}">
    <span class="wl" aria-hidden="true">${ScenapseKit.icon(sp?"splice":"single")}</span><span class="st"><strong>${esc(f.t)}</strong><small><span class="kw">${sp?"Splice":"Single"} Watch · </span>${esc(m[0])}</small></span>
    ${sp?`<span class="spx" aria-hidden="true"><span class="ws">${sp.people.map(p=>`<b>${p==="You"?((/^lw\d+$/.test(f.id)&&window.__youA)||"S"):esc(p[0])}</b>`).join("")}</span></span>`:""}
    ${f.need?`<span class="todo">Introspect</span>`:""}<span class="yr">${typeof f.y==="number"?f.y:f.id==="filmx"?"Sample":""}</span></button>`};
@@ -1873,6 +1873,9 @@ rackEmpty(!FILMS.length);
 
 const wideMQ=matchMedia("(min-width:1101px)"),hoverMQ=matchMedia("(hover:hover)");
 let sel=0,view=-1,bgi=0;
+/* a poster read for the first time in this browser repaints its spine (palette.js) and, if open, the deck */
+addEventListener("scenapse-palette",e=>{const f=FILMS[view];if(f&&e.detail&&e.detail.id===f.id&&window.ScenapsePalette){ScenapsePalette.paint(deck,f.id);deck.style.setProperty("--shell",ScenapsePalette.of(f.id)[1])}
+ document.querySelectorAll(`.spine[data-id="${e.detail&&e.detail.id}"]`).forEach(s=>s.style.setProperty("--ac",ScenapsePalette.of(e.detail.id)[2]))});
 function render(k){
   if(k===view)return;const first=view<0;view=k;
   const f=FILMS[k],sp=SPL[f.id],m=META[f.id],kind=sp?"splice":"single";

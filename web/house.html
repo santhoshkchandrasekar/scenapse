@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 140">
+<meta name="scenapse-build" content="V3 seq 141">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -140,6 +140,10 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
 .h-spine:hover{width:calc(100% - 6px)}
 .h-spine .wl{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--splice);color:var(--splice);display:grid;place-items:center;transition:color .3s,box-shadow .3s}
 .h-spine .wl .sc-ic{width:20px;height:20px}
+/* the film's poster on its tab: a small 2:3 card, cut square, no glow */
+.h-spine .hp{position:relative;flex:none;width:40px;height:60px;border-radius:5px;overflow:hidden;display:grid;place-items:center;background:var(--sh-spine,var(--c1));box-shadow:0 0 0 1px rgba(243,227,224,.18)}
+.h-spine .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.h-spine .hp b{font:italic 400 26px/1 "Instrument Serif",serif!important;color:#F3E3E0}
 .h-spine .st{display:grid;gap:4px;min-width:0;flex:1}
 .h-spine strong{font:600 clamp(18px,1.6vw,21px)/1.1 var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h-spine small{font:400 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(241,231,226,.74);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -213,6 +217,7 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
  .h-spine::before{width:100%;height:4px;bottom:auto}
  .h-spine .wl{width:30px;height:30px}
  .h-spine .wl .sc-ic{width:18px;height:18px}
+ .h-spine .hp{width:36px;height:54px}
  .h-spine strong{font-size:16px}
  .h-play{padding:20px 16px 24px}
  .h-ctl{width:100%;gap:8px}
@@ -1310,8 +1315,11 @@ $("h-screen").querySelector(".sc-seg").addEventListener("click",e=>{const b=e.ta
 
 /* ---------- the Splice Rack: the Room's cassettes, newest first. The chosen spine and the player are one piece ---------- */
 const LOOK={filmx:{c1:"#5A0F1A",ac:"#FFB08E"},whiplash:{c1:"#1D1916",ac:"#C2A05A"},lalaland:{c1:"#20264A",ac:"#D8B65C"},singstreet:{c1:"#5E5226",ac:"#DCCB8A"}};
+/* each tab carries its film's poster; a film without one gets a title card on its own colour */
+const POSTER={filmx:"img/p-conjuring.jpg",whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",singstreet:"img/p-sing.jpg",rockon:"img/p-rockon.jpg",almost:"img/p-almost.jpg",llewyn:"img/p-llewyn.jpg"};
+const pchip=(id,t)=>`<span class="hp" aria-hidden="true">${POSTER[id]?`<img src="${POSTER[id]}" alt="" decoding="async">`:`<b>${esc(t.replace(/^(the|a|an)\s+/i,"")[0])}</b>`}</span>`;
 function rack(){$("h-rack").innerHTML=SPL.map(({S})=>{const L=LOOK[S.id],F=SC.FILMS[S.film],others=S.people.filter(p=>!p.you).map(p=>p.name);
- return`<li><button class="h-spine" type="button" style="--c1:${L.c1};--ac:${L.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(S.id):""}" data-id="${S.id}" aria-pressed="${S.id===cur}" aria-label="${F.title}, a Splice Watch with ${list(others)}"><span class="wl">${IC("splice")}</span><span class="st"><strong>${F.title}</strong><small>${S.date} · ${S.place}</small></span></button></li>`}).join("")}
+ return`<li><button class="h-spine" type="button" style="--c1:${L.c1};--ac:${window.ScenapsePalette?ScenapsePalette.of(S.id)[2]:L.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(S.id):""}" data-id="${S.id}" aria-pressed="${S.id===cur}" aria-label="${F.title}, a Splice Watch with ${list(others)}">${pchip(S.id,F.title)}<span class="st"><strong>${F.title}</strong><small>${S.date} · ${S.place}</small></span></button></li>`}).join("")}
 /* the open Splice and its tab are one object in the film's own colour: a deep shade of its poster blend with the lights off, a pale tint with them on. Inks are checked against that ground (4.5:1 for words, 3:1 for marks) and fall back to the house inks if they ever miss */
 const deckEl=$("h-deck");
 function tone(id){const P=window.ScenapsePalette?ScenapsePalette.of(id):null;if(!P||!deckEl)return;const on=document.documentElement.classList.contains("lights");
@@ -1336,7 +1344,7 @@ function tone(id){const P=window.ScenapsePalette?ScenapsePalette.of(id):null;if(
  st.setProperty("--a-fg",cr(rgb(fg),g)>=4.5?fg:(on?"#000000":"#FFFFFF"));st.setProperty("--a-mut",cr(rgb(mut),g)>=4.5?mut:fg);
  st.setProperty("--a-sp",cr(rgb(sp),g)>=3?sp:(on?"#5E3C00":"#FFE08A"));
  st.setProperty("--a-hair",on?"rgba(42,10,16,.14)":"rgba(243,227,224,.14)")}
-addEventListener("scenapse:lights",()=>{if(cur)tone(cur)});matchMedia("(max-width:900px)").addEventListener("change",()=>{if(cur)tone(cur)});
+addEventListener("scenapse:lights",()=>{if(cur)tone(cur)});addEventListener("scenapse-palette",e=>{if(!cur)return;rack();if(e.detail&&e.detail.id===cur)tone(cur)});matchMedia("(max-width:900px)").addEventListener("change",()=>{if(cur)tone(cur)});
 function setFilm(id,k){if(!IDS.includes(id))id=IDS[0];const ch=id!==cur;cur=id;tone(id);
  if(ch){rack();showSplice();loadWorld();const p=$("h-screen");p.classList.remove("swap");void p.offsetWidth;p.classList.add("swap")}
  if(k)mode=k;if(ch||k)render()}
@@ -1668,7 +1676,7 @@ function paintChips(){const li=c=>`<li><button class="sc-chip" type="button" ari
 window.__hbPreview=(k,q)=>{const S=SRC[k];if(!S||LB)return null;q=String(q).toLowerCase();for(const[r,f]of S.rules)if(r.test(q)){try{return f()}catch(e){return null}}return null};
 
 /* one evidence card: the poster behind, the film's two-reel mini on it, where it was, what happened, what was said */
-const POS={whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",singstreet:"img/p-sing.jpg"};
+const POS={filmx:"img/p-conjuring.jpg",whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",singstreet:"img/p-sing.jpg"};
 const hrefOf=r=>r.kind==="splice"?`#splice-${r.f}`:r.kind==="world"?`#world-${r.f}`:HREF(r.f);
 function row(r,i){
  if(r.live&&LB)return LB.row(r,i);
