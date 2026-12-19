@@ -132,7 +132,7 @@ CI adds the run number as a fourth part inside the store zip only (`tools/stamp-
 | Same key as the APK on the site | Android workflow, before a release | an APK that phones would refuse because another key signed it; a watch app that could not talk to the phone app |
 | `latest.json` from the release itself | deploy job | "Update available" pointing at a different APK than the site serves |
 | `versions.py live <host> <commit>` | deploy job, after the live check | a deploy that reports success while the old build is still answering |
-| `versions.py live <host> --drift 6` | Live watch, daily | main merged more than 6 hours ago and still not live (skipped while `DEPLOY_FREEZE` is on) |
+| `versions.py live <host> --drift 6` | Live watch, daily | a merge that should deploy, more than 6 hours old and still not live; merges that touch none of the deploy paths in `site-and-backend.yml`, such as docs, pass (skipped while `DEPLOY_FREEZE` is on) |
 | `write --pages` | every CI build of the site and bundles | room, house or cassette reporting an old seq |
 
 ## Questions we will ask later
