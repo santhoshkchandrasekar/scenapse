@@ -18,8 +18,10 @@
 var D = document, WS = W.ScenapseWatches;
 var api0 = { on: false, ready: function () {}, room: function () {}, cassette: function () {}, refresh: function () {}, rec: function () { return null; }, splice: function () { return null; }, api: function () { return Promise.reject(new Error("off")); } };
 function ss(k) { try { return W.sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
-var TOK = ss("scenapse-web-token"), SRV = (ss("scenapse-web-server") || (/^https?:$/.test(location.protocol) ? location.origin : "")).replace(/\/+$/, "");
 var inApp = !!W.ScenapseApp;
+/* the apps name their server before any page script runs (ScenapseApp.server). Without it a cold open looked for the
+   saved Rack under the page's own address (capacitor://localhost), found none and drew the samples (Dec 14 2026) */
+var TOK = ss("scenapse-web-token"), SRV = (ss("scenapse-web-server") || (inApp && W.ScenapseApp.server) || (/^https?:$/.test(location.protocol) ? location.origin : "")).replace(/\/+$/, "");
 /* a Sneak Peek (shared/peek.js) is the signed-out sample app, in the apps too: nothing here runs */
 if ((W.ScenapsePeek && W.ScenapsePeek.on) || (!TOK && !inApp)) { W.ScenapseLive = api0; return; }
 WS = WS || null;
@@ -32,6 +34,11 @@ if (!C || !Array.isArray(C.list)) C = null;
    token it was read with is kept beside it (a short hash, never the token). */
 var SIGNED = true;
 if (C && TOK && C.tk !== hash(TOK).toString(36)) C = null;   /* no mark (an older cache) or another sign-in: read afresh */
+/* in the apps the page loads before its web sign-in, so the cache also carries a mark of the app's own sign-in: a Rack
+   saved by the account signed in before this one is never drawn (Dec 14 2026) */
+function appMark() { try { var a = JSON.parse(W.localStorage.getItem("scenapse-app") || "{}"); return a.token ? hash(String(a.token)).toString(36) : ""; } catch (e) { return ""; } }
+var PK = inApp ? appMark() : "";
+if (C && PK && C.pk && C.pk !== PK) C = null;
 /* names saved before a clean-up existed (a "File:" name, a year in brackets) are tidied as the page loads, so a saved
    Rack never shows them and nothing has to reload for it */
 if (C) C.list.forEach(function (r) { if (!r || !r.t) return; var y = yearOf(r.t), t = nice(r.t); if (t !== r.t) { r.t = t; if (!r.y && y) r.y = y; } });
@@ -131,24 +138,34 @@ function pal() { try { if (W.ScenapsePalette && W.ScenapsePalette.learn) W.Scena
 pal();
 
 /* ScenapseWatches learns the real Watches (the store in this browser stays as it is) */
-var G0 = WS ? WS.get : function () { return null; };
+var GL = WS ? WS.get : function () { return null; };
+/* a Watch recorded in this browser (not on the server) belongs to the account that recorded it: it carries that viewer's
+   id. A signed-in viewer never sees another account's, nor one played with the samples while signed out (Dec 14 2026) */
+function meId() { return C && C.me ? C.me.id : null; }
+function mark() { return PK || (TOK ? hash(TOK).toString(36) : ""); }
+function mineL(w) { return !!w && (/^lw\d+$/.test(String(w.id)) || (w.vid != null && w.vid === meId()) || (!!w.vtk && w.vtk === mark())); }
+function G0(id) { var w = GL(id); return mineL(w) ? w : null; }
 if (WS) {
 var L0 = WS.list, CAT0 = WS.cat, PR0 = WS.prime;
 /* an Introspect answered on this device is kept here (the server has no Introspect store yet): it rides on the real Watch */
 function merged(r) { var l = G0(r.id); return l ? Object.assign({}, r, { need: l.need, said: l.said && l.said.length ? l.said : r.said, step: l.step }) : r; }
-WS.list = function () { var a = L0().filter(function (w) { return !/^lw\d+$/.test(w.id); }); return list().filter(function (r) { return !r.live.open && !r.live.hid; }).map(merged).concat(a).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }); };
+WS.list = function () { var a = L0().filter(function (w) { return !/^lw\d+$/.test(w.id) && mineL(w); }); return list().filter(function (r) { return !r.live.open && !r.live.hid; }).map(merged).concat(a).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }); };
 WS.get = function (id) { var r = /^lw\d+$/.test(id) && rec(id); return r ? merged(r) : G0(id); };
 var PA0 = WS.patch; WS.patch = function (id, o) { if (!/^lw\d+$/.test(id) || !rec(id)) return PA0(id, o); var w = WS.get(id); Object.assign(w, o); return WS.save(w); };
-var SV0 = WS.save; WS.save = function (w) { var o = SV0(w); var r = w && /^lw\d+$/.test(w.id) && rec(w.id); if (r) reg(r); return o; };
+var SV0 = WS.save; WS.save = function (w) { if (w && !/^lw\d+$/.test(String(w.id)) && w.vid == null) { if (meId() != null) w.vid = meId(); else if (mark()) w.vtk = mark(); } var o = SV0(w); var r = w && /^lw\d+$/.test(w.id) && rec(w.id); if (r) reg(r); return o; };
 WS.cat = function (id) { return (/^lw\d+$/.test(String(id)) && rec(String(id))) || CAT0(id); };
 WS.prime = function (id) { var r = /^lw\d+$/.test(String(id)) && rec(String(id)); return r ? reg(r) : PR0(id); };
 }
 
 /* ---------- reading the server ---------- */
 var busy = null;
+/* a read cut off half way (the page, or the hidden tab behind it, was leaving) answers null. It must never be saved as an
+   empty Rack: the next page drew nothing and loaded a second time, as after a delete (Dec 14 2026) */
+function whole(p, ok) { return p.then(function (d) { if (!ok(d)) throw Object.assign(new Error("The read was cut off"), { status: 0 }); return d; }); }
 function pull() {
  if (busy) return busy;
- busy = Promise.all([api("/api/me"), api("/api/watches"), api("/api/rack?limit=48").catch(function () { return { items: [] }; }),
+ busy = Promise.all([whole(api("/api/me"), function (d) { return !!d && typeof d === "object"; }), whole(api("/api/watches"), Array.isArray),
+  api("/api/rack?limit=48").catch(function () { return { items: [] }; }),
   api("/api/me/profile").catch(function () { return null; })]).then(function (a) {
   var me = a[0] && a[0].viewer, devs = (a[0] && a[0].devices) || null, prof = a[3] || null, ws = (a[1] || []).slice(0, 48), rk = {};
   ((a[2] && a[2].items) || []).forEach(function (x) { rk[x.id] = x; });
@@ -163,7 +180,7 @@ function pull() {
   })).then(function (recs) {
    var sig = recs.map(function (r) { return r.id + ":" + r._sig + ":" + r.need; }).join("|"), was = C && C.sig;
    var vid = me ? me.id : null, other = !!(C && C.vid != null && vid != null && C.vid !== vid);
-   C = { sig: sig, at: Date.now(), vid: vid, tk: TOK ? hash(TOK).toString(36) : (C && C.tk) || "",
+   C = { sig: sig, at: Date.now(), vid: vid, tk: TOK ? hash(TOK).toString(36) : (C && C.tk) || "", pk: PK || undefined,
     me: me ? { id: me.id, name: me.name, viewer_name: me.viewer_name || me.watcher_name, taste: me.taste || {}, notify: !!me.notify,
      email: me.email, avatar: prof && prof.avatar ? (/^https?:/.test(prof.avatar) ? prof.avatar : SRV + prof.avatar) : null, devices: devs } : null, list: recs };
    keep(); recs.forEach(reg); youA(C.me);
@@ -183,10 +200,14 @@ function ready(fn) { if (W.ScenapseLive.on) fn(); else waiters.push(fn); }
 function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x(); } catch (e) {} }); }
 
 /* the first read: a page drawn from an older Rack (or from samples) reloads once while it is still new */
+var TOUCHED = false;
+["pointerdown", "keydown", "wheel"].forEach(function (k) { W.addEventListener(k, function () { TOUCHED = true; }, { capture: true, once: true, passive: true }); });
 function first() {
  return pull().then(function (o) {
   pal(); fire();
-  if (o.changed && (DRAWN || o.recs.length) && Date.now() - t0 < 6000 && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} reloadWanted(); return; }
+  /* a page that drew only the samples reloads onto the viewer's own Rack however long the server took, as long as nothing
+     was touched yet (Dec 14 2026: on a slow first open the sample stayed beside the real cassette until the next visit) */
+  if (o.changed && (DRAWN || o.recs.length) && (Date.now() - t0 < 6000 || (!DRAWN && !TOUCHED)) && !ss("scenapse-live-once")) { try { W.sessionStorage.setItem("scenapse-live-once", "1"); } catch (e) {} reloadWanted(); return; }
   if (o.changed) refreshRack(o.recs);
   try { W.sessionStorage.removeItem("scenapse-live-once"); } catch (e) {}
   follow();
