@@ -276,6 +276,15 @@ def _http(url: str, headers: dict | None = None, data: bytes | None = None, time
         return json.loads(r.read().decode("utf-8"))
 
 
+def title_tries(title: str) -> list[str]:
+    """The catalogue searches to try, in order: the title as given, then with a spaced dash read as a colon."""
+    tries = [title]
+    alt = re.sub(r"\s+[-–—]\s+", ": ", title)
+    if alt != title:
+        tries.append(alt)
+    return tries
+
+
 def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
     steps = {s["id"]: s for s in [{"id": "catalogue", "label": "Matching the film", "state": "working", "detail": ""},
                                   {"id": "subtitles", "label": "Subtitle file", "state": "pending", "detail": ""},
@@ -295,9 +304,13 @@ def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
         tmdb = os.environ.get("TMDB_TOKEN")
         if tmdb:
             try:
-                q = urllib.parse.urlencode({"query": title, **({"year": year} if year else {})})
                 h = {"Authorization": "Bearer " + tmdb}
-                res = _http("https://api.themoviedb.org/3/search/movie?" + q, h).get("results", [])
+                res = []
+                for t in title_tries(title):                    # "Caminandes - Gran Dillama" is listed as "Caminandes: Gran Dillama"
+                    q = urllib.parse.urlencode({"query": t, **({"year": year} if year else {})})
+                    res = _http("https://api.themoviedb.org/3/search/movie?" + q, h).get("results", [])
+                    if res:
+                        break
                 if res:
                     best = res[0]
                     d = _http(f"https://api.themoviedb.org/3/movie/{best['id']}?append_to_response=external_ids", h)
