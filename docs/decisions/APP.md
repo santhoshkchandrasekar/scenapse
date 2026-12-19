@@ -69,6 +69,16 @@ His asks: "reminders should be of notifications"; "is there a notification setti
 - Where each arrives: a browser shows them while a Scenapse tab is open and not in front; the apps post local notifications, and keep booked Watch reminders on the phone's own clock so those arrive with Scenapse closed (native level 2). A seat or an Introspect note reaches a closed phone app only once a push service exists ([OPEN](../OPEN.md)).
 - Rejected: one master switch (the old "REelVIEW alerts" switch, apps only); a notification from the Chrome extension (Chrome would show a new permission warning on update and switch the extension off until accepted); reminders that repeat until answered.
 
+### APP-22 · Booking is a chain, and the cassette winds the ticket `TAKEN` · 2026-12-19 · Santhosh
+His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" tabs become one chained set of vertical steps, HOW, WHERE, WHEN, WHO and BOOK, with the reminders and the calendar inside BOOK; WHEN is a whole calendar, not this week; booking plays a cassette in the film's colours that winds a strip of paper through both reels and out the far side, and the paper becomes the ticket with the poster and the Watch.
+- The steps hang down the left on a strip of tape that fills as each is done; each shows what was picked, and a done step can be opened again. On phones the steps are a narrow rail beside the step that is open.
+- HOW is Streaming or Theatre. WHERE lists the services that have the film (stream, rent or buy, plus "at home, another way"); a theatre is typed, with a dropdown of the theatres this viewer named before and "Use what I typed" (no showtimes feed, [LCH-06](LCH.md)).
+- WHEN is a month calendar up to a year ahead, then a start time (a theatre's reads "Your showtime"); Other time opens an hour and minute picker.
+- WHO is Single or Splice; a Splice gives seats by ViewerName, members only ([APP-20](#app-20--i-want-to-watch-and-the-booked-watch-taken--2026-12-19--santhosh)).
+- BOOK recaps the four steps (each opens its step), the reminder chips of [APP-21](#app-21--notifications-one-page-one-switch-per-kind-taken--2026-12-19--santhosh) with Other time, and the calendar: Google Calendar, a calendar file or none (the choice is kept in the browser).
+- The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
+- Rejected: the two tabs; a row of the next 14 days.
+
 ### APP-09 · The Rack's headline is the way into CritAIque `TAKEN` · 2026-12-06 · Santhosh
 The Rack's insight line becomes its headline, with "From your N cassettes". The sentence is the key: first press "Ask CritAIque?", second goes to the Booth with the whole Rack tagged.
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.

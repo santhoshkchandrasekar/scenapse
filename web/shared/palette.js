@@ -165,5 +165,19 @@
       fromPoster(r.p, function (c) { if (c) { keep(r.id, src, c); repaint(r.id); } else if (sh) keep(r.id, "t:" + r.c1 + r.ac, sh); });   /* a poster that could not be read is tried again on the next visit */
     });
   }
-  window.ScenapsePalette = { of: of, css: css, spine: spine, paint: paint, all: P, learn: learn, _px: fromPixels, _sh: fromShell };
+  /* one poster's three colours, read once in this browser and kept (the booking cassette and ticket, shared/plan.js) */
+  var PK = "scenapse-pal-posters", PKEPT = {};
+  try { PKEPT = JSON.parse(localStorage.getItem(PK) || "{}") || {}; } catch (e) { PKEPT = {}; }
+  function forPoster(url, done) {
+    if (!url) return done(null);
+    if (hex3(PKEPT[url])) return done(PKEPT[url]);
+    fromPoster(url, function (c) {
+      if (c) {
+        PKEPT[url] = c; var ks = Object.keys(PKEPT); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach(function (k) { delete PKEPT[k]; });
+        try { localStorage.setItem(PK, JSON.stringify(PKEPT)); } catch (e) {}
+      }
+      done(c);
+    });
+  }
+  window.ScenapsePalette = { of: of, css: css, spine: spine, paint: paint, all: P, learn: learn, forPoster: forPoster, _px: fromPixels, _sh: fromShell };
 })();
