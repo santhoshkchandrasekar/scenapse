@@ -12,7 +12,9 @@ sys.path.insert(0, str(BACKEND)); sys.path.insert(0, str(BACKEND / "tests_ai"))
 import app as core
 from fastapi.testclient import TestClient
 import seed, ai_api, ai_runner, ai_store as S
-ai_runner.SCAN_S = 10 ** 6
+# No job is ever run here: the test only counts what gets queued. With the worker on, it could finish a job between two callers
+# in part 5, and the next caller was then right to queue a new one.
+ai_runner.RUNNER._tick = lambda: None
 ai_api.WAIT_BOOTH_S = 0                        # the test counts what was accepted; it does not wait for answers
 c = TestClient(core.app)
 
