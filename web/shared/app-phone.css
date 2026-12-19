@@ -1062,3 +1062,8 @@ html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px
 .ap-wire .ap-wsay{margin:0;font:500 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:#D9C5C1}
 :root.lights .ap-wire .ap-wsay{color:#6E4A43}
 .ap-wire .ap-wsay b{font-weight:650;color:inherit}
+
+/* Ready to WIRE, Dec 14: while the first answer from the server is on its way the light is grey and nothing is amber
+   (the cold-start flash of "Set up to WIRE"). The lit gadget icons wait on Santhosh's pick. */
+.ap-wire.ap-wait .ap-lt,.ap-wire.ap-wait .ap-lt::after{background:#8E7A7C;animation:none}
+.ap-wire.ap-wait .ap-dev{opacity:.55}

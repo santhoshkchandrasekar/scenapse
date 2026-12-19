@@ -33,6 +33,8 @@ function draw(devs) {
   var k = KEYS[i], d = devs && devs[k], ok = !!d && d.state === "ready", t = TXT[k], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
   on[k] = ok;
   rows[i].setAttribute("data-k", k); rows[i].setAttribute("data-ok", ok ? "1" : "0");
+  /* checked in with the server in the last 90 s (the server's "online"): the phone strip adds a small green dot */
+  if (ok && d.online) rows[i].setAttribute("data-live", "1"); else rows[i].removeAttribute("data-live");
   rows[i].classList.toggle("lo-need", !ok && k !== "watch");
   if (s) s.textContent = ok && d.label ? d.label : t[ok ? 0 : 1];
   if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ok || k !== "watch" ? "" : ".6"; }
@@ -81,7 +83,23 @@ function start() {
  setInterval(function () { if (NEED && !D.hidden) pull(); }, 20000);
 }
 /* a signed-in tab draws the last devices it knew (or none) at once, so the sample rows never show */
-function early() { if (!L.signed) return; var m = L.me && L.me(); draw(m && m.devices ? m.devices : null); }
+/* Nothing saved yet (a first open, or a cache that was cleared): the rows wait, neutral, for the first answer from the
+   server. Drawing "none" here used to flash "Set up to WIRE" in amber for a second or two on every cold start, even
+   when every gadget was connected (Santhosh, Dec 14). data-ok "?" = not known yet: no amber, no green, no warning. */
+function wait() {
+ var pop = D.getElementById("sc-pop"); if (!pop) return;
+ var rows = pop.querySelectorAll(".sc-row"), i;
+ for (i = 0; i < rows.length && i < 3; i++) {
+  var k = KEYS[i], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
+  rows[i].setAttribute("data-k", k); rows[i].setAttribute("data-ok", "?"); rows[i].removeAttribute("data-live");
+  rows[i].classList.remove("lo-need");
+  if (s) s.textContent = TXT[k][0]; if (e) { e.textContent = "Checking"; e.style.opacity = ".6"; }
+ }
+ var h = pop.querySelector("h3"), p = pop.querySelector("p"), b = D.querySelector(".sc-rdy b"), btn = D.querySelector(".sc-rdy");
+ if (h) h.textContent = "Checking gadgets"; if (p) p.textContent = "One moment while your gadgets check in.";
+ if (b) b.textContent = "Checking gadgets"; if (btn) { btn.setAttribute("aria-label", "Checking gadgets"); btn.classList.remove("lo-need"); }
+}
+function early() { if (!L.signed) return; var m = L.me && L.me(); if (m && m.devices) draw(m.devices); else wait(); }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", early); else early();
 L.ready(function () { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start(); });
 })(window);
