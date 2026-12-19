@@ -40,6 +40,8 @@
     if(!src||!pop){if(tries<30)setTimeout(function(){rdy(tries+1)},100);return}
     if(D.querySelector(".ap-wire")||D.getElementById("c3d")||(window.ScenapsePeek&&ScenapsePeek.on))return;
     var rows=[].slice.call(pop.querySelectorAll(".sc-row"));
+    /* in key order (ext, phone, watch), even when shared/live-setup.js has already pinned this device's row first */
+    if(rows.length&&rows.every(function(r){return r.getAttribute("data-k")}))rows=["ext","phone","watch"].map(function(k){return pop.querySelector('.sc-row[data-k="'+k+'"]')}).filter(Boolean);
     var w=D.createElement("div");w.className="ap-wire";
     var icons=rows.map(function(r){var s=r.querySelector("svg");return '<i class="ap-dev">'+(s?s.outerHTML:"")+'</i>'}).join("");
     var lis=function(){return rows.map(function(r){var s=r.querySelector("svg"),n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
@@ -48,7 +50,7 @@
     var sc=D.createElement("div");sc.className="ap-wscrim";
     var head=w.querySelector(".ap-wh"),title=w.querySelector(".ap-wt");
     /* a signed-in viewer: the title and the three rows are the viewer's own (shared/live-setup.js writes them into the bar's panel) */
-    var LV=window.ScenapseLive,own=!!(LV&&LV.signed),ul=w.querySelector(".ap-wl"),devs=w.querySelectorAll(".ap-dev");
+    var LV=window.ScenapseLive,own=!!(LV&&LV.signed),ul=w.querySelector(".ap-wl"),devs=w.querySelectorAll(".ap-dev"),LI=ul?[].slice.call(ul.children):[],H1,H2;
     /* signed in: Ready to WIRE is where a missing gadget is said (Santhosh, Dec 8): the light turns into an amber
        warning, the gadget's icon is ringed, its row says Not connected and carries the fix. Rows change in place */
     var SRV=(LV&&LV.server&&LV.server())||"https://scenapse.fly.dev",AD=SRV.replace(/^https?:\/\//,"")+"/get";
@@ -65,13 +67,22 @@
     function sync(){var b2=src.querySelector("b"),live=src.classList.contains("wwlive");title.textContent=(live||own)&&b2?b2.textContent:"Ready to WIRE";w.classList.toggle("live",live);
       if(!own)return;var all=true;
       var waiting=false;
-      rows.forEach(function(r,i){var un=r.getAttribute("data-ok")==="?",ok=!un&&okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=!un&&k!=="watch"&&!ok,li=ul&&ul.children[i];if(need)all=false;if(un)waiting=true;
+      rows.forEach(function(r,i){var un=r.getAttribute("data-ok")==="?",ok=!un&&okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=!un&&k!=="watch"&&!ok,li=LI[i];if(need)all=false;if(un)waiting=true;
         /* lit = connected to this account (filled disc); a green dot = it checked in within the last 90 s; ringed amber = missing */
         if(devs[i]){devs[i].classList.toggle("ap-on",ok);devs[i].classList.toggle("ap-live",ok&&r.getAttribute("data-live")==="1");devs[i].classList.toggle("ap-off",!ok&&!need&&!un);devs[i].classList.toggle("ap-need",need)}
         if(!li)return;var n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
         txt(li.querySelector(".ap-nm b"),n?n.textContent:"");txt(li.querySelector(".ap-nm small"),m?m.textContent:"");txt(li.querySelector("em"),st?st.textContent:"");
-        li.classList.toggle("ap-need",need);li.classList.toggle("ap-opt",!ok&&!need);fix(li,k,need)});
-      w.classList.toggle("ap-unset",!all&&!live);w.classList.toggle("ap-wait",waiting&&!live)}
+        li.classList.toggle("ap-need",need);li.classList.toggle("ap-opt",!ok&&!need);/* the gadget this page runs on (shared/live-setup.js marks its row is-here): no fix is offered for the device in hand */var hr=r.classList.contains("is-here");li.classList.toggle("ap-here",hr);fix(li,k,need&&!hr)});
+      pin();w.classList.toggle("ap-unset",!all&&!live);w.classList.toggle("ap-wait",waiting&&!live)}
+    /* this device first, under its own heading, and the others under "Your other gadgets", as in the panel (Dec 19 2026) */
+    function pin(){if(!ul)return;var hi=-1,j,seq,hs=pop.querySelector(".sc-wsec1");
+      for(j=0;j<rows.length;j++)if(rows[j].classList.contains("is-here"))hi=j;
+      if(hi>=0&&LI[hi]){if(!H1){H1=D.createElement("li");H1.className="ap-wsec"}
+        if(!H2){H2=D.createElement("li");H2.className="ap-wsec ap-wsec2";H2.textContent="Your other gadgets"}
+        txt(H1,hs?hs.textContent:rows[hi].getAttribute("data-k")==="phone"?"This phone":"This browser");
+        seq=[H1,LI[hi],H2];for(j=0;j<LI.length;j++)if(j!==hi)seq.push(LI[j])}
+      else{if(H1&&H1.parentNode)H1.parentNode.removeChild(H1);if(H2&&H2.parentNode)H2.parentNode.removeChild(H2);seq=LI}
+      for(j=0;j<seq.length;j++)if(ul.children[j]!==seq[j])ul.insertBefore(seq[j],ul.children[j]||null)}
     sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,subtree:true,characterData:true});
     function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false")}
     head.addEventListener("click",function(){set(!w.classList.contains("on"))});

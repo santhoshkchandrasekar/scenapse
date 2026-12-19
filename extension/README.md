@@ -10,8 +10,8 @@ The backend (Backend folder) must be running; the extension talks to http://loca
    (`/connect`). The website signs the viewer in and hands the extension a one-time code; the extension never
    sees a password.
 2. **Toolbar popup.** The **Ready to WIRE** status block (like a VPN's connection state: green when the phone is
-   in reach, amber when it isn't, red and pulsing while WIREd). Tap it for each gadget: this browser, phone,
-   watch, earbuds. Below it, two tabs:
+   in reach, amber when it isn't, red and pulsing while WIREd). Tap it for each gadget: this browser first, under
+   its own heading, then phone, watch and earbuds under "Your other gadgets". Below it, two tabs:
    - **Rack**: previews of the latest cassettes (poster, title, date, *Introspect* badge). A click opens the
      cassette on the website. Previews only: the extension can't read any review.
    - **Streaming**: the list of sites Scenapse may watch (Netflix, Prime Video, Disney+, Max, Hulu, Apple TV+,
@@ -52,6 +52,7 @@ It never reads the picture, the sound, the service's subtitles, or anything else
 | sites.js | The streaming list: address patterns, where each player shows the title, how to read its title id. |
 | content/film.js | Runs on switched-on sites: finds the film, holds it, the card, events and signals. |
 | content/bridge.js | Runs only on the website's /connect page: passes the one-time code to the extension. |
+| content/here.js | Runs only on the Scenapse website: tells the page which ViewerName this extension is signed in as, so Ready to WIRE can put this browser first. Reads nothing from the page. |
 | popup/ | Toolbar popup and first-run page. |
 | fonts/, brand/ | Bricolage Grotesque, Instrument Sans, Instrument Serif (OFL), the Scenapse lockup and mark. |
 

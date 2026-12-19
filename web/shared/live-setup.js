@@ -14,6 +14,38 @@ if (!L || !L.ready || !L.api) return;
 var KEYS = ["ext", "phone", "watch"];
 var TXT = { ext: ["On the laptop you watch on", "Not added yet", "Connected", "Not connected"], phone: ["Signed in to this account", "Not signed in yet", "Connected", "Not connected"], watch: ["Adds pulse", "Optional, adds pulse", "Paired", "Not paired"] };
 var NEED = false;
+/* the gadget this page runs on (Santhosh, Dec 19 2026, "Pinned"): its row moves to the top under its own heading
+   (This phone, This browser) and the others follow under "Your other gadgets". The phone apps say who they are
+   (ScenapseApp). A laptop browser knows once the Scenapse extension in it says hello (extension 0.3.22 on, content/
+   here.js) and that extension is signed in to this same account (its ViewerName, EXT, matches the page's, ME).
+   Rows are found by data-k, since their order changes; the row marked is-here is the one the phone strip pins too. */
+var EXT = "", ME = "", HERE = "", HEAD = { phone: "This phone", ext: "This browser" };
+function vn(v) { return v ? String(v.viewer_name || v.watcher_name || "").toLowerCase() : ""; }
+function rowsOf(pop) {
+ var r = pop.querySelectorAll(".sc-row"), out = [], i, x;
+ for (i = 0; i < r.length && i < 3; i++) if (!r[i].getAttribute("data-k")) r[i].setAttribute("data-k", KEYS[i]);
+ for (i = 0; i < KEYS.length; i++) { x = pop.querySelector('.sc-row[data-k="' + KEYS[i] + '"]'); if (x) out.push(x); }
+ return out;
+}
+function mark(pop) {
+ HERE = W.ScenapseApp ? "phone" : EXT && EXT === ME ? "ext" : "";
+ var rows = rowsOf(pop), at = pop.querySelector(":scope > p"), h1 = pop.querySelector(".sc-wsec1"), h2 = pop.querySelector(".sc-wsec2"), top = null, seq, i;
+ if (!at || rows.length < 3) return;
+ for (i = 0; i < rows.length; i++) { var on = rows[i].getAttribute("data-k") === HERE; rows[i].classList.toggle("is-here", on); if (on) top = rows[i]; }
+ if (top) {
+  if (!h1) { h1 = D.createElement("div"); h1.className = "sc-wsec sc-wsec1"; }
+  if (!h2) { h2 = D.createElement("div"); h2.className = "sc-wsec sc-wsec2"; h2.textContent = "Your other gadgets"; }
+  if (h1.textContent !== HEAD[HERE]) h1.textContent = HEAD[HERE];
+  seq = [h1, top, h2];
+  for (i = 0; i < rows.length; i++) if (rows[i] !== top) seq.push(rows[i]);
+ } else {
+  if (h1) h1.parentNode.removeChild(h1);
+  if (h2) h2.parentNode.removeChild(h2);
+  seq = rows;
+ }
+ /* moved only when out of place, so a redraw every 20 s leaves the panel alone */
+ for (i = 0; i < seq.length; i++) { if (at.nextSibling !== seq[i]) pop.insertBefore(seq[i], at.nextSibling); at = seq[i]; }
+}
 if (L.signed && !D.getElementById("ls-css")) {
  var css = D.createElement("style"); css.id = "ls-css";
  css.textContent =
@@ -23,22 +55,28 @@ if (L.signed && !D.getElementById("ls-css")) {
   "@media (min-width:901px){.sc-bar .sc-rdy.lo-need:not(.wwlive)::before{margin-right:0}}" +
   /* the panel row of a missing gadget: its state as an amber pill */
   ".sc-row.lo-need em{padding:5px 9px;border-radius:99px;background:#F5B83D;color:#1A0B0E!important;opacity:1!important}" +
-  ":root.lights .sc-row.lo-need em{background:#B86E00;color:#fff!important}";
+  ":root.lights .sc-row.lo-need em{background:#B86E00;color:#fff!important}" +
+  /* this device first, under its own heading; the rest under "Your other gadgets", past a hairline */
+  ".sc-pop .sc-wsec{margin:0 2px 8px;font:700 12.5px/1.2 \"Instrument Sans\",system-ui,sans-serif;letter-spacing:.03em;text-transform:none;color:#FFB08E}" +
+  ".sc-pop .sc-wsec2{margin-top:14px;padding-top:14px;border-top:1px solid rgba(243,227,224,.12)}" +
+  ":root.lights .sc-pop .sc-wsec{color:#7A1422}" +
+  ":root.lights .sc-pop .sc-wsec2{border-top-color:#EBD9D3}";
  (D.head || D.documentElement).appendChild(css);
 }
 function draw(devs) {
  var pop = D.getElementById("sc-pop"); if (!pop) return;
- var rows = pop.querySelectorAll(".sc-row"), on = {}, i;
+ var rows = rowsOf(pop), on = {}, i;
  for (i = 0; i < rows.length && i < 3; i++) {
-  var k = KEYS[i], d = devs && devs[k], ok = !!d && d.state === "ready", t = TXT[k], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
+  var k = rows[i].getAttribute("data-k"), d = devs && devs[k], ok = !!d && d.state === "ready", t = TXT[k], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
   on[k] = ok;
-  rows[i].setAttribute("data-k", k); rows[i].setAttribute("data-ok", ok ? "1" : "0");
+  rows[i].setAttribute("data-ok", ok ? "1" : "0");
   /* checked in with the server in the last 90 s (the server's "online"): the phone strip adds a small green dot */
   if (ok && d.online) rows[i].setAttribute("data-live", "1"); else rows[i].removeAttribute("data-live");
   rows[i].classList.toggle("lo-need", !ok && k !== "watch");
   if (s) s.textContent = ok && d.label ? d.label : t[ok ? 0 : 1];
   if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ok || k !== "watch" ? "" : ".6"; }
  }
+ mark(pop);
  var head, line;
  if (on.ext && on.phone) { head = "Ready to WIRE"; line = "Start any film on your laptop and put your phone in your pocket."; }
  else if (!on.ext && !on.phone) { head = "Set up to WIRE"; line = "Add the browser extension and the phone app to WIRE a Watch."; }
@@ -76,7 +114,7 @@ function share(devs) {
  try { W.dispatchEvent(new CustomEvent("scenapse-live-devices", { detail: devs })); } catch (e) {}
 }
 function start() {
- var pull = function () { L.api("/api/me").then(function (d) { var devs = d && d.devices; draw(devs); notify(d && d.viewer); share(devs); }, function () {}); };
+ var pull = function () { L.api("/api/me").then(function (d) { var devs = d && d.devices; ME = vn(d && d.viewer) || ME; draw(devs); notify(d && d.viewer); share(devs); }, function () {}); };
  pull();
  D.addEventListener("visibilitychange", function () { if (!D.hidden) pull(); });
  /* while a gadget is missing: read again every 20 s, so the warning leaves once it checks in */
@@ -88,18 +126,35 @@ function start() {
    when every gadget was connected (Santhosh, Dec 14). data-ok "?" = not known yet: no amber, no green, no warning. */
 function wait() {
  var pop = D.getElementById("sc-pop"); if (!pop) return;
- var rows = pop.querySelectorAll(".sc-row"), i;
+ var rows = rowsOf(pop), i;
  for (i = 0; i < rows.length && i < 3; i++) {
-  var k = KEYS[i], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
-  rows[i].setAttribute("data-k", k); rows[i].setAttribute("data-ok", "?"); rows[i].removeAttribute("data-live");
+  var k = rows[i].getAttribute("data-k"), s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
+  rows[i].setAttribute("data-ok", "?"); rows[i].removeAttribute("data-live");
   rows[i].classList.remove("lo-need");
   if (s) s.textContent = TXT[k][0]; if (e) { e.textContent = "Checking"; e.style.opacity = ".6"; }
  }
+ mark(pop);
  var h = pop.querySelector("h3"), p = pop.querySelector("p"), b = D.querySelector(".sc-rdy b"), btn = D.querySelector(".sc-rdy");
  if (h) h.textContent = "Checking gadgets"; if (p) p.textContent = "One moment while your gadgets check in.";
  if (b) b.textContent = "Checking gadgets"; if (btn) { btn.setAttribute("aria-label", "Checking gadgets"); btn.classList.remove("lo-need"); }
 }
-function early() { if (!L.signed) return; var m = L.me && L.me(); if (m && m.devices) draw(m.devices); else wait(); }
+function early() { if (!L.signed) return; var m = L.me && L.me(); if (m) ME = vn(m); if (m && m.devices) draw(m.devices); else wait(); }
+/* the extension in this browser says hello on Scenapse pages, with the ViewerName it is signed in as ("" when signed
+   out), at load, on "ext-ping" and when it signs in or out. Its row is this device only for this same account. The
+   bar's own text is set again so the phone strip (shared/app-phone.js), which follows that text, pins the same row. */
+if (!W.ScenapseApp && L.signed) {
+ W.addEventListener("message", function (e) {
+  var d = e.data, who;
+  if (e.source !== W || !d || d.scenapse !== "ext-here") return;
+  who = typeof d.who === "string" ? d.who.toLowerCase() : "";
+  if (who === EXT) return;
+  EXT = who;
+  var pop = D.getElementById("sc-pop"), b = D.querySelector(".sc-rdy b");
+  if (pop) mark(pop);
+  if (b) b.textContent = b.textContent;
+ });
+ try { W.postMessage({ scenapse: "ext-ping" }, "*"); } catch (e) {}
+}
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", early); else early();
 L.ready(function () { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start(); });
 })(window);

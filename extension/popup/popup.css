@@ -228,3 +228,8 @@ body.page h1{font-size:32px}
 .ver:empty{display:none}
 .ver .v-up{margin:0 4px;color:var(--link);font-weight:600;text-decoration:none}.ver .v-up:hover{text-decoration:underline}
 .setup .btn{height:36px;padding:0 14px;font-size:13px}
+/* this browser first under its own heading, the other gadgets under "Your other gadgets", past a hairline (Dec 19 2026, as on the website) */
+.wl li.wsec{display:block;grid-template-columns:none;padding:10px 8px 0;font:700 12.5px/1.2 var(--s);color:#FFB08E;letter-spacing:.03em}
+.wl li.wsec2{margin-top:6px;padding-top:14px;border-top:1px solid #3E1A21;border-radius:0}
+html.lights .wl li.wsec{color:#7A1422}
+html.lights .wl li.wsec2{border-top-color:#EBD9D3}

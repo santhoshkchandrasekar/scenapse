@@ -1067,3 +1067,11 @@ html.ap #h-chips .h-grp > :is(#h-detail,.h-ghost) .ap-dl + .ap-dl{margin-top:8px
    (the cold-start flash of "Set up to WIRE"). The lit gadget icons wait on Santhosh's pick. */
 .ap-wire.ap-wait .ap-lt,.ap-wire.ap-wait .ap-lt::after{background:#8E7A7C;animation:none}
 .ap-wire.ap-wait .ap-dev{opacity:.55}
+
+/* the gadget this page runs on (Dec 19 2026, "Pinned"): its row comes first under its own heading (This phone, This
+   browser) and the others follow under "Your other gadgets", past a hairline. shared/live-setup.js marks the row,
+   shared/app-phone.js pins it here */
+.ap-wl li.ap-wsec{display:block;grid-template-columns:none;padding:10px 8px 0;font:700 12.5px/1.2 "Instrument Sans",system-ui,sans-serif;color:#FFB08E;letter-spacing:.03em}
+.ap-wl li.ap-wsec2{margin-top:6px;padding-top:14px;border-top:1px solid #3E1A21;border-radius:0}
+:root.lights .ap-wl li.ap-wsec{color:#7A1422}
+:root.lights .ap-wl li.ap-wsec2{border-top-color:#EBD9D3}
