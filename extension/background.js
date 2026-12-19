@@ -125,6 +125,16 @@ async function status(force) {
   return statusCache.d;
 }
 
+// This extension's own id (Dec 14 2026). Kept across sign-outs, so signing in again replaces its older sign-in on the
+// server instead of listing "Browser extension" twice in Profile.
+async function installId() {
+  var o = await chrome.storage.local.get({ install: "" });
+  if (o.install) return o.install;
+  var id = "ext:" + Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  await chrome.storage.local.set({ install: id });
+  return id;
+}
+
 function label() {
   var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   return "Chrome on " + (/win/i.test(p) ? "Windows" : /mac/i.test(p) ? "Mac" : /cros/i.test(p) ? "ChromeOS" : /linux/i.test(p) ? "Linux" : "computer");
@@ -172,7 +182,7 @@ var handlers = {
     var c = await cfg();
     var origin = new URL(sender.url).origin;
     if (origin !== new URL(base(c)).origin && origin !== new URL(siteBase(c)).origin) throw new Error("This page is not your Scenapse server.");
-    var d = await api("/api/ext/claim", { body: { code: m.code, label: label() }, noAuth: true });
+    var d = await api("/api/ext/claim", { body: { code: m.code, label: label(), install: await installId() }, noAuth: true });
     // ViewerName (V3's name for it); older servers still send watcher_name
     var viewerName = d.viewer.viewer_name || d.viewer.watcher_name || "";
     await chrome.storage.local.set({ token: d.token, who: viewerName, name: d.viewer.name });

@@ -84,6 +84,29 @@
     try { window.dispatchEvent(new CustomEvent("scenapse-web-token", { detail: { token: t || "", server: t ? server : "" } })); } catch (e) {}
     return t || "";
   }
+  // Everything this account left in the web view goes with its sign-in (Dec 14 2026): the saved Rack
+  // ("scenapse-live:<server>", shared/live.js), the voice answer and the history import kept for this tab. Otherwise the
+  // next account to sign in on this phone saw the last one's Rack, name and photo until the server answered.
+  function forget() {
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("scenapse-live:") === 0) localStorage.removeItem(k); }
+      localStorage.removeItem("scenapse-consent"); sessionStorage.removeItem("scenapse-history"); sessionStorage.removeItem("scenapse-live-once");
+    } catch (e) {}
+  }
+  // The phone's own sign-in was ended somewhere else (Profile > Signed in on > Sign out, a password reset, the account
+  // deleted): the server answers 401. The app then shows its sign-in screen instead of a Room that can no longer
+  // load anything. Never over the recorder, and never while a Watch is recording.
+  function revoked() {
+    if (window.top !== window || /app-record\.html$/.test(location.pathname)) return;
+    var R0 = C.Plugins && C.Plugins.WireRecorder;
+    var on = R0 && R0.status ? R0.status().then(function (st) { return !!(st && st.on); }, function () { return false; }) : Promise.resolve(false);
+    on.then(function (rec) {
+      if (rec) return;
+      try { localStorage.setItem("scenapse-app", JSON.stringify({ server: A.server || server })); } catch (e) {}
+      A = {}; forget();
+      window.location.replace("app-welcome.html#signin");
+    });
+  }
   function refresh(force) {
     if (!A.token || !server) return Promise.resolve(put(""));
     if (inflight) return inflight;
@@ -91,7 +114,7 @@
     if (!force && have && Date.now() - at < 10000) return Promise.resolve(have);   // someone just refreshed
     var asked = Date.now();
     inflight = fetch(server + "/api/app/web-token", { method: "POST", headers: { Authorization: "Bearer " + A.token } })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { if (r.status === 401) { revoked(); return null; } return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.token) return put("");
         var life = d.idle_ms || 3600000;   // expires_ms is the server's clock: use it only as a length from now
@@ -118,7 +141,7 @@
       var bye = tok && srv ? fetch(srv + "/api/signout", { method: "POST", headers: { Authorization: "Bearer " + tok } }).catch(function () {}) : Promise.resolve();
       return bye.then(function () {
         try { localStorage.setItem("scenapse-app", JSON.stringify({ server: a.server || server })); } catch (e) {}
-        A = {}; put("");
+        A = {}; put(""); forget();
         window.location.replace("app-welcome.html#signin");
       });
       });

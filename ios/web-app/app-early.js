@@ -85,6 +85,29 @@
     try { window.dispatchEvent(new CustomEvent("scenapse-web-token", { detail: { token: t || "", server: t ? server : "" } })); } catch (e) {}
     return t || "";
   }
+  // Everything this account left in the web view goes with its sign-in (Dec 14 2026): the saved Rack
+  // ("scenapse-live:<server>", shared/live.js), the voice answer and the history import kept for this tab. Otherwise the
+  // next account to sign in on this phone saw the last one's Rack, name and photo until the server answered.
+  function forget() {
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("scenapse-live:") === 0) localStorage.removeItem(k); }
+      localStorage.removeItem("scenapse-consent"); sessionStorage.removeItem("scenapse-history"); sessionStorage.removeItem("scenapse-live-once");
+    } catch (e) {}
+  }
+  // The phone's own sign-in was ended somewhere else (Profile > Signed in on > Sign out, a password reset, the account
+  // deleted): the server answers 401. The app then shows its sign-in screen instead of a Room that can no longer
+  // load anything. Never over the recorder, and never while a Watch is recording.
+  function revoked() {
+    if (window.top !== window || /app-record\.html$/.test(location.pathname)) return;
+    var R0 = C.Plugins && C.Plugins.WireRecorder;
+    var on = R0 && R0.status ? R0.status().then(function (st) { return !!(st && st.on); }, function () { return false; }) : Promise.resolve(false);
+    on.then(function (rec) {
+      if (rec) return;
+      try { localStorage.setItem("scenapse-app", JSON.stringify({ server: A.server || server })); } catch (e) {}
+      A = {}; forget();
+      window.location.replace("app-welcome.html#signin");
+    });
+  }
   function refresh(force) {
     if (!A.token || !server) return Promise.resolve(put(""));
     if (inflight) return inflight;
@@ -92,7 +115,7 @@
     if (!force && have && Date.now() - at < 10000) return Promise.resolve(have);   // someone just refreshed
     var asked = Date.now();
     inflight = fetch(server + "/api/app/web-token", { method: "POST", headers: { Authorization: "Bearer " + A.token } })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { if (r.status === 401) { revoked(); return null; } return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.token) return put("");
         var life = d.idle_ms || 3600000;   // expires_ms is the server's clock: use it only as a length from now
@@ -117,10 +140,8 @@
     return (R && R.signOut ? R.signOut() : Promise.resolve(null)).then(function () {
       return tok && server ? fetch(server + "/api/signout", { method: "POST", headers: { Authorization: "Bearer " + tok } }).catch(function () {}) : null;
     }).then(function () {
-      A = { server: A.server }; put("");
-      try {
-        localStorage.setItem("scenapse-app", JSON.stringify(A)); localStorage.removeItem("scenapse-consent");
-      } catch (e) {}
+      A = { server: A.server }; put(""); forget();
+      try { localStorage.setItem("scenapse-app", JSON.stringify(A)); } catch (e) {}
       window.location.replace("app-welcome.html#signin");
       return true;
     });
@@ -135,6 +156,9 @@
   if (R && R.openExternal) window.ScenapseApp.openExternal = openExternal;
   // A phone signed in to a different server (or signed out) must not reuse an old web token.
   var have = get(KEY), haveSrv = get(SKEY), exp = +get(XKEY) || 0;
+  // Cold start (Dec 14, as Android Dec 12): name the server at once, before the page scripts run. shared/live.js keys its
+  // saved Rack by this server; without it a fresh open drew the sample Rack and amber "Set up to WIRE" until it answered.
+  if (A.token && server && !haveSrv) { try { sessionStorage.setItem(SKEY, server); } catch (e) {} }
   if (!A.token) put("");
   else if (!have || haveSrv !== server || (exp && exp - Date.now() < 5 * 60000)) refresh(true);
   else put(have, exp);   // a page load inside the same app run: keep it, re-arm the timer
@@ -194,22 +218,4 @@
       check(L, mine);
     });
   }).catch(function () {});
-})();
-
-/* LIVE UPDATE CHECK MARKER (Dec 11, temporary). Ships only through the live bundle, never in an Xcode build, so seeing it
-   on an iPhone proves the screens updated themselves. Remove with the next publish. */
-(function () {
-  var C = window.Capacitor;
-  if (!C || !C.isNativePlatform || !C.isNativePlatform() || window.top !== window) return;
-  if (C.getPlatform && C.getPlatform() !== "ios") return;
-  try { if (sessionStorage.getItem("scenapse-livecheck")) return; sessionStorage.setItem("scenapse-livecheck", "1"); } catch (e) {}
-  function put() {
-    var b = document.createElement("div"); b.id = "sc-livecheck"; b.setAttribute("role", "status");
-    b.textContent = "Live update check 1 arrived. Tap to close.";
-    b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:99999;" +
-      "padding:9px 16px;border-radius:999px;background:#FF9A6B;color:#1C0E11;font:600 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100% - 24px);text-align:center";
-    b.onclick = function () { b.remove(); };
-    (document.body || document.documentElement).appendChild(b);
-  }
-  if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
 })();
