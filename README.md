@@ -14,6 +14,7 @@ builds and ships the part whose folder changed.
 
 Also here:
 
+- `docs/DECISIONS.md`: every product decision, why it was made, and what was deliberately not done. Start there; `AGENTS.md` says how to work in this repository.
 - `contracts/api-v1.json`: the routes older apps depend on. The backend may add to it, never take away.
 - `tools/`: the bundle builder, the contract check, the extension version stamp.
 - `docs/UPDATES.md`: how each part reaches people without a reinstall, and where a reinstall cannot be avoided.

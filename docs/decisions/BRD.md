@@ -1,0 +1,69 @@
+# BRD · Brand and design system
+
+Colours, type, logo and the design principles every screen follows. The brand kit (logo SVG and PNG, fonts) is kept outside the repo; the live site's tokens are the source of truth for values.
+
+Status words: `TAKEN` decided and in force · `RULE` standing constraint · `REJECTED` deliberately not done · `SUPERSEDED` replaced (see link) · `PARKED` maybe later · `OPEN` waiting on a decision · `LESSON` learned the hard way.
+
+## Colour
+
+### BRD-01 · Velvet is the brand colour `TAKEN` · 2026-11-27 · Santhosh
+Deep velvet #7A1422 is the ground. Brighter reds (#C8283E, #E0485A, #B01E34 on paper) are small accents only. Peach #FFB08E and blush #F3E3E0 are the two inks.
+- Journey, all rejected: Screenglow teal + Afterglow orange ("colours still look AI": bright teal on near-black reads as AI or SaaS); House Lights page ("too confusing to read"); Velvet petrol + brass, Projector, Nitrate; Red Velvet with popcorn stripes; Phthalo green + brass; pastel mint lights-on ("color is bad"); green + red blend (red on green has 1.1:1 contrast). Green dropped everywhere on Nov 27.
+- Why not other hues: bright red is Netflix and YouTube (deep velvet sits far from both); amber is IMDb, Plex, Kodak; violet is an AI-startup cliché.
+
+### BRD-02 · Layer colours: Unspoken = peach, Spoken = blush `TAKEN` · 2026-12-04 23:02 · Santhosh
+- Superseded: Unspoken red and Spoken blush (Nov 27); "red = body, peach = words" (Dec 3).
+
+### BRD-03 · Lights On and Lights Off `TAKEN` · 2026-11-27 · Santhosh
+His names for the light and dark themes. Lights Off is near-black that still keeps the colour, never a red background. Lights On inside the app is a cream ground (#F1D6CA) with wine ink and velvet headings; the landing page alone keeps a velvet ground in Lights On. The recording screen is always black.
+- `RULE` Lights On must use enough light for accessibility (2026-11-27).
+
+### BRD-04 · No pink anywhere `RULE` · 2026-11-28 · Santhosh
+Peach replaces pink in both themes.
+
+### BRD-05 · Effects on velvet only darken it `RULE` · 2026-11-28 · Santhosh
+Never brighten velvet or shift its hue (a brighter crimson curtain was rejected as "different to the brand color").
+
+### BRD-06 · One signature gradient `OPEN` · 2026-12-12 · Santhosh
+Rules set: one gradient, identical in both themes; in Lights On it never goes near-black or white; the route from velvet to peach passes through ember so the middle never turns pink.
+- Rejected: the diagonal sweep ("childish, low standard"; a corner-to-corner sweep reads as stock CSS; low-alpha peach over velvet turns pink).
+- Candidate: "Bloom" (mostly exact velvet, peach blooming from one corner). Where it may appear (a few signature places only, never buttons, bars or body backgrounds) and the final pick are his to decide.
+
+## Type
+
+### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh
+The e and the a are spiral reels whose loose tails reach into the n and nearly touch, like neuron endings. "scen" blush, "apse" peach.
+- Rejected wordmark faces: Archivo Expanded, Michroma, Syncopate, Unbounded, Big Shoulders, Instrument Serif, Bodoni Moda, Cormorant, Major Mono, Syne, Courier Prime, Quicksand, Jost, Comfortaa. Rejected shapes: a separate coil, straight tangent tapes, a log spiral, a mirror flip, a bar branching off the bowl ("a letter must be one line winding the same way").
+
+### BRD-08 · Product fonts `TAKEN` · 2026-12-06 · Santhosh
+Headers Bagnard (the file the site calls "Bagnard Sans" is the serif Bagnard), film names Big Shoulders, text Instrument Sans, mono Courier Prime. Self-hosted.
+- Superseded: Bricolage Grotesque + Instrument Sans + Space Mono (Nov 27). Rejected anywhere: Instrument Serif italics ("looks AI").
+
+## Logo and icons
+
+### BRD-09 · The mark: a cassette whose reels unwind `TAKEN` · 2026-11-27 · Santhosh
+One continuous line per reel; the last turn loosens and drifts to the centre; a visible diagonal gap between the two ends (neurons never touch). Mirrored on Dec 4 so the opening animation ends exactly on it.
+- Rejected: a neuron guarding the cassette ("Nope, just a Cassette"); reels that touch; bolted-on tails or symmetric forks ("dont look natural").
+
+### BRD-10 · Outline shell, real proportions `RULE` · 2026-12-06 and 12-07 · Santhosh
+The cassette shell is an outline, never solid-filled ("2d cartoonish"). It always keeps real 3:2 proportions, never stretched to fill a square.
+
+### BRD-11 · Icons `TAKEN` · 2026-12-12 · Santhosh
+Tab icon, extension, touch icon and link preview = the cassette cut to its shape. Installed app icons = velvet tile with the outline cassette, foreground scaled for round launchers. No black around app icons. See EXT-11.
+
+## Design principles (apply to every screen)
+
+### BRD-12 · Never look like AI made it `RULE` · since 2026-11-27 · Santhosh
+Tells he has rejected: bright saturated gradients, italic serifs, divider lines (even hairlines "scream AI"), generic cards, three equal buttons, glows or light gradients behind sections, decorative patterns as backgrounds, typewriter mono for annotations.
+
+### BRD-13 · No paragraphs in UI `RULE` · 2026-12-12 · Santhosh
+"No one wants to read a paragraph in a UI." A dialog option is a title plus one short line. A screen never looks like a document.
+
+### BRD-14 · Pictures and props `RULE` · 2026-12-06 onward · Santhosh
+Cut pictures along their shapes. Props are his own photos or drawn in code; no generated device photos. Never tint or fade a photo into the page.
+
+### BRD-15 · Layout `RULE` · 2026-11-28 onward · Santhosh
+No dead space and no tiny type: fill the width, big titles. Centre-aligned, balanced spacing on a 4/8/16/24 scale. Separate with space, not lines. Every control reacts to hover and press. No inert control on screen in any state.
+
+### BRD-16 · How design rounds work `LESSON` · 2026-12-02 onward
+Follow his sketch literally and show it beside the result. Add no ideas of your own between rounds. When a round misses, ask him to point at the spot and change only that spot. Agree a direction in words before building. Show options side by side instead of iterating single guesses.

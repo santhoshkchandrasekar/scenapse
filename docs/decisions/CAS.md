@@ -1,0 +1,101 @@
+# CAS · The cassette and the Reel
+
+The object at the centre of the product: how a cassette looks and opens, how the Reel is drawn, how Wind up and Unspool move, and what the live Watch and Introspect screens show. Words are defined in [VOC](VOC.md); what the AI writes is in [AI](AI.md).
+
+Status words: `TAKEN` decided and in force · `RULE` standing constraint · `REJECTED` deliberately not done · `SUPERSEDED` replaced (see link) · `PARKED` maybe later · `OPEN` waiting on a decision · `LESSON` learned the hard way.
+
+## The cassette
+
+### CAS-01 · Each cassette takes its colours from its film `RULE` · 2026-12-05 18:20 · Santhosh
+Three colours blended from the film's poster, the same in the Rack and when opened, the same in both lights. Premium matte, grained, deep muted tones. The film-colour label replaces the cream label. The poster itself appears only small, as a credited J-card, never as the face.
+- Rejected: bright colours ("look super AI"); all-white shells; one velvet or blush shell for every film.
+- `OPEN` Poster colours read from each film's TMDB poster for new cassettes: drafted, not approved. A poster proxy route shipped; a TMDB credit line is needed if adopted.
+
+### CAS-02 · A 3D object with a letter of WIRE on each face `TAKEN` · 2026-11-28 · Santhosh
+Top edge = Watch details only (no Reel; this edge is also the Rack preview). Side A = Introspect. Side B = Retrospect, whose window holds the live REelVIEW. Bottom edge = Explore. W lights the Unspoken, I the Spoken, R both plus Wind. Drag or flip only at rest.
+- `RULE` Faces only ever read "A Introspect" and "B Retrospect"; never "W Watch" on a face (2026-12-08).
+- `RULE` It must read as 3D: three faces visible, light and shadow. Plain frame, equal padding.
+- Rejected: a flat face-on box ("doesn't look 3d at all"); screws, stripes or a head opening as decoration.
+- Superseded: the opened cassette as W I R E sections with a left rail and Home (2026-11-27).
+
+### CAS-03 · A cassette is one Viewer's single Watch `RULE` · 2026-12-11 22:45 · Santhosh
+A Splice is never called a cassette. On a Splice the key reads "Open my cassette". A Splice is "everyone's Reels on one joined reel".
+
+### CAS-04 · How a cassette opens from a link `TAKEN` · 2026-12-06 and 2026-12-11
+A bare film link opens on Side B with the reels showing and R lit. A link to a specific Watch never falls back to the sample: "Opening your Watch..." then, if needed, "This Watch isn't ready yet." with Try again.
+
+### CAS-05 · Honest placeholders `RULE` · 2026-12-05
+A film without its own data shows one honest line and a link to the sample, never another film's Reel under its title. A film with no Introspect says "complete INTROSPECT to have the REelVIEW".
+
+## The Reel
+
+### CAS-06 · The spiral Reel is the label `TAKEN` · 2026-11-27, settled 2026-12-03 · Santhosh
+The Reel is the tape itself: a crisp, shareable visual label, "like a poster for the things underneath". The data forms the reel; nothing is stuck on.
+- `RULE` Any Reel shape must read in one look, also at Rack thumbnail size.
+- `RULE` Never design around film stills: "we cannot get the scenes for all the films".
+- Rejected: line shapes (Bloom, Loose Tape, Print); a ring poster; abstract shapes; a single ribbon; two-reel layouts with waves on the tape ("cut pasted").
+
+### CAS-07 · Honest to scale `RULE` · 2026-12-03 10:34 · Santhosh
+Equal line length per film minute.
+- Rejected: one turn per Arc ("not honest").
+- `OPEN` A later note says every Reel has three turns, one per Arc, whatever its length. That conflicts with this rule, because an Arc rarely ends at a turn end. His call was never recorded.
+
+### CAS-08 · How the body is drawn on the spiral `TAKEN` · 2026-12-03 · Santhosh
+Phone: still = smooth, moved = shake, jolt = notch. Smartwatch: pulse up = thick, pulse down = hair-thin. The whole Reel is one colour; Arcs are told apart only by a cut. A small play triangle at the inner start and a stop square at the outer end, centred on the line and turned along it. Mini Reels exaggerate at small sizes (flatter calm, stronger fray and pulse, Beat bars) so films differ at a glance (2026-12-05).
+- Rejected: three rounds of Arc colours ("look the same", "not good"); big detached icons; round beads.
+- `LESSON` Show colour options side by side, never one guess at a time.
+
+### CAS-09 · Two reels: Unspoken and Spoken `TAKEN` · 2026-12-03 · Santhosh
+The second reel is the Spoken: same size, a mirror of the Unspoken. The Watch records the Unspoken reel, the Introspect records the Spoken reel, and the Retrospect is where they wind together and quotes become Views. "B was the right cassette": slanted tape, Spoken reel turned round, quotes riding the line.
+- `RULE` No quotes on the Unspoken (body) reel. Quotes are engraved into the Spoken tape in a second colour.
+- Rejected: the second reel as the film ("the film is not right"); quotes beside waves; merged versions C and D; level tape A; any glow on spoken stretches (the line itself swells and changes colour instead).
+
+### CAS-10 · Wind up `TAKEN` · 2026-12-03 · Santhosh
+His idea: the cassette is the before (two reels), the single Reel is the after. Quotes leave the Spoken reel and settle on their stretch of the body reel. Ending: "Drawn in" (over Sink, Burn off, Tighten). Hubs are plain line drawings; the last hub fades in the final zoom.
+- `RULE` From rejected versions: never rotate a whole reel loose from its tape; both reels spin and end where they began; nothing leaves the tape line; never show outer wraps round the body reel (rejected three times); quotes slow enough to read (about 12.5 to 13 s in all); keep SVG node counts low (lag).
+- Rejected: toothed or decorative hubs ("AI'ish").
+
+### CAS-11 · One Wind control that changes in place `TAKEN` · 2026-12-05 to 2026-12-11 · Santhosh
+Wind up, then Winding up (two-reel loader), then Rewind, with Unspool expanding out; Rewind exactly reverses. A static centred row, never sticky or floating, no shadows on words. On Wind up the cassette never disappears: the view zooms in until only the reels show, and never crops them. A speed-up key while winding (x4). Rewind is disabled once unspooled.
+- Superseded: "no camera zoom or pan while the reels turn" (2026-12-03) gave way to the zoom-in on Wind up (2026-12-06).
+
+### CAS-12 · First glimpse is one big View `TAKEN` · 2026-12-03 · Santhosh
+A review of the Watch in experience words (his example: "You were immersed, especially at the 3rd act"), not a count. Its curved words form the reel's outer line and cup the bottom. "Open the Reel" shows a View per Beat.
+
+### CAS-13 · Unspool `TAKEN` · 2026-12-04 05:26 · Santhosh
+It happens in the same frame, from the reel: no separate frame, no camera pan. The View lifts to the top as the headline; the rest pays out below as a straight timeline, vertical on phones (the priority), horizontal on desktop. The cassette stays; the tape drops out of it.
+- "The heartbeat of Scenapse, needs to look wow": the Unspoken reel beats with the pulse only at rest, never during playback or scrubbing. Playback of the Watch takes about 33 s with a peach play-arrow head.
+- `OPEN` Unspooled Splice reel as a "clean score" (one band and one named pill per Sync or Async): recommended on a card, his tap never recorded.
+
+### CAS-14 · Lights on for the Reel `TAKEN` · 2026-12-03 20:40 · Santhosh
+A paper Reelview window for lights on. Paper inks: Unspoken #B5481F, Spoken wine #2A0A10.
+- Superseded: "the Reel always sits in a dark window".
+- `LESSON` Copy the real page's tokens before designing a lights-on state.
+
+### CAS-15 · Retrospect page as a film poster `PARKED` · 2026-12-04
+A poster for the Watch: "Your Retrospect of", giant title, the Reel as key art, two "critics" (the body View and the viewer's quoted words), billing-block credits ("movement by your phone, pulse by your smartwatch, words by you"). Built once; his verdict was never recorded. V3 shows the REelVIEW on Side B instead.
+
+### CAS-16 · Sharing `TAKEN` · 2026-12-05 and 12-06 · Santhosh
+A share key on the Rack deck and on the opened cassette shares a picture of the REelVIEW: Wound (default: two reels at rest, no words) or Unwound (flat strip with up to 3 Views). No Splice names on a shared picture; AI guesses never appear on a shared Reel. Sharing never breaks or moves anything on screen. The mark reads REelVIEW everywhere (RE and VIEW strong, "el" light); the label says "Your REelVIEW".
+
+## Live Watch and Introspect screens
+
+### CAS-17 · The live Watch window is an empty cassette `TAKEN` · 2026-12-05 17:15 · Santhosh
+"The core part." The extension detects what, where and when; a window rises from the Room: "Start watching '<film>'", keep the phone in your pocket, smartwatch and earbuds status, Streaming or Theatre, a WIREing light and a quiet Stop. Watch info on top, reel holders turning, one reel (the Unspoken) drawn live from the body. It dims to the WIREing light when the pointer leaves. At the end the cassette goes to the Rack and the Introspect opens.
+- No generated words during the film; the live line is provisional until close ([AI-13](AI.md)).
+- A Watch under 5 film minutes is not kept. WIRE up again on the same film overdubs it.
+
+### CAS-18 · Answering in the Introspect `TAKEN` · 2026-12-07 · Santhosh
+Type or speak. Speech uses the browser's speech recognition (the apps supply their own); "Type your answer" when speech is unavailable.
+
+### CAS-19 · Introspect waves `TAKEN` · 2026-12-12 · Santhosh
+Answers are not mapped to scenes during the Introspect, and the Spoken reel is drawn whole. Waves start where the two reels meet ("the synaptic point"), travel round the Spoken reel and end at the hub. More words, more waves. Subtle, slow, never hurrying; no glow; nothing adds up to a total. His pick "Both, typing waves quieter": one small wave per word while typing or speaking (at most one a second); on Send, up to 6 bigger waves (one per 4 words). None on skip or with reduced motion.
+- Rejected: the reel growing with each answer, answers mapped to scenes.
+- `OPEN` At 1366x650 the page scrolls to the answer box and the waves sit mostly off screen. Lights on, real phones, Safari and the Android native speech path are unchecked.
+
+### CAS-20 · AI lines on screen `RULE` · 2026-12-06 and 2026-12-07 · Santhosh
+- An empty slot stays empty; withheld lines are never shown; no AI text is made in the browser.
+- Every wait has a plain state: Reading the film, Writing your REelVIEW, No scene map for this film yet, Nothing was recorded, Try again, Write my REelVIEW.
+- The Overdub key shows only on lines open to overdub.
+- On phones, evidence first: a big number, its proof and one plain line (never an invented number), with the viewer's own words as subtitles. Answers arrive as stat, unit, line, proof.
+- Sample mode stays pixel-identical; live mode needs a web sign-in or the app.
