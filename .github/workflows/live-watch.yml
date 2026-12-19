@@ -19,6 +19,8 @@ jobs:
       DEPLOY_FREEZE: ${{ vars.DEPLOY_FREEZE }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the drift check looks at what changed since the live commit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -27,6 +29,6 @@ jobs:
           if [ -z "$SCENAPSE_HOST" ]; then echo "::notice::SCENAPSE_HOST is not set: nothing to check."; exit 0; fi
           pip install -q requests
           python tools/preflight.py "https://$SCENAPSE_HOST" ${{ github.event_name == 'workflow_dispatch' && '--full' || '' }}
-      - name: Is main live? (fails when main was merged more than 6 hours ago and the site still runs an older commit)
+      - name: Is main live? (fails when a merge that should deploy is more than 6 hours old and not on the site; docs-only merges pass)
         if: env.SCENAPSE_HOST != ''
         run: python3 tools/versions.py live "https://$SCENAPSE_HOST" --drift 6

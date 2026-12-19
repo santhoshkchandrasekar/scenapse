@@ -185,3 +185,74 @@ def test_ledger_times_are_us_eastern_whatever_offset_the_commit_carries():
             del sys.modules["zoneinfo"]
         else:
             sys.modules["zoneinfo"] = saved
+
+
+def _drift(tmp_path, monkeypatch, *, change, hours=9, live="first", workflow=True):
+    """live() --drift 6 on a small repo: one commit that is live, then one that changes `change`, made `hours` ago."""
+    import importlib.util
+    import io
+    import subprocess
+    import time
+    import urllib.request
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("versions_drift", root / "tools" / "versions.py")
+    vt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vt)
+    for k in ("SCENAPSE_COMMIT", "GITHUB_SHA", "DEPLOY_FREEZE"):
+        monkeypatch.delenv(k, raising=False)
+
+    def git(*a, ago=0.0):
+        when = f"{int(time.time() - ago * 3600)} +0000"
+        env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
+                              capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+    def put(path, text):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+
+    git("init", "-q")
+    if workflow:                                       # the real workflow: the list under test is the one that deploys
+        put(vt.DEPLOYS, (root / vt.DEPLOYS).read_text(encoding="utf-8"))
+    put("web/index.html", "one")
+    git("add", "-A")
+    git("commit", "-qm", "live", ago=30)
+    first = git("rev-parse", "--short=7", "HEAD")
+    for i, path in enumerate(change):
+        put(path, f"changed {i}")
+        git("add", "-A")
+        git("commit", "-qm", path, ago=hours - i * 0.01)
+    body = json.dumps({"line": "Scenapse 1.0", "commit": first if live == "first" else live}).encode()
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: io.BytesIO(body))
+    monkeypatch.setattr(vt, "ROOT", tmp_path)
+    return vt.live("https://example.test", drift_h=6)
+
+
+def test_live_watch_lets_a_merge_that_deploys_nothing_pass(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["docs/OPEN.md", "README.md", ".github/workflows/live-watch.yml"])
+    assert ok and "nothing that deploys" in msg, msg
+
+
+def test_live_watch_still_fails_when_a_deploying_merge_is_not_live(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["web/shared/live.js"])
+    assert not ok and "still not live" in msg, msg
+
+
+def test_live_watch_a_docs_merge_on_top_does_not_hide_the_one_below(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["backend/app.py", "docs/OPEN.md"])
+    assert not ok and "still not live" in msg, msg
+
+
+def test_live_watch_gives_a_fresh_merge_time_to_deploy(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["web/index.html"], hours=1)
+    assert ok and "may still be running" in msg, msg
+
+
+def test_live_watch_fails_when_it_cannot_tell(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["docs/OPEN.md"], live="0000000")          # a commit git does not know
+    assert not ok, msg
+
+
+def test_live_watch_fails_when_the_deploy_list_cannot_be_read(tmp_path, monkeypatch):
+    ok, msg = _drift(tmp_path, monkeypatch, change=["docs/OPEN.md"], workflow=False)
+    assert not ok, msg

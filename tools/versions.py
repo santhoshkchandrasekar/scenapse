@@ -17,8 +17,9 @@
                                              the seq did not (CI runs it on every pull request and push to main)
   python3 tools/versions.py live <url> [commit] [--wait S] [--drift H]
                                              read <url>/api/version. With a commit: fail unless the live server runs it
-                                             (after a deploy). --drift H: fail only if live is not this checkout and the
-                                             checkout is older than H hours (daily check; DEPLOY_FREEZE=1 skips it)
+                                             (after a deploy). --drift H: fail only if a commit that should deploy (the
+                                             paths in site-and-backend.yml) is older than H hours and not live
+                                             (daily check; needs the full git history; DEPLOY_FREEZE=1 skips it)
   python3 tools/versions.py latest-json <latest-android.json> [live url]
                                              print the downloads/latest.json for "Update available" in the apps: the
                                              android part from the release being deployed, the iPhone part kept from
@@ -63,6 +64,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ANDROID_FLOOR = 2026121006
 ANDROID_MAX = 2100000000         # Google Play's ceiling for versionCode
 SEP = " · "
+DEPLOYS = ".github/workflows/site-and-backend.yml"     # a push to main deploys when it touches a path listed here
 
 
 def product(root: Path = ROOT) -> str:
@@ -335,6 +337,27 @@ def bumps(base: str) -> tuple[list[str], list[str]]:
     return errs, warns
 
 
+def deploy_paths() -> list[str]:
+    """The paths that start a deploy, read from the workflow itself (on: push: paths), so there is one list."""
+    try:
+        t = (ROOT / DEPLOYS).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    m = re.search(r"^  push:\n(?:    .*\n)*?    paths:\n((?:      - .*\n)+)", t, re.M)
+    return [p.strip().strip("\"'") for p in re.findall(r"^      - (.+)$", m[1], re.M)] if m else []
+
+
+def not_deployed(since: str) -> float | None:
+    """When the newest commit on main after `since` that should deploy was made; 0 if none has; None if git cannot tell
+    (a commit it does not know, a checkout without history, no path list)."""
+    paths = deploy_paths()
+    if not paths or not re.fullmatch(r"[0-9a-f]{7,40}", since):
+        return None
+    r = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--first-parent", "--format=%ct", f"{since}..HEAD", "--",
+                        *(f":(glob){p}" for p in paths)], capture_output=True, text=True, timeout=60)
+    return None if r.returncode else float(r.stdout.strip() or 0)
+
+
 def live(url: str, want: str = "", wait: int = 0, drift_h: float = 0) -> tuple[bool, str]:
     import urllib.request
     url = url.rstrip("/") + "/api/version"
@@ -363,7 +386,12 @@ def live(url: str, want: str = "", wait: int = 0, drift_h: float = 0) -> tuple[b
             return True, last + " (deploy freeze on: not compared)"
         if (v.get("commit") or "") == here:
             return True, last + " (same as this checkout)"
-        age_h = (time.time() - int(_git("log", "-1", "--format=%ct").strip() or time.time())) / 3600
+        made = not_deployed(str(v.get("commit") or ""))
+        if made == 0:
+            return True, last + f" (main is {here}, but nothing that deploys changed since the live commit)"
+        if made is None:                            # cannot tell what changed: judge by main's latest commit
+            made = int(_git("log", "-1", "--format=%ct").strip() or time.time())
+        age_h = (time.time() - made) / 3600
         if age_h > drift_h:
             return False, last + f" but main is {here}, merged {age_h:.0f} h ago and still not live"
         return True, last + f" (main {here} merged {age_h:.1f} h ago: deploy may still be running)"
