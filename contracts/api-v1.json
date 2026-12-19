@@ -110,6 +110,18 @@
    "authorization": false
   }
  },
+ "GET /api/ops/ai": {
+  "params": {
+   "authorization": false,
+   "days": false
+  }
+ },
+ "GET /api/ops/ai/jobs": {
+  "params": {
+   "authorization": false,
+   "limit": false
+  }
+ },
  "GET /api/ops/feedback": {
   "params": {
    "authorization": false,

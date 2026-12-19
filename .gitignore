@@ -45,3 +45,7 @@ downloads/latest.json
 ai/agents/runs/
 backend/films/resolved-only-*/
 web/version.json
+
+# AI regression results live on the ai-eval-history branch, not main
+ai/evals/runs/regress/
+ai/evals/regress/

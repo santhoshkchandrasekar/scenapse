@@ -1,5 +1,10 @@
-# ai/ only (agents, prompts, evals). A push checks that the code loads.
-# Real model runs cost money, so they start only by hand: Actions > AI > Run workflow.
+# ai/ only (agents, prompts, evals). A push checks that the code loads and runs the offline tests.
+# Real model runs cost money. Two kinds:
+#   * the weekly regression (Mondays 09:00 UTC, or by hand with regress = yes): production agents on the Rock On Watch,
+#     stopped at REGRESS_CAP_USD (about $0.50 a run). Results go to the job summary, an artifact, and the branch
+#     ai-eval-history (history.jsonl, one line a run). A missed pass line fails the run, so GitHub emails the owner.
+#   * an old-prompt model comparison (run.py + grade.py), by hand only: Actions > AI > Run workflow with a model.
+# Both need the repository secrets GEMINI_API_KEY and OPENAI_API_KEY; without them the paid steps are skipped.
 name: AI
 on:
   push:
@@ -7,8 +12,16 @@ on:
     paths: ["ai/**", ".github/workflows/ai.yml"]
   pull_request:
     paths: ["ai/**"]
+  schedule:
+    - cron: "0 9 * * 1"
   workflow_dispatch:
     inputs:
+      regress:
+        description: "Run the paid weekly regression now (type yes)"
+        required: false
+      agreement:
+        description: "Your code from the second reader check sheet (RC1-...): asks today's reader too, then kappa (about $0.60)"
+        required: false
       label:
         description: "Run label, for example gemini-3.8-flash"
         required: false
@@ -20,6 +33,7 @@ on:
         required: false
 jobs:
   check:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +53,10 @@ jobs:
           python test_fence.py
           python test_faults.py
           python test_grounding.py
+      - name: Regression script runs (stand-in model, no cost)
+        env:
+          SCENAPSE_AI_FAKE: "1"
+        run: cd ai/evals && python regress.py --dry > /dev/null
       - name: Model run (manual only)
         if: github.event_name == 'workflow_dispatch' && inputs.model != ''
         env:
@@ -53,3 +71,96 @@ jobs:
         with:
           name: eval-run
           path: ai/evals/runs
+  regress:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.regress == 'yes')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: ai-regress
+      cancel-in-progress: false
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SCENAPSE_AI_RUN_CAP_USD: ${{ vars.REGRESS_CAP_USD || '1.50' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Are the keys there?
+        id: keys
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] || [ -z "$OPENAI_API_KEY" ]; then
+            echo "::notice::Regression skipped: add the GEMINI_API_KEY and OPENAI_API_KEY repository secrets (docs/SETUP.md)."; exit 0; fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.keys.outputs.ok == 'true'
+        with:
+          python-version: "3.13"
+      - name: Install agent libraries
+        if: steps.keys.outputs.ok == 'true'
+        run: pip install -r backend/requirements-ai.txt
+      - name: Regression (paid, capped)
+        if: steps.keys.outputs.ok == 'true'
+        id: run
+        run: |
+          cd ai/evals
+          set +e
+          python regress.py
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.keys.outputs.ok == 'true'
+        with:
+          name: ai-regression
+          path: ai/evals/runs/regress
+          retention-days: 90
+      - name: Keep the result on the ai-eval-history branch
+        if: steps.keys.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ai-eval-history > /dev/null; then
+            git fetch --depth 1 origin ai-eval-history:ai-eval-history
+            git worktree add "$RUNNER_TEMP/h" ai-eval-history
+          else
+            git worktree add --orphan -b ai-eval-history "$RUNNER_TEMP/h"
+          fi
+          mkdir -p "$RUNNER_TEMP/h/runs"
+          cp ai/evals/runs/regress/*.json "$RUNNER_TEMP/h/runs/"
+          cat ai/evals/regress/history.jsonl >> "$RUNNER_TEMP/h/history.jsonl"
+          cd "$RUNNER_TEMP/h"
+          git add -A
+          git commit -q -m "AI regression $(date -u +%Y-%m-%d) (main ${GITHUB_SHA::7})"
+          git push origin ai-eval-history
+      - name: Pass lines
+        if: steps.keys.outputs.ok == 'true'
+        run: |
+          case "${{ steps.run.outputs.code }}" in
+            0) echo "All suites passed." ;;
+            2) echo "::error::A suite stopped early (spend cap or provider error). See the job summary."; exit 1 ;;
+            *) echo "::error::A pass line was missed. See the job summary and the ai-eval-history branch."; exit 1 ;;
+          esac
+  agreement:
+    if: github.event_name == 'workflow_dispatch' && inputs.agreement != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SCENAPSE_AI_RUN_CAP_USD: "1.00"
+      CODE: ${{ inputs.agreement }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r backend/requirements-ai.txt
+      - name: Second reader agreement (paid, capped)
+        run: |
+          case "$CODE" in RC1-*) ;; *) echo "::error::The code must start with RC1-"; exit 1 ;; esac
+          cd ai/evals/agreement
+          python kappa.py "$CODE" --fresh | tee "$RUNNER_TEMP/kappa.txt"
+          { echo '```'; tail -20 "$RUNNER_TEMP/kappa.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: second-reader-agreement
+          path: ai/evals/runs/agreement

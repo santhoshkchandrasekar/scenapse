@@ -17,7 +17,8 @@ def spent(): return usage.summary(TALLY)['usd_total']+sum(EXTRA)
 def guard():
     if spent()>=CAP: raise SystemExit(f'spend cap reached: ${spent():.3f} of ${CAP}')
 W=R.rockon(); R.bind(W)
-RD=json.load(open(os.path.join(HERE,'..','agents','runs','rockon-5.json')))['readings']
+_RUN=os.path.join(HERE,'..','agents','runs','rockon-5.json')       # the Analyst's readings of the Rock On Watch (run 5, Dec 7);
+RD=json.load(open(_RUN))['readings'] if os.path.exists(_RUN) else json.load(open(os.path.join(HERE,'data','rockon_readings.json')))   # a copy is kept in data/
 SLOT={'w02':'beat_view_unsaid','w03':'scene_reading','w04':'scene_reading','w05':'scene_reading','w09':'beat_view_unsaid','w10':'beat_view_quoted','w08':'scene_reading'}
 def case(cid,gold,code,tid,line,stat,unit,footing,proof):
     return dict(id=cid,gold=gold,code=code,tid=tid,line=dict(id=tid,footing=footing,stat=stat,unit=unit,line=line,proof=proof))

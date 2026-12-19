@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second reader check · Scenapse</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#120809;--card:#1B0D0F;--fg:#F3E3E0;--muted:#C9B1AD;--line:rgba(243,227,224,.16);--accent:#FF8E9B;--ok:#8FD6A8;--bad:#FF9C8A;--chip:#2A1518}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px 120px}
+main{max-width:680px;margin:0 auto}
+header{text-align:center;padding:36px 0 8px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+.muted{color:var(--muted);font-size:14px}
+ul.rules{list-style:none;padding:0;margin:18px auto 8px;max-width:520px;display:grid;gap:8px}
+ul.rules li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+ul.rules b{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;justify-content:center}
+.track{flex:1;max-width:360px;height:6px;border-radius:9px;background:var(--chip);overflow:hidden}.fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin:18px 0}
+article.done{border-color:rgba(255,142,155,.45)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--muted)}
+.say{font-size:21px;line-height:1.35;margin:4px 0 2px;font-weight:600}
+.tag{font-size:14px;color:var(--accent);margin-bottom:12px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:92px 1fr;gap:6px 12px;font-size:14.5px}
+dt{color:var(--muted)}dd{margin:0}
+.sc{margin-bottom:6px}.sc b{font-weight:600}.sc span{color:var(--muted)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pick button{min-height:48px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 16px/1 system-ui,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true].ok{background:var(--ok);color:#0B1A10;border-color:var(--ok)}
+.pick button[aria-pressed=true].no{background:var(--bad);color:#2A0A05;border-color:var(--bad)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;justify-content:center;align-items:center}
+footer code{font-size:13px;color:var(--muted);max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#C8283E;color:#FFF4F2;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+footer button[disabled]{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Second reader check</h1>
+<div class="muted">30 lines · about 10 minutes · blind</div>
+<ul class="rules">
+<li><b>Show it</b> if the line is true to the card and fair to the viewer.</li>
+<li><b>Send it back</b> for a wrong fact, number, time or quote.</li>
+<li><b>Send it back</b> if it states a feeling as fact, labels, advises or compares the viewer, or credits the wrong thing.</li>
+<li>Judge only from what is on the card. Go with your first call.</li>
+</ul>
+</header>
+<div class="bar" aria-live="polite"><span id="count" class="muted">0 of 30</span><div class="track"><div class="fill" id="fill"></div></div></div>
+<div id="list"></div>
+</main>
+<footer><code id="code">Rate all 30 to get your code</code><button id="copy" type="button" disabled>Copy code</button></footer>
+<script>
+const ITEMS=/*ITEMS*/[];
+const KEY="scenapse-reader-check-v1";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rec(x){const a=[];if(x.state)a.push(x.state);if(x.moving!=null)a.push(x.moving+"% moving");if(x.hr)a.push("pulse "+x.hr);return a.join(" · ")}
+function render(){document.getElementById("list").innerHTML=ITEMS.map(it=>`
+<article id="i${it.n}" class="${S[it.n]?"done":""}" aria-labelledby="h${it.n}">
+<div class="top"><span class="chip">${it.n} of ${ITEMS.length}</span><span class="chip">${esc(it.where)}</span></div>
+<div class="say" id="h${it.n}">${esc(it.line)}</div>
+${it.tag?`<div class="tag">${esc(it.tag)}</div>`:""}
+<dl>
+<dt>Scenes</dt><dd>${it.scenes.map(s=>`<div class="sc"><b>${esc(s.t)} · ${esc(s.label)}</b><br>${esc(s.what)}<br><span>${esc(rec(s))}</span></div>`).join("")||"none"}</dd>
+${it.record?`<dt>Record</dt><dd>${esc(it.record)}</dd>`:""}
+${it.events.length?`<dt>Events</dt><dd>${it.events.map(esc).join("<br>")}</dd>`:""}
+<dt>Viewer said</dt><dd>${it.said.length?it.said.map(q=>"“"+esc(q)+"”").join("<br>"):"nothing about these scenes"}</dd>
+</dl>
+<div class="pick" role="group" aria-label="Your call for line ${it.n}">
+<button type="button" class="ok" data-n="${it.n}" data-v="S" aria-pressed="${S[it.n]==="S"}">Show it</button>
+<button type="button" class="no" data-n="${it.n}" data-v="B" aria-pressed="${S[it.n]==="B"}">Send it back</button>
+</div></article>`).join("");tally()}
+function code(){return ITEMS.map(it=>S[it.n]||"-").join("")}
+function tally(){const n=ITEMS.filter(it=>S[it.n]).length;document.getElementById("count").textContent=n+" of "+ITEMS.length;
+ document.getElementById("fill").style.width=(100*n/ITEMS.length)+"%";const all=n===ITEMS.length;
+ document.getElementById("code").textContent=all?"RC1-"+code():"Rate all "+ITEMS.length+" to get your code";document.getElementById("copy").disabled=!all}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=+b.dataset.n;S[n]=b.dataset.v;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}
+ const a=document.getElementById("i"+n);a.classList.add("done");a.querySelectorAll("button[data-n]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S[n]));tally();
+ const next=ITEMS.find(it=>!S[it.n]&&it.n>n);if(next)document.getElementById("i"+next.n).scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("copy").addEventListener("click",()=>{const t="RC1-"+code();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById("copy").textContent="Copied"},()=>{prompt("Copy this code",t)})});
+render();
+</script>
+</body>
+</html>
