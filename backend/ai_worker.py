@@ -77,7 +77,7 @@ def main() -> int:
                 "trace": (a.get("trace") or []) + (nxt.get("trace") or [])}
 
     FNS = {n: getattr(api, n) for n in ("run_reelview", "booth_ask", "rack_lines", "splice_lines", "introspect_next",
-                                        "introspect_answer", "history", "splice_marks", "read_film", "mixtapes", "pencil_call")
+                                        "introspect_answer", "history", "splice_marks", "read_film", "mixtapes", "pencil_call", "suggest_next")
            if hasattr(api, n)}
 
     def fit(fn, args: dict) -> dict:

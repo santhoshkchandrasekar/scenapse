@@ -162,7 +162,7 @@ def stamp() -> tuple:
 
 # Per viewer per day (UTC), and for the whole server per hour. A cap reached returns 429 with a plain sentence.
 CAPS = {"reelview": 6, "introspect": 40, "booth": 30, "rack_line": 10, "splice_lines": 10, "film_reader": 4, "mixtapes": 10,
-        "pencil_call": 10}
+        "pencil_call": 10, "suggest_next": 6}
 SERVER_PER_HOUR = int(os.environ.get("SCENAPSE_AI_PER_HOUR", "150"))
 INTERACTIVE = {"introspect", "booth"}          # a viewer is waiting on the screen: these jump the queue
 
@@ -369,6 +369,8 @@ def outcome(fn: Optional[str], res: dict) -> dict:
         res = res.get("next") or {}
     if fn == "read_film":
         shown, held = res.get("scenes"), res.get("withheld")
+    elif fn == "suggest_next":
+        shown, held = (res.get("shown") or {}).get("picks"), res.get("withheld")
     elif fn in ("introspect_next", "introspect_turn"):
         shown, held = (1 if res.get("question") else 0), res.get("withheld")
     else:

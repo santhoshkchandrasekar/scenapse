@@ -28,6 +28,12 @@ def reply(graph,role,messages):
         return dict(stat=None,unit=None,line='Nothing repeats across the Rack yet.',evidence=[])
     if role=='title': return dict(titles=[dict(id=t['id'],title='Two long stretches') for t in d.get('tapes',[])])
     if role=='kinds': return dict(kinds={k:'song' if 'ong' in v.get('scene','') or 'Stars' in v.get('scene','') else 'other' for k,v in (d.get('scenes') or {}).items()})
+    if role=='films':
+        out={}
+        for i,f in (d.get('films') or {}).items():
+            o=str(f.get('overview') or ''); hit=next((w for w in ('band','concert','singer','musician') if w in o),None)
+            out[i]=dict(kinds=['song'],words=dict(song=hit)) if hit else dict(kinds=[],words={})
+        return dict(films=out)
     if role=='ask': return dict(question='What was that scene like for you?')
     if role=='attribute': return dict(scenes=[],declined=False)
     return {}
