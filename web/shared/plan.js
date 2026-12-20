@@ -19,6 +19,8 @@ var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb
 var MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var TINT = ["#5A0F1A", "#12343B", "#20264A", "#6B3420", "#36423F", "#5E5226", "#4A1A22"];
 var IC = {
+ ask: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.29 5.83A5 5 0 1 0 8.29 15.17M7.14 7.57A3 3 0 1 0 7.14 13.43" stroke-width="1.15"/><path d="M8.29 5.83A5 5 0 0 1 8.29 15.17" stroke-width="1.5" stroke-dasharray="2.1 1.25 1.1 1.25 2.9 1.25 1.5 1.25"/><path d="M7.14 7.57A3 3 0 0 1 7.14 13.43" stroke-width="1.5" stroke-dasharray="1.5 1.2 2.4 1.2 1 1.2"/><circle cx="6.5" cy="10.5" r=".95" fill="currentColor" stroke="none"/><circle cx="13.5" cy="10.5" r="7"/><path d="m18.7 15.5 3.5 3.6" stroke-width="2.2"/></svg>',
+ stub: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4Z"/><path d="M15 6v12" stroke-dasharray="2 2.2"/></svg>',
  x: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>',
  xs: '<svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>',
  tk: '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 5.5V4h12v1.5a1.8 1.8 0 000 3.6V12H2V9.1a1.8 1.8 0 000-3.6z"/><path d="M10 4.5v7" stroke-dasharray="1.4 1.6"/></svg>',
@@ -136,8 +138,10 @@ function cassette() {
 function line() {
  var nxh = D.querySelector(".nxh"); if (!nxh || D.querySelector(".sw-line")) return;
  var phone = D.documentElement.classList.contains("ap");
- var L = el("div", "sw-line", '<label><span class="sw-say">I want to watch</span><span class="sw-field"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Whiplash" aria-label="Film name" role="combobox" aria-expanded="false" aria-controls="sw-sugg" aria-autocomplete="list"><button type="button" class="sw-x" aria-label="Clear">' + IC.x + '</button></span></label><div class="sw-sugg" id="sw-sugg" role="listbox" aria-label="Films" hidden></div>');
+ var L = el("div", "sw-line", '<div class="sw-bar"><span class="sw-lstub">' + IC.stub + '</span><label class="sw-body"><span class="sw-say">I want to watch</span><span class="sw-field"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="I want to watch\u2026" aria-label="I want to watch: film name" role="combobox" aria-expanded="false" aria-controls="sw-sugg" aria-autocomplete="list"><button type="button" class="sw-x" aria-label="Clear">' + IC.x + '</button></span></label><button type="button" class="sw-ask" aria-label="Suggest my next, by CritAIque" aria-expanded="false" aria-controls="sw-next">' + IC.ask + '<b>Suggest</b></button></div><div class="sw-sugg" id="sw-sugg" role="listbox" aria-label="Films" hidden></div>');
  if (phone) nxh.insertAdjacentElement("afterend", L); else nxh.appendChild(L);
+ printed(L);
+ suggest(L, phone);
  var inp = L.querySelector("input"), box = L.querySelector(".sw-sugg"), seq = 0, at = -1, rows = [];
  function close() { box.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; }
  function note(t) { rows = []; box.innerHTML = ""; box.appendChild(el("p", "sw-note", esc(t))); box.hidden = false; inp.setAttribute("aria-expanded", "true"); }
@@ -149,8 +153,9 @@ function line() {
    b.appendChild(pic("sw-po", f.poster, f.title));
    b.appendChild(el("span", "sw-ot", "<b>" + esc(f.title) + "</b>" + (f.year ? "<small>" + f.year + "</small>" : "")));
    var t = el("span", "sw-tiles");
-   (f.places || []).forEach(function (p) { t.appendChild(pic("sw-pt", p.logo, p.name, p.name)); });
-   if (f.more) t.appendChild(el("span", "sw-more", "+" + f.more));
+   var pl = f.places || [], extra = (f.more || 0) + Math.max(0, pl.length - 3);
+   pl.slice(0, 3).forEach(function (p) { t.appendChild(pic("sw-pt", p.logo, p.name, p.name)); });
+   if (extra) t.appendChild(el("span", "sw-more", "+" + extra));
    if (f.in_theatres) { var th = el("span", "sw-pt th", IC.tk); th.setAttribute("role", "img"); th.setAttribute("aria-label", "In theatres"); th.title = "In theatres"; t.appendChild(th); }
    b.appendChild(t);
    b.addEventListener("click", function () { close(); film(f, inp); });
@@ -182,6 +187,70 @@ function line() {
  D.addEventListener("pointerdown", function (e) { if (!L.contains(e.target)) close(); }, true);
  /* the Room's cord leaves from under the line now: let the page measure again */
  try { W.dispatchEvent(new Event("resize")); } catch (e) {}
+}
+
+/* ---------- Suggest my next (CritAIque, seq 148). GET /api/suggest-next ->
+   {state: ready|queued|too_few|off|failed, have, need, source: rack|trending|scenapse, films:[{ref,title,year,poster,reason}]}.
+   ready: the viewer's own picks with a reason code wrote. too_few: how many REelVIEWs so far, then the films watched most now. ---------- */
+var SHELF = { trending: "Most watched this week", scenapse: "Watched most on Scenapse" };
+function suggest(L, phone) {
+ var btn = L.querySelector(".sw-ask"), box = el("div", "sw-next"), scrimEl = null, seq = 0, poll = null, tries = 0;
+ box.id = "sw-next"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Suggest my next");
+ if (phone) D.body.appendChild(box); else L.appendChild(box);
+ function head(t) { return '<div class="sw-nh">' + IC.ask + "<span>" + esc(t) + "</span></div>"; }
+ function skel() { var h = ""; for (var i = 0; i < 3; i++) h += '<div class="sw-nr sk" aria-hidden="true"><span class="sw-po"></span><span class="sw-nt"><i style="width:70%"></i><i style="width:45%"></i></span></div>'; return h; }
+ function rowsOf(films, ranked) {
+  return films.slice(0, 3).map(function (f, i) {
+   var line = ranked ? (f.year ? String(f.year) : "") : (f.reason || "");
+   return '<button type="button" class="sw-nr" data-i="' + i + '">' + (ranked ? '<span class="sw-rk">' + (i + 1) + "</span>" : "") + '<span class="sw-po-slot"></span><span class="sw-nt"><b>' + esc(f.title) + "</b>" + (line ? "<small>" + esc(line) + "</small>" : "") + '</span><span class="sw-np" aria-hidden="true">Plan</span></button>';
+  }).join("");
+ }
+ function block(lead, title, line) { return '<div class="sw-few">' + lead + "<span><b>" + esc(title) + "</b><small>" + esc(line) + "</small></span></div>"; }
+ function draw(d) {
+  var films = (d && d.films) || [], st = d && d.state, h = "";
+  if (st === "ready" && films.length) h = head("CritAIque \u00b7 from your Rack") + rowsOf(films, false);
+  else {
+   if (st === "too_few") {
+    var need = d.need || 3, have = Math.max(0, Math.min(need, d.have || 0)), dots = "";
+    for (var i = 0; i < need; i++) dots += i < have ? '<i class="on"></i>' : "<i></i>";
+    h = block('<span class="sw-dots" aria-hidden="true">' + dots + "</span>", have + " of " + need + " REelVIEWs", (need - have) + " more and CritAIque picks for you");
+   } else if (st === "no_pattern") h = block('<span class="sw-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>', "Nothing repeats yet", "No kind of scene has held you twice");
+   else if (st === "queued") h = block('<span class="sw-dots sw-spin" aria-hidden="true"><i class="on"></i><i></i><i></i></span>', "CritAIque is picking", "Your picks land here in a moment");
+   h = head("CritAIque") + h;
+   if (films.length) h += '<div class="sw-nsub">' + esc(SHELF[d.source] || SHELF.trending) + "</div>" + rowsOf(films, true) + (d.source === "scenapse" ? "" : '<p class="sw-cred">Trending from TMDB</p>');
+   else if (st !== "too_few" && st !== "no_pattern" && st !== "queued") h += '<p class="sw-note">No picks right now. Try again soon.</p>';
+  }
+  box.innerHTML = h; printed(box);
+  [].forEach.call(box.querySelectorAll(".sw-nr[data-i]"), function (b) {
+   var f = films[+b.getAttribute("data-i")];
+   b.replaceChild(pic("sw-po", f.poster, f.title), b.querySelector(".sw-po-slot"));
+   b.setAttribute("aria-label", "Plan " + f.title);
+   b.addEventListener("click", function () { close(); film({ ref: f.ref || null, title: f.title, year: f.year || null, poster: f.poster || null }, btn); });
+  });
+  if (st === "queued" && tries < 10) { tries++; poll = setTimeout(ask, 3000); }
+ }
+ function ask() {
+  var my = ++seq;
+  LV.api("/api/suggest-next?region=" + region()).then(function (d) { if (my === seq && !box.hidden) draw(d); },
+   function (e) { if (my === seq && !box.hidden) draw({ state: e && e.status === 404 ? "off" : "failed" }); });
+ }
+ function open() {
+  clearTimeout(poll); tries = 0; box.innerHTML = head("CritAIque") + skel(); printed(box);
+  box.hidden = false; btn.setAttribute("aria-expanded", "true");
+  if (phone) {
+   scrimEl = el("div", "sw-nscrim"); scrimEl.addEventListener("click", close); D.body.insertBefore(scrimEl, box);
+   box.classList.add("off"); requestAnimationFrame(function () { requestAnimationFrame(function () { if (scrimEl) scrimEl.classList.add("in"); box.classList.remove("off"); }); });
+  }
+  ask(); box.setAttribute("tabindex", "-1"); box.focus({ preventScroll: true });
+ }
+ function close() {
+  if (box.hidden) return; seq++; clearTimeout(poll); btn.setAttribute("aria-expanded", "false");
+  if (phone) { var sc = scrimEl; scrimEl = null; box.classList.add("off"); if (sc) sc.classList.remove("in"); setTimeout(function () { box.hidden = true; if (sc) sc.remove(); }, 260); }
+  else box.hidden = true;
+ }
+ btn.addEventListener("click", function () { if (box.hidden) open(); else close(); });
+ box.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); } });
+ D.addEventListener("pointerdown", function (e) { if (!phone && !box.hidden && !box.contains(e.target) && !btn.contains(e.target)) close(); }, true);
 }
 
 /* ---------- overlays ---------- */
