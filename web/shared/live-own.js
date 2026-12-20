@@ -58,7 +58,7 @@ css.textContent = [
  ":root.lights .lo-slot{background:#FBF2EC;color:#6E4A43}",
  ".lo-slot svg{width:22px;height:22px;flex:none}",
  ".lo-slot>span:first-child{display:grid;place-items:center;width:40px;flex:none}",
- ".lo-empty{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 0 8px;padding:20px 22px;border-radius:20px;background:rgba(243,227,224,.06);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0;text-align:left}",
+ ".lo-empty{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 0 8px;padding:20px 22px;border-radius:20px;background:var(--lo-raise,#260B0C);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0;text-align:left}",
  ":root.lights .lo-empty{background:#FFF9F5;box-shadow:inset 0 0 0 1px rgba(122,20,34,.16);color:#2A0A10}",
  ".lo-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(243,227,224,.1)}",
  ":root.lights .lo-ic{background:rgba(122,20,34,.08)}",

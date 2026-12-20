@@ -2,7 +2,7 @@
    System: 16px margins, 8px grid. Five sizes: 30 page, 22 section, 17 item, 15 body, 13 caption.
    Belonging comes from tonal surfaces (no hairlines, no shadows, no glow) and tight section rhythm. */
 :root{
-  --a-surface:#1C0708; --a-surface2:#280C0D; --a-hair:transparent; --a-hair2:rgba(243,227,224,.22);
+  --a-surface:var(--lo-raise); --a-surface2:var(--lo-float); --a-hair:transparent; --a-hair2:rgba(243,227,224,.22);
   --a-r:16px; --a-r-sm:12px; --a-pad:16px; --a-mut:rgba(243,227,224,.66);
   --p-gap:32px; --p-m:16px;
 }
@@ -144,7 +144,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
    PASS 2: one rhythm, fewer boxes, calmer base
    margin 16 | heading to content 12 | section to section 36
    ===================================================================== */
-:root{--ap-m:16px;--ap-hc:12px;--ap-sec:36px;--a-surface:#1E0809!important;--a-surface2:#2D0F10!important}
+:root{--ap-m:16px;--ap-hc:12px;--ap-sec:36px;--a-surface:var(--lo-raise)!important;--a-surface2:var(--lo-float)!important}
 :root.lights,:root.lights body{--a-ground:#FAF1EB!important;--bg:#FAF1EB!important;--paper:#FAF1EB!important;--tabfade:#FAF1EB!important;--a-surface:#FFFFFF!important;--a-surface2:#F1E2DA!important}
 :root.lights body{background:#FAF1EB!important}
 

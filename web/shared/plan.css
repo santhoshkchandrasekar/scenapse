@@ -2,7 +2,7 @@
    Watch that hangs from Ready to WIRE (shared/plan.js, Dec 19 2026). Every rule is under .sw- so nothing
    else on a page moves. Dark is the house; :root.lights is the same thing with the lights on. */
 
-.sw-line,.sw-win,.sw-tkw,.sw-tab{--sw-ink:#F3E3E0;--sw-dim:rgba(243,227,224,.72);--sw-hair:rgba(243,227,224,.15);--sw-peach:#FFB08E;--sw-amber:#FFC94D;--sw-red:#C8283E;--sw-panel:#1C0C0E;--sw-well:rgba(243,227,224,.06);
+.sw-line,.sw-win,.sw-tkw,.sw-tab{--sw-ink:#F3E3E0;--sw-dim:rgba(243,227,224,.72);--sw-hair:rgba(243,227,224,.15);--sw-peach:#FFB08E;--sw-amber:#FFC94D;--sw-red:#C8283E;--sw-panel:var(--lo-raise,#260B0C);--sw-well:rgba(243,227,224,.06);
   --sw-film:"Big Shoulders Display","Bagnard Sans",system-ui,sans-serif;--sw-text:"Instrument Sans",system-ui,sans-serif;--sw-mono:"Courier Prime",ui-monospace,monospace;--sw-head:"Bagnard Sans",Georgia,serif}
 :root.lights .sw-line,:root.lights .sw-win{--sw-ink:#2A0A10;--sw-dim:#6E4A43;--sw-hair:rgba(122,20,34,.18);--sw-peach:#B5481F;--sw-amber:#9A6A00;--sw-panel:#FFFDFB;--sw-well:rgba(122,20,34,.05)}
 .sw-line *,.sw-win *,.sw-tkw *,.sw-tab *{box-sizing:border-box}

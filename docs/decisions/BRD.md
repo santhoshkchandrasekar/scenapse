@@ -43,6 +43,13 @@ His words: "i dont want to see dividing lines anywhere, they are so bad", and "n
 - Gone: row and section rules, the header underline, rings on cards, sheets, pills and the tab bar, the dashed empty CritAIque slot (now a quiet filled card).
 - Kept: outlines that make a control (chips, ghost buttons, inputs), edges that belong to a drawn object (cassette spines, the deck, the phone), ticket perforations, link underlines.
 
+### BRD-20 · Every card and container in Lights Off wears the card colour `TAKEN` · 2026-12-20 · Santhosh
+His words: the dark of the background is "colliding" with darker cards, "inside the cassette, for the introspect cards below the cassette, for retrospect", and "for all those, paint it with the color we chose yesterday".
+- A sweep of every page in Lights Off found surfaces left from before BRD-17: cream washes at 5 to 6% (the Introspect answers, Watch tiles, Explore arcs), old near-black literals (the Splice deck, the cassette page card, the phone app surfaces, the plan panel, the history sheet), the Side A label painted the ground itself, and wells darker than the card they sit in.
+- Rule: a card or container is #260B0C (--lo-raise); a sheet, popover, or a tile inside a card is #321112 (--lo-float). Nothing that holds content is the ground colour or darker than it.
+- The Unspoken and Spoken pair on the cassette page became two tiles with a gap, so the line between them is gone (BRD-18, both modes).
+- Left as they are: drawn objects in film colours (cassette shells, the deck, the House seats), scrims over posters, controls with outlines.
+
 ## Type
 
 ### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh
