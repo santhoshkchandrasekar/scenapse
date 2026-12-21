@@ -1255,6 +1255,15 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
   .rp-hang .lp-on{opacity:0}:root.lights .rp-hang .lp-on{opacity:1}:root.lights .rp-hang .lp-off{opacity:0}
   .rp-pool{background:radial-gradient(ellipse 260px 300px at calc(100% - 44px) 112px,rgba(255,226,176,.78),rgba(255,226,176,.28) 48%,rgba(255,226,176,0) 76%)}}
 
+/* the lamp is a switch: tap the lamp in the Room and the house lights follow (his ask, Dec 20 2026) */
+.lamp-hit{position:absolute;z-index:3;display:none;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;border-radius:18px}
+.lamp-hit.on{display:block}
+.lamp-hit:focus{outline:none}
+.rp-hang.tug{transform-origin:50% 0;animation:lamp-swing 1.1s cubic-bezier(.3,.6,.4,1)}
+.rp-pend.tug,.rp-lamp.tug{transform-origin:50% 100%;animation:lamp-nod .42s cubic-bezier(.3,.6,.4,1)}
+@keyframes lamp-swing{0%{transform:rotate(0)}18%{transform:rotate(5deg)}42%{transform:rotate(-3.2deg)}64%{transform:rotate(1.6deg)}84%{transform:rotate(-.6deg)}100%{transform:rotate(0)}}
+@keyframes lamp-nod{0%{transform:none}35%{transform:translateY(3px) scaleY(.97)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.rp-hang.tug,.rp-pend.tug,.rp-lamp.tug{animation:none}}
 </style>
 
 <script src="shared/loader.js" data-cover></script>
@@ -2175,6 +2184,32 @@ window.scWire={on:()=>{hov=true;sync()},off:()=>{hov=false;prs=false;fv=false;sy
     const H=l.getBoundingClientRect().height;if(base>H*.5)l.style.top=(base-H*149.3/150).toFixed(1)+"px";
   }
   fit();addEventListener("resize",fit);addEventListener("load",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
+
+/* the lamp is a switch: one invisible button sits over whichever lamp this screen shows (table lamp, standing lamp or the hung pendant) */
+(function(){
+  const stage=document.getElementById("stage");if(!stage)return;
+  const hit=document.createElement("button");hit.type="button";hit.className="lamp-hit";hit.tabIndex=-1;hit.setAttribute("aria-hidden","true");hit.title="Lights";
+  stage.appendChild(hit);
+  const LAMPS=[[".nx > svg.rp-lamp",null],[".room-prop svg.rp-pend",null],[".rp-hang",".rp-hang .lp-off"]];
+  let cur=null;
+  function place(){
+    cur=null;let box=null;
+    for(const [sel,part] of LAMPS){const el=document.querySelector(sel);if(!el)continue;const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+      cur=el;const pr=part&&document.querySelector(part);box=pr&&pr.getBoundingClientRect().width?pr.getBoundingClientRect():r;break}
+    if(!cur){hit.classList.remove("on");return}
+    const s=stage.getBoundingClientRect(),w=Math.max(48,box.width+12),h=Math.max(48,box.height+12);
+    hit.style.left=(box.left-s.left+box.width/2-w/2).toFixed(1)+"px";hit.style.top=(box.top-s.top+box.height/2-h/2).toFixed(1)+"px";
+    hit.style.width=w.toFixed(1)+"px";hit.style.height=h.toFixed(1)+"px";hit.classList.add("on");
+  }
+  hit.addEventListener("click",()=>{
+    const on=!document.documentElement.classList.contains("lights");
+    if(window.scenapseLights)window.scenapseLights(on);else{const sw=document.querySelector(".sc-lights,#lights");if(sw)sw.click()}
+    const sw=document.getElementById("lights");if(sw)sw.setAttribute("aria-checked",document.documentElement.classList.contains("lights")?"true":"false");
+    const el=cur;if(el){el.classList.remove("tug");void el.getBoundingClientRect();el.classList.add("tug");el.addEventListener("animationend",()=>el.classList.remove("tug"),{once:true})}
+  });
+  place();addEventListener("resize",place);addEventListener("load",place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+  if(window.ResizeObserver)new ResizeObserver(place).observe(stage);setTimeout(place,400);setTimeout(place,1500);
 })();
 
 /* ---------- links in: #rack, #splice, #wire-<film>; old cassette links move to cassette.html ---------- */

@@ -43,6 +43,12 @@ His words: "i dont want to see dividing lines anywhere, they are so bad", and "n
 - Gone: row and section rules, the header underline, rings on cards, sheets, pills and the tab bar, the dashed empty CritAIque slot (now a quiet filled card).
 - Kept: outlines that make a control (chips, ghost buttons, inputs), edges that belong to a drawn object (cassette spines, the deck, the phone), ticket perforations, link underlines.
 
+### BRD-19 · CritAIque's Booth surface: velvet into ember `TAKEN` · 2026-12-20 · Santhosh
+His words: the Booth's CritAIque container in Lights Off is "very darker"; it needs "a better shade, different but branded and yet highlighted".
+- Built: a 135deg sweep from velvet #42101B to ember #3B1611 (token `--lo-crit`), the brand velvet meeting the CritAIque coral. Both ends sit at the same lightness, so it reads as one tone, not a glow. 1.3:1 on the ground, a step above cards (#260B0C); cream text 12.6:1.
+- Used on the desktop and tablet Booth object and the phone answer sheet. The thin inner ring and the corner glow on the old surface (#221215, a mauve left from before BRD-17) are gone (BRD-18). The question bar inside lifts from #0B0506 to the ground #130102.
+- His pick C, Dec 20 11:08 AM ET. Rejected beside it: flat ember #3A1410, flat velvet #3D0E15. Lights On unchanged.
+
 ### BRD-20 · Every card and container in Lights Off wears the card colour `TAKEN` · 2026-12-20 · Santhosh
 His words: the dark of the background is "colliding" with darker cards, "inside the cassette, for the introspect cards below the cassette, for retrospect", and "for all those, paint it with the color we chose yesterday".
 - A sweep of every page in Lights Off found surfaces left from before BRD-17: cream washes at 5 to 6% (the Introspect answers, Watch tiles, Explore arcs), old near-black literals (the Splice deck, the cassette page card, the phone app surfaces, the plan panel, the history sheet), the Side A label painted the ground itself, and wells darker than the card they sit in.

@@ -1100,3 +1100,6 @@ html.ap #rackh .ap-kinds.ap-kon button[aria-pressed="false"]{opacity:.6}
 /* Lights Off (Dec 19 2026): phone cards on the lifted surface keep a thin edge, so they never melt into the dark */
 html.ap:not(.lights) #racksec .insight,html.ap:not(.lights) .ap-crit,html.ap:not(.lights):not(.ap-you) #you #c-gad .chp{box-shadow:inset 0 0 0 1px var(--lo-float-ring)!important}
 html.ap:not(.lights).ap-you #you .pstrip,html.ap:not(.lights) .ap-sheet{box-shadow:inset 0 1px 0 var(--lo-float-ring),0 -20px 50px rgba(0,0,0,.45)!important}
+
+/* CritAIque answer in Lights Off: the branded velvet-to-ember surface (BRD-19); Lights On keeps --a-surface */
+:root:not(.lights) .sc-app #b-ans{background:var(--lo-crit-solid,#3F1317) var(--lo-crit,none)!important}
