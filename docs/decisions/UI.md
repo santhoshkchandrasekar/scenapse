@@ -76,6 +76,9 @@ His ask: the device you are on stands out. Its row comes first, under its own he
 - How a page knows: the phone apps say so themselves. On a laptop the Scenapse extension (0.3.22 on) says hello to Scenapse's own pages, not `/connect`, and the row is pinned only when the extension's signed-in Viewer is the page's. It reads nothing from the page ([EXT-01](EXT.md)).
 - Rejected: Tag (a light icon tile and a pill); Card (a filled row with a ring).
 
+### UI-28 · The Room lamp is a light switch `TAKEN` · 2026-12-20 10:42 · Santhosh
+Tapping or clicking the lamp in the Room (the table lamp on desktop, the standing lamp on tablets, the hung pendant on phones) switches Lights On and Off, the same as the projector switch. The pendant swings once and the table lamp nods on a tap; reduced motion skips both. The projector stays the keyboard and screen reader switch.
+
 ### UI-15 · First-time hints, one at a time `TAKEN` · 2026-12-06
 Phones: WIRE up, Rack, CritAIque, Splice, World's View, W I R E, REelVIEW, Wind up. Touch-only first hint on the cassette: "Drag to turn it. Each side is a letter of WIRE."
 
