@@ -19,6 +19,8 @@ html{-webkit-tap-highlight-color:transparent}:focus:not(:focus-visible){outline:
      floating sheet one more, both in the velvet's own hue. No thin edge and no glow: the step in lightness is the edge.
      raise = cards, chips, tiles in the page; float = dialogs, sheets, popovers, toasts, bars. */
   --lo-raise:#260B0C;--lo-raise-ring:transparent;--lo-float:#321112;--lo-float-ring:transparent;
+  /* CritAIque surface in Lights Off: velvet sweeping into ember, the brand meeting the AI colour; lifted above cards, no ring (BRD-19) */
+  --lo-crit:linear-gradient(135deg,#42101B 0%,#3B1611 100%);--lo-crit-solid:#3F1317;
   --accent:#E0485A;--btn:#C8283E;--btn-fg:#F3E3E0;
   --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;
   --mono:"Space Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;--wordmark:Urbanist,system-ui,sans-serif;
