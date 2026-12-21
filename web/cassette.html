@@ -38,8 +38,8 @@ html.embed:has(#stage.rv-below){overflow-x:hidden!important;overflow-y:auto!impo
   color-scheme:dark;
   --ground:#130102;--pool:rgba(255,176,142,.075);
   --tx:#F3E3E0;--mut:rgba(243,227,224,.7);--acc:#E0485A;--un:#FFB08E;--sp:#F3E3E0;--spl:var(--splice);
-  --card:#190606;--glass:linear-gradient(180deg,rgba(243,227,224,.07),rgba(243,227,224,.025));--cring:0 0 0 0 transparent;
-  --well:rgba(10,4,5,.5);--line:rgba(243,227,224,.16);--btn:#C8283E;--btn-fg:#F3E3E0;--focus:#F3E3E0;--chip:rgba(243,227,224,.1);--chip-ring:rgba(243,227,224,.5);
+  --card:var(--lo-raise);--glass:none;--cring:0 0 0 0 transparent;
+  --well:var(--lo-float);--line:rgba(243,227,224,.16);--btn:#C8283E;--btn-fg:#F3E3E0;--focus:#F3E3E0;--chip:rgba(243,227,224,.1);--chip-ring:rgba(243,227,224,.5);
   --sink:#FFC94D;
   --s-tx:#F3E3E0;--s-mut:rgba(243,227,224,.74);
   --pill:var(--lo-float);--pill-ring:var(--lo-float-ring);--pill-tx:rgba(243,227,224,.74);--pill-on:#C8283E;--pill-on-tx:#F3E3E0;
@@ -299,7 +299,8 @@ svg.lit .r-mark:not(.on){opacity:.28}
 .rvx .rvx-acts{order:2;width:100%;margin-top:14px;flex-wrap:nowrap;justify-content:stretch}
 .rvx .rvx-acts .rvx-btn{flex:1 1 0;min-width:0;padding:0 14px}
 .rvx .bl{order:3}
-.rvx .rvx-cap:has(.cq){display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;background:var(--well);overflow:hidden}
+.rvx .rvx-cap:has(.cq){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rvx .cq{border-radius:20px;background:var(--well)}
 .rvx .cq{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l m" "q q";justify-items:start;align-items:center;gap:10px 12px;padding:14px 16px 16px;text-align:left;left:0!important}
 .rvx .cq.s{}
 .rvx .cq i{grid-area:l;display:inline-flex;align-items:center;gap:8px;font:700 11px/1 var(--mono);letter-spacing:.14em}
@@ -318,7 +319,6 @@ svg.lit .r-mark:not(.on){opacity:.28}
 @container (min-width:540px){
   .rvx .rvx-cap:has(.cq){grid-template-columns:repeat(2,minmax(0,1fr))}
   .rvx .cq{padding:16px 20px 20px}
-  .rvx .cq.s{border-top:0;border-left:1px solid var(--line)}
   .rvx .cq.u q{font-size:21px}
   .rvx .cq.s q{font-size:28px}
   .rvx .rvx-acts{justify-content:center}
@@ -429,7 +429,7 @@ html.embed #stage{--rv-gap:70px}
 @media (min-width:641px) and (max-width:899px){html.embed #stage{--rv-gap:144px}}
 html.embed #stage.rv-below .ew{bottom:auto;top:calc(var(--c3h) + 4px)}
 /* the sample card is a dark card in both lights, so its inks are the dark set */
-html.embed.lights body>.rvx{--rv-fg:#F3E3E0;--rv-mut:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-kick:#E0485A;--rv-bill:rgba(243,227,224,.46);--rv-billn:rgba(243,227,224,.82);--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;--rv-line:rgba(243,227,224,.13);--rv-card:rgba(243,227,224,.05);--rv-field:rgba(243,227,224,.07)}
+html.embed.lights body>.rvx{--rv-fg:#F3E3E0;--rv-mut:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-kick:#E0485A;--rv-bill:rgba(243,227,224,.46);--rv-billn:rgba(243,227,224,.82);--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;--rv-line:rgba(243,227,224,.13);--rv-card:var(--lo-raise,#260B0C);--rv-field:rgba(243,227,224,.07)}
 html.embed.lights .rvbox{color:#F3E3E0;--rvw:#F3E3E0;--rvred:#FFB08E;--rvcard:#1D1214;--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--soft:rgba(243,227,224,.86);--rv-u:#FFB08E;--rv-s:#F3E3E0;--rv-n:#B9A4A0;--rv-pen:#8d7c7f;--rv-bg:#2A1317;--rv-hi:#FFE6D2;--rv-hi2:#FFF6EE}
 html.embed.lights .rvbox .rv-tl .bl.on{--fg:#F3E3E0;--muted:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;color:#F3E3E0}
 html.embed body>.rvx .rvx-k,html.embed body>.rvx .rvx-k .rv-tag{color:#F3E3E0}html.embed body>.rvx .rvx-k .rv-tag i{color:#FFB08E}

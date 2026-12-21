@@ -29,12 +29,12 @@
   --btn:#C8283E;--btnfg:#F3E3E0;
   --page:#0a0405;--shell:#5A0F1A;--shell-hi:#7A1422;--win:#130102;--screw:#2A0A10;
   --edge:transparent;--ease:cubic-bezier(.45,0,.25,1);
-  --card:rgba(243,227,224,.055);--card2:rgba(243,227,224,.10);--homecard:rgba(4,12,18,.46);--stub:#A51E33;--stubfg:#F3E3E0;--num:#E0485A;
+  --card:var(--lo-raise);--card2:var(--lo-float);--homecard:rgba(4,12,18,.46);--stub:#A51E33;--stubfg:#F3E3E0;--num:#E0485A;
   --fa:#95B5B0;--fb:#143241;--fc:#C8202A;--noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .10 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   --rackbg:radial-gradient(120% 75% at 50% -12%,#20090A,#130102 56%,#130102) fixed;
   --filmbg:radial-gradient(80% 70% at 100% 0%,color-mix(in srgb,var(--fa) 34%,transparent),transparent 62%),radial-gradient(90% 90% at 0% 100%,color-mix(in srgb,var(--fb) 95%,transparent),transparent 68%),radial-gradient(55% 55% at 88% 100%,color-mix(in srgb,var(--fc) 30%,transparent),transparent 70%),color-mix(in srgb,var(--fb) 30%,#030506);
   --scrim:linear-gradient(90deg,rgba(8,6,8,.40),rgba(8,6,8,.52) 36%,rgba(8,6,8,.90) 60%,rgba(8,6,8,.94));
-  --qbg:rgba(243,227,224,.07);--spbg:#F3E3E0;--spfg:#2A0A10;
+  --qbg:var(--lo-float);--spbg:#F3E3E0;--spfg:#2A0A10;
   --f-display:"Bricolage Grotesque",system-ui,sans-serif;--f-body:"Instrument Sans",system-ui,sans-serif;--f-mono:"Space Mono",ui-monospace,monospace;
 }
 :root.lights{
@@ -172,6 +172,8 @@ nav.wire button[aria-current="true"] span{max-width:120px;padding-right:12px}
 .tw::before{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:var(--signal);opacity:.7}
 .tw i{width:calc(var(--w)*.06);height:calc(var(--w)*.06);border-radius:50%;border:3px dashed var(--fg);opacity:.85;animation:reel 5s linear infinite;position:relative;background:var(--bg)}
 .fa .lab{grid-template-rows:auto 1fr auto auto}
+/* Lights Off: the Side A label is a card, one step up from the velvet black, never the ground itself */
+:root:not(.lights) .fa .lab{--bg:var(--lo-raise)}
 .fb .lab{background:var(--scrim),url(img/poster.jpg) center 18%/cover,var(--win);grid-template-rows:auto minmax(0,1fr) auto}
 .cas.sample .fb .lab{background:var(--win)}.cas.sample .reel{visibility:hidden}.cas.sample .op{display:none}
 .fb .reel{height:100%;width:auto;max-width:100%;margin:0 auto;pointer-events:none}
@@ -576,7 +578,7 @@ html{overflow-x:clip}
 .bulbs{display:inline-flex;gap:5px}
 .bulbs i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.55)}
 .bulbs i.on{background:#FFB08E;box-shadow:0 0 8px rgba(255,176,142,.9)}
-:root{--pop:#1D0708}:root.lights{--pop:#FFFBF8}
+:root{--pop:var(--lo-float)}:root.lights{--pop:#FFFBF8}
 .rdw{position:relative;display:inline-flex}
 .rdyp{position:absolute;right:-6px;top:calc(100% + 12px);z-index:3;width:min(420px,calc(100vw - 32px));padding:24px;background:var(--pop);color:var(--fg);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);text-align:left;animation:rdin .22s cubic-bezier(.2,.9,.2,1)}
 .rdyp::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
@@ -766,7 +768,7 @@ header h1 button{margin-left:-6px}header .meta span{white-space:nowrap}
 #rv .sc textarea{width:100%;box-sizing:border-box;font:500 16px/1.4 var(--f-body);color:inherit;background:var(--qbg);border:0;border-radius:16px;padding:14px 16px;resize:vertical;outline:0}
 #rv .sc textarea:focus{box-shadow:inset 0 0 0 2px var(--btn)}
 /* ---------- Unspooled: the tape lies in the window and every scene's View sits beside it ---------- */
-#rv .rvwin{--rvred:#E0485A;--rvcard:#1D0708}
+#rv .rvwin{--rvred:#E0485A;--rvcard:var(--lo-float)}
 #rv .rv-tl{position:absolute;inset:0;pointer-events:none}
 #rv .rv-view{position:absolute;display:block;box-sizing:border-box;text-align:left;background:none;border:0;padding:0;margin:0;color:var(--fg);font:inherit;cursor:pointer;pointer-events:auto;opacity:0;-webkit-tap-highlight-color:transparent}
 #rv .rv-view .rv-kick{display:block;font:400 10.5px/1.45 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -996,8 +998,8 @@ body.sc-app.sc-app{background:var(--a-ground)}
 /* ---- the deck: poster as the wall, his cassette on it with his Reelview in the window ---- */
 .deckcol{min-width:0}
 .rdeck{--dk-fg:#F3E3E0;--dk-soft:rgba(243,227,224,.78);--shell:#5A0F1A;
-  --dk-scrim:radial-gradient(90% 60% at 50% 42%,rgba(122,20,34,.30),transparent 72%),linear-gradient(180deg,rgba(42,10,16,.80) 0,rgba(42,10,16,.56) 22%,rgba(18,8,9,.78) 62%,rgba(18,8,9,.95));
-  position:relative;isolation:isolate;overflow:hidden;border-radius:26px;color:var(--dk-fg);min-height:min(540px,calc(100svh - 120px));height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:16px;padding:26px 28px 26px;background:#1a0a0d;container-type:inline-size}
+  --dk-scrim:radial-gradient(90% 60% at 50% 42%,rgba(122,20,34,.30),transparent 72%),linear-gradient(180deg,rgba(42,10,16,.80) 0,rgba(42,10,16,.56) 22%,rgba(38,11,12,.78) 62%,rgba(38,11,12,.95));
+  position:relative;isolation:isolate;overflow:hidden;border-radius:26px;color:var(--dk-fg);min-height:min(540px,calc(100svh - 120px));height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:16px;padding:26px 28px 26px;background:var(--lo-raise);container-type:inline-size}
 .rdeck[hidden]{display:none}
 :root.lights .rdeck{--dk-fg:#2A0A10;--dk-soft:rgba(42,10,16,.82);
   --dk-scrim:linear-gradient(180deg,rgba(245,221,210,.90) 0,rgba(245,221,210,.72) 22%,rgba(245,221,210,.84) 60%,rgba(245,221,210,.95));background:#EBCFC4}
@@ -1175,6 +1177,7 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
 @media (prefers-reduced-motion:reduce){.crit{transition:none}}
 
 .cslot.more{grid-column:auto;min-height:0;border-radius:var(--a-r)}
+:root:not(.lights) .cslot{background:var(--lo-raise)}
 @media (max-width:640px){.crow .cslot.more{flex:0 0 60%;scroll-snap-align:start;min-height:200px}}
 
 /* v1.5: every shell is a blend of its own poster's colours (shared/palette.js), the same in the Rack, the deck and the opened cassette */
