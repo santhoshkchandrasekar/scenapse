@@ -79,6 +79,14 @@ His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" 
 - The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
 - Rejected: the two tabs; a row of the next 14 days.
 
+### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
+His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".
+- The line is a ticket: a red stub with the ticket mark, notches, the field ("I want to watch..."), and a Suggest stub with the CritAIque mark. No magnifier on the field: CritAIque's own mark is a magnifier, and a plain search bar reads as "search to stream".
+- The Suggest stub wears CritAIque's colours (the coral, peach and cream of its buttons; deep red to amber with the lights on), not the amber of "you" markers (his question, 2026-12-20).
+- Suggest opens a panel under the ticket (a bottom sheet on phones): CritAIque's three picks, each a poster, the title, one line code wrote, and Plan, which opens the booking. With fewer than 3 REelVIEWs: "1 of 3 REelVIEWs" with three pips and "2 more and CritAIque picks for you", then the three films watched most this week (TMDB trending, credited). The engine and its states are the suggest-next round's.
+- The film dropdown: titles 17.5 px and up to two lines (they were 21 px on one line and cut off), at most three service tiles and "+n".
+- Rejected: a plain search pill; a card that opens a field (an extra tap); a red button like WIRE up (an extra tap); a separate "Suggest my next" pill under the bar (his: in the ticket, small).
+
 ### APP-09 · The Rack's headline is the way into CritAIque `TAKEN` · 2026-12-06 · Santhosh
 The Rack's insight line becomes its headline, with "From your N cassettes". The sentence is the key: first press "Ask CritAIque?", second goes to the Booth with the whole Rack tagged.
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.

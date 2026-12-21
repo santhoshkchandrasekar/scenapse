@@ -241,6 +241,11 @@
    "splice_id": true
   }
  },
+ "GET /api/suggest-next": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/time": {
   "params": {}
  },

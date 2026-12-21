@@ -102,6 +102,9 @@ Live 2026-12-19 (PR 36): a provenance stamp on every stored AI output (prompts, 
 ### AI-27 · Waiting `RULE` · 2026-12-07 21:37 · Santhosh
 Live steps never wait (the next Introspect question within 12 s, a late one dropped after 15 s for an open follow-up). Built things cook in the background and alert once. A correction may pause ("Laying over"). Splices release to everyone 30 min after the film or when the host taps Release now; members without an Introspect show Unspoken only until their words arrive.
 
+### AI-28 · Suggest my next `TAKEN` · 2026-12-20 · Santhosh
+His ask (Dec 20 2026): a "Suggest my next" powered by CritAIque on the I want to watch ticket; with fewer than 3 films' REelVIEWs, say so and suggest the top 3 currently watched films. CritAIque's own prompts still decline recommendations; this is a separate, narrow path (`booth_extras.suggest_next`, `backend/suggest_api.py`, `GET /api/suggest-next`). Same bar as the pencil call (AI-20): a kind of scene (talk, song, loud) counts only where it held the viewer in 2 or more films, from films with a REelVIEW. Candidates are TMDB recommendations of those films, never anything watched or booked. The model only says which kinds a candidate's own TMDB description names, quoting the words; code refuses a quote that is not in the description, drops a description that reads like instructions, ranks, and writes every reason from counts ("Music scenes held you in 3 films", 40 characters at most). Fewer than 3 REelVIEWs, no repeating kind, AI off or a failed try: TMDB trending this week (Scenapse's own most Watched in 30 days when TMDB is out). Never padded with weaker picks. Unproven on live models until the first paid run.
+
 ## Open
 - `OPEN` More real Watches: the evaluation rests on one real Watch plus a made-up sample Rack, which is why the audit called it strong but not research grade.
 - `OPEN` Film Reader on real subtitles for films outside the hand-checked library.

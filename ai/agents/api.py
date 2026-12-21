@@ -98,6 +98,13 @@ def pencil_call(rack:dict,film:dict)->dict:
     def go():
         o=X.pencil_call(film); return dict(shown=o['out'],withheld=None)
     return _call([(K.bind,rack)],go)
+def suggest_next(rack:dict,candidates:list)->dict:
+    """Suggest my next: up to three films not on the Rack, ranked by the kinds of scene that held this viewer in two films or more.
+    candidates = [{id, title, year, overview, genres, via, vote}] (the backend fetches them from TMDB). Reasons are written by code from counts."""
+    import booth_extras as X
+    def go():
+        o=X.suggest_next(candidates); return dict(shown=o['out'],withheld=o['open_issues'] or None)
+    return _call([(K.bind,rack)],go)
 def read_film(srt_text:str,title:str,runtime_min:int=None)->dict:
     """Subtitle text (SRT or VTT) in, scene map out. About 20 to 60 s for a feature. The backend fetches the file; this never touches the network for it."""
     import film_reader as F
