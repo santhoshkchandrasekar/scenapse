@@ -88,8 +88,6 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 #vDone .bg{position:fixed;inset:0;background:var(--tint,#3A0A12) center top/cover no-repeat}
 #vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.72) 0%,rgba(19,1,2,.62) 45%,rgba(19,1,2,.9) 66%,#130102 84%)}
 #vDone .cas{flex:1 1 auto;min-height:240px;margin:0 -24px 8px;position:relative;touch-action:none}
-#vDone .cas .todo{animation:todo 2.4s linear infinite}@keyframes todo{to{stroke-dashoffset:-29}}
-@media (prefers-reduced-motion:reduce){#vDone .cas .todo{animation:none}}
 #vDone .cas.wait{display:grid;place-items:center}
 #vDone .cas.wait::before{content:"";width:62%;aspect-ratio:100.4/63.8;border-radius:14px;background:var(--shell,#7A1422);opacity:.5}
 #vDone h1{font-size:28px;margin-bottom:12px;white-space:nowrap}
@@ -367,15 +365,33 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
         CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", list: true, px: Math.min(300, Math.max(200, Math.round(host.clientWidth * .7))) });
         var sv = CAS.slot.querySelector("svg"); if (sv) { sv.setAttribute("width", "1060"); sv.setAttribute("height", "500"); sv.style.display = "block"; }
         CAS.slot.style.opacity = "1";
-        // Spoken is still to be said: its reel is a dashed, unwritten track (it runs slowly on side B) until the Introspect fills it
-        [].forEach.call(CAS.slot.querySelectorAll(".rm-R path.rm-s,.rm-R g.rm-s:not(.rm-arrow) path"), function (el) { el.setAttribute("stroke-dasharray", "16 13"); el.classList.add("todo"); });
         // side A shows the reels from behind: the engine copies this drawing as a picture, which keeps only what is written on each shape
         [].forEach.call(CAS.slot.querySelectorAll("path,circle,line,g,text"), function (el) {
           var c = getComputedStyle(el);
           ["stroke", "fill", "stroke-dasharray", "stroke-width", "stroke-opacity", "fill-opacity", "opacity", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { el.style.setProperty(k, c.getPropertyValue(k)); });
         });
         if (CAS.refreshBack) CAS.refreshBack();
+        shine();
       } catch (e) {}
+    };
+    // Spoken is still to be said: its reel shines up and dies away, over and over, asking for the viewer's words.
+    // Written on the shapes themselves so side A (a picture of this drawing) shines too; still for reduced motion.
+    var shineT = 0, shine = function () {
+      cancelAnimationFrame(shineT);
+      var els = [].slice.call(CAS.slot.querySelectorAll(".rm-R path.rm-s,.rm-R g.rm-s:not(.rm-arrow) path")), grp = CAS.slot.querySelector(".rm-R"), my = run, last = 0;
+      var w0 = els.map(function (el) { return parseFloat(el.style.getPropertyValue("stroke-width")) || 2; });
+      var paint = function (k) {      // k: 0 dim .. 1 full shine
+        els.forEach(function (el, i) { el.style.setProperty("stroke-opacity", (.38 + .62 * k).toFixed(3)); el.style.setProperty("stroke-width", (w0[i] * (1 + .55 * k)).toFixed(2) + "px"); el.style.setProperty("stroke", k > .5 ? "#FFF6F2" : "#F3E3E0"); });
+        if (grp) grp.style.setProperty("filter", k > .04 ? "drop-shadow(0 0 " + (10 * k).toFixed(1) + "px rgba(255,214,196," + (.85 * k).toFixed(2) + "))" : "none");
+        if (CAS && CAS.refreshBack) CAS.refreshBack();
+      };
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) return paint(.6);
+      var tick = function (t) {
+        if (my !== casRun || !CAS || $("vDone").hidden || !els[0] || !els[0].isConnected) return;
+        if (t - last > 60) { last = t; var ph = (t % 2600) / 2600, k = ph < .3 ? Math.sin(ph / .3 * Math.PI / 2) : ph < .75 ? Math.pow(1 - (ph - .3) / .45, 2) : 0; paint(k); }
+        shineT = requestAnimationFrame(tick);
+      };
+      shineT = requestAnimationFrame(tick);
     };
     var flat = function (min) { var a = [], m; for (m = 0; m <= min; m++) a.push(0); return a; };
     var min0 = Math.max(1, Math.round((mins || 0)) || 90);
