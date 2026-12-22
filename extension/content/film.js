@@ -9,7 +9,7 @@
 
   var SITE = null, MIN_S = 600, SIGNED = false, returning = false;
   var S = { phase: "idle", v: null, key: "", film: null, devices: null, watchId: null, live: null,
-            ask: null, answers: {}, ticks: {}, shown: [], wait: 0, declined: {}, hold: false };
+            ask: null, answers: {}, shown: [], wait: 0, declined: {}, hold: false };
   var host = null, root = null, hideT = null, pollFilm = null, pollDev = null, pollGo = null;
 
   function bg(sc, o) {
@@ -91,7 +91,14 @@
   var holdT = null;
   function hold(v) {
     S.hold = true; v.pause();
-    clearInterval(holdT); holdT = setInterval(function () { if (S.hold && !v.paused) v.pause(); }, 400);   // players that restart themselves
+    clearInterval(holdT); holdT = setInterval(holdAll, 250);   // players that restart themselves
+  }
+  // A player may restart the film by itself, or carry on in another <video> than the one that was asked about
+  // (an ad slot handing over to the film). While the card is up, whichever film is running is stopped and kept.
+  function holdAll() {
+    if (!S.hold) return;
+    if (S.v && !S.v.paused) S.v.pause();
+    allVideos().forEach(function (x) { if (x !== S.v && x !== leadVid && !x.paused && isFilm(x) && !preview(x)) { x.pause(); S.v = x; } });
   }
   function release(play) {
     S.hold = false; clearInterval(holdT);
@@ -142,7 +149,8 @@
   }
 
   on("play", function (v) {
-    if (S.hold && v === S.v) {
+    if (S.hold && v !== leadVid && (v === S.v || (isFilm(v) && !preview(v)))) {
+      if (v !== S.v) S.v = v;                      // the film moved to another element: hold that one
       setTimeout(function () { if (S.hold) v.pause(); }, 0);
       if (S.phase === "setup") nudge();
       return;
@@ -150,6 +158,7 @@
     if (canOffer(v) && !returning && !preview(v)) offer(v);
   });
   on("playing", function (v) {
+    if (S.hold && v === S.v) { v.pause(); return; }
     if (S.phase !== "live" || v !== S.v) return;
     flushSeek();
     if (stalled) { stalled = false; ev("resume"); }
@@ -373,17 +382,15 @@
         '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the Watch</span>' + IC.chev + "</button>" +
         (open ? wPanel() : "") + "</div></div></div>";
     } else if (S.phase === "setup") {
-      var ready = f && f.status === "ready";
+      var w = waitState();
       html = '<div class="sheet">' + bar(true) + '<div class="bd">' +
-        hero(f, S.go && S.go.release ? "Rolling in a moment" : ready ? "Ready when you are" : "Hold the film a moment", filmName(f), where(f)) +
-        '<div class="card st' + (ready ? " ok" : "") + '">' +
-          '<div class="sh">' + (ready ? '<span class="okc">' + IC.tick + "</span>" : '<span class="spin"></span>') +
-          "<b>" + (ready ? readyLine(f) : "Finding the script and subtitles, so every reaction lands on its scene.") + "</b></div>" +
-          (ready ? "" : steps(f)) + "</div>" +
+        hero(f, w.h, filmName(f), where(f)) +
+        (w.steps ? stepper(w) : "") +
+        (w.hint ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
         waitTile(f) +
-        '<h2 class="h2">Before you press play</h2>' + checklist() +
-        '<div class="go">' + cta("start", ready ? "Start the film" : "Getting the film ready", !ready) + "</div>" +
-        (ready ? "" : '<button class="see" data-a="force">Start anyway</button>') + "</div></div>";
+        finderLine(f) +
+        (w.cta ? '<div class="go">' + cta("force", w.cta) + "</div>" : "") +
+        (w.link ? '<button class="see" data-a="' + w.link[0] + '">' + esc(w.link[1]) + "</button>" : "") + "</div></div>";
     } else if (S.phase === "ended") {
       html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
         hero(f, "It\'s on your Rack", filmName(f), "Introspect while it\'s fresh") +
@@ -398,7 +405,6 @@
     var nc = box.querySelector(".sheet"); if (nc && !fresh) nc.scrollTop = keep;
     box.querySelectorAll("[data-a]").forEach(function (b) { b.addEventListener("click", act); });
     box.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", answer); });
-    box.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", tick); });
     if (S.phase === "live") { paintChip(); fadeChip(); }
   }
 
@@ -419,17 +425,37 @@
   }
   function readyLine(f) {
     var sub = f.has_subtitles, scr = !!f.script_url;
-    if (sub && scr) return "Script and subtitles found. The Watch follows them.";
-    if (sub) return "Subtitles found. The Watch follows them.";
-    if (scr) return "Script found. The Watch follows it.";
-    return "No script or subtitles out there, so the film's own clock carries the Watch.";
+    if (sub && scr) return "Script and subtitles found";
+    if (sub) return "Subtitles found";
+    if (scr) return "Script found";
+    return "The film\'s own clock carries this Watch";
   }
-  function steps(f) {
-    var list = (f && f.steps) || [{ label: "Matching the film", state: "working" }];
-    return '<ol class="steps">' + list.map(function (s) {
-      var ic = s.state === "done" ? IC.tick : s.state === "working" ? '<span class="spin"></span>' : '<span class="dot"></span>';
-      return '<li class="' + s.state + '">' + ic + "<span>" + esc(s.label) + "</span><em>" + esc(s.detail || (s.state === "working" ? "Working" : s.state === "pending" ? "Next" : "")) + "</em></li>";
+  // One thing to do at a time. The laptop says yes, the phone goes in the pocket and is tapped twice, the film
+  // rolls by itself. Start here is only the way out when there is no phone to tap.
+  function waitState() {
+    var d = S.devices || {}, p = d.phone || {}, g = S.go;
+    var me = !!(g && g.armed.some(function (x) { return x.you; })), rolling = !!(g && g.release), many = !!(g && g.total > 1);
+    var hasPhone = p.state === "ready" || p.recording, w = { steps: true, at: 2 };
+    if (rolling) { w.h = "Rolling in a moment"; w.at = 3; }
+    else if (me) { w.h = "You\'re in"; w.hint = g.waiting.length ? g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. Waiting for " + who(g.waiting) : ""; w.link = ["force", "Start without them"]; }
+    else if (!S.devices) { w.h = "Checking your phone"; }
+    else if (!hasPhone) { w.h = "Ready when you are"; w.steps = false; w.cta = "Start the film"; w.link = ["open", "Add your phone"]; }
+    else if (!p.online && !p.recording) { w.h = "Open Scenapse on your phone"; w.hint = "Then pocket it and tap it twice."; w.link = ["force", "Start without my phone"]; }
+    else { w.h = "Pocket your phone, tap it twice"; w.hint = "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
+    if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. " + (w.hint || "");
+    return w;
+  }
+  function stepper(w) {
+    var names = ["WIRE up", "Pocket, tap twice", "Film rolls"];
+    return '<ol class="path">' + names.map(function (n, i) {
+      var k = i + 1, cls = k < w.at ? "done" : k === w.at ? "now" : "";
+      return '<li class="' + cls + '"><i>' + (k < w.at ? IC.tick : k) + "</i><span>" + n + "</span></li>";
     }).join("") + "</ol>";
+  }
+  function finderLine(f) {
+    var ready = f && f.status === "ready";
+    return '<p class="fl">' + (ready ? '<span class="okc">' + IC.tick + "</span>" : '<span class="spin"></span>') +
+      "<span>" + (ready ? readyLine(f) : "Finding the script and subtitles") + "</span></p>";
   }
   // trivia and questions while the film info loads (questions first: they shape the checklist)
   function items(f) {
@@ -454,32 +480,12 @@
     return '<div class="card"><div class="th"><span>' + (it.kind === "trivia" ? "While you wait" : "Before the film") + "</span>" +
       '<button class="nx" data-a="next">' + (i + 1) + " of " + all.length + IC.next + "</button></div>" + body + "</div>";
   }
-  function checklist() {
-    var d = S.devices || {}, rows = [];
-    var p = d.phone || {}, w = d.watch || {}, e = d.earbuds || {};
-    var g = S.go, me = g && g.armed.some(function (x) { return x.you; });
-    rows.push({ id: "phone", ic: IC.phone, t: "Phone in your front pocket", sub: "Screen facing your leg", s: me ? ["ok", "Ready in your pocket"] : p.recording ? ["ok", "Recording"] : p.state === "ready" ? (p.online ? ["", g ? "Pocket it: tap twice, or let it settle" : "WIRE up on your phone"] : ["", "Open Scenapse on your phone"]) : ["", "Not set up"] });
-    if (g && g.total > 1) rows.push({ id: "splice", ic: IC.phone, t: "Splice \u00b7 " + g.armed.length + " of " + (g.total - g.skipped.length) + " tapped",
-      sub: g.waiting.length ? "Waiting for " + who(g.waiting) : "Everyone is in", s: g.release ? ["ok", "Everyone is in"] : ["", ""] });
-    rows.push({ id: "watch", ic: IC.watch, t: "Watch on your wrist", sub: "Optional, adds pulse", s: w.state === "ready" ? ["ok", "Connected"] : w.state === "skipped" ? ["", "Skipped"] : ["", ""] });
-    var alone = (S.answers.who ? S.answers.who === "Just me" : true) && !(S.go && S.go.total > 1);
-    if (alone) rows.push({ id: "earbuds", ic: IC.buds, t: "Earbuds in", sub: "Optional, for a single Watch", s: e.state === "ready" ? ["ok", "Connected"] : ["", ""] });
-    return '<ul class="list">' + rows.map(function (r) {
-      var auto = r.s[0] === "ok", on = S.ticks[r.id] || auto;
-      var right = auto ? '<em class="ok">' + esc(r.s[1]) + "</em>" : '<span class="bx">' + IC.tick + "</span>";
-      var sub = auto ? r.sub : (r.s[1] || r.sub);
-      return '<li><button class="row ci' + (on ? " on" : "") + '" data-t="' + r.id + '" role="checkbox" aria-checked="' + on + '"><i class="ic">' + r.ic + '</i>' +
-        '<span class="nm"><b>' + esc(r.t) + "</b><small>" + esc(sub) + "</small></span>" + right + "</button></li>";
-    }).join("") + "</ul>";
-  }
-
   function act(e) {
     var a = e.currentTarget.getAttribute("data-a");
     if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
     else if (a === "no") decline();
     else if (a === "yes") arm();
     else if (a === "next") { S.wait++; render(); }
-    else if (a === "start") { if (S.film && S.film.status === "ready") start(); else nudge(); }
     else if (a === "force") start();
     else if (a === "cancel") { bg("cancel"); stopPolls(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
     else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
@@ -491,9 +497,8 @@
     else if (a === "retry") { S.consent = false; arm(); }
   }
   function answer(e) { var b = e.currentTarget; S.answers[b.getAttribute("data-q")] = b.getAttribute("data-v"); setTimeout(function () { S.wait++; render(); }, 260); render(); }
-  function tick(e) { var id = e.currentTarget.getAttribute("data-t"); S.ticks[id] = !S.ticks[id]; render(); }
   function nudge() {
-    var b = root && root.querySelector('[data-a="start"]'); if (!b) return;
+    var b = root && root.querySelector(".path .now, .go .cta"); if (!b) return;
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
   }
 
@@ -568,7 +573,7 @@
     });
   }
   function askNow(v) {
-    S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.ticks = {}; S.shown = []; S.wait = 0;
+    S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0;
     hold(v); S.phase = "ask"; render();
     bg("film", S.ask).then(function (f) {
       // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
@@ -626,7 +631,6 @@
     var now = Date.now(), pre = [];
     S.shown.forEach(function (f) { pre.push({ kind: "trivia", prompt: f, wall_ms: now }); });
     ((S.film && S.film.questions) || []).forEach(function (q) { if (S.answers[q.id]) pre.push({ kind: "question", prompt: q.prompt, answer: S.answers[q.id], wall_ms: now }); });
-    ["phone", "watch", "earbuds"].forEach(function (k) { if (S.ticks[k]) pre.push({ kind: "question", prompt: "Checklist: " + k, answer: "ticked", wall_ms: now }); });
     if (pre.length) bg("pre", { items: pre });
     // the sheet steps aside, the leader counts in over the player, and the film rolls on its last frame
     S.phase = "leader"; render();
@@ -735,7 +739,7 @@
 
   var CSS = [
     ":host{all:initial}",
-    ".scn{--fg:#F7EAE6;--mut:rgba(243,227,224,.68);--sheet:#24090F;--card:#2B1B20;--velvet:#7A1422;--link:#FFB08E;--ok:#7BD88F;--live:#FF5A6E;--wait:#F2C46D;--hair2:rgba(243,227,224,.28);",
+    ".scn{--fg:#F7EAE6;--mut:rgba(243,227,224,.68);--sheet:#260B0C;--card:#321112;--velvet:#7A1422;--link:#FFB08E;--ok:#7BD88F;--live:#FF5A6E;--wait:#F2C46D;--hair2:rgba(243,227,224,.28);",
     "  --d:'Scn Display','Bricolage Grotesque',system-ui,sans-serif;--s:'Scn Sans','Instrument Sans',system-ui,sans-serif;--e:cubic-bezier(.2,.8,.2,1);",
     "  position:fixed;inset:0 0 auto 0;z-index:2147483647;pointer-events:none;font:500 15px/1.3 var(--s);color:var(--fg);-webkit-font-smoothing:antialiased}",
     ".scn *{box-sizing:border-box;margin:0}",
@@ -744,7 +748,7 @@
     "svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}",
     /* the sheet: V3 Ready to WIRE, opened */
     ".sheet{pointer-events:auto;position:absolute;top:12px;left:50%;width:400px;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:22px;background:var(--sheet);",
-    "  box-shadow:0 24px 48px -20px rgba(0,0,0,.75);max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none}",
+    "  box-shadow:0 24px 48px -16px rgba(0,0,0,.8);max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none}",
     ".fresh .sheet{animation:in .36s var(--e) both}.fresh .chip{animation:fadein .3s both}",
     "@keyframes in{from{opacity:0;transform:translate(-50%,-8px)}}",
     ".bar{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 16px}",
@@ -759,7 +763,7 @@
     ".bd{padding:8px 16px 16px}",
     /* hero: poster beside question and film, one block that fills the width */
     ".hero{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}",
-    ".po{width:64px;height:96px;border-radius:8px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(160deg,#7A1422,#3A0B14);color:#FFB08E;font:700 28px/1 var(--d);box-shadow:inset 0 0 0 1px rgba(255,236,230,.08)}",
+    ".po{width:64px;height:96px;border-radius:8px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(160deg,#7A1422,#3A0B14);color:#FFB08E;font:700 28px/1 var(--d)}",
     ".ht{min-width:0}",
     ".h{font:700 22px/1.15 var(--d);letter-spacing:-.01em;text-wrap:balance}",
     ".fn{font:700 20px/1.2 'Scn Film','Big Shoulders Display',var(--s);color:var(--fg);padding-block:.1em}",
@@ -774,9 +778,6 @@
     ".row em{font:600 13px/1 var(--s);font-style:normal;color:var(--ok);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}",
     ".row em::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}",
     "button.row{transition:background .18s}button.row:hover{background:rgba(255,236,230,.06)}",
-    ".bx{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair2);transition:background .18s,box-shadow .18s}",
-    ".bx svg{width:14px;height:14px;stroke:#24090F;stroke-width:2.2;opacity:0}",
-    ".ci.on .bx{background:var(--ok);box-shadow:none}.ci.on .bx svg{opacity:1}",
 
     /* CTAs: V3 WIRE up key, ghost secondary, link */
     ".acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr);gap:8px;margin-top:16px}",
@@ -784,10 +785,10 @@
     "  font:800 15px/1 var(--d);letter-spacing:-.005em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--e),filter .18s}",
     ".cta i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFF4F1;color:#C8283E}.cta i svg{width:11px;height:11px;fill:currentColor;stroke:none;margin-left:1px}",
     ".cta:hover{filter:brightness(1.08)}.cta:active,.ghost:active{transform:scale(.97)}",
-    ".cta.dim{background:#3A1A21;color:var(--mut);box-shadow:none}.cta.dim i{background:rgba(243,227,224,.18);color:var(--mut)}",
+    ".cta.dim{background:#3F1317;color:var(--mut);box-shadow:none}.cta.dim i{background:rgba(243,227,224,.18);color:var(--mut)}",
     ".go .cta{width:100%;margin-top:16px}",
-    ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--hair2);font:700 14px/1 var(--d);transition:box-shadow .18s}",
-    ".ghost:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}",
+    ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);transition:background .18s}",
+    ".ghost:hover{background:#3F1317}",
     ".see{display:flex;align-items:center;justify-content:center;width:100%;height:40px;margin-top:8px;font:600 14px/1 var(--s);color:var(--link);text-align:center}",
     /* the Watch explainer: a full-width tonal disclosure, its list opens inside it */
     ".more{margin-top:16px;border-radius:16px;background:var(--card)}",
@@ -797,15 +798,17 @@
     /* finder status card */
     ".st .sh{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start}",
     ".st .sh b{font:600 15px/1.3 var(--s)}.st .sh .spin,.st .sh .okc{margin-top:2px}",
-    ".okc{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#24090F}.okc svg{width:12px;height:12px;stroke-width:2.4}",
+    ".okc{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#260B0C}.okc svg{width:12px;height:12px;stroke-width:2.4}",
     ".shake{animation:shake .38s}@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}",
-    /* finder steps */
-    ".steps{list-style:none;padding:0;margin:8px 0 0 24px;display:grid;gap:4px}",
-    ".steps li{display:grid;grid-template-columns:16px auto 1fr;align-items:center;gap:10px;height:24px;font-size:13px;font-weight:600}",
-    ".steps li svg{width:16px;height:16px}.steps li.done svg{color:var(--ok)}.steps li.missing,.steps li.pending{color:var(--mut)}",
-    ".steps .dot{width:6px;height:6px;margin-left:5px;border-radius:50%;background:rgba(243,227,224,.3)}",
-    ".steps .dot{}.steps li.missing .dot{background:none;width:10px;height:2px;border-radius:1px;margin-left:3px;background:rgba(243,227,224,.4)}",
-    ".steps em{font-style:normal;font-weight:500;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    /* the way in: three steps, the one to do now lit */
+    ".path{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}",
+    ".path li{display:grid;justify-items:center;gap:8px;padding:12px 6px;border-radius:14px;background:var(--card);font:600 13px/1.2 var(--s);color:var(--mut);text-align:center}",
+    ".path i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,236,230,.1);font:700 13px/1 var(--d);font-style:normal}.path i svg{width:14px;height:14px;stroke-width:2.4}",
+    ".path .done i{background:var(--ok);color:#260B0C}",
+    ".path .now{background:var(--fg);color:#2A0A10}.path .now i{background:var(--velvet);color:#F3E3E0;animation:beat 1.6s ease-in-out infinite}",
+    "@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(122,20,34,.45)}50%{box-shadow:0 0 0 7px rgba(122,20,34,0)}}",
+    ".hint{margin-top:12px;font:500 13px/1.35 var(--s);color:var(--mut);text-align:center;text-wrap:balance}",
+    ".fl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font:500 13px/1.3 var(--s);color:var(--mut)}.fl .spin,.fl .okc{flex:none;margin:0}",
     ".spin{width:14px;height:14px;margin-left:1px;border-radius:50%;border:1.8px solid rgba(243,227,224,.2);border-top-color:var(--fg);animation:spin .8s linear infinite}",
     "@keyframes spin{to{transform:rotate(360deg)}}",
     /* the wait card: V3 card2 */
@@ -817,11 +820,11 @@
     ".fact{margin-top:8px;font:600 17px/1.3 var(--d);letter-spacing:-.012em;text-wrap:pretty}",
     ".src{margin-top:8px;font-size:13px;color:var(--mut)}",
     ".chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
-    ".chipb{height:36px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--s);background:rgba(255,236,230,.08);box-shadow:inset 0 0 0 1px rgba(243,227,224,.13);transition:background .18s,color .18s}",
+    ".chipb{height:36px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--s);background:rgba(255,236,230,.09);transition:background .18s,color .18s}",
     ".chipb:hover{background:rgba(255,236,230,.14)}.chipb.sel{background:var(--fg);color:#120809;box-shadow:none}",
     /* live: V3 .ap-rdy pill with the film clock */
     ".chip{pointer-events:auto;position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;",
-    "  background:rgba(36,9,15,.86);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font:600 13px/1 var(--s);transition:opacity .6s}",
+    "  background:rgba(38,11,12,.88);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font:600 13px/1 var(--s);transition:opacity .6s}",
     ".chip .lt{width:7px;height:7px}.chip .lt::after{inset:-4px}",
     "@keyframes fadein{from{opacity:0}}",
     ".chip.quiet{opacity:.32}",
@@ -836,6 +839,6 @@
     ".ldr.out{opacity:0;transition:opacity .28s ease-out;pointer-events:none}",
     ".lh{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 8px;border-radius:999px;background:rgba(20,4,10,.5);font:500 13px/16px 'Scn Sans','Instrument Sans',system-ui,sans-serif;color:rgba(255,226,214,.8);white-space:nowrap}",
     "@keyframes ldin{from{opacity:0}to{opacity:1}}",
-    "@media (prefers-reduced-motion:reduce){.fresh .sheet,.fresh .chip{animation:none}.lt::after{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){.fresh .sheet,.fresh .chip{animation:none}.lt::after,.path .now i{animation:none}}"
   ].join("\n");
 })();

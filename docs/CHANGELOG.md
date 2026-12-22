@@ -7,7 +7,7 @@ What shipped when, newest first. Times are US Eastern. What each number means, a
 | Number | Example | Means | Live on 2026-12-19 |
 |---|---|---|---|
 | Site seq | seq 141 | Website build; raised with every handed-over UI change. The phone apps run the same screens. | seq 141 |
-| Extension | 0.3.22 | Chrome extension version | 0.3.22 |
+| Extension | 0.3.23 | Chrome extension version | 0.3.23 |
 | Android app | 1.0 (2026121306) | Product version plus the build's date and hour (UTC), never below the last release ([OPS-17](decisions/OPS.md)) | 2026121006, built on the laptop on 2026-12-10; CI builds start once the signing key is in the repository ([OPS-19](decisions/OPS.md)) |
 | iPhone app | 1.0 (2026121306) | Product version plus a date-hour build number | built on the Mac, not in a store |
 | Host release | v40 | One per deploy on Fly.io | v40 |
@@ -126,6 +126,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 0.3.20 | 2026-12-19 | One device row per browser install, kept across sign-outs (bug sweep) |
 | 0.3.21 | 2026-12-19 | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
 | 0.3.22 | 2026-12-19 | "This browser" first in the popup; says hello to Scenapse's own pages so their Ready to WIRE can put this browser first |
+| 0.3.23 | 2026-12-21 | One start order after WIRE up: pocket the phone, tap twice, the film rolls ([EXT-13](decisions/EXT.md)); the card and popup wear the Lights Off and Lights On surfaces ([EXT-14](decisions/EXT.md)); the hold follows the film to another video element |
 
 ## Apps
 

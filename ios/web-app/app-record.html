@@ -47,6 +47,19 @@ button.pill{cursor:pointer;min-height:44px;min-width:64px;font-size:12px}
 #hrList button span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .howto{color:var(--muted);font-size:15px;margin:20px 0 8px;padding-left:20px}
 .howto li{margin-bottom:6px}
+/* Watch detected: one thing to do, drawn. Two ripples leave the phone, the way two taps land. */
+#vDetect{text-align:center}#vDetect .film{text-align:left}
+.tapart{width:120px;height:120px;margin:8px auto 16px}
+.tapart svg{width:100%;height:100%;fill:none;stroke:var(--peach,#FFB08E);stroke-width:2.5;overflow:visible}
+.tapart rect{fill:var(--velvet,#7A1422);stroke:none}.tapart .tp{fill:var(--peach,#FFB08E);stroke:none}
+.tapart .rp{opacity:0;transform-origin:60px 60px;animation:tap2 2.2s ease-out infinite}.tapart .r2{animation-delay:.28s}
+@keyframes tap2{0%{opacity:.9;transform:scale(.4)}45%,100%{opacity:0;transform:scale(2.6)}}
+@media (prefers-reduced-motion:reduce){.tapart .rp{animation:none;opacity:.35;transform:scale(1.6)}.tapart .r2{transform:scale(2.3)}}
+#vDetect .tapline{font-size:26px;line-height:1.15;margin:0 0 6px}
+#vDetect .listen{justify-content:center}
+#vDetect .link{margin-top:4px}
+.tips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px;padding:0;list-style:none}
+.tips li{padding:8px 12px;border-radius:999px;background:rgba(243,227,224,.07);color:var(--muted);font-size:13px;line-height:1}
 [hidden]{display:none!important}
 @media (max-width:340px){h1{font-size:26px}body{padding-left:calc(env(safe-area-inset-left,0px) + 16px);padding-right:calc(env(safe-area-inset-right,0px) + 16px)}.pill{max-width:42%}}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
@@ -145,7 +158,6 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 
 <section id="vReady" hidden>
   <h1 id="hi">Ready to WIRE</h1>
-  <p class="sub">Start the film on your laptop, press WIRE up, and put the iPhone in your front pocket, screen facing your leg.</p>
   <div class="card">
     <div class="row"><div><b id="film">Start any film on your laptop.</b><small id="filmNote">The extension tells your iPhone when it starts.</small></div><span class="pill" id="filmPill">Waiting</span></div>
     <div class="row"><div><b>Screen</b><small id="batNote">Stays on while recording: black, at its lowest brightness.</small></div><span class="pill" id="batPill">On</span></div>
@@ -158,13 +170,14 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
     <div class="row" id="hrRow"><div><b>Heart-rate strap</b><small id="hrNote">A chest strap, or a watch that broadcasts heart rate</small></div><button class="pill" id="hrBtn" type="button">Add</button></div>
     <div id="hrList" hidden></div>
   </div>
-  <button class="btn" id="arm" type="button">WIRE up</button>
+  <button class="btn ghost" id="arm" type="button">Record without the laptop</button>
   <p class="err" id="aNote" role="status"></p>
-  <ol class="howto">
-    <li>Snug front pocket, screen to your leg. A loose pocket loses the pulse.</li>
-    <li>Keep Scenapse open. Don't press the side button: a locked iPhone stops the motion sensors.</li>
-    <li>Turn on Do Not Disturb. The recording ends by itself after the film.</li>
-  </ol>
+  <ul class="tips">
+    <li>Snug front pocket</li>
+    <li>Keep Scenapse open</li>
+    <li>Don't lock the iPhone</li>
+    <li>Do Not Disturb on</li>
+  </ul>
   <button class="btn ghost" id="joinBtn" type="button">Join a Splice</button>
   <button class="btn ghost" id="tapTest" type="button" hidden>Share the double tap log</button>
   <div class="card" id="setCard">
@@ -180,12 +193,13 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 
 <section id="vDetect" hidden>
   <div class="film"><div class="post" id="dPost"></div><div><p class="k" id="dKick">Watch detected</p><h1 id="dTitle">Your film</h1></div></div>
-  <p class="tapline">Put your iPhone in your front pocket and tap it twice.</p>
-  <p class="tapsub" id="dSub">The film starts when you tap. Screen facing your leg, Scenapse left open: the screen goes dark in the pocket.</p>
-  <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening for your double tap</span></p>
+  <div class="tapart" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="rp r1" cx="60" cy="60" r="20"/><circle class="rp r2" cx="60" cy="60" r="20"/><rect x="42" y="24" width="36" height="72" rx="8"/><circle class="tp" cx="60" cy="60" r="5"/></svg></div>
+  <p class="tapline">Pocket it. Tap twice.</p>
+  <p class="tapsub" id="dSub">The film starts on your laptop. Keep Scenapse open.</p>
+  <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening</span></p>
   <p class="count" id="dCount" hidden></p>
-  <button class="btn" id="dSplice">Splice Watch</button>
-  <button class="btn ghost" id="dNow">Start now</button>
+  <button class="btn ghost" id="dSplice">Splice Watch</button>
+  <button class="link" id="dNow">Start without tapping</button>
   <button class="link" id="dNot">Not this time</button>
   <p class="err" id="dErr"></p>
   <p class="taplog" id="dLog" hidden></p>
@@ -490,9 +504,9 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
     $("dCount").hidden = !ln; $("dCount").textContent = ln;
     var L = $("dListen");
     if (armed) { L.classList.add("off"); $("dListenT").textContent = native ? "Tapped. Recording." : "You're in. The film starts when everyone is."; }
-    else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app. Use Start now."; }
-    else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening for your double tap"; }
-    else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again, or press Start now."; }
+    else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app."; }
+    else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening"; }
+    else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again."; }
     $("dNow").hidden = armed;
     var log = rec && rec.knockPeaks;
     $("dLog").hidden = !log; $("dLog").textContent = log ? "Taps heard\n" + log : "";

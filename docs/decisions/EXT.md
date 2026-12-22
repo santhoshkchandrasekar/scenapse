@@ -44,3 +44,11 @@ Extension icons, the website tab icon, the touch icon and the link preview are t
 
 ### EXT-12 · Updates reach people through the Chrome Web Store `PARKED`
 Automatic updates need a Web Store listing ($5). Until then the site's download is the way in.
+
+### EXT-13 · One start order: WIRE up, pocket and tap twice, the film rolls `OPEN` · 2026-12-21 · Santhosh
+His test on YouTube: the laptop asked to Start, the phone asked to Start and also said to tap twice, "idk which one to do, and which order". After WIRE up the card now shows three steps with the one to do lit, and names the single next move in its heading. "Start the film" is the main key only when the account has no phone; otherwise it is a quiet way out ("Start without the tap"). The tick boxes are gone: nothing on the card needs a click before the film. On the phone, Watch detected is a drawing and four words ("Pocket it. Tap twice."), Splice Watch is a quiet key and Start is a link. The phone home screen's own "WIRE up" key became "Record without the laptop", so only the laptop says WIRE up. Built as 0.3.23, waiting for his yes. Keeps [CPT-14](CPT.md) and [REC-05](REC.md).
+- The card used to say the film would start once the phone "settles". No recorder does that; the line is gone.
+- The hold ([EXT-02](EXT.md)) now also stops a film that carries on in another video element of the page. His report that YouTube kept playing under the question was not reproduced on two films in his Chrome (`OPEN`).
+
+### EXT-14 · The extension wears the site's surfaces `OPEN` · 2026-12-21 · Santhosh
+"The extension has this look that's completely different to the app and site." The card and the popup take [BRD-17](BRD.md), [BRD-18](BRD.md) and [BRD-20](BRD.md): ground #130102, cards #260B0C, tiles #321112 in Lights Off; the cream ground and cream cards in Lights On; no outlines on cards or keys, no dividing lines. The mauve surfaces (#2B1B20, #24090F) left from before BRD-17 are gone. Built as 0.3.23, waiting for his yes.
