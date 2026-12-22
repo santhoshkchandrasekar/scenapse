@@ -183,6 +183,12 @@ Asked whether a booked Splice is same room only, and whether to warn iPhone frie
 - On an iPhone or iPad the friend's page says, before the keys: "No iPhone app yet. You can sit in. Your Reel will not record." It never blocks the seat.
 - Not built: a different path for friends watching apart. That is a new feature, not a wording.
 
+### APP-33 · Every cassette of my own can be deleted, a sample Watch too `TAKEN` · 2026-12-22 · Santhosh
+"This cassette came from suggestions before all happened and it doesn't have a delete button": a Sinners cassette from the practice Watch window, left in his Rack after WIRE up got one route ([APP-29](#app-29--one-route-for-wire-up-taken--2026-12-22--santhosh)).
+- The bin showed only for a Watch from the server. It now shows for a sample Watch recorded in this browser as well, waiting for its Introspect or not.
+- Such a Watch lives on the device only: deleting it empties the device's store and asks the server nothing. The question says so.
+- The films the Rack is dressed with while signed out still get no bin.
+
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
 - One wide row, "Notifications", above the gadget tiles in Your things, with a red count; a red dot on the Room tab while anything is new (`web/shared/hub.js`).
