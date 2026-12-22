@@ -115,7 +115,7 @@ def test_app_website_sign_in_is_short_single_and_ends_with_the_phone():
     # the phone signs out: its website sign-in goes with it
     assert c.post("/api/signout", headers=H(phone)).status_code == 200
     assert c.get("/api/me", headers=H(web3)).status_code == 401
-    # an ordinary website sign-in is untouched by all this (12 hours idle, no hard end)
+    # an ordinary website sign-in is untouched by all this (30 days idle, no hard end)
     site = c.post("/api/signin", json={"who": "sec.app4", "password": "longenough"}).json()["token"]
     with backend.db() as con:
         assert con.execute("select expires_ms, parent_hash from tokens where token_hash=?", (backend.sha(site),)).fetchone()["expires_ms"] is None

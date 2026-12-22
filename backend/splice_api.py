@@ -574,7 +574,7 @@ def register(app):
     def app_web_token(me: core.Me = Depends(core.scoped("app.web"))):
         """The phone app shows the V3 site inside it. Its phone token stays write-only (a leaked one can't
         read reviews), so the app trades it for a website sign-in for those pages: same rules as signing in
-        on the website (12 hours idle). Call it when the app opens the site; keep the token in memory."""
+        on the website (30 days idle). Call it when the app opens the site; keep the token in memory."""
         if me.device == "web":
             raise HTTPException(403, "Only the Scenapse app can ask for this.")
         with core.db() as con:

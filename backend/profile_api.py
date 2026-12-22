@@ -201,7 +201,8 @@ def register(app) -> None:
                     if nxt:
                         raise HTTPException(409, "You changed your ViewerName lately. You can change it again after "
                                                  + _day(nxt) + ".")
-                    if con.execute("select 1 from viewers where watcher_name=? and id!=?", (wn, me.viewer_id)).fetchone():
+                    if con.execute("select 1 from viewers where watcher_name=? and id!=?", (wn, me.viewer_id)).fetchone() or \
+                            core.name_held(con, wn, con.execute("select email from viewers where id=?", (me.viewer_id,)).fetchone()["email"]):
                         raise HTTPException(409, "That ViewerName is taken. Try another.")
                     setup = core.now_ms() - v["created_ms"] <= SETUP_MS
                     try:
