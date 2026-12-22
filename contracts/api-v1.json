@@ -394,6 +394,9 @@
  "GET /reset": {
   "params": {}
  },
+ "GET /robots.txt": {
+  "params": {}
+ },
  "GET /room": {
   "params": {}
  },

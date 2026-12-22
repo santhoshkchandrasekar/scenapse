@@ -307,6 +307,15 @@ def erase_viewer(viewer_id: int) -> dict:
         # The account row is emptied, not removed. SQLite hands a removed row's number to the next person who signs up,
         # and an AI job still running for the old viewer would then write its result into a stranger's account. The
         # emptied row holds no name, email, password or taste: only the number and the time it was erased.
+        # what another viewer was told about this one: "X joined your Splice" sits in the host's own feed
+        if "outbox" in tables:
+            n = con.execute("delete from outbox where slot='splice.members' and json_extract(data, '$.joined.viewer_id')=?",
+                            (viewer_id,)).rowcount
+            if n:
+                removed["outbox"] = removed.get("outbox", 0) + n
+        old = con.execute("select watcher_name, email from viewers where id=?", (viewer_id,)).fetchone()
+        if old and not (old["watcher_name"] or "").startswith("del_"):
+            core.hold_name(con, old["watcher_name"], old["email"])      # nobody else takes the name for 30 days
         gone_name = "del_" + secrets.token_hex(6)
         con.execute("update viewers set name='', watcher_name=?, email=?, pw_hash='erased', taste='{}', notify=0, "
                     "email_verified_ms=null, erased_ms=? where id=?",
@@ -883,6 +892,10 @@ def register(app) -> None:
         resp = await call_next(request)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        # Scenapse pages show inside Scenapse pages only (the sample cassette on the landing, the tab behind a tab):
+        # another site cannot put one in a frame and draw its own buttons over it.
+        resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        resp.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'")
         if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
             resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         return resp

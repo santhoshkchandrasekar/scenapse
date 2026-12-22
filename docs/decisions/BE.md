@@ -83,3 +83,11 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - The seat email is sent in the request that gives the seat, once a seat (`plan_seats.mailed_ms`), never from a timer ([BE-14](BE.md)). It is the first thing Scenapse sends to a closed app without a push service.
 - Not built: phone push. It needs Firebase and Apple push accounts only the owner can open.
 
+### BE-18 · A deleted ViewerName rests for 30 days, and the server's builder pages are closed `TAKEN` · 2026-12-22
+From the 2026-12-22 walk through every loose end. Friends know a viewer by their ViewerName, so a name freed the second its account is deleted could be taken by someone else to pass for them. `held_names` keeps two salted marks for 30 days, the name's and the email's, never the name or the email; the same email may have the name back at once, so a person who deleted by mistake returns as themselves. Deleting an account also removes the "joined your Splice" line it left in the host's feed, the one place a first name outlived its account.
+- The address behind every per-address limit is read from the host's own header ([PR 58](https://github.com/santhoshkchandrasekar/scenapse/pull/58)); a sign-in for a name nobody has does the same work as a wrong password.
+- `/docs`, `/redoc` and `/openapi.json` are off; `tools/api_contract.py` reads the same description in process. `/robots.txt` keeps search engines to the public pages. Pages may be framed by Scenapse pages only.
+- A QR picture is kept after it is first drawn and new ones are limited per address; the extension zip is built once per change of its folder.
+- The website keeps a sign-in for 30 days of no use, like the apps and the extension (it was 12 hours; the owner's word, 2026-12-22). A sign-in the phone app makes for its own pages keeps its hard end.
+- Rejected: holding the email as well (the person may come back with it the same day); keeping the name itself in the hold (a mark is enough to compare).
+- `OPEN` The privacy page does not yet mention the 30 day mark; it goes in with the next wording round.

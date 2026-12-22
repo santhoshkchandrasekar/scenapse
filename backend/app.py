@@ -220,6 +220,9 @@ def check_pw(pw: str, stored: str) -> bool:
         return False
 
 
+_NO_ONE = hash_pw(secrets.token_urlsafe(16))     # what a sign-in for a name nobody has is checked against
+
+
 def sha(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
@@ -252,8 +255,10 @@ class Me(BaseModel):
     token_hash: str
 
 
-# Sign-ins expire after a stretch of no use: 30 days for devices, 12 hours for the website.
-TOKEN_IDLE_MS = {"web": 12 * 3600_000, "ext": 30 * 86400_000, "phone": 30 * 86400_000, "watch": 30 * 86400_000}
+# Sign-ins expire after 30 days of no use, on the website as on the devices (the website was 12 hours until
+# Dec 22 2026: a film diary opened the next evening asked for the password again). A website sign-in the phone app
+# makes for its own pages still has a hard end (issue_token life_ms).
+TOKEN_IDLE_MS = {"web": 30 * 86400_000, "ext": 30 * 86400_000, "phone": 30 * 86400_000, "watch": 30 * 86400_000}
 
 # What each kind of sign-in may do. The website (web) may do everything; the others only their job,
 # so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
@@ -335,6 +340,32 @@ def addr_mark(ip: str) -> Optional[str]:
         except OSError:
             pass
     return hashlib.sha256(salt + ip.encode()).hexdigest()[:24]
+
+
+# ---------- a deleted account's ViewerName rests for 30 days ----------
+# Friends know a viewer by their ViewerName, so the day an account is deleted nobody else may take the name and pass
+# for them. Only two salted marks are kept (the name's and the email's), never the name or the email. The same email
+# may have the name back at once: a person who deleted by mistake returns as themselves.
+NAME_HOLD_MS = 30 * 86400_000
+
+
+def _mark(kind: str, value: str) -> str:
+    return addr_mark(kind + ":" + value.strip().lower()) or ""
+
+
+def hold_name(con, viewer_name: str, email: str) -> None:
+    con.execute("create table if not exists held_names(name_mark text primary key, email_mark text not null, until_ms integer not null)")
+    con.execute("insert or replace into held_names(name_mark, email_mark, until_ms) values(?,?,?)",
+                (_mark("name", viewer_name), _mark("email", email), now_ms() + NAME_HOLD_MS))
+
+
+def name_held(con, viewer_name: str, email: str) -> bool:
+    try:
+        con.execute("delete from held_names where until_ms<?", (now_ms(),))
+        r = con.execute("select email_mark from held_names where name_mark=?", (_mark("name", viewer_name),)).fetchone()
+    except sqlite3.OperationalError:              # no account has been deleted yet: the table is not there
+        return False
+    return bool(r) and r["email_mark"] != _mark("email", email)
 
 
 # ---------- request bodies ----------
@@ -425,7 +456,9 @@ class Reactions(BaseModel):
 
 # ---------- app ----------
 
-app = FastAPI(title="Scenapse backend", version="0.1.0")
+# The interactive API pages (/docs, /redoc) and /openapi.json are off: they are for building, not for visitors.
+# tools/api_contract.py reads the same description in process, with app.openapi().
+app = FastAPI(title="Scenapse backend", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # bearer tokens, no cookies, so any origin is safe to allow
@@ -508,6 +541,8 @@ def signup(b: SignUp, request: Request):
             raise HTTPException(409, "That ViewerName is taken. Try another.")
         if con.execute("select 1 from viewers where email=?", (em,)).fetchone():
             raise HTTPException(409, "That email already has a ticket. Sign in instead.")
+        if name_held(con, wn, em):
+            raise HTTPException(409, "That ViewerName is taken. Try another.")
         try:
             cur = con.execute(
                 "insert into viewers(name, watcher_name, email, pw_hash, notify, signup_ip, created_ms) values(?,?,?,?,?,?,?)",
@@ -531,7 +566,8 @@ def signin(b: SignIn, request: Request):
     limit(f"who:{who.lower()}:signin", 200, 900)
     with db() as con:
         row = con.execute("select * from viewers where watcher_name=? or email=?", (who, who)).fetchone()
-        if not row or not check_pw(b.password, row["pw_hash"]):
+        # a name nobody has costs the same work as a wrong password, so the wait does not say which names exist
+        if not check_pw(b.password, row["pw_hash"] if row else _NO_ONE) or not row:
             raise HTTPException(401, "That ViewerName and password do not match.")
         tok = issue_token(con, row["id"], b.device, b.label, install=b.install)
         return {"token": tok, "viewer": viewer_json(row), "devices": devices_for(con, row["id"])}
@@ -583,7 +619,8 @@ def change_viewer_name(b: ViewerNameChange, me: Me = Depends(scoped("me"))):
         if row["watcher_name"] != wn:
             if now_ms() - row["created_ms"] > RENAME_WINDOW_MS:
                 raise HTTPException(409, "A ViewerName can only be changed while you set up your ticket.")
-            if con.execute("select 1 from viewers where watcher_name=? and id!=?", (wn, me.viewer_id)).fetchone():
+            if con.execute("select 1 from viewers where watcher_name=? and id!=?", (wn, me.viewer_id)).fetchone() or \
+                    name_held(con, wn, row["email"]):
                 raise HTTPException(409, "That ViewerName is taken. Try another.")
             try:
                 con.execute("update viewers set watcher_name=? where id=?", (wn, me.viewer_id))
@@ -1253,12 +1290,19 @@ def record_page():
     return FileResponse(RECORD_PAGE, media_type="text/html", headers={"Cache-Control": "no-store"})
 
 
+_EXT_ZIP: dict = {}       # the built zip, kept until a file in the folder changes
+
+
 @app.get("/download/extension.zip")
 def extension_zip():
     import io
     import zipfile
     if not EXT_DIR.exists():
         raise HTTPException(404, "Extension folder not found.")
+    stamp = max((f.stat().st_mtime_ns for f in EXT_DIR.rglob("*") if f.is_file()), default=0)
+    if _EXT_ZIP.get("stamp") == stamp:
+        return Response(_EXT_ZIP["bytes"], media_type="application/zip",
+                        headers={"Content-Disposition": 'attachment; filename="scenapse-extension.zip"'})
     # only what the extension ships: no leftovers, notes, keys or editor files that sit in the folder
     top = {"manifest.json", "background.js", "sites.js", "README.md"}
     dirs = {"content": {".js"}, "popup": {".html", ".css", ".js"}, "leader": {".webm"}, "icons": {".png"},
@@ -1273,19 +1317,37 @@ def extension_zip():
                  (len(rel.parts) >= 2 and rel.parts[0] in dirs and f.suffix.lower() in dirs[rel.parts[0]])
             if ok:
                 z.write(f, Path("scenapse-extension") / rel)
+    _EXT_ZIP.update(stamp=stamp, bytes=buf.getvalue())
     return Response(buf.getvalue(), media_type="application/zip",
                         headers={"Content-Disposition": 'attachment; filename="scenapse-extension.zip"'})
 
 
+_QR: dict = {}            # text -> picture: the same code asked for again costs nothing
+
+
 @app.get("/api/qr.svg")
-def qr_svg(d: str):
+def qr_svg(d: str, request: Request):
     """QR code so the phone can open the recorder by pointing its camera at the laptop."""
     import qrcode
     import qrcode.image.svg
     if len(d) > 500:
         raise HTTPException(422, "Too long.")
-    img = qrcode.make(d, image_factory=qrcode.image.svg.SvgPathFillImage, box_size=10, border=1)
-    return Response(img.to_string(), media_type="image/svg+xml")
+    svg = _QR.get(d)
+    if svg is None:
+        limit(f"ip:{client_ip(request)}:qr", 60, 60)       # new pictures only; a page showing one code again is free
+        svg = qrcode.make(d, image_factory=qrcode.image.svg.SvgPathFillImage, box_size=10, border=1).to_string()
+        if len(_QR) > 500:
+            _QR.clear()
+        _QR[d] = svg
+    return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/robots.txt")
+def robots():
+    """Search engines may list the public pages; nothing behind a sign-in, a code or a token is for them."""
+    return Response("User-agent: *\nDisallow: /api/\nDisallow: /v1/\nDisallow: /ops\nDisallow: /account\nDisallow: /reset\n"
+                    "Disallow: /verify\nDisallow: /email-change\nDisallow: /open\nDisallow: /join/\nDisallow: /connect\n"
+                    "Disallow: /record\nDisallow: /tests\n", media_type="text/plain")
 
 
 @app.exception_handler(HTTPException)

@@ -35,6 +35,7 @@ Prepared and tested, not on `main`. Each round needs the owner's typed word ([OP
 | `own-splice-card` | 2026-12-22 | Seq 151: a viewer's own Splices wear the Splice card the samples taught, on every surface: a tab with the film's poster, the card in the film's colour, their own Reel marked where each Sync and Async falls, the agents' lines as the rows, and where a Splice stands while it is being built ([APP-28](decisions/APP.md)). The plain list of rows is gone from the House. |
 | `booth-phone-fixes` | 2026-12-22 | Seq 152: four fixes to the split Booth from his phone ([APP-25](decisions/APP.md)): the words in the Mixtapes pill sit in its middle, the count no longer takes the New tape slot for a tape, the square behind the ask bar's corner is gone, and the wait for a real answer says what is happening instead of showing an empty card. |
 | `film-list-shape` | 2026-12-22 | Seq 153: the film list under "I want to watch" is a whole shape on every screen ([APP-23](decisions/APP.md)): no longer cut straight across a row where the Rack begins, it ends on a whole row above the keyboard and the tab bar and scrolls inside itself. |
+| `loose-ends` | 2026-12-22 | Backend only, no seq: a deleted ViewerName rests for 30 days, a deleted friend's name leaves the host's feed, the server's builder pages are closed, robots.txt, frames by Scenapse pages only, cheaper QR pictures and extension zip, the website keeps a sign-in for 30 days ([BE-17](decisions/BE.md)) |
 
 ## Merged to main
 

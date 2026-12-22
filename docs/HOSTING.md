@@ -7,7 +7,7 @@ One Machine runs the server, which also serves the V3 site. Data sits on a 3 GB 
     fly launch --copy-config --no-deploy     (first time only; pick the name, keep the config)
     fly deploy                               (every release)
     fly logs                                 (what the server is saying)
-    .\backup.ps1                             (copy the live database to backups\)
+    .\backup.ps1                             (copy the live database and the recordings to backups\, and check the copy opens)
 
 In this repository the Dockerfile, fly.toml and start.sh sit at the root and copy backend/, web/ and extension/
 directly. Pushing to main deploys through .github/workflows/site-and-backend.yml. A deploy by hand from the root

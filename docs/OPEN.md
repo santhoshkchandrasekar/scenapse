@@ -1,10 +1,10 @@
 # Open
 
-Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When an item closes, move its outcome into the brick entry it points to and delete the line here. Business items for a public launch live in the owner's private plan ([LCH-10](decisions/LCH.md)).
+Everything waiting on a decision, a check or a ship word, as of 2026-12-22. When an item closes, move its outcome into the brick entry it points to and delete the line here. Business items for a public launch live in the owner's private plan ([LCH-10](decisions/LCH.md)).
 
 ## Waiting on the owner's ship word
 
-- Nothing queued as of 2026-12-19 ([CHANGELOG](CHANGELOG.md#waiting-to-ship)).
+- See the rows in [CHANGELOG](CHANGELOG.md#waiting-to-ship), as of 2026-12-22.
 
 ## Only the owner can do
 
@@ -39,6 +39,10 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When
 - Unverified since 2026-12-08: Continue in sign-up needs phone and extension (only "Finish later" exits); the watch button can loop; Phone and Earbuds chips do nothing; the get-app badge can cover text; a harmless view-transition error.
 
 ## Checks on real devices and live data
+
+- Nothing from seq 147 to seq 155 has been tried on a real iPhone, and the iPhone compile check has not had a Mac to run on since seq 149.
+- A password reset email has not yet been seen to arrive in a real inbox.
+- A laptop that sleeps or goes offline for 20 minutes in the middle of a film closes its Watch; the rest of the film is not kept.
 
 - Nothing from the 2026-12-19 ships has been tried on a real phone yet: the Rack on a cold start, Ready to WIRE with this phone first ([UI-27](decisions/UI.md)), the version line in Profile, the count as the Rack filter ([APP-19](decisions/APP.md)), an open View ([CAS-21](decisions/CAS.md)).
 - On a laptop, "This browser" comes first only once the installed extension is 0.3.22; not checked yet ([UI-27](decisions/UI.md)).
