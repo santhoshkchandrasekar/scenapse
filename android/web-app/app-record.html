@@ -357,12 +357,12 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     // same record: Unspoken (left) is the body line the phone just recorded, Spoken (right) fills in with the Introspect.
     // Nothing is made up: until the recording is on the server the line is flat, and it is drawn again when it lands.
     if (!CAS || !CAS.slot || !(await need("shared/reelmini.js", function () { return !!(window.ReelMini && ReelMini.register); })) || run !== casRun) return;
-    var rid = "lw" + (L.id || 0);
-    var draw = function (min, mv, seen) {
+    var nth = 0, draw = function (min, mv, seen) {
       try {
+        var rid = "lw" + (L.id || 0) + "-" + (++nth);      // a new name each time: the drawer keeps the first body it was given under a name
         var pu = mv.map(function () { return -1; });
         ReelMini.register(rid, { min: min, arcs: [Math.round(min * .27), Math.round(min * .72)], beats: [], f: [], seen: seen, quotes: [], body: { mv: mv, pu: pu } });
-        CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", px: Math.max(200, Math.round(host.clientWidth * .7)) });
+        CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", list: true, px: Math.min(300, Math.max(200, Math.round(host.clientWidth * .7))) });
         var sv = CAS.slot.querySelector("svg"); if (sv) { sv.setAttribute("width", "1060"); sv.setAttribute("height", "500"); sv.style.display = "block"; }
         CAS.slot.style.opacity = "1";
         // side A shows the reels from behind: the engine copies this drawing as a picture, which keeps only what is written on each shape
