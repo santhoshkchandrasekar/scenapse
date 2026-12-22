@@ -11,7 +11,7 @@ var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
 var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
-var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null }); };
+var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
 function base(c) { return (c.server || DEFAULTS.server).replace(/\/+$/, ""); }
 function siteBase(c) { return (c.site || c.server || DEFAULTS.server).replace(/\/+$/, ""); }
@@ -120,6 +120,7 @@ async function status(force) {
   var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null, version: "ext " + extVersion() } });
   if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) { await setSess({ live: null }); s.live = null; badge(); }
   // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
+  if (d.wire_start) startHeard(d.wire_start); else if ((await sess()).start) await setSess({ start: null });
   var alerts = Array.isArray(d.alerts) ? d.alerts.slice(0, 5) : [];
   if (alerts.length !== alertCount) { alertCount = alerts.length; badge(); }
   var cs = (await cfg()).consent;
@@ -153,6 +154,70 @@ async function noteProblem(kind, message, detail) {
 }
 if (typeof self !== "undefined" && self.addEventListener) self.addEventListener("error", function (e) { noteProblem("worker", e.message, (e.filename || "").split("/").pop() + ":" + (e.lineno || "")); });
 if (typeof self !== "undefined" && self.addEventListener) self.addEventListener("unhandledrejection", function (e) { noteProblem("worker", e.reason && (e.reason.message || String(e.reason)), "promise"); });
+
+// ---------- one route for WIRE up (APP-29) ----------
+// Where each service's own search lives. The extension opens the search for the film's name: it cannot know the
+// film's page on a service, and it never signs in or presses play. (Addresses as of Dec 2026; a service that moves
+// its search still lands on its own site.)
+var FIND = {
+  netflix: "https://www.netflix.com/search?q=", prime: "https://www.primevideo.com/search/?phrase=", disney: "https://www.disneyplus.com/browse/search?q=",
+  max: "https://play.max.com/search?q=", hulu: "https://www.hulu.com/search?q=", appletv: "https://tv.apple.com/search?term=",
+  youtube: "https://www.youtube.com/results?search_query=", hotstar: "https://www.hotstar.com/in/explore?search_query=", mubi: "https://mubi.com/en/search/films?query=",
+  crunchyroll: "https://www.crunchyroll.com/search?q=", peacock: "https://www.peacocktv.com/watch/search?q=", paramount: "https://www.paramountplus.com/search/?q="
+};
+// the service as the ticket names it ("Amazon Prime Video", "Disney Plus", "Apple TV Plus") to this list's id
+function siteOf(name) {
+  var n = String(name || "").toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim(); if (!n) return "";
+  var keys = [["netflix", "netflix"], ["prime", "prime"], ["amazon", "prime"], ["disney", "disney"], ["hbo", "max"], ["max", "max"], ["hulu", "hulu"], ["apple", "appletv"], ["youtube", "youtube"],
+    ["hotstar", "hotstar"], ["mubi", "mubi"], ["crunchyroll", "crunchyroll"], ["peacock", "peacock"], ["paramount", "paramount"]];
+  for (var i = 0; i < keys.length; i++) if ((" " + n + " ").indexOf(" " + keys[i][0] + " ") >= 0 || n.indexOf(keys[i][0]) === 0) return keys[i][1];
+  return "";
+}
+async function ownSite(sender) {
+  var c = await cfg(), o = ""; try { o = new URL(sender.url).origin; } catch (e) {}
+  if (!o || (o !== new URL(base(c)).origin && o !== new URL(siteBase(c)).origin)) throw new Error("This page is not your Scenapse server.");
+}
+async function tellSeen(seen, extra) {
+  var body = { title: (seen && seen.title) || "", service: (seen && seen.service) || "", open: !!seen };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  try { return await api("/api/wire/start/seen", { body: body }); } catch (e) { return null; }
+}
+// is the film we remember still open? A closed tab, or one that moved on long ago, is forgotten.
+async function seenNow() {
+  var s = await sess(), x = s.seen; if (!x || !x.tab) return null;
+  try { await chrome.tabs.get(x.tab); } catch (e) { await setSess({ seen: null }); return null; }
+  return x;
+}
+var startTimer = null, startBusy = false;
+function startHeard(st) { setSess({ start: st }).then(function () { if (!startTimer) startTimer = setTimeout(startLoop, 50); }); }
+// While a pressed WIRE up waits, ask every 3 seconds (the 30 second ping is too slow for "Open it in Chrome").
+async function startLoop() {
+  startTimer = null;
+  var v = await startPull(false);
+  if (v && v.start && !v.done) startTimer = setTimeout(startLoop, 3000);
+}
+async function startPull(fromSite) {
+  if (startBusy) return { busy: true }; startBusy = true;
+  try {
+    var c = await cfg(); if (!c.token) return { signedIn: false };
+    var seen = await seenNow(), v;
+    try { v = seen ? await tellSeen(seen) : await api("/api/wire/start"); } catch (e) { return { error: e.message }; }
+    if (!v || !v.start || v.done) { await setSess({ start: null }); return v || {}; }
+    await setSess({ start: v.start });
+    if (v.start.open_asked && !v.start.opened && !v.start.cant_open) {
+      if (seen && v.film && v.film.match) v = await tellSeen(seen, { opened: true }) || v;      // already open: nothing to open
+      else {
+        var id = siteOf(v.start.service), u = id && FIND[id];
+        if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
+        else { await chrome.tabs.create({ url: u + encodeURIComponent(v.start.title), active: true }); v = await tellSeen(seen, { opened: true }) || v; }
+      }
+    }
+    // the film is open and waiting at its question: hand it the choices, so it asks nothing twice
+    if (seen && v.film && v.film.match && !v.watch) chrome.tabs.sendMessage(seen.tab, { scenapseStart: v.start }).catch(function () {});
+    if (fromSite && !startTimer) startTimer = setTimeout(startLoop, 3000);
+    return v;
+  } finally { startBusy = false; }
+}
 
 var handlers = {
   // Report a bug in the popup: where to send it, as whom, and what went wrong lately in the worker
@@ -336,6 +401,23 @@ var handlers = {
     var hit = here && top ? on.find(function (s) { return hostMatches(here, s.matches) && hostMatches(top, s.matches); }) : null;
     if (!hit && here && top && sender && sender.frameId) hit = on.find(function (s) { return hostMatches(top, s.matches); }) && on.find(function (s) { return hostMatches(here, s.matches); }) || null;
     return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
+  },
+
+  // ---- one route for WIRE up (APP-29): the press on a cassette, on the website or the phone, reaches here ----
+  // the film script found a film in its tab (or its name arrived): remember it, and say whether a pressed WIRE up waits
+  filmSeen: async function (m, sender) {
+    var seen = { tab: sender && sender.tab && sender.tab.id, title: String(m.title || "").slice(0, 200), service: String(m.service || "").slice(0, 80), at: Date.now() };
+    await setSess({ seen: seen });
+    var s = await sess(); if (!s.start) return {};
+    var v = await tellSeen(seen);
+    return v && v.start && v.film && v.film.match ? { start: v.start } : {};
+  },
+  // the Scenapse website in this browser pressed WIRE up, or one of its two keys: no waiting for the next ping
+  startNow: async function (m, sender) { await ownSite(sender); return startPull(true); },
+  startGoto: async function (m, sender) {
+    await ownSite(sender);
+    var s = await sess(); if (!s.seen || !s.seen.tab) return { ok: false };
+    try { var t = await chrome.tabs.update(s.seen.tab, { active: true }); await chrome.windows.update(t.windowId, { focused: true }); return { ok: true }; } catch (e) { return { ok: false }; }
   },
 
   // streaming list

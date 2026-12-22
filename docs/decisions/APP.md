@@ -164,6 +164,21 @@ Violet and ice are out (off theme). The House build used red #E0485A (paper #B01
 - Rejected: the bin deleting my Watch from the Splice entirely; the host ending a Splice for everyone.
 - `OPEN` No "put back in my Rack" control yet. The dialogs must become a title plus one short line per option.
 
+### APP-29 · One route for WIRE up `TAKEN` · 2026-12-22 · Santhosh
+His words: pressing WIRE up on the cassettes under I want to watch "takes to different screens and different routes and behaves differently". "If Im starting a movie from the app or website, it should first detect the extension, and then detect if the movie is loaded in the browser, and then extension carries the tasks with the phone saying 'Follow the instructions on the extension', and everything else remain the same."
+- Before: the website cassette opened a Watch window that only played a sample, some links opened an older "Who is watching?" box, and the phone went to its own recording page. None of them looked for the extension or the film.
+- Now one window (`web/shared/wirestart.js`) on the website and in the phone app, for a signed-in viewer: 1 Extension, 2 Film, 3 Follow the extension. Signed out, the sample window stays.
+- The press is kept on the server (`backend/start_api.py`, one record a viewer, 20 minutes) with the choices already made. The page, the phone and the extension all read that one record.
+- When the film is not open: "Open it in <device>" with the small plain line "Extension opens the movie in <device>" (his wording), and "I will open it myself". "I just want the steps to be clear."
+- The extension opens the service's own search for the film's name. It cannot know a film's page on a service, sign in, or press play. A service it has no address for says "Open it yourself".
+- Another film is playing: the window asks ("WIRE up Whiplash" or "Keep waiting for Sinners"). It never guesses.
+- No repeats: "the extension should not repeat questions again, like Splices or anything". The film card skips "WIRE up?" and shows Just me or Splice as already chosen ([EXT-16](EXT.md)).
+- WHEN in I want to watch opens on Now ("primarily, for when someone wants to watch it immediately or triggering the watch from phone"); Later keeps the calendar. With Now the last key is WIRE up and nothing is booked.
+- The way out, kept small: "Watching on a TV or in a cinema?" (the phone records by itself; it cannot see the film, so a late start or a pause drifts). His yes to that name.
+- A booked Watch on the What's next cassette starts with its own booking's choices.
+- The phone is checked too (audit of 2026-12-22, his "Fix 4"): on the website the window has a Phone row before the film. With the extension and no phone app it stops there and offers "Get the app" or "WIRE up without my phone", so nobody first hears of the app at "Pocket your phone, tap it twice". A phone that is signed in but closed gets "Open Scenapse on your phone" and does not block.
+- One hand-off, never a second scan (his "The two codes is bad"): a booked Splice keeps its seats on the night. Taking a seat is the agreement to share the Reel (`plan_seats.consent_ms`); when the host's Splice opens it is tied to the booking (`splices.plan_id`), and a seated friend is let in when their phone next checks in. The four letter code on the film card is for walk-ins. Not let in: a friend with a Watch of their own running, one who left, one the host took out.
+
 ### APP-28 · A viewer's own Splices wear the Splice card `TAKEN` · 2026-12-22 · Santhosh
 Until seq 151 the card (tabs, the Reel, the window) was drawn for the samples only: a viewer's first real Splice sent the samples away and showed a plain row. His go: "do it. but the new cards should have the film's color philosophy and posters."
 - One deck, two sources. `web/house.html` holds the samples until `shared/live.js` hands it the viewer's finished Splice Watches (`ScenapseHouse.real`); then the deck is theirs, on every surface (laptop, phone browser, the apps' split House).

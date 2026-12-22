@@ -120,10 +120,12 @@ function cassette() {
  var kk = k.querySelector(".kk"), kt = k.querySelector(".kt"), p = next(), old = k.querySelector(".sw-kseats");
  if (!kk || !kt) return;
  if (old) old.remove();
- if (!p) { if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; k.setAttribute("aria-label", K0.al); k.style.cssText = K0.css; k.classList.remove("sw-booked"); K0 = null; } return; }
+ if (!p) { if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; k.setAttribute("aria-label", K0.al); k.style.cssText = K0.css; k.classList.remove("sw-booked"); delete k.dataset.how; delete k.dataset.service; delete k.dataset.ref; delete k.dataset.theatre; delete k.dataset.plan; K0 = null; } return; }
  if (!K0) K0 = { kk: kk.textContent, kt: kt.textContent, al: k.getAttribute("aria-label") || "", css: k.style.cssText };
  var img = p.wide || p.poster, same = K0.kt.trim().toLowerCase() === p.title.trim().toLowerCase();
  k.classList.add("sw-booked");
+ /* WIRE up on it starts with the booking's own choices (shared/wirestart.js, APP-29) */
+ k.dataset.how = p.mode === "splice" ? "splice" : "single"; k.dataset.service = p.place_kind === "streaming" ? (p.place || "") : ""; k.dataset.ref = p.film_ref || ""; k.dataset.theatre = p.place_kind === "theatre" ? "1" : ""; k.dataset.plan = p.my_state === "host" ? p.id : "";
  kk.textContent = when(p.at_ms, true) + (p.place ? " \u00b7 " + p.place : "");
  kt.textContent = p.title; k.setAttribute("aria-label", "WIRE up " + p.title);
  if (!same) { k.style.setProperty("--c1", tint(p.title)); k.style.setProperty("--img", img ? 'url("' + img.replace(/["\\\n]/g, "") + '")' : "none"); k.style.setProperty("--pos", p.wide ? "center" : "center 22%"); }
@@ -341,7 +343,7 @@ function film(f, from, plan) {
  if (dflt.getTime() < t0 + 10 * 60000) { dflt = new Date(t0 + 40 * 60000); dflt.setMinutes(dflt.getMinutes() < 30 ? 30 : 60, 0, 0); }
  var d0 = plan ? new Date(plan.at_ms) : dflt;
  var DR = { step: plan ? "book" : "how", mode: plan ? plan.mode : null, kind: plan ? plan.place_kind : null, place: plan ? (plan.place || "") : null,
-  day: day0(d0.getTime()), min: d0.getHours() * 60 + d0.getMinutes(), month: null, timed: !!plan,
+  day: day0(d0.getTime()), min: d0.getHours() * 60 + d0.getMinutes(), month: null, timed: !!plan, now: !plan && !!W.ScenapseStart,   /* WHEN opens on Now (APP-29) */
   reminds: plan ? leadsOf(plan) : myLeads(), extra: [], ed: { open: false, n: 30, u: "min" }, cal: calPick(), seats: plan ? plan.seats.slice() : [], places: [], loaded: false, busy: false, other: false, thq: plan && plan.place_kind === "theatre" ? plan.place || "" : "", thOpen: false, thAt: -1 };
  var m0 = new Date(DR.day); DR.month = new Date(m0.getFullYear(), m0.getMonth(), 1).getTime();
  var box = el("div", "sw-win"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", f.title);
@@ -369,14 +371,14 @@ function film(f, from, plan) {
  function val(k) {
   if (k === "how") return DR.kind === "theatre" ? "Theatre" : DR.kind === "streaming" ? "Streaming" : "";
   if (k === "where") return done("where") ? placeSay() : "";
-  if (k === "when") return DR.timed ? dateOf(at()) + ", " + clock(at()) : "";
+  if (k === "when") return DR.now ? "Now" : DR.timed ? dateOf(at()) + ", " + clock(at()) : "";
   if (k === "who") { var n = held().length + 1; return DR.mode === "single" ? "Just me" : DR.mode === "splice" ? "Splice, " + n + (n === 1 ? " seat" : " seats") : ""; }
   return "";
  }
  function done(k) {
   if (k === "how") return !!DR.kind;
   if (k === "where") return DR.kind === "theatre" ? !!(DR.place || "").trim() : DR.kind === "streaming" && DR.place != null;
-  if (k === "when") return DR.timed && at() >= now() - 60000;
+  if (k === "when") return DR.now || (DR.timed && at() >= now() - 60000);
   if (k === "who") return !!DR.mode;
   return false;
  }
@@ -445,7 +447,10 @@ function film(f, from, plan) {
   var times = slots.map(function (x) { return '<button type="button" class="sw-chip m" data-min="' + x + '" aria-pressed="' + (DR.timed && !DR.other && x === DR.min) + '">' + mclock(x) + "</button>"; }).join("");
   var hh = Math.floor(DR.min / 60), mm = DR.min % 60;
   var spin = DR.other ? '<div class="sw-spin" role="group" aria-label="Pick a time"><span class="sw-sp1"><button type="button" data-adj="60" aria-label="One hour later">' + sv("up", 14) + '</button><b>' + (hh % 12 || 12) + '</b><button type="button" data-adj="-60" aria-label="One hour earlier">' + sv("dn", 14) + '</button></span><i>:</i><span class="sw-sp1"><button type="button" data-adj="5" aria-label="Five minutes later">' + sv("up", 14) + '</button><b>' + (mm < 10 ? "0" : "") + mm + '</b><button type="button" data-adj="-5" aria-label="Five minutes earlier">' + sv("dn", 14) + '</button></span><span class="sw-ap"><button type="button" data-ap="0" aria-pressed="' + (hh < 12) + '">AM</button><button type="button" data-ap="1" aria-pressed="' + (hh >= 12) + '">PM</button></span></div>' : "";
-  return head("When?", "") + '<span class="sw-where2">' + where + "</span>" +
+  /* Now first: watching right away, or starting the Watch from the phone. Later keeps the calendar. */
+  var pick = plan || !W.ScenapseStart ? "" : '<div class="sw-opts sw-nowp">' + opt('data-now="1"', DR.now, "tv", "Now", "WIRE up right away") + opt('data-now="0"', !DR.now, "when", "Later", "Pick a day and time") + "</div>";
+  if (DR.now) return head("When?", "") + '<span class="sw-where2">' + where + "</span>" + pick;
+  return head("When?", "") + '<span class="sw-where2">' + where + "</span>" + pick +
    '<div class="sw-when"><div><div class="sw-mh"><b>' + MONL[m] + " " + y + '</b><button type="button" class="sw-nav" data-mo="-1" aria-label="Previous month"' + (DR.month <= minM ? " disabled" : "") + ">" + sv("lt") + '</button><button type="button" class="sw-nav" data-mo="1" aria-label="Next month"' + (new Date(y, m + 1, 1).getTime() > maxT ? " disabled" : "") + ">" + sv("rt") + "</button></div>" + cal + "</div>" +
    '<div><span class="sw-k">' + (DR.kind === "theatre" ? "Your showtime" : "Start at") + '</span><div class="sw-times2">' + times +
    '<button type="button" class="sw-chip m dash" data-other aria-pressed="' + DR.other + '">Other time</button></div>' + spin + "</div></div>";
@@ -467,6 +472,7 @@ function film(f, from, plan) {
   var ed = DR.ed.open ? '<div class="sw-ed"><button type="button" class="sw-stp" data-n="-1" aria-label="Less">&minus;</button><b aria-live="polite">' + DR.ed.n + '</b><button type="button" class="sw-stp" data-n="1" aria-label="More">+</button><span class="sw-u" role="group" aria-label="Unit">' +
    [["min", "Min"], ["hr", "Hrs"], ["day", "Days"]].map(function (u) { return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (DR.ed.u === u[0]) + '">' + u[1] + "</button>"; }).join("") + '</span><button type="button" class="sw-add" data-add>Add</button></div>' : "";
   var cals = [["google", "Google Calendar"], ["file", "Calendar file"], ["none", "None"]].filter(function (c) { return !(c[0] === "file" && inApp()); });
+  if (DR.now) return head("Ready to WIRE up", "") + '<div class="sw-recap">' + rec + "</div>";
   return head(plan ? "Change the Watch" : "Book the Watch", "") + '<div class="sw-recap">' + rec + "</div>" +
    '<span class="sw-k">Remind me</span><div class="sw-chips">' + remChips() + "</div>" + ed + '<p class="sw-say2 sw-rsay" role="status"></p>' +
    (plan ? "" : '<span class="sw-k">Add to calendar</span><div class="sw-chips">' + cals.map(function (c) { return '<button type="button" class="sw-chip" data-cal="' + c[0] + '" aria-pressed="' + (DR.cal === c[0]) + '">' + (c[0] !== "none" ? sv("when", 15) : "") + c[1] + "</button>"; }).join("") + "</div>");
@@ -491,6 +497,7 @@ function film(f, from, plan) {
  }
  function problem() {
   if (DR.step !== "book") return "";
+  if (DR.now) return DR.kind === "theatre" && !(DR.place || "").trim() ? "Name the theatre" : "";
   if (at() < now() - 60000) return "That time has passed";
   if (DR.kind === "theatre" && !(DR.place || "").trim()) return "Name the theatre";
   return "";
@@ -499,7 +506,7 @@ function film(f, from, plan) {
   var s = q(".sw-sum"), b = q(".sw-book"), bad = msg || problem(), i = STEPS.indexOf(DR.step), nx = STEPS[i + 1];
   s.classList.toggle("bad", !!bad);
   s.textContent = bad || STEPS.slice(0, 4).map(val).filter(Boolean).join(" \u00b7 ") || "Nothing picked yet";
-  if (DR.step === "book") { b.textContent = plan ? "Save changes" : "Book the Watch"; b.disabled = DR.busy || (!msg && !!bad); b.hidden = false; }
+  if (DR.step === "book") { b.textContent = plan ? "Save changes" : DR.now ? "WIRE up" : "Book the Watch"; b.disabled = DR.busy || (!msg && !!bad); b.hidden = false; }
   else { b.textContent = "Next: " + SAY[nx]; b.disabled = !done(DR.step); b.hidden = DR.step === "how"; }
  }
 
@@ -581,6 +588,7 @@ function film(f, from, plan) {
   var a = function (n) { return b.getAttribute(n); };
   if (a("data-how")) { var k = a("data-how"); if (DR.kind !== k) { DR.kind = k; DR.place = k === "theatre" ? (DR.thq || "") : null; if (k === "theatre" && !DR.place) DR.place = ""; } draw(); after("how"); return; }
   if (a("data-p") != null && b.classList.contains("sw-pl")) { DR.kind = "streaming"; DR.place = a("data-p"); draw(); after("where"); return; }
+  if (a("data-now")) { DR.now = a("data-now") === "1"; draw(); if (DR.now) after("when"); return; }
   if (a("data-mo")) { var mo = new Date(DR.month); DR.month = new Date(mo.getFullYear(), mo.getMonth() + (+a("data-mo")), 1).getTime(); draw(); return; }
   if (a("data-day")) { DR.day = +a("data-day"); DR.timed = true; var nm = (now() - day0(now())) / 60000; if (DR.day === day0(now()) && DR.min < nm + 5) DR.min = Math.ceil((nm + 10) / 30) * 30 % 1440; draw(); return; }
   if (a("data-min")) { DR.min = +a("data-min"); DR.other = false; DR.timed = true; draw(); return; }
@@ -622,6 +630,12 @@ function film(f, from, plan) {
  q(".sw-book").addEventListener("click", function () {
   if (DR.step !== "book") { var nx = STEPS[STEPS.indexOf(DR.step) + 1]; go(nx); return; }
   if (DR.busy || problem()) { foot(); return; }
+  if (DR.now && !plan && W.ScenapseStart) {       /* Now: no booking, straight into the one WIRE up route */
+   var o = { title: f.title, how: DR.mode === "splice" ? "splice" : "single", service: DR.kind === "streaming" ? (DR.place || "") : "", film_ref: f.ref || null, theatre: DR.kind === "theatre" };
+   close(); W.ScenapseStart.open(o);
+   var inp = D.querySelector(".sw-line input"); if (inp) { inp.value = ""; inp.dispatchEvent(new Event("input")); }
+   return;
+  }
   DR.busy = true; foot();
   var body = { mode: DR.mode, place_kind: DR.kind, place: (DR.place || "").trim(), at_ms: at(), tz: zone() }, call;
   if (plan) { if (!DR.reminds.length) body.remind_off = true; else body.remind_mins = DR.reminds.slice(); call = LV.api("/api/plans/" + plan.id, { json: body }); }
@@ -695,6 +709,8 @@ function ticket(p, from, o) {
    if (c.children.length > 1) stub.appendChild(c);
   }
  } else stub.appendChild(el("div", "", IC.bell + "<span>" + (myLeads().length ? "Taking it sets your " + (myLeads().length === 1 ? "reminder" : "reminders") : "Taking it sets no reminder") + "</span>"));
+ /* taking a seat is the one agreement: on the night the friend's phone is let into the Splice with no code (plan_seats.consent_ms) */
+ if (asked1 && p.mode === "splice") stub.appendChild(el("div", "", IC.tk + "<span>Taking it shares your Reel with this Splice</span>"));
  if (host) {
   btns.appendChild(btn("sw-b2", "Change it", function () { film({ title: p.title, year: p.year, ref: p.film_ref, poster: p.poster, wide: p.wide, runtime_s: p.runtime_s }, lastFocus, p); }));
   btns.appendChild(btn("sw-b1", "Done", close));
@@ -704,7 +720,7 @@ function ticket(p, from, o) {
   box.appendChild(off);
  } else if (asked1) {
   btns.appendChild(btn("sw-b2", "Not this time", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: false } }).then(function () { drop(p.id); close(); }, fail); }));
-  btns.appendChild(btn("sw-b1", "Take the seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: true, remind_mins: myLeads() } }).then(function (d) { upsert(d.plan); ticket(d.plan, lastFocus, { said: "You are in" }); }, fail); }));
+  btns.appendChild(btn("sw-b1", "Take the seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: true, remind_mins: myLeads(), consent: p.mode === "splice" } }).then(function (d) { upsert(d.plan); ticket(d.plan, lastFocus, { said: "You are in" }); }, fail); }));
  } else {
   btns.appendChild(btn("sw-b2", "Give up my seat", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: false } }).then(function () { drop(p.id); close(); }, fail); }));
   btns.appendChild(btn("sw-b1", "Done", close));

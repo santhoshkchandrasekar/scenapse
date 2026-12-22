@@ -1245,6 +1245,10 @@ version_api.register(app)
 import plan_api  # noqa: E402
 plan_api.register(app)
 
+# One route for WIRE up: the press on a cassette, read by the page, the phone and the extension (start_api.py, Dec 22 2026).
+import start_api  # noqa: E402
+start_api.register(app)
+
 # Notifications: one switch per kind, reminder times, "your Introspect is waiting" (notify_api.py, Dec 19 2026).
 import notify_api  # noqa: E402
 notify_api.register(app)

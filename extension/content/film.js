@@ -451,6 +451,7 @@
   // friends can scan it off the big screen; the phone only has to go in the pocket.
   function modeSwitch() {
     var sp = !!S.splice || S.splicing;
+    if (S.preset) return '<p class="pre"><b>' + (S.preset.how === "splice" ? "Splice" : "Just me") + "</b>Already chosen</p>" + (S.modeNote ? '<p class="hint">' + esc(S.modeNote) + "</p>" : "");
     return '<div class="seg" role="radiogroup" aria-label="Who is watching">' +
       '<button role="radio" aria-checked="' + !sp + '" data-a="solo">Just me</button>' +
       '<button role="radio" aria-checked="' + sp + '" data-a="splice">Splice</button></div>' +
@@ -611,7 +612,7 @@
   }
   function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
-    hold(v); S.phase = "ask"; render();
+    S.preset = null; hold(v); S.phase = "ask"; render(); seenSay();
     bg("film", S.ask).then(function (f) {
       // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
       if (f && f.status === "waiting_for_name" && !S.film) { S.film = { key: "", status: "ready", title: "", questions: f.questions || [], trivia: [], steps: [] }; if (S.phase !== "idle") render(); }
@@ -621,6 +622,19 @@
     });
     devices();
   }
+  // One route for WIRE up (APP-29). The viewer pressed WIRE up on a cassette, on the website or the phone, and chose
+  // Just me or Splice there. Say which film is open here; when it is that film, start with those choices and ask
+  // nothing twice: no "WIRE up?" question and no Just me or Splice switch.
+  function seenSay() {
+    if (!S.ask || (S.phase !== "ask" && S.phase !== "w")) return;
+    bg("filmSeen", { title: generic(S.ask.title) ? "" : S.ask.title, service: S.ask.service || "" }).then(function (r) { if (r && r.start) preset(r.start); });
+  }
+  function preset(st) {
+    if (!st || S.preset || (S.phase !== "ask" && S.phase !== "w") || S.consent) return;
+    S.preset = { how: st.how === "splice" ? "splice" : "single" };
+    arm();
+  }
+  setInterval(seenSay, 20000);
   function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
   function arm() {
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
@@ -633,6 +647,7 @@
         S.consent = r.code === "consent_needed"; S.phase = "ask"; render(); return;
       }
       S.watchId = r.watch.id;
+      if (S.preset && S.preset.how === "splice") setMode(true);
       // the name showed up while the Watch was being opened
       if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
       goPoll(); pollGo = setInterval(goPoll, 1500);
@@ -704,7 +719,7 @@
   // server's Watch is renamed (with the film it now matches), so the Rack and the REelVIEW name the right film.
   function realName(t) {
     if (!S.ask || !generic(S.ask.title) || generic(t)) return;
-    S.ask.title = t;
+    S.ask.title = t; seenSay();
     bg("film", S.ask).then(function (f) {
       if (f && f.key) { S.film = f; if (S.phase !== "idle" && S.phase !== "live") render(); }
       if (S.watchId) bg("retitle", { id: S.watchId, title: t, film_ref: (f && f.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
@@ -774,6 +789,7 @@
   });
   chrome.runtime.onMessage.addListener(function (m, sender, reply) {
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
+    if (m && m.scenapseStart) preset(m.scenapseStart);
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
     if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
@@ -849,6 +865,7 @@
     ".path .now{background:var(--fg);color:#2A0A10}.path .now i{background:var(--velvet);color:#F3E3E0;animation:beat 1.6s ease-in-out infinite}",
     "@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(122,20,34,.45)}50%{box-shadow:0 0 0 7px rgba(122,20,34,0)}}",
     ".ww{font-weight:800;color:var(--link)}",
+    ".pre{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:11px 16px;border-radius:999px;background:var(--card);font:500 13px/1 var(--s);color:var(--mut)}.pre b{font:650 14px/1 var(--s);color:var(--fg)}",
     ".seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:var(--card)}",
     ".seg button{height:36px;border-radius:999px;font:700 14px/1 var(--d);text-align:center;color:var(--mut);transition:background .18s,color .18s}",
     ".seg button[aria-checked=true]{background:var(--fg);color:#2A0A10}",
