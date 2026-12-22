@@ -55,7 +55,7 @@ css.textContent = [
  " .lo-steps li{display:flex;align-items:center;gap:14px;font:500 15px/1.4 var(--f-body,var(--body,inherit))}",
  " .lo-steps b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font:700 13px/1 var(--f-body,var(--body,inherit))}}",
  ".lo-sh svg{width:22px;height:22px;flex:none}",
- ":root.lights .lo-slot{background:#FBF2EC;color:#6E4A43}",
+ ":root.lights .lo-slot{background:#FFFFFF;color:#6E4A43}",
  ".lo-slot svg{width:22px;height:22px;flex:none}",
  ".lo-slot>span:first-child{display:grid;place-items:center;width:40px;flex:none}",
  ".lo-empty{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 0 8px;padding:20px 22px;border-radius:20px;background:var(--lo-raise,#260B0C);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0;text-align:left}",

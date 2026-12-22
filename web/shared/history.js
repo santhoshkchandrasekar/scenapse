@@ -466,7 +466,7 @@ var CSS = [
  "@media (prefers-reduced-motion:reduce){.hx-tog svg.hx-tc{transition:none}}",
  /* the sheet: a drawer on a desk, a bottom sheet in the hand */
  ".hx{position:fixed;inset:0;z-index:900;--hx-bg:var(--lo-float,#321112);--hx-fg:#F3E3E0;--hx-mu:rgba(243,227,224,.72);--hx-ln:rgba(243,227,224,.14);--hx-cd:rgba(243,227,224,.05);--hx-in:#0B0506;--hx-ir:rgba(243,227,224,.26);--hx-b:#F3E3E0;--hx-bf:#7A1422;--hx-sp:#F3E3E0;--hx-bad:#FF9C8A;font:400 15px/1.45 " + TXT + ";color:var(--hx-fg)}",
- ":root.lights .hx{--hx-bg:#FBF2EC;--hx-fg:#2A0A10;--hx-mu:#6E4A43;--hx-ln:rgba(42,10,16,.14);--hx-cd:#FFF9F5;--hx-in:#FFFFFF;--hx-ir:rgba(42,10,16,.24);--hx-b:#7A1422;--hx-bf:#FFFFFF;--hx-sp:#2A0A10;--hx-bad:#A3210F}",
+ ":root.lights .hx{--hx-bg:#FFFFFF;--hx-fg:#2A0A10;--hx-mu:#6E4A43;--hx-ln:rgba(42,10,16,.14);--hx-cd:#FFF9F5;--hx-in:#FFFFFF;--hx-ir:rgba(42,10,16,.24);--hx-b:#7A1422;--hx-bf:#FFFFFF;--hx-sp:#2A0A10;--hx-bad:#A3210F}",
  ".hx[hidden]{display:none}",
  ".hx-scrim{position:absolute;inset:0;background:rgba(8,3,4,.72)}",
  ":root.lights .hx-scrim{background:rgba(42,10,16,.36)}",

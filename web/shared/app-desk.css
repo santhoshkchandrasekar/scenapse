@@ -163,8 +163,8 @@ html.ad .b-top>.sc-h{padding-inline-start:0}
 /* V3 desktop: the projector's throw is short now (lens to field), so it can carry the photo's warm light */
 html.ad #booth .b-w1{background:linear-gradient(90deg,rgba(236,196,168,.34) 0%,rgba(236,196,168,.16) 45%,rgba(236,196,168,.07) 100%)}
 html.ad #booth .b-w2{background:linear-gradient(90deg,rgba(255,222,196,.2) 0%,rgba(236,196,168,.08) 60%,rgba(236,196,168,0) 100%)}
-:root.lights.ad.ad-pbg .st-top #crit{background:#FBF2EC!important;box-shadow:none!important}
-:root.lights.ad.ad-pbg .st-top .xp{background:#FBF2EC!important;color:#2A0A10!important}
+:root.lights.ad.ad-pbg .st-top #crit{background:#FFFFFF!important;box-shadow:none!important}
+:root.lights.ad.ad-pbg .st-top .xp{background:#FFFFFF!important;color:#2A0A10!important}
 
 /* House cast: the first face sits on peach in both lights, so its letter is dark ink */
 html.ad #h-cast b:first-child{color:#2A0A10!important}

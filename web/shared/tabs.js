@@ -26,7 +26,7 @@
 
   var css = D.createElement("style"); css.id = "sc-tabs-css";
   css.textContent = "#sc-tab{position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;z-index:2147483000;visibility:hidden;background:#130102}" +
-    ":root.lights #sc-tab{background:#F5DDD2}html.sc-tabon #sc-tab{visibility:visible}html.sc-tabon.sc-tabbar{overflow:hidden!important}" +
+    ":root.lights #sc-tab{background:#FAF1EB}html.sc-tabon #sc-tab{visibility:visible}html.sc-tabon.sc-tabbar{overflow:hidden!important}" +
     "html.sc-asleep *,html.sc-asleep *::before,html.sc-asleep *::after{animation-play-state:paused!important}" +
     "html.sc-framed{overscroll-behavior:contain}";
   (D.head || R).appendChild(css);

@@ -4,7 +4,7 @@
 .rvx,.rvbox{--f-mono:"Space Mono",ui-monospace,monospace;--f-display:"Bricolage Grotesque",system-ui,sans-serif;--f-body:"Instrument Sans",system-ui,sans-serif}
 .rvx{--rv-fg:#F3E3E0;--rv-mut:rgba(243,227,224,.7);--rv-un:#FFB08E;--rv-sp:#F3E3E0;--rv-kick:#E0485A;--rv-bill:rgba(243,227,224,.46);--rv-billn:rgba(243,227,224,.82);--rv-btn:#C8283E;--rv-btnfg:#F3E3E0;--rv-line:rgba(243,227,224,.13);--rv-card:var(--lo-raise,#260B0C);--rv-field:rgba(243,227,224,.07);
  display:block;text-align:center;color:var(--rv-fg)}
-html.lights .rvx{--rv-fg:#2A0A10;--rv-mut:#6E4A43;--rv-un:#B5481F;--rv-sp:#2A0A10;--rv-kick:#B01E34;--rv-bill:#8A6B65;--rv-billn:#4A2622;--rv-btn:#7A1422;--rv-btnfg:#F7EDE9;--rv-line:rgba(60,18,14,.13);--rv-card:#FBF2EC;--rv-field:#FFFDFB}
+html.lights .rvx{--rv-fg:#2A0A10;--rv-mut:#6E4A43;--rv-un:#B5481F;--rv-sp:#2A0A10;--rv-kick:#B01E34;--rv-bill:#8A6B65;--rv-billn:#4A2622;--rv-btn:#7A1422;--rv-btnfg:#F7EDE9;--rv-line:rgba(60,18,14,.13);--rv-card:#FFFFFF;--rv-field:#FFFDFB}
 .rvx-k{margin:0;font:400 11px/1 var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:var(--rv-kick)}
 
 /* the critics: each layer quoted under its own reel (the engine sets --capL and --capR from the hubs on screen) */
