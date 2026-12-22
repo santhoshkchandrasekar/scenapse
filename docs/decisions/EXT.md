@@ -55,3 +55,4 @@ His test on YouTube: the laptop asked to Start, the phone asked to Start and als
 
 ### EXT-14 · The extension wears the site's surfaces `OPEN` · 2026-12-21 · Santhosh
 "The extension has this look that's completely different to the app and site." The card and the popup take [BRD-17](BRD.md), [BRD-18](BRD.md) and [BRD-20](BRD.md): ground #130102, cards #260B0C, tiles #321112 in Lights Off; the cream ground and cream cards in Lights On; no outlines on cards or keys, no dividing lines. The mauve surfaces (#2B1B20, #24090F) left from before BRD-17 are gone. Built as 0.3.23, waiting for his yes.
+- The popup is one surface (2026-12-22 00:30, with a screenshot: "too many boxes and compartments ... taking lot of space"): the cassette shell, its screws and the tape window are gone, the Rack and Ready to WIRE are rows on the ground, "Open Scenapse" is a link. The velvet head and the WIREd card stay. Supersedes the cassette-shaped popup of 0.3.x.
