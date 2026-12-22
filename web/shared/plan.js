@@ -808,6 +808,8 @@ function ticket(p, from, o) {
   }
  } else stub.appendChild(el("div", "", IC.bell + "<span>" + (myLeads().length ? "Taking it sets your " + (myLeads().length === 1 ? "reminder" : "reminders") : "Taking it sets no reminder") + "</span>"));
  /* taking a seat is the one agreement: on the night the friend's phone is let into the Splice with no code (plan_seats.consent_ms) */
+ /* a booked Splice is for one room (APP-32); the server says so, so one switch there changes it everywhere */
+ if (p.mode === "splice" && p.same_room) stub.appendChild(el("div", "", sv("who", 16) + "<span>Watched together, in the same room</span>"));
  if (asked1 && p.mode === "splice") stub.appendChild(el("div", "", IC.tk + "<span>Taking it shares your Reel with this Splice</span>"));
  if (host && p.mode === "splice" && p.code) {
   var qr = el("div", "", QRI); qr.appendChild(btn("", "Show the QR", function () { qrSheet({ title: p.title, at_ms: p.at_ms, open: 4 - p.seats.filter(function (s) { return s.state !== "out"; }).length, code: p.code, url: p.join_url, plan: p, fresh: function (np) { p = np; upsert(np); } }); }));
