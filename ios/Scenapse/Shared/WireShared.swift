@@ -10,6 +10,7 @@ enum WireLink {
     static let state = "state"   // watch -> phone: the watch started or stopped recording (on)
     static let take = "take"
     static let bpm = "bpm"
+    static let ver = "v"         // watch -> phone, with each pulse: the watch app's own "1.0 (build)" (docs/VERSIONS.md)
     static let on = "on"
     static let at = "at"
     static let hr = "hr"         // phone -> watch, with start/state: may the watch read pulse (the viewer's pulse consent)

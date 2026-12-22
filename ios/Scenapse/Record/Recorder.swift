@@ -569,8 +569,15 @@ final class Recorder {
         HealthLog.shared.add("watch-file-parked", to.lastPathComponent)
     }
 
-    func noteWatchPulse(_ bpm: Int) {
+    /// The Apple Watch app's version, from its pulses (watch apps built from Dec 22 2026 send it). Empty until heard.
+    private var watchVersion = ""
+
+    func noteWatchPulse(_ bpm: Int, version: String? = nil) {
         q.async {
+            if let v = version, !v.isEmpty, v.count <= 40,
+               v.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) || " .()+-_".unicodeScalars.contains($0) }) {
+                self.watchVersion = v
+            }
             self.st.watchBpm = bpm
             self.lastWatchMs = WireCSV.nowMs()
             self.publish()
@@ -597,13 +604,14 @@ final class Recorder {
         let wid = currentWatchId
         let widValue: Any
         if wid > 0 { widValue = NSNumber(value: wid) } else { widValue = NSNull() }
-        let body: [String: Any] = [
+        var body: [String: Any] = [
             "recording": st.on,
             "watch_id": widValue,
             "streams": streams,
             "gadgets": ["watch": watch, "earbuds": st.headOn],
             "version": appVersion,
         ]
+        if wearLive, !watchVersion.isEmpty { body["watch_version"] = "watch " + watchVersion }
         return (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8)
     }
 

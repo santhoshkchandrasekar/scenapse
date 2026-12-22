@@ -174,7 +174,14 @@ His words: "we should also give a QR code option to share. And so the host can b
 - Five seats with the host, first come first seated, no approval step.
 - A seat by name for a Watch that starts within three hours also sends one email, to a confirmed address, while "A seat kept for you" is on ([APP-21](APP.md)): nothing else reaches a closed app. When the Watch starts within thirty minutes the QR row reads "Starting soon: this reaches them first". ([BE-16](BE.md))
 - Rejected: the host approving each scan (the reason for the QR is not waiting). Rejected: a code that dies at the start time (a late friend is locked out). Rejected: a code per friend (nothing to hold up to a room).
-- Open, his call: is a booked Splice for people in the same room only? A friend with an iPhone can take a seat today and has no public app to record with.
+- Both open calls were answered the same day: [APP-32](APP.md).
+
+### APP-32 · A booked Splice is for one room, and an iPhone friend is told first `TAKEN` · 2026-12-22 · Santhosh
+Asked whether a booked Splice is same room only, and whether to warn iPhone friends before they take a seat: "yes" to both.
+- The ticket carries the line "Watched together, in the same room" and the friend's page says "Splice, same room". Why: a seated friend who presses WIRE up at home would record a different viewing against the host's film clock.
+- It is one switch on the server (`SAME_ROOM` in `backend/invite_api.py`); the pages print only what the server says, so changing the rule is one line.
+- On an iPhone or iPad the friend's page says, before the keys: "No iPhone app yet. You can sit in. Your Reel will not record." It never blocks the seat.
+- Not built: a different path for friends watching apart. That is a new feature, not a wording.
 
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."

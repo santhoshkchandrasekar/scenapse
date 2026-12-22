@@ -1,0 +1,33 @@
+# When an iOS job is cancelled because GitHub had no Mac free, start the next try by itself. Each try asks
+# a different pool of Macs (ios.yml), and after the fourth this stops, so a real outage ends red instead of
+# looping. A job that did get a Mac and failed is a real error and is left alone (docs/decisions/OPS.md, OPS-20).
+name: iOS retry
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [completed]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Try again only when a job never got a Mac
+        run: |
+          # a job that was never given a machine has no runner name and ran no step
+          STARVED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled" and ((.runner_name // "") == ""))] | length')
+          echo "try $ATTEMPT, jobs that never got a machine, $STARVED"
+          if [ "$STARVED" -gt 0 ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs"
+            echo "::notice::No Mac was free on try $ATTEMPT. Started try $((ATTEMPT + 1)) on the next pool."
+          else
+            echo "Every job ran on a machine. Nothing to retry."
+          fi

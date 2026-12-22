@@ -49,6 +49,8 @@ button:disabled{opacity:.5;cursor:default}
 .wait i{width:10px;height:10px;border-radius:50%;background:#FFC94D;animation:bl 1.2s ease-in-out infinite}
 @keyframes bl{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.wait i{animation:none}}
+.note{box-sizing:border-box;width:100%;margin:0 0 12px;padding:13px 16px;border-radius:18px;background:#260B0C;text-align:center}
+.note b{display:block;font:700 15px/1.2 "Instrument Sans",sans-serif;color:#FFC94D}.note small{display:block;margin-top:3px;font:400 13px/1.3 "Instrument Sans",sans-serif;color:rgba(243,227,224,.78)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -59,11 +61,12 @@ button:disabled{opacity:.5;cursor:default}
   <p class="wait" id="wait" hidden><i aria-hidden="true"></i><span>This opens by itself</span></p>
   <div class="tk" id="tk" hidden>
     <div class="film"><span class="po" id="po" aria-hidden="true"></span><div><b id="title"></b><small id="meta"></small></div></div>
-    <div class="grid"><div><span>Date</span><b id="date"></b></div><div><span>Time</span><b id="time"></b></div><div><span>Where</span><b id="where"></b></div><div><span>Watch</span><b>Splice</b></div></div>
+    <div class="grid"><div><span>Date</span><b id="date"></b></div><div><span>Time</span><b id="time"></b></div><div><span>Where</span><b id="where"></b></div><div><span>Watch</span><b id="watch">Splice</b></div></div>
     <div class="perf"></div>
     <div class="who"><span class="avs" id="avs" aria-hidden="true"></span><div><b id="hosted"></b><small id="seats"></small></div></div>
   </div>
   <div class="fill"></div>
+  <div class="note" id="ios" hidden><b>No iPhone app yet</b><small>You can sit in. Your Reel will not record.</small></div>
   <div class="keys" id="keys"></div>
   <p class="foot" id="foot" role="status"></p>
 </main>
@@ -80,9 +83,11 @@ function run(s) { if (!s) return ""; var m = Math.round(s / 60); return Math.flo
 function key(cls, label, fn, href) { var b = D.createElement(href ? "a" : "button"); b.className = (href ? "key " : "") + cls; b.textContent = label; if (href) b.href = href; else { b.type = "button"; b.addEventListener("click", fn); } $("keys").appendChild(b); return b; }
 function keep() { try { sessionStorage.setItem("scenapse-seat", code); } catch (e) {} }
 function say(h, foot) { $("h").textContent = h; $("foot").textContent = foot || ""; }
-function end(h, foot) { $("wait").hidden = true; $("keys").innerHTML = ""; say(h, foot); key("k2", "Open Scenapse", null, tok ? "/room" : "/"); }
+function end(h, foot) { $("wait").hidden = true; $("ios").hidden = true; $("keys").innerHTML = ""; say(h, foot); key("k2", "Open Scenapse", null, tok ? "/room" : "/"); }
+/* an iPhone or iPad has no public app to record with (APP-32): said before the seat is taken, never a block */
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1);
 function draw(t) {
-  $("keys").innerHTML = ""; $("wait").hidden = true;
+  $("keys").innerHTML = ""; $("wait").hidden = true; $("ios").hidden = true;
   if (t.state === "booking") { $("tk").hidden = true; $("wait").hidden = false; say(t.host.viewer_name + " is still booking"); setTimeout(load, 4000); return; }
   $("tk").hidden = false;
   var ti = $("title"); ti.textContent = t.title; ti.className = t.title.length > 14 ? "l" : "";
@@ -92,11 +97,13 @@ function draw(t) {
   var po = $("po"); po.textContent = (t.title.replace(/^(the|a|an)\s+/i, "").charAt(0) || "?").toUpperCase();
   if (t.poster && /^(https:\/\/image\.tmdb\.org\/|\/film-art\/)/.test(t.poster)) { var im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onload = function () { po.appendChild(im); }; im.src = t.poster; }
   var avs = $("avs"); avs.innerHTML = ""; [t.host].concat(t.in).slice(0, 5).forEach(function (v) { var i = D.createElement("i"); i.textContent = v.letter; avs.appendChild(i); });
+  $("watch").textContent = t.same_room ? "Splice, same room" : "Splice";
   $("hosted").textContent = "Hosted by " + t.host.viewer_name;
   var inn = t.in.length === 1 ? t.in[0].viewer_name + " is in" : t.in.length ? t.in.length + " friends are in" : "";
   $("seats").textContent = [inn, t.open ? t.open + (t.open === 1 ? " seat open" : " seats open") : "No seats open"].filter(Boolean).join(" \u00b7 ");
   if (t.state === "over") { end("This Watch is over"); return; }
   if (t.state === "full") { end("Every seat is taken", "Ask " + t.host.viewer_name + " if one opens"); return; }
+  $("ios").hidden = !IOS;
   say(t.host.viewer_name + " kept you a seat", tok ? "Your Reel is shared with this Splice" : "Free to join. Your Reel is shared with this Splice");
   if (tok) {
     key("k1", "Take the seat", function () { keep(); location.href = "/room"; });

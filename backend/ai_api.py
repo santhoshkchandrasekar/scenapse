@@ -1118,6 +1118,13 @@ def _scan_films(con) -> None:
                            "order by w.started_ms desc limit 50", (core.now_ms() - SCAN_WINDOW_MS,)).fetchall()
     except Exception:                               # no films table: the finder is not installed
         return
+    _scan_unsubtitled(con)
+    try:                                            # a file the last step just made (from a viewer's player) is read in this same pass
+        rows = con.execute("select w.* from watches w join films f on f.key = substr(w.film_ref, 5) "
+                           "where w.film_ref like 'scn:%' and f.subtitle_path is not null and (w.ended_ms is null or w.ended_ms>=?) "
+                           "order by w.started_ms desc limit 50", (core.now_ms() - SCAN_WINDOW_MS,)).fetchall()
+    except Exception:
+        return
     done = set()
     for w in rows:
         k = _film_key(w)
@@ -1136,6 +1143,37 @@ def _scan_films(con) -> None:
             continue
         done.add(f["key"])
         queue_film_reader(con, {"id": None, "viewer_id": 0, "title": f["title"], "film_ref": "scn:" + f["key"], "duration_s": f["runtime_s"]})
+
+
+def _scan_unsubtitled(con) -> None:
+    """A Watch ended in the last 48 hours whose film has no subtitle file, so no scene map and no REelVIEW yet (the viewer
+    was told it is being built). Two ways out, both free: the lines this viewer's own player showed, if they had subtitles
+    on for most of the film, become the film's subtitle file; otherwise the subtitle service is asked again (an hour after
+    a failed or over-limit try, a day after "none in English"). The Film Reader then starts in the usual way."""
+    try:
+        import film_finder as FF
+        rows = con.execute("select w.* from watches w join films f on f.key = substr(w.film_ref, 5) "
+                           "where w.film_ref like 'scn:%' and f.subtitle_path is null and f.status='ready' and w.ended_ms>=? "
+                           "order by w.ended_ms desc limit 30", (core.now_ms() - OWED_WINDOW_MS,)).fetchall()
+    except Exception:
+        return
+    done = set()
+    for w in rows:
+        k = _film_key(w)
+        if not k or k in done or A.film_for(con, w):
+            continue
+        try:
+            if FF.subtitles_from_captions(con, w):
+                done.add(k)
+                continue
+        except Exception as e:
+            log.warning("subtitles from the player failed for watch %s: %s", w["id"], e)
+        done.add(k)
+        try:
+            con.commit()                            # the finder writes through its own connection
+            FF.retry_subtitles(k, w["duration_s"])
+        except Exception as e:
+            log.warning("subtitle retry failed for %s: %s", k, e)
 
 
 def _queue_next_question(con, w, W: dict, ts: list) -> int:

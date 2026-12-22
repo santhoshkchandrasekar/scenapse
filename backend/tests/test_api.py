@@ -287,7 +287,7 @@ def test_catalogue_search_retries_a_dash_as_a_colon(monkeypatch):
         if "/search/movie" in url:
             q = film_finder.urllib.parse.parse_qs(url.split("?", 1)[1])["query"][0]
             asked.append(q)
-            return {"results": [{"id": 7}] if ":" in q else []}
+            return {"results": [{"id": 7, "title": "Caminandes: Gran Dillama"}] if ":" in q else []}
         return {"id": 7, "title": "Caminandes: Gran Dillama", "release_date": "2013-11-22", "runtime": 3}
 
     monkeypatch.setenv("TMDB_TOKEN", "t")

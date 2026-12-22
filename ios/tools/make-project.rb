@@ -57,10 +57,13 @@ ios.resources_build_phase.add_file_reference(add_file(main, 'Scenapse/Assets.xca
 www = add_file(main, 'Scenapse/www')
 www.last_known_file_type = 'folder'          # a folder reference: copied whole, paths kept
 ios.resources_build_phase.add_file_reference(www)
+# what the app collects and which system calls it needs a reason for; Apple refuses an upload without it
+ios.resources_build_phase.add_file_reference(add_file(main, 'Scenapse/PrivacyInfo.xcprivacy'))
 add_file(main, 'Scenapse/Info.plist')
 add_file(main, 'Scenapse/Scenapse.entitlements')
 
 watch.resources_build_phase.add_file_reference(add_file(main, 'ScenapseWatch/Assets.xcassets'))
+watch.resources_build_phase.add_file_reference(add_file(main, 'ScenapseWatch/PrivacyInfo.xcprivacy'))
 add_file(main, 'ScenapseWatch/Info.plist')
 add_file(main, 'ScenapseWatch/ScenapseWatch.entitlements')
 

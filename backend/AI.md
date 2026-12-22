@@ -226,14 +226,26 @@ A film needs a scene map. Three ship in `films/scenes/` (Tears of Steel whole fi
 Conjuring around its 12 jump scares). For any other film the film finder fetches English subtitles (OpenSubtitles, by
 title and year), and the Film Reader turns them into a scene map once, as soon as the extension resolves the film
 (before the Watch starts, where it can) or a Watch of it starts. That map
-then serves every viewer. With no subtitle file the status is `no_scenes` and the AI stays quiet for that film.
+then serves every viewer.
+
+- The catalogue match is checked against the page's name and the length on screen, so a remake or a video that is no
+  film is not taken for another film. The same name at another length is its own film entry with its own map
+  (`scn:the-crossing`, `scn:the-crossing-118m`): keep sending the `ref` that `POST /api/films/resolve` returned.
+- With no subtitle file the status is `no_scenes` (`later: true` for 48 hours). In that time the server keeps trying
+  for free, every minute: the lines the viewer's own player showed (`POST /api/watches/{id}/captions`), when they
+  cover most of the film, become its subtitle file (the finder's subtitle step then reads "From the player"); otherwise
+  the subtitle service is asked again (after an hour when it did not answer or the day's downloads were used up, after
+  a day when it had no English file). When a file arrives the film is read and the REelVIEW starts by itself.
+- The finder's subtitle step may also read "Daily limit reached": the service's allowance for the day is used up.
+- Still without a map after that: series episodes with subtitles off, and films with no subtitles anywhere.
 
 ## Server settings
 
 | variable | default | meaning |
 |---|---|---|
 | `OPENAI_API_KEY`, `GEMINI_API_KEY` | none | both needed, else AI is off (`no_keys`) |
-| `OPENSUBTITLES_KEY` | none | lets the film finder fetch subtitles |
+| `OPENSUBTITLES_KEY` | none | lets the film finder fetch subtitles (5 downloads a day for the whole server) |
+| `OPENSUBTITLES_USER`, `OPENSUBTITLES_PASS` | none | an OpenSubtitles account: the server signs in and gets that account's daily downloads instead |
 | `SCENAPSE_AGENTS` | `../ai/agents` | where the agents folder is |
 | `SCENAPSE_AI` | on | `off` switches all AI off |
 | `SCENAPSE_AI_IDLE_S` | 600 | the worker process exits after this long with no work |

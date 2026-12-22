@@ -69,17 +69,42 @@ Delete the variable right after.
    get a refresh token) and add the secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`.
    The Chrome Web Store API guide ("Use the Chrome Web Store Publish API") covers this step.
 
-## 6. Optional, later
+## 6. iPhone on TestFlight (when friends' iPhones should get the app)
+
+Nothing here can be done for you: Apple ties each step to your own Apple ID and card.
+
+1. Enrol in the Apple Developer Program at https://developer.apple.com/programs/enroll/ ($99 a year, as an
+   individual; Apple usually confirms within two days).
+2. At https://developer.apple.com/account, under Membership details, copy the Team ID (10 characters) into the
+   repository variable `APPLE_TEAM_ID`.
+3. At https://appstoreconnect.apple.com, Apps, +, New App: platform iOS, name Scenapse, bundle ID
+   `app.scenapse.ios` (register it under Identifiers first if the list is empty; if Apple says the ID is taken,
+   pick another and put it in the variable `IOS_BUNDLE_PREFIX`).
+4. Users and Access, Integrations, App Store Connect API, Team Keys, +: name it GitHub, access Admin. Download
+   the `.p8` file (Apple offers it once). Add three secrets: `APPLE_API_KEY_P8` (the whole file's text),
+   `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID` (both shown on that page). Set them yourself in a terminal with
+   `gh secret set`; never paste them into a chat or a file.
+5. GitHub, Actions, iOS, Run workflow, tick "Sign and upload this build to TestFlight". The first run is the
+   test of this job ([OPS-21](decisions/OPS.md)).
+6. In App Store Connect, TestFlight: answer the export question once, add a group of External Testers, and
+   submit the build for Beta App Review (about a day, first build only). Turn on the public link.
+7. `fly secrets set SCENAPSE_STORE_IOS=<the public link> -a scenapse`. `/get/ios` then offers the app.
+
+App Store Connect also asks what the app collects (App Privacy). Answer as the app's own list says
+(`ios/Scenapse/PrivacyInfo.xcprivacy`): health, fitness, movement, email, user ID, what you write, your photo;
+all linked to you, none used to track you.
+
+## 7. Optional, later
 
 - Secrets `GEMINI_API_KEY` and `OPENAI_API_KEY`: the weekly AI regression (Mondays 09:00 UTC) and manual eval runs from the AI workflow. Use keys with a low spending limit at the provider. Optional variable `REGRESS_CAP_USD` (default 1.50) is the most one regression run may spend; a run costs about $0.50. Results: job summary, artifact, and the `ai-eval-history` branch.
 - Google Play ($25 once): automatic Android updates.
-- Apple Developer Program ($99 a year): TestFlight, and iOS installs for people other than Harrish.
 
 ## What each workflow needs
 
 | Workflow | Works with no setup | Needs |
 |---|---|---|
 | Guard, AI, iOS compile | yes | nothing |
+| iOS upload to TestFlight | skipped | step 6 |
 | Site and backend | tests run | `FLY_API_TOKEN` + `fly.toml` to deploy |
 | Android | builds an APK | step 4 to sign and release; `SCENAPSE_HOST` for live updates |
 | Extension | packs a zip | step 5 to publish |
