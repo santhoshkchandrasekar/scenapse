@@ -8,7 +8,7 @@
   --a-r:26px;--a-r-sm:14px;--a-wrap:1480px;--a-pad:clamp(18px,2.2vw,30px)
 }
 :root.lights{
-  --a-ground:#F5DDD2;--a-surface:#FBF2EC;--a-surface2:#FFFDFB;--a-fg:#2A0A10;--a-mut:#6E4A43;
+  --a-ground:#FAF1EB;--a-surface:#FFFFFF;--a-surface2:#F1E2DA;--a-fg:#2A0A10;--a-mut:#6E4A43;
   --a-hair:transparent;--a-hair2:rgba(42,10,16,.3);--a-accent:#B01E34;--a-btn:#7A1422;--a-btnfg:#F7EDE9;
   --a-u:var(--unspoken-ink);--a-s:var(--spoken-ink);--a-sp:var(--splice-ink);--a-head:#7A1422
 }
@@ -18,7 +18,7 @@ body.sc-app{margin:0;background:var(--a-ground);color:var(--a-fg);font:400 16px/
 /* ---- stage: the top driver section of a tab. The prop is its background. ---- */
 .sc-stage{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--bar) + clamp(22px,3vw,40px)) 0 clamp(36px,4.5vw,64px);
   min-height:min(78svh,760px);color:#F3E3E0;background:#130102}
-:root.lights .sc-stage{color:#2A0A10;background:#F1D6CA}
+:root.lights .sc-stage{color:#2A0A10;background:#FAF1EB}
 .sc-prop{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sc-prop svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sc-stage > .sc-wrap{position:relative}

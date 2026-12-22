@@ -320,7 +320,7 @@ function build(o) {
 
 /* ---------- styles (one block, injected once) ---------- */
 var CSS = ".rm{display:block;width:100%;height:auto;overflow:visible;--c-u:var(--rm-u,var(--unspoken,#FFB08E));--c-s:var(--rm-s,var(--spoken,#F3E3E0));--c-sp:var(--rm-sp,var(--splice,#FFC94D));--c-w:var(--rm-w,var(--world,#A68C88));--c-h:var(--rm-bg,#0b0506)}" +
- ":root.lights .rm:not(.on-dark),.rm.on-paper{--c-u:var(--rm-u,var(--unspoken-ink,#B5481F));--c-s:var(--rm-s,var(--spoken-ink,#2A0A10));--c-sp:var(--rm-sp,var(--splice-ink,#8A5A00));--c-w:var(--rm-w,var(--world-ink,#7B6460));--c-h:var(--rm-bg,#FBF2EC)}" +
+ ":root.lights .rm:not(.on-dark),.rm.on-paper{--c-u:var(--rm-u,var(--unspoken-ink,#B5481F));--c-s:var(--rm-s,var(--spoken-ink,#2A0A10));--c-sp:var(--rm-sp,var(--splice-ink,#8A5A00));--c-w:var(--rm-w,var(--world-ink,#7B6460));--c-h:var(--rm-bg,#FFFFFF)}" +
  ".rm .rm-u{stroke:var(--c-u)}.rm g.rm-arrow.rm-u>g path{fill:var(--c-u)}.rm .rm-s{stroke:var(--c-s)}.rm g.rm-arrow.rm-s>g path{fill:var(--c-s)}" +
  ".rm .rm-sp{stroke:var(--c-sp)}.rm g.rm-arrow.rm-sp>g path{fill:var(--c-sp)}" +
  ".rm .rm-s.rm-tp{stroke-opacity:.7}.rm .rm-hub path{fill:currentColor;fill-opacity:.2;stroke:currentColor;stroke-opacity:.5}.rm .rm-tick path{stroke:currentColor;stroke-opacity:.7;stroke-width:2.4px;stroke-linecap:round}.rm .rm-neu{stroke:currentColor;stroke-opacity:.7}" +

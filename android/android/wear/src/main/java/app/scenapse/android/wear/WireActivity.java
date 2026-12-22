@@ -18,7 +18,7 @@ import android.widget.TextView;
 /** One screen: WIRE up / End, the last pulse, and a note when the phone is out of reach. */
 public class WireActivity extends Activity {
 
-    private static final int VELVET = 0xFF7A1422, PEACH = 0xFFFFB08E, BLUSH = 0xFFF3E3E0, HOUSE = 0xFF120809;
+    private static final int VELVET = 0xFFC8283E, PEACH = 0xFFFFB08E, BLUSH = 0xFFF3E3E0, HOUSE = 0xFF130102;
     private Button btn;
     private TextView line, note, ver;
     private final Handler ui = new Handler(Looper.getMainLooper());

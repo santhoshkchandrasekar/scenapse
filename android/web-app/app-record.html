@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120809">
 <title>Scenapse · Record</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Space+Mono:wght@400;700&display=swap">
+<script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
+<link rel="stylesheet" href="shared/fonts.css">
 <style>
 :root{--velvet:#7A1422;--house:#120809;--blush:#F3E3E0;--peach:#FFB08E;--red-btn:#C8283E;--muted:rgba(243,227,224,.7);--line:rgba(243,227,224,.13);
   --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace}
@@ -123,6 +124,61 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 #hold.down i{transform:scaleX(1);transition:transform 2s linear}
 #hold span{position:relative}
 .srvbox{margin:0 0 6px}.srvbox summary{cursor:pointer;font-size:13px;opacity:.7;padding:4px 0 8px;list-style:none}.srvbox summary::-webkit-details-marker{display:none}.srvbox[open] summary{opacity:.9}
+/* ---- the app's own look (Dec 22 2026): ground, cards and tiles are the Room's, in both lights; no outlines, no dividing lines ---- */
+:root{--house:#130102;--line:transparent;--xc:#260B0C;--xt:#321112;--xwash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px);--display:"Bagnard Sans","Instrument Sans",system-ui,sans-serif;--mono:"Courier Prime",ui-monospace,monospace}
+html.lights{--house:#FAF1EB;--line:transparent;--xc:#FFFFFF;--xt:#F1E2DA;--xwash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#FAF1EB 260px);--blush:#2A0A10;--muted:#6E4A43;--peach:#B5481F}
+html{background:var(--house)}
+body{background:var(--xwash) no-repeat,var(--house)}
+.card,html.lights .card{background:var(--xc);border:0;box-shadow:none}
+input{background:var(--xt);border:0}
+.ghost,.btn.alt{background:var(--xt);border:0}
+.pill{border:0;background:var(--xt)}
+.pill,button.pill{font:600 12px/1 var(--body);letter-spacing:0;text-transform:none}
+.pill.ok{background:var(--peach,var(--accent))}
+.pill.warn,button.pill{background:var(--xt)}
+label,.lab{font:600 13px/1.2 var(--body);letter-spacing:0;text-transform:none}
+html.lights .qr{background:#FFFFFF}
+html.lights .ww{color:#B5481F}
+html.lights .tapart svg{stroke:#B5481F}
+html.lights:has(#vDone:not([hidden])) .ww{color:#FFB08E}
+#hrList button{background:var(--xt);border:0}
+.tips li{background:var(--xc)}
+.qr{border:0}
+.pp i{border:0;background:var(--xt)}
+.pp.pick i{background:#7A1422;color:#FFF3EF}
+.row,.setrow,.check{padding-top:12px;padding-bottom:12px}
+/* the Cassette page keeps the film poster under a dark scrim in both lights, so its words stay light */
+html.lights:has(#vDone:not([hidden])){--blush:#F3E3E0;--muted:rgba(243,227,224,.7);--peach:#FFB08E;--xt:#321112;--house:#130102}
+html.lights:has(#vDone:not([hidden])) body{background:#130102}
+html.lights .btn:not(.ghost):not(.alt){color:#FFF3EF}
+html.lights .pill.ok{color:#FFFFFF}
+html.lights .pp.on i b{border-color:var(--house)}
+/* ---- Ready screen, tidied (Dec 22 2026): one status card, gadgets as four tiles, two keys, settings folded away ---- */
+.hero{padding:18px 16px 10px}
+.hero .row{padding:0;border:0}
+.hero .row:first-child b{display:block;font:700 20px/1.2 var(--display);letter-spacing:-.005em}
+.hero .row:first-child small{margin-top:4px;font-size:14px}
+.hero .row+.row{margin-top:14px;padding:12px 0 4px;gap:10px}
+.hero .row+.row>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.hero .row+.row b{font:600 14px/1.3 var(--body)}
+.hero .row+.row small{font-size:13px}
+.gadgets,html.lights .gadgets{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none}
+.gadgets>label,.gadgets>.lab{grid-column:1/-1;margin:4px 4px 2px;padding:0}
+.gadgets>.row{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:116px;padding:14px;border:0;border-radius:16px;background:var(--xc)}
+.gadgets>.row>div{flex:none;width:100%}
+.gadgets>.row b{display:block;font:600 16px/1.2 var(--body)}
+.gadgets>.row small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.35}
+.gadgets .pill,.gadgets button.pill{max-width:100%;min-height:30px;min-width:0;padding:8px 12px}
+.gadgets>#hrList{grid-column:1/-1;padding:0}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts2 .btn{margin:0;min-height:52px;height:auto;padding:8px 12px;font-size:14px;line-height:1.2;text-align:center}
+.tips{justify-content:center}
+details.more{margin-top:20px}
+details.more>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-radius:16px;background:var(--xc);font:600 15px/1 var(--body);cursor:pointer;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"\203A";font-size:20px;color:var(--muted);transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(90deg)}
+details.more>.card{margin-top:8px}
 </style>
 </head>
 <body>
@@ -159,11 +215,11 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 <section id="vReady" hidden>
   <h1 id="hi">Ready to WIRE</h1>
   <p class="outnote" id="outNote" hidden></p>
-  <div class="card">
+  <div class="card hero">
     <div class="row"><div><b id="film">Start any film on your laptop.</b><small id="filmNote">The extension tells your phone when it starts.</small></div><span class="pill" id="filmPill">Waiting</span></div>
     <div class="row"><div><b>Battery</b><small id="batNote">Checking</small></div><span class="pill" id="batPill">…</span></div>
   </div>
-  <div class="card" id="srcCard">
+  <div class="card gadgets" id="srcCard">
     <label>What records</label>
     <div class="row"><div><b>Phone</b><small>Stillness, shifts, jolts, pulse from the pocket</small></div><span class="pill ok">On</span></div>
     <div class="row" id="hrRow"><div><b>Heart rate</b><small id="hrNote">A chest strap, or a watch that broadcasts heart rate</small></div><button class="pill" id="hrBtn" type="button">Add</button></div>
@@ -171,7 +227,10 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     <div class="row"><div><b>Wear OS watch</b><small id="wearNote">Open Scenapse on the watch. It starts with your phone.</small></div><span class="pill" id="wearPill">Optional</span></div>
     <div class="row"><div><b>Earbuds</b><small id="budNote">Checking</small></div><span class="pill" id="budPill">…</span></div>
   </div>
-  <button class="btn ghost" id="arm">Record without the laptop</button>
+  <div class="acts2">
+    <button class="btn ghost" id="arm">Record without the laptop</button>
+    <button class="btn ghost" id="joinBtn">Join a Splice</button>
+  </div>
   <button class="btn ghost" id="batBtn" hidden>Let Scenapse run in the background</button>
   <p class="err" id="aNote"></p>
   <ul class="tips">
@@ -179,9 +238,9 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     <li>Do Not Disturb on</li>
     <li>Stops by itself after the film</li>
   </ul>
-  <button class="btn ghost" id="joinBtn">Join a Splice</button>
   <button class="btn ghost" id="tapTest" hidden>Share the double tap log</button>
   <button class="btn ghost" id="diary" hidden>Share the recording diary</button>
+  <details class="more"><summary>Settings and help</summary>
   <div class="card" id="setCard">
     <label>Settings</label>
     <button class="setrow" type="button" data-go="/account" data-signed="1"><span><b>Account and data</b><small>Your choices, your data, delete your account</small></span><i>&rsaquo;</i></button>
@@ -191,6 +250,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     <button class="setrow" type="button" id="bugRow"><span><b>Report a bug</b><small>What went wrong, with a screenshot if you like</small></span><i>&rsaquo;</i></button>
   </div>
   <button class="btn ghost" id="out">Sign out</button>
+  </details>
 </section>
 
 <section id="vDetect" hidden>

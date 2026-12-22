@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#120809">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <script>(function(){var l=null;try{l=localStorage.getItem("scenapse-lights")}catch(e){}
-var on=l==="1"||(l===null&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
+var on=l==="1";
 if(on)document.documentElement.setAttribute("data-lights","on")})();</script>
 <script>(function(){try{var m=location.hash.match(/(?:^#|&)wt=([A-Za-z0-9_-]{20,200})/);
 if(m){sessionStorage.setItem("scenapse-web-token",m[1]);history.replaceState(null,"",location.pathname+location.search)}
@@ -20,8 +20,8 @@ var h=document.querySelector("header.top a.home");if(h)h.href=back})}catch(e){}}
 <style>
 @font-face{font-family:"Sc Text";src:url(/fonts/instrument-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Sc Display";src:url(/fonts/bagnard-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--bg:#120809;--card:#1B0D0F;--fg:#F3E3E0;--muted:#C9B1AD;--line:rgba(243,227,224,.16);--accent:#FF8E9B;--btn:#C8283E;--btn-fg:#FFF4F2;--ok:#8FD6A8;--bad:#FF9C8A;--field:#0A0405}
-:root[data-lights="on"]{--bg:#F5DDD2;--card:#FBF2EC;--fg:#2A0A10;--muted:#5E3D37;--line:rgba(42,10,16,.2);--accent:#A31A2E;--btn:#B01E34;--btn-fg:#FFF4F2;--ok:#17603A;--bad:#A3210F;--field:#FFFDFB}
+:root{--bg:#130102;--card:#260B0C;--fg:#F3E3E0;--muted:#C9B1AD;--line:transparent;--accent:#FFB08E;--btn:#C8283E;--btn-fg:#FFF4F2;--ok:#7BD88F;--bad:#FF9C8A;--field:#321112}
+:root[data-lights="on"]{--bg:#FAF1EB;--card:#FFFFFF;--fg:#2A0A10;--muted:#6E4A43;--line:transparent;--accent:#A31A2E;--btn:#C8283E;--btn-fg:#FFF4F2;--ok:#1E8E4A;--bad:#A3210F;--field:#F1E2DA}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Sc Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -61,6 +61,10 @@ button[disabled]{opacity:.55;cursor:default}
 footer{max-width:720px;margin:56px auto 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* the app's look: tone separates, not lines */
+.btn.ghost{background:var(--field)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--field) 45%,transparent)}
+td,th{padding-left:12px}
 </style>
 </head>
 <body>

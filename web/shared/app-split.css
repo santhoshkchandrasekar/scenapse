@@ -2,7 +2,7 @@
    Nothing scrolls as a page. Each part shows a small view of itself and opens in a window of its own.
    Every rule sits under html.ap.apx, which shared/app-split.js sets; without it this file does nothing. */
 html.ap.apx{--apx-bg:#130102}
-html.ap.apx.lights{--apx-bg:#F5DDD2}
+html.ap.apx.lights{--apx-bg:#FAF1EB}
 html.ap.apx,html.ap.apx body{overflow:hidden!important;height:100%!important}
 html.ap.apx .view:not([hidden]){position:fixed!important;left:0;right:0;top:0;bottom:var(--apx-bot);display:grid!important;gap:0;margin:0!important;overflow:hidden}
 html.ap.apx .sc-h .sc-tag{display:none!important}

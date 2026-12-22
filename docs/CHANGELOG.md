@@ -7,7 +7,7 @@ What shipped when, newest first. Times are US Eastern. What each number means, a
 | Number | Example | Means | Live on 2026-12-19 |
 |---|---|---|---|
 | Site seq | seq 141 | Website build; raised with every handed-over UI change. The phone apps run the same screens. | seq 141 |
-| Extension | 0.3.23 | Chrome extension version | 0.3.23 |
+| Extension | 0.3.24 | Chrome extension version | 0.3.24 |
 | Android app | 1.0 (2026121306) | Product version plus the build's date and hour (UTC), never below the last release ([OPS-17](decisions/OPS.md)) | 2026121006, built on the laptop on 2026-12-10; CI builds start once the signing key is in the repository ([OPS-19](decisions/OPS.md)) |
 | iPhone app | 1.0 (2026121306) | Product version plus a date-hour build number | built on the Mac, not in a store |
 | Host release | v40 | One per deploy on Fly.io | v40 |
@@ -24,6 +24,7 @@ Prepared and tested, not on `main`. Each round needs the owner's typed word ([OP
 | `book-a-watch` | 2026-12-19 | Seq 145, on seq 144: booking is one chain of vertical steps (HOW, WHERE, WHEN, WHO, BOOK) with a whole calendar, typed theatres with a dropdown, reminders and the calendar in BOOK; booking plays a cassette in the film's colours that winds a strip of paper into the ticket; a new ticket with the poster, an ADMIT stub and a BOOKED stamp ([APP-22](decisions/APP.md)) |
 | `lights-off-velvet` | 2026-12-19 | Seq 146, on seq 145: Lights Off is a velvet black (#130102) with cards one quiet step lighter (#260B0C) and sheets one more (#321112), all in the velvet's hue; no thin edges ([BRD-17](decisions/BRD.md)). In both modes, no dividing lines and no borders on containers and cards ([BRD-18](decisions/BRD.md)) |
 | `want-watch` | 2026-12-20 | Seq 148, on main (after seq 147): "I want to watch" is a ticket you fill in (red stub, the field, a Suggest stub in CritAIque's colours) instead of a line of text; Suggest opens CritAIque's picks (a panel on laptops, a sheet on phones), or with fewer than 3 REelVIEWs how many so far and the films watched most this week; dropdown titles are smaller and wrap to two lines ([APP-23](decisions/APP.md)) |
+| `one-look` | 2026-12-22 | Seq 150: one look across the extension, the phone app and the site. One Lights On palette everywhere, the app's top wash on the desktop, one red main key, the phone recording page and its Ready screen in the app's look, account, sign-in and browser recording pages in the app's colours, "WIRE up" and "Watched" on the Watch window ([BRD-21](decisions/BRD.md)); extension 0.3.24 ([EXT-15](decisions/EXT.md)) |
 | `app-split` | 2026-12-22 | Seq 149: in the phone apps the House and the Booth are split screens with windows ([APP-25](decisions/APP.md)); tabs stay alive in the apps, so a tab change no longer reloads the page ([UI-29](decisions/UI.md)); the split screens fit every phone by measuring, down to small phones where the Splice is its tabs and its viewers; a tab frame reaches the phone through the top page; the phone's Back closes what is open, then goes to the Room ([APP-26](decisions/APP.md), the Android half arrives with the next app build); "Or try these" over the three small cassettes ([APP-27](decisions/APP.md)) |
 
 ## Merged to main
@@ -128,6 +129,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 0.3.21 | 2026-12-19 | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
 | 0.3.22 | 2026-12-19 | "This browser" first in the popup; says hello to Scenapse's own pages so their Ready to WIRE can put this browser first |
 | 0.3.23 | 2026-12-21 | One start order after WIRE up: pocket the phone, tap twice, the film rolls ([EXT-13](decisions/EXT.md)); the card and popup wear the Lights Off and Lights On surfaces ([EXT-14](decisions/EXT.md)); Just me or Splice on the card, with the Splice QR; the hold follows the film to another video element. Phone screens with it: Watch detected is one drawing and one line, and the film's end hands you your Cassette to turn, with Introspect now ([APP-24](decisions/APP.md)) |
+| 0.3.24 | 2026-12-22 | The popup wears the phone app's own colours in both lights and its Ready to WIRE pill; Rack and Streaming are chips over quiet cards ([EXT-15](decisions/EXT.md)). |
 
 ## Apps
 

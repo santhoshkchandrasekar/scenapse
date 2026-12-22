@@ -1103,3 +1103,24 @@ html.ap:not(.lights).ap-you #you .pstrip,html.ap:not(.lights) .ap-sheet{box-shad
 
 /* CritAIque answer in Lights Off: the branded velvet-to-ember surface (BRD-19); Lights On keeps --a-surface */
 :root:not(.lights) .sc-app #b-ans{background:var(--lo-crit-solid,#3F1317) var(--lo-crit,none)!important}
+
+/* the live pill wears the WIREd velvet of the extension's WIREd card, in both lights: the one surface that says "this is happening now" */
+.ap-wire.live,:root.lights .ap-wire.live,.ap-wire.live.on,:root.lights .ap-wire.live.on{background:radial-gradient(120% 140% at 0 0,rgba(255,176,142,.16),rgba(255,176,142,0) 55%),linear-gradient(160deg,#8C1828,#4E0C16)!important;color:#FFF3EF;box-shadow:0 14px 30px -18px rgba(122,20,34,.95)}
+.ap-wire.live .ap-lt,.ap-wire.live .ap-lt::after,:root.lights .ap-wire.live .ap-lt,:root.lights .ap-wire.live .ap-lt::after{background:#FF6B7D}
+.ap-wire.live .ap-dev,:root.lights .ap-wire.live .ap-dev{background:rgba(255,243,239,.14)!important;color:#FFF3EF}
+.ap-wire.live .ap-ic{background:rgba(0,0,0,.18)}
+:root.lights .ap-wire.live .ap-wl em{color:#9BE5AC}
+
+/* while a Watch is WIREing the top wash fades away to the plain ground, so the velvet pill is the only lit thing; it fades back when the Watch ends */
+@property --apw-r{syntax:"<color>";inherits:true;initial-value:rgba(176,30,52,.55)}
+@property --apw-1{syntax:"<color>";inherits:true;initial-value:#4A0E1A}
+@property --apw-2{syntax:"<color>";inherits:true;initial-value:#2A0B12}
+@property --apw-3{syntax:"<color>";inherits:true;initial-value:#130102}
+:root{--apw-r:rgba(176,30,52,.55);--apw-1:#4A0E1A;--apw-2:#2A0B12;--apw-3:#130102;transition:--apw-r 1.2s ease,--apw-1 1.2s ease,--apw-2 1.2s ease,--apw-3 1.2s ease;
+  --ap-wash:radial-gradient(130% 230px at 50% 0,var(--apw-r),transparent 72%),linear-gradient(180deg,var(--apw-1) 0,var(--apw-2) 150px,var(--apw-3) 260px,var(--a-ground) 340px)}
+:root.lights{--apw-r:rgba(255,176,142,.55);--apw-1:#F4CDBC;--apw-2:#F7DDD0;--apw-3:#F9EBE3;
+  --ap-wash:radial-gradient(130% 230px at 50% 0,var(--apw-r),transparent 72%),linear-gradient(180deg,var(--apw-1) 0,var(--apw-2) 150px,var(--apw-3) 260px,var(--a-ground) 340px)}
+:root:has(.ap-wire.live){--apw-r:rgba(19,1,2,0);--apw-1:#130102;--apw-2:#130102;--apw-3:#130102}
+:root.lights:has(.ap-wire.live){--apw-r:rgba(250,241,235,0);--apw-1:#FAF1EB;--apw-2:#FAF1EB;--apw-3:#FAF1EB}
+@media (prefers-reduced-motion:reduce){:root{transition:none}}
+.ap-wl em.ap-go::before{display:none}

@@ -56,3 +56,9 @@ His test on YouTube: the laptop asked to Start, the phone asked to Start and als
 ### EXT-14 · The extension wears the site's surfaces `TAKEN` · 2026-12-21 · Santhosh
 "The extension has this look that's completely different to the app and site." The card and the popup take [BRD-17](BRD.md), [BRD-18](BRD.md) and [BRD-20](BRD.md): ground #130102, cards #260B0C, tiles #321112 in Lights Off; the Room's own cream ground (#F5DDD2) and cream cards (#FBF2EC, #FFFDFB) in Lights On; no outlines on cards or keys, no dividing lines. The mauve surfaces (#2B1B20, #24090F) left from before BRD-17 are gone. Built as 0.3.23, waiting for his yes.
 - The popup is one surface (2026-12-22 00:30, with a screenshot: "too many boxes and compartments ... taking lot of space"): the cassette shell, its screws and the tape window are gone, the Rack and Ready to WIRE are rows on the ground, "Open Scenapse" is a link. The velvet head and the WIREd card stay. Supersedes the cassette-shaped popup of 0.3.x.
+
+### EXT-15 · The popup is the phone app, colour for colour `TAKEN` · 2026-12-22 · Santhosh
+"The mapping of lights on to lights off is not same and exact as it is in the apps ... same look isnt followed in the extension." The popup now takes the phone app's tokens as they are: ground #130102, cards #260B0C, tiles #321112 in Lights Off; ground #FAF1EB, cards #FFFFFF, tiles #F1E2DA in Lights On. The velvet head is gone: the app's top wash runs behind the mark. Narrows [EXT-14](EXT.md) for the popup.
+- Ready to WIRE is the phone's pill: 48 px, fully round, the same disc icons, opening into the same gadget list.
+- Rack and Streaming are the app's chips; each Watch and the site list sit on a quiet card ("have a good container, a subtle one").
+- "Phone not recording yet" is now "Phone not recording" so the pill never cuts it.
