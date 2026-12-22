@@ -340,7 +340,7 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
         }).catch(function () { end(null); });
     });
   }
-  async function showCassette(L) {
+  async function showCassette(L, mins) {
     var host = $("eCas"), run = ++casRun, sec = $("vDone");
     if (CAS) { try { CAS.dispose(); } catch (e) {} CAS = null; }
     host.innerHTML = ""; host.classList.add("wait"); sec.style.removeProperty("--tint"); sec.style.removeProperty("--shell");
@@ -361,17 +361,49 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
         bottom: { text: L.splice ? "EXPLORE · SPLICE · WORLD" : "EXPLORE · WORLD" } } };
     try { if (navigator.deviceMemory && navigator.deviceMemory <= 4) o.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5); } catch (e) {}
     try { host.classList.remove("wait"); CAS = Scenapse3D.cassette(host, o); } catch (e) { host.innerHTML = ""; host.classList.add("wait"); }
-    // the window holds the tape as it stands now: wound on the left reel, nothing read from it yet. The viewer's own Reel
-    // is drawn on the cassette page once there is one; this page never shows a sample body line as if it were theirs.
-    if (CAS && CAS.slot) try {
-      var d = "", i, th, r, N = 360, TP = Math.PI * 2;
-      for (i = 0; i <= N; i++) { th = 3 * TP * i / N; r = 50 + 49 * th / TP; d += (i ? "L" : "M") + (250 + r * Math.cos(th - Math.PI / 2)).toFixed(1) + " " + (250 + r * Math.sin(th - Math.PI / 2)).toFixed(1); }
-      var hub = function (x) { return '<circle cx="' + x + '" cy="250" r="50" fill="#FFB08E" fill-opacity=".1" stroke="#FFB08E" stroke-opacity=".55" stroke-width="2"/><circle cx="' + x + '" cy="250" r="22" fill="#1A0709" stroke="#FFB08E" stroke-opacity=".4" stroke-width="2"/>'; };
-      CAS.slot.innerHTML = '<svg viewBox="0 0 1060 500" width="1060" height="500" style="display:block" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#FFB08E" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M250 53L810 300" fill="none" stroke="#FFB08E" stroke-opacity=".6" stroke-width="2"/>' + hub(250) + hub(810) + "</svg>";
-      CAS.slot.style.opacity = "1";
-      if (CAS.refreshBack) CAS.refreshBack();
-    } catch (e) {}
+    // The window holds this Watch's Reel, drawn by the same drawer as the cassette page (shared/reelmini.js) from the
+    // same record: Unspoken (left) is the body line the phone just recorded, Spoken (right) fills in with the Introspect.
+    // Nothing is made up: until the recording is on the server the line is flat, and it is drawn again when it lands.
+    if (!CAS || !CAS.slot || !(await need("shared/reelmini.js", function () { return !!(window.ReelMini && ReelMini.register); })) || run !== casRun) return;
+    var rid = "lw" + (L.id || 0);
+    var draw = function (min, mv, seen) {
+      try {
+        var pu = mv.map(function () { return -1; });
+        ReelMini.register(rid, { min: min, arcs: [Math.round(min * .27), Math.round(min * .72)], beats: [], f: [], seen: seen, quotes: [], body: { mv: mv, pu: pu } });
+        CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", px: Math.max(200, Math.round(host.clientWidth * .7)) });
+        var sv = CAS.slot.querySelector("svg"); if (sv) { sv.setAttribute("width", "1060"); sv.setAttribute("height", "500"); sv.style.display = "block"; }
+        CAS.slot.style.opacity = "1";
+        // side A shows the reels from behind: the engine copies this drawing as a picture, which keeps only what is written on each shape
+        [].forEach.call(CAS.slot.querySelectorAll("path,circle,line,g,text"), function (el) {
+          var c = getComputedStyle(el);
+          ["stroke", "fill", "stroke-width", "stroke-opacity", "fill-opacity", "opacity", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { el.style.setProperty(k, c.getPropertyValue(k)); });
+        });
+        if (CAS.refreshBack) CAS.refreshBack();
+      } catch (e) {}
+    };
+    var flat = function (min) { var a = [], m; for (m = 0; m <= min; m++) a.push(0); return a; };
+    var min0 = Math.max(1, Math.round((mins || 0)) || 90);
+    draw(min0, flat(min0), [[0, 1]]);
+    if (!L.id || !S.token) return;
+    var pull = async function () {
+      var tok = ""; try { tok = sessionStorage.getItem("scenapse-web-token") || ""; } catch (e) {}
+      if (!tok) { var d = await api("/api/app/web-token", { method: "POST" }); tok = d && d.token; if (!tok) return false;
+        try { sessionStorage.setItem("scenapse-web-token", tok); sessionStorage.setItem("scenapse-web-server", base()); } catch (e) {} }
+      var r = await fetch(base() + "/api/watches/" + encodeURIComponent(L.id) + "/cassette", { headers: { Authorization: "Bearer " + tok } });
+      if (!r.ok) return false;
+      var c = await r.json(), rec = (c && c.record) || {}, body = rec.body || {}, pl = rec.played || {};
+      var mvIn = body.movement || []; if (!mvIn.length) return false;
+      var min = Math.max(1, Math.round(Math.max(body.film_end_s || 0, pl.played_s || 0, 60) / 60)), mv = flat(min), n = flat(min), m;
+      mvIn.forEach(function (x) { var k = Math.min(min, Math.floor(x[0] / 60)); mv[k] += x[1]; n[k]++; });
+      for (m = 0; m <= min; m++) mv[m] = n[m] ? 1 - Math.exp(-(mv[m] / n[m]) / .5) : 0;      // the same reading of movement as shared/live.js
+      var seen = (pl.spans || []).map(function (s) { return [Math.max(0, s.media_from_s / 60 / min), Math.min(1, s.media_to_s / 60 / min)]; }).filter(function (s) { return s[1] - s[0] > .002; });
+      if (run === casRun && !$("vDone").hidden) draw(min, mv, seen.length ? seen : [[0, 1]]);
+      return true;
+    };
+    for (var tries = 0; tries < 4 && run === casRun && !$("vDone").hidden; tries++) {      // the last chunks can take a moment to arrive
+      try { if (await pull()) break; } catch (e) {}
+      await new Promise(function (res) { setTimeout(res, 4000 + tries * 4000); });
+    }
   }
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
@@ -818,7 +850,7 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
   function showDone(s) {
     var L = S.last || {};
     view("vDone");
-    showCassette(L);
+    showCassette(L, s ? Math.round(Math.max(0, (s.elapsedMs || 0) - (s.pausedMs || 0)) / 60000) : 0);
     $("eTitle").textContent = L.title || "Your Watch";
     var m = s ? Math.round(Math.max(0, (s.elapsedMs || 0) - (s.pausedMs || 0)) / 60000) : 0;
     $("eMeta").textContent = (L.splice ? "Splice Watch" : "Single Watch") + (m >= 1 ? " · " + m + " min" : "");
