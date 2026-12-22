@@ -88,7 +88,7 @@ def test_safe_headers_on_every_answer():
 def test_legal_gives_every_client_the_same_wording():
     d = c.get("/api/legal").json()
     ids = [x["id"] for x in d["consents"]]
-    assert ids == ["terms", "age18", "motion", "pulse", "voice", "study"]
+    assert ids == ["terms", "age18", "motion", "pulse", "voice"]          # the course consent is retired: nobody new is asked
     assert [x["id"] for x in d["consents"] if x["required"]] == ["terms", "age18"]
     assert d["min_age"] == 18 and d["version"] == A.POLICY_VERSION
 
@@ -435,3 +435,18 @@ def test_screenshots_stop_being_kept_when_their_folder_is_full(monkeypatch):
     monkeypatch.setattr(A, "SHOTS_MAX", 1)
     r = c.post("/api/feedback", json={"text": "disk is nearly full", "kind": "bug", "screenshot": SHOT})
     assert r.status_code == 200 and r.json()["screenshot"] is False
+
+
+def test_the_retired_course_consent_stays_with_those_who_gave_it():
+    tok, vid = up("coursepast")
+    assert c.get("/api/me/consent", headers=H(tok)).json()["past"] == []
+    with core.db() as con:                                              # a yes given while the course ran
+        con.execute("insert into consents(viewer_id, kind, granted, version, surface, at_ms) values(?,?,?,?,?,?)",
+                    (vid, "study", 1, "2026-12-08", "web", core.now_ms()))
+    s = c.get("/api/me/consent", headers=H(tok)).json()
+    assert [x["id"] for x in s["past"]] == ["study"] and s["grants"]["study"] is True
+    r = c.post("/api/me/consent", headers=H(tok), json={"grants": {"study": False}})     # still theirs to withdraw
+    assert r.status_code == 200 and r.json()["past"] == [] and r.json()["grants"]["study"] is False
+    for page in ("/privacy", "/terms", "/support"):
+        body = c.get(page).text
+        assert "student project" not in body and "is a course project" not in body and "university course" not in body
