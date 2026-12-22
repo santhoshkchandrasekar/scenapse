@@ -307,7 +307,16 @@ def limit(key: str, n: int, per_s: int) -> None:
 
 
 def client_ip(request) -> str:
-    return (request.client.host if request and request.client else "?")
+    """The address a request really came from. On the host (Fly) that is the Fly-Client-IP header, which Fly's own
+    proxy writes on every request and a caller cannot set. X-Forwarded-For is never trusted for this: a caller can
+    put anything in front of the real address there, and every limit keyed on the address would follow it."""
+    if not request:
+        return "?"
+    if os.environ.get("FLY_APP_NAME"):
+        fly = (request.headers.get("fly-client-ip") or "").strip()
+        if fly:
+            return fly[:64]
+    return request.client.host if request.client else "?"
 
 
 def addr_mark(ip: str) -> Optional[str]:
