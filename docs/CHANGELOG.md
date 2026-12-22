@@ -7,7 +7,7 @@ What shipped when, newest first. Times are US Eastern. What each number means, a
 | Number | Example | Means | Live on 2026-12-19 |
 |---|---|---|---|
 | Site seq | seq 141 | Website build; raised with every handed-over UI change. The phone apps run the same screens. | seq 141 |
-| Extension | 0.3.23 | Chrome extension version | 0.3.23 |
+| Extension | 0.3.24 | Chrome extension version | 0.3.24 |
 | Android app | 1.0 (2026121306) | Product version plus the build's date and hour (UTC), never below the last release ([OPS-17](decisions/OPS.md)) | 2026121006, built on the laptop on 2026-12-10; CI builds start once the signing key is in the repository ([OPS-19](decisions/OPS.md)) |
 | iPhone app | 1.0 (2026121306) | Product version plus a date-hour build number | built on the Mac, not in a store |
 | Host release | v40 | One per deploy on Fly.io | v40 |
@@ -128,6 +128,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 0.3.21 | 2026-12-19 | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
 | 0.3.22 | 2026-12-19 | "This browser" first in the popup; says hello to Scenapse's own pages so their Ready to WIRE can put this browser first |
 | 0.3.23 | 2026-12-21 | One start order after WIRE up: pocket the phone, tap twice, the film rolls ([EXT-13](decisions/EXT.md)); the card and popup wear the Lights Off and Lights On surfaces ([EXT-14](decisions/EXT.md)); Just me or Splice on the card, with the Splice QR; the hold follows the film to another video element. Phone screens with it: Watch detected is one drawing and one line, and the film's end hands you your Cassette to turn, with Introspect now ([APP-24](decisions/APP.md)) |
+| 0.3.24 | 2026-12-22 | The popup wears the phone app's own colours in both lights and its Ready to WIRE pill; Rack and Streaming are chips over quiet cards ([EXT-15](decisions/EXT.md)). |
 
 ## Apps
 

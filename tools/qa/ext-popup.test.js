@@ -1,6 +1,6 @@
 // Regression tests for the extension popup (rendered in Chromium with a stubbed chrome API).
 // Run: node ext-popup.test.js <path-to-extension-folder>      exit 0 = all pass
-// 1. The status line (Ready to WIRE, Phone recording, Phone not recording yet...) is never cut with "...".
+// 1. The status line (Ready to WIRE, Phone recording, Phone not recording...) is never cut with "...".
 // 2. The popup is never taller than 600 px, Chrome's limit, so the page itself never scrolls.
 const path=require('path'),fs=require('fs'),http=require('http');
 let pw;try{pw=require('playwright')}catch(e){pw=require(path.join(process.env.PW_DIR||'/home/user/qa/harness','node_modules/playwright'))}

@@ -68,7 +68,7 @@ async function status() {
   var wa = s.watch, off = !!(wa && (wa.wire_paused || (s.live && s.live.wireOff)));
   // while a film is WIREd the card above names it; this bar says what the gadgets are doing
   if (wa && p.recording) { cls = off ? "wait" : "rec"; t = "Phone recording"; }
-  else if (wa) { cls = "wait"; t = p.online ? "Phone not recording yet" : "Phone not in reach"; }
+  else if (wa) { cls = "wait"; t = p.online ? "Phone not recording" : "Phone not in reach"; }
   else if (p.recording) { cls = "rec"; t = "Phone recording"; }
   else if (p.state === "ready" && p.online) { cls = "ok"; t = "Ready to WIRE"; }
   else if (p.state === "ready") { cls = "wait"; t = "Phone not in reach"; }
