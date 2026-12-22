@@ -95,7 +95,7 @@ jobs:
         run: cd backend && SCENAPSE_DATA="$RUNNER_TEMP/data" python -m pytest -q tests
       - name: AI flows with a stand-in model (no keys, no network)
         run: |
-          for t in test_selector test_flow test_reader test_splice test_extras test_suggest test_waiting test_caps test_spend test_prov; do
+          for t in test_selector test_flow test_reader test_any_film test_splice test_extras test_suggest test_waiting test_caps test_spend test_prov; do
             SCENAPSE_DATA="$RUNNER_TEMP/ai-$t" python backend/tests_ai/$t.py
           done
       - name: Versions (one line everywhere, docs/VERSIONS.md)

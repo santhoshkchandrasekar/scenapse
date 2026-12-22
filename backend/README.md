@@ -134,7 +134,7 @@ agents that read the Cassette); hosting beyond the laptop. Battery over a 2 to 3
 | POST | /api/devices/ping | now takes an optional body `{recording, watch_id, streams, gadgets}`; an empty ping still works |
 
 The film finder (film_finder.py) uses, when set: `TMDB_TOKEN` (catalogue and poster), `OPENSUBTITLES_KEY`
-(SDH subtitle file), `ANTHROPIC_API_KEY` (Claude with web search: published screenplay link and sourced trivia;
+(SDH subtitle file; with `OPENSUBTITLES_USER` and `OPENSUBTITLES_PASS` the server signs in for a larger daily allowance), `ANTHROPIC_API_KEY` (Claude with web search: published screenplay link and sourced trivia;
 model `SCENAPSE_SCOUT_MODEL`, default claude-opus-5-5 at low effort, once per film). With none set it uses the
 local film notes in films/catalogue.json and subtitle files dropped in films/<key>/. `pip install anthropic` for
 the Claude step. The Cassette JSON gains `record.context` (signals, pre-film answers, time away from the tab).
