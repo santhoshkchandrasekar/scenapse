@@ -106,13 +106,25 @@
     if (Math.abs(fs(t1) - 26 * (M.Z || 1)) > 0.1) out.push("the titles are " + fs(t1) + " px, not 26");
     var rack = $("#h-rack"), sp = $$("#h-rack .h-spine").filter(shown);
     need(out, "Splice strip", rack); if (!sp.length) out.push("no Splice in the strip"); else if (!sp.some(function (x) { return !whole(x); })) out.push("no Splice in the strip is wholly on screen");
-    var scr = $("#h-screen"), ti = $("#h-title"), cast = $("#h-cast"), reel = $("#h-reelm svg") || $("#h-screen .h-reel svg"), ins = $("#h-insight");
+    var scr = $("#h-screen"), cnt = $("#h-count"), ti = cnt && shown(cnt) ? cnt : $("#h-title"), cast = $("#h-cast"), reel = $("#h-reelm svg") || $("#h-screen .h-reel svg"), ins = $("#h-insight");
     /* a small phone (apx-h5): the Splice is its tabs and its viewers, nothing else */
     var small = document.documentElement.classList.contains("apx-h5");
-    need(out, "Splice card", scr); if (!small) need(out, "film title in the card", ti);
+    need(out, "Splice card", scr); if (!small) { need(out, "headline in the card", ti);
+      if (cnt && !cnt.hidden && shown($("#h-title"))) out.push("the film name shows twice: in the tab and in the card");
+      if (cnt && !cnt.hidden && !/^\d+Syncs?(\d+Asyncs?)?$|^\d+Asyncs?$/.test(cnt.textContent)) out.push("the count reads " + cnt.textContent);
+      if (shown($("#h-meta .h-md"))) out.push("the date shows twice: in the tab and in the card");
+      /* the place sits under the viewers, and the pair is centred on the headline */
+      var pl = $("#h-meta"); if (shown(pl) && shown(cast)) { var rc = R(cast), rp = R(pl), rt = R(ti);
+        if (rp.top < rc.bottom - 1) out.push("the place is not under the viewers");
+        if (Math.abs((rc.left + rc.right) / 2 - (rp.left + rp.right) / 2) > 2) out.push("the place is not centred under the viewers");
+        if (Math.abs((rc.top + rp.bottom) / 2 - (rt.top + rt.bottom) / 2) > 3) out.push("the viewers and the place are not centred on the headline: " + px((rc.top + rp.bottom) / 2 - (rt.top + rt.bottom) / 2) + " px off");
+        if (overlaps(ti, pl)) out.push("the place covers the headline"); }
+      if (cnt && shown(cnt) && shown(cast)) { var last = cnt.lastElementChild, lr = last && R(last);
+        if (lr && lr.right > R(cast).left - 4) out.push("the count runs into the viewers by " + px(lr.right - R(cast).left + 4) + " px");
+        if (cnt.scrollWidth > cnt.clientWidth + 1) out.push("the count is wider than its side by " + px(cnt.scrollWidth - cnt.clientWidth) + " px"); } }
     if (shown(cast)) { need(out, "cast in the card", cast); if (ti && shown(ti) && overlaps(ti, cast)) out.push("the cast circles cover the film title"); }
     if (small) { if (!shown(cast)) out.push("small phone: the viewers are not shown");
-      [ti, reel, ins, $("#h-meta")].forEach(function (e) { if (shown(e)) out.push("small phone: " + name(e) + " still shows in the Splice"); }); }
+      [ti, $("#h-title"), reel, ins, $("#h-meta")].forEach(function (e) { if (shown(e)) out.push("small phone: " + name(e) + " still shows in the Splice"); }); }
     else if (!shown(reel)) out.push("the Splice reel is not shown");
     else { need(out, "Splice reel", reel, 1); var rr = R(reel); if (rr.height < 40) out.push("the Splice reel is only " + px(rr.height) + " px tall");
       if (ins && shown(ins) && hit(rr, R(ins), 1)) out.push("the reel and the line under it overlap");

@@ -182,16 +182,29 @@ html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view
 /* House: Splices takes what the World leaves, and the World is as tall as what it shows */
 html.ap.apx #house:not([hidden]){grid-template-rows:minmax(0,1fr) auto}
 html.ap.apx:not(.apx-w-world) #worlds-view{padding-bottom:clamp(14px,4.4vh,40px)!important}
-/* the Splice card: the title and the cast share a row and can never meet; a long title ends in an ellipsis here and shows whole in the window */
+/* the Splice card: the count on the left, the viewers with the place under them on the right, the pair centred on the count; they can never meet. A long title or place ends in an ellipsis here and shows whole in the window */
 html.ap.apx:not(.apx-w-splice) #h-screen .h-top{grid-template-columns:minmax(0,1fr)!important;row-gap:0!important}
-html.ap.apx:not(.apx-w-splice) #h-screen .h-id{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;min-width:0}
-html.ap.apx:not(.apx-w-splice) #h-screen #h-title{grid-area:1/1;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(24px,7.6vw,30px)!important;line-height:1.3!important}
-html.ap.apx:not(.apx-w-splice) #h-screen #h-meta{grid-area:2/1;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{position:static!important;grid-area:1/2/3/3;align-self:center;margin:0!important;flex-wrap:nowrap}
+html.ap.apx:not(.apx-w-splice) #h-screen .h-id{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:12px!important;row-gap:4px!important;align-items:center!important;min-width:0}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-title{grid-area:1/1/3/2;align-self:center;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(24px,7.6vw,30px)!important;line-height:1.3!important}
+/* the tab above already names the film and the date, so the card leads with what the Splice found: its Syncs and Asyncs. The film title is back in the window */
+html.ap.apx:not(.apx-w-splice) #h-screen #h-count:not([hidden]){grid-area:1/1/3/2;align-self:center;min-width:0;display:flex!important;align-items:baseline;gap:6px;margin:0;white-space:nowrap;overflow:visible;font-size:clamp(24px,7.6vw,30px)!important;line-height:1.3!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-count b{font:700 1em/1 "Big Shoulders Display","Instrument Sans",system-ui,sans-serif;letter-spacing:.005em;font-variant-numeric:tabular-nums;color:#FFB08E}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-count span{font:500 15px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;margin-right:10px;opacity:.86}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-count span:last-child{margin-right:0}
+/* a count too wide for its side gives way in steps (shared/app-split.js measures): smaller words, the viewers closer together, then smaller numbers. It is never cut */
+html.ap.apx.apx-c1:not(.apx-w-splice) #h-screen #h-count{gap:4px}
+html.ap.apx.apx-c1:not(.apx-w-splice) #h-screen #h-count span{font-size:13px;margin-right:7px}
+html.ap.apx.apx-c1:not(.apx-w-splice) #h-screen #h-count span:last-child{margin-right:0}
+html.ap.apx.apx-c2:not(.apx-w-splice) #h-screen #h-cast b+b{margin-left:-13px!important}
+html.ap.apx.apx-c3:not(.apx-w-splice) #h-screen #h-count b{font-size:.8em}
+html.ap.apx.apx-c3:not(.apx-w-splice) #h-screen #h-count span{font-size:12px;margin-right:5px}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-count:not([hidden])~#h-title,html.ap.apx:not(.apx-w-splice) #h-screen #h-meta .h-md{display:none!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-meta{grid-area:2/2;justify-self:center;max-width:38vw;min-width:0;margin:0!important;text-align:center;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{position:static!important;grid-area:1/2;justify-self:center;align-self:center;margin:0!important;flex-wrap:nowrap}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b{width:28px!important;height:28px!important;font-size:12px!important}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b+b{margin-left:-8px!important}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b:nth-child(n+6){display:none!important}
-/* the House gives way in this order: the line under the reel goes to one line, the headings sit closer, the line goes, the date goes */
+/* the House gives way in this order: the line under the reel goes to one line, the headings sit closer, the line goes, the place goes */
 html.ap.apx.apx-h1:not(.apx-w-splice) #h-insight{-webkit-line-clamp:1!important}
 html.ap.apx.apx-h2:not(.apx-w-splice) #splices .sc-wrap>h1.sc-h{min-height:38px!important;margin-bottom:2px!important}
 html.ap.apx.apx-h2:not(.apx-w-world) #h-wv-t{margin-bottom:4px!important}
@@ -200,7 +213,7 @@ html.ap.apx.apx-h2:not(.apx-w-splice) #h-screen{padding-top:12px!important;paddi
 html.ap.apx.apx-h3:not(.apx-w-splice) #h-insight{display:none!important}
 html.ap.apx.apx-h4:not(.apx-w-splice) #h-meta{display:none!important}
 /* a small phone: the Splice is its tabs and the viewers who shared it, nothing else. The card, the reel and the line are in the window, one tap away */
-html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-title,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen .h-reel{display:none!important}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-title,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-count,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen .h-reel{display:none!important}
 html.ap.apx.apx-h5:not(.apx-w-splice) #h-deck,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen{flex:none!important}
 html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen{padding:12px 14px!important}
 html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen .h-id{grid-template-columns:minmax(0,1fr)!important}

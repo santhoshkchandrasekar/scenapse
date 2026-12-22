@@ -129,10 +129,14 @@
     it shows; a phone too short even then keeps the scrolling pages. It is measured on the phone itself, so a larger
     text size or an unusual screen gets the same care as the sizes that were tried. ---- */
  var HL=["apx-h1","apx-h2","apx-h3","apx-h4","apx-h5"],HMIN=[84,84,76,64,56,0],fitT=0,nofit="";
+ /* the count in the Splice card ("3 Syncs 2 Asyncs") shares its row with the viewers: when it is too wide it gives way in steps, and is never cut */
+ var CL=["apx-c1","apx-c2","apx-c3"];
+ function countFit(){var c=D.getElementById("h-count"),i;CL.forEach(function(x){R.classList.remove(x)});
+  if(!c||!c.offsetWidth)return;for(i=0;i<CL.length&&c.scrollWidth>c.clientWidth+.5;i++)R.classList.add(CL[i])}
  function houseFit(){
   var hs=D.getElementById("house"),w=D.getElementById("worlds-view"),i,svg;
   if(!hs||hs.hidden||!w)return true;
-  HL.forEach(function(c){R.classList.remove(c)});
+  HL.forEach(function(c){R.classList.remove(c)});countFit();
   /* a viewer with Splices of their own: live.js lists them and the sample card is gone (shared/live-own.js). The list
      scrolls inside its part, so the fit only makes sure the part is worth having: two rows, or one on a small phone */
   var own=D.getElementById("lv-spl");
@@ -155,7 +159,7 @@
   if(lamp&&lamp.offsetWidth)lim=Math.min(lim,lamp.getBoundingClientRect().left-4);   /* the projector sits at the end of the CritAIque row */
   if(t.getBoundingClientRect().right>lim+.5)h.classList.add("apx-nt")})}
  function off(){if(!ON)return;if(cur)shut();ON=false;
-  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3","apx-b4"].concat(HL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
+  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3","apx-b4"].concat(HL,CL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
  /* a keyboard makes the screen short for a moment (Android): that is not a new phone, so nothing is measured while a field has the caret */
  function typing(){var a=D.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
  function fit(){clearTimeout(fitT);fitT=setTimeout(function(){
