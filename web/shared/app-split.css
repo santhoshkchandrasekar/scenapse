@@ -242,11 +242,9 @@ html.ap.apx .apx-dd{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:
 html.ap.apx .apx-dd::-webkit-scrollbar{display:none}
 html.ap.apx.apx-ddon .sc-tabs,html.ap.apx.apx-ddon .sc-more{visibility:hidden}
 
-/* the couch (his art, his ask): the viewers watch their Splice from behind, their heads over the card's lower edge, in the small view and in the window.
-   In the small view it gets smaller, then goes, when room is short (apx-cs, apx-nc, set by the fit) */
+/* the couch (his art): the viewers watch their Splice from behind, their heads over the card's lower edge. It closes the Splice window on every phone.
+   Not in the small view: with no scroll there, it was paid for with the reel and the line under it */
 html.ap.apx{--apx-ch:min(calc((100vw - 2 * var(--ap-m,16px)) / 3.88),112px)}
-html.ap.apx.apx-cs:not(.apx-w-splice){--apx-ch:min(calc((100vw - 2 * var(--ap-m,16px)) / 3.88 * .72),80px)}
-html.ap.apx:not(.apx-nc):not(.apx-w-splice) #splices .h-couchbox,html.ap.apx.apx-w-splice #splices .h-couchbox{display:block!important;position:relative!important;left:auto;right:auto;bottom:auto;flex:none;height:calc(var(--apx-ch) + 4px);margin-top:calc(var(--apx-ch) * -.34);z-index:3;pointer-events:none}
-html.ap.apx #splices .h-couchbox .h-couch{left:50%!important;bottom:4px!important;height:var(--apx-ch)!important}
-html.ap.apx:not(.apx-nc):not(.apx-w-splice) #h-screen{margin-bottom:0!important;padding-bottom:calc(var(--apx-ch) * .34 + 8px)!important}
+html.ap.apx.apx-w-splice #splices .h-couchbox{display:block!important;position:relative!important;left:auto;right:auto;bottom:auto;height:calc(var(--apx-ch) + 4px);margin-top:calc(var(--apx-ch) * -.34);z-index:3;pointer-events:none}
+html.ap.apx.apx-w-splice #splices .h-couchbox .h-couch{left:50%!important;bottom:4px!important;height:var(--apx-ch)!important}
 html.ap.apx.apx-w-splice #h-screen{padding-bottom:calc(var(--apx-ch) * .34 + 14px)!important}

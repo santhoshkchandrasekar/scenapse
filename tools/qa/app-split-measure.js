@@ -119,16 +119,8 @@
       if (ti && textRects(ti).some(function (r) { return hit(r, rr, 1); })) out.push("the reel overlaps the film title"); }
     if (shown(ins)) need(out, "line under the reel", ins);
     if (scr) { var sr = R(scr); [ti, cast, reel, ins].forEach(function (e) { if (shown(e)) { var r = R(e); if (r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1) out.push(name(e) + " pokes out of the Splice card"); } }); }
-    /* the couch (drawn over the page, so the scan cannot see what it covers): heads over the card's lower edge, never over words */
-    var couch = $("#splices .h-couch");
-    if (shown(couch)) { var cr = R(couch);
-      if (small) out.push("small phone: the couch still shows");
-      if (cr.left < -0.5 || cr.right > W() + 0.5) out.push("the couch runs off the side");
-      /* a line that is cut short to fit (clamped) still reports its hidden lines, so such a box is measured as a box */
-      [ti, $("#h-meta"), ins, t2].forEach(function (e) { if (!shown(e)) return; var bx = cs(e).overflow !== "visible" ? [R(e)] : textRects(e); if (bx.some(function (r) { return hit(r, cr, 0); })) out.push("the couch covers " + name(e)); });
-      if (shown(reel) && hit(R(reel), cr, 0)) out.push("the couch covers the reel");
-      if (scr && cr.top > R(scr).bottom - 4) out.push("the heads do not reach the Splice card");
-      if (cr.height < 40) out.push("the couch is only " + px(cr.height) + " px tall"); }
+    /* the couch belongs to the window; the small view has no room to pay for it */
+    if (shown($("#splices .h-couch"))) out.push("the couch shows in the small view");
     var cards = $$("#h-wvl .h-wv-it").filter(function (e) { return R(e).width > 1; });
     if (!cards.length) out.push("no film in World's View");
     else { need(out, "first World film", cards[0]);

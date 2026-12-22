@@ -128,14 +128,14 @@
  /* ---- the fit: nothing is ever cut. Each screen gives up its least important parts, one step at a time, until all of
     it shows; a phone too short even then keeps the scrolling pages. It is measured on the phone itself, so a larger
     text size or an unusual screen gets the same care as the sizes that were tried. ---- */
- var HL=["apx-h1","apx-h2","apx-cs","apx-nc","apx-h3","apx-h4","apx-h5"],HMIN=[84,84,76,68,76,64,56,0],fitT=0,nofit="";
+ var HL=["apx-h1","apx-h2","apx-h3","apx-h4","apx-h5"],HMIN=[84,84,76,64,56,0],fitT=0,nofit="";
  function houseFit(){
   var hs=D.getElementById("house"),w=D.getElementById("worlds-view"),i,svg;
   if(!hs||hs.hidden||!w)return true;
   HL.forEach(function(c){R.classList.remove(c)});
   svg=D.querySelector("#h-reelm svg");if(!svg)return true;   /* not drawn yet: the next pass measures it */
-  /* the order things give way: the line under the reel to one line, the headings closer, the couch smaller, the couch
-     gone, the line gone, the date gone, and on a small phone the card itself */
+  /* the order things give way: the line under the reel to one line, the headings closer, the line gone, the date
+     gone, and on a small phone the card itself */
   for(i=0;i<=HL.length;i++){
    if(i)R.classList.add(HL[i-1]);
    /* the last step is the small phone's: the Splice is its tabs and its viewers, nothing else (the reel is not shown small, it waits in the window) */
