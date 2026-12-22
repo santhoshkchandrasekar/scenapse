@@ -160,6 +160,20 @@ Website sign-ins only. Nothing runs on a timer: reminders and the link from a bo
 
 A device ping answers with `plan_alerts` as well (kinds `watch_due` with `lead_min`, `watch_invite`, `seat_answer`), each only while the viewer's switch for it is on.
 
+## Seats by code and the hub (added Dec 22 2026, invite_api.py)
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | /api/plan-codes | a code for a Splice that is still being booked (lasts two hours; Book takes it over) |
+| POST | /api/plans/{id}/code | the host's code for a booked Splice; `{fresh: true}` ends it and makes a new one |
+| GET | /api/seat/{code} | public: the film, the time, where, the host, seats open. Nothing else |
+| POST | /api/seat/{code}/take | the signed-in viewer takes the next open seat and agrees to share the Reel with the Splice |
+| GET | /s/{code} | the friend's page (web/seat.html) |
+| GET | /api/me/feed | the hub: what happened in the last 14 days, and how many are new |
+| POST | /api/me/feed/seen | the hub was opened |
+
+A booking read by its host carries `code`, `join_path` and `join_url`; each seat carries `via` (name or code). The device ping gains `hub_new`.
+
 ## Notifications (added Dec 19 2026, notify_api.py)
 
 | Method | Path | What it does |

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=6">
+<title>A seat for you · Scenapse</title>
+<meta name="theme-color" content="#130102">
+<link rel="stylesheet" href="/shared/fonts.css">
+<style>
+/* The page a Splice's QR and link open (served at /s/CODE, invite_api.py, APP-30). It shows the ticket to anyone who
+   holds the code and takes the seat for a signed-in viewer. Someone new signs up first; the code waits in this tab
+   (sessionStorage "scenapse-seat") and the Room takes the seat on arrival (shared/plan.js). */
+html,body{margin:0;min-height:100%;background:#130102;color:#F3E3E0;font-family:"Instrument Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{box-sizing:border-box;width:min(430px,100%);min-height:100vh;min-height:100dvh;margin:0 auto;padding:26px 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center}
+.brand{font:600 20px/1 "Bagnard Sans",Georgia,serif;color:#FFB08E;text-decoration:none}
+h1{margin:18px 0 0;font:600 26px/1.15 "Bagnard Sans",Georgia,serif;text-align:center;overflow-wrap:anywhere}
+.tk{box-sizing:border-box;width:100%;margin-top:22px;padding:18px;border-radius:24px;background:#F3E3E0;color:#2A0A10;display:flex;flex-direction:column;gap:18px}
+.film{display:flex;align-items:center;gap:14px}
+.po{flex:none;position:relative;width:62px;height:90px;border-radius:10px;overflow:hidden;background:#7A1422;color:#F3E3E0;display:grid;place-items:center;font:800 30px/1 "Big Shoulders Display","Bagnard Sans",sans-serif}
+.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film b{display:block;font:800 36px/.94 "Big Shoulders Display","Bagnard Sans",sans-serif;overflow-wrap:anywhere}
+.film b.l{font-size:27px}
+.film small{display:block;margin-top:8px;font:400 12.5px/1 "Courier Prime",ui-monospace,monospace;color:#6E4A43}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.grid span{display:block;font:400 11.5px/1 "Courier Prime",ui-monospace,monospace;color:#6E4A43}
+.grid b{display:block;margin-top:5px;font:600 16px/1.15 "Instrument Sans",sans-serif;overflow-wrap:anywhere}
+.perf{height:2px;background:repeating-linear-gradient(90deg,rgba(42,10,16,.3) 0 6px,transparent 6px 11px)}
+.who{display:flex;align-items:center;gap:12px}
+.avs{display:flex}
+.avs i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#FFC94D;color:#2A0A10;font:700 14px/1 "Instrument Sans",sans-serif;font-style:normal;box-shadow:0 0 0 2px #F3E3E0}
+.avs i+i{margin-left:-8px;background:#9FD0C4}
+.avs i:nth-child(3){background:#FFB08E}.avs i:nth-child(4){background:#C9B8F0}.avs i:nth-child(5){background:#E8A9B4}
+.who b{display:block;font:600 14.5px/1.15 "Instrument Sans",sans-serif;overflow-wrap:anywhere}
+.who small{display:block;margin-top:3px;font:400 12.5px/1.15 "Instrument Sans",sans-serif;color:#6E4A43}
+.fill{flex:1;min-height:22px}
+.keys{width:100%;display:flex;flex-direction:column;gap:10px}
+button,.key{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:54px;margin:0;padding:0 16px;border:0;border-radius:27px;font:700 17px/1 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.k1{background:#C8283E;color:#fff}
+.k2{background:#321112;color:#F3E3E0}
+.k3{background:none;color:#FFB08E}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #FFB08E;outline-offset:2px}
+.foot{min-height:17px;margin:14px 0 0;font:400 13px/1.3 "Instrument Sans",sans-serif;color:rgba(243,227,224,.74);text-align:center}
+.wait{margin:26px 0 0;display:flex;align-items:center;gap:10px;font:600 15px/1.2 "Instrument Sans",sans-serif}
+@media (min-width:700px){main{justify-content:center}.fill{flex:none;min-height:26px}}
+.wait i{width:10px;height:10px;border-radius:50%;background:#FFC94D;animation:bl 1.2s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.wait i{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/">Scenapse</a>
+  <h1 id="h" aria-live="polite">A seat for you</h1>
+  <p class="wait" id="wait" hidden><i aria-hidden="true"></i><span>This opens by itself</span></p>
+  <div class="tk" id="tk" hidden>
+    <div class="film"><span class="po" id="po" aria-hidden="true"></span><div><b id="title"></b><small id="meta"></small></div></div>
+    <div class="grid"><div><span>Date</span><b id="date"></b></div><div><span>Time</span><b id="time"></b></div><div><span>Where</span><b id="where"></b></div><div><span>Watch</span><b>Splice</b></div></div>
+    <div class="perf"></div>
+    <div class="who"><span class="avs" id="avs" aria-hidden="true"></span><div><b id="hosted"></b><small id="seats"></small></div></div>
+  </div>
+  <div class="fill"></div>
+  <div class="keys" id="keys"></div>
+  <p class="foot" id="foot" role="status"></p>
+</main>
+<script>
+(function () {
+"use strict";
+var D = document, $ = function (i) { return D.getElementById(i); };
+var code = ((/\/s\/([A-Za-z]{6})\/?$/.exec(location.pathname) || /[?&]c=([A-Za-z]{6})/.exec(location.search) || [])[1] || "").toUpperCase();
+var tok = ""; try { tok = sessionStorage.getItem("scenapse-web-token") || ""; } catch (e) {}
+var DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function dateOf(t) { var d = new Date(t); return DAY[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
+function clock(t) { var d = new Date(t), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "AM" : "PM"); }
+function run(s) { if (!s) return ""; var m = Math.round(s / 60); return Math.floor(m / 60) + "h " + (m % 60 < 10 ? "0" : "") + (m % 60) + "m"; }
+function key(cls, label, fn, href) { var b = D.createElement(href ? "a" : "button"); b.className = (href ? "key " : "") + cls; b.textContent = label; if (href) b.href = href; else { b.type = "button"; b.addEventListener("click", fn); } $("keys").appendChild(b); return b; }
+function keep() { try { sessionStorage.setItem("scenapse-seat", code); } catch (e) {} }
+function say(h, foot) { $("h").textContent = h; $("foot").textContent = foot || ""; }
+function end(h, foot) { $("wait").hidden = true; $("keys").innerHTML = ""; say(h, foot); key("k2", "Open Scenapse", null, tok ? "/room" : "/"); }
+function draw(t) {
+  $("keys").innerHTML = ""; $("wait").hidden = true;
+  if (t.state === "booking") { $("tk").hidden = true; $("wait").hidden = false; say(t.host.viewer_name + " is still booking"); setTimeout(load, 4000); return; }
+  $("tk").hidden = false;
+  var ti = $("title"); ti.textContent = t.title; ti.className = t.title.length > 14 ? "l" : "";
+  $("meta").textContent = [t.year, run(t.runtime_s)].filter(Boolean).join(" \u00b7 ");
+  $("date").textContent = dateOf(t.at_ms); $("time").textContent = clock(t.at_ms);
+  $("where").textContent = t.place_kind === "theatre" ? (t.place || "Theatre") : "At home" + (t.place ? " \u00b7 " + t.place : "");
+  var po = $("po"); po.textContent = (t.title.replace(/^(the|a|an)\s+/i, "").charAt(0) || "?").toUpperCase();
+  if (t.poster && /^(https:\/\/image\.tmdb\.org\/|\/film-art\/)/.test(t.poster)) { var im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onload = function () { po.appendChild(im); }; im.src = t.poster; }
+  var avs = $("avs"); avs.innerHTML = ""; [t.host].concat(t.in).slice(0, 5).forEach(function (v) { var i = D.createElement("i"); i.textContent = v.letter; avs.appendChild(i); });
+  $("hosted").textContent = "Hosted by " + t.host.viewer_name;
+  var inn = t.in.length === 1 ? t.in[0].viewer_name + " is in" : t.in.length ? t.in.length + " friends are in" : "";
+  $("seats").textContent = [inn, t.open ? t.open + (t.open === 1 ? " seat open" : " seats open") : "No seats open"].filter(Boolean).join(" \u00b7 ");
+  if (t.state === "over") { end("This Watch is over"); return; }
+  if (t.state === "full") { end("Every seat is taken", "Ask " + t.host.viewer_name + " if one opens"); return; }
+  say(t.host.viewer_name + " kept you a seat", tok ? "Your Reel is shared with this Splice" : "Free to join. Your Reel is shared with this Splice");
+  if (tok) {
+    key("k1", "Take the seat", function () { keep(); location.href = "/room"; });
+    key("k2", "Not this time", function () { end("No seat taken", "The link still works if you change your mind"); });
+  } else {
+    key("k1", "Join and take the seat", function () { keep(); location.href = "/signup"; });
+    key("k3", "I have an account", function () { keep(); location.href = "/signin"; });
+  }
+}
+function load() {
+  fetch("/api/seat/" + code, { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
+    if (x.ok) draw(x.d); else { $("tk").hidden = true; end("No seat here", (x.d && x.d.error) || "This code is not in use. Ask for a new one."); }
+  }, function () { $("tk").hidden = true; end("No connection", "Check the network and open the link again"); });
+}
+if (code) load(); else end("No seat here", "This link is not complete. Ask for it again.");
+})();
+</script>
+</body>
+</html>

@@ -111,6 +111,11 @@
    "authorization": false
   }
  },
+ "GET /api/me/feed": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/me/history": {
   "params": {
    "authorization": false,
@@ -203,6 +208,11 @@
  "GET /api/rack/line": {
   "params": {
    "authorization": false
+  }
+ },
+ "GET /api/seat/{code}": {
+  "params": {
+   "code": true
   }
  },
  "GET /api/splices/code/{code}": {
@@ -390,6 +400,11 @@
  "GET /room.html": {
   "params": {}
  },
+ "GET /s/{code}": {
+  "params": {
+   "code": true
+  }
+ },
  "GET /signin": {
   "params": {}
  },
@@ -498,6 +513,11 @@
    "authorization": false
   }
  },
+ "POST /api/me/feed/seen": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/me/history": {
   "params": {
    "authorization": false
@@ -559,6 +579,11 @@
  "POST /api/password/reset": {
   "params": {}
  },
+ "POST /api/plan-codes": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/plans": {
   "params": {
    "authorization": false
@@ -587,6 +612,12 @@
    "plan_id": true
   }
  },
+ "POST /api/plans/{plan_id}/code": {
+  "params": {
+   "authorization": false,
+   "plan_id": true
+  }
+ },
  "POST /api/plans/{plan_id}/invite": {
   "params": {
    "authorization": false,
@@ -605,6 +636,12 @@
  "POST /api/recordings": {
   "params": {
    "authorization": false
+  }
+ },
+ "POST /api/seat/{code}/take": {
+  "params": {
+   "authorization": false,
+   "code": true
   }
  },
  "POST /api/signin": {

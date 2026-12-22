@@ -32,7 +32,7 @@ Every Scenapse word in one line, with the decision that set it. Use the words ex
 | Room | Your private tab: the Rack, Your things, Seen before, CritAIsism. | [VOC-09](decisions/VOC.md), [APP-07](decisions/APP.md) |
 | Sample | Demo data shown so no page is empty; marked "Sample" for signed-in viewers, leaves as your own data arrives. | [APP-05](decisions/APP.md) |
 | Scene | A part of a film between an Arc and a Beat. | [VOC-02](decisions/VOC.md) |
-| Seat | A place in a booked Splice Watch. The house holds five; the host gives seats by ViewerName. | [APP-20](decisions/APP.md) |
+| Seat | A place in a booked Splice Watch. The house holds five; the host gives seats by ViewerName, or friends take one from the Splice's code (a QR or a link). | [APP-20](decisions/APP.md), [APP-30](decisions/APP.md) |
 | Seen before | Your imported film history, as a row in your Room. | [APP-02](decisions/APP.md) |
 | Side A, Side B | The cassette's faces: A Introspect, B Retrospect. Top edge Watch, bottom edge Explore. | [CAS-02](decisions/CAS.md) |
 | Sneak Peek | A read-only tour of Room, House and Booth with no account. | [APP-04](decisions/APP.md) |

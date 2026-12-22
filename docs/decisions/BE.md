@@ -66,3 +66,9 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.
 - `OPEN` A backup restore has never been tested.
+
+### BE-16 · Seat codes and the hub ride on the booking, no new timer `TAKEN` · 2026-12-22
+`invite_api.py` hangs off `plan_api.py` by four small hook lists (seat given, seat taken back, booking made, booking read), so the booking module does not know about codes. `plan_codes` holds one live code a Splice (a draft before Book lasts two hours); `plan_blocked` holds who the host took out. `GET /api/seat/{code}` is public and rate limited by address: twenty wrong codes rest it for ten minutes. The hub's feed is read from what is already kept (`plan_alerts`, `notify_sent`, `ai_alerts`); "seen" is one number in the viewer's notification row.
+- The seat email is sent in the request that gives the seat, once a seat (`plan_seats.mailed_ms`), never from a timer ([BE-14](BE.md)). It is the first thing Scenapse sends to a closed app without a push service.
+- Not built: phone push. It needs Firebase and Apple push accounts only the owner can open.
+

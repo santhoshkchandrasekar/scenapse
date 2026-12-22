@@ -19,7 +19,8 @@ Splice, the friends who have a seat, so the blank cassette is already labelled w
 Rules kept here:
   * Where-to-watch comes from TMDB (its watch provider data is from JustWatch; both are credited on the page). With no
     TMDB_TOKEN the local film notes answer and no place is claimed. Theatres are typed by the viewer: no showtimes feed.
-  * Seats go only to viewers already on Scenapse, found by ViewerName. A turned-down seat cannot be offered again.
+  * A seat by ViewerName goes only to a viewer already on Scenapse. A turned-down seat cannot be offered again.
+    A seat can also be taken from the Splice's own code (QR or link, invite_api.py), by a new viewer too.
   * Cassetted and Spliced counts are shown only from SCENAPSE_PLAN_COUNT_MIN Watches up, so a new film never reads "0".
   * A reminder exists only where its viewer asked for one (CPT-10); a Watch can carry up to four. Each is told once:
     in the plan list as `due`, and to a device on its ping as `plan_alerts`. What a device may post follows the
@@ -113,6 +114,11 @@ COUNT_MIN = int(os.environ.get("SCENAPSE_PLAN_COUNT_MIN", "20"))
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="places")
 _lock = threading.Lock()
 _found: dict = {}                 # (query, region) -> (time, answer): the same letters typed again cost nothing
+# invite_api.py (seat codes, the hub) hangs its part on these, so this file stays about booking
+JSON_HOOKS: list = []             # hook(con, plan, viewer_id, out): more for one plan's answer
+NEW_HOOKS: list = []              # hook(con, plan, viewer_id, body): a plan was booked
+SEAT_HOOKS: list = []             # hook(con, plan, guest_id): a seat was given by ViewerName
+UNSEAT_HOOKS: list = []           # hook(con, plan, guest_id): the host took a seat back
 
 
 # ---------- request bodies ----------
@@ -132,6 +138,7 @@ class PlanNew(BaseModel):
     remind_min: Optional[int] = None
     remind_mins: Optional[list[int]] = Field(default=None, max_length=12)   # several reminders; wins over remind_min
     invite: list[str] = Field(default_factory=list, max_length=MAX_GUESTS)
+    code: Optional[str] = Field(default=None, max_length=12)               # a seat code shown before booking (invite_api)
 
 
 class PlanEdit(BaseModel):
@@ -424,15 +431,19 @@ def _json(con, p, viewer_id: int) -> dict:
         if me:
             my_state, my_remind, my_leads = s["state"], s["remind_min"], _leads(s)
         if mine or me or s["state"] == "in":          # a guest sees who is coming, not who was asked or said no
-            seats.append({"viewer_name": s["watcher_name"], "letter": _letter(s["watcher_name"]), "state": s["state"], "me": me})
+            seats.append({"viewer_name": s["watcher_name"], "letter": _letter(s["watcher_name"]), "state": s["state"], "me": me,
+                          "via": (s["via"] if "via" in s.keys() else None) or "name"})
     now = core.now_ms()
     due = my_state in ("host", "in") and bool(_due_leads(p["at_ms"], my_leads, now))
-    return {"id": p["id"], "title": p["title"], "year": p["year"], "film_ref": p["film_ref"], "poster": p["poster"], "wide": p["wide"], "runtime_s": p["runtime_s"],
+    out = {"id": p["id"], "title": p["title"], "year": p["year"], "film_ref": p["film_ref"], "poster": p["poster"], "wide": p["wide"], "runtime_s": p["runtime_s"],
             "mode": p["mode"], "place_kind": p["place_kind"], "place": p["place"], "at_ms": p["at_ms"], "tz": p["tz"],
             "remind_min": my_remind, "remind_mins": my_leads, "my_state": my_state, "due": bool(due),
             "host": {"viewer_name": host["watcher_name"] if host else "", "letter": _letter(host["watcher_name"] if host else ""), "me": mine},
             "seats": seats, "seat_count": 1 + sum(1 for s in seats if s["state"] == "in") if not mine else 1 + sum(1 for s in seats if s["state"] != "out"),
             "calendar": {"google": google_link(p), "ics": f"/api/plans/{p['id']}/calendar.ics"}}
+    for hook in JSON_HOOKS:
+        hook(con, p, viewer_id, out)
+    return out
 
 
 def _open_plans(con, viewer_id: int) -> list:
@@ -551,6 +562,8 @@ def _give_seat(con, p, host_id: int, viewer_name: str) -> None:
     now = core.now_ms()
     con.execute("insert into plan_seats(plan_id, viewer_id, state, invited_ms) values(?,?, 'invited', ?)", (p["id"], v["id"], now))
     con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)", (v["id"], p["id"], "watch_invite", now))
+    for hook in SEAT_HOOKS:
+        hook(con, p, v["id"])
 
 
 def register(app) -> None:
@@ -562,8 +575,10 @@ def register(app) -> None:
         for table in ("watch_plans", "plan_seats"):          # several reminders per Watch (Dec 19 2026)
             if "remind_more" not in {r["name"] for r in con.execute(f"pragma table_info({table})")}:
                 con.execute(f"alter table {table} add column remind_more text")
-        if "consent_ms" not in {r["name"] for r in con.execute("pragma table_info(plan_seats)")}:
-            con.execute("alter table plan_seats add column consent_ms integer")     # agreed to share with the Splice when taking the seat
+        have = {r["name"] for r in con.execute("pragma table_info(plan_seats)")}
+        for col, kind in (("via", "text"), ("consent_ms", "integer"), ("mailed_ms", "integer")):   # seat codes (Dec 22 2026, APP-30)
+            if col not in have:
+                con.execute(f"alter table plan_seats add column {col} {kind}")
     if _ping not in core.PING_HOOKS:
         core.PING_HOOKS.append(_ping)
 
@@ -627,6 +642,8 @@ def register(app) -> None:
                 (me.viewer_id, title, b.year, ref, poster, wide, b.runtime_s, b.mode, b.place_kind, _place(b.place_kind, b.place), _when(b.at_ms), tz,
                  *_reminds(b.remind_min, b.remind_mins), core.now_ms()))
             p = con.execute("select * from watch_plans where id=?", (cur.lastrowid,)).fetchone()
+            for hook in NEW_HOOKS:
+                hook(con, p, me.viewer_id, b)
             missed = []
             for vn in b.invite:
                 try:
@@ -699,8 +716,12 @@ def register(app) -> None:
             p = _mine(con, plan_id, me.viewer_id)
             v = _find_viewer(con, b.viewer_name)
             if v:
-                con.execute("delete from plan_seats where plan_id=? and viewer_id=? and state!='out'", (plan_id, v["id"]))
+                had = con.execute("delete from plan_seats where plan_id=? and viewer_id=? and state!='out'", (plan_id, v["id"])).rowcount
                 con.execute("delete from plan_alerts where plan_id=? and viewer_id=?", (plan_id, v["id"]))
+                con.execute("delete from plan_alerts where plan_id=? and viewer_id=? and kind=?", (plan_id, me.viewer_id, f"seat_answer@{v['id']}"))
+                if had:
+                    for hook in UNSEAT_HOOKS:
+                        hook(con, p, v["id"])
             return {"plan": _json(con, p, me.viewer_id)}
 
     @app.post("/api/plans/{plan_id}/answer")
