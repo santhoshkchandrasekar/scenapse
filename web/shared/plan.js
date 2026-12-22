@@ -144,7 +144,28 @@ function line() {
  suggest(L, phone);
  var inp = L.querySelector("input"), box = L.querySelector(".sw-sugg"), seq = 0, at = -1, rows = [];
  function close() { box.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; }
- function note(t) { rows = []; box.innerHTML = ""; box.appendChild(el("p", "sw-note", esc(t))); box.hidden = false; inp.setAttribute("aria-expanded", "true"); }
+ /* the list is a whole shape (Santhosh, 2026-12-22: "I dont like the dropdown getting cut abruptly"): it ends on a whole row,
+    above the keyboard and the phone's tab bar, and scrolls inside itself when there are more films than fit */
+ function room() {
+  if (box.hidden) return;
+  box.style.maxHeight = "";
+  if (!rows.length) return;
+  var vv = W.visualViewport, end = (vv ? vv.height + vv.offsetTop : W.innerHeight) - 10, tb = D.querySelector(".sc-tabs");
+  var b0 = box.getBoundingClientRect(), top = b0.top;
+  if (tb) { var r = tb.getBoundingClientRect(), cs = getComputedStyle(tb); if (cs.position === "fixed" && cs.visibility !== "hidden" && r.height > 0 && r.top > top && r.top < end) end = r.top - 10; }
+  if (b0.bottom <= end) return;
+  /* where each row ends, from the top of the list (a long name makes a taller row) */
+  var sy = box.scrollTop, ends = rows.map(function (x) { return x.getBoundingClientRect().bottom - top + sy; }), need = ends[Math.min(3, rows.length) - 1], short = top + need - end;
+  /* too little room under the line (it sits low on the screen): the page moves up by what three rows need, where it can */
+  if (short > 0) { var y0 = W.scrollY; W.scrollBy(0, Math.ceil(short)); top -= W.scrollY - y0; }
+  /* a list that scrolls ends flush on a row: the space under the last row belongs to the end of the list, not to this edge */
+  var fit = ends.filter(function (e) { return top + e <= end; }).length;
+  if (fit >= rows.length) return;   /* every row fits: the list keeps its own end */
+  box.style.maxHeight = Math.ceil(ends[Math.max(Math.min(2, rows.length), fit) - 1]) + "px";
+ }
+ if (W.visualViewport) W.visualViewport.addEventListener("resize", room);
+ W.addEventListener("resize", function () { setTimeout(room, 60); });
+ function note(t) { rows = []; box.innerHTML = ""; box.style.maxHeight = ""; box.appendChild(el("p", "sw-note", esc(t))); box.hidden = false; inp.setAttribute("aria-expanded", "true"); }
  function mark(i) { at = i; rows.forEach(function (r, j) { r.classList.toggle("on", j === i); r.setAttribute("aria-selected", j === i ? "true" : "false"); }); if (rows[i]) rows[i].scrollIntoView({ block: "nearest" }); }
  function show(films) {
   box.innerHTML = ""; rows = [];
@@ -161,7 +182,7 @@ function line() {
    b.addEventListener("click", function () { close(); film(f, inp); });
    box.appendChild(b); rows.push(b);
   });
-  box.hidden = false; inp.setAttribute("aria-expanded", "true"); at = -1;
+  box.hidden = false; inp.setAttribute("aria-expanded", "true"); at = -1; box.scrollTop = 0; room();
  }
  var ask = debounce(function (q) {
   var my = ++seq;
@@ -182,7 +203,7 @@ function line() {
   else if (e.key === "ArrowUp") { e.preventDefault(); mark((at - 1 + rows.length) % rows.length); }
   else if (e.key === "Enter") { e.preventDefault(); rows[at < 0 ? 0 : at].click(); }
  });
- inp.addEventListener("focus", function () { if (rows.length && inp.value.trim().length > 1) { box.hidden = false; inp.setAttribute("aria-expanded", "true"); } });
+ inp.addEventListener("focus", function () { if (rows.length && inp.value.trim().length > 1) { box.hidden = false; inp.setAttribute("aria-expanded", "true"); room(); } });
  L.querySelector(".sw-x").addEventListener("click", function () { inp.value = ""; L.classList.remove("has"); seq++; rows = []; close(); inp.focus(); });
  D.addEventListener("pointerdown", function (e) { if (!L.contains(e.target)) close(); }, true);
  /* the Room's cord leaves from under the line now: let the page measure again */
