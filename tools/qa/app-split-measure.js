@@ -111,7 +111,7 @@
     var small = document.documentElement.classList.contains("apx-h5");
     need(out, "Splice card", scr); if (!small) { need(out, "headline in the card", ti);
       if (cnt && !cnt.hidden && shown($("#h-title"))) out.push("the film name shows twice: in the tab and in the card");
-      if (cnt && !cnt.hidden && !/^\d+Syncs?(\d+Asyncs?)?$|^\d+Asyncs?$/.test(cnt.textContent)) out.push("the count reads " + cnt.textContent);
+      if (cnt && !cnt.hidden && !/^\d+Syncs?(\d+Asyncs?)?$|^\d+Asyncs?$|^(Being built|Recording|No scene map)$/.test(cnt.textContent)) out.push("the count reads " + cnt.textContent);
       if (shown($("#h-meta .h-md"))) out.push("the date shows twice: in the tab and in the card");
       /* the place sits under the viewers, and the pair is centred on the headline */
       var pl = $("#h-meta"); if (shown(pl) && shown(cast)) { var rc = R(cast), rp = R(pl), rt = R(ti);
@@ -176,6 +176,64 @@
     return out;
   };
 
+  /* ---- a viewer's own Splices in the card (house.html, ScenapseHouse.real). There is no server in a test, so the
+     records and the agents' lines are handed in the shape shared/live.js and shared/live-lines.js give them.
+     Four Splices: lines ready, one Sync and a person who left, being built (this viewer hosts), no scene map.
+     real(first) puts that one first; realCheck measures what a real Splice must show; realOff brings the samples back. ---- */
+  var REAL = null;
+  M.real = function (first) {
+    var mk = function (id, t, p, c1, ac, min, wth, date, sid, host) { return { id: "lw" + id, t: t, p: p, c1: c1, ac: ac, min: min, date: date, place: "Netflix", with: wth, me: "S", kind: "splice", said: [], seen: [[0, 1]], live: { watch: id, splice: sid, open: false, host: !!host } }; };
+    var recs = [mk(101, "Whiplash", "img/p-whiplash.jpg", "#1D1916", "#C2A05A", 107, ["M", "R"], "Sat 20 Dec", 9, 1), mk(102, "La La Land", "img/p-lalaland.jpg", "#20264A", "#D8B65C", 128, ["K"], "Fri 12 Dec", 10, 0),
+      mk(103, "Past Lives", "", "#5A0F1A", "#FFB08E", 106, ["M", "R", "A", "K"], "Sun 7 Dec", 11, 1), mk(104, "Sing Street", "img/p-sing.jpg", "#5E5226", "#DCCB8A", 106, ["T"], "Mon 1 Dec", 12, 0)];
+    var ST = { 9: { status: "ready", lines: { headline: { line: "The last solo had all three of you up at once." }, syncs: [{ at: "0:21:40", line: "The first slap: you and M, together." }, { at: "0:58:05", line: "The car crash: all three of you." }, { at: "1:38:20", line: "The last solo: all three of you." }], asyncs: [{ at: "0:44:10", line: "The dinner table caught R and passed you by." }, { at: "1:12:30", line: "The walk out caught you and passed M by." }] }, left: null },
+      10: { status: "ready", lines: { headline: { line: "The planetarium caught you both." }, syncs: [{ at: "0:52:00", line: "The planetarium: you and K, together." }], asyncs: [] }, left: [{ name: "T", dropped: 1 }] },
+      11: { status: "building", lines: null, left: null }, 12: { status: "no_scenes", lines: null, left: null } };
+    recs.forEach(function (r) { var mv = [], pu = [], s = r.live.watch * 7919, rnd = function () { return (s = (s * 16807) % 2147483647) / 2147483647; }, m;
+      for (m = 0; m <= r.min; m++) { mv.push(Math.max(0, Math.sin(m / 9 + r.live.watch) * .4 + rnd() * .5 - .15)); pu.push(rnd() * .6); }
+      window.ReelMini.register(r.id, { min: r.min, arcs: [Math.round(r.min * .27), Math.round(r.min * .72)], beats: [], f: [], seen: r.seen, quotes: [], body: { mv: mv, pu: pu } }); });
+    if (first) { var i = recs.map(function (r) { return r.id; }).indexOf(first); recs.unshift(recs.splice(i, 1)[0]); }
+    if (!REAL) REAL = { ll: window.ScenapseLiveLines, a: window.__youA };
+    window.__youA = "S"; window.ScenapseLiveLines = { state: function (sid) { return ST[sid] || null; }, house: function () {}, release: function () { return Promise.resolve(); } };
+    window.ScenapseHouse.real(recs); D.documentElement.classList.add("lo-hasspl");
+    /* each cassette's colours are read from its poster, as shared/live.js asks (shared/palette.js): wait for them, a second at most */
+    return new Promise(function (ok) { var n = 0, t = setTimeout(ok, 1500), on = function () { if (++n >= 3) { clearTimeout(t); setTimeout(ok, 120); } };
+      window.addEventListener("scenapse-palette", on); try { window.ScenapsePalette.learn(recs); } catch (e) { clearTimeout(t); ok(); } });
+  };
+  M.realOff = function () { if (!REAL) return; window.ScenapseHouse.real([]); window.ScenapseLiveLines = REAL.ll; window.__youA = REAL.a; REAL = null; D.documentElement.classList.remove("lo-hasspl"); };
+  /* what: "ready" | "building" | "nomap"; win: the Splice window is open */
+  M.realCheck = function (what, win) {
+    var out = [], de = D.documentElement, tabs = $$("#h-rack .h-spine"), deck = $("#h-deck"), cnt = $("#h-count"), small = de.classList.contains("apx-h5");
+    if (!de.classList.contains("apx")) return ["the split screens turned off for a viewer with their own Splices"];
+    if (!de.classList.contains("lv-real")) return ["the deck did not take the viewer's own Splices"];
+    if ($("#lv-spl")) out.push("the plain list of Splices is back");
+    if (!shown($("#h-screen"))) out.push("no Splice card for the viewer's own Splice");
+    if (tabs.length !== 4 || tabs.some(function (t) { return !/^lw\d+$/.test(t.getAttribute("data-id")); })) out.push("the tabs are not the viewer's four Splices: " + tabs.map(function (t) { return t.getAttribute("data-id"); }).join(","));
+    tabs.forEach(function (t) { var id = t.getAttribute("data-id"), im = t.querySelector(".hp img"), b = t.querySelector(".hp b");
+      if (id === "lw103" ? !(b && b.textContent === "P") : !(im && im.naturalWidth > 0)) out.push("the tab of " + id + " has no poster" + (id === "lw103" ? " letter" : "")); });
+    /* the film's own colour: the open tab and the card are one object, and no two films share a ground */
+    if (!deck.classList.contains("h-film") || !deck.style.getPropertyValue("--a-surface")) out.push("the card did not take the film's colour");
+    var PAL = window.ScenapsePalette, plain = PAL && PAL.of("no-such-film").join();
+    tabs.forEach(function (t) { var id = t.getAttribute("data-id"); if (PAL && PAL.of(id).join() === plain) out.push(id + " wears the house colours, not its film's"); });
+    var own = tabs[0] && cs(tabs[0]).backgroundColor, card = cs($("#h-screen")).backgroundColor;
+    if (own && card && own !== card) out.push("the open tab (" + own + ") and its card (" + card + ") are not one colour");
+    if (shown($("#h-screen .sc-seg"))) out.push("the Us and World switch shows for a real Splice");
+    if (shown($("#h-wind"))) out.push("Wind up shows for a real Splice");
+    if (shown($("#splices h1 .sc-tag"))) out.push("the Sample mark shows over the viewer's own Splices");
+    var want = { ready: "3Syncs2Asyncs", building: "Being built", nomap: "No scene map" }[what], id = { ready: "lw101", building: "lw103", nomap: "lw104" }[what];
+    if (cnt.textContent !== want) out.push("the card's headline reads " + cnt.textContent + ", not " + want);
+    if (!win && !small && !shown(cnt)) out.push("the headline does not show in the small view");
+    if (!small || win) { if (!shown($("#h-reelm svg"))) out.push("the viewer's Reel is not drawn"); }
+    var ins = $("#h-insight"), line = { ready: "The last solo had all three of you up at once.", building: "Your Splice is being built. Everyone gets it together.", nomap: "No scene map for this film yet." }[what];
+    if (ins.textContent !== line) out.push("the line under the Reel reads: " + ins.textContent);
+    if ($("#h-cast").children.length !== { ready: 3, building: 5, nomap: 2 }[what]) out.push("the viewers are " + $("#h-cast").textContent);
+    if (win) { var sc = $("#h-sc"), rows = $$("#h-chips .sc-chip"), rel = $("#h-chips .h-lvrel");
+      if (!shown(sc) || sc.getAttribute("href") !== "cassette.html#" + id + "-introspect") out.push("SpliceCast does not open this Splice: " + sc.getAttribute("href"));
+      if (shown($("#h-title")) && $("#h-title").textContent !== { ready: "Whiplash", building: "Past Lives", nomap: "Sing Street" }[what]) out.push("the window title is " + $("#h-title").textContent);
+      if (rows.length !== (what === "ready" ? 5 : 0)) out.push(rows.length + " Sync and Async rows");
+      rows.forEach(function (r) { if (!shown(r.querySelector(".n")) || !(r.querySelector(".n").textContent || "").trim()) out.push("a row does not show its line"); if (!/^\d+:\d\d$/.test(r.querySelector(".t").textContent)) out.push("a row's time reads " + r.querySelector(".t").textContent); });
+      if ((what === "building") !== !!(rel && shown(rel))) out.push(what === "building" ? "the host has no Release now" : "Release now shows on a Splice that is not being built"); }
+    return out;
+  };
   M.win = function (kind, INS) {
     var out = [], de = D.documentElement, map = { splice: ["apx-w-splice", "#splices", "#splices .sc-wrap>h1.sc-h"], world: ["apx-w-world", "#worlds-view", "#h-wv-t"], ask: ["apx-w-ask", "#b-stage", "#b-ask-t"] }[kind];
     if (!de.classList.contains(map[0])) return ["the " + kind + " window did not open"];

@@ -33,7 +33,7 @@ css.textContent = [
  /* the one sample cassette: the CritAIque line over the Rack speaks of the whole sample Rack, so it waits for the viewer's own */
  "html.lo-rks #racksec#racksec#racksec .insight.insight.insight{display:none!important}",
  /* the viewer's own Splices: the sample ones step aside */
- "html.lo-hasspl #splices #h-deck,html.lo-hasspl #splices h1 .sc-tag{display:none!important}",
+ "html.lo-hasspl:not(.lv-real) #splices #h-deck,html.lo-hasspl #splices h1 .sc-tag{display:none!important}",
  ".lo-stag{vertical-align:middle}",
  /* Sample marks: the app layers keep the word off the signed-out preview; a signed-in viewer sees it on every sample */
  "html.lo-signed:not(.lo-hasspl) #splices#splices h1 .sc-tag,html.lo-signed #b-ask-t#b-ask-t .lo-stag,html.lo-signed #b-mx-t#b-mx-t .lo-stag,html.lo-signed #b-call-t#b-call-t .lo-stag,html.lo-signed #crow#crow .crit .ct .sc-tag,html.lo-signed .ap-crit .ap-tag.ap-tag.ap-tag,html.lo-signed .sc-tag.sc-tag.sc-smp.sc-smp{display:inline-flex!important}",
@@ -251,7 +251,7 @@ function sendLaptop(b, say, stEl) {
 function realCount() { try { return (L.list ? L.list() : []).filter(function (r) { return /^lw\d+$/.test(r.id) && !(r.live && r.live.open); }).length; } catch (e) { return 0; } }
 function house() {
  /* Splices: the samples stay, marked (the heading's own Sample tag), until the viewer's first real Splice */
- var spl = !!$("lv-spl");
+ var spl = !!$("lv-spl") || R.classList.contains("lv-real");   /* lv-real: the deck holds the viewer's own Splices (house.html) */
  R.classList.toggle("lo-hasspl", spl);
  var si = D.querySelector("#splices h1 .sc-tag .sc-i");
  if (si && !spl) si.setAttribute("data-i", "Made-up people and Watches, so you can see how a Splice Watch reads. These samples disappear once you finish your first Splice.");

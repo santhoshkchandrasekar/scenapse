@@ -307,6 +307,9 @@ function house() {
  var h1 = D.querySelector("#splices .sc-h"); if (!h1) return;
  var sp = list().filter(function (r) { return r.kind === "splice" && !r.live.open; });
  var old = D.getElementById("lv-spl"); if (old) old.remove();
+ /* the House draws a real Splice as the card the samples taught: its tab with the poster, the film's colour, the Reel (house.html, ScenapseHouse).
+    The list below is only for a page without that card. */
+ if (W.ScenapseHouse && W.ScenapseHouse.real) { try { W.ScenapseHouse.real(sp); return; } catch (e) {} }
  if (!sp.length) return;
  if (!D.getElementById("lv-css")) { var st = D.createElement("style"); st.id = "lv-css"; st.textContent =
   "#lv-spl{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}" +
