@@ -89,6 +89,13 @@
     sc.addEventListener("click",function(){set(false)});
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     bar.appendChild(sc);bar.appendChild(w);
+    /* the three dots leave the tab line (APP-34): with this bar up, the key is the viewer's own avatar at its end,
+       and the same sheet drops from it. The letter follows the one live-own writes into the sheet */
+    var more=bar.querySelector(".sc-more"),me=bar.querySelector(".sc-me");
+    if(more&&me&&!more.querySelector(".sc-mav")){var av=D.createElement("i");av.className="sc-mav";av.setAttribute("aria-hidden","true");more.appendChild(av);
+      var letter=function(){var t=(me.textContent||"").trim().slice(0,2);if(av.textContent!==t)av.textContent=t};letter();
+      new MutationObserver(letter).observe(me,{childList:true,characterData:true,subtree:true});
+      more.setAttribute("aria-label","You and the house lights");D.documentElement.classList.add("ap-av")}
   }
   /* Splice tabs: scroll the open one flush to a panel edge and tell the panel which corner it owns */
   function tabs(){

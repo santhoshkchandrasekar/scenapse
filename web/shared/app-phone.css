@@ -1128,3 +1128,21 @@ html.ap:not(.lights).ap-you #you .pstrip,html.ap:not(.lights) .ap-sheet{box-shad
 :root.lights:has(.ap-wire.live){--apw-r:rgba(250,241,235,0);--apw-1:#FAF1EB;--apw-2:#FAF1EB;--apw-3:#FAF1EB}
 @media (prefers-reduced-motion:reduce){:root{transition:none}}
 .ap-wl em.ap-go::before{display:none}
+
+/* ---- APP-34: the three dots are not part of the tab line. With Ready to WIRE up, the key is the viewer's avatar at the
+   end of that bar (top right, every tab); the sheet drops from it; the selector takes the full width ---- */
+html.ap-av .ap-wire{right:72px}
+html.ap-av .sc-tabs{right:max(12px,var(--sai-right,env(safe-area-inset-right,0px)))!important}
+html.ap-av .sc-more{position:absolute!important;z-index:66;left:auto;bottom:auto;right:16px;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 12px);width:48px;height:48px;background:rgba(26,8,12,.62)!important;box-shadow:none!important;translate:none!important}
+html.ap-av .sc-more::after{content:none!important}
+.sc-mav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F3E3E0;color:#7A1422;font:700 14px/1 "Instrument Sans",system-ui,sans-serif;font-style:normal;transition:background-color .3s,color .3s}
+.sc-mav:empty{display:none}
+html.ap-av .sc-more:has(.sc-mav:not(:empty)) svg{display:none}
+/* Lights On: the avatar alone, no holder round it (his ask, 22 Dec) */
+:root.lights.ap-av .sc-more,:root.lights.ap-av .sc-bar.more .sc-more{background:none!important}
+:root.lights .sc-mav{width:40px;height:40px;background:#7A1422;color:#F3E3E0;font-size:16px}
+html.ap-av .sc-bar.more .sc-more{background:rgba(26,8,12,.62)!important;color:#F3E3E0!important}
+html.ap-av .sc-end{position:absolute!important;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 68px);bottom:auto;max-height:calc(100svh - var(--sai-top,env(safe-area-inset-top,0px)) - 84px);transform:translateY(-10px) scale(.98);transform-origin:100% 0}
+html.ap-av .sc-bar.more .sc-end{transform:none}
+/* the Room's pendant hangs from the middle of the avatar */
+html.ap-av .rp-hang{right:12px}
