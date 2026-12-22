@@ -46,12 +46,17 @@ His words: "only for the apps to make it neat and steady and also discoverable";
 - His rules for it: the same background as the Room and the House; every container the one card colour, the answer card included; the lit part of a switch is velvet, never black or white; nothing runs off an edge; the three titles are one size; the Splice reel is never cut.
 - The Mixtapes switch is a compact pill with a count ("4 tapes") because two equal halves sat over the two cassettes and read as their headings.
 - On in the installed apps. A phone browser keeps the scrolling pages; `?split=1` on the address tries it there.
+- Nothing is ever cut, on any phone. Each screen measures itself on the phone (`fit` in `shared/app-split.js`) and gives up its least important parts one step at a time until all of it shows. House: the line under the reel goes to one line, the headings sit closer, the line goes, the date goes; the reel never drops under a readable height. Booth: the gaps close, the posters go four across, the saved cards lose their film row, then their second line; the switch row loses its two small pictures, then the count. A long film title ends in an ellipsis in the small view and shows whole in the window. On a tall phone the spare room goes between the parts.
+- A phone too short even then keeps the scrolling pages: about 360 by 640 with a three key bar, or an iPhone SE with Display Zoom. Measured, not listed, so a larger text size or an unusual screen gets the same care.
+- While the keyboard is up nothing is measured again (on Android the keyboard makes the screen short for a moment). The suggestions are as tall as the room above the keyboard and scroll; the tab bar steps aside so it cannot ride up over them.
+- Tests: `tools/qa/app-split.test.js` walks every screen on 13 phone sizes for each app and measures each text and control (cut, covered, off an edge); `tools/qa/app-split-webkit.py` repeats the walk on WebKit, the iPhone's engine.
 - Rejected: World's View above Splices, its own tab, or a shelf in the Room (Splices "also need to be shown primarily"); a velvet panel and a raised sheet for the Booth; suggestion chips on the page; equal half-width tabs.
 
 ### APP-26 · The phone's Back closes what is open, then goes to the Room `TAKEN` · 2026-12-22 · Santhosh
 His words: "shouldn't it go back when a opened window is there, and in other cases it should just go to Room tab". Before, Back closed the Android app from any screen.
-- Order: an open window, sheet, menu or dialog closes; otherwise the House or the Booth goes to the Room; on the Room with nothing open the app leaves, as any app does.
-- The screens answer through `window.ScenapseBack` (shared/tabs.js) and the Android app asks it before leaving. The Android half needs a new app build; screens that do not answer keep the old behaviour.
+- Order: what is open closes, the topmost first (the suggestions, then a sheet, menu or dialog, then a window); otherwise the House or the Booth goes to the Room; on the Room with nothing open the app leaves, as any app does.
+- The Cassette page answers too: Back takes the way back that page shows.
+- The screens answer through `window.ScenapseBack` (shared/tabs.js, cassette.html) and the Android app asks it before leaving. The Android half needs a new app build; screens that do not answer keep the old behaviour.
 
 ## Room
 

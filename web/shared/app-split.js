@@ -29,8 +29,10 @@
  function back(host,cls,label){hosts[cls]=host;var b=el("button","apx-back");b.type="button";b.setAttribute("aria-label","Back to the "+label);b.innerHTML=ARROW;
   b.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();close()});host.appendChild(b)}
  addEventListener("popstate",function(){if(cur){pushed=false;shut()}});
- W.__apxBack=function(){if(R.classList.contains("apx-ddon")){R.classList.remove("apx-ddon");return true}if(!cur)return false;close();return true};   /* the phone's Back (shared/tabs.js) */
- D.addEventListener("keydown",function(e){if(e.code==="Escape"&&cur)close()});
+ /* the phone's Back (shared/tabs.js): the suggestions first; a window only when asked for more than those */
+ W.__apxBack=function(only){if(R.classList.contains("apx-ddon")){R.classList.remove("apx-ddon");return true}if(only||!cur)return false;close();return true};
+ /* Escape closes a window, unless a sheet or dialog is open on top of it: that one takes the key */
+ addEventListener("keydown",function(e){if(e.code==="Escape"&&cur&&!(W.__scOverlay&&W.__scOverlay()))close()},true);
 
  /* ---- House: Splices on top, the World below ---- */
  var sp=D.getElementById("splices"),rack=D.getElementById("h-rack"),scr=D.getElementById("h-screen");
@@ -85,7 +87,12 @@
      var li=el("li"),b=el("button"),s=el("span");b.type="button";b.setAttribute("role","option");b.innerHTML=GLASS;
      if(v){s.appendChild(D.createTextNode(t.slice(0,k)));var m=el("b");m.textContent=t.slice(k,k+v.length);s.appendChild(m);s.appendChild(D.createTextNode(t.slice(k+v.length)))}else s.textContent=t;
      b.appendChild(s);b.addEventListener("click",function(){hide();fld.blur();c.click()});li.appendChild(b);dd.appendChild(li);n++});
-    R.classList.toggle("apx-ddon",n>0)};
+    R.classList.toggle("apx-ddon",n>0);room()};
+   /* the list never runs under the keyboard: it is as tall as the screen still showing below the box, and scrolls */
+   var room=function(){if(!R.classList.contains("apx-ddon"))return;var v=vv,h=v?v.height+(v.offsetTop||0):innerHeight;dd.style.maxHeight=Math.max(98,Math.round(h-dd.getBoundingClientRect().top-10))+"px"};
+   var vv=null;try{vv=W.top.visualViewport}catch(e){}vv=vv||W.visualViewport;
+   if(vv){vv.addEventListener("resize",room);addEventListener("pagehide",function(){vv.removeEventListener("resize",room)})}
+   addEventListener("resize",function(){setTimeout(room,60)});
    dd.addEventListener("pointerdown",function(e){e.preventDefault()});
    fld.addEventListener("focus",fill);fld.addEventListener("input",fill);fld.addEventListener("click",fill);
    fld.addEventListener("blur",function(){setTimeout(hide,120)});
@@ -136,7 +143,10 @@
   var r=h.getBoundingClientRect(),c=getComputedStyle(h);if(t.getBoundingClientRect().right>r.right-parseFloat(c.paddingRight)+.5)h.classList.add("apx-nt")})}
  function off(){if(!ON)return;if(cur)shut();ON=false;
   ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3"].concat(HL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
+ /* a keyboard makes the screen short for a moment (Android): that is not a new phone, so nothing is measured while a field has the caret */
+ function typing(){var a=D.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
  function fit(){clearTimeout(fitT);fitT=setTimeout(function(){
+  if(typing())return;
   if(!matchMedia("(max-width:640px)").matches){off();return}
   var size=innerWidth+"x"+innerHeight;if(nofit&&nofit!==size)nofit="";   /* a size that could not fit is not tried again */
   if(nofit){off();return}
@@ -145,7 +155,7 @@
   if(cur)return;   /* a window is open: the fit runs when it closes */
   if(!(houseFit()&&boothFit())){nofit=size;off()}},40)}
  addEventListener("resize",function(){if(!mine)fit()});addEventListener("load",fit);addEventListener("pageshow",fit);
- D.addEventListener("visibilitychange",function(){if(!D.hidden)fit()});
+ D.addEventListener("visibilitychange",function(){if(!D.hidden)fit()});D.addEventListener("focusout",function(){setTimeout(fit,300)});
  if(D.fonts&&D.fonts.ready)D.fonts.ready.then(fit);
  var reelHost=D.getElementById("h-reelm");if(reelHost)new MutationObserver(fit).observe(reelHost,{childList:true});
  fit();

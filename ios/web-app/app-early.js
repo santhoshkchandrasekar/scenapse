@@ -18,7 +18,9 @@
   if (!T.CapacitorWebFetch) return;   // only where the app has replaced fetch
   try {
     window.fetch = function (input, init) {
-      // an address written relative to this page stays relative to this page
+      // an address written relative to this page stays relative to this page, and reaches the top page as plain
+      // text (its own URL type is not this page's). What these pages send is text, which crosses as it is.
+      if (input && typeof input === "object" && typeof input.href === "string") input = input.href;
       if (typeof input === "string") { try { input = new URL(input, document.baseURI).href; } catch (e) {} }
       return T.fetch(input, init);
     };

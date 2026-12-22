@@ -62,8 +62,9 @@
   }
 
   /* ---- the phone's Back button (the Android app asks window.ScenapseBack before it leaves, APP-26) ----
-     Something open on this page closes first: a window of the split screens, then any sheet, menu or dialog
-     (each already closes on Escape). True means Back was used up here. */
+     What is open on this page closes first, the topmost thing first: the suggestions under the ask box, then any
+     sheet, menu or dialog (each already closes on Escape), then a window of the split screens. True means Back
+     was used up here. */
   function shown(e) { try { var r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < W.innerHeight && c.visibility !== "hidden" && c.display !== "none" && +c.opacity !== 0; } catch (x) { return false; } }
   function overlay() {
     if (/(^|\s)(ap-mix|ap-call|ap-wire-on)(\s|$)/.test(R.className)) return true;
@@ -72,9 +73,10 @@
     for (var i = 0; i < n.length; i++) if (!n[i].hidden && shown(n[i])) return true;
     return false;
   }
+  W.__scOverlay = overlay;
   function closeOwn() {
-    try { if (W.__apxBack && W.__apxBack()) return true; } catch (e) { }
-    if (!overlay()) return false;
+    try { if (W.__apxBack && W.__apxBack(true)) return true; } catch (e) { }
+    if (!overlay()) { try { return !!(W.__apxBack && W.__apxBack()); } catch (e) { return false; } }
     var t = D.activeElement && D.activeElement !== D.body ? D.activeElement : D.body;
     ["keydown", "keyup"].forEach(function (tp) { try { t.dispatchEvent(new KeyboardEvent(tp, { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true })); } catch (e) { } });
     return true;

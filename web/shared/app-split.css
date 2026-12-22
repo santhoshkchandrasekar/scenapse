@@ -1,7 +1,7 @@
 /* Phone apps: the House and the Booth as fixed split screens (APP-25).
    Nothing scrolls as a page. Each part shows a small view of itself and opens in a window of its own.
    Every rule sits under html.ap.apx, which shared/app-split.js sets; without it this file does nothing. */
-html.ap.apx{--apx-bot:84px;--apx-bg:#130102}
+html.ap.apx{--apx-bg:#130102}
 html.ap.apx.lights{--apx-bg:#F5DDD2}
 html.ap.apx,html.ap.apx body{overflow:hidden!important;height:100%!important}
 html.ap.apx .view:not([hidden]){position:fixed!important;left:0;right:0;top:0;bottom:var(--apx-bot);display:grid!important;gap:0;margin:0!important;overflow:hidden}
@@ -9,7 +9,6 @@ html.ap.apx .sc-h .sc-tag{display:none!important}
 html.ap.apx .apx-back{display:none}
 
 /* ---------- House: Splices is the player card you already know, cropped to its heart ---------- */
-html.ap.apx #house:not([hidden]){grid-template-rows:minmax(0,1fr) clamp(236px,34vh,292px)}
 html.ap.apx:not(.apx-w-splice) #splices{min-height:0!important;height:auto!important;overflow:hidden!important;padding-bottom:0!important;margin:0!important;display:flex!important;flex-direction:column}
 html.ap.apx:not(.apx-w-splice) #splices>.sc-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
 html.ap.apx:not(.apx-w-splice) #splices .h-couchbox,html.ap.apx:not(.apx-w-splice) #splices .h-floor{display:none!important}
@@ -17,7 +16,7 @@ html.ap.apx:not(.apx-w-splice) #h-deck{flex:1;min-height:0!important;display:fle
 html.ap.apx:not(.apx-w-splice) #h-rack{flex:none}
 html.ap.apx:not(.apx-w-splice) #h-screen{flex:1;min-height:0!important;height:auto!important;overflow:hidden!important;margin-bottom:10px!important;cursor:pointer;gap:6px!important;padding-bottom:14px!important}
 html.ap.apx:not(.apx-w-splice) #h-screen .sc-seg,html.ap.apx:not(.apx-w-splice) #h-wind,html.ap.apx:not(.apx-w-splice) #h-chips,html.ap.apx:not(.apx-w-splice) #h-detail,html.ap.apx:not(.apx-w-splice) #h-wfoot,html.ap.apx:not(.apx-w-splice) #h-screen .h-ctl>a,html.ap.apx:not(.apx-w-splice) #h-open,html.ap.apx:not(.apx-w-splice) #h-crit{display:none!important}
-html.ap.apx:not(.apx-w-splice) #h-screen .h-top{flex:none;row-gap:4px!important;min-height:0!important;height:auto!important}
+html.ap.apx:not(.apx-w-splice) #h-screen .h-top{flex:none;min-height:0!important;height:auto!important}
 html.ap.apx:not(.apx-w-splice) #h-screen .h-reel{flex:1 1 0;min-height:0!important;margin:0!important;display:flex;align-items:center;justify-content:center}
 html.ap.apx:not(.apx-w-splice) #h-screen .h-reel .h-reelm{height:100%;width:100%;display:flex;align-items:center;justify-content:center}
 html.ap.apx:not(.apx-w-splice) #h-screen .h-reel svg{max-height:100%;width:auto!important;max-width:100%;height:100%!important}
@@ -43,9 +42,8 @@ html.ap.apx:not(.apx-w-world) #h-wvl .h-wv-x{display:none!important}
 
 /* ---------- a window: the full view over everything, with a way back ---------- */
 html.ap.apx.apx-w-splice #splices,html.ap.apx.apx-w-world #worlds-view,html.ap.apx.apx-w-ask #b-stage{position:fixed!important;inset:0!important;z-index:2147482000;overflow-y:auto!important;animation:apx-in .3s cubic-bezier(.2,.9,.2,1);background-color:var(--apx-bg)!important}
-html.ap.apx.apx-w-world #worlds-view{padding-top:76px!important}
 @keyframes apx-in{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
-html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{display:flex;position:fixed;left:16px;top:16px;z-index:2147482001;height:44px;padding:0 18px 0 12px;border:0;border-radius:22px;align-items:center;gap:6px;font:600 15px "Instrument Sans",system-ui,sans-serif;background:#F3E3E0;color:#2A0A10;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{display:flex;position:fixed;z-index:2147482001;border:0;align-items:center;font:600 15px "Instrument Sans",system-ui,sans-serif}
 html.ap.apx.lights .apx-back{background:#7A1422!important;color:#F7EDE9!important}
 html.ap.apx.apx-w-splice #house,html.ap.apx.apx-w-world #house,html.ap.apx.apx-w-ask #booth,html.ap.apx.apx-w-ask .apx-hero{overflow:visible!important}
 html.ap.apx.apx-w-splice #appbar,html.ap.apx.apx-w-world #appbar,html.ap.apx.apx-w-ask #appbar{visibility:hidden}
@@ -56,7 +54,6 @@ html.ap.apx .view:not([hidden]){grid-template-columns:minmax(0,1fr)}
 html.ap.apx .view>*,html.ap.apx .apx-hero>*,html.ap.apx .apx-two>*,html.ap.apx #splices>.sc-wrap,html.ap.apx #worlds-view>.sc-wrap,html.ap.apx #h-deck,html.ap.apx #h-deck>*{min-width:0!important;max-width:100%}
 html.ap.apx:not(.apx-w-splice) #h-deck>*{width:auto;align-self:stretch}
 html.ap.apx.apx-w-splice #splices .h-couchbox,html.ap.apx.apx-w-splice #splices .h-floor{display:none!important}
-html.ap.apx #house:not([hidden]){grid-template-rows:minmax(0,1fr) clamp(224px,31vh,266px)}
 html.ap.apx:not(.apx-w-splice) #h-screen .h-reel{overflow:hidden}
 html.ap.apx:not(.apx-w-splice) #h-insight{margin-top:6px!important}
 
@@ -69,15 +66,13 @@ html.ap.apx:not(.apx-w-splice) #h-screen .h-reel{padding:4px 0!important;box-siz
 html.ap.apx:not(.apx-w-splice) #h-screen #h-reelm{height:100%!important;width:100%!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-reelm svg{height:100%!important;width:auto!important;max-width:100%!important;margin:0 auto!important;display:block!important;transform:none!important}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-strip,html.ap.apx:not(.apx-w-splice) #h-screen #w-lock{display:none!important}
-html.ap.apx #house:not([hidden]){grid-template-rows:minmax(0,1fr) clamp(216px,29.5vh,250px)}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-reelm,html.ap.apx:not(.apx-w-splice) #h-screen #h-reelm svg{min-height:0!important;max-height:100%!important}
 html.ap.apx:not(.apx-w-splice) #h-screen .h-reel{margin-top:6px!important}
-html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{position:absolute!important;right:14px;top:66px;margin:0!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{right:14px}
 html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{top:22px}
 html.ap.apx:not(.apx-w-splice) #h-screen::after{display:none!important}
 /* windows: the way back sits in the title row, no row of its own */
-html.ap.apx.apx-w-splice #splices,html.ap.apx.apx-w-world #worlds-view,html.ap.apx.apx-w-ask #booth .apx-hero #b-stage.sc-stage{padding-top:14px!important}
-html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{left:14px;top:18px;width:40px;height:40px;padding:0;justify-content:center;font-size:0;gap:0;border-radius:50%;box-shadow:none;background:rgba(243,227,224,.14);color:#F3E3E0}
+html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{left:14px;width:40px;height:40px;padding:0;justify-content:center;font-size:0;gap:0;border-radius:50%;box-shadow:none;background:rgba(243,227,224,.14);color:#F3E3E0}
 html.ap.apx.lights.apx-w-splice #splices .apx-back,html.ap.apx.lights.apx-w-world #worlds-view .apx-back,html.ap.apx.lights.apx-w-ask #b-stage .apx-back{background:rgba(122,20,34,.1)!important;color:#7A1422!important}
 html.ap.apx .apx-back svg{width:18px;height:18px}
 html.ap.apx.apx-w-splice #splices .sc-wrap>h1.sc-h,html.ap.apx.apx-w-world #h-wv-t,html.ap.apx.apx-w-ask #b-ask-t{margin-left:50px!important;min-height:48px!important;display:flex!important;align-items:center!important}
@@ -118,14 +113,11 @@ html.ap.apx.apx-ddon #ap-saved,html.ap.apx.apx-ddon .apx-two,html.ap.apx.apx-ddo
 html.ap.apx #booth #ap-saved{padding:20px 0 0!important;margin:0!important}
 html.ap.apx #booth #ap-saved h2.sc-h{font-size:17px!important;height:auto!important;min-height:0!important;margin:0 0 10px!important}
 html.ap.apx #booth #ap-saved h2.sc-h small{font-size:13px!important}
-html.ap.apx #booth #ap-saved .ap-crow{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px!important;overflow:hidden!important;margin:0!important;padding:0!important}
+html.ap.apx #booth #ap-saved .ap-crow{display:grid!important;gap:10px!important;overflow:hidden!important;margin:0!important;padding:0!important}
 html.ap.apx #booth #ap-saved .ap-crit{width:auto!important;min-width:0;padding:14px!important;gap:6px!important;background:var(--apx-c)!important;box-shadow:none!important;border-radius:20px!important}
-html.ap.apx #booth #ap-saved .ap-crit:nth-child(n+3){display:none!important}
 html.ap.apx #booth #ap-saved .ap-crit .ap-ct{display:none!important}
 html.ap.apx #booth #ap-saved .ap-crit blockquote{font-size:15px!important;line-height:1.25!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
 html.ap.apx #booth #ap-saved .ap-crit p{font-size:13px!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
-html.ap.apx #booth #ap-saved .ap-crit .ap-rm{display:none!important}
-html.ap.apx #booth #ap-saved .ap-crit .ap-cf{margin-top:4px!important}
 /* Mixtapes and Before you watch: one switch, then the things themselves on the ground */
 html.ap.apx .apx-two{min-height:0;display:flex;flex-direction:column;padding:24px 0 0;overflow:hidden}
 html.ap.apx .apx-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 var(--ap-m,16px) 16px;padding:4px;border-radius:14px;background:var(--apx-c)}
@@ -145,15 +137,13 @@ html.ap.apx .apx-two #b-shelf{grid-auto-columns:calc((100% - 16px)/2)!important}
 html.ap.apx .apx-two #b-prog{grid-auto-columns:calc((100% - 32px)/3)!important}
 html.ap.apx .apx-two #b-shelf li,html.ap.apx .apx-two #b-prog li{width:auto!important;min-width:0;max-width:none!important;justify-self:stretch!important;grid-column:auto!important;grid-row:auto!important;scroll-snap-align:start}
 html.ap.apx .apx-two #b-shelf li *{max-width:none}
-html.ap.apx .apx-two #b-shelf li>.b-cs{width:260px!important;max-width:none!important;zoom:.6577}
+html.ap.apx .apx-two #b-shelf li>.b-cs{width:260px!important;max-width:none!important}
 html.ap.apx .apx-two #b-shelf li>.b-cs>:not(.b-cbox){zoom:1.36}
 html.ap.apx .apx-two #b-prog .b-pof{font-size:14px!important;margin-top:8px!important}
 html.ap.apx .apx-two #b-prog .b-pom{font-size:12px!important;margin-top:2px!important}
 html.ap.apx #booth .apx-hero #b-stage.sc-stage{z-index:4!important}
 html.ap.apx #booth #ap-saved{position:relative;z-index:1}
 html.ap.apx .apx-two #b-mixtapes,html.ap.apx .apx-two #b-call{padding:0!important;margin:0!important}
-html.ap.apx .apx-two{padding-top:22px}
-html.ap.apx .apx-tabs{margin-bottom:14px}
 html.ap.apx #booth #b-src.sc-seg,html.ap.apx.lights #booth #b-src.sc-seg{background:var(--apx-c)!important;box-shadow:none!important}
 html.ap.apx #booth #b-src.sc-seg button[aria-pressed=true],html.ap.apx.lights #booth #b-src.sc-seg button[aria-pressed=true]{background:var(--apx-v)!important;color:var(--apx-vt)!important;box-shadow:none!important}
 html.ap.apx #booth #b-src.sc-seg button[aria-pressed=true] *,html.ap.apx.lights #booth #b-src.sc-seg button[aria-pressed=true] *{color:var(--apx-vt)!important;stroke:currentColor}
@@ -164,7 +154,6 @@ html.ap.apx:not(.apx-w-ask) #booth .apx-hero #b-stage.sc-stage{background:none!i
 html.ap.apx #booth #b-ans{background:var(--apx-c)!important}
 /* the lifted cassette keeps its top */
 html.ap.apx .apx-tabs{margin-bottom:2px}
-html.ap.apx .apx-two #b-shelf,html.ap.apx .apx-two #b-prog{padding-top:14px!important}
 
 /* the switch is a compact control on the left with a count on the right, so it never reads as two column headers */
 html.ap.apx .apx-th{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 var(--ap-m,16px) 2px}
@@ -176,8 +165,6 @@ html.ap.apx .apx-cnt{flex:none;font:600 13px/1 "Instrument Sans",system-ui,sans-
 /* no Rack / Splices / World switch; the box stands alone under the title */
 html.ap.apx #booth #b-src{display:none!important}
 html.ap.apx:not(.apx-w-ask) #booth #b-ask-t{margin-bottom:10px!important}
-html.ap.apx #booth #ap-saved{padding-top:26px!important}
-html.ap.apx .apx-two{padding-top:28px}
 
 /* saved answers: every one is reachable, two whole cards at a time, and each can still be removed */
 html.ap.apx #booth #ap-saved .ap-crow{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/2);overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -240,3 +227,7 @@ html.ap.apx .sc-h.apx-nt .sc-tag{display:none!important}
 /* the film row of a saved card sits on the card's floor, so the two rows are level whatever is above them */
 html.ap.apx #booth #ap-saved .ap-crit .ap-cf{margin-top:auto!important;padding-top:4px}
 html.ap.apx #b-ask-t,html.ap.apx #splices .sc-wrap>h1.sc-h,html.ap.apx #h-wv-t{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+/* while the suggestions are open the tab bar steps aside (on Android it would ride up on the keyboard and cover them) */
+html.ap.apx .apx-dd{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html.ap.apx .apx-dd::-webkit-scrollbar{display:none}
+html.ap.apx.apx-ddon .sc-tabs,html.ap.apx.apx-ddon .sc-more{visibility:hidden}
