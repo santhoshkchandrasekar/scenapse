@@ -1,5 +1,6 @@
 /* Scenapse: the bin. A Viewer can delete a cassette of their own from the Rack, and leave a Splice from the House.
-   Samples never get one: the key shows only for a Watch that came from the server (ids "lw<number>").
+   The key shows for a Watch that came from the server (ids "lw<number>") and for a sample Watch the Viewer recorded
+   in this browser (shared/watches.js), which is erased here alone. The films the Rack is dressed with never get one.
    Loaded by room.html and house.html after shared/live.js. It looks for the page's own parts, never for the page name. */
 (function (W) {
 "use strict";
@@ -49,6 +50,8 @@ function fresh(stale) {
  read().then(go, go);
 }
 function rec(id) { var l = L(); try { return l && l.rec && /^lw\d+$/.test(id || "") ? l.rec(id) : null; } catch (e) { return null; } }
+/* a sample Watch recorded in this browser and shown in this Viewer's Rack: it lives in this browser's store only */
+function own(id) { var ws = W.ScenapseWatches; try { return ws && id && !/^lw\d+$/.test(id) ? ws.get(id) : null; } catch (e) { return null; } }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
 /* ---------- the question ---------- */
@@ -93,7 +96,7 @@ function key(label) {
 /* ---------- the Room: delete the cassette on the deck ---------- */
 function room(acts) {
  var open = D.getElementById("dkopen"), b = null;
- function cur() { var f = W.__dkFilm, r = f && rec(f.id); return r && r.live && !r.live.open ? r : null; }
+ function cur() { var f = W.__dkFilm, r = f && rec(f.id); return r && r.live && !r.live.open ? r : (f && own(f.id)) || null; }
  function sync() {
   var r = cur();
   if (!b) {
@@ -104,6 +107,13 @@ function room(acts) {
    b.addEventListener("click", function (e) {
     e.preventDefault(); e.stopPropagation();
     var r = cur(); if (!r) return;
+    /* a sample Watch was never on the server: it is taken out of this browser's store, and nothing is asked of the server */
+    if (!r.live) return ask({
+     title: "Delete this cassette?",
+     text: r.t + (r.date ? ", watched " + r.date : "") + ". A sample Watch, kept on this device only. Its Reel and your Introspect go for good.",
+     no: "Keep it", yes: "Delete", doing: "Deleting", run: function () { W.ScenapseWatches.remove(r.id); if (own(r.id)) throw new Error("kept"); },
+     done: function () { location.reload(); }
+    });
     var del = function () { return L().api("/api/watches/" + r.live.watch, { method: "DELETE" }); }, what = r.t + (r.date ? ", watched " + r.date : "") + ". ";
     /* a cassette that is on a Splice can leave the Rack alone (nothing erased, the Splice untouched) or go everywhere */
     if (r.kind === "splice" && r.live.splice) ask({
@@ -177,9 +187,9 @@ function house(ctl) {
 }
 
 function start() {
- var l = L(); if (!l || !l.signed) return;
+ var l = L(); if (!l) return;
  var acts = D.querySelector("#rdeck .dk-acts"), ctl = D.querySelector(".h-ctl");
- var go = function () { if (acts) room(acts); if (ctl && D.getElementById("h-open")) house(ctl); };
+ var go = function () { if (acts) room(acts); if (l.signed && ctl && D.getElementById("h-open")) house(ctl); };
  if (l.ready) l.ready(go); else go();
 }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
