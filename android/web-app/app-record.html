@@ -85,7 +85,8 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 #vDone:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #vDone>*{position:relative}
 .top{position:relative;z-index:1}
-#vDone .bg{position:fixed;inset:0;background:linear-gradient(180deg,var(--tint,#3A0A12),#130102 62%)}
+#vDone .bg{position:fixed;inset:0;background:var(--tint,#3A0A12) center top/cover no-repeat}
+#vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.72) 0%,rgba(19,1,2,.62) 45%,rgba(19,1,2,.9) 66%,#130102 84%)}
 #vDone .cas{flex:1 1 auto;min-height:240px;margin:0 -24px 8px;position:relative;touch-action:none}
 #vDone .cas.wait{display:grid;place-items:center}
 #vDone .cas.wait::before{content:"";width:62%;aspect-ratio:100.4/63.8;border-radius:14px;background:var(--shell,#7A1422);opacity:.5}
@@ -336,19 +337,33 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     if (CAS) { try { CAS.dispose(); } catch (e) {} CAS = null; }
     host.innerHTML = ""; host.classList.add("wait"); sec.style.removeProperty("--tint"); sec.style.removeProperty("--shell");
     await need("shared/palette.js", function () { return !!window.ScenapsePalette; });
+    var bg = $("eTape"), pu = pick(POSTERS, L.title) || (/^https:\/\/image\.tmdb\.org\/t\/p\//.test(L.poster || "") ? L.poster.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") : "");
+    bg.style.backgroundImage = "";
+    if (pu) { var im = new Image(); im.onload = function () { if (run === casRun) bg.style.backgroundImage = "url(" + pu + ")"; }; im.src = pu; }
     var col = await posterColours(L.title, L.poster);
     if (col) { sec.style.setProperty("--tint", col[0]); sec.style.setProperty("--shell", col[1]); }
     var ok = await need("shared/cassette3d.js", function () { return !!window.Scenapse3D; }) ||
              await need("shared/cassette3d-stub.js", function () { return !!window.Scenapse3D; });
     if (!ok || run !== casRun || $("vDone").hidden) return;      // no engine: the plain shell shape stays
     var id = pick(IDS, L.title) || "filmx", t = L.title || "Your Watch";
-    var o = { film: id, shell: col ? col[1] : "#7A1422", shellOn: "#F3E3E0", blend: col, lights: false, face: "rest", interactive: true,
+    var o = { film: id, shell: col ? col[1] : "#7A1422", shellOn: "#F3E3E0", blend: col, lights: false, face: "a", interactive: true,
       fallback: "img/fb/" + id + "-off.webp", fallbackOn: "img/fb/" + id + "-on.webp",
       label: { title: t, top: { text: [t, new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })].join(" · ").toUpperCase() },
         a: { side: "A", name: "INTROSPECT", line: "Your words, after the film" }, b: { side: "B", name: "RETROSPECT", line: "Your REelVIEW" },
         bottom: { text: L.splice ? "EXPLORE · SPLICE · WORLD" : "EXPLORE · WORLD" } } };
     try { if (navigator.deviceMemory && navigator.deviceMemory <= 4) o.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5); } catch (e) {}
     try { host.classList.remove("wait"); CAS = Scenapse3D.cassette(host, o); } catch (e) { host.innerHTML = ""; host.classList.add("wait"); }
+    // the window holds the tape as it stands now: wound on the left reel, nothing read from it yet. The viewer's own Reel
+    // is drawn on the cassette page once there is one; this page never shows a sample body line as if it were theirs.
+    if (CAS && CAS.slot) try {
+      var d = "", i, th, r, N = 360, TP = Math.PI * 2;
+      for (i = 0; i <= N; i++) { th = 3 * TP * i / N; r = 50 + 49 * th / TP; d += (i ? "L" : "M") + (250 + r * Math.cos(th - Math.PI / 2)).toFixed(1) + " " + (250 + r * Math.sin(th - Math.PI / 2)).toFixed(1); }
+      var hub = function (x) { return '<circle cx="' + x + '" cy="250" r="50" fill="#FFB08E" fill-opacity=".1" stroke="#FFB08E" stroke-opacity=".55" stroke-width="2"/><circle cx="' + x + '" cy="250" r="22" fill="#1A0709" stroke="#FFB08E" stroke-opacity=".4" stroke-width="2"/>'; };
+      CAS.slot.innerHTML = '<svg viewBox="0 0 1060 500" width="1060" height="500" style="display:block" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#FFB08E" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M250 53L810 300" fill="none" stroke="#FFB08E" stroke-opacity=".6" stroke-width="2"/>' + hub(250) + hub(810) + "</svg>";
+      CAS.slot.style.opacity = "1";
+      if (CAS.refreshBack) CAS.refreshBack();
+    } catch (e) {}
   }
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
