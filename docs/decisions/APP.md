@@ -164,6 +164,25 @@ Violet and ice are out (off theme). The House build used red #E0485A (paper #B01
 - Rejected: the bin deleting my Watch from the Splice entirely; the host ending a Splice for everyone.
 - `OPEN` No "put back in my Rack" control yet. The dialogs must become a title plus one short line per option.
 
+### APP-30 · A seat by scan or link, one code from booking to the night `TAKEN` · 2026-12-22 · Santhosh
+His words: "we should also give a QR code option to share. And so the host can bypass this step as some users may take time to accept their Splice request. So the host can share the QR and press Book. This booking will show avatars in it when the users join." May a person with no account sign up from the QR and land in the seat? "Yes." After the audit of 2026-12-22: "The two codes is bad...we need to fix that too."
+- WHO keeps "Give a seat by ViewerName" and gains one row, "Share a QR". The sheet shows the code as a QR and has "Send the link" for a friend who is not in the room. Booking never waited for answers; now it does not wait for names either.
+- One code a Splice (`backend/invite_api.py`, six letters, `/s/CODE`). It is made before Book, moves onto the booking, and works until the film's planned end, so a friend who is late still gets in. With [APP-29](APP.md) the seat it gives is the hand-off on the night: no second code.
+- The friend's page (`web/seat.html`) is public and says little: the film, the time, where, the host's ViewerName and letter, seats open. Signed in: "Take the seat" or "Not this time". No account: "Join and take the seat" (one form, then the seat; taste, gadgets and history wait in the Room) or "I have an account". This replaces "Only for users on Scenapse for now" ([APP-20](APP.md)) for the code only; a seat by name still needs a ViewerName.
+- Taking a seat by code agrees to share the Reel with the Splice, said on the page, and stamps `plan_seats.consent_ms`.
+- The ticket shows the seats filling: the host, in, invited as a dotted ring, open. The host taps a seat to take it back. A viewer taken out cannot come back with the same code; "New code" ends the old one.
+- Five seats with the host, first come first seated, no approval step.
+- A seat by name for a Watch that starts within three hours also sends one email, to a confirmed address, while "A seat kept for you" is on ([APP-21](APP.md)): nothing else reaches a closed app. When the Watch starts within thirty minutes the QR row reads "Starting soon: this reaches them first". ([BE-16](BE.md))
+- Rejected: the host approving each scan (the reason for the QR is not waiting). Rejected: a code that dies at the start time (a late friend is locked out). Rejected: a code per friend (nothing to hold up to a room).
+- Open, his call: is a booked Splice for people in the same room only? A friend with an iPhone can take a seat today and has no public app to record with.
+
+### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
+His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
+- One wide row, "Notifications", above the gadget tiles in Your things, with a red count; a red dot on the Room tab while anything is new (`web/shared/hub.js`).
+- It opens a list, New then Earlier: a seat kept for you (answered in place, "Take the seat" or "Not this time"), who took or passed a seat of yours, a Watch that is due, an Introspect that waits, a REelVIEW or a Splice that is ready. The key in its corner opens the Notifications page ([APP-21](APP.md)).
+- It lists what happened whether or not a kind's switch is on: the switches decide what may tap you, the list is read only when opened ([CPT-10](CPT.md)). Fourteen days.
+- Opening it is what marks things seen. An invite left alone stays answerable until the film ends.
+
 ### APP-29 · One route for WIRE up `TAKEN` · 2026-12-22 · Santhosh
 His words: pressing WIRE up on the cassettes under I want to watch "takes to different screens and different routes and behaves differently". "If Im starting a movie from the app or website, it should first detect the extension, and then detect if the movie is loaded in the browser, and then extension carries the tasks with the phone saying 'Follow the instructions on the extension', and everything else remain the same."
 - Before: the website cassette opened a Watch window that only played a sample, some links opened an older "Who is watching?" box, and the phone went to its own recording page. None of them looked for the extension or the film.

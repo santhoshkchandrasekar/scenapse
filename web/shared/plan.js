@@ -459,7 +459,8 @@ function film(f, from, plan) {
   var h = head("Who\u2019s watching?", "") + '<div class="sw-opts">' +
    opt('data-mode="single"', DR.mode === "single", "one", "Single", "Just me") +
    opt('data-mode="splice"', DR.mode === "splice", "who", "Splice", "Up to five seats") + "</div>";
-  if (DR.mode === "splice") h += '<div class="sw-sp"><ul class="sw-seats"></ul><label class="sw-k" for="sw-vn">Give a seat by ViewerName</label><div class="sw-field2"><span>' + sv("find", 18) + '</span><input id="sw-vn" class="sw-vn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ViewerName"></div><div class="sw-hits"></div><p class="sw-say2" role="status"></p><p class="sw-hint">' + sv("lock", 14) + "Only viewers on Scenapse</p></div>";
+  if (DR.mode === "splice") h += '<div class="sw-sp"><ul class="sw-seats"></ul><label class="sw-k" for="sw-vn">Give a seat by ViewerName</label><div class="sw-field2"><span>' + sv("find", 18) + '</span><input id="sw-vn" class="sw-vn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ViewerName"></div><div class="sw-hits"></div><p class="sw-say2" role="status"></p>' +
+   '<span class="sw-k">Or let friends scan in</span><button type="button" class="sw-qr" data-qr><i>' + QRI + '</i><span><b>Share a QR</b><small>' + (soon() ? "Starting soon: this reaches them first" : "Book now, seats fill later") + "</small></span>" + sv("rt") + "</button></div>";
   return h;
  }
  function remChips() {
@@ -581,6 +582,16 @@ function film(f, from, plan) {
   find.addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = hits.querySelector("button"); if (b) { e.preventDefault(); b.click(); } } });
  }
 
+ /* ---- the Splice's own code: one QR and one link, shown before the Watch is booked or after (shared with the ticket) ---- */
+ function soon() { return at() - now() < 30 * 60000; }
+ pane.addEventListener("click", function (e) {
+  if (!e.target.closest("[data-qr]")) return;
+  var open = 4 - held().length;
+  if (plan && plan.code) { qrSheet({ title: f.title, at_ms: at(), open: open, code: plan.code, url: plan.join_url, plan: plan, fresh: function (np) { plan = np; upsert(np); } }); return; }
+  if (DR.code) { qrSheet({ title: f.title, at_ms: at(), open: open, code: DR.code, url: DR.codeUrl, draft: true }); return; }
+  LV.api("/api/plan-codes", { json: {} }).then(function (d) { DR.code = d.code; DR.codeUrl = d.join_url; qrSheet({ title: f.title, at_ms: at(), open: open, code: d.code, url: d.join_url, draft: true }); }, function (er) { told((er && er.message) || "The QR could not be made. Try again.", true); });
+ });
+
  /* ---- one listener for every pick in the pane ---- */
  var STEP = { min: 5, hr: 1, day: 1 }, MAXN = { min: 55, hr: 23, day: 14 }, MIN = { min: 1, hr: 60, day: 1440 };
  pane.addEventListener("click", function (e) {
@@ -643,6 +654,7 @@ function film(f, from, plan) {
    body.title = f.title; body.year = f.year || null; body.film_ref = f.ref || null; body.poster = f.poster || null; body.wide = f.wide || null; body.runtime_s = f.runtime_s || null;
    if (DR.reminds.length) body.remind_mins = DR.reminds.slice(); else body.remind_off = true;
    body.invite = DR.mode === "splice" ? held().map(function (s) { return s.viewer_name; }) : [];
+   if (DR.mode === "splice" && DR.code) body.code = DR.code;
    call = LV.api("/api/plans", { json: body });
   }
   call.then(function (d) {
@@ -659,6 +671,92 @@ function film(f, from, plan) {
  draw(); requestAnimationFrame(function () { box.classList.add("in"); drawChain(); });
  W.addEventListener("resize", function rz() { if (!WIN || WIN.box !== box) { W.removeEventListener("resize", rz); return; } drawChain(); });
  setTimeout(function () { try { (pane.querySelector(".sw-h3") || q(".sw-close")).focus({ preventScroll: true }); } catch (e) {} }, 30);
+}
+
+/* ---------- seats by code: the QR sheet and the seat sheet (invite_api.py, APP-30) ---------- */
+var QRI = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="4.5" height="4.5" rx=".8"/><rect x="9.5" y="2" width="4.5" height="4.5" rx=".8"/><rect x="2" y="9.5" width="4.5" height="4.5" rx=".8"/><path d="M9.5 9.5h2v2h-2zM13 13h1v1h-1zM13 9.5h1M9.5 13.5v.5"/></svg>';
+/* who sits where on a ticket: the host, each seat as its letter, then every open seat; the host can tap a seat */
+function tks(p, say) {
+ var host = p.my_state === "host", who = p.seats.filter(function (s) { return host || s.state === "in" || s.me; });
+ var h = '<b class="h" title="' + esc(p.host.viewer_name) + '">' + esc(p.host.letter) + "</b>" + who.map(function (s) {
+  return '<b class="' + s.state + '" title="' + esc(s.viewer_name) + '"' + (host && s.state !== "out" ? ' data-vn="' + esc(s.viewer_name) + '" role="button" tabindex="0" aria-label="' + esc(s.viewer_name) + (s.state === "in" ? ", in" : ", invited") + '. Open this seat"' : "") + ">" + esc(s.letter) + "</b>"; }).join("");
+ if (host) {
+  var held = p.seats.filter(function (s) { return s.state !== "out"; }), inN = held.filter(function (s) { return s.state === "in"; }).length, open = Math.max(0, 4 - held.length), parts = [];
+  for (var i = 0; i < open; i++) h += '<b class="open" aria-hidden="true"></b>';
+  if (inN) parts.push(inN + " in"); if (held.length - inN) parts.push((held.length - inN) + " invited"); if (open) parts.push(open + " open");
+  say = parts.join(" \u00b7 ");
+ }
+ return h + "<span>" + esc(say || "") + "</span>";
+}
+var SH = null;
+function sheet(label, html) {
+ if (SH) SH.close();
+ var sc = el("div", "sw-shs"), box = el("div", "sw-sh", '<i class="sw-shh" aria-hidden="true"></i>' + html), last = D.activeElement;
+ box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", label);
+ function close() { if (SH !== me1) return; SH = null; D.removeEventListener("keydown", key, true); sc.remove(); box.remove(); try { if (last && last.isConnected) last.focus({ preventScroll: true }); } catch (e) {} }
+ function key(e) {
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+  if (e.key !== "Tab") return;
+  var fs = [].filter.call(box.querySelectorAll("button,a[href]"), function (x) { return !x.disabled; }); if (!fs.length) return;
+  e.stopPropagation();
+  if (!box.contains(D.activeElement)) { e.preventDefault(); fs[0].focus(); }
+  else if (e.shiftKey && D.activeElement === fs[0]) { e.preventDefault(); fs[fs.length - 1].focus(); }
+  else if (!e.shiftKey && D.activeElement === fs[fs.length - 1]) { e.preventDefault(); fs[0].focus(); }
+ }
+ var me1 = SH = { box: box, close: close };
+ sc.addEventListener("click", close); D.addEventListener("keydown", key, true);
+ D.body.appendChild(sc); D.body.appendChild(box); printed(box);
+ requestAnimationFrame(function () { sc.classList.add("in"); box.classList.add("in"); });
+ setTimeout(function () { var b = box.querySelector("button"); try { if (b) b.focus({ preventScroll: true }); } catch (e) {} }, 40);
+ return me1;
+}
+/* o: {title, at_ms, open, code, url, draft, plan, fresh(plan)} */
+function qrSheet(o) {
+ var s = sheet("The QR for this Watch",
+  '<h3>Scan to take a seat</h3><p class="sw-shm"></p><div class="sw-qrc"><img alt="QR code for this Watch" width="212" height="212"></div>' +
+  '<p class="sw-shc">' + sv("who", 16) + "<span></span></p>" +
+  '<div class="sw-shk"><button type="button" class="k1" data-send>Send the link</button>' + (o.plan ? '<button type="button" class="k2" data-new>New code</button>' : "") + "</div>" +
+  '<p class="sw-shn" role="status">' + (o.draft ? "Friends get in once you book" : "Works until the film ends") + '</p><button type="button" class="k3" data-done>Done</button>');
+ var q = function (x) { return s.box.querySelector(x); }, note = q(".sw-shn");
+ function draw() {
+  q(".sw-shm").textContent = o.title + " \u00b7 " + when(o.at_ms);
+  q("img").src = LV.server() + "/api/qr.svg?d=" + encodeURIComponent(o.url);
+  q(".sw-shc span").textContent = o.open > 0 ? o.open + (o.open === 1 ? " seat open" : " seats open") : "Every seat is taken";
+ }
+ draw();
+ q("[data-done]").addEventListener("click", s.close);
+ q("[data-send]").addEventListener("click", function () {
+  var text = "A seat for you: " + o.title + ", " + when(o.at_ms);
+  if (navigator.share) { navigator.share({ title: "Scenapse", text: text, url: o.url }).catch(function () {}); return; }
+  var done = function () { note.textContent = "Link copied"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.url).then(done, function () { note.textContent = o.url; }); else note.textContent = o.url;
+ });
+ var nw = q("[data-new]");
+ if (nw) nw.addEventListener("click", function () {
+  if (!nw.getAttribute("data-sure")) { nw.setAttribute("data-sure", "1"); nw.textContent = "End the old QR?"; return; }
+  nw.disabled = true;
+  LV.api("/api/plans/" + o.plan.id + "/code", { json: { fresh: true } }).then(function (d) {
+   o.plan = d.plan; o.code = d.plan.code; o.url = d.plan.join_url; nw.disabled = false; nw.removeAttribute("data-sure"); nw.textContent = "New code"; draw(); note.textContent = "New code. The old QR and link are off"; if (o.fresh) o.fresh(d.plan);
+  }, function (e) { nw.disabled = false; note.textContent = (e && e.message) || "That did not go through. Try again."; });
+ });
+}
+function seatSheet(p, seat, done) {
+ var how = seat.state === "in" ? (seat.via === "code" ? "In, by QR or link" : "In") : "Invited, not answered yet";
+ var s = sheet("The seat of " + seat.viewer_name,
+  '<div class="sw-shw"><b>' + esc(seat.letter) + "</b><span><strong>" + esc(seat.viewer_name) + "</strong><small>" + how + "</small></span></div>" +
+  '<button type="button" class="sw-shr" data-back>' + IC.xs + "<span><b>Take back the seat</b><small>" + (seat.via === "code" ? "The QR will not let them back in" : "The seat opens again") + "</small></span></button>" +
+  '<p class="sw-shn" role="status"></p><button type="button" class="k3" data-done>Close</button>');
+ s.box.querySelector("[data-done]").addEventListener("click", s.close);
+ s.box.querySelector("[data-back]").addEventListener("click", function () {
+  LV.api("/api/plans/" + p.id + "/seats/remove", { json: { viewer_name: seat.viewer_name } }).then(function (d) { s.close(); done(d.plan); }, function (e) { s.box.querySelector(".sw-shn").textContent = (e && e.message) || "That did not go through. Try again."; });
+ });
+}
+/* a seat taken from the QR or the link before signing in (seat.html keeps the code): taken on arrival, ticket up */
+function arrive() {
+ var c = ""; try { c = W.sessionStorage.getItem("scenapse-seat") || ""; W.sessionStorage.removeItem("scenapse-seat"); } catch (e) {}
+ if (!/^[A-Z]{6}$/.test(c)) return;
+ LV.api("/api/seat/" + c + "/take", { json: { remind_mins: myLeads() } }).then(function (d) { if (!d || !d.plan) return; upsert(d.plan); ticket(d.plan, null, { said: d.plan.my_state === "host" ? "" : "You are in" }); },
+  function (e) { var s = sheet("Your seat", "<h3>No seat this time</h3><p class=\"sw-shm\"></p><button type=\"button\" class=\"k3\" data-done>Close</button>"); s.box.querySelector(".sw-shm").textContent = (e && e.message) || "That code did not work."; s.box.querySelector("[data-done]").addEventListener("click", s.close); });
 }
 
 /* ---------- the ticket ---------- */
@@ -686,7 +784,7 @@ function ticket(p, from, o) {
  box.innerHTML =
   '<div class="sw-tk"><div class="sw-tkp"></div><div class="sw-tkt"><div class="sw-tkr"><span>Scenapse \u00b7 A Watch</span><span>' + (p.place_kind === "theatre" ? "Theatre" : "Streaming") + '</span></div><h2></h2>' +
   '<div class="sw-tkg"><div><span>Date</span><b>' + esc(dateOf(p.at_ms)) + '</b></div><div><span>Time</span><b>' + esc(clock(p.at_ms)) + '</b></div><div><span>Where</span><b class="sw-pl2"></b></div><div><span>Watch</span><b>' + (p.mode !== "splice" ? "Single" : asked1 ? "Splice" : "Splice, " + p.seat_count + (p.seat_count === 1 ? " seat" : " seats")) + '</b></div></div>' +
-  (p.mode === "splice" ? '<div class="sw-tks">' + who.map(function (s, i) { return '<b class="' + (i === 0 ? "h" : s.state) + '" title="' + esc(s.viewer_name) + '">' + esc(s.letter) + "</b>"; }).join("") + "<span>" + esc(seatsSay) + "</span></div>" : "") +
+  (p.mode === "splice" ? '<div class="sw-tks">' + tks(p, seatsSay) + "</div>" : "") +
   '<div class="sw-stub"></div></div><div class="sw-tkst"><span class="sw-adm">Admit ' + n + '</span><span class="sw-bars" aria-hidden="true">' + barcode(no + p.title) + '</span><span class="sw-no">No. ' + no + "</span></div>" +
   (o.fresh ? '<span class="sw-stamp" aria-hidden="true">Booked<br>' + esc(dateOf(p.at_ms).replace(/^\w+ /, "")) + "</span>" : "") + "</div>" +
   '<p class="sw-tkm" role="status"></p><div class="sw-tkb"></div>';
@@ -711,6 +809,29 @@ function ticket(p, from, o) {
  } else stub.appendChild(el("div", "", IC.bell + "<span>" + (myLeads().length ? "Taking it sets your " + (myLeads().length === 1 ? "reminder" : "reminders") : "Taking it sets no reminder") + "</span>"));
  /* taking a seat is the one agreement: on the night the friend's phone is let into the Splice with no code (plan_seats.consent_ms) */
  if (asked1 && p.mode === "splice") stub.appendChild(el("div", "", IC.tk + "<span>Taking it shares your Reel with this Splice</span>"));
+ if (host && p.mode === "splice" && p.code) {
+  var qr = el("div", "", QRI); qr.appendChild(btn("", "Show the QR", function () { qrSheet({ title: p.title, at_ms: p.at_ms, open: 4 - p.seats.filter(function (s) { return s.state !== "out"; }).length, code: p.code, url: p.join_url, plan: p, fresh: function (np) { p = np; upsert(np); } }); }));
+  stub.appendChild(qr);
+  /* the seats fill in while the ticket is open; a seat is tapped to take it back */
+  var seatTap = function () {
+   [].forEach.call(box.querySelectorAll(".sw-tks b[data-vn]"), function (b) {
+    var go = function () { var s = p.seats.filter(function (x) { return x.viewer_name === b.getAttribute("data-vn"); })[0]; if (s) seatSheet(p, s, function (np) { p = np; upsert(np); redo(""); }); };
+    b.addEventListener("click", go); b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+   });
+  };
+  var redo = function (said) { var t = q(".sw-tks"); if (!t) return; t.innerHTML = tks(p, ""); printed(t); seatTap(); if (said != null) msg.textContent = said; };
+  seatTap();
+  var sig = function (x) { return x.seats.map(function (s) { return s.viewer_name + ":" + s.state; }).join(","); };
+  var poll = setInterval(function () {
+   if (!box.isConnected) { clearInterval(poll); return; }
+   if (D.hidden) return;
+   LV.api("/api/plans").then(function (d) {
+    var np = ((d && d.plans) || []).filter(function (x) { return x.id === p.id; })[0]; if (!np || !box.isConnected || sig(np) === sig(p)) return;
+    var came = np.seats.filter(function (s) { return s.state === "in" && !p.seats.some(function (o2) { return o2.viewer_name === s.viewer_name && o2.state === "in"; }); })[0];
+    p = np; upsert(np); redo(came ? came.viewer_name + " took a seat" : null);
+   }, function () {});
+  }, 6000);
+ }
  if (host) {
   btns.appendChild(btn("sw-b2", "Change it", function () { film({ title: p.title, year: p.year, ref: p.film_ref, poster: p.poster, wide: p.wide, runtime_s: p.runtime_s }, lastFocus, p); }));
   btns.appendChild(btn("sw-b1", "Done", close));
@@ -844,7 +965,7 @@ function file(p) {
 
 /* ---------- start ---------- */
 function start() {
- line(); load();
+ line(); load().then(arrive, arrive);
  D.addEventListener("visibilitychange", function () { if (!D.hidden) load(); });
  setInterval(function () { if (!D.hidden) { if (S.plans.length) load(); } }, 60000);
 }
@@ -854,5 +975,7 @@ function go() { if (begun) return; begun = true; start(); }
 /* live.js says when the sign-in is usable (in the apps the page loads before its web sign-in) */
 function boot() { var f = function () { setTimeout(function () { LV.ready(go); }, 0); }; if (D.readyState === "complete") f(); else W.addEventListener("load", f); }
 boot();
-W.ScenapsePlan = { open: function (f) { film(f); }, refresh: load, plans: function () { return S.plans.slice(); } };
+W.ScenapsePlan = { open: function (f) { film(f); }, refresh: load, plans: function () { return S.plans.slice(); },
+ /* the hub opens a booked Watch by its id */
+ ticket: function (id, from) { var go = function () { var p = S.plans.filter(function (x) { return x.id === id; })[0]; if (p) ticket(p, from || null); return !!p; }; if (!go()) load().then(go); } };
 })();

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="scenapse-build" content="V3 seq 154">
+<meta name="scenapse-build" content="V3 seq 155">
 <script>/* /signin and /signup open the landing with the ticket or the counter up: handed to the page as its own #signin and #join */try{var __pg=location.pathname.replace(/\/+$/,"");if(/^https?:$/.test(location.protocol)&&(__pg==="/signin"||__pg==="/signup"))history.replaceState(null,"","/"+location.search+(__pg==="/signup"?"#join":"#signin"))}catch(e){}</script>
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>/* calm landing: on iPhones the page scrolls plainly (no falling cassette, no travelling letters, no opening run). localStorage "scenapse-calm" 1 or 0 forces it either way. */
@@ -1695,6 +1695,8 @@ try{if(window.__calm&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduc
     $("upErr").textContent=msg;if(first)first.focus();return !first}
   $("upF").addEventListener("submit",function(e){e.preventDefault();if(valid())go(1)});
   $("ctrNext").onclick=function(){if(step===0){if(valid())go(1)}else if(step===1){if(picked("gGad").indexOf("Smartwatch")<0&&dev.watch===0)skip("watch");go(2)}else if(step===2){if(ready())go(3)}else enter(true,$("upWho").value.trim())};
+  /* a friend who came from a Splice QR (seat.html keeps the code) goes to the seat once the account is made; taste, gadgets and history wait in the Room */
+  (function(){var g0=go;go=function(n){var c="",t="";try{c=sessionStorage.getItem("scenapse-seat")||"";t=sessionStorage.getItem("scenapse-web-token")||""}catch(e){}if(n===1&&step===0&&c&&t){var w=$("upWho").value.trim(),e1=function(){enter(true,w)};if(window.ScenapseConsent&&ScenapseConsent.send)ScenapseConsent.send().then(e1,e1);else e1();return}return g0(n)}})();
   $("ctrBack").onclick=function(){if(step===0)show("in");else go(step-1)};
   $("ctrSkip").onclick=function(){if(step===1){if(dev.watch===0&&picked("gGad").indexOf("Smartwatch")<0)skip("watch");go(2)}else if(step===2)go(3);else enter(true,$("upWho").value.trim())};
   function row(k){return tk.querySelector('.dev-r[data-dev="'+k+'"]')}

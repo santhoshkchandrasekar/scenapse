@@ -1253,6 +1253,10 @@ start_api.register(app)
 import notify_api  # noqa: E402
 notify_api.register(app)
 
+# Seats by code (one QR and link per booked Splice) and the notification hub (invite_api.py, Dec 22 2026).
+import invite_api  # noqa: E402
+invite_api.register(app)
+
 # Suggest my next, by CritAIque: three films the Rack can back up, trending until it can (suggest_api.py, Dec 20 2026).
 import suggest_api  # noqa: E402
 suggest_api.register(app)

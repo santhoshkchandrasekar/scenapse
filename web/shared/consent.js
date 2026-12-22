@@ -154,7 +154,7 @@ function gate(e) {
 }
 ["pointerdown", "mousedown", "touchstart", "touchend", "click"].forEach(function (t) { D.addEventListener(t, gate, { capture: true, passive: false }); });
 
-W.ScenapseConsent = { ok: function () { return !boxes || !LEGAL || needOk(boxes); }, early: "Tick the two boxes to continue.", state: function () { return STATE; } };
+W.ScenapseConsent = { send: function () { if (sent || !boxes || !LEGAL || !tok() || !needOk(boxes)) return Promise.resolve(); sent = true; return post(read(boxes)).catch(function () { sent = false; }); }, ok: function () { return !boxes || !LEGAL || needOk(boxes); }, early: "Tick the two boxes to continue.", state: function () { return STATE; } };
 if (INDEX) {
  /* the landing page: only when this server's own sign-up is wired in (live.js is added by the server) */
  var boot = function () { if (W.scenapseLive && /^https?:$/.test(location.protocol)) legal().then(counter, function () {}); };
