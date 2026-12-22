@@ -3,8 +3,11 @@
    same-origin frame, so a tab change is a cut between two finished pages: nothing loads, nothing is rebuilt,
    and each tab keeps its own scroll. The page that is not on screen stops drawing (its animation frames wait,
    its CSS animations pause) until it is shown again.
-   Wherever the frame cannot be used (a notch inset, a blocked frame, comment mode in the viewer) a tab is an
-   ordinary page change, which the skeleton covers. */
+   Wherever the frame cannot be used (a blocked frame, data saver, comment mode in the viewer) a tab is an
+   ordinary page change, which the skeleton covers.
+   A framed page cannot see the screen's safe area (the status bar, a notch, the gesture bar), so the page that
+   opened first measures it and hands it down as --sai-top, --sai-right, --sai-bottom and --sai-left, which every
+   stylesheet reads before env(). That is what lets the phone apps, which draw edge to edge, keep the frame. */
 (function () {
   "use strict";
   var W = window, D = document, R = D.documentElement;
@@ -58,6 +61,27 @@
     if (W.hbRoute) W.hbRoute();
   }
 
+  /* ---- the phone's Back button (the Android app asks window.ScenapseBack before it leaves, APP-26) ----
+     What is open on this page closes first, the topmost thing first: the suggestions under the ask box, then any
+     sheet, menu or dialog (each already closes on Escape), then a window of the split screens. True means Back
+     was used up here. */
+  function shown(e) { try { var r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < W.innerHeight && c.visibility !== "hidden" && c.display !== "none" && +c.opacity !== 0; } catch (x) { return false; } }
+  function overlay() {
+    if (/(^|\s)(ap-mix|ap-call|ap-wire-on)(\s|$)/.test(R.className)) return true;
+    if (D.querySelector(".sc-bar.more")) return true;
+    var n = D.querySelectorAll('[role="dialog"],[aria-modal="true"],dialog[open]');
+    for (var i = 0; i < n.length; i++) if (!n[i].hidden && shown(n[i])) return true;
+    return false;
+  }
+  W.__scOverlay = overlay;
+  function closeOwn() {
+    try { if (W.__apxBack && W.__apxBack(true)) return true; } catch (e) { }
+    if (!overlay()) { try { return !!(W.__apxBack && W.__apxBack()); } catch (e) { return false; } }
+    var t = D.activeElement && D.activeElement !== D.body ? D.activeElement : D.body;
+    ["keydown", "keyup"].forEach(function (tp) { try { t.dispatchEvent(new KeyboardEvent(tp, { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true })); } catch (e) { } });
+    return true;
+  }
+
   /* =================== the page inside the frame =================== */
   if (framed) {
     var P = W.parent.__scTabs;
@@ -98,7 +122,10 @@
     } catch (e) { }
     addEventListener("hashchange", function () { try { P.mirror(); } catch (e) { } });
     addEventListener("scenapse:lights", function (e) { try { W.parent.postMessage({ scenapseLights: !!(e.detail && e.detail.on) }, location.origin); } catch (x) { } });
-    W.__scTab = { page: PAGE, sleep: sleep, view: ownView, key: ownKey };
+    var SIDES = ["top", "right", "bottom", "left"];
+    var inset = function () { try { var i = P.insets && P.insets(); if (!i) return; for (var s = 0; s < 4; s++) R.style.setProperty("--sai-" + SIDES[s], (+i[SIDES[s]] || 0) + "px"); } catch (e) { } };
+    inset();
+    W.__scTab = { page: PAGE, sleep: sleep, view: ownView, key: ownKey, inset: inset, back: closeOwn };
     var told = false, tell = function () {
       if (told) return; told = true;
       /* out of sight, the House page opens its Booth once so the Booth's own first-open measuring is already done */
@@ -111,7 +138,15 @@
 
   /* =================== the page that opened first =================== */
   var fr = null, fw = null, on = false, childOK = false, off = bare, commenting = false, vis = null, want = null;
-  function insets() { try { var p = D.createElement("div"); p.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;height:env(safe-area-inset-top,0px);width:env(safe-area-inset-bottom,0px)"; D.body.appendChild(p); var r = p.offsetHeight + p.offsetWidth; p.remove(); return r > 0; } catch (e) { return false; } }
+  var INS = null;
+  function insets() {
+    var o = { top: 0, right: 0, bottom: 0, left: 0 };
+    try { var p = D.createElement("div"); p.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; D.body.appendChild(p); var c = getComputedStyle(p); o = { top: parseFloat(c.paddingTop) || 0, right: parseFloat(c.paddingRight) || 0, bottom: parseFloat(c.paddingBottom) || 0, left: parseFloat(c.paddingLeft) || 0 }; p.remove(); } catch (e) { }
+    return o;
+  }
+  /* the safe area changes when the phone turns or a bar hides: measure again and tell the page behind */
+  function reinset() { if (!fr) return; INS = insets(); try { if (fw && fw.__scTab && fw.__scTab.inset) fw.__scTab.inset(); } catch (e) { } }
+  var insT = 0; addEventListener("resize", function () { clearTimeout(insT); insT = setTimeout(reinset, 200); });
   function can() { return !off && !commenting; }
   function fail() {
     off = true; var was = on, k = vis;
@@ -121,7 +156,8 @@
   function make(k) {
     if (fr || !can() || !D.body) return;
     if (W.name === "sc-tab" && W.parent !== W) { off = true; return; }   /* already the page behind another: never nest */
-    if (insets() || (navigator.connection && navigator.connection.saveData)) { off = true; return; }
+    if (navigator.connection && navigator.connection.saveData) { off = true; return; }
+    INS = insets();
     fr = D.createElement("iframe"); fr.id = "sc-tab"; fr.name = "sc-tab"; fr.title = "Scenapse";
     fr.setAttribute("allow", "microphone; clipboard-write; web-share"); fr.setAttribute("inert", ""); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.src = urlOf(k || OTHER);
@@ -173,11 +209,21 @@
     note: function (k, replace) { vis = k; put(k, replace); },   /* House and Booth changed inside the frame */
     mirror: function () { if (!on || !fw) return; try { history.replaceState(history.state, "", addr(OTHER) + fw.location.hash); } catch (e) { } },
     childReady: function () {
-      childOK = true;
+      childOK = true; reinset();
       try { if (want && fw.__scTab) { fw.__scTab.view(want); } } catch (e) { } want = null;
       if (!on) setTimeout(function () { try { if (!on && fw && fw.__scTab) fw.__scTab.sleep(true); } catch (e) { } }, 1200);
     },
+    insets: function () { return INS; },
     state: function () { return { page: PAGE, on: on, vis: vis, ok: childOK, off: off, asleep: asleep }; }
+  };
+  /* Back: close what is open on the tab in view; otherwise go to the Room; on the Room with nothing open, say no
+     so the app leaves as any app does */
+  W.ScenapseBack = function () {
+    try { if (on) { if (fw && fw.__scTab && fw.__scTab.back && fw.__scTab.back()) return true; } else if (closeOwn()) return true; } catch (e) { }
+    var k = "room"; try { k = on ? (fw && fw.__scTab ? fw.__scTab.key() : vis) : ownKey(); } catch (e) { }
+    if (k === "room") return false;
+    try { show("room"); } catch (e) { return false; }
+    return true;
   };
   D.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

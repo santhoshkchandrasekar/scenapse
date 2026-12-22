@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 148">
+<meta name="scenapse-build" content="V3 seq 149">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -877,6 +877,8 @@ function setBack(){
   /* from the landing page: Back is the browser's own back, so the page returns exactly where it was left */
   if(b.page==="landing"&&!a.__lb){a.__lb=1;a.addEventListener("click",function(e){if(origin().page!=="landing"||history.length<2)return;e.preventDefault();var h=a.getAttribute("href");history.back();setTimeout(function(){if(document.visibilityState==="visible")location.href=h},700)})}
 }
+/* the phone's Back in the Android app (APP-26) takes the way back this page shows */
+window.ScenapseBack=function(){var a=document.getElementById("back");if(!a)return false;a.click();return true};
 function mountFilm(id,k0){
   var f=FILMS[id];
   if(reel){try{reel.activate(false);reel.dispose()}catch(e){}reel=null}

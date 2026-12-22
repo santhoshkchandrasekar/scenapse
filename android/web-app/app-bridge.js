@@ -22,6 +22,8 @@
   }
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   var R = C.Plugins.WireRecorder;
+  // A page kept alive behind a tab is a frame (shared/tabs.js): the recorder always opens as the whole screen.
+  var TOP = window; try { if (window.top !== window && window.top.location.origin === location.origin) TOP = window.top; } catch (e) { TOP = window; }
   appOnly();
 
   // Status and navigation bar icons (Dec 12, after white icons were seen on a white bar). The page draws behind both
@@ -95,7 +97,7 @@
     li.querySelector("b").textContent = "This phone";
     var sm = li.querySelector("small"); if (sm) sm.textContent = "Record the Unspoken from your pocket";
     var em = li.querySelector("em"); if (em) em.textContent = "WIRE up";
-    function go() { location.href = "app-record.html"; }
+    function go() { TOP.location.href = "app-record.html"; }
     li.addEventListener("click", go);
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { addRow(0); }); else addRow(0);
@@ -105,8 +107,8 @@
     var b = D.getElementById("ap-live");
     if (!s || !s.on) { if (b) b.remove(); return; }
     if (!b) {
-      b = D.createElement("a"); b.id = "ap-live"; b.href = "app-record.html";
-      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:9999;" +
+      b = D.createElement("a"); b.id = "ap-live"; b.href = "app-record.html"; b.target = "_top";
+      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 6px);z-index:9999;" +
         "font:500 12px/1 'Instrument Sans',system-ui,sans-serif;letter-spacing:.04em;color:#F3E3E0;background:rgba(18,8,9,.86);" +
         "border:1px solid rgba(243,227,224,.13);border-radius:999px;padding:7px 12px;text-decoration:none";
       D.body.appendChild(b);
@@ -121,6 +123,7 @@
   // Opening the app during an open Watch lands on Watch detected, from any screen (Dec 7 flows).
   // And a scenapse://join/CODE link (the Splice QR) opens the join screen.
   if (/app-record\.html$/.test(location.pathname)) return;
+  if (window.top !== window) return;   // the top page does this watching; a tab frame would only repeat it
   var S = {}; try { S = JSON.parse(localStorage.getItem("scenapse-app") || "{}"); } catch (e) {}
   function toRecord(hash) { location.href = "app-record.html" + (hash || ""); }
   function link(u) {

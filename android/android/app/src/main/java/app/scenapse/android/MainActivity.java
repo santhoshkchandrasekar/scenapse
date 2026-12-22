@@ -27,6 +27,30 @@ public class MainActivity extends BridgeActivity {
         if (getResources().getConfiguration().smallestScreenWidthDp < 600)
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         applyTextZoom();
+        listenForBack();
+    }
+
+    // ---------- the phone's Back button (docs/decisions/APP.md, APP-26) ----------
+    /**
+     * The screens decide first. window.ScenapseBack (web/shared/tabs.js) closes what is open, or goes to the Room,
+     * and answers true. On the Room with nothing open, or on a screen that does not answer (the Cassette page, the
+     * welcome screen), the app leaves as it always did.
+     */
+    private void listenForBack() {
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                android.webkit.WebView w = bridge == null ? null : bridge.getWebView();
+                if (w == null) { leave(); return; }
+                w.evaluateJavascript(
+                        "(function(){try{return !!(window.ScenapseBack&&window.ScenapseBack())}catch(e){return false}})()",
+                        answer -> { if (!"true".equals(answer)) leave(); });
+            }
+            private void leave() {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
 
     // ---------- live web updates (LiveUpdate.java, docs/UPDATES.md) ----------

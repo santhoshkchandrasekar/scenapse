@@ -81,7 +81,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .pline{ margin-top:8px!important; font-size:15px!important }
 
 /* ---------- pass 3 ---------- */
-#v-rack > .sc-stage{ padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important }
+#v-rack > .sc-stage{ padding-top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 58px)!important }
 .nxh{ margin-bottom:6px!important }
 .sc-h{ color:var(--a-fg)!important }
 .sc-h > .sc-ic, .sc-h > svg, .critsec .crg{ color:var(--a-head) }
@@ -99,7 +99,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-tabs a .sc-tw, .sc-tw{ text-transform:none!important; letter-spacing:0!important; font:700 14px/1 "Instrument Sans",system-ui,sans-serif!important }
 
 /* ---------- House ---------- */
-.h-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 220px,#150505 420px,var(--a-ground) 640px)!important; box-shadow:none!important; padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important; }
+.h-stage{ background:linear-gradient(180deg,#6A1220 0,#3A0D15 220px,#150505 420px,var(--a-ground) 640px)!important; box-shadow:none!important; padding-top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 58px)!important; }
 :root.lights .h-stage{ background:linear-gradient(180deg,#7A1422 0,#9A3A3C 200px,#E3B9AB 420px,var(--a-ground) 640px)!important }
 .h-stage .sc-h{ font-size:30px!important; letter-spacing:-.03em!important; color:#F3E3E0!important; margin-bottom:14px!important }
 .h-spine{ box-shadow:none!important }
@@ -269,7 +269,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-app .b-evc,.sc-app .b-po,.sc-app .crit.sc-card,.sc-app .cslot.more{border-radius:16px!important}
 
 /* ---- header: Ready to WIRE sits top left on every tab; the right is for the lamp or projector ---- */
-.ap-rdy{position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border:0;border-radius:999px;background:rgba(255,255,255,.09);color:#F3E3E0;font:600 13px/1 "Instrument Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.ap-rdy{position:absolute;left:16px;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 10px);z-index:3;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border:0;border-radius:999px;background:rgba(255,255,255,.09);color:#F3E3E0;font:600 13px/1 "Instrument Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .ap-rdy svg{width:15px;height:15px;flex:none}
 .ap-rdy b{font-weight:600}
 .ap-rdy::before{content:"";width:7px;height:7px;border-radius:50%;background:#7BD88F;box-shadow:0 0 0 3px rgba(123,216,143,.18)}
@@ -277,7 +277,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 :root.lights .ap-rdy{background:rgba(255,255,255,.62);color:#2A0A10}
 :root.lights .ap-rdy::before{background:#1E8E4A;box-shadow:0 0 0 3px rgba(30,142,74,.16)}
 html.imm-ui .ap-rdy{display:none}
-.sc-app #b-stage{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important}
+.sc-app #b-stage{padding-top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 58px)!important}
 .sc-app #b-ask-t{min-height:0!important;height:auto!important;align-items:center!important}
 .sc-app .b-top{gap:var(--ap-hc)!important;margin-bottom:var(--ap-hc)!important}
 .sc-app #b-stage .b-lamp{translate:0 -62px}
@@ -318,7 +318,7 @@ html.imm-ui .ap-rdy{display:none}
 /* =====================================================================
    PASS 4
    ===================================================================== */
-:root{--ap-top:calc(env(safe-area-inset-top,0px) + 76px);--ap-hc:8px;
+:root{--ap-top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 76px);--ap-hc:8px;
   --ap-wash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px,var(--a-ground) 340px)}
 :root.lights{--ap-wash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#F9EBE3 260px,var(--a-ground) 340px)}
 
@@ -328,7 +328,7 @@ html.imm-ui .ap-rdy{display:none}
 .ap-rdy{display:none!important}
 
 /* ---- Ready to WIRE ---- */
-.ap-wire{position:absolute;z-index:66;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);border-radius:24px;
+.ap-wire{position:absolute;z-index:66;left:16px;right:16px;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 12px);border-radius:24px;
   background:rgba(255,236,230,.09);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);color:#F7EAE6;
   transition:background-color .3s,box-shadow .3s,border-radius .3s}
 :root.lights .ap-wire{background:rgba(255,255,255,.66);color:#2A0A10}
@@ -436,16 +436,16 @@ html.imm-ui .ap-wire{display:none}
 .sc-app #h-rack{padding-top:8px!important}
 .sc-app .h-spine{opacity:1!important;filter:none!important}
 .sc-app #b-stage .b-lamp{translate:0 -8px}
-.sc-app #b-stage .b-lamp{translate:0 0}.sc-app #booth,.sc-app #b-stage{--pw:84px!important}.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 70px)!important}
-.sc-app #b-ask-t{min-height:72px!important;margin-top:-4px!important}.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 70px)!important}
+.sc-app #b-stage .b-lamp{translate:0 0}.sc-app #booth,.sc-app #b-stage{--pw:84px!important}.sc-app #b-stage .b-proj{top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 70px)!important}
+.sc-app #b-ask-t{min-height:72px!important;margin-top:-4px!important}.sc-app #b-stage .b-proj{top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 70px)!important}
 /* bar: the title shrinks before anything spills; devices step aside on narrow screens */
 .ap-wh{min-width:0;overflow:hidden}
 .ap-wt{min-width:0}
 .ap-devs{flex:none}
 @media (max-width:370px){.ap-devs{display:none}}
 /* the pendant hangs from the underside of the bar, never behind it */
-.sc-app .rp-pend{clip-path:inset(calc(env(safe-area-inset-top,0px) + 60px) -40px -40px -40px)}
-.sc-app #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 76px)!important}
+.sc-app .rp-pend{clip-path:inset(calc(var(--sai-top,env(safe-area-inset-top,0px)) + 60px) -40px -40px -40px)}
+.sc-app #b-stage .b-proj{top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 76px)!important}
 
 /* the open tab always sits flush on a panel edge: left for every film, right for the last one */
 .sc-app #h-rack{padding-right:var(--ap-m)!important;scroll-snap-type:none!important}
@@ -507,7 +507,7 @@ html.ap #you .prow ~ .prow,html.ap #you .pline,html.ap #you .prow .pl,html.ap #y
 html.ap #you .chips{gap:8px!important}
 html.ap #you .ap-yscrim{display:none}
 html.ap.ap-you #you .ap-yscrim{display:block;position:fixed;inset:0;z-index:199;background:rgba(8,1,3,.55)}
-html.ap.ap-you #you .pstrip{position:fixed!important;left:0;right:0;bottom:0;z-index:200;max-height:82svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
+html.ap.ap-you #you .pstrip{position:fixed!important;left:0;right:0;bottom:0;z-index:200;max-height:82svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:8px 16px calc(24px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
 html.ap.ap-you #you .ap-yt{display:grid!important;grid-template-columns:1fr;margin:0 0 16px;cursor:pointer}
 html.ap #you .ap-hdl{display:block;width:36px;height:5px;border-radius:3px;background:currentColor;opacity:.25;margin:0 auto 16px}
 html.ap #you .ap-yt b{font:700 22px/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
@@ -557,7 +557,7 @@ html.ap #b-stage{padding-bottom:24px!important}
 html.ap #b-stage .b-top{margin:0 0 8px!important;height:auto!important}
 html.ap #b-ask-t{height:48px!important;min-height:48px!important;margin:0 0 8px!important;align-items:center!important}
 html.ap #b-stage{--pw:56px!important}
-html.ap #b-stage .b-proj{top:calc(env(safe-area-inset-top,0px) + 72px)!important}
+html.ap #b-stage .b-proj{top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 72px)!important}
 html.ap #b-form{margin:8px 0 0!important}
 html.ap #b-form .b-box{background:#F3E3E0!important;box-shadow:none!important}
 html.ap #b-form .b-fld{color:#2A0A10!important}
@@ -581,7 +581,7 @@ html.ap #b-shelf,html.ap #b-prog{padding-top:0!important;padding-bottom:0!import
 /* sheets (Mixtape player, Before you watch) */
 html.ap .ap-sheet{display:none!important}
 html.ap .ap-scrim2{display:none}
-html.ap.ap-mix #b-decks.ap-sheet,html.ap.ap-call #b-callbox.ap-sheet{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;z-index:200;max-height:86svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))!important;box-shadow:none!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
+html.ap.ap-mix #b-decks.ap-sheet,html.ap.ap-call #b-callbox.ap-sheet{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;z-index:200;max-height:86svh;overflow:auto;background:var(--ap-sheet)!important;border-radius:24px 24px 0 0!important;padding:0 16px calc(24px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))!important;box-shadow:none!important;animation:apSheet .32s cubic-bezier(.2,.8,.2,1)}
 html.ap.ap-mix #b-decks + .ap-scrim2,html.ap.ap-mix .ap-scrim2:has(+ #b-decks),html.ap.ap-call .ap-scrim2:has(+ #b-callbox){display:block;position:fixed;inset:0;z-index:199;background:rgba(8,1,3,.55)}
 html.ap .ap-shtop{display:block;width:100%;height:32px;border:0;background:none;padding:8px 0 0;cursor:pointer;color:inherit}
 html.ap .ap-shtop .ap-hdl{display:block;width:36px;height:5px;border-radius:3px;background:currentColor;opacity:.25;margin:0 auto}
@@ -820,7 +820,7 @@ html.ap.ap-you #you #c-gad .chp:not(:has(.dv)){grid-template-areas:"i n s"!impor
    where it is while busy (share.js sets position:relative on the row, which turned V2's sticky "bottom"
    offset into a 106px jump under the cassette); one full-width, centred progress pill while busy. */
 @media (max-width:640px){
-html.ap:not(.embed) main#cas{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+html.ap:not(.embed) main#cas{padding-top:calc(8px + var(--sai-top,env(safe-area-inset-top,0px)))!important}
 html.ap:not(.embed) #stage.rv-in:not(.rv-below) #c3d{transform:none!important}
 html.ap #stage:not(.rv-out)~#card .rvx:has(#wind2.wnd-busy) .rvx-acts{bottom:auto!important;top:auto!important}
 html.ap #stage:not(.rv-out)~#card .rvx:has(#wind2.wnd-busy) .rvx-acts .sc-shk{display:none!important}
@@ -947,8 +947,8 @@ html.ap:not(.lights) #wire button[aria-current="true"]{background:#B01E34!import
 @media (max-width:640px){
 /* Cassette page: one clearance at the foot, not three. The page ends 24px above the W I R E dock (above the Spool back pill while unspooled). */
 html.ap body:has(main#cas){padding-bottom:0!important}
-html.ap main#cas{padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))!important}
-html.ap main#cas:has(#stage.rv-out){padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))!important}
+html.ap main#cas{padding-bottom:calc(102px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))!important}
+html.ap main#cas:has(#stage.rv-out){padding-bottom:calc(172px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))!important}
 html.ap main#cas #card{margin-bottom:0!important}
 html.ap main#cas:has(#stage.rv-out) #card{min-height:0!important}
 /* World's View: the poster fills its side of the card, edge to edge, no inset */

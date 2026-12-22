@@ -31,7 +31,7 @@ function guide() {
   "#fgd.on{opacity:1}" +
   "html.embed #fgd{top:12px}" +
   "html.embed:has(#stage.rv-in) #fgd{opacity:0}" +
-  "html:not(.embed) #fgd{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 72px);display:none}" +
+  "html:not(.embed) #fgd{bottom:calc(max(12px,var(--sai-bottom,env(safe-area-inset-bottom,0px))) + 72px);display:none}" +
   "html.imm-ui:not(.embed) #fgd{display:flex}" +
   "html.imm-ui:not(.embed) #dn{transition:opacity .45s cubic-bezier(.32,.72,0,1),transform .7s cubic-bezier(.32,.72,0,1)}" +
   "html.imm-ui.fgd-on:not(.embed) #dn{opacity:0;pointer-events:none}" +
