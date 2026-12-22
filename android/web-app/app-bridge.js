@@ -96,7 +96,7 @@
     li.setAttribute("role", "link"); li.tabIndex = 0; li.style.cursor = "pointer";
     li.querySelector("b").textContent = "This phone";
     var sm = li.querySelector("small"); if (sm) sm.textContent = "Record the Unspoken from your pocket";
-    var em = li.querySelector("em"); if (em) em.textContent = "WIRE up";
+    var em = li.querySelector("em"); if (em) { em.textContent = "Open \u203A"; em.style.cssText = "padding:9px 14px;border-radius:99px;background:#C8283E;color:#FFF3EF;font-weight:700"; em.className = "ap-go"; }
     function go() { TOP.location.href = "app-record.html"; }
     li.addEventListener("click", go);
   }
@@ -110,7 +110,7 @@
       b = D.createElement("a"); b.id = "ap-live"; b.href = "app-record.html"; b.target = "_top";
       b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 6px);z-index:9999;" +
         "font:500 12px/1 'Instrument Sans',system-ui,sans-serif;letter-spacing:.04em;color:#F3E3E0;background:rgba(18,8,9,.86);" +
-        "border:1px solid rgba(243,227,224,.13);border-radius:999px;padding:7px 12px;text-decoration:none";
+        "border:0;border-radius:999px;padding:7px 12px;text-decoration:none";
       D.body.appendChild(b);
     }
     b.innerHTML = '<span style="color:#FFB08E">\u25CF</span> WIREd \u00B7 Recording';

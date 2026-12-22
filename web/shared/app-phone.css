@@ -1123,3 +1123,4 @@ html.ap:not(.lights).ap-you #you .pstrip,html.ap:not(.lights) .ap-sheet{box-shad
 :root:has(.ap-wire.live){--apw-r:rgba(19,1,2,0);--apw-1:#130102;--apw-2:#130102;--apw-3:#130102}
 :root.lights:has(.ap-wire.live){--apw-r:rgba(250,241,235,0);--apw-1:#FAF1EB;--apw-2:#FAF1EB;--apw-3:#FAF1EB}
 @media (prefers-reduced-motion:reduce){:root{transition:none}}
+.ap-wl em.ap-go::before{display:none}
