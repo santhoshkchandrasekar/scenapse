@@ -10,6 +10,7 @@ Every test here was written from a confirmed bug. Each fails on the code as it w
 | `node app-split.test.js <app www folder> android\|ios\|web` | The split House and Booth of the phone apps (APP-25) on 13 phone sizes: every text and control whole, on screen and uncovered, at normal and larger text, with the keyboard up, in both lights; tabs stay alive (UI-29); the phone's Back (APP-26). A phone too short must get the scrolling pages | Node, Playwright with Chromium; for android, `npm install` in `android/` (Capacitor's bridge script) |
 | `node app-bridge.test.js <app www folder> [ios]` | A House or Booth kept alive behind a tab still reaches the mic, the recorder and the server under each phone's rule (UI-29); the Cassette page answers Back | the same |
 | `python3 app-split-webkit.py <ios www folder>` | The same walk on WebKit, the iPhone's engine family | webkit2gtk-driver, xvfb, selenium |
+| `node film-list.test.js <web or app www folder> [android]` | The film list under "I want to watch" (APP-23) on ten phone sizes and five laptop sizes: never cut across a row, round corners, above the keyboard and the tab bar, scrolls to its last film | Node, Playwright with Chromium; Capacitor's bridge for `android` |
 
 Build an app's www folder first: `node android/tools/copy-web.js web` or `node ios/tools/copy-web.js web`. Add `--shots` to `app-split.test.js` for a screenshot of every screen, or a size such as `360x780` to run one alone.
 
