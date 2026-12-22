@@ -2,6 +2,30 @@
    Android WebView has no Web Speech API, so Booth's hold to talk would say "needs the Scenapse phone app"
    inside the app itself. Here the app supplies window.SpeechRecognition, backed by the phone's own
    recognizer (WireSpeech plugin). Same shape the page already uses: start(), stop(), onresult, onend. */
+/* A page kept alive behind a tab (shared/tabs.js, UI-29) is a frame, and the phone answers the top page only:
+   Android drops a plugin call that comes from a frame, and the iPhone shim exists in the top page alone. So a tab
+   frame talks through the top page: its plugins, and its fetch and XMLHttpRequest where the app routes those through
+   the phone (Android). Without this a page behind a tab could not hear the mic, see the recorder, or send anything
+   to the server. This block must stay first in the file. */
+(function () {
+  var T = null;
+  try {
+    if (window.top !== window && window.name === "sc-tab" && window.top.Capacitor &&
+        window.top.Capacitor.isNativePlatform && window.top.Capacitor.isNativePlatform()) T = window.top;
+  } catch (e) { T = null; }
+  if (!T) return;
+  try { window.Capacitor = T.Capacitor; } catch (e) {}
+  if (!T.CapacitorWebFetch) return;   // only where the app has replaced fetch
+  try {
+    window.fetch = function (input, init) {
+      // an address written relative to this page stays relative to this page
+      if (typeof input === "string") { try { input = new URL(input, document.baseURI).href; } catch (e) {} }
+      return T.fetch(input, init);
+    };
+    window.XMLHttpRequest = T.XMLHttpRequest;
+  } catch (e) {}
+})();
+
 (function () {
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;

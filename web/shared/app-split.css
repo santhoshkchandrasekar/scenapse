@@ -149,8 +149,6 @@ html.ap.apx .apx-two #b-shelf li>.b-cs{width:260px!important;max-width:none!impo
 html.ap.apx .apx-two #b-shelf li>.b-cs>:not(.b-cbox){zoom:1.36}
 html.ap.apx .apx-two #b-prog .b-pof{font-size:14px!important;margin-top:8px!important}
 html.ap.apx .apx-two #b-prog .b-pom{font-size:12px!important;margin-top:2px!important}
-@media (max-height:780px){html.ap.apx .apx-two #b-prog{grid-auto-columns:calc((100% - 48px)/4)!important}html.ap.apx #booth #ap-saved .ap-crit .ap-cf{display:none!important}html.ap.apx .apx-two{padding-top:16px}html.ap.apx #booth #ap-saved{padding-top:14px!important}}
-@media (max-height:700px){html.ap.apx #booth #ap-saved .ap-crit p{display:none!important}}
 html.ap.apx #booth .apx-hero #b-stage.sc-stage{z-index:4!important}
 html.ap.apx #booth #ap-saved{position:relative;z-index:1}
 html.ap.apx .apx-two #b-mixtapes,html.ap.apx .apx-two #b-call{padding:0!important;margin:0!important}
@@ -180,8 +178,6 @@ html.ap.apx #booth #b-src{display:none!important}
 html.ap.apx:not(.apx-w-ask) #booth #b-ask-t{margin-bottom:10px!important}
 html.ap.apx #booth #ap-saved{padding-top:26px!important}
 html.ap.apx .apx-two{padding-top:28px}
-@media (max-height:780px){html.ap.apx #booth #ap-saved{padding-top:16px!important}html.ap.apx .apx-two{padding-top:18px}html.ap.apx #booth #ap-saved .ap-crit .ap-cf{display:flex!important}}
-@media (max-height:720px){html.ap.apx #booth #ap-saved .ap-crit .ap-cf{display:none!important}}
 
 /* saved answers: every one is reachable, two whole cards at a time, and each can still be removed */
 html.ap.apx #booth #ap-saved .ap-crow{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/2);overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -194,3 +190,53 @@ html.ap.apx #booth #ap-saved .ap-empty{grid-column:1/-1;margin:0!important}
 html.ap.apx{--apx-st:var(--sai-top,env(safe-area-inset-top,0px));--apx-bot:calc(84px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
 html.ap.apx.apx-w-splice #splices,html.ap.apx.apx-w-world #worlds-view,html.ap.apx.apx-w-ask #booth .apx-hero #b-stage.sc-stage{padding-top:calc(var(--apx-st) + 14px)!important;padding-bottom:calc(var(--sai-bottom,env(safe-area-inset-bottom,0px)) + 20px)!important}
 html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{top:calc(var(--apx-st) + 18px)}
+
+/* ---------- the fit (shared/app-split.js measures, these rules answer): nothing is ever cut ---------- */
+/* House: Splices takes what the World leaves, and the World is as tall as what it shows */
+html.ap.apx #house:not([hidden]){grid-template-rows:minmax(0,1fr) auto}
+html.ap.apx:not(.apx-w-world) #worlds-view{padding-bottom:clamp(14px,4.4vh,40px)!important}
+/* the Splice card: the title and the cast share a row and can never meet; a long title ends in an ellipsis here and shows whole in the window */
+html.ap.apx:not(.apx-w-splice) #h-screen .h-top{grid-template-columns:minmax(0,1fr)!important;row-gap:0!important}
+html.ap.apx:not(.apx-w-splice) #h-screen .h-id{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;min-width:0}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-title{grid-area:1/1;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(24px,7.6vw,30px)!important;line-height:1.3!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-meta{grid-area:2/1;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast{position:static!important;grid-area:1/2/3/3;align-self:center;margin:0!important;flex-wrap:nowrap}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b{width:28px!important;height:28px!important;font-size:12px!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b+b{margin-left:-8px!important}
+html.ap.apx:not(.apx-w-splice) #h-screen #h-cast b:nth-child(n+6){display:none!important}
+/* the House gives way in this order: the line under the reel goes to one line, the headings sit closer, the line goes, the date goes */
+html.ap.apx.apx-h1:not(.apx-w-splice) #h-insight{-webkit-line-clamp:1!important}
+html.ap.apx.apx-h2:not(.apx-w-splice) #splices .sc-wrap>h1.sc-h{min-height:38px!important;margin-bottom:2px!important}
+html.ap.apx.apx-h2:not(.apx-w-world) #h-wv-t{margin-bottom:4px!important}
+html.ap.apx.apx-h2:not(.apx-w-world) #worlds-view{padding-bottom:12px!important}
+html.ap.apx.apx-h2:not(.apx-w-splice) #h-screen{padding-top:12px!important;padding-bottom:10px!important;margin-bottom:6px!important}
+html.ap.apx.apx-h3:not(.apx-w-splice) #h-insight{display:none!important}
+html.ap.apx.apx-h4:not(.apx-w-splice) #h-meta{display:none!important}
+/* Booth: the gaps breathe on a tall phone (--apx-air) and close up on a short one */
+html.ap.apx #booth #ap-saved{padding-top:calc(22px + var(--apx-air,0px))!important}
+html.ap.apx .apx-two{padding-top:calc(24px + var(--apx-air,0px))}
+html.ap.apx .apx-two #b-shelf,html.ap.apx .apx-two #b-prog{padding-top:calc(14px + var(--apx-air,0px)/2)!important}
+html.ap.apx.apx-b1 #booth #ap-saved{padding-top:12px!important}
+html.ap.apx.apx-b1 #booth #ap-saved h2.sc-h{margin-bottom:6px!important}
+html.ap.apx.apx-b1 .apx-two{padding-top:12px}
+html.ap.apx.apx-b1 .apx-two #b-shelf,html.ap.apx.apx-b1 .apx-two #b-prog{padding-top:10px!important}
+html.ap.apx.apx-b1:not(.apx-w-ask) #booth #b-ask-t{margin-bottom:4px!important;min-height:40px!important}
+html.ap.apx.apx-b2 #booth #ap-saved .ap-crit .ap-cf{display:none!important}
+html.ap.apx.apx-b3 #booth #ap-saved .ap-crit p{display:none!important}
+html.ap.apx.apx-b3 #booth #ap-saved .ap-crit blockquote{min-height:0!important}
+html.ap.apx.apx-p4 .apx-two #b-prog{grid-auto-columns:calc((100% - 48px)/4)!important}
+/* a poster's name is one line, so the row of names is level and none is cut */
+html.ap.apx .apx-two #b-prog .b-pof,html.ap.apx .apx-two #b-prog .b-pom{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* the switch row on a narrow phone: first the two small pictures go, then the count */
+html.ap.apx.apx-t1 .apx-th .apx-tabs>button svg,html.ap.apx.apx-t1 .apx-th .apx-tabs>button .sc-ic{display:none!important}
+html.ap.apx.apx-t1 .apx-th .apx-tabs>button{padding:0 12px}
+html.ap.apx.apx-t2 .apx-cnt{display:none}
+html.ap.apx.apx-t2 .apx-th .apx-tabs{max-width:100%}
+html.ap.apx.apx-t2 .apx-th .apx-tabs>button{min-width:0}
+html.ap.apx.apx-t2 .apx-th .apx-tabs>button .sc-h{overflow:hidden;text-overflow:ellipsis;display:block}
+/* the ask window's title row stays inside the screen */
+html.ap.apx.apx-w-ask #b-ask-t{margin-left:0!important;padding-left:50px!important;box-sizing:border-box!important;max-width:100%!important}
+html.ap.apx .sc-h.apx-nt .sc-tag{display:none!important}
+/* the film row of a saved card sits on the card's floor, so the two rows are level whatever is above them */
+html.ap.apx #booth #ap-saved .ap-crit .ap-cf{margin-top:auto!important;padding-top:4px}
+html.ap.apx #b-ask-t,html.ap.apx #splices .sc-wrap>h1.sc-h,html.ap.apx #h-wv-t{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
