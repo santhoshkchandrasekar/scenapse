@@ -2,8 +2,9 @@
    for a signed-in viewer with a real Rack. Contract: backend/AI.md, "Room and House".
      Room:  GET /api/rack/line -> {status, watches, line: {line, stat, unit} | null}. With one Watch the line is that
             Watch's playback.rack_line. No line (too few Watches, withheld, off): the place stays empty, never the sample.
+            Signed in with no real Watch at all (a sample Watch kept in this browser does not count): empty as well.
      House: GET /api/splices/{id}/lines -> {status, lines: {headline, syncs: [{at, line}], asyncs: [{at, line}]}}.
-   Sample mode (no token, or no real Watch yet) never reaches this file's work.
+   Sample mode (no token) never reaches this file's work.
    Cache: localStorage "scenapse-lines:<server>", so a page draws the last known lines at once and corrects itself after. */
 (function (W) {
 "use strict";
@@ -34,8 +35,16 @@ function css() {
 
 /* ---------- Room: the one line above the Rack ---------- */
 var WAIT = { queued: 1 };
+/* a signed-in viewer with no real Watch has no line of their own: the sample line never stands in for one (APP-34).
+   A sample Watch kept in this browser is not grounds for a line either. */
+function roomNone(on) {
+ if (on && !D.getElementById("lvl-none-css")) { var st = D.createElement("style"); st.id = "lvl-none-css"; st.textContent = "html.lvl-none #racksec#racksec#racksec .insight.insight.insight{display:none!important}"; D.head.appendChild(st); }
+ R.classList.toggle("lvl-none", !!on);
+}
 function roomDraw() {
- var ins = D.querySelector("#racksec .insight"); if (!ins || !recs().length) return false;   /* no real Watch: the page is the sample */
+ var ins = D.querySelector("#racksec .insight"), own = recs().length;
+ roomNone(!!ins && !own && !!L.signed);
+ if (!ins || !own) return false;   /* no real Watch: signed out the page is the sample, signed in the place stays empty */
  css(); R.classList.add("lvl");
  var it = ins.querySelector(".ins-t"), st = C.room || {}, ln = st.line && has(st.line.line) ? st.line : null;
  var old = D.getElementById("lvl-room"); if (old) old.remove();

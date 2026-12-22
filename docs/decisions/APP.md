@@ -189,6 +189,12 @@ Asked whether a booked Splice is same room only, and whether to warn iPhone frie
 - Such a Watch lives on the device only: deleting it empties the device's store and asks the server nothing. The question says so.
 - The films the Rack is dressed with while signed out still get no bin.
 
+### APP-34 · The line above the Rack is grounded or absent `TAKEN` · 2026-12-22 · Santhosh
+"A dummy one like this shouldn't appear. Only real grounded one should appear": with the sample Watch of [APP-33](#app-33--every-cassette-of-my-own-can-be-deleted-a-sample-watch-too-taken--2026-12-22--santhosh) in his Rack, the sample line ("The move in The Conjuring...") stood above it as if it were his.
+- Signed in, the place above the Rack shows a line only when it comes from the viewer's own real Watches. Otherwise it is empty.
+- The gap: the sample line was hidden only while The Conjuring sample sat in the Rack, and replaced only by a real Watch. A sample Watch on the device pushed The Conjuring out without being a real Watch.
+- Unchanged: signed out the page is the sample; the CritAIsism cards keep their Sample tag ([APP-05](#app-05--samples-never-pose-as-yours-rule--2026-12-08--santhosh)).
+
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
 - One wide row, "Notifications", above the gadget tiles in Your things, with a red count; a red dot on the Room tab while anything is new (`web/shared/hub.js`).
