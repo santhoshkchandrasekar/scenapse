@@ -97,6 +97,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 #vDetect .tapline{font-size:26px;line-height:1.15;margin:0 0 6px}
 #vDetect .listen{justify-content:center}
 #vDetect .link{margin-top:4px}
+.ww{font-weight:800;color:var(--peach,#FFB08E)}
 .tips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px;padding:0;list-style:none}
 .tips li{padding:8px 12px;border-radius:999px;background:rgba(243,227,224,.07);color:var(--muted);font-size:13px;line-height:1}
 [hidden]{display:none!important}
@@ -184,7 +185,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 </section>
 
 <section id="vDetect" hidden>
-  <div class="film"><div class="post" id="dPost"></div><div><p class="k" id="dKick">Watch detected</p><h1 id="dTitle">Your film</h1></div></div>
+  <div class="film"><div class="post" id="dPost"></div><div><p class="k" id="dKick"><b class="ww">W</b>atch detected</p><h1 id="dTitle">Your film</h1></div></div>
   <div class="tapart" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="rp r1" cx="60" cy="60" r="20"/><circle class="rp r2" cx="60" cy="60" r="20"/><rect x="42" y="24" width="36" height="72" rx="8"/><circle class="tp" cx="60" cy="60" r="5"/></svg></div>
   <p class="tapline">Pocket it. Tap twice.</p>
   <p class="tapsub" id="dSub">The film starts on your laptop.</p>
@@ -199,7 +200,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 
 <section id="vSplice" hidden>
   <div class="top sp"><button class="back" id="sBack" style="background:none;border:0;padding:0">&larr; Back</button></div>
-  <h1>Splice this Watch</h1>
+  <h1>Splice this <b class="ww">W</b>atch</h1>
   <p class="sub" id="sFilm">Friends scan this to watch with you, each with their own phone.</p>
   <div class="qr" id="sQr" aria-label="QR code to join"></div>
   <p class="code" id="sCode">····</p>
@@ -232,7 +233,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 </section>
 
 <section id="vDone" hidden>
-  <h1>Watch recorded</h1>
+  <h1><b class="ww">W</b>atch recorded</h1>
   <div class="tape"><div class="post" id="eTape"></div><div><b id="eTitle">Your film</b><small id="eMeta"></small></div></div>
   <p class="sub" id="doneTxt"></p>
   <button class="btn" id="eKey">Introspect</button>
@@ -487,7 +488,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     poster($("dPost"), cur.title);
     $("dTitle").textContent = cur.title || "Your film";
     var sp = cur.splice, friend = sp && !sp.you_are_host;
-    $("dKick").textContent = friend ? "Spliced with " + first(sp.host.name) : (sp ? "Splice Watch" : "Watch detected");
+    if (friend) $("dKick").textContent = "Spliced with " + first(sp.host.name); else $("dKick").innerHTML = (sp ? "Splice " : "") + '<b class="ww">W</b>atch' + (sp ? "" : " detected");
     $("dSplice").hidden = !!friend;
     $("dSplice").textContent = sp ? "Show the Splice code" : "Splice Watch";
     var armed = !!cur.armed || (rec && rec.armed);

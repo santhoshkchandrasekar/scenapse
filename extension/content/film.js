@@ -379,7 +379,7 @@
           ? '<div class="card st"><div class="sh"><span class="cdot"></span><b>Finish setting up on Scenapse</b></div><p class="cs">A couple of choices on your account come first. Then WIRE up here.</p></div>' +
             '<div class="acts">' + '<button class="cta" data-a="account">Finish setting up</button>' + '<button class="ghost" data-a="retry">Try again</button></div>'
           : '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>') +
-        '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the Watch</span>' + IC.chev + "</button>" +
+        '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the <b class="ww">W</b>atch</span>' + IC.chev + "</button>" +
         (open ? wPanel() : "") + "</div></div></div>";
     } else if (S.phase === "setup") {
       var w = waitState();
@@ -428,7 +428,7 @@
     if (sub && scr) return "Script and subtitles found";
     if (sub) return "Subtitles found";
     if (scr) return "Script found";
-    return "The film\'s own clock carries this Watch";
+    return "The film\'s own clock carries this " + '<b class="ww">W</b>atch';
   }
   // One thing to do at a time. The laptop says yes, the phone goes in the pocket and is tapped twice, the film
   // rolls by itself. Start here is only the way out when there is no phone to tap.
@@ -807,6 +807,7 @@
     ".path .done i{background:var(--ok);color:#260B0C}",
     ".path .now{background:var(--fg);color:#2A0A10}.path .now i{background:var(--velvet);color:#F3E3E0;animation:beat 1.6s ease-in-out infinite}",
     "@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(122,20,34,.45)}50%{box-shadow:0 0 0 7px rgba(122,20,34,0)}}",
+    ".ww{font-weight:800;color:var(--link)}",
     ".hint{margin-top:12px;font:500 13px/1.35 var(--s);color:var(--mut);text-align:center;text-wrap:balance}",
     ".fl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font:500 13px/1.3 var(--s);color:var(--mut)}.fl .spin,.fl .okc{flex:none;margin:0}",
     ".spin{width:14px;height:14px;margin-left:1px;border-radius:50%;border:1.8px solid rgba(243,227,224,.2);border-top-color:var(--fg);animation:spin .8s linear infinite}",
