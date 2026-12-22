@@ -57,6 +57,14 @@ His test on YouTube: the laptop asked to Start, the phone asked to Start and als
 "The extension has this look that's completely different to the app and site." The card and the popup take [BRD-17](BRD.md), [BRD-18](BRD.md) and [BRD-20](BRD.md): ground #130102, cards #260B0C, tiles #321112 in Lights Off; the Room's own cream ground (#F5DDD2) and cream cards (#FBF2EC, #FFFDFB) in Lights On; no outlines on cards or keys, no dividing lines. The mauve surfaces (#2B1B20, #24090F) left from before BRD-17 are gone. Built as 0.3.23, waiting for his yes.
 - The popup is one surface (2026-12-22 00:30, with a screenshot: "too many boxes and compartments ... taking lot of space"): the cassette shell, its screws and the tape window are gone, the Rack and Ready to WIRE are rows on the ground, "Open Scenapse" is a link. The velvet head and the WIREd card stay. Supersedes the cassette-shaped popup of 0.3.x.
 
+### EXT-16 · The extension follows a press made elsewhere `TAKEN` · 2026-12-22 · Santhosh
+Part of [APP-29](APP.md). Extension 0.3.25.
+- The worker hears a pressed WIRE up on its 30 second ping, then asks every 3 seconds while the press waits. The Scenapse site in the same browser tells it at once (`content/here.js` passes "ext-start" and "ext-goto", with no data).
+- "Open it in <device>" opens one tab: the service's own search for the film (`FIND` in `background.js`). Only services on the streaming list have an address.
+- The film script says which film is open (`filmSeen`); the server decides whether it is the pressed film. A page that shows no name counts as the film.
+- The film card with a matching press: no "WIRE up?" question, the Watch opens held, Just me or Splice reads "Already chosen", and a Splice opens its code by itself. Started from the extension alone, the card asks as before.
+- Only the Scenapse server's own pages may drive `startNow` and `startGoto`.
+
 ### EXT-15 · The popup is the phone app, colour for colour `TAKEN` · 2026-12-22 · Santhosh
 "The mapping of lights on to lights off is not same and exact as it is in the apps ... same look isnt followed in the extension." The popup now takes the phone app's tokens as they are: ground #130102, cards #260B0C, tiles #321112 in Lights Off; ground #FAF1EB, cards #FFFFFF, tiles #F1E2DA in Lights On. The velvet head is gone: the app's top wash runs behind the mark. Narrows [EXT-14](EXT.md) for the popup.
 - Ready to WIRE is the phone's pill: 48 px, fully round, the same disc icons, opening into the same gadget list.

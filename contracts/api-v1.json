@@ -304,6 +304,11 @@
    "watch_id": true
   }
  },
+ "GET /api/wire/start": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /avatar/{key}": {
   "params": {
    "key": true
@@ -744,5 +749,25 @@
  },
  "POST /api/web/claim": {
   "params": {}
+ },
+ "POST /api/wire/start": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/wire/start/cancel": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/wire/start/open": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/wire/start/seen": {
+  "params": {
+   "authorization": false
+  }
  }
 }

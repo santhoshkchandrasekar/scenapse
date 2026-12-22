@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 153">
+<meta name="scenapse-build" content="V3 seq 154">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -1831,7 +1831,7 @@ window.scenapseFlow={open,go:s=>{if(F.hidden)open("Sinners");go(s)},set:o=>Objec
 <script src="shared/palette.js"></script>
 <script src="shared/watches.js"></script>
 <script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/bin.js"></script><script src="shared/profile.js"></script><script src="shared/history.js"></script><script src="shared/live-lines.js"></script><script src="shared/live-setup.js"></script><script src="shared/plan.js"></script><script src="shared/notify.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script>
-<script src="shared/wirewatch.js"></script>
+<script src="shared/wirewatch.js"></script><script src="shared/wirestart.js"></script>
 <script>
 /* Scenapse full build v1, Room additions (integration thread). Runs after the Room's own script. */
 (()=>{
@@ -2224,10 +2224,10 @@ function route(){
   if(h==="explore"){location.replace("cassette.html#filmx-explore");return}
   if((m=h.match(/^open[-=]([a-z0-9]+)/))){location.replace("cassette.html#"+m[1]);return}
   if(h==="splice"&&window.scenapseFlow){scenapseFlow.open("Sinners");scenapseFlow.set({circuit:true});scenapseFlow.go("who");return}
-  if((m=h.match(/^wire[-=](.+)$/))){try{if(!route.seen&&window.ScenapseKit&&ScenapseKit.back().page==="booth")window.__scWireBack="house.html#call"}catch(e){}route.seen=1;if(window.ScenapseWatch&&ScenapseWatch.open(m[1]))return;if(window.scenapseFlow)scenapseFlow.open(CALLS[m[1]]||m[1]);return}
+  if((m=h.match(/^wire[-=](.+)$/))){try{if(!route.seen&&window.ScenapseKit&&ScenapseKit.back().page==="booth")window.__scWireBack="house.html#call"}catch(e){}route.seen=1;if(window.ScenapseStart&&ScenapseStart.open({title:CALLS[m[1]]||decodeURIComponent(m[1])}))return;if(window.ScenapseWatch&&ScenapseWatch.open(m[1]))return;if(window.scenapseFlow)scenapseFlow.open(CALLS[m[1]]||m[1]);return}
 }
 /* WIRE up on a blank cassette opens the live Watch, grown out of that cassette */
-if(window.ScenapseWatch)document.querySelectorAll(".kas").forEach(k=>{const old=k.onclick;k.onclick=e=>{const t=k.querySelector(".kt").textContent;if(!ScenapseWatch.open(t,{from:k})&&old)old.call(k,e)}});
+if(window.ScenapseWatch)document.querySelectorAll(".kas").forEach(k=>{const old=k.onclick;k.onclick=e=>{const t=k.querySelector(".kt").textContent;/* signed in: the one WIRE up route (APP-29), with a booked Watch's own choices */if(window.ScenapseStart&&ScenapseStart.open({title:t,how:k.dataset.how,service:k.dataset.service,film_ref:k.dataset.ref,plan_id:k.dataset.plan,theatre:k.dataset.theatre==="1"}))return;if(!ScenapseWatch.open(t,{from:k})&&old)old.call(k,e)}});
 route();addEventListener("hashchange",route);
 })();
 /* blank cassettes wear their poster's blend too, so a cassette looks the same before and after its Watch */

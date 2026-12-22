@@ -153,6 +153,7 @@ class Answer(BaseModel):
     going: bool
     remind_min: Optional[int] = None
     remind_mins: Optional[list[int]] = Field(default=None, max_length=12)
+    consent: bool = False              # taking a seat in a Splice agrees to share the Reel with it, so the night needs no second step
 
 
 class SeenPlan(BaseModel):
@@ -465,6 +466,28 @@ def _tick(con, viewer_id: int) -> None:
             con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)", (viewer_id, p["id"], kind, now))
 
 
+def plan_for_watch(con, viewer_id: int, w, hint: Optional[int] = None):
+    """The booked Splice a Watch belongs to, for the host: the one WIRE up was pressed on (hint), the one already
+    linked, or the host's booked Splice of the same film around now. None when the Watch was never booked."""
+    ok = "viewer_id=? and cancelled_ms is null and mode='splice'"
+    if hint:
+        p = con.execute(f"select * from watch_plans where id=? and {ok}", (hint, viewer_id)).fetchone()
+        if p:
+            return p
+    p = con.execute(f"select * from watch_plans where done_watch=? and {ok}", (w["id"], viewer_id)).fetchone()
+    if p:
+        return p
+    t = w["started_ms"] or core.now_ms()
+    return con.execute(f"select * from watch_plans where {ok} and done_watch is null and at_ms between ? and ? and "
+                       "(lower(title)=lower(?) or (film_ref is not null and film_ref=?)) order by abs(at_ms-?) limit 1",
+                       (viewer_id, t - LINK_AFTER_MS, t + LINK_BEFORE_MS, w["title"], w["film_ref"] or "", t)).fetchone()
+
+
+def seated(con, plan_id: int) -> list:
+    """Viewers who took a seat and agreed to share with the Splice: they are let in on the night without a code."""
+    return [r["viewer_id"] for r in con.execute("select viewer_id from plan_seats where plan_id=? and state='in' and consent_ms is not null", (plan_id,))]
+
+
 def _choices(con, viewer_id: int) -> dict:
     try:
         import notify_api
@@ -539,6 +562,8 @@ def register(app) -> None:
         for table in ("watch_plans", "plan_seats"):          # several reminders per Watch (Dec 19 2026)
             if "remind_more" not in {r["name"] for r in con.execute(f"pragma table_info({table})")}:
                 con.execute(f"alter table {table} add column remind_more text")
+        if "consent_ms" not in {r["name"] for r in con.execute("pragma table_info(plan_seats)")}:
+            con.execute("alter table plan_seats add column consent_ms integer")     # agreed to share with the Splice when taking the seat
     if _ping not in core.PING_HOOKS:
         core.PING_HOOKS.append(_ping)
 
@@ -688,6 +713,8 @@ def register(app) -> None:
             remind, more = _reminds(b.remind_min, b.remind_mins) if b.going else (None, None)
             con.execute("update plan_seats set state=?, remind_min=?, remind_more=?, answered_ms=? where plan_id=? and viewer_id=?",
                         ("in" if b.going else "out", remind, more, core.now_ms(), plan_id, me.viewer_id))
+            con.execute("update plan_seats set consent_ms=? where plan_id=? and viewer_id=?",
+                        (core.now_ms() if b.going and b.consent and p["mode"] == "splice" else None, plan_id, me.viewer_id))
             con.execute("delete from plan_alerts where plan_id=? and viewer_id=? and kind=?", (plan_id, p["viewer_id"], f"seat_answer@{me.viewer_id}"))
             con.execute("insert or ignore into plan_alerts(viewer_id, plan_id, kind, created_ms) values(?,?,?,?)",
                         (p["viewer_id"], plan_id, f"seat_answer@{me.viewer_id}", core.now_ms()))     # the host hears it once

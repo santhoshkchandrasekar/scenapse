@@ -107,6 +107,8 @@ def _init():
             con.execute("alter table watches add column clock_watch_id integer")
         if "removed_ms" not in {r[1] for r in con.execute("pragma table_info(splice_members)")}:
             con.execute("alter table splice_members add column removed_ms integer")     # the host took this person out
+        if "plan_id" not in {r[1] for r in con.execute("pragma table_info(splices)")}:
+            con.execute("alter table splices add column plan_id integer")                # the booked Watch it came from, if any
     core.SCOPES["phone"] |= {"arm", "go", "splice", "splice.open", "splicecast", "app.web"}
     core.SCOPES["ext"] |= {"go", "splice.open"}      # the film card opens a Splice and takes it back, nothing more (extension 0.3.23 on)
 
@@ -246,6 +248,65 @@ def _new_code(con) -> str:
         if not con.execute("select 1 from splices where code=? and closed_ms is null", (c,)).fetchone():
             return c
     raise HTTPException(503, "Could not make a code. Try again.")
+
+
+def _let_in(con, s, hw, viewer_id: int) -> None:
+    """A friend joins: their own Watch on the host's film and clock, and a place in the Splice. The caller has checked
+    that they may (agreed to share, not taken out, room left)."""
+    t = core.now_ms()
+    for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (viewer_id,)).fetchall():
+        core.close_watch(con, w, min(t, core.last_activity(con, w)))
+    cur = con.execute(
+        "insert into watches(id, viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, "
+        "started_ms, splice_id, clock_watch_id) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (core.next_watch_id(con), viewer_id, hw["title"], "", hw["service"], hw["mode"], hw["screen"], "splice", hw["film_ref"],
+         hw["duration_s"], t, s["id"], hw["id"]))
+    for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (hw["id"],)):
+        _copy_event(con, cur.lastrowid, dict(e))
+    con.execute("insert or replace into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
+                "values(?,?,?,?,?,?)", (s["id"], viewer_id, cur.lastrowid, "friend", t, t))
+    # the host is told of every join (members[].joined_ms shows it on the phone; this reaches the website too)
+    core.publish(con, s["host_viewer_id"], "view.updated", watch_id=s["host_watch_id"], slot="splice.members",
+                 data={"splice_id": s["id"], "joined": {"viewer_id": viewer_id, "name": _name(con, viewer_id)}})
+
+
+def _seats_ping(con, me, out: dict) -> None:
+    """One hand-off, never a second scan (Dec 22 2026): a friend who took a seat in a booked Splice, and agreed to
+    share when taking it, is let in when their phone checks in after the host's Splice opened. The four letter code
+    is for walk-ins. Only the phone, because the phone is what records; never over a Watch of their own that is
+    running; never someone who left or was taken out."""
+    if me.device != "phone":
+        return
+    try:
+        import plan_api
+    except Exception:
+        return
+    for s in con.execute(
+            "select s.* from splices s join plan_seats ps on ps.plan_id=s.plan_id and ps.viewer_id=? and ps.state='in' and ps.consent_ms is not null "
+            "where s.closed_ms is null and s.plan_id is not null and s.host_viewer_id<>? "
+            "and not exists(select 1 from splice_members m where m.splice_id=s.id and m.viewer_id=?) order by s.created_ms desc limit 1",
+            (me.viewer_id, me.viewer_id, me.viewer_id)).fetchall():
+        hw = con.execute("select * from watches where id=?", (s["host_watch_id"],)).fetchone()
+        if not hw or hw["ended_ms"] is not None or len(_members(con, s)) >= MAX_MEMBERS:
+            continue
+        if con.execute("select 1 from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchone():
+            continue
+        _let_in(con, s, hw, me.viewer_id)
+        out["current_watch"] = core.current_watch(con, me.viewer_id)
+
+
+def _book(con, s_id: int, w, viewer_id: int) -> None:
+    """Tie a new Splice to the booked Watch it came from, so its seats carry over."""
+    try:
+        import plan_api
+        import start_api
+        p = plan_api.plan_for_watch(con, viewer_id, w, start_api.plan_hint(con, viewer_id))
+    except Exception:
+        p = None
+    if p:
+        con.execute("update splices set plan_id=? where id=?", (p["id"], s_id))
+        if p["done_watch"] is None:
+            con.execute("update watch_plans set done_watch=? where id=?", (w["id"], p["id"]))
 
 
 def _copy_event(con, to_watch: int, e: dict) -> None:
@@ -484,6 +545,7 @@ def _turn_json(con, r) -> dict:
 def register(app):
     _init()
     core.WATCH_HOOKS.append(_follow)
+    core.PING_HOOKS.append(_seats_ping)
     core.CURRENT_HOOKS.append(_current)
     core.EVENT_HOOKS.append(_on_event)
     core.CASSETTE_HOOKS.append(_cassette)
@@ -551,6 +613,7 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
                 con.execute("update watches set splice_id=? where id=?", (cur.lastrowid, w["id"]))
                 con.execute("insert into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
                             "values(?,?,?,?,?,?)", (cur.lastrowid, me.viewer_id, w["id"], "host", t, t))
+                _book(con, cur.lastrowid, w, me.viewer_id)
                 s = con.execute("select * from splices where id=?", (cur.lastrowid,)).fetchone()
             return _splice_json(con, s, me.viewer_id)
 
@@ -605,21 +668,7 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
                 raise HTTPException(422, "Agree to share your Reel and your SpliceCast words with this Splice first.")
             if len(_members(con, s)) >= MAX_MEMBERS:
                 raise HTTPException(409, "This Splice is full.")
-            t = core.now_ms()
-            for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
-                core.close_watch(con, w, min(t, core.last_activity(con, w)))
-            cur = con.execute(
-                "insert into watches(id, viewer_id, title, url, service, mode, screen, identified_by, film_ref, duration_s, "
-                "started_ms, splice_id, clock_watch_id) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (core.next_watch_id(con), me.viewer_id, hw["title"], "", hw["service"], hw["mode"], hw["screen"], "splice", hw["film_ref"],
-                 hw["duration_s"], t, s["id"], hw["id"]))
-            for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (hw["id"],)):
-                _copy_event(con, cur.lastrowid, dict(e))
-            con.execute("insert or replace into splice_members(splice_id, viewer_id, watch_id, role, joined_ms, consent_ms) "
-                        "values(?,?,?,?,?,?)", (s["id"], me.viewer_id, cur.lastrowid, "friend", t, t))
-            # the host is told of every join (members[].joined_ms shows it on the phone; this reaches the website too)
-            core.publish(con, s["host_viewer_id"], "view.updated", watch_id=s["host_watch_id"], slot="splice.members",
-                         data={"splice_id": s["id"], "joined": {"viewer_id": me.viewer_id, "name": _name(con, me.viewer_id)}})
+            _let_in(con, s, hw, me.viewer_id)
             return {"splice": _splice_json(con, s, me.viewer_id), "current_watch": core.current_watch(con, me.viewer_id)}
 
     @app.get("/api/splices/{splice_id}")
