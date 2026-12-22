@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scenapse · Connect the extension</title>
@@ -60,6 +61,25 @@ body.done .ok{display:block}body.done .form,body.done .seg{display:none}
 .cn b{display:block;font-weight:600;font-size:14px;line-height:1.35}.cn b em{font-style:normal;font-weight:500;font-size:12px;opacity:.6;margin-left:4px}
 .cn small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;opacity:.72}
 .cn a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* ---- the app's look (Dec 22 2026): flat page under the top wash, app colours in both lights; the cassette shell is gone, as in the popup ---- */
+:root{--house:#130102;--surf:#260B0C;--surf2:#321112;--xwash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px)}
+html.lights{--house:#FAF1EB;--blush:#2A0A10;--muted:#6E4A43;--surf:#FFFFFF;--surf2:#F1E2DA;--ok:#1E8E4A;--err:#A3210F;--xwash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#FAF1EB 260px)}
+html{background:var(--house)}
+body{background:var(--xwash) no-repeat,var(--house)}
+main{padding:0;background:none;box-shadow:none}
+.screw,.foot{display:none}
+.label{background:none;box-shadow:none;overflow:visible}
+.head{height:56px;padding:0 24px;background:none}
+html.lights .sc-mark{--mk-body:#7A1422;--mk-a:#B5481F;--mk-b:#7A1422;--wm-a:#7A1422;--wm-b:#B5481F}
+.sc-mark .rwm{color:var(--wm-a)}.rw-ap{color:var(--wm-b)}
+.inner{padding-top:8px}
+.seg{background:var(--surf)}
+.seg button[aria-selected=true]{background:var(--blush);color:var(--house)}
+input{background:var(--surf)}
+html.lights input:focus{box-shadow:inset 0 0 0 1.5px rgba(122,20,34,.5)}
+.pri,.ok .row .pri{color:#FFF3EF}
+.sec{background:var(--surf2)}
+.cn input{background:none}
 </style>
 </head>
 <body>
