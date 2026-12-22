@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120809">
 <title>Scenapse · Record</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Space+Mono:wght@400;700&display=swap">
+<script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
+<link rel="stylesheet" href="shared/fonts.css">
 <style>
 :root{--velvet:#7A1422;--house:#120809;--blush:#F3E3E0;--peach:#FFB08E;--red-btn:#C8283E;--muted:rgba(243,227,224,.7);--line:rgba(243,227,224,.13);
   --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace}
@@ -123,6 +124,35 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 #hold.down i{transform:scaleX(1);transition:transform 2s linear}
 #hold span{position:relative}
 .srvbox{margin:0 0 6px}.srvbox summary{cursor:pointer;font-size:13px;opacity:.7;padding:4px 0 8px;list-style:none}.srvbox summary::-webkit-details-marker{display:none}.srvbox[open] summary{opacity:.9}
+/* ---- the app's own look (Dec 22 2026): ground, cards and tiles are the Room's, in both lights; no outlines, no dividing lines ---- */
+:root{--house:#130102;--line:transparent;--xc:#260B0C;--xt:#321112;--xwash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px);--display:"Bagnard Sans","Instrument Sans",system-ui,sans-serif;--mono:"Courier Prime",ui-monospace,monospace}
+html.lights{--house:#FAF1EB;--line:transparent;--xc:#FFFFFF;--xt:#F1E2DA;--xwash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#FAF1EB 260px);--blush:#2A0A10;--muted:#6E4A43;--peach:#B5481F}
+html{background:var(--house)}
+body{background:var(--xwash) no-repeat,var(--house)}
+.card,html.lights .card{background:var(--xc);border:0;box-shadow:none}
+input{background:var(--xt);border:0}
+.ghost,.btn.alt{background:var(--xt);border:0}
+.pill{border:0;background:var(--xt)}
+.pill,button.pill{font:600 12px/1 var(--body);letter-spacing:0;text-transform:none}
+.pill.ok{background:var(--peach,var(--accent))}
+.pill.warn,button.pill{background:var(--xt)}
+label,.lab{font:600 13px/1.2 var(--body);letter-spacing:0;text-transform:none}
+html.lights .qr{background:#FFFFFF}
+html.lights .ww{color:#B5481F}
+html.lights .tapart svg{stroke:#B5481F}
+html.lights:has(#vDone:not([hidden])) .ww{color:#FFB08E}
+#hrList button{background:var(--xt);border:0}
+.tips li{background:var(--xc)}
+.qr{border:0}
+.pp i{border:0;background:var(--xt)}
+.pp.pick i{background:#7A1422;color:#FFF3EF}
+.row,.setrow,.check{padding-top:12px;padding-bottom:12px}
+/* the Cassette page keeps the film poster under a dark scrim in both lights, so its words stay light */
+html.lights:has(#vDone:not([hidden])){--blush:#F3E3E0;--muted:rgba(243,227,224,.7);--peach:#FFB08E;--xt:#321112;--house:#130102}
+html.lights:has(#vDone:not([hidden])) body{background:#130102}
+html.lights .btn:not(.ghost):not(.alt){color:#FFF3EF}
+html.lights .pill.ok{color:#FFFFFF}
+html.lights .pp.on i b{border-color:var(--house)}
 </style>
 </head>
 <body>

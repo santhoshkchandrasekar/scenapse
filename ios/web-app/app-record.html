@@ -131,6 +131,33 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 .setrow span{min-width:0}.setrow b{display:block;font-weight:600}
 .setrow small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
 .setrow i{flex:none;font-style:normal;color:var(--muted);font-size:20px}
+/* ---- the app's own look (Dec 22 2026): ground, cards and tiles are the Room's, in both lights; no outlines, no dividing lines ---- */
+:root{--house:#130102;--line:transparent;--xc:#260B0C;--xt:#321112;--xwash:radial-gradient(130% 230px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 260px);--card:#260B0C;--field:#321112}
+html.lights{--house:#FAF1EB;--line:transparent;--xc:#FFFFFF;--xt:#F1E2DA;--xwash:radial-gradient(130% 230px at 50% 0,rgba(255,176,142,.55),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#FAF1EB 260px);--card:#FFFFFF;--field:#F1E2DA}
+html{background:var(--house)}
+body{background:var(--xwash) no-repeat,var(--house)}
+.card,html.lights .card{background:var(--xc);border:0;box-shadow:none}
+input{background:var(--xt);border:0}
+.ghost,.btn.alt{background:var(--xt);border:0}
+.pill{border:0;background:var(--xt)}
+.pill,button.pill{font:600 12px/1 var(--body);letter-spacing:0;text-transform:none}
+.pill.ok{background:var(--peach,var(--accent))}
+.pill.warn,button.pill{background:var(--xt)}
+label,.lab{font:600 13px/1.2 var(--body);letter-spacing:0;text-transform:none}
+html.lights .qr{background:#FFFFFF}
+html.lights .ww{color:#B5481F}
+html.lights .tapart svg{stroke:#B5481F}
+html.lights:has(#vDone:not([hidden])) .ww{color:#FFB08E}
+html.lights{--btn:#C8283E}
+#hrList button{background:var(--xt);border:0}
+.tips li{background:var(--xc)}
+.qr{border:0}
+.pp i{border:0;background:var(--xt)}
+.pp.pick i{background:#7A1422;color:#FFF3EF}
+.row,.setrow,.check{padding-top:12px;padding-bottom:12px}
+/* the Cassette page keeps the film poster under a dark scrim in both lights, so its words stay light */
+html.lights:has(#vDone:not([hidden])){--ink:#F3E3E0;--muted:rgba(243,227,224,.7);--accent:#FFB08E;--on-accent:#120809;--btn:#C8283E;--btn-ink:#F3E3E0;--xt:#321112;--house:#130102}
+html.lights:has(#vDone:not([hidden])) body{background:#130102}
 </style>
 <script src="app-config.js" onerror="this.remove()"></script>
 <script src="app-bugreport.js" defer></script>
