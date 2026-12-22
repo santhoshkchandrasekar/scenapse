@@ -254,7 +254,7 @@ function house() {
  var spl = !!$("lv-spl");
  R.classList.toggle("lo-hasspl", spl);
  var si = D.querySelector("#splices h1 .sc-tag .sc-i");
- if (si && !spl) si.setAttribute("data-i", "Made-up people and Watches, so you can see how a Splice Watch reads. Your own Splices take their place.");
+ if (si && !spl) si.setAttribute("data-i", "Made-up people and Watches, so you can see how a Splice Watch reads. These samples disappear once you finish your first Splice.");
  /* Booth: every sample stays, marked. The CritAIque box turns real with the viewer's first Watch (shared/live-booth.js);
     Mixtapes and Before you watch are not cut from real Watches yet, so they stay samples */
  stag($("b-ask-t"), !realCount(), "Sample answers from a made-up Rack, so you can see how CritAIque reads. It reads your own Rack after your first Watch.");

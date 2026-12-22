@@ -77,6 +77,9 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
  if(!await f.evaluate(()=>!!document.querySelector('#h-wvl .h-wv-it.on')))fails.push('World window: the tapped film is not open');
  await f.locator('#worlds-view .apx-back').tap();await p.waitForTimeout(600);
  if(await f.evaluate(()=>document.documentElement.classList.contains('apx-w-world')))fails.push('World window: the back arrow did not close it');
+ // a viewer with Splices of their own: a list that scrolls inside its part, one Splice and then six
+ for(const n of [1,6]){await f.evaluate(k=>__m.own(k),n);await p.waitForTimeout(700);add('Own Splices ('+n+')',await f.evaluate(i=>__m.ownCheck(i),INS));if(n===6)await shot('3own');await f.evaluate(()=>__m.ownOff());await p.waitForTimeout(600)}
+ add('House after the own Splices',await f.evaluate(i=>__m.house(i),INS));
  // Booth
  await f.locator('.sc-tabs a[data-k=booth]').tap();await p.waitForTimeout(1300);
  note.push((await f.evaluate(()=>document.documentElement.className)).split(/\s+/).filter(x=>/^apx-[bpt]\d/.test(x)).join(' ')||'booth full');

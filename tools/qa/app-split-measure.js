@@ -130,6 +130,40 @@
     return out.concat(scan(hs));
   };
 
+  /* A viewer with Splices of their own: shared/live.js lists them (#lv-spl) and shared/live-own.js takes the sample
+     card away (html.lo-hasspl). There is no server in a test, so own(n) puts the same markup in by hand, and
+     ownCheck measures it: the list scrolls inside its part and every row can be reached whole. ownOff undoes it. */
+  M.own = function (n) {
+    var films = ["Whiplash", "The Conjuring", "Sinners", "Mad Max: Fury Road", "Knives Out", "Past Lives"], st = D.createElement("style"); st.id = "t-own-css";
+    st.textContent = "html.lo-hasspl #splices #h-deck,html.lo-hasspl #splices h1 .sc-tag{display:none!important}" +
+      "#lv-spl{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}#lv-spl li{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px;border-radius:16px;background:var(--lo-raise,#260B0C);color:#F3E3E0}" +
+      "#lv-spl .lv-t{display:grid;gap:4px;min-width:0;flex:1}#lv-spl b{font:600 17px/1.2 var(--display);overflow-wrap:anywhere}#lv-spl small{font:400 13px/1.35 var(--body)}#lv-spl .lv-p{flex:none;width:36px;height:54px;border-radius:5px;background:#5A0F1A}";
+    D.head.appendChild(st);
+    var ul = D.createElement("ul"); ul.id = "lv-spl";
+    ul.innerHTML = films.slice(0, n).map(function (f, i) { return '<li><span class="lv-p"></span><span class="lv-t"><b>' + f + "</b><small>With M and R · Dec " + (20 - i) + '</small></span><a class="sc-btn sm" href="cassette.html#lw' + i + '-introspect">SpliceCast</a></li>'; }).join("");
+    $("#splices .sc-h").after(ul); D.documentElement.classList.add("lo-hasspl");
+  };
+  M.ownOff = function () { var u = $("#lv-spl"), c = $("#t-own-css"); if (u) u.remove(); if (c) c.remove(); D.documentElement.classList.remove("lo-hasspl"); };
+  M.ownCheck = function (INS) {
+    var out = [], hs = $("#house"), ul = $("#lv-spl"), t1 = $("#splices .sc-wrap>h1.sc-h"), t2 = $("#h-wv-t");
+    if (!D.documentElement.classList.contains("apx")) return ["the split screens turned off for a viewer with their own Splices"];
+    if (!ul) return ["no list of the viewer's own Splices"];
+    page(out, hs, INS); need(out, "Splices title", t1); need(out, "World's View title", t2);
+    if (shown($("#h-screen"))) out.push("the sample card still shows beside the viewer's own Splices");
+    var rows = $$("#lv-spl>li"), lr = R(ul), over = ul.scrollHeight > ul.clientHeight + 1;
+    if (lr.height < 70) out.push("the list of Splices is only " + px(lr.height) + " px tall");
+    if (lr.bottom > R(t2).top + 1) out.push("the list of Splices runs into World's View");
+    if (over && !/auto|scroll/.test(cs(ul).overflowY)) out.push("the list of Splices is cut and cannot be scrolled");
+    ul.scrollTop = 0; var f = R(rows[0]); if (f.top < lr.top - 1 || f.bottom > lr.bottom + 1) out.push("the first Splice is not whole");
+    rows.forEach(function (li, i) { li.scrollIntoView({ block: "nearest" }); var r = R(li), l2 = R(ul);
+      if (r.top < l2.top - 1.5 || r.bottom > l2.bottom + 1.5) out.push("Splice " + (i + 1) + " cannot be brought whole into view");
+      if (r.left < -0.5 || r.right > W() + 0.5) out.push("Splice " + (i + 1) + " runs off the side");
+      var a = li.querySelector("a"), ar = R(a); if (ar.right > r.right + 0.5 || ar.width < 44 || ar.height < 40) out.push("Splice " + (i + 1) + ": the SpliceCast button is cut or too small"); });
+    ul.scrollTop = 0;
+    var cards = $$("#h-wvl .h-wv-it").filter(function (e) { return R(e).width > 1; }); if (!cards.length) out.push("no film in World's View"); else need(out, "first World film", cards[0]);
+    return out;
+  };
+
   M.win = function (kind, INS) {
     var out = [], de = D.documentElement, map = { splice: ["apx-w-splice", "#splices", "#splices .sc-wrap>h1.sc-h"], world: ["apx-w-world", "#worlds-view", "#h-wv-t"], ask: ["apx-w-ask", "#b-stage", "#b-ask-t"] }[kind];
     if (!de.classList.contains(map[0])) return ["the " + kind + " window did not open"];

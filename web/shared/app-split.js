@@ -133,6 +133,12 @@
   var hs=D.getElementById("house"),w=D.getElementById("worlds-view"),i,svg;
   if(!hs||hs.hidden||!w)return true;
   HL.forEach(function(c){R.classList.remove(c)});
+  /* a viewer with Splices of their own: live.js lists them and the sample card is gone (shared/live-own.js). The list
+     scrolls inside its part, so the fit only makes sure the part is worth having: two rows, or one on a small phone */
+  var own=D.getElementById("lv-spl");
+  if(own&&own.offsetHeight&&!(scr&&scr.offsetHeight)){
+   var room=function(n){return own.clientHeight>=n&&w.getBoundingClientRect().bottom<=hs.getBoundingClientRect().bottom+1};
+   if(room(150))return true;R.classList.add("apx-h1","apx-h2");return room(72)}
   svg=D.querySelector("#h-reelm svg");if(!svg)return true;   /* not drawn yet: the next pass measures it */
   /* the order things give way: the line under the reel to one line, the headings closer, the line gone, the date
      gone, and on a small phone the card itself */
@@ -165,6 +171,10 @@
  D.addEventListener("visibilitychange",function(){if(!D.hidden)fit()});D.addEventListener("focusout",function(){setTimeout(fit,300)});
  if(D.fonts&&D.fonts.ready)D.fonts.ready.then(fit);
  var reelHost=D.getElementById("h-reelm");if(reelHost)new MutationObserver(fit).observe(reelHost,{childList:true});
+ /* the viewer's own Splices arrive after the page (live.js), and the samples step aside a moment later (live-own.js) */
+ var spw=D.querySelector("#splices>.sc-wrap");if(spw)new MutationObserver(fit).observe(spw,{childList:true});
+ var hadOwn=R.classList.contains("lo-hasspl");
+ new MutationObserver(function(){var n=R.classList.contains("lo-hasspl");if(n!==hadOwn){hadOwn=n;fit()}}).observe(R,{attributes:true,attributeFilter:["class"]});
  fit();
 
  /* ---- links into the House and the Booth land in the right place ---- */

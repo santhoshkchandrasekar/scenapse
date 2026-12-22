@@ -248,3 +248,6 @@ html.ap.apx{--apx-ch:min(calc((100vw - 2 * var(--ap-m,16px)) / 3.88),112px)}
 html.ap.apx.apx-w-splice #splices .h-couchbox{display:block!important;position:relative!important;left:auto;right:auto;bottom:auto;height:calc(var(--apx-ch) + 4px);margin-top:calc(var(--apx-ch) * -.34);z-index:3;pointer-events:none}
 html.ap.apx.apx-w-splice #splices .h-couchbox .h-couch{left:50%!important;bottom:4px!important;height:var(--apx-ch)!important}
 html.ap.apx.apx-w-splice #h-screen{padding-bottom:calc(var(--apx-ch) * .34 + 14px)!important}
+/* a viewer's own Splices (the list shared/live.js draws once the samples have stepped aside): the list scrolls inside its part, so no row is ever cut for good */
+html.ap.apx:not(.apx-w-splice) #splices #lv-spl{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0!important;padding:0 0 12px!important;align-content:start;scrollbar-width:none}
+html.ap.apx:not(.apx-w-splice) #splices #lv-spl::-webkit-scrollbar{display:none}
