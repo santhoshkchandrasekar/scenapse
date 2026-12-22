@@ -874,6 +874,8 @@ html.ap #h-chips .h-grp > .sc-chip .n{grid-area:n;font:700 15px/1.3 "Courier Pri
 html.ap #h-chips .h-grp > .sc-chip .t{grid-area:t;font:400 15px/1.3 "Courier Prime",ui-monospace,monospace!important;letter-spacing:0!important;color:#8A5A00!important;opacity:1!important}
 html.ap #h-chips .h-grp > .sc-chip .ap-w{display:block!important;grid-area:w;font:400 15px/1.4 "Courier Prime",ui-monospace,monospace;color:#3A2A2C;white-space:normal}
 html.ap #h-chips .h-grp > .sc-chip[aria-pressed="true"] .n{color:#7A1422!important}
+/* a real Splice row is one line from the agents (scene and who): no second row under it */
+html.ap #h-chips .h-grp > .sc-chip.lv{grid-template-areas:"n t"!important}
 html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail) + .sc-chip{}
 html.ap #h-chips .h-grp > .sc-chip:first-of-type{border-radius:12px 12px 0 0!important}
 html.ap #h-chips .h-grp > :is(.sc-chip,#h-detail):last-child{border-radius:0 0 12px 12px!important}

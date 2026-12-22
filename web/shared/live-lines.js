@@ -126,6 +126,13 @@ function leftPull(sid) {
  }, function () { /* an older server: no note */ });
 }
 function houseDraw(noPull) {
+ /* the House card (house.html, ScenapseHouse) reads each Splice's lines through state() and is told when they change */
+ var H = W.ScenapseHouse, real = H && H.sids ? H.sids() : [];
+ if (real.length) {
+  real.forEach(function (sid) { if (!noPull && !asked[sid]) { asked[sid] = 1; L.ready(function () { splicePull(sid); leftPull(sid); }); } });
+  if (noPull && H.lines) H.lines();
+  return;
+ }
  var ul = D.getElementById("lv-spl"); if (!ul) return;
  css();
  [].slice.call(ul.children).forEach(function (li) {
@@ -148,5 +155,7 @@ if (/(^|\/)house(\.html)?$/.test(path)) {
  if (roomDraw()) { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", roomCap); else roomCap(); L.ready(roomPull); }
  else L.ready(function () { if (recs().length && roomDraw()) { roomCap(); roomPull(); } });
 }
-W.ScenapseLiveLines = { room: roomDraw, house: houseDraw };
+W.ScenapseLiveLines = { room: roomDraw, house: houseDraw,
+ state: function (sid) { return C.sp[sid] || null; },
+ release: function (sid) { return L.api("/api/splices/" + sid + "/release", { method: "POST" }).then(function () { tries[sid] = 0; splicePull(sid); }); } };
 })(window);

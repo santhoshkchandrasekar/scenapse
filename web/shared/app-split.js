@@ -177,8 +177,8 @@
  var reelHost=D.getElementById("h-reelm");if(reelHost)new MutationObserver(fit).observe(reelHost,{childList:true});
  /* the viewer's own Splices arrive after the page (live.js), and the samples step aside a moment later (live-own.js) */
  var spw=D.querySelector("#splices>.sc-wrap");if(spw)new MutationObserver(fit).observe(spw,{childList:true});
- var hadOwn=R.classList.contains("lo-hasspl");
- new MutationObserver(function(){var n=R.classList.contains("lo-hasspl");if(n!==hadOwn){hadOwn=n;fit()}}).observe(R,{attributes:true,attributeFilter:["class"]});
+ var own=function(){return (R.classList.contains("lo-hasspl")?"o":"")+(R.classList.contains("lv-real")?"r":"")},hadOwn=own();
+ new MutationObserver(function(){var n=own();if(n!==hadOwn){hadOwn=n;fit()}}).observe(R,{attributes:true,attributeFilter:["class"]});
  fit();
 
  /* ---- links into the House and the Booth land in the right place ---- */

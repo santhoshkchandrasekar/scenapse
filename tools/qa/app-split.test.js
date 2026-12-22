@@ -77,9 +77,18 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
  if(!await f.evaluate(()=>!!document.querySelector('#h-wvl .h-wv-it.on')))fails.push('World window: the tapped film is not open');
  await f.locator('#worlds-view .apx-back').tap();await p.waitForTimeout(600);
  if(await f.evaluate(()=>document.documentElement.classList.contains('apx-w-world')))fails.push('World window: the back arrow did not close it');
- // a viewer with Splices of their own: a list that scrolls inside its part, one Splice and then six
+ // the plain list of own Splices (what a page without the card falls back to): it scrolls inside its part, one Splice and then six
  for(const n of [1,6]){await f.evaluate(k=>__m.own(k),n);await p.waitForTimeout(700);add('Own Splices ('+n+')',await f.evaluate(i=>__m.ownCheck(i),INS));if(n===6)await shot('3own');await f.evaluate(()=>__m.ownOff());await p.waitForTimeout(600)}
  add('House after the own Splices',await f.evaluate(i=>__m.house(i),INS));
+ // the viewer's own Splices in the card: lines ready, being built (the viewer hosts), no scene map. Small view, then the window
+ for(const [what,id] of [['ready','lw101'],['building','lw103'],['nomap','lw104']]){
+  await f.evaluate(k=>__m.real(k),id);await p.waitForTimeout(900);
+  add('Own Splice card ('+what+')',(await f.evaluate(w=>__m.realCheck(w,false),what)).concat(await f.evaluate(i=>__m.house(i),INS)));if(what==='ready')await shot('3real');
+  if(what!=='nomap'){await f.locator('#h-screen').tap();await p.waitForTimeout(700);
+   add('Own Splice window ('+what+')',(await f.evaluate(w=>__m.realCheck(w,true),what)).concat(await f.evaluate(i=>__m.win('splice',i),INS)));if(what==='ready')await shot('3realwin');
+   await f.locator('#splices .apx-back').tap();await p.waitForTimeout(600)}
+  await f.evaluate(()=>__m.realOff());await p.waitForTimeout(700)}
+ add('House after the own Splice cards',await f.evaluate(i=>__m.house(i),INS));
  // Booth
  await f.locator('.sc-tabs a[data-k=booth]').tap();await p.waitForTimeout(1300);
  note.push((await f.evaluate(()=>document.documentElement.className)).split(/\s+/).filter(x=>/^apx-[bpt]\d/.test(x)).join(' ')||'booth full');
@@ -112,7 +121,9 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
  await f.locator('#b-stage .apx-back').tap();await p.waitForTimeout(600);
  add('Booth after the window',await f.evaluate(i=>__m.booth(i,0),INS));
  // the phone's Back from the Booth goes to the Room, and on the Room it lets the app leave
- const b3=await p.evaluate(()=>window.ScenapseBack());await p.waitForTimeout(700);const v=await p.evaluate(()=>window.__scTabs.state().vis);
+ const b3=await p.evaluate(()=>window.ScenapseBack());await p.waitForTimeout(700);
+ /* a tab change in flight reports no page for a moment: wait for it to land, two seconds at most */
+ await p.waitForFunction(()=>!!window.__scTabs.state().vis,null,{timeout:2000}).catch(()=>{});const v=await p.evaluate(()=>window.__scTabs.state().vis);
  if(b3!==true||v!=='room')fails.push('Back from the Booth: '+b3+', now on '+v);
  const b4=await p.evaluate(()=>window.ScenapseBack());if(b4!==false)fails.push('Back on the Room answered '+b4);
  note.push('tab cut '+cut+' ms');
