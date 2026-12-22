@@ -48,6 +48,7 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When
 - The first viewer of a new title sees "This film" until the player shows its name ([EXT-07](decisions/EXT.md)).
 - Logged-in checks of each streaming site's selectors; a hidden tab cannot be tested headless.
 - A backup restore has never been tested ([BE](decisions/BE.md)).
+- A real lid on a real laptop mid-film, for 5 and for 30 minutes, alone and with the phone recording: the Watch must carry on as one, and the Reel must show the sleep as a break ([BE-17](decisions/BE.md)). Tried only in a stopped Chromium so far.
 
 ## AI
 

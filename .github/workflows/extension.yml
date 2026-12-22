@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ["extension/**", "tools/extension-smoke.js", "tools/qa/**", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
   pull_request:
-    paths: ["extension/**"]
+    paths: ["extension/**", "tools/qa/ext-sleep.test.js", "backend/app.py"]
   workflow_dispatch:
 jobs:
   pack:
@@ -30,6 +30,10 @@ jobs:
           npm i --no-save playwright
           npx playwright install --with-deps chromium
           node tools/extension-smoke.js
+      - name: A laptop that sleeps mid-film keeps one whole Watch (real Chromium stopped for 75 s, local server)
+        run: |
+          python3 -m pip install -q -r backend/requirements.txt
+          node tools/qa/ext-sleep.test.js
       - name: Regression tests from the QA sweep (reported, not yet blocking until the popup and Stop fixes land)
         continue-on-error: true
         run: |

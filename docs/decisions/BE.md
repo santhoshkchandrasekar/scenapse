@@ -62,6 +62,17 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - With Scenapse closed, the phone's own clock carries the reminders; the server still runs nothing on a timer.
 - Rejected for now: web push (a service worker, VAPID keys and a ticking thread on the one machine); it is the way to reach a closed browser and is listed in [OPEN](../OPEN.md).
 
+### BE-17 · A Watch closed for silence opens again when its film carries on `TAKEN` · 2026-12-22 · Santhosh
+"Do everything. I want this to be 100%." From the loose-ends audit: a laptop asleep or offline for more than 20 minutes mid-film had its Watch closed ([EXT-10](EXT.md)), and every film event after that was refused and dropped, so the rest of the film was lost. Reproduced first: the first event after waking got a 409.
+- The close after 20 quiet minutes is a guess; the film carrying on is the evidence against it. A film clock event for a Watch that only the server closed opens it again (`can_reopen`, `reopen_watch` in `app.py`): the server's own end is taken back, everything recorded stays, the Watch keeps its number.
+- It stays closed when the viewer or the film ended it, when a later Watch replaced it, more than 8 hours after it started, or once anything was made from its end: its Introspect begun, a REelVIEW asked for, a Splice's lines written (`REOPEN_VETO`, filled by `ai_api.py`). Then the extension is told so and the film is offered again like any film ([EXT-17](EXT.md)).
+- Time asleep is never film played. When the extension's clock was running, then silent for a minute or more, and the film sits 45 s or more behind where it would be had it played, the server writes a `stall` at the moment the film must have stopped and a `resume` now (`asleep`, device `server`). This also covers a sleep too short to close the Watch, which used to count as film played and put every phone reading taken in it on a scene nobody saw. An ad break keeps its 15 s heartbeat and is left to the context layer as before.
+- Splice: friends' Watches that ended only because the host's did open again with it (`splice_api._reopened`); someone the host took out stays out. Lines for that Splice still waiting in the queue are taken off it and written at the real end.
+- The device ping answers `held_watch` (`{id, open, resumable}`) when a device names a Watch that is not the open one. No new route, table or timer.
+- The phone needs no change: it keeps recording for 5 to 20 minutes after a Watch closes and carries on when it sees it open; its chunks are taken either way ([REC](REC.md)).
+- Rejected: a ping alone opening the Watch again (a paused film in a tab left open overnight would never end); keeping every quiet Watch open longer (the Introspect would wait on a film nobody is watching); a second Watch for the rest of the film (two half cassettes for one viewing).
+- `OPEN` Tried in a real Chromium stopped mid-film (`tools/qa/ext-sleep.test.js`), not yet with a real lid on a real laptop.
+
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.

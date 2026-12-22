@@ -90,11 +90,25 @@ function flush() {
     if (!(await cfg()).token) return;                                              // signed out: hold everything
     while (q.length) {
       try { await api(q[0].path, { body: q[0].body }); }
-      catch (e) { if (!e.status || e.status >= 500 || e.status === 429 || e.status === 401) break; }   // keep it, try again later; another 4xx is dropped
+      catch (e) {
+        if (!e.status || e.status >= 500 || e.status === 429 || e.status === 401) break;   // keep it, try again later; another 4xx is dropped
+        // 409 on a film clock event: the server will not take this Watch any further (it was ended, or replaced).
+        // A Watch that was only closed while the laptop slept is opened again by the server, so this is final.
+        var m = e.status === 409 && /^\/api\/watches\/(\d+)\/events$/.exec(q[0].path);
+        if (m) await watchOver(+m[1]);
+      }
       q.shift(); await saveOut();
     }
   })().finally(function () { flushing = null; });
   return flushing;
+}
+// The Watch this browser was following is over for good: forget it and tell its tab, so the chip never claims
+// to be WIREing a Watch that takes nothing more. The film page may then ask again.
+async function watchOver(id) {
+  var s = await sess(); if (!s.live || s.live.id !== id) return;
+  var tab = s.live.tab;
+  await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+  if (tab) chrome.tabs.sendMessage(tab, { scenapseOver: id }).catch(function () {});
 }
 
 // ---------- the live Watch ----------
@@ -102,7 +116,7 @@ async function badge() {
   var c = await cfg(), s = await sess();
   var off = s.live && s.live.wireOff;
   // a WIREd film always wins the badge; otherwise a quiet count of ready cassettes (the Rack alert, never a notification)
-  var text = !c.token ? "" : s.live ? (off ? "OFF" : s.live.playing ? "REC" : "II") : alertCount ? String(alertCount) : "";
+  var text = !c.token ? "" : s.live ? (off ? "OFF" : s.live.playing && !s.live.asleep ? "REC" : "II") : alertCount ? String(alertCount) : "";
   chrome.action.setBadgeText({ text: text });
   chrome.action.setBadgeBackgroundColor({ color: off ? "#6E4A43" : s.live && s.live.playing ? "#C8283E" : !s.live && alertCount ? "#B5481F" : "#7A1422" });
   try { chrome.action.setBadgeTextColor({ color: "#FFFFFF" }); } catch (e) {}
@@ -118,7 +132,13 @@ async function status(force) {
   // the ping doubles as the Watch heartbeat, so a Watch with the film paused for a long break stays open
   // "version" lets the server keep which extension build took part in each Watch (docs/VERSIONS.md)
   var d = await api("/api/devices/ping", { body: { recording: !!(s.live && s.live.playing), watch_id: s.live ? s.live.id : null, version: "ext " + extVersion() } });
-  if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) { await setSess({ live: null }); s.live = null; badge(); }
+  if (s.live && (!d.current_watch || d.current_watch.id !== s.live.id)) {
+    // The server no longer has our Watch open. If it only closed it for silence (this laptop slept or was offline)
+    // it says so, and the next film event opens it again: keep following. Anything else is the end.
+    var h = d.held_watch;
+    if (h && h.id === s.live.id && h.resumable) { if (!s.live.asleep) { s.live.asleep = true; await setSess({ live: s.live }); badge(); } }
+    else { await watchOver(s.live.id); s.live = null; }
+  } else if (s.live && s.live.asleep) { s.live.asleep = false; await setSess({ live: s.live }); badge(); }
   // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
   if (d.wire_start) startHeard(d.wire_start); else if ((await sess()).start) await setSess({ start: null });
   var alerts = Array.isArray(d.alerts) ? d.alerts.slice(0, 5) : [];
@@ -328,13 +348,13 @@ var handlers = {
     return { ok: true, watch: w };
   },
   ev: async function (m) {
-    var s = await sess(); if (!s.live) return { ok: false };
+    var s = await sess(); if (!s.live) return { ok: false, over: true };   // no Watch here any more: the film page stops following
     if (["start", "play", "resume", "pause", "stall", "seek", "sync", "end"].indexOf(m.kind) < 0) return { ok: false };
     var body = { kind: m.kind === "start" ? "play" : m.kind, media_s: m.media_s, wall_ms: await serverNow(m.wall_ms), from_s: m.from_s, rate: m.rate, source: "extension" };
     if (m.kind === "play" || m.kind === "resume" || m.kind === "start") s.live.playing = true, s.live.armed = false;
     if (m.kind === "pause" || m.kind === "stall") s.live.playing = false;
     var id = s.live.id;
-    if (m.kind === "end") s.live = null;
+    if (m.kind === "end") s.live = null; else s.live.asleep = false;      // the film carries on: the server opens the Watch again
     await setSess({ live: s.live }); badge();
     await post("/api/watches/" + id + "/events", await stamp(body));
     return { ok: true };

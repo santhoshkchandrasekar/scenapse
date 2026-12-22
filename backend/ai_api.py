@@ -1231,8 +1231,44 @@ def _on_film_reader(con, job, ok: bool, res: dict) -> None:
 
 # ---------- routes ----------
 
+def _may_reopen(con, w) -> Optional[bool]:
+    """core.REOPEN_VETO: a Watch the server closed for silence may open again when its film carries on (a laptop that
+    slept), but not once anything was made from its end: the viewer began its Introspect, a REelVIEW was asked for, or
+    a Splice it hosts has its lines. Then it stays the Watch people already answered about."""
+    if con.execute("select 1 from ai_introspect where watch_id=?", (w["id"],)).fetchone():
+        return False
+    if con.execute("select 1 from ai_jobs where watch_id=? and kind in ('reelview','introspect') and status!='cancelled'", (w["id"],)).fetchone() \
+            or con.execute("select 1 from ai_outputs where watch_id=? and slot='reelview'", (w["id"],)).fetchone():
+        return False
+    try:
+        hosted = [r["id"] for r in con.execute("select id from splices where host_watch_id=?", (w["id"],))]
+    except Exception:                               # no Splice tables
+        hosted = []
+    for sid in hosted:
+        if con.execute("select 1 from ai_outputs where splice_id=? and slot='splice.lines'", (sid,)).fetchone() \
+                or con.execute("select 1 from ai_jobs where splice_id=? and kind='splice_lines' and status in ('running','done')", (sid,)).fetchone():
+            return False
+    return None
+
+
+def _on_reopened(con, w, was: int) -> None:
+    """core.REOPENED_HOOKS: lines for a Splice this Watch hosts that were only waiting to be written are taken off the
+    queue (the film is not over), so they are written when it really ends. Only rows no model was ever called for:
+    nothing that cost anything leaves the books."""
+    try:
+        hosted = [r["id"] for r in con.execute("select id from splices where host_watch_id=?", (w["id"],))]
+    except Exception:
+        return
+    for sid in hosted:
+        con.execute("delete from ai_jobs where splice_id=? and kind='splice_lines' and status='queued' and tries=0", (sid,))
+
+
 def register(app) -> None:
     S.init()
+    if _may_reopen not in core.REOPEN_VETO:
+        core.REOPEN_VETO.append(_may_reopen)
+    if _on_reopened not in core.REOPENED_HOOKS:
+        core.REOPENED_HOOKS.append(_on_reopened)
 
     @app.exception_handler(S.CapReached)
     async def cap_reached(_, exc: S.CapReached):

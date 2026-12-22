@@ -341,6 +341,24 @@ def _follow(con, w) -> Optional[bool]:
     return None
 
 
+def _reopened(con, hw, was: int) -> None:
+    """The host's Watch opened again (their laptop woke up): the friends whose Watches only ended because the host's
+    did carry on too. Not a friend the host took out (the server ended that Watch itself), nor one who began their
+    Introspect or started something else."""
+    for f in con.execute("select * from watches where clock_watch_id=? and ended_ms=?", (hw["id"], was)).fetchall():
+        end = con.execute("select id, device, source from events where watch_id=? and kind='end' order by wall_ms desc, id desc limit 1",
+                          (f["id"],)).fetchone()
+        if not end or end["device"] != "splice" or end["source"] != "server":
+            continue
+        if con.execute("select 1 from watches where viewer_id=? and id!=? and (ended_ms is null or started_ms>=?)",
+                       (f["viewer_id"], f["id"], f["started_ms"])).fetchone():
+            continue
+        if any(h(con, f) is False for h in core.REOPEN_VETO):
+            continue
+        con.execute("delete from events where id=?", (end["id"],))
+        con.execute("update watches set ended_ms=null where id=?", (f["id"],))
+
+
 def _current(con, w, d: dict) -> None:
     a = con.execute("select armed_ms from arms where watch_id=?", (w["id"],)).fetchone()
     d["armed"] = bool(a)
@@ -548,6 +566,7 @@ def register(app):
     core.PING_HOOKS.append(_seats_ping)
     core.CURRENT_HOOKS.append(_current)
     core.EVENT_HOOKS.append(_on_event)
+    core.REOPENED_HOOKS.append(_reopened)
     core.CASSETTE_HOOKS.append(_cassette)
     core.CASSETTE_HOOKS.append(_body)
 
