@@ -90,4 +90,12 @@ From the 2026-12-22 walk through every loose end. Friends know a viewer by their
 - A QR picture is kept after it is first drawn and new ones are limited per address; the extension zip is built once per change of its folder.
 - The website keeps a sign-in for 30 days of no use, like the apps and the extension (it was 12 hours; the owner's word, 2026-12-22). A sign-in the phone app makes for its own pages keeps its hard end.
 - Rejected: holding the email as well (the person may come back with it the same day); keeping the name itself in the hold (a mark is enough to compare).
-- `OPEN` The privacy page does not yet mention the 30 day mark; it goes in with the next wording round.
+- The privacy page says so since the wording round of 2026-12-22 (BE-19).
+
+### BE-19 · The legal pages after the course: an independent project, and the course consent retired `TAKEN` · 2026-12-22
+- The course ended on 2026-12-12. Privacy, Terms, Support and every page footer now say an independent project in early testing, run by the two named people; the course is history in one sentence, and the line that Northeastern University does not run Scenapse stays.
+- The course evaluation consent (`study`) is retired, not deleted: `/api/legal` no longer lists it, so no new viewer is asked on any surface. A viewer who said yes still sees it in Account through `past` on `/api/me/consent` and can withdraw it. The records stay as proof the report had permission.
+- The Privacy page now names what was missing: booked Watches and seats, the photo, the screenshot on a bug report, the seat email, and the 30 day mark of a deleted ViewerName (BE-18).
+- These are changes in substance, so `POLICY_VERSION` is 2026-12-22 and each viewer is asked to agree once more. The server does not enforce consent yet (`SCENAPSE_REQUIRE_CONSENT` is off), so nothing stops recording meanwhile.
+- Rejected: fixing only the course words without a new version (the page would still leave facts out); dropping the university's name altogether (the disclaimer protects both sides while course testers are still here).
+- `OPEN` A company in place of the two names, a lawyer's read of the liability cap and the governing law, a cookie and storage notice, and a named contact for European and California requests ([LCH-07](LCH.md), [LCH-09](LCH.md)).

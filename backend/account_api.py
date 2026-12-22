@@ -6,7 +6,7 @@ One module, registered like the others (see APPLY.md). It never edits app.py's r
                   GET  /api/legal                 policy version, support address, and the consent wording every
                                                   client shows (one source, so the app and the site cannot drift)
   Consent         GET  /api/me/consent            what this viewer has agreed to, and what is still needed
-                  POST /api/me/consent            {grants: {terms, age18, motion, pulse, voice, study}}
+                  POST /api/me/consent            {grants: {terms, age18, motion, pulse, voice}}
                                                   every change is kept as its own row: a record, never an overwrite
   Their data      GET  /api/me/export             one zip: account, Watches, answers, REelVIEWs, raw recordings
                   POST /api/me/delete             {password, confirm: "DELETE"} removes the account and all of it
@@ -61,7 +61,7 @@ import base64
 
 HERE = Path(__file__).resolve().parent
 PAGES = HERE / "pages"
-POLICY_VERSION = "2026-12-08"            # change when privacy.html or terms.html change in substance: everyone is asked again
+POLICY_VERSION = "2026-12-22"            # change when privacy.html or terms.html change in substance: everyone is asked again
 RESET_MS = 30 * 60_000
 VERIFY_MS = 3 * 86400_000
 DAY_MS = 86400_000
@@ -132,11 +132,15 @@ CONSENTS = [
      "title": "Let me answer by voice.",
      "text": "While I hold the talk button, my phone or browser turns speech into words. Scenapse keeps the words, never "
              "the sound. The speech service of my phone or browser (Apple, Google) may process the sound to do this."},
-    {"id": "study", "required": False, "needed_for": "the course evaluation",
+    # Retired on 2026-12-22, when the course ended. New viewers are never asked. A viewer who said yes keeps the
+    # record and can still withdraw it from Account; nothing new is taken under it.
+    {"id": "study", "required": False, "retired": True, "needed_for": "the course evaluation",
      "title": "Let the team use my Watches in their course evaluation.",
      "text": "With my name and ViewerName removed, in a Northeastern University course report and presentation. "
-             "Saying no changes nothing about how Scenapse works for me."},
+             "The course ended in December 2026. Nothing new is taken from my Watches for it."},
 ]
+ASKED = [c for c in CONSENTS if not c.get("retired")]          # what a client shows at sign-up and in Account
+RETIRED = [c for c in CONSENTS if c.get("retired")]
 KINDS = [c["id"] for c in CONSENTS]
 REQUIRED = [c["id"] for c in CONSENTS if c["required"]]
 
@@ -223,7 +227,8 @@ def consent_state(con, viewer_id: int) -> dict:
         out["terms"] = False
     missing = [k for k in REQUIRED if not out[k]]
     return {"version": POLICY_VERSION, "grants": out, "missing": missing, "complete": not missing,
-            "asked": bool(cur), "history": cur}
+            "asked": bool(cur), "history": cur,
+            "past": [c for c in RETIRED if out[c["id"]]]}        # a retired consent this viewer still holds: theirs to withdraw
 
 
 def good_password(pw: str) -> None:
@@ -654,7 +659,7 @@ def register(app) -> None:
     def legal():
         return {"version": POLICY_VERSION, "support_email": support_email(), "mail": mail_on() or bool(os.environ.get("SCENAPSE_MAIL_CAPTURE")),
                 "privacy_url": public_url() + "/privacy", "terms_url": public_url() + "/terms", "support_url": public_url() + "/support",
-                "min_age": 18, "consents": CONSENTS, "bug_button": os.environ.get("SCENAPSE_BUG_BUTTON", "1") != "0",
+                "min_age": 18, "consents": ASKED, "bug_button": os.environ.get("SCENAPSE_BUG_BUTTON", "1") != "0",
                 "enforced": os.environ.get("SCENAPSE_REQUIRE_CONSENT") == "1"}
 
     # ----- consent -----

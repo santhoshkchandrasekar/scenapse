@@ -111,7 +111,7 @@ A Splice you hosted closes for everyone in it. It cannot be undone. You may want
 </div>
 
 </main>
-<footer><span>Scenapse, a student project at Northeastern University</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><a href="{{SUPPORT_HREF}}">Contact</a></footer>
+<footer><span>Scenapse, an independent project in early testing</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><a href="{{SUPPORT_HREF}}">Contact</a></footer>
 <script>var KEY="scenapse-web-token";
 function tok(){try{return sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch(e){return null}}
 function keep(t){try{sessionStorage.setItem(KEY,t)}catch(e){}}
@@ -129,7 +129,7 @@ function showIn(){$("app").hidden=true;$("in").hidden=false}
 function load(){if(!tok())return showIn();
  Promise.all([call("/api/me"),call("/api/me/consent"),call("/api/legal")]).then(function(r){var v=r[0].viewer,c=r[1];legal=r[2];
   $("in").hidden=true;$("app").hidden=false;$("hello").textContent="Signed in as "+v.viewer_name+" ("+v.email+").";
-  $("boxes").innerHTML=legal.consents.map(function(k){var on=c.grants[k.id];
+  $("boxes").innerHTML=legal.consents.concat(c.past||[]).map(function(k){var on=c.grants[k.id];
    return '<label class="check"><input type="checkbox" data-k="'+k.id+'"'+(on?" checked":"")+(k.required&&on?" disabled":"")+'><b>'+esc(k.title)+(k.required?" (needed)":"")+'</b><span>'+esc(k.text)+'</span></label>'}).join("");
   if(!c.complete)say("mc","Please read and tick the two needed boxes to keep using Scenapse.","bad")},
   function(er){if(er.status===401||er.status===403){drop();showIn()}else{$("in").hidden=true;$("app").hidden=false;say("mv",er.message,"bad")}})}
@@ -137,7 +137,7 @@ $("in").addEventListener("submit",function(e){e.preventDefault();call("/api/sign
  .then(function(d){keep(d.token);$("pw").value="";say("mi","");load()},function(er){say("mi",er.message,"bad")})});
 $("cf").addEventListener("submit",function(e){e.preventDefault();var g={};[].forEach.call(document.querySelectorAll("#boxes input"),function(i){g[i.dataset.k]=i.checked});
  call("/api/me/consent",{grants:g,version:legal.version,surface:"web"}).then(function(c){say("mc",c.complete?"Saved.":"Saved. The two needed boxes are still open.",c.complete?"ok":"bad");
-  if(c.complete)[].forEach.call(document.querySelectorAll("#boxes input"),function(i){var k=legal.consents.filter(function(x){return x.id===i.dataset.k})[0];if(k.required&&i.checked)i.disabled=true})},function(er){say("mc",er.message,"bad")})});
+  if(c.complete)[].forEach.call(document.querySelectorAll("#boxes input"),function(i){var k=legal.consents.filter(function(x){return x.id===i.dataset.k})[0];if(k&&k.required&&i.checked)i.disabled=true})},function(er){say("mc",er.message,"bad")})});
 $("exp").addEventListener("click",function(){var b=this;b.disabled=true;say("me","Packing your data. Long films take a minute\u2026");
  fetch("/api/me/export",{headers:{Authorization:"Bearer "+tok()}}).then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(d.error||"Could not make the file.")});return r.blob()})
  .then(function(bl){var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="scenapse-my-data.zip";document.body.appendChild(a);a.click();a.remove();say("me","Downloaded.","ok")},
