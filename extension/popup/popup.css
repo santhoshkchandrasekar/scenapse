@@ -8,7 +8,7 @@
   --desk:#130102;--shell:#260B0C;--shell2:#260B0C;--edge:transparent;--screw:#3F1317;
   --label:#130102;--head:linear-gradient(180deg,#7A1422,#5E0F1B);
   --fg:#F3E3E0;--mut:rgba(243,227,224,.66);--faint:rgba(243,227,224,.38);
-  --pill:rgba(26,8,12,.62);--pillsh:none;--dev:rgba(243,227,224,.12);--devfg:#F3E3E0;--devoff:#9C8584;
+  --pill:#3A1517;--pillsh:none;--dev:rgba(243,227,224,.12);--devfg:#F3E3E0;--devoff:#9C8584;
   --wash:radial-gradient(130% 150px at 50% 0,rgba(176,30,52,.55),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 80px,#130102 150px);
   --card:#321112;--card2:#260B0C;--sheet:#321112;--velvet:#7A1422;--btn:#C8283E;
   --link:#FFB08E;--ok:#7BD88F;--live:#FF5A6E;--wait:#F2C46D;--hair:rgba(243,227,224,.12);--hair2:rgba(243,227,224,.26);
@@ -101,7 +101,7 @@ h1{font:700 28px/1.1 var(--h);letter-spacing:-.01em;text-wrap:balance;margin-top
 
 /* ---------- Ready to WIRE (the V3 component) ---------- */
 .wire{border-radius:24px;background:var(--pill);box-shadow:var(--pillsh);transition:background-color .3s,border-radius .3s}
-.wire.on{background:var(--card);border-radius:22px}
+.wire.on{background:#3A1517;border-radius:22px}
 html.lights .wire.on{background:#FFFDFB}
 .wh{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px 0 18px;border-radius:24px}
 .wt{flex:1;min-width:0;font:700 15px/1 var(--s);letter-spacing:-.01em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
