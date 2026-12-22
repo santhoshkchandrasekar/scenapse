@@ -293,6 +293,14 @@ def _current(con, w, d: dict) -> None:
     t = con.execute("select label from tokens where viewer_id=? and device='ext' and label<>'' order by last_seen_ms desc limit 1",
                     (owner,)).fetchone()
     d["screen"] = t["label"] if t else None
+    d["poster"] = None              # the film's poster, once the finder knows the film: the phone's after-Watch page wears it
+    ref = w["film_ref"] or ""
+    if ref.startswith("scn:"):
+        try:
+            f = con.execute("select poster from films where key=?", (ref[4:],)).fetchone()
+            d["poster"] = f["poster"] if f else None
+        except Exception:
+            pass
     s = _splice_of_watch(con, w["id"])
     d["splice"] = _splice_json(con, s, w["viewer_id"]) if s else None
     if w["clock_watch_id"]:        # a friend follows the host's WIRE pause too

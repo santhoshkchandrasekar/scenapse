@@ -104,11 +104,15 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 .skip{margin:0 0 8px}
 .codein{text-transform:uppercase;letter-spacing:.3em;font:700 28px var(--display)!important;text-align:center;height:64px!important}
 .consent{color:var(--muted);font-size:14px;margin:16px 0}
-.tape{border-radius:16px;padding:16px;background:var(--card);border:1px solid var(--line);margin:0 0 24px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
-.tape .post{width:72px;aspect-ratio:2/3;border-radius:8px;background:var(--velvet) center/cover no-repeat}
-.tape .post.none{display:grid;place-items:center;font:700 26px var(--display);color:#FFB08E}
-.tape b{overflow-wrap:anywhere}
-.tape small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+#vDone:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#vDone>*{position:relative}
+.top{position:relative;z-index:1}
+#vDone .bg{position:fixed;inset:0;background:linear-gradient(180deg,#5A0F1A,#130102 70%) center top/cover no-repeat;display:grid;place-items:center;font:700 160px var(--display);color:rgba(255,176,142,.2);padding-bottom:30vh}
+#vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.7) 0%,rgba(19,1,2,.1) 16%,rgba(19,1,2,.3) 35%,rgba(19,1,2,.86) 62%,#130102 86%)}
+#vDone h1{margin-bottom:12px}
+#vDone .film2{margin:0 0 4px;font:700 20px/1.2 var(--display)}
+#vDone .meta2{color:var(--muted);font-size:14px;margin:0 0 4px}
+#vDone .sub{margin:0 0 24px}
 .taplog{font:400 12px/1.5 var(--mono);color:var(--muted);opacity:.7;white-space:pre-wrap;margin:16px 0 0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.listen .dot{animation:none;opacity:.6}}
 /* ---- consent step, Settings rows, Forgot password (consumer-ready spec, Dec 8; same structure as the Android app) ---- */
@@ -241,8 +245,10 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 </section>
 
 <section id="vDone" hidden>
+  <div class="bg" id="eTape" aria-hidden="true"></div>
   <h1><b class="ww">W</b>atch recorded</h1>
-  <div class="tape"><div class="post" id="eTape"></div><div><b id="eTitle">Your film</b><small id="eMeta"></small></div></div>
+  <p class="film2" id="eTitle">Your film</p>
+  <p class="meta2" id="eMeta"></p>
   <p class="sub" id="doneTxt"></p>
   <button class="btn" id="eKey">Introspect</button>
   <button class="link" id="again">Later</button>
@@ -300,6 +306,15 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
     el.style.backgroundImage = p ? "url(" + p + ")" : "";
     el.textContent = p ? "" : String(title || "?").trim().charAt(0).toUpperCase();
   }
+  // the after-Watch page wears the film's poster edge to edge; a film without one shows its letter, large and centred
+  function backdrop(el, title, url) {
+    var p = pick(POSTERS, title) || (/^https:\/\/image\.tmdb\.org\/t\/p\//.test(url || "") ? url.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") : "");
+    el.style.backgroundImage = ""; el.textContent = String(title || "").trim().charAt(0).toUpperCase();
+    if (!p) return;
+    var im = new Image();
+    im.onload = function () { el.style.backgroundImage = "url(" + p + ")"; el.textContent = ""; };
+    im.src = p;
+  }
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
   // ---- sign in ----
@@ -336,7 +351,7 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
     try {
       var d = await api("/api/devices/ping", { method: "POST" });
       var was = cur; cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
-      if (cur) { S.last = { id: cur.id, title: cur.title, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
+      if (cur) { S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
       if (was && was.splice && !was.splice.you_are_host && !cur && await removed(was.splice.id)) return;
       route(was);
     } catch (er) { if (er.status === 401) revoked(); }
@@ -645,7 +660,7 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
       var d = await api("/api/splices/join", { json: { code: jCode, consent: true } });
       cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
       if (!cur) { $("jErr").textContent = "Joined, but the Watch isn't open yet. Try again in a moment."; return; }
-      S.last = { id: cur.id, title: cur.title, splice: d.splice && d.splice.id, armed: false }; save();
+      S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: d.splice && d.splice.id, armed: false }; save();
       enterDetect(); paintDetect();
     } catch (er) { $("jErr").textContent = er.status ? er.message : "Could not reach the server."; }
   };
@@ -745,13 +760,11 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
   function showDone(s) {
     var L = S.last || {};
     view("vDone");
-    poster($("eTape"), L.title);
+    backdrop($("eTape"), L.title, L.poster);
     $("eTitle").textContent = L.title || "Your Watch";
     var m = s ? Math.round(Math.max(0, (s.elapsedMs || 0) - (s.pausedMs || 0)) / 60000) : 0;
     $("eMeta").textContent = (L.splice ? "Splice Watch" : "Single Watch") + (m >= 1 ? " · " + m + " min" : "");
-    var mins = s ? Math.round(Math.max(0, (s.elapsedMs || 0) - (s.pausedMs || 0)) / 60000) : 0;
-    $("doneTxt").textContent = s ? (s.rows + " readings over " + mins + " min. " + s.sent + " chunks sent" +
-      (s.pending ? ", " + s.pending + " still on the iPhone (they go up the next time the app is open)" : "") + ". Your Cassette is on its way.") : "Your Cassette is on its way.";
+    $("doneTxt").textContent = s && s.pending ? "Your Cassette is on its way. The last of it goes up the next time you open Scenapse." : "Your Cassette is on its way.";
     $("eKey").textContent = L.splice ? "SpliceCast" : "Introspect";
     var id = pick(IDS, L.title) || "filmx";
     var q = "?watch=" + encodeURIComponent(L.id || "") + (L.splice ? "&splice=" + encodeURIComponent(L.splice) : "");
@@ -778,7 +791,7 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
     $("arm").disabled = true;
     try {
       var s = await rstart({ server: base(), token: S.token, watchId: cur ? cur.id : undefined });
-      if (cur) S.last = { id: cur.id, title: cur.title, splice: cur.splice ? cur.splice.id : null, armed: true }, save();
+      if (cur) S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: cur.splice ? cur.splice.id : null, armed: true }, save();
       paint(Object.assign({}, s, { on: true }));
     } catch (er) { $("aNote").textContent = er.message || String(er); }
     $("arm").disabled = false;

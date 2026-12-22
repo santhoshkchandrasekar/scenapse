@@ -255,3 +255,17 @@ def test_the_phone_is_told_which_screen_the_film_plays_on():
     cur = c.get("/api/watches/current", headers=H(phone)).json()
     cur = cur.get("watch") or cur.get("current_watch") or cur
     assert cur["screen"] == "Chrome on Windows"
+
+
+def test_the_phone_gets_the_film_poster_for_its_after_watch_page():
+    web, ext, phone = person("poster_me")
+    with backend.db() as con:
+        cols = [r[1] for r in con.execute("pragma table_info(films)")]
+        vals = {"key": "pk1", "title": "Sinners", "status": "ready", "steps": "{}", "poster": "https://image.tmdb.org/t/p/w342/abcd1234.jpg", "created_ms": 1, "updated_ms": 1}
+        ks = [k for k in vals if k in cols]
+        con.execute(f"insert or replace into films({','.join(ks)}) values({','.join('?' * len(ks))})", [vals[k] for k in ks])
+        con.commit()
+    c.post("/api/watches", json={"title": "Sinners", "media_s": 0, "film_ref": "scn:pk1"}, headers=H(ext))
+    cur = c.get("/api/watches/current", headers=H(phone)).json()
+    cur = cur.get("watch") or cur.get("current_watch") or cur
+    assert cur["poster"] == "https://image.tmdb.org/t/p/w342/abcd1234.jpg"
