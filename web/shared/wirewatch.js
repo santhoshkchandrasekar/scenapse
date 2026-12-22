@@ -381,7 +381,7 @@ function drawTo(j1) { /* extend the line to sample j1; a seek leaves the skipped
 function paint() {
  var F = S.F, c = S.c, s = S.s, p = S.prof;
  el.setAttribute("data-s", s);
- $(".ww-k").textContent = s === "ready" ? "Start watching" : s === "live" ? (S.paused ? "WIRE paused" : "WIREd") : "Watched";
+ $(".ww-k").textContent = s === "ready" ? "WIRE up" : s === "live" ? (S.paused ? "WIRE paused" : "WIREd") : "Watched";
  $(".ww-band em").textContent = s === "ready" ? "The body, ready" : s === "live" ? (S.paused ? "The body, waiting" : "The body, recording") : "The body, recorded";
  [N.x, N.x2].forEach(function (x) { x.innerHTML = s === "live" ? IC.down : IC.x; x.setAttribute("aria-label", s === "live" ? "Hide, keep WIREing" : "Close"); });
  var g = "";
