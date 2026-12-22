@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 151">
+<meta name="scenapse-build" content="V3 seq 152">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -749,6 +749,13 @@ section.h-wv.h-wv{padding-bottom:calc(var(--sh) + 24px)}
 :root.lights #booth .b-load i{background:rgba(90,15,26,.1)}
 @keyframes b-skp{from{opacity:.5}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#booth .b-load i{animation:none}}
+/* a real ask can take a while: the wait says what is happening, in words (the outline alone read as stuck) */
+#booth .b-load .b-wt{position:absolute;left:22px;right:22px;top:22px;display:flex;align-items:center;gap:10px;font:500 15px/1.35 var(--f-body,var(--body,inherit));color:#C9B3AF}
+#booth .b-load .b-wt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#FFB08E;animation:b-skp .7s ease-in-out infinite alternate}
+:root.lights #booth .b-load .b-wt{color:#6E4A43}
+:root.lights #booth .b-load .b-wt::before{background:#C8283E}
+#booth .b-sheet.is-wait:has(.b-wt){min-height:88px}
+@media (prefers-reduced-motion:reduce){#booth .b-load .b-wt::before{animation:none}}
 
 /* ===== v1.7: the field reads as a place to type; on a phone the projector sits whole at the top right and its beam lands on the field ===== */
 #booth .b-box{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
@@ -1784,9 +1791,13 @@ async function ask(q,show){
  const my=++token;boost();{const n=el.ans.querySelector(".b-new");if(n)n.remove()}
  markCurrent(q);if(show!==false)el.fld.value=q;
  el.form.classList.add("is-run");el.ans.classList.add("is-wait");
- let ld=el.ans.querySelector(".b-load");if(!ld){ld=document.createElement("div");ld.className="b-load";ld.setAttribute("aria-hidden","true");ld.innerHTML=skel();el.ans.appendChild(ld)}
- el.live.textContent=att?`Reading ${TITLE(att.f)}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
- let a;if(LB){const slowT=setTimeout(()=>{if(my===token)el.live.textContent="Going through your Rack"},8000);a=await LB.ask(q,att?att.f:null);clearTimeout(slowT);if(my!==token)return}else{await sleep(900);if(my!==token)return;a=answer(q)}
+ const say0=att?`Reading ${TITLE(att.f)}`:src==="rack"?"Tracing to your cassettes":src==="splices"?"Reading your Splices":"Reading the World";
+ /* the wait: the outline of the answer on screen; where the answer comes from the server, or nothing is on screen to outline, a line of words */
+ let ld=el.ans.querySelector(".b-load");if(!ld){ld=document.createElement("div");ld.className="b-load";ld.setAttribute("aria-hidden","true");el.ans.appendChild(ld)}
+ {const sk=LB?"":skel();if(sk)ld.innerHTML=sk;else{ld.innerHTML='<span class="b-wt"><span class="b-wtt"></span></span>';ld.firstChild.firstChild.textContent=say0}}
+ const say=t=>{if(my!==token)return;el.live.textContent=t;const w=el.ans.querySelector(".b-wtt");if(w)w.textContent=t};
+ el.live.textContent=say0;
+ let a;if(LB){const slowT=setTimeout(()=>say("Going through your Rack"),8000),longT=setTimeout(()=>say("Still on it. The answer waits here if you leave."),30000);a=await LB.ask(q,att?att.f:null);clearTimeout(slowT);clearTimeout(longT);if(my!==token)return}else{await sleep(900);if(my!==token)return;a=answer(q)}
  fill(a,q);
  el.form.classList.remove("is-run");el.ans.classList.remove("is-wait");{const l=el.ans.querySelector(".b-load");if(l)l.remove()}
  el.ans.classList.remove("is-in");void el.ans.offsetWidth;el.ans.classList.add("is-in");

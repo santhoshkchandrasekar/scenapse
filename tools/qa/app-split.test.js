@@ -109,7 +109,7 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
  await p.setViewportSize({width:cfg.w,height:cfg.h});await p.waitForTimeout(500);
  const b2=await p.evaluate(()=>window.ScenapseBack());await p.waitForTimeout(300);
  if(b2!==true||await f.evaluate(()=>document.documentElement.classList.contains('apx-ddon')))fails.push('Dropdown: the phone Back did not close it');
- await f.locator('#b-fld').tap();await p.waitForTimeout(400);await f.locator('.apx-dd li button').first().tap();await p.waitForTimeout(1600);
+ await f.locator('#b-fld').tap();await p.waitForTimeout(400);await f.locator('.apx-dd li button').first().tap();await p.waitForTimeout(250);add('Ask window, waiting',await f.evaluate(()=>__m.waiting()));await p.waitForTimeout(1350);
  add('Ask window',await f.evaluate(i=>__m.win('ask',i),INS));await shot('7ask');
  if(!await f.evaluate(()=>{const a=document.getElementById('b-ans');return !!a&&a.getBoundingClientRect().height>40}))note.push('ask window: no answer card yet');
  await p.evaluate(()=>history.back());await p.waitForTimeout(700);

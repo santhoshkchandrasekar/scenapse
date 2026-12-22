@@ -212,6 +212,8 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 /* Booth: bar and lists on the ground */
 .sc-app #b-stage{background-color:var(--a-ground)!important;padding-bottom:0!important}
 .sc-app #b-obj.sc-card{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+/* the card is gone here, so its projector light has nothing to fall on: left on, it showed as a square behind the ask bar's round corner */
+.sc-app #b-obj.sc-card::before{content:none!important}
 .sc-app #b-ans{background:var(--a-surface)!important;border-radius:16px!important;padding:16px 0 16px!important;margin-top:var(--ap-hc)!important}
 .sc-app #b-ans .b-sh-top,.sc-app #b-ans #b-trace{padding-left:16px!important;padding-right:16px!important}
 .sc-app #b-qs{margin-top:var(--ap-hc)!important;padding-left:0!important}

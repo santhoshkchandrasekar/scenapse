@@ -55,7 +55,7 @@
   var adopt=function(){var s=D.getElementById("ap-saved");if(s&&s.parentNode!==hero)hero.appendChild(s)};
   adopt();new MutationObserver(adopt).observe(booth,{childList:true,subtree:true});
   var secs=[mx,cl],lists=["#b-shelf>li","#b-prog>li"],words=[["tape","tapes"],["film","films"]],on=0;
-  var count=function(){var n=D.querySelectorAll(lists[on]).length;var t=n?n+" "+words[on][n===1?0:1]:"";if(cnt.textContent!==t)cnt.textContent=t};
+  var count=function(){var n=[].filter.call(D.querySelectorAll(lists[on]),function(li){return !li.querySelector(".b-blank")}).length;   /* the New tape slot is not a tape */var t=n?n+" "+words[on][n===1?0:1]:"";if(cnt.textContent!==t)cnt.textContent=t};
   pick=function(i){on=i;secs.forEach(function(s,j){if(j===i)s.removeAttribute("data-off");else s.setAttribute("data-off","")});
    [].forEach.call(tabs.children,function(x,j){x.setAttribute("aria-pressed",j===i?"true":"false")});count();kick()};
   [["b-mx-t"],["b-call-t"]].forEach(function(p,i){var h=D.getElementById(p[0]),bt=el("button"),c=el("span","sc-h");bt.type="button";
