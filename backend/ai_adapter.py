@@ -107,13 +107,28 @@ def film_for(con, w) -> Optional[dict]:
         if key and key in {norm_title(x) for x in [d.get("title", "")] + list(d.get("aliases") or [])}:
             return d
     try:
-        r = con.execute("select data from ai_films where norm=? order by made_ms desc limit 1", (key,)).fetchone()
-        if r:
-            d = json.loads(r["data"])
-            d.setdefault("slug", key.replace(" ", "-"))
-            return d
+        rows = con.execute("select data, source from ai_films where norm=? order by made_ms desc", (key,)).fetchall()
     except Exception:          # no ai_films table yet
-        pass
+        return None
+    ref = w["film_ref"] or ""
+    mine = "film_reader:" + ref[4:] if ref.startswith("scn:") else None
+    pick = next((r for r in rows if mine and r["source"] == mine), None)      # the map read for this very film entry
+    if not pick:
+        # Another entry's map under the same name (a Watch that carries no film entry, or one whose own entry has no
+        # subtitle file): only when its running time can be this Watch's. A remake shares the name, never the scenes.
+        try:
+            length = w["duration_s"]
+        except (KeyError, IndexError):
+            length = None
+        for r in rows:
+            rt = (json.loads(r["data"]) or {}).get("runtime_s")
+            if not length or not rt or abs(rt - length) <= max(1500, 0.2 * max(rt, length)):
+                pick = r
+                break
+    if pick:
+        d = json.loads(pick["data"])
+        d.setdefault("slug", key.replace(" ", "-"))
+        return d
     return None
 
 

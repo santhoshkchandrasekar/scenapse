@@ -24,7 +24,7 @@ Entity, D-U-N-S number, a domain email and a website. A personal enrolment is th
 
 ### LCH-06 · Film data licences `RULE` · researched 2026-12-12
 - TMDB: commercial use needs a paid licence.
-- OpenSubtitles: the free API allows 20 downloads a day; commercial use needs a paid package.
+- OpenSubtitles: the API key alone allows 5 downloads a day for the whole server, a signed-in free account 20 (checked 2026-12-22, [AI-30](AI.md)); commercial use needs a paid package.
 Both power the Film Reader ([AI](AI.md)); the free terms cover the course build only.
 
 ### LCH-07 · Health data law applies `OPEN` · researched 2026-12-12

@@ -19,6 +19,7 @@ Nothing in this file invents a fact: with no source configured, a step says so.
 """
 from __future__ import annotations
 
+import calendar
 import json
 import logging
 import os
@@ -26,6 +27,7 @@ import re
 import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -35,7 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = Path(__file__).resolve().parent
 FILMS_DIR = Path(os.environ.get("SCENAPSE_FILMS", HERE / "films"))
 CATALOGUE = FILMS_DIR / "catalogue.json"
-UA = "Scenapse/0.2 (course build)"
+UA = "Scenapse/0.3"
 SCOUT_MODEL = os.environ.get("SCENAPSE_SCOUT_MODEL", "claude-opus-5-5")
 core = None
 _lock = threading.Lock()
@@ -239,10 +241,18 @@ def resolve(page_title: str, service: str = "", service_id: str = "", url: str =
     now = core.now_ms()
     with core.db() as con:
         r = con.execute("select * from films where key=?", (key,)).fetchone()
+        if r and not loc and r["status"] == "ready" and not same_cut(r["runtime_s"], duration_s):
+            # the same name at another length (a remake, where the page shows no year): its own entry, so the first
+            # film's subtitles and scene map are never laid over this one
+            key = f"{key}-{int(round(duration_s / 60))}m"
+            r = con.execute("select * from films where key=?", (key,)).fetchone()
         fresh = r and (r["status"] == "retrieving" and now - r["updated_ms"] < 120_000 or
-                       r["status"] == "ready" and now - r["updated_ms"] < 30 * 86400_000)
-        if fresh:
-            return dict(as_json(r), named_from=named_from)
+                       r["status"] == "ready" and (r["subtitle_path"] or now - r["updated_ms"] < 30 * 86400_000))
+    if fresh:                                         # a film that has its subtitle file is never fetched twice
+        if r["status"] == "ready" and not r["subtitle_path"]:
+            retry_subtitles(key, duration_s)          # found without subtitles: looked for again, in the background
+        return dict(as_json(r), named_from=named_from)
+    with core.db() as con:
         steps = [{"id": "catalogue", "label": "Matching the film", "state": "working", "detail": ""},
                  {"id": "subtitles", "label": "Subtitle file", "state": "pending", "detail": ""},
                  {"id": "script", "label": "Screenplay", "state": "pending", "detail": ""},
@@ -285,6 +295,54 @@ def title_tries(title: str) -> list[str]:
     return tries
 
 
+def _name_fit(cand: dict, title: str) -> int:
+    """2: the catalogue's name is the page's name. 1: one name holds every word of the other. 0: another name."""
+    want, wt = norm(title), set(re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()))
+    best = 0
+    for n in (cand.get("title"), cand.get("original_title")):
+        if not n:
+            continue
+        if norm(n) == want and want:
+            return 2
+        nt = set(re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower()))
+        if nt and wt and (nt <= wt or wt <= nt):
+            best = 1
+    return best
+
+
+def cut_gap(a: Optional[float], b: Optional[float]) -> Optional[float]:
+    """Seconds between two running times, None when either is unknown."""
+    return abs(a - b) if a and b else None
+
+
+def same_cut(a: Optional[float], b: Optional[float], loose: bool = True) -> bool:
+    """Two running times that can be one film. Loose allows another cut of it (25 minutes or a fifth); tight is 5 minutes or 6%."""
+    g = cut_gap(a, b)
+    if g is None:
+        return True
+    return g <= (max(1500, 0.2 * max(a, b)) if loose else max(300, 0.06 * max(a, b)))
+
+
+def _pick(res: list, title: str, duration_s: Optional[float], detail) -> Optional[dict]:
+    """The catalogue entry for the film on screen, or None. The first search result is not trusted: a remake shares
+    the name and a video that is no film still finds something. A result counts only when its name is the page's
+    name and its running time can be this film's, or when the names overlap and the running times agree closely.
+    Among those that count, the one whose running time is nearest the length on screen wins."""
+    named = sorted(((_name_fit(r, title), -i, r) for i, r in enumerate(res[:8])), key=lambda x: (-x[0], -x[1]))
+    best = None
+    for fit, i, r in [x for x in named if x[0]][:4]:
+        d = detail(r["id"])
+        rt = (d.get("runtime") or 0) * 60 or None
+        if fit == 2 and not same_cut(rt, duration_s) or fit == 1 and not (rt and duration_s and same_cut(rt, duration_s, loose=False)):
+            continue
+        rank = (-fit, cut_gap(rt, duration_s) if cut_gap(rt, duration_s) is not None else 600, -i)
+        if best is None or rank < best[0]:
+            best = (rank, d)
+        if fit == 2 and not duration_s:
+            break                                   # nothing to compare lengths with: the catalogue's first exact name
+    return best[1] if best else None
+
+
 def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
     steps = {s["id"]: s for s in [{"id": "catalogue", "label": "Matching the film", "state": "working", "detail": ""},
                                   {"id": "subtitles", "label": "Subtitle file", "state": "pending", "detail": ""},
@@ -305,15 +363,14 @@ def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
         if tmdb:
             try:
                 h = {"Authorization": "Bearer " + tmdb}
-                res = []
+                d = None
                 for t in title_tries(title):                    # "Caminandes - Gran Dillama" is listed as "Caminandes: Gran Dillama"
                     q = urllib.parse.urlencode({"query": t, **({"year": year} if year else {})})
                     res = _http("https://api.themoviedb.org/3/search/movie?" + q, h).get("results", [])
-                    if res:
+                    d = _pick(res, t, duration_s, lambda i: _http(f"https://api.themoviedb.org/3/movie/{i}?append_to_response=external_ids", h))
+                    if d:
                         break
-                if res:
-                    best = res[0]
-                    d = _http(f"https://api.themoviedb.org/3/movie/{best['id']}?append_to_response=external_ids", h)
+                if d:
                     info = {"title": d.get("title") or title, "year": int((d.get("release_date") or "0")[:4] or 0) or None,
                             "runtime_s": (d.get("runtime") or 0) * 60 or duration_s, "tmdb_id": d["id"],
                             "imdb_id": (d.get("external_ids") or {}).get("imdb_id"), "overview": d.get("overview"),
@@ -342,7 +399,7 @@ def _work(key, title, year, kind, duration_s, loc, viewer_id=None):
         elif os.environ.get("OPENSUBTITLES_KEY") and (info.get("tmdb_id") or kind == "film"):
             # by TMDB id when TMDB matched the film, else by title and year (no TMDB token needed)
             put("subtitles", *_opensubtitles(key, info.get("tmdb_id"), title=info.get("title", title),
-                                             year=info.get("year") or year, runtime_s=info.get("runtime_s") or duration_s))
+                                             year=info.get("year") or year, runtime_s=duration_s or info.get("runtime_s")))
         else:
             put("subtitles", "missing", "No source connected")
 
@@ -390,13 +447,63 @@ def _last_cue_s(text: str) -> Optional[int]:
     return max(int(h) * 3600 + int(m) * 60 + int(s) for h, m, s in t) if t else None
 
 
+OS_API = "https://api.opensubtitles.com/api/v1"
+OS_UA = "Scenapse v0.3"                     # OpenSubtitles asks for the app's name and version
+OS_RETRY_SOON_MS = 3600_000                 # the service did not answer, or the day's downloads are used up
+OS_RETRY_NONE_MS = 86400_000                # no English file yet: new films get theirs within days
+SOON = ("Service did not answer", "Daily limit reached")
+_os: dict = {"token": None, "token_ms": 0, "out_until_ms": 0, "login_failed_ms": 0}
+
+
+def _os_headers() -> dict:
+    """The API key alone gets 5 downloads a day for the whole server. With OPENSUBTITLES_USER and OPENSUBTITLES_PASS set,
+    the server signs in (once every 12 hours) and gets that account's daily allowance instead."""
+    h = {"Api-Key": os.environ["OPENSUBTITLES_KEY"], "User-Agent": OS_UA}
+    user, pw = os.environ.get("OPENSUBTITLES_USER"), os.environ.get("OPENSUBTITLES_PASS")
+    now = time.time() * 1000
+    if user and pw:
+        with _lock:
+            tok, fresh = _os["token"], now - _os["token_ms"] < 12 * 3600_000
+            wait = now - _os["login_failed_ms"] < 600_000
+        if not (tok and fresh) and not wait:
+            try:
+                tok = _http(OS_API + "/login", {**h, "Content-Type": "application/json"},
+                            json.dumps({"username": user, "password": pw}).encode()).get("token")
+                with _lock:
+                    _os.update(token=tok, token_ms=now)
+            except Exception as e:
+                tok = None
+                with _lock:
+                    _os.update(token=None, login_failed_ms=now)
+                log.warning("film finder: OpenSubtitles sign-in failed (%s): using the key alone", type(e).__name__)
+        if tok:
+            h["Authorization"] = "Bearer " + tok
+    return h
+
+
+def _os_out(reset: Optional[str] = None) -> None:
+    """The day's downloads are used up: no more tries until the service says the count starts again (an hour if it does not say)."""
+    until = time.time() * 1000 + OS_RETRY_SOON_MS
+    try:
+        if reset:
+            until = max(until, calendar.timegm(time.strptime(reset[:19], "%Y-%m-%dT%H:%M:%S")) * 1000 + 60_000)
+    except (ValueError, TypeError, OverflowError):
+        pass
+    with _lock:
+        _os["out_until_ms"] = min(until, time.time() * 1000 + 25 * 3600_000)
+    log.warning("film finder: OpenSubtitles daily downloads are used up")
+
+
 def _opensubtitles(key: str, tmdb_id: Optional[int] = None, title: Optional[str] = None, year: Optional[int] = None,
                    runtime_s: Optional[float] = None) -> tuple[str, str]:
     """English subtitles from OpenSubtitles: by TMDB id, else by title and year. Hearing-impaired files first (their sound
-    cues mark scenes), then the most downloaded. A file whose last line falls far outside the film's running time is the
-    wrong cut and is passed over (at most 3 downloads: the free quota is small)."""
-    h = {"Api-Key": os.environ["OPENSUBTITLES_KEY"]}
+    cues mark scenes), then the most downloaded. A file whose last line falls far outside the running time (the length on
+    screen where the player gave one) is another cut and is passed over. At most 3 downloads a film: the daily allowance
+    is small, and when it is used up the film is tried again after it starts over."""
+    if time.time() * 1000 < _os["out_until_ms"]:
+        return "missing", "Daily limit reached"
     try:
+        h = _os_headers()
         q = {"languages": "en", "hearing_impaired": "include", "order_by": "download_count", "type": "movie"}
         if tmdb_id:
             q["tmdb_id"] = tmdb_id
@@ -404,7 +511,7 @@ def _opensubtitles(key: str, tmdb_id: Optional[int] = None, title: Optional[str]
             q["query"] = title
             if year:
                 q["year"] = year
-        data = _http("https://api.opensubtitles.com/api/v1/subtitles?" + urllib.parse.urlencode(q), h).get("data", [])
+        data = _http(OS_API + "/subtitles?" + urllib.parse.urlencode(q), h).get("data", [])
         if not tmdb_id and title:          # a text search also returns near titles: keep only the film asked for
             want = norm(title)
 
@@ -424,16 +531,33 @@ def _opensubtitles(key: str, tmdb_id: Optional[int] = None, title: Optional[str]
             att = d["attributes"]
             if not att.get("files"):
                 continue
-            link = _http("https://api.opensubtitles.com/api/v1/download", {**h, "Content-Type": "application/json"},
-                         json.dumps({"file_id": att["files"][0]["file_id"]}).encode())["link"]
-            req = urllib.request.Request(link, headers={"User-Agent": UA})
+            try:
+                got = _http(OS_API + "/download", {**h, "Content-Type": "application/json"},
+                            json.dumps({"file_id": att["files"][0]["file_id"]}).encode())
+            except urllib.error.HTTPError as e:
+                if e.code in (406, 429):            # the allowance for the day is gone
+                    try:
+                        _os_out(json.loads(e.read().decode("utf-8", "replace")).get("reset_time_utc"))
+                    except Exception:
+                        _os_out()
+                    return "missing", "Daily limit reached"
+                raise
+            if isinstance(got.get("remaining"), int) and got["remaining"] <= 0:
+                _os_out(got.get("reset_time_utc"))  # this file is the day's last
+            if not got.get("link"):
+                continue
+            req = urllib.request.Request(got["link"], headers={"User-Agent": OS_UA})
             with urllib.request.urlopen(req, timeout=20) as r:
                 body = r.read(3_000_001)
             if len(body) > 3_000_000:              # not a subtitle file
                 continue
             last = _last_cue_s(body.decode("utf-8", "replace"))
-            if runtime_s and last and (last > runtime_s + 180 or last < runtime_s - 30 * 60):
+            if not last:                           # no timed line in it
+                continue
+            if runtime_s and (last > runtime_s + 180 or last < runtime_s - 30 * 60):
                 log.info("film finder: subtitle file ends at %ss, film runs %ss: another cut, next file", last, runtime_s)
+                if time.time() * 1000 < _os["out_until_ms"]:
+                    return "missing", "Daily limit reached"
                 continue
             folder = FILMS_DIR / key
             folder.mkdir(parents=True, exist_ok=True)
@@ -444,6 +568,104 @@ def _opensubtitles(key: str, tmdb_id: Optional[int] = None, title: Optional[str]
     except Exception as e:
         log.warning("film finder: OpenSubtitles failed: %s", e)
         return "missing", "Service did not answer"
+
+
+def retry_subtitles(key: str, duration_s: Optional[float] = None) -> bool:
+    """A film found without a subtitle file is looked for again: after an hour when the service did not answer or the
+    day's downloads were used up, after a day when there was no English file. Only the subtitle step runs (no catalogue
+    search, no paid scout), in the background. True when a try was started."""
+    if not os.environ.get("OPENSUBTITLES_KEY") or time.time() * 1000 < _os["out_until_ms"]:
+        return False
+    with core.db() as con:
+        r = con.execute("select * from films where key=?", (key,)).fetchone()
+    if not r or r["status"] != "ready" or r["subtitle_path"] or not (r["tmdb_id"] or r["kind"] == "film"):
+        return False
+    steps = json.loads(r["steps"])
+    sub = next((x for x in steps if x["id"] == "subtitles"), None)
+    if not sub:
+        return False
+    tried = sub.get("tried_ms") or r["updated_ms"]
+    if core.now_ms() - tried < (OS_RETRY_SOON_MS if sub.get("detail") in SOON else OS_RETRY_NONE_MS):
+        return False
+    with _lock:
+        if key in _running:
+            return False
+        _running.add(key)
+    sub["tried_ms"] = core.now_ms()
+    with core.db() as con:                          # marked before the try, so a second caller does not start another
+        con.execute("update films set steps=? where key=?", (json.dumps(steps), key))
+
+    def go():
+        try:
+            state, detail = _opensubtitles(key, r["tmdb_id"], title=r["title"], year=r["year"], runtime_s=duration_s or r["runtime_s"])
+            sub.update(state=state, detail=detail)
+            with core.db() as con:
+                con.execute("update films set steps=? where key=?", (json.dumps(steps), key))
+            log.info("film finder: subtitles for %s tried again: %s (%s)", key, state, detail)
+        except Exception as e:
+            log.warning("film finder: subtitle retry failed for %s: %s", key, e)
+        finally:
+            with _lock:
+                _running.discard(key)
+    _pool.submit(go)
+    return True
+
+
+# ---------- the film's own subtitles, as the viewer's player showed them ----------
+
+CC_MIN_LINES = 60          # fewer lines than this is not a film's worth of talk
+CC_SPAN = 0.6              # the lines must reach across this share of the film
+CC_START = 0.25            # and begin in its first quarter
+
+
+def subtitles_from_captions(con, w) -> Optional[str]:
+    """When no subtitle file could be found for a film, and the viewer watched it with subtitles on, the lines their
+    player showed (kept with the film time each appeared at) become the film's subtitle file: timed to the very stream
+    that was watched. Only the film's words are used, nothing the viewer wrote or said. -> the file's path under the
+    films folder, or None when the lines do not cover enough of the film to map it for everyone."""
+    ref = w["film_ref"] or ""
+    if not ref.startswith("scn:"):
+        return None
+    key = ref[4:]
+    f = con.execute("select * from films where key=?", (key,)).fetchone()
+    if not f or f["subtitle_path"] or f["status"] != "ready":
+        return None
+    try:
+        rows = con.execute("select media_s, text from captions where watch_id=? order by media_s", (w["id"],)).fetchall()
+    except Exception:
+        return None
+    cues = []
+    for r in rows:
+        t = " ".join((r["text"] or "").split())
+        if not t or r["media_s"] is None or r["media_s"] < 0:
+            continue
+        if cues and (cues[-1][1] == t or (t.startswith(cues[-1][1]) and r["media_s"] - cues[-1][0] <= 4)):
+            if cues[-1][1] != t:
+                cues[-1] = (cues[-1][0], t)          # a line that grows word by word (rolling captions) is one line
+            continue
+        cues.append((float(r["media_s"]), t))
+    rt = w["duration_s"] or f["runtime_s"]
+    if len(cues) < CC_MIN_LINES or not rt or cues[0][0] > CC_START * rt or cues[-1][0] - cues[0][0] < CC_SPAN * rt:
+        return None
+
+    def stamp(x: float) -> str:
+        ms = int(round(x * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    out = []
+    for i, (a, t) in enumerate(cues):
+        z = min(a + 6, cues[i + 1][0]) if i + 1 < len(cues) else a + 3
+        out.append(f"{i + 1}\n{stamp(a)} --> {stamp(max(z, a + 0.5))}\n{t}\n")
+    folder = FILMS_DIR / key
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "captions.srt").write_text("\n".join(out), encoding="utf-8")
+    steps = json.loads(f["steps"])
+    for x in steps:
+        if x["id"] == "subtitles":
+            x.update(state="done", detail="From the player")
+    con.execute("update films set subtitle_path=?, steps=?, updated_ms=? where key=? and subtitle_path is null",
+                (f"{key}/captions.srt", json.dumps(steps), core.now_ms(), key))
+    log.info("film finder: %s has no subtitle file: %d lines from a viewer's player stand in", key, len(cues))
+    return f"{key}/captions.srt"
 
 
 SCOUT_PROMPT = """You are getting a film ready for a viewer who is about to watch it. The film's

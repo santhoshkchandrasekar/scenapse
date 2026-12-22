@@ -24,6 +24,8 @@ Never run more than one Machine: the volume and SQLite are single-writer. backup
 
 Secrets (the server starts without them; AI and film lookup need them):
 fly secrets set OPENAI_API_KEY=... GEMINI_API_KEY=... TMDB_TOKEN=... OPENSUBTITLES_KEY=... SCENAPSE_INVITE=...
+OPENSUBTITLES_USER and OPENSUBTITLES_PASS are optional: with them the server signs in to OpenSubtitles and gets that
+account's daily downloads instead of the key's 5 a day.
 ANTHROPIC_API_KEY is optional: only the film finder's web scout reads it. SCENAPSE_OPS_TOKEN and
 SCENAPSE_AI_USD_PER_DAY are covered in RUNBOOK.md. Never write key values into any file here.
 

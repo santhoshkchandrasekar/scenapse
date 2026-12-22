@@ -11,13 +11,15 @@ def SystemMessage(content):
 import reelview_graph as R
 MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'),arcs=('gemini','gemini-3.8-flash'))
 GAP=6; MIN=45; MAX=420; SILENT=90
+# Lines a subtitle file carries that are no part of the film (the uploader's credit, the subtitle site's advert): never shown to a model as dialogue.
+NOT_FILM=re.compile(r'opensubtitles|subtitles?\s+(by|from|downloaded)\b|(synced|sync)\s*(and|&|,)?\s*corrected|\b(www\.|https?://)\S+|\S+\.(com|org|net)\b|advertise your product|become (a )?vip member|captions? by\b|captioning (made possible|sponsored|by)\b|encoded by\b|ripped by\b',re.I)
 def parse(srt):
     """SRT or VTT text -> [{a, b, text}] in seconds, tags and sound cues removed."""
     cues=[]
     for m in re.finditer(r'(\d+):(\d\d):(\d\d)[.,](\d{1,3})\s*-->\s*(\d+):(\d\d):(\d\d)[.,](\d{1,3})[^\n]*\n(.*?)(?=\n\s*\n|\Z)',srt.replace('\r',''),re.S):
         g=m.groups(); a=int(g[0])*3600+int(g[1])*60+int(g[2]); b=int(g[4])*3600+int(g[5])*60+int(g[6])
         t=re.sub(r'<[^>]+>|\{[^}]+\}|\[[^\]]*\]|\([^)]*\)|♪[^♪]*♪|♪','',g[8]); t=re.sub(r'\s+',' ',t).strip(' -')
-        if re.search(r'\w',t): cues.append(dict(a=a,b=max(b,a+1),text=t))
+        if re.search(r'\w',t) and not NOT_FILM.search(t): cues.append(dict(a=a,b=max(b,a+1),text=t))
     return sorted(cues,key=lambda c:c['a'])
 def clock(s): return f"{s//3600}:{s%3600//60:02d}:{s%60:02d}"
 def cut(cues,runtime_s=None):

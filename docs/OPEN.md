@@ -52,7 +52,9 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When
 ## AI
 
 - More real Watches before any claim beyond "works on one real Watch" ([AI](decisions/AI.md)).
-- Film Reader on real subtitles for films outside the hand-checked library.
+- Film Reader on real subtitles for films outside the hand-checked library: one paid run on a real outside film, on the live server ([AI-29](decisions/AI.md), [AI-30](decisions/AI.md)).
+- Series episodes have no catalogue or subtitle search; a film with no subtitles anywhere gets no REelVIEW (a map by time alone is proposed) ([AI-30](decisions/AI.md)).
+- An OpenSubtitles account on the host (`OPENSUBTITLES_USER`, `OPENSUBTITLES_PASS`): without it the whole server gets 5 subtitle downloads a day ([AI-30](decisions/AI.md)).
 - Footing computed in code, not chosen by the writer.
 
 ## Data and operations
