@@ -110,6 +110,8 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
 #vDone .bg{position:fixed;inset:0;background:var(--tint,#3A0A12) center top/cover no-repeat}
 #vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.72) 0%,rgba(19,1,2,.62) 45%,rgba(19,1,2,.9) 66%,#130102 84%)}
 #vDone .cas{flex:1 1 auto;min-height:240px;margin:0 -24px 8px;position:relative;touch-action:none}
+#vDone .cas .todo{animation:todo 2.4s linear infinite}@keyframes todo{to{stroke-dashoffset:-29}}
+@media (prefers-reduced-motion:reduce){#vDone .cas .todo{animation:none}}
 #vDone .cas.wait{display:grid;place-items:center}
 #vDone .cas.wait::before{content:"";width:62%;aspect-ratio:100.4/63.8;border-radius:14px;background:var(--shell,#7A1422);opacity:.5}
 #vDone h1{font-size:28px;margin-bottom:12px;white-space:nowrap}
@@ -373,10 +375,12 @@ button.pp.pick i{box-shadow:0 0 0 2px var(--accent)}
         CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", list: true, px: Math.min(300, Math.max(200, Math.round(host.clientWidth * .7))) });
         var sv = CAS.slot.querySelector("svg"); if (sv) { sv.setAttribute("width", "1060"); sv.setAttribute("height", "500"); sv.style.display = "block"; }
         CAS.slot.style.opacity = "1";
+        // Spoken is still to be said: its reel is a dashed, unwritten track (it runs slowly on side B) until the Introspect fills it
+        [].forEach.call(CAS.slot.querySelectorAll(".rm-R path.rm-s,.rm-R g.rm-s:not(.rm-arrow) path"), function (el) { el.setAttribute("stroke-dasharray", "16 13"); el.classList.add("todo"); });
         // side A shows the reels from behind: the engine copies this drawing as a picture, which keeps only what is written on each shape
         [].forEach.call(CAS.slot.querySelectorAll("path,circle,line,g,text"), function (el) {
           var c = getComputedStyle(el);
-          ["stroke", "fill", "stroke-width", "stroke-opacity", "fill-opacity", "opacity", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { el.style.setProperty(k, c.getPropertyValue(k)); });
+          ["stroke", "fill", "stroke-dasharray", "stroke-width", "stroke-opacity", "fill-opacity", "opacity", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { el.style.setProperty(k, c.getPropertyValue(k)); });
         });
         if (CAS.refreshBack) CAS.refreshBack();
       } catch (e) {}
