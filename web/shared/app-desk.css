@@ -184,3 +184,8 @@ body:has(#stage.rv-out) #xp{opacity:.32!important;pointer-events:none!important;
 }
 /* Splice member circles: 32px like phones, name tooltip easier to reach */
 html.ad #h-cast b{width:32px!important;height:32px!important;font-size:13px!important}
+
+/* desktop pages open under the same soft wash as the phone app, so Room, House and Booth read as one place */
+html.ad #v-rack>.sc-stage,html.ad .h-stage,html.ad #b-stage{background-image:radial-gradient(90% 260px at 50% 0,rgba(176,30,52,.5),rgba(176,30,52,0) 72%),linear-gradient(180deg,#4A0E1A 0,#2A0B12 150px,#130102 300px,rgba(19,1,2,0) 380px)!important;background-repeat:no-repeat!important}
+:root.lights.ad #v-rack>.sc-stage,:root.lights.ad .h-stage,:root.lights.ad #b-stage{background-image:radial-gradient(90% 260px at 50% 0,rgba(255,176,142,.5),rgba(255,176,142,0) 72%),linear-gradient(180deg,#F4CDBC 0,#F7DDD0 150px,#F9EBE3 300px,rgba(250,241,235,0) 380px)!important}
+html.ad .rp-wall{background:none!important}
