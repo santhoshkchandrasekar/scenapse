@@ -49,6 +49,16 @@ His words: the Booth's CritAIque container in Lights Off is "very darker"; it ne
 - Used on the desktop and tablet Booth object and the phone answer sheet. The thin inner ring and the corner glow on the old surface (#221215, a mauve left from before BRD-17) are gone (BRD-18). The question bar inside lifts from #0B0506 to the ground #130102.
 - His pick C, Dec 20 11:08 AM ET. Rejected beside it: flat ember #3A1410, flat velvet #3D0E15. Lights On unchanged.
 
+### BRD-21 · One look on every surface `TAKEN` · 2026-12-22 · Santhosh
+His words: "the mapping of lights on to lights off is not same and exact as it is in the apps", and "is everything consistent now across extension, app and site, every single thing".
+- One Lights On palette everywhere, the phone app's: ground #FAF1EB, cards #FFFFFF, tiles #F1E2DA, text #2A0A10, muted #6E4A43. The three older creams (#F5DDD2, #F1DAD6, #F1D6CA) are gone.
+- The app's top wash sits behind the Room, House and Booth on desktop in both lights (his yes to the mock).
+- The main key is red #C8283E in Lights On everywhere (his pick over velvet, shown side by side). Velvet stays for the top bar and for "happening now" (the live Ready to WIRE pill).
+- While a Watch is WIREd the phone Room's wash fades to the plain ground (his idea).
+- Words: "Ready to WIRE" before, "WIREd" while running, "WIRE paused", "Watched" after; the Watch window says "WIRE up" before. His reason: a film is only WIREd once Retrospect is done. Action keys stay verbs.
+- The phone recording page, its Ready screen (one status card, gadgets as tiles, settings folded away), the account and legal pages, the extension sign-in page, the browser recording page and the Wear OS screen all take these colours, with no outlines and no dividing lines.
+- Left alone on purpose: the landing page, the pocket screen (pure black), the film card over the video (dark only).
+
 ### BRD-20 · Every card and container in Lights Off wears the card colour `TAKEN` · 2026-12-20 · Santhosh
 His words: the dark of the background is "colliding" with darker cards, "inside the cassette, for the introspect cards below the cassette, for retrospect", and "for all those, paint it with the color we chose yesterday".
 - A sweep of every page in Lights Off found surfaces left from before BRD-17: cream washes at 5 to 6% (the Introspect answers, Watch tiles, Explore arcs), old near-black literals (the Splice deck, the cassette page card, the phone app surfaces, the plan panel, the history sheet), the Side A label painted the ground itself, and wells darker than the card they sit in.
