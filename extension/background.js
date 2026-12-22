@@ -3,6 +3,7 @@
 // and turns what the film page reports into Watch events, viewing signals and pre-film answers.
 // The service worker can be stopped at any time, so everything that matters lives in storage.
 importScripts("sites.js");
+importScripts("qrcode.js");      // QR Code Generator, Kazuhiko Arase, MIT: the Splice code on the film card
 
 // v3 = the Scenapse website the extension links to (V3, published as an Artifact until it has its own address)
 // Scenapse is hosted: site and server share one address. Both stay settable for local development.
@@ -293,6 +294,22 @@ var handlers = {
     await post("/api/watches/" + s.live.id + "/prewatch", { items: m.items });
     return { ok: true };
   },
+  // Splice, chosen on the film card: open it on this Watch and hand back the code and its QR (the same
+  // address the phone app shows). Just me, chosen again before anyone has joined, takes it back.
+  splice: async function () {
+    var s = await sess(); if (!s.live) return { error: "No Watch" };
+    try {
+      var sp = await api("/api/splices", { body: { watch_id: s.live.id } });
+      var q = qrcode(0, "M"); q.addData(base(await cfg()) + sp.join_path); q.make();
+      var n = q.getModuleCount(), d = [];
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d.push("M" + c + " " + r + "h1v1h-1z");
+      return { id: sp.id, code: sp.code, n: n, path: d.join("") };
+    } catch (e) { return { error: e.message, status: e.status }; }
+  },
+  unsplice: async function (m) {
+    try { await api("/api/splices/" + m.id + "/undo", { body: {} }); return { ok: true }; }
+    catch (e) { return { error: e.message, status: e.status }; }
+  },
   cancel: async function (m) {
     // the viewer closed the setup before the film started: end the empty Watch
     var s = await sess(); if (!s.live) return { ok: true };
@@ -342,7 +359,7 @@ async function otherTab(s, sender) {
   try { await chrome.tabs.get(s.live.tab); return true; } catch (e) { return false; }
 }
 function topOf(sender) { return sender && sender.frameId && sender.tab ? { url: sender.tab.url || "", title: sender.tab.title || "" } : null; }
-var TAB_BOUND = { ev: 1, sig: 1, captions: 1, pre: 1, cancel: 1, wire: 1, retitle: 1, go: 1, stop: 1 };
+var TAB_BOUND = { ev: 1, sig: 1, captions: 1, pre: 1, cancel: 1, wire: 1, retitle: 1, go: 1, stop: 1, splice: 1, unsplice: 1 };
 chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (!m || !m.sc || !handlers[m.sc]) return;
   if (PRIVATE[m.sc] && !(sender && sender.url && sender.url.indexOf(OWN) === 0)) { reply({ error: "Not allowed here." }); return; }

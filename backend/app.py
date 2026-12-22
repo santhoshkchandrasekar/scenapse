@@ -258,8 +258,8 @@ TOKEN_IDLE_MS = {"web": 12 * 3600_000, "ext": 30 * 86400_000, "phone": 30 * 8640
 # What each kind of sign-in may do. The website (web) may do everything; the others only their job,
 # so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
 SCOPES = {
-    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts"},
-    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions", "alerts", "notify"},
+    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts", "poster"},
+    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions", "alerts", "notify", "poster"},
     "watch": {"signout", "ping", "time", "watch.current", "recordings"},
 }
 

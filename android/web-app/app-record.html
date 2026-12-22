@@ -82,10 +82,33 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 .skip{margin:0 0 8px}
 .codein{text-transform:uppercase;letter-spacing:.3em;font:700 28px var(--display)!important;text-align:center;height:64px!important}
 .consent{color:var(--muted);font-size:14px;margin:16px 0}
-.tape{border-radius:16px;padding:16px;background:linear-gradient(180deg,#3A1218,#1E0A0D);border:1px solid var(--line);margin:0 0 24px;display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center}
-.tape .post{width:72px;aspect-ratio:2/3;border-radius:8px;background:var(--velvet) center/cover no-repeat}
-.tape small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+#vDone:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#vDone>*{position:relative}
+.top{position:relative;z-index:1}
+#vDone .bg{position:fixed;inset:0;background:var(--tint,#3A0A12) center top/cover no-repeat}
+#vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.72) 0%,rgba(19,1,2,.62) 45%,rgba(19,1,2,.9) 66%,#130102 84%)}
+#vDone .cas{flex:1 1 auto;min-height:240px;margin:0 -24px 8px;position:relative;touch-action:none}
+#vDone .cas.wait{display:grid;place-items:center}
+#vDone .cas.wait::before{content:"";width:62%;aspect-ratio:100.4/63.8;border-radius:14px;background:var(--shell,#7A1422);opacity:.5}
+#vDone h1{font-size:28px;margin-bottom:12px;white-space:nowrap}
+#vDone .film2{margin:0 0 4px;font:700 20px/1.2 var(--display)}
+#vDone .meta2{color:var(--muted);font-size:14px;margin:0 0 4px}
+#vDone .sub{margin:0 0 24px}
 .taplog{font:400 12px/1.5 var(--mono);color:rgba(243,227,224,.45);white-space:pre-wrap;margin:16px 0 0}
+/* Watch detected: one thing to do, drawn. Two ripples leave the phone, the way two taps land. */
+#vDetect{text-align:center}#vDetect .film{text-align:left}
+.tapart{width:120px;height:120px;margin:8px auto 16px}
+.tapart svg{width:100%;height:100%;fill:none;stroke:var(--peach,#FFB08E);stroke-width:2.5;overflow:visible}
+.tapart rect{fill:var(--velvet,#7A1422);stroke:none}.tapart .tp{fill:var(--peach,#FFB08E);stroke:none}
+.tapart .rp{opacity:0;transform-origin:60px 60px;animation:tap2 2.2s ease-out infinite}.tapart .r2{animation-delay:.28s}
+@keyframes tap2{0%{opacity:.9;transform:scale(.4)}45%,100%{opacity:0;transform:scale(2.6)}}
+@media (prefers-reduced-motion:reduce){.tapart .rp{animation:none;opacity:.35;transform:scale(1.6)}.tapart .r2{transform:scale(2.3)}}
+#vDetect .tapline{font-size:26px;line-height:1.15;margin:0 0 6px}
+#vDetect .listen{justify-content:center}
+#vDetect .link{margin-top:4px}
+.ww{font-weight:800;color:var(--peach,#FFB08E)}
+.tips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px;padding:0;list-style:none}
+.tips li{padding:8px 12px;border-radius:999px;background:rgba(243,227,224,.07);color:var(--muted);font-size:13px;line-height:1}
 [hidden]{display:none!important}
 /* recording: pure black, one dim line, a slow pulse (decided Nov 23) */
 #pocket{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;user-select:none}
@@ -136,7 +159,6 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 <section id="vReady" hidden>
   <h1 id="hi">Ready to WIRE</h1>
   <p class="outnote" id="outNote" hidden></p>
-  <p class="sub">Start the film on your laptop, press WIRE up, and put the phone in your front pocket, screen facing your leg.</p>
   <div class="card">
     <div class="row"><div><b id="film">Start any film on your laptop.</b><small id="filmNote">The extension tells your phone when it starts.</small></div><span class="pill" id="filmPill">Waiting</span></div>
     <div class="row"><div><b>Battery</b><small id="batNote">Checking</small></div><span class="pill" id="batPill">…</span></div>
@@ -149,14 +171,14 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     <div class="row"><div><b>Wear OS watch</b><small id="wearNote">Open Scenapse on the watch. It starts with your phone.</small></div><span class="pill" id="wearPill">Optional</span></div>
     <div class="row"><div><b>Earbuds</b><small id="budNote">Checking</small></div><span class="pill" id="budPill">…</span></div>
   </div>
-  <button class="btn" id="arm">WIRE up</button>
+  <button class="btn ghost" id="arm">Record without the laptop</button>
   <button class="btn ghost" id="batBtn" hidden>Let Scenapse run in the background</button>
   <p class="err" id="aNote"></p>
-  <ol class="howto">
-    <li>Snug front pocket. A loose pocket loses the pulse.</li>
-    <li>Do Not Disturb on. The screen can go off.</li>
-    <li>It keeps recording through the credits, then stops by itself once the phone has been set down (20 minutes after the film at most). Press and hold the end key to stop sooner.</li>
-  </ol>
+  <ul class="tips">
+    <li>Snug front pocket</li>
+    <li>Do Not Disturb on</li>
+    <li>Stops by itself after the film</li>
+  </ul>
   <button class="btn ghost" id="joinBtn">Join a Splice</button>
   <button class="btn ghost" id="tapTest" hidden>Share the double tap log</button>
   <button class="btn ghost" id="diary" hidden>Share the recording diary</button>
@@ -172,13 +194,14 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 </section>
 
 <section id="vDetect" hidden>
-  <div class="film"><div class="post" id="dPost"></div><div><p class="k" id="dKick">Watch detected</p><h1 id="dTitle">Your film</h1></div></div>
-  <p class="tapline">Put your phone in your front pocket and tap it twice.</p>
-  <p class="tapsub" id="dSub">The film starts when you tap. Screen facing your leg.</p>
-  <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening for your double tap</span></p>
+  <div class="film"><div class="post" id="dPost"></div><div><p class="k" id="dKick"><b class="ww">W</b>atch detected</p><h1 id="dTitle">Your film</h1></div></div>
+  <div class="tapart" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="rp r1" cx="60" cy="60" r="20"/><circle class="rp r2" cx="60" cy="60" r="20"/><rect x="42" y="24" width="36" height="72" rx="8"/><circle class="tp" cx="60" cy="60" r="5"/></svg></div>
+  <p class="tapline">Pocket it. Tap twice.</p>
+  <p class="tapsub" id="dSub">The film starts on your laptop.</p>
+  <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening</span></p>
   <p class="count" id="dCount" hidden></p>
-  <button class="btn" id="dSplice">Splice Watch</button>
-  <button class="btn ghost" id="dNow">Start now</button>
+  <button class="btn ghost" id="dSplice" hidden>Splice Watch</button>
+  <button class="link" id="dNow">Start without tapping</button>
   <button class="link" id="dNot">Not this time</button>
   <p class="err" id="dErr"></p>
   <p class="taplog" id="dLog" hidden></p>
@@ -186,7 +209,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 
 <section id="vSplice" hidden>
   <div class="top sp"><button class="back" id="sBack" style="background:none;border:0;padding:0">&larr; Back</button></div>
-  <h1>Splice this Watch</h1>
+  <h1>Splice this <b class="ww">W</b>atch</h1>
   <p class="sub" id="sFilm">Friends scan this to watch with you, each with their own phone.</p>
   <div class="qr" id="sQr" aria-label="QR code to join"></div>
   <p class="code" id="sCode">····</p>
@@ -219,10 +242,13 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 </section>
 
 <section id="vDone" hidden>
-  <h1>Watch recorded</h1>
-  <div class="tape"><div class="post" id="eTape"></div><div><b id="eTitle">Your film</b><small id="eMeta"></small></div></div>
+  <div class="bg" id="eTape" aria-hidden="true"></div>
+  <div class="cas wait" id="eCas" role="img" aria-label="Your Cassette. Drag to turn it."></div>
+  <h1>Your Cassette is ready</h1>
+  <p class="film2" id="eTitle">Your film</p>
+  <p class="meta2" id="eMeta"></p>
   <p class="sub" id="doneTxt"></p>
-  <button class="btn" id="eKey">Introspect</button>
+  <button class="btn" id="eKey">Introspect now</button>
   <button class="link" id="again">Later</button>
 </section>
 
@@ -276,6 +302,121 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     el.style.backgroundImage = p ? "url(" + p + ")" : "";
     el.textContent = p ? "" : String(title || "?").trim().charAt(0).toUpperCase();
   }
+  // ---- the after-Watch page shows the viewer their Cassette: the same one the Rack and the Introspect page draw
+  // (shared/cassette3d.js), in the colours read from the film's poster (shared/palette.js), and it turns under a finger ----
+  var CAS = null, casRun = 0;
+  function need(src, ok) { return new Promise(function (res) {
+    if (ok()) return res(true);
+    var e = document.createElement("script"); e.src = src; e.onload = function () { res(ok()); }; e.onerror = function () { res(false); };
+    document.head.appendChild(e);
+  }); }
+  function posterColours(title, url) {      // three colours, or null: never holds the cassette up for long
+    return new Promise(function (res) {
+      var P = window.ScenapsePalette, done = false, end = function (c) { if (!done) { done = true; res(c && c.length === 3 ? c : null); } };
+      setTimeout(function () { end(null); }, 2500);
+      if (!P) return end(null);
+      var local = pick(POSTERS, title);
+      if (local) return P.forPoster(local, end);
+      if (!/^https:\/\/image\.tmdb\.org\/t\/p\//.test(url || "") || !S.token) return end(null);
+      fetch(base() + "/api/poster-art?u=" + encodeURIComponent(url), { headers: { Authorization: "Bearer " + S.token } })
+        .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) {
+          var im = new Image(), u = URL.createObjectURL(b);
+          im.onload = function () { try {
+            var cv = document.createElement("canvas"); cv.width = 40; cv.height = 60;
+            var x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 40, 60);
+            end(P._px(x.getImageData(0, 0, 40, 60).data));
+          } catch (e) { end(null); } URL.revokeObjectURL(u); };
+          im.onerror = function () { end(null); };
+          im.src = u;
+        }).catch(function () { end(null); });
+    });
+  }
+  async function showCassette(L, mins) {
+    var host = $("eCas"), run = ++casRun, sec = $("vDone");
+    if (CAS) { try { CAS.dispose(); } catch (e) {} CAS = null; }
+    host.innerHTML = ""; host.classList.add("wait"); sec.style.removeProperty("--tint"); sec.style.removeProperty("--shell");
+    await need("shared/palette.js", function () { return !!window.ScenapsePalette; });
+    var bg = $("eTape"), pu = pick(POSTERS, L.title) || (/^https:\/\/image\.tmdb\.org\/t\/p\//.test(L.poster || "") ? L.poster.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") : "");
+    bg.style.backgroundImage = "";
+    if (pu) { var im = new Image(); im.onload = function () { if (run === casRun) bg.style.backgroundImage = "url(" + pu + ")"; }; im.src = pu; }
+    var col = await posterColours(L.title, L.poster);
+    if (col) { sec.style.setProperty("--tint", col[0]); sec.style.setProperty("--shell", col[1]); }
+    var ok = await need("shared/cassette3d.js", function () { return !!window.Scenapse3D; }) ||
+             await need("shared/cassette3d-stub.js", function () { return !!window.Scenapse3D; });
+    if (!ok || run !== casRun || $("vDone").hidden) return;      // no engine: the plain shell shape stays
+    var id = pick(IDS, L.title) || "filmx", t = L.title || "Your Watch";
+    var o = { film: id, shell: col ? col[1] : "#7A1422", shellOn: "#F3E3E0", blend: col, lights: false, face: "a", interactive: true,
+      fallback: "img/fb/" + id + "-off.webp", fallbackOn: "img/fb/" + id + "-on.webp",
+      label: { title: t, top: { text: [t, new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })].join(" · ").toUpperCase() },
+        a: { side: "A", name: "INTROSPECT", line: "Your words, after the film" }, b: { side: "B", name: "RETROSPECT", line: "Your REelVIEW" },
+        bottom: { text: L.splice ? "EXPLORE · SPLICE · WORLD" : "EXPLORE · WORLD" } } };
+    try { if (navigator.deviceMemory && navigator.deviceMemory <= 4) o.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5); } catch (e) {}
+    try { host.classList.remove("wait"); CAS = Scenapse3D.cassette(host, o); } catch (e) { host.innerHTML = ""; host.classList.add("wait"); }
+    // The window holds this Watch's Reel, drawn by the same drawer as the cassette page (shared/reelmini.js) from the
+    // same record: Unspoken (left) is the body line the phone just recorded, Spoken (right) fills in with the Introspect.
+    // Nothing is made up: until the recording is on the server the line is flat, and it is drawn again when it lands.
+    if (!CAS || !CAS.slot || !(await need("shared/reelmini.js", function () { return !!(window.ReelMini && ReelMini.register); })) || run !== casRun) return;
+    var nth = 0, draw = function (min, mv, seen) {
+      try {
+        var rid = "lw" + (L.id || 0) + "-" + (++nth);      // a new name each time: the drawer keeps the first body it was given under a name
+        var pu = mv.map(function () { return -1; });
+        ReelMini.register(rid, { min: min, arcs: [Math.round(min * .27), Math.round(min * .72)], beats: [], f: [], seen: seen, quotes: [], body: { mv: mv, pu: pu } });
+        CAS.slot.innerHTML = ""; CAS.slot.style.color = "rgba(243,227,224,.7)"; ReelMini.mount(CAS.slot, { film: rid, kind: "single", focus: "both", frame: "full", list: true, px: Math.min(300, Math.max(200, Math.round(host.clientWidth * .7))) });
+        var sv = CAS.slot.querySelector("svg"); if (sv) { sv.setAttribute("width", "1060"); sv.setAttribute("height", "500"); sv.style.display = "block"; }
+        CAS.slot.style.opacity = "1";
+        // side A shows the reels from behind: the engine copies this drawing as a picture, which keeps only what is written on each shape
+        [].forEach.call(CAS.slot.querySelectorAll("path,circle,line,g,text"), function (el) {
+          var c = getComputedStyle(el);
+          ["stroke", "fill", "stroke-dasharray", "stroke-width", "stroke-opacity", "fill-opacity", "opacity", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { el.style.setProperty(k, c.getPropertyValue(k)); });
+        });
+        if (CAS.refreshBack) CAS.refreshBack();
+        shine();
+      } catch (e) {}
+    };
+    // Spoken is still to be said: its reel shines up and dies away, over and over, asking for the viewer's words.
+    // Written on the shapes themselves so side A (a picture of this drawing) shines too; still for reduced motion.
+    var shineT = 0, shine = function () {
+      cancelAnimationFrame(shineT);
+      var els = [].slice.call(CAS.slot.querySelectorAll(".rm-R path.rm-s,.rm-R g.rm-s:not(.rm-arrow) path")), grp = CAS.slot.querySelector(".rm-R"), my = run, last = 0;
+      var w0 = els.map(function (el) { return parseFloat(el.style.getPropertyValue("stroke-width")) || 2; });
+      var paint = function (k) {      // k: 0 dim .. 1 full shine
+        els.forEach(function (el, i) { el.style.setProperty("stroke-opacity", (.38 + .62 * k).toFixed(3)); el.style.setProperty("stroke-width", (w0[i] * (1 + .55 * k)).toFixed(2) + "px"); el.style.setProperty("stroke", k > .5 ? "#FFF6F2" : "#F3E3E0"); });
+        if (grp) grp.style.setProperty("filter", k > .04 ? "drop-shadow(0 0 " + (10 * k).toFixed(1) + "px rgba(255,214,196," + (.85 * k).toFixed(2) + "))" : "none");
+        if (CAS && CAS.refreshBack) CAS.refreshBack();
+      };
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) return paint(.6);
+      var tick = function (t) {
+        if (my !== casRun || !CAS || $("vDone").hidden || !els[0] || !els[0].isConnected) return;
+        if (t - last > 60) { last = t; var ph = (t % 2600) / 2600, k = ph < .3 ? Math.sin(ph / .3 * Math.PI / 2) : ph < .75 ? Math.pow(1 - (ph - .3) / .45, 2) : 0; paint(k); }
+        shineT = requestAnimationFrame(tick);
+      };
+      shineT = requestAnimationFrame(tick);
+    };
+    var flat = function (min) { var a = [], m; for (m = 0; m <= min; m++) a.push(0); return a; };
+    var min0 = Math.max(1, Math.round((mins || 0)) || 90);
+    draw(min0, flat(min0), [[0, 1]]);
+    if (!L.id || !S.token) return;
+    var pull = async function () {
+      var tok = ""; try { tok = sessionStorage.getItem("scenapse-web-token") || ""; } catch (e) {}
+      if (!tok) { var d = await api("/api/app/web-token", { method: "POST" }); tok = d && d.token; if (!tok) return false;
+        try { sessionStorage.setItem("scenapse-web-token", tok); sessionStorage.setItem("scenapse-web-server", base()); } catch (e) {} }
+      var r = await fetch(base() + "/api/watches/" + encodeURIComponent(L.id) + "/cassette", { headers: { Authorization: "Bearer " + tok } });
+      if (!r.ok) return false;
+      var c = await r.json(), rec = (c && c.record) || {}, body = rec.body || {}, pl = rec.played || {};
+      var mvIn = body.movement || []; if (!mvIn.length) return false;
+      var min = Math.max(1, Math.round(Math.max(body.film_end_s || 0, pl.played_s || 0, 60) / 60)), mv = flat(min), n = flat(min), m;
+      mvIn.forEach(function (x) { var k = Math.min(min, Math.floor(x[0] / 60)); mv[k] += x[1]; n[k]++; });
+      for (m = 0; m <= min; m++) mv[m] = n[m] ? 1 - Math.exp(-(mv[m] / n[m]) / .5) : 0;      // the same reading of movement as shared/live.js
+      var seen = (pl.spans || []).map(function (s) { return [Math.max(0, s.media_from_s / 60 / min), Math.min(1, s.media_to_s / 60 / min)]; }).filter(function (s) { return s[1] - s[0] > .002; });
+      if (run === casRun && !$("vDone").hidden) draw(min, mv, seen.length ? seen : [[0, 1]]);
+      return true;
+    };
+    for (var tries = 0; tries < 4 && run === casRun && !$("vDone").hidden; tries++) {      // the last chunks can take a moment to arrive
+      try { if (await pull()) break; } catch (e) {}
+      await new Promise(function (res) { setTimeout(res, 4000 + tries * 4000); });
+    }
+  }
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
   // ---- sign in ----
@@ -306,7 +447,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     try {
       var d = await api("/api/devices/ping", { method: "POST" });
       var was = cur; cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
-      if (cur) { S.last = { id: cur.id, title: cur.title, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
+      if (cur) { S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
       route(was);
     } catch (er) { if (er.status === 401) revoked(); }
   }
@@ -474,18 +615,19 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     poster($("dPost"), cur.title);
     $("dTitle").textContent = cur.title || "Your film";
     var sp = cur.splice, friend = sp && !sp.you_are_host;
-    $("dKick").textContent = friend ? "Spliced with " + first(sp.host.name) : (sp ? "Splice Watch" : "Watch detected");
-    $("dSplice").hidden = !!friend;
+    if (friend) $("dKick").textContent = "Spliced with " + first(sp.host.name); else $("dKick").innerHTML = (sp ? "Splice " : "") + '<b class="ww">W</b>atch' + (sp ? "" : " detected");
+    $("dSub").textContent = (friend ? "The film starts on " + first(sp.host.name) + "'s screen." : cur.screen ? "The film starts in " + cur.screen + "." : "The film starts on your laptop.");
+    $("dSplice").hidden = true;                    // the Splice opens on the laptop card now (extension 0.3.23)
     $("dSplice").textContent = sp ? "Show the Splice code" : "Splice Watch";
     var armed = !!cur.armed || (rec && rec.armed);
     var ln = goLine(cur.go);
     $("dCount").hidden = !ln; $("dCount").textContent = ln;
     var L = $("dListen");
     if (armed) { L.classList.add("off"); $("dListenT").textContent = native ? "Tapped. Recording." : "You're in. The film starts when everyone is."; }
-    else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app. Use Start now."; }
-    else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening for your double tap"; }
-    else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again, or press Start now."; }
-    $("dNow").hidden = armed;
+    else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app."; }
+    else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening"; }
+    else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again."; }
+    $("dNow").hidden = armed || (native && !friend);   // the host starts from the laptop; a friend has no laptop
     var log = rec && rec.knockPeaks;
     $("dLog").hidden = !log; $("dLog").textContent = log ? "Taps heard\n" + log : "";
   }
@@ -621,7 +763,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
       var d = await api("/api/splices/join", { json: { code: jCode, consent: true } });
       cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
       if (!cur) { $("jErr").textContent = "Joined, but the Watch isn't open yet. Try again in a moment."; return; }
-      S.last = { id: cur.id, title: cur.title, splice: d.splice && d.splice.id, armed: false }; save();
+      S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: d.splice && d.splice.id, armed: false }; save();
       enterDetect(); paintDetect();
     } catch (er) { $("jErr").textContent = er.status ? er.message : "Could not reach the server."; }
   };
@@ -699,7 +841,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     $("film").textContent = on ? cur.title : "Start any film on your laptop.";
     $("filmPill").textContent = on ? (cur.playing ? "Playing" : "Paused") : "Waiting";
     $("filmPill").className = "pill" + (on ? " ok" : "");
-    $("filmNote").textContent = on ? "Your laptop has started this Watch." : "The extension tells your phone when it starts.";
+    $("filmNote").textContent = on ? (cur.screen || "Your laptop") + " started this Watch." : "The extension tells your phone when it starts.";
   }
   function ready() {
     if (now !== "vReady") $("outNote").hidden = true;
@@ -746,12 +888,12 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
   function showDone(s) {
     var L = S.last || {};
     view("vDone");
-    poster($("eTape"), L.title);
+    showCassette(L, s ? Math.round(Math.max(0, (s.elapsedMs || 0) - (s.pausedMs || 0)) / 60000) : 0);
     $("eTitle").textContent = L.title || "Your Watch";
     $("eMeta").textContent = (L.splice ? "Splice Watch" : "Single Watch") + (s && s.elapsedMs >= 60000 ? " · " + Math.round(s.elapsedMs / 60000) + " min" : "");
-    $("doneTxt").textContent = s ? (s.rows + " readings. " + s.sent + " chunks sent" +
-      (s.pending ? ", " + s.pending + " still on the phone (they go up the next time you record)" : "") + ". Your Cassette is on its way.") : "Your Cassette is on its way.";
-    $("eKey").textContent = L.splice ? "SpliceCast" : "Introspect";
+    $("doneTxt").textContent = s && s.pending ? "The last of the recording goes up the next time you open Scenapse." : "";
+    $("doneTxt").hidden = !(s && s.pending);
+    $("eKey").textContent = L.splice ? "SpliceCast now" : "Introspect now";
     var id = pick(IDS, L.title) || "filmx";
     var q = "?watch=" + encodeURIComponent(L.id || "") + (L.splice ? "&splice=" + encodeURIComponent(L.splice) : "");
     // Hand the cassette page a website sign-in before it loads, so live.js starts signed in at once instead of

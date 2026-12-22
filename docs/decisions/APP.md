@@ -87,6 +87,14 @@ His words: the line "looks like another sentence and not a function"; it "should
 - The film dropdown: titles 17.5 px and up to two lines (they were 21 px on one line and cut off), at most three service tiles and "+n".
 - Rejected: a plain search pill; a card that opens a field (an extra tap); a red button like WIRE up (an extra tap); a separate "Suggest my next" pill under the bar (his: in the ticket, small).
 
+### APP-24 · The phone hands you your Cassette when the film ends `TAKEN` · 2026-12-22 · Santhosh
+His words: "this is the screen we need to introduce cassette ... Your Cassette is Ready. Cassette that can be rotated. Introspect now." The phone's after-Watch screen used to be a small film tile and a line of counts ("72400 readings. 24 chunks sent.").
+- The screen shows the viewer's own Cassette: the same 3D cassette as the cassette page, in the colours read from the film's poster ([CAS-01](CAS.md)), and it turns under a finger. Side A (Introspect) faces first. The film's poster fills the page behind it, dimmed.
+- The window holds this Watch's Reel, drawn by the shared drawer from the Watch's own record: Unspoken is the body line the phone just recorded, flat until the recording has reached the server and drawn again when it lands. A sample line is never shown as the viewer's own.
+- Spoken is wound and solid, as at the first Introspect question, and it shines up and dies away on a slow loop "like needing attention" (his words). A dashed track was tried first and dropped by him. It holds still for reduced motion.
+- The words are the heading, the film, the kind of Watch and its length. The counts are gone; a recording still on the phone gets one line. The key reads "Introspect now".
+- Poster art has its own narrow permission (`poster`), so a phone sign-in can read a poster's colours and nothing else of the Rack.
+
 ### APP-09 · The Rack's headline is the way into CritAIque `TAKEN` · 2026-12-06 · Santhosh
 The Rack's insight line becomes its headline, with "From your N cassettes". The sentence is the key: first press "Ask CritAIque?", second goes to the Booth with the whole Rack tagged.
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.

@@ -653,6 +653,12 @@
    "splice_id": true
   }
  },
+ "POST /api/splices/{splice_id}/undo": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
  "POST /api/watches": {
   "params": {
    "authorization": false
