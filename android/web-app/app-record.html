@@ -191,7 +191,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
   <p class="tapsub" id="dSub">The film starts on your laptop.</p>
   <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening</span></p>
   <p class="count" id="dCount" hidden></p>
-  <button class="btn ghost" id="dSplice">Splice Watch</button>
+  <button class="btn ghost" id="dSplice" hidden>Splice Watch</button>
   <button class="link" id="dNow">Start without tapping</button>
   <button class="link" id="dNot">Not this time</button>
   <p class="err" id="dErr"></p>
@@ -489,7 +489,8 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     $("dTitle").textContent = cur.title || "Your film";
     var sp = cur.splice, friend = sp && !sp.you_are_host;
     if (friend) $("dKick").textContent = "Spliced with " + first(sp.host.name); else $("dKick").innerHTML = (sp ? "Splice " : "") + '<b class="ww">W</b>atch' + (sp ? "" : " detected");
-    $("dSplice").hidden = !!friend;
+    $("dSub").textContent = (friend ? "The film starts on " + first(sp.host.name) + "'s screen." : cur.screen ? "The film starts in " + cur.screen + "." : "The film starts on your laptop.");
+    $("dSplice").hidden = true;                    // the Splice opens on the laptop card now (extension 0.3.23)
     $("dSplice").textContent = sp ? "Show the Splice code" : "Splice Watch";
     var armed = !!cur.armed || (rec && rec.armed);
     var ln = goLine(cur.go);
@@ -499,7 +500,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app."; }
     else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening"; }
     else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again."; }
-    $("dNow").hidden = armed;
+    $("dNow").hidden = armed || (native && !friend);   // the host starts from the laptop; a friend has no laptop
     var log = rec && rec.knockPeaks;
     $("dLog").hidden = !log; $("dLog").textContent = log ? "Taps heard\n" + log : "";
   }
@@ -713,7 +714,7 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     $("film").textContent = on ? cur.title : "Start any film on your laptop.";
     $("filmPill").textContent = on ? (cur.playing ? "Playing" : "Paused") : "Waiting";
     $("filmPill").className = "pill" + (on ? " ok" : "");
-    $("filmNote").textContent = on ? "Your laptop has started this Watch." : "The extension tells your phone when it starts.";
+    $("filmNote").textContent = on ? (cur.screen || "Your laptop") + " started this Watch." : "The extension tells your phone when it starts.";
   }
   function ready() {
     if (now !== "vReady") $("outNote").hidden = true;

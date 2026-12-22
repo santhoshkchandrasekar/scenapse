@@ -126,7 +126,7 @@ The first deploy to Fly.io was by hand from the laptop on 2026-12-07 at 17:05 (s
 | 0.3.20 | 2026-12-19 | One device row per browser install, kept across sign-outs (bug sweep) |
 | 0.3.21 | 2026-12-19 | Version in every ping; an "Update to" link in the popup when the site serves a newer extension |
 | 0.3.22 | 2026-12-19 | "This browser" first in the popup; says hello to Scenapse's own pages so their Ready to WIRE can put this browser first |
-| 0.3.23 | 2026-12-21 | One start order after WIRE up: pocket the phone, tap twice, the film rolls ([EXT-13](decisions/EXT.md)); the card and popup wear the Lights Off and Lights On surfaces ([EXT-14](decisions/EXT.md)); the hold follows the film to another video element |
+| 0.3.23 | 2026-12-21 | One start order after WIRE up: pocket the phone, tap twice, the film rolls ([EXT-13](decisions/EXT.md)); the card and popup wear the Lights Off and Lights On surfaces ([EXT-14](decisions/EXT.md)); Just me or Splice on the card, with the Splice QR; the hold follows the film to another video element |
 
 ## Apps
 

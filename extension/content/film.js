@@ -385,6 +385,8 @@
       var w = waitState();
       html = '<div class="sheet">' + bar(true) + '<div class="bd">' +
         hero(f, w.h, filmName(f), where(f)) +
+        modeSwitch() +
+        (S.splice ? spliceTile() : "") +
         (w.steps ? stepper(w) : "") +
         (w.hint ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
         waitTile(f) +
@@ -441,9 +443,42 @@
     else if (!S.devices) { w.h = "Checking your phone"; }
     else if (!hasPhone) { w.h = "Ready when you are"; w.steps = false; w.cta = "Start the film"; w.link = ["open", "Add your phone"]; }
     else if (!p.online && !p.recording) { w.h = "Open Scenapse on your phone"; w.hint = "Then pocket it and tap it twice."; w.link = ["force", "Start without my phone"]; }
-    else { w.h = "Pocket your phone, tap it twice"; w.hint = "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
-    if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. " + (w.hint || "");
+    else { w.h = "Pocket your phone, tap it twice"; w.hint = S.splice && !many ? "The film waits for everyone\'s double tap." : "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
+    if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. The film waits for everyone.";
     return w;
+  }
+  // Who is watching: Just me, unless the viewer says Splice. Splice puts the code on this card, where
+  // friends can scan it off the big screen; the phone only has to go in the pocket.
+  function modeSwitch() {
+    var sp = !!S.splice || S.splicing;
+    return '<div class="seg" role="radiogroup" aria-label="Who is watching">' +
+      '<button role="radio" aria-checked="' + !sp + '" data-a="solo">Just me</button>' +
+      '<button role="radio" aria-checked="' + sp + '" data-a="splice">Splice</button></div>' +
+      (S.modeNote ? '<p class="hint">' + esc(S.modeNote) + "</p>" : "");
+  }
+  function spliceTile() {
+    var g = S.go, n = g && g.total > 1 ? g.total - 1 : 0;
+    return '<div class="card sp"><div class="qr"><svg viewBox="0 0 ' + S.splice.n + " " + S.splice.n + '" shape-rendering="crispEdges" role="img" aria-label="Splice QR code"><path d="' + S.splice.path + '"/></svg></div>' +
+      '<div class="spt"><small>Friends scan with their phone</small><b class="code">' + esc(S.splice.code) + "</b>" +
+      "<small>" + (n ? n + (n === 1 ? " friend is in" : " friends are in") : "or type this code in Scenapse") + "</small></div></div>";
+  }
+  function setMode(splice) {
+    S.modeNote = "";
+    if (splice) {
+      if (S.splice || S.splicing) return;
+      S.splicing = true; render();
+      bg("splice").then(function (r) {
+        S.splicing = false;
+        if (r && r.code) S.splice = r; else S.modeNote = (r && r.error) || "Splice could not open. Try again.";
+        if (S.phase === "setup") render();
+      });
+    } else if (S.splice) {
+      var id = S.splice.id;
+      bg("unsplice", { id: id }).then(function (r) {
+        if (r && r.ok) S.splice = null; else S.modeNote = r && r.status === 409 ? "A friend is already in. This is a Splice now." : ((r && r.error) || "Try again.");
+        if (S.phase === "setup") render();
+      });
+    }
   }
   function stepper(w) {
     var names = ["WIRE up", "Pocket, tap twice", "Film rolls"];
@@ -459,7 +494,7 @@
   }
   // trivia and questions while the film info loads (questions first: they shape the checklist)
   function items(f) {
-    var q = ((f && f.questions) || []).map(function (x) { return { kind: "question", q: x }; });
+    var q = ((f && f.questions) || []).filter(function (x) { return x.id !== "who"; }).map(function (x) { return { kind: "question", q: x }; });   // "who" is the Just me / Splice switch
     var t = ((f && f.trivia) || []).map(function (x) { return { kind: "trivia", t: x }; });
     var out = [];
     while (q.length || t.length) { if (q.length) out.push(q.shift()); if (t.length) out.push(t.shift()); }
@@ -486,6 +521,8 @@
     else if (a === "no") decline();
     else if (a === "yes") arm();
     else if (a === "next") { S.wait++; render(); }
+    else if (a === "solo") setMode(false);
+    else if (a === "splice") setMode(true);
     else if (a === "force") start();
     else if (a === "cancel") { bg("cancel"); stopPolls(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
     else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
@@ -573,7 +610,7 @@
     });
   }
   function askNow(v) {
-    S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0;
+    S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
     hold(v); S.phase = "ask"; render();
     bg("film", S.ask).then(function (f) {
       // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
@@ -630,7 +667,11 @@
     stopPolls();
     var now = Date.now(), pre = [];
     S.shown.forEach(function (f) { pre.push({ kind: "trivia", prompt: f, wall_ms: now }); });
-    ((S.film && S.film.questions) || []).forEach(function (q) { if (S.answers[q.id]) pre.push({ kind: "question", prompt: q.prompt, answer: S.answers[q.id], wall_ms: now }); });
+    var many = S.go && S.go.total > 2;
+    ((S.film && S.film.questions) || []).forEach(function (q) {
+      var a = q.id === "who" ? (S.splice ? (many ? "A group" : "With someone") : "Just me") : S.answers[q.id];
+      if (a) pre.push({ kind: "question", prompt: q.prompt, answer: a, wall_ms: now });
+    });
     if (pre.length) bg("pre", { items: pre });
     // the sheet steps aside, the leader counts in over the player, and the film rolls on its last frame
     S.phase = "leader"; render();
@@ -808,6 +849,12 @@
     ".path .now{background:var(--fg);color:#2A0A10}.path .now i{background:var(--velvet);color:#F3E3E0;animation:beat 1.6s ease-in-out infinite}",
     "@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(122,20,34,.45)}50%{box-shadow:0 0 0 7px rgba(122,20,34,0)}}",
     ".ww{font-weight:800;color:var(--link)}",
+    ".seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:var(--card)}",
+    ".seg button{height:36px;border-radius:999px;font:700 14px/1 var(--d);text-align:center;color:var(--mut);transition:background .18s,color .18s}",
+    ".seg button[aria-checked=true]{background:var(--fg);color:#2A0A10}",
+    ".sp{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;margin-top:8px;padding:12px}",
+    ".qr{width:112px;height:112px;padding:8px;border-radius:12px;background:#F3E3E0}.qr svg{width:100%;height:100%;stroke:none;fill:#130102}",
+    ".spt{display:grid;gap:6px}.spt small{font:500 13px/1.3 var(--s);color:var(--mut)}.code{font:800 30px/1 var(--d);letter-spacing:.16em;color:var(--link)}",
     ".hint{margin-top:12px;font:500 13px/1.35 var(--s);color:var(--mut);text-align:center;text-wrap:balance}",
     ".fl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font:500 13px/1.3 var(--s);color:var(--mut)}.fl .spin,.fl .okc{flex:none;margin:0}",
     ".spin{width:14px;height:14px;margin-left:1px;border-radius:50%;border:1.8px solid rgba(243,227,224,.2);border-top-color:var(--fg);animation:spin .8s linear infinite}",

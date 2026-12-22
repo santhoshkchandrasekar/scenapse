@@ -225,3 +225,33 @@ def test_a_splice_cassette_can_leave_the_rack_and_stay_on_the_splice():
     c.post(f"/api/watches/{aw['id']}/hide", headers=H(web_a))
     assert c.delete(f"/api/watches/{aw['id']}", headers=H(web_a)).status_code == 200             # a full delete clears the mark too
     assert rows("watch_hidden", "watch_id=?", (aw["id"],)) == 0
+
+
+def test_host_takes_a_splice_back_from_the_film_card_until_someone_joins():
+    """The film card's Just me / Splice switch (extension 0.3.23): the extension opens the Splice, and Just me undoes it."""
+    web_h, ext_h, ph_h = person("undo_host")
+    web_f, ext_f, ph_f = person("undo_friend")
+    hw = c.post("/api/watches", json={"title": "Sinners", "media_s": 0}, headers=H(ext_h)).json()
+    sp = c.post("/api/splices", json={"watch_id": hw["id"]}, headers=H(ext_h))          # the extension may open it now
+    assert sp.status_code == 200, sp.text
+    sp = sp.json()
+    assert c.post(f"/api/splices/{sp['id']}/undo", headers=H(ph_f)).status_code == 404    # not theirs
+    assert c.post(f"/api/splices/{sp['id']}/undo", headers=H(ext_h)).status_code == 200
+    assert rows("splices", "id=?", (sp["id"],)) == 0 and rows("splice_members", "splice_id=?", (sp["id"],)) == 0
+    assert rows("watches", "id=? and splice_id is null", (hw["id"],)) == 1
+    assert c.get(f"/api/watches/{hw['id']}/go", headers=H(ext_h)).json()["total"] == 1
+    # opened again and a friend joins: it stays
+    sp2 = c.post("/api/splices", json={"watch_id": hw["id"]}, headers=H(ext_h)).json()
+    assert c.post("/api/splices/join", json={"code": sp2["code"], "consent": True}, headers=H(ph_f)).status_code == 200
+    assert c.post(f"/api/splices/{sp2['id']}/undo", headers=H(ext_h)).status_code == 409
+    assert rows("splices", "id=?", (sp2["id"],)) == 1
+
+
+def test_the_phone_is_told_which_screen_the_film_plays_on():
+    web, ext, phone = person("screen_me")
+    c.post("/api/signin", json={"who": "screen_me", "password": "longenough", "device": "ext", "label": "Chrome on Windows"})
+    ext2 = c.post("/api/signin", json={"who": "screen_me", "password": "longenough", "device": "ext", "label": "Chrome on Windows"}).json()["token"]
+    c.post("/api/watches", json={"title": "Sinners", "media_s": 0}, headers=H(ext2))
+    cur = c.get("/api/watches/current", headers=H(phone)).json()
+    cur = cur.get("watch") or cur.get("current_watch") or cur
+    assert cur["screen"] == "Chrome on Windows"

@@ -76,8 +76,12 @@ def test_single_watch_double_tap():
     web = c.post("/api/app/web-token", headers=H(phone)).json()["token"]
     assert c.get(f"/api/watches/{w['id']}/cassette", headers=H(web)).status_code == 200
     assert c.get("/api/rack", headers=H(web)).status_code == 200
-    # an extension token can't start a Splice or read cards
-    assert c.post("/api/splices", json={"watch_id": w["id"]}, headers=H(ext)).status_code == 403
+    # an extension token may open a Splice from the film card and take it back (0.3.23), but not join one or read cards
+    opened = c.post("/api/splices", json={"watch_id": w["id"]}, headers=H(ext))
+    assert opened.status_code == 200
+    assert c.post("/api/splices/join", json={"code": opened.json()["code"], "consent": True}, headers=H(ext)).status_code == 403
+    assert c.get(f"/api/splices/{opened.json()['id']}", headers=H(ext)).status_code == 403
+    assert c.post(f"/api/splices/{opened.json()['id']}/undo", headers=H(ext)).status_code == 200
 
 
 def test_splice_end_to_end():

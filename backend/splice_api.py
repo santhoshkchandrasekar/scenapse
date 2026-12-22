@@ -107,8 +107,8 @@ def _init():
             con.execute("alter table watches add column clock_watch_id integer")
         if "removed_ms" not in {r[1] for r in con.execute("pragma table_info(splice_members)")}:
             con.execute("alter table splice_members add column removed_ms integer")     # the host took this person out
-    core.SCOPES["phone"] |= {"arm", "go", "splice", "splicecast", "app.web"}
-    core.SCOPES["ext"] |= {"go"}
+    core.SCOPES["phone"] |= {"arm", "go", "splice", "splice.open", "splicecast", "app.web"}
+    core.SCOPES["ext"] |= {"go", "splice.open"}      # the film card opens a Splice and takes it back, nothing more (extension 0.3.23 on)
 
 
 # ---------- request bodies ----------
@@ -285,6 +285,14 @@ def _current(con, w, d: dict) -> None:
     d["armed"] = bool(a)
     d["needs_arm"] = not a          # the phone shows "Watch detected" until it is armed
     d["go"] = _go(con, w["id"], w["viewer_id"])
+    # where the film plays, in the words that browser signed in with ("Chrome on Windows"), so the phone can name it
+    owner = w["viewer_id"]
+    if w["clock_watch_id"]:
+        hw = con.execute("select viewer_id from watches where id=?", (w["clock_watch_id"],)).fetchone()
+        owner = hw["viewer_id"] if hw else owner
+    t = con.execute("select label from tokens where viewer_id=? and device='ext' and label<>'' order by last_seen_ms desc limit 1",
+                    (owner,)).fetchone()
+    d["screen"] = t["label"] if t else None
     s = _splice_of_watch(con, w["id"])
     d["splice"] = _splice_json(con, s, w["viewer_id"]) if s else None
     if w["clock_watch_id"]:        # a friend follows the host's WIRE pause too
@@ -520,7 +528,7 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
             return _go(con, watch_id, me.viewer_id)
 
     @app.post("/api/splices")
-    def start_splice(b: SpliceStart, me: core.Me = Depends(core.scoped("splice"))):
+    def start_splice(b: SpliceStart, me: core.Me = Depends(core.scoped("splice.open"))):
         with core.db() as con:
             w = core.own_watch(con, b.watch_id, me.viewer_id)
             if w["ended_ms"] is not None:
@@ -537,6 +545,24 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
                             "values(?,?,?,?,?,?)", (cur.lastrowid, me.viewer_id, w["id"], "host", t, t))
                 s = con.execute("select * from splices where id=?", (cur.lastrowid,)).fetchone()
             return _splice_json(con, s, me.viewer_id)
+
+    @app.post("/api/splices/{splice_id}/undo")
+    def undo(splice_id: int, me: core.Me = Depends(core.scoped("splice.open"))):
+        """Back to "Just me": the host takes the Splice back before anyone has joined and before the film ends."""
+        with core.db() as con:
+            m = _member(con, splice_id, me.viewer_id)
+            if m["role"] != "host":
+                raise HTTPException(403, "Only the host can take a Splice back.")
+            if con.execute("select 1 from splice_members where splice_id=? and viewer_id<>?", (splice_id, me.viewer_id)).fetchone():
+                raise HTTPException(409, "Someone has joined this Splice.")
+            w = con.execute("select ended_ms from watches where id=?", (m["watch_id"],)).fetchone()
+            if w and w["ended_ms"] is not None:
+                raise HTTPException(409, "This Watch has ended.")
+            con.execute("delete from sc_cards where splice_id=?", (splice_id,))
+            con.execute("delete from splice_members where splice_id=?", (splice_id,))
+            con.execute("update watches set splice_id=null where splice_id=?", (splice_id,))
+            con.execute("delete from splices where id=?", (splice_id,))
+            return {"ok": True}
 
     @app.get("/api/splices/code/{code}")
     def preview(code: str, request: Request, me: core.Me = Depends(core.scoped("splice"))):
