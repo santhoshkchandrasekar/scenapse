@@ -191,3 +191,20 @@ def test_the_hub_lists_and_counts_what_is_new():
     ph = c.post("/api/signin", json={"who": "hubhost@x.io", "password": "longenough", "device": "phone"}).json()["token"]
     assert c.post("/api/devices/ping", json={}, headers=H(ph)).json()["hub_new"] == 1
     assert c.get("/api/me/feed", headers=H(ph)).status_code == 403                                   # the phone token lists nothing itself
+
+
+def test_a_booked_splice_says_same_room_in_one_place():
+    import invite_api
+    host, guest = web("roomhost"), web("roomguest")
+    p = book(host, title="Heat", film_ref="tmdb:949", invite=["roomguest"])
+    assert p["same_room"] is True
+    assert c.get("/api/seat/" + p["code"]).json()["same_room"] is True
+    mine = [x for x in c.get("/api/plans", headers=H(guest)).json()["plans"] if x["id"] == p["id"]][0]
+    assert mine["same_room"] is True and "code" not in mine                # a guest sees the rule, never the code
+    single = book(host, title="Ran", film_ref="tmdb:11645", mode="single", at_ms=backend.now_ms() + 40 * HOUR)
+    assert "same_room" not in single
+    invite_api.SAME_ROOM = False
+    try:
+        assert c.get("/api/seat/" + p["code"]).json()["same_room"] is False
+    finally:
+        invite_api.SAME_ROOM = True
