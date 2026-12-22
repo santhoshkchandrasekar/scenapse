@@ -624,6 +624,11 @@ def ping(b: Optional[PingState] = Body(default=None), me: Me = Depends(scoped("p
             con.execute("insert or replace into device_status(token_hash, viewer_id, device, state, updated_ms) values(?,?,?,?,?)",
                         (me.token_hash, me.viewer_id, me.device, b.model_dump_json(), now_ms()))
         out = {"devices": devices_for(con, me.viewer_id), "current_watch": current_watch(con, me.viewer_id)}
+        if b is not None and b.watch_id is not None and not (out["current_watch"] and out["current_watch"]["id"] == b.watch_id):
+            # the device still holds a Watch that is not the open one: say whether it can carry on (a laptop that slept)
+            held = con.execute("select * from watches where id=? and viewer_id=?", (b.watch_id, me.viewer_id)).fetchone()
+            if held:
+                out["held_watch"] = {"id": held["id"], "open": held["ended_ms"] is None, "resumable": can_reopen(con, held)}
         for hook in PING_HOOKS:
             try:
                 hook(con, me, out)
@@ -790,7 +795,7 @@ def next_watch_id(con) -> int:
 
 
 REJOIN_MS = 15 * 60_000
-STALE_MS = 20 * 60_000
+STALE_MS = int(float(os.environ.get("SCENAPSE_STALE_MIN", "20")) * 60_000)    # settable so a test can sleep a real browser for a minute, not twenty
 
 
 def last_activity(con, w) -> int:
@@ -834,6 +839,82 @@ def sweep(con, viewer_id: int) -> None:
             close_watch(con, w, last)
 
 
+# A Watch the server closed for silence is a guess, and the film carrying on is the evidence against it.
+REOPEN_MS = 8 * 3600_000        # from the Watch's start: the rest of the film still fits in one sitting
+REOPEN_VETO: list = []          # (con, watch_row) -> False when it must stay closed (ai_api: its Introspect was begun)
+REOPENED_HOOKS: list = []       # (con, watch_row, the end it had) after it opened again (splice_api: the friends' Watches)
+
+
+def can_reopen(con, w) -> bool:
+    """True for a Watch that only the server closed (no sign of life for 20 minutes: a laptop asleep or offline) and
+    that nothing has replaced: no later Watch, within 8 hours of its start, its Introspect not begun. A Watch the
+    viewer or the film ended stays ended. A Splice friend's Watch opens again only with the host's (splice_api)."""
+    if w["ended_ms"] is None or now_ms() - w["started_ms"] > REOPEN_MS:
+        return False
+    if "clock_watch_id" in w.keys() and w["clock_watch_id"]:
+        return False
+    end = con.execute("select device from events where watch_id=? and kind='end' order by wall_ms desc, id desc limit 1", (w["id"],)).fetchone()
+    if not end or end["device"] != "server":
+        return False
+    if con.execute("select 1 from watches where viewer_id=? and id!=? and (ended_ms is null or started_ms>=?)",
+                   (w["viewer_id"], w["id"], w["started_ms"])).fetchone():
+        return False
+    return all(h(con, w) is not False for h in REOPEN_VETO)
+
+
+def reopen_watch(con, w):
+    """Open a server-closed Watch again: the server's own end is taken back, everything recorded stays. The time
+    in between is told by the events around it (a pause before the sleep, or asleep() below)."""
+    was = w["ended_ms"]
+    con.execute("delete from events where watch_id=? and kind='end' and device='server'", (w["id"],))
+    con.execute("update watches set ended_ms=null where id=?", (w["id"],))
+    log.info("watch %s opened again after %s min closed", w["id"], round((now_ms() - was) / 60_000))
+    w = con.execute("select * from watches where id=?", (w["id"],)).fetchone()
+    for h in REOPENED_HOOKS:
+        try:
+            h(con, w, was)
+        except Exception:
+            log.exception("reopen hook failed for watch %s", w["id"])
+    return w
+
+
+ASLEEP_GAP_MS = 60_000      # the extension says where the film is every 15 s while it plays: four missed in a row
+ASLEEP_LAG_MS = 45_000      # and the film is this far behind where it would be had it played through
+
+
+def asleep(con, w, device: str, kind: str, pos: Optional[float], t: int) -> list[dict]:
+    """The film was playing, then nothing for a minute or more, and now it sits far behind where it would be had it
+    played through: the laptop slept (lid closed, no pause ever sent). The film's own clock is the evidence, so the
+    gap is written down as a stall from the moment the film must have stopped, and a resume now. Without it the
+    sleep would count as film played and every phone reading in it would land on a scene nobody saw.
+    Only for the extension's own clock: other sources send no 15 s heartbeat."""
+    if pos is None or kind in ("start", "end"):
+        return []
+    run, anchor, rate = False, None, 1.0
+    for e in con.execute("select kind, media_s, wall_ms, rate, device, source from events where watch_id=? and wall_ms<=? order by wall_ms, id", (w["id"], t)):
+        if e["rate"]:
+            rate = e["rate"]
+        if e["kind"] in RUNNING:
+            run = True
+        elif e["kind"] in STOPPED:
+            run = False
+        if e["media_s"] is not None:
+            anchor = e
+    if not run or anchor is None or anchor["device"] != device or anchor["source"] != "extension" or t - anchor["wall_ms"] < ASLEEP_GAP_MS:
+        return []
+    played_ms = (pos - anchor["media_s"]) / rate * 1000
+    if played_ms < -1000 or (t - anchor["wall_ms"]) - played_ms < ASLEEP_LAG_MS:
+        return []
+    stop = min(t - 1, anchor["wall_ms"] + max(1, int(played_ms)))
+    out = [{"kind": "stall", "media_s": pos, "wall_ms": stop, "source": "server"}]
+    if kind not in RUNNING and kind not in STOPPED:        # a sync or a seek: the film is running again as of now
+        out.append({"kind": "resume", "media_s": pos, "wall_ms": t, "source": "server"})
+    for x in out:
+        con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
+                    (w["id"], x["kind"], x["media_s"], x["wall_ms"], "server", "server"))
+    return out
+
+
 def own_watch(con, watch_id: int, viewer_id: int):
     w = con.execute("select * from watches where id=? and viewer_id=?", (watch_id, viewer_id)).fetchone()
     if not w:
@@ -846,21 +927,33 @@ def add_event(watch_id: int, b: WatchEvent, me: Me = Depends(scoped("watch.event
     t = b.wall_ms if b.wall_ms is not None else now_ms()
     with db() as con:
         w = own_watch(con, watch_id, me.viewer_id)
-        if w["ended_ms"] is not None:
-            raise HTTPException(409, "This Watch has ended.")
         if b.kind in ("seek", "sync") and b.media_s is None:
             raise HTTPException(422, "A seek or sync needs media_s.")
+        if b.seq is not None and con.execute("select 1 from events where watch_id=? and device=? and seq=?", (watch_id, me.device, b.seq)).fetchone():
+            return {"ok": True, "duplicate": True}      # a retry: never a reason to open a Watch again
+        reopened = False
+        if w["ended_ms"] is not None:
+            # the server closed it for silence and the film carries on (the laptop woke up, or came back online)
+            if b.kind == "end" or not can_reopen(con, w):
+                raise HTTPException(409, "This Watch has ended.")
+            w, reopened = reopen_watch(con, w), True
         off, rtt = _clock(b.clock)
+        gap = asleep(con, w, me.device, b.kind, b.from_s if b.kind == "seek" and b.from_s is not None else b.media_s, t) \
+            if b.source == "extension" else []
         cur = con.execute(f"insert or ignore into events(watch_id, {EVENT_COLS}, seq, v, offset_ms, rtt_ms) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                           (watch_id, b.kind, b.media_s, t, me.device, b.from_s, b.rate, b.source, b.confidence, b.seq, b.v, off, rtt))
         if cur.rowcount == 0:
             return {"ok": True, "duplicate": True}
+        for x in gap:
+            for h in EVENT_HOOKS:
+                h(con, watch_id, {"kind": x["kind"], "media_s": x["media_s"], "wall_ms": x["wall_ms"], "from_s": None, "rate": None,
+                                  "source": "server", "confidence": None})
         if b.kind == "end":
             con.execute("update watches set ended_ms=? where id=?", (t, watch_id))
         for h in EVENT_HOOKS:
             h(con, watch_id, {"kind": b.kind, "media_s": b.media_s, "wall_ms": t, "from_s": b.from_s, "rate": b.rate,
                               "source": b.source, "confidence": b.confidence})
-        return {"ok": True}
+        return {"ok": True, "reopened": True} if reopened else {"ok": True}
 
 
 @app.post("/api/watches/{watch_id}/reactions")

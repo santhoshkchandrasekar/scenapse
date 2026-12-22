@@ -36,7 +36,7 @@ On ended, Stop, or tab close past 95%; after 90 s paused in the credits.
 Reuse the V3 phone components. Rejected looks: italic serif headline, a generic card, three equal buttons ("reads like AI made").
 
 ### EXT-10 · Server safety rules `TAKEN` · 2026-12-06
-Server closes a Watch with the film position; rejoining the same title within 15 min resumes it; quiet Watches close at 20 min. Token idle expiry: web 12 h, devices 30 days. Rate limits on sign-up and sign-in. Finder caps per viewer per day and per hour, only after a catalogue match.
+Server closes a Watch with the film position; rejoining the same title within 15 min resumes it; quiet Watches close at 20 min (and open again when the film carries on, [BE-17](BE.md)). Token idle expiry: web 12 h, devices 30 days. Rate limits on sign-up and sign-in. Finder caps per viewer per day and per hour, only after a catalogue match.
 
 ### EXT-11 · Icons `TAKEN` · 2026-12-12 18:25 to 18:38 · Santhosh
 Extension icons, the website tab icon, the touch icon and the link preview are the cassette **cut to its shape** (velvet body, blush border, peach and blush reels, transparent outside); link card on a velvet ground. Installed app icons keep the velvet tile (launchers cannot crop to a cassette).
@@ -70,3 +70,9 @@ Part of [APP-29](APP.md). Extension 0.3.25.
 - Ready to WIRE is the phone's pill: 48 px, fully round, the same disc icons, opening into the same gadget list.
 - Rack and Streaming are the app's chips; each Watch and the site list sit on a quiet card ("have a good container, a subtle one").
 - "Phone not recording yet" is now "Phone not recording" so the pill never cuts it.
+
+### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
+Part of [BE-17](BE.md). Extension 0.3.26.
+- Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.
+- A refused film event (409) now means the Watch is over for good: the worker forgets it and tells the film tab, the chip goes, and the film may be offered again. The chip never sits on a Watch that takes nothing more.
+- An older server without `held_watch` gets the old behaviour.

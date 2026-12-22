@@ -243,7 +243,17 @@
   function ev(kind, extra) {
     var m = info(S.v); m.kind = kind;
     if (extra) for (var k in extra) m[k] = extra[k];
-    bg("ev", m);
+    var id = S.watchId;
+    bg("ev", m).then(function (r) { if (r && r.over && kind !== "end") over(id); });
+  }
+  // The Watch this tab was following is over (ended elsewhere, replaced, or past carrying on after a long sleep).
+  // The chip goes, nothing more is sent for it, and the film may be offered again like any film.
+  function over(id) {
+    if (S.phase !== "live" || (id && S.watchId && id !== S.watchId)) return;
+    clearTimeout(creditsT); ccBuf = []; sigBuf = [];
+    S.phase = "idle"; S.watchId = null; S.wireOff = false;
+    if (S.key) delete S.declined[S.key];
+    close();
   }
   var sigBuf = [], sigT = null;
   function sig(kind, extra) {
@@ -791,6 +801,7 @@
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
     if (m && m.scenapseStart) preset(m.scenapseStart);
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
+    if (m && m.scenapseOver) over(m.scenapseOver);
     if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
 
