@@ -47,7 +47,7 @@ def register(app) -> None:
     art: Path = core.DATA / "poster-art"
 
     @app.get("/api/poster-art")
-    def poster_art(u: str, me: core.Me = Depends(core.scoped("rack"))):
+    def poster_art(u: str, me: core.Me = Depends(core.scoped("poster"))):
         m = OK.match(u or "")
         if not m:
             raise HTTPException(422, "Not a poster address.")

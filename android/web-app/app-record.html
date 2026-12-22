@@ -82,12 +82,14 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 .skip{margin:0 0 8px}
 .codein{text-transform:uppercase;letter-spacing:.3em;font:700 28px var(--display)!important;text-align:center;height:64px!important}
 .consent{color:var(--muted);font-size:14px;margin:16px 0}
-#vDone:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#vDone:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #vDone>*{position:relative}
 .top{position:relative;z-index:1}
-#vDone .bg{position:fixed;inset:0;background:linear-gradient(180deg,#5A0F1A,#130102 70%) center top/cover no-repeat;display:grid;place-items:center;font:700 160px var(--display);color:rgba(255,176,142,.2);padding-bottom:30vh}
-#vDone .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,1,2,.7) 0%,rgba(19,1,2,.1) 16%,rgba(19,1,2,.3) 35%,rgba(19,1,2,.86) 62%,#130102 86%)}
-#vDone h1{margin-bottom:12px}
+#vDone .bg{position:fixed;inset:0;background:linear-gradient(180deg,var(--tint,#3A0A12),#130102 62%)}
+#vDone .cas{flex:1 1 auto;min-height:240px;margin:0 -24px 8px;position:relative;touch-action:none}
+#vDone .cas.wait{display:grid;place-items:center}
+#vDone .cas.wait::before{content:"";width:62%;aspect-ratio:100.4/63.8;border-radius:14px;background:var(--shell,#7A1422);opacity:.5}
+#vDone h1{font-size:28px;margin-bottom:12px;white-space:nowrap}
 #vDone .film2{margin:0 0 4px;font:700 20px/1.2 var(--display)}
 #vDone .meta2{color:var(--muted);font-size:14px;margin:0 0 4px}
 #vDone .sub{margin:0 0 24px}
@@ -240,11 +242,12 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
 
 <section id="vDone" hidden>
   <div class="bg" id="eTape" aria-hidden="true"></div>
-  <h1><b class="ww">W</b>atch recorded</h1>
+  <div class="cas wait" id="eCas" role="img" aria-label="Your Cassette. Drag to turn it."></div>
+  <h1>Your Cassette is ready</h1>
   <p class="film2" id="eTitle">Your film</p>
   <p class="meta2" id="eMeta"></p>
   <p class="sub" id="doneTxt"></p>
-  <button class="btn" id="eKey">Introspect</button>
+  <button class="btn" id="eKey">Introspect now</button>
   <button class="link" id="again">Later</button>
 </section>
 
@@ -298,14 +301,54 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
     el.style.backgroundImage = p ? "url(" + p + ")" : "";
     el.textContent = p ? "" : String(title || "?").trim().charAt(0).toUpperCase();
   }
-  // the after-Watch page wears the film's poster edge to edge; a film without one shows its letter, large and centred
-  function backdrop(el, title, url) {
-    var p = pick(POSTERS, title) || (/^https:\/\/image\.tmdb\.org\/t\/p\//.test(url || "") ? url.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") : "");
-    el.style.backgroundImage = ""; el.textContent = String(title || "").trim().charAt(0).toUpperCase();
-    if (!p) return;
-    var im = new Image();
-    im.onload = function () { el.style.backgroundImage = "url(" + p + ")"; el.textContent = ""; };
-    im.src = p;
+  // ---- the after-Watch page shows the viewer their Cassette: the same one the Rack and the Introspect page draw
+  // (shared/cassette3d.js), in the colours read from the film's poster (shared/palette.js), and it turns under a finger ----
+  var CAS = null, casRun = 0;
+  function need(src, ok) { return new Promise(function (res) {
+    if (ok()) return res(true);
+    var e = document.createElement("script"); e.src = src; e.onload = function () { res(ok()); }; e.onerror = function () { res(false); };
+    document.head.appendChild(e);
+  }); }
+  function posterColours(title, url) {      // three colours, or null: never holds the cassette up for long
+    return new Promise(function (res) {
+      var P = window.ScenapsePalette, done = false, end = function (c) { if (!done) { done = true; res(c && c.length === 3 ? c : null); } };
+      setTimeout(function () { end(null); }, 2500);
+      if (!P) return end(null);
+      var local = pick(POSTERS, title);
+      if (local) return P.forPoster(local, end);
+      if (!/^https:\/\/image\.tmdb\.org\/t\/p\//.test(url || "") || !S.token) return end(null);
+      fetch(base() + "/api/poster-art?u=" + encodeURIComponent(url), { headers: { Authorization: "Bearer " + S.token } })
+        .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) {
+          var im = new Image(), u = URL.createObjectURL(b);
+          im.onload = function () { try {
+            var cv = document.createElement("canvas"); cv.width = 40; cv.height = 60;
+            var x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 40, 60);
+            end(P._px(x.getImageData(0, 0, 40, 60).data));
+          } catch (e) { end(null); } URL.revokeObjectURL(u); };
+          im.onerror = function () { end(null); };
+          im.src = u;
+        }).catch(function () { end(null); });
+    });
+  }
+  async function showCassette(L) {
+    var host = $("eCas"), run = ++casRun, sec = $("vDone");
+    if (CAS) { try { CAS.dispose(); } catch (e) {} CAS = null; }
+    host.innerHTML = ""; host.classList.add("wait"); sec.style.removeProperty("--tint"); sec.style.removeProperty("--shell");
+    await need("shared/palette.js", function () { return !!window.ScenapsePalette; });
+    var col = await posterColours(L.title, L.poster);
+    if (col) { sec.style.setProperty("--tint", col[0]); sec.style.setProperty("--shell", col[1]); }
+    var ok = await need("shared/cassette3d.js", function () { return !!window.Scenapse3D; }) ||
+             await need("shared/cassette3d-stub.js", function () { return !!window.Scenapse3D; });
+    if (!ok || run !== casRun || $("vDone").hidden) return;      // no engine: the plain shell shape stays
+    var id = pick(IDS, L.title) || "filmx", t = L.title || "Your Watch";
+    var o = { film: id, shell: col ? col[1] : "#7A1422", shellOn: "#F3E3E0", blend: col, lights: false, face: "rest", interactive: true,
+      fallback: "img/fb/" + id + "-off.webp", fallbackOn: "img/fb/" + id + "-on.webp",
+      label: { title: t, top: { text: [t, new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })].join(" · ").toUpperCase() },
+        a: { side: "A", name: "INTROSPECT", line: "Your words, after the film" }, b: { side: "B", name: "RETROSPECT", line: "Your REelVIEW" },
+        bottom: { text: L.splice ? "EXPLORE · SPLICE · WORLD" : "EXPLORE · WORLD" } } };
+    try { if (navigator.deviceMemory && navigator.deviceMemory <= 4) o.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5); } catch (e) {}
+    try { host.classList.remove("wait"); CAS = Scenapse3D.cassette(host, o); } catch (e) { host.innerHTML = ""; host.classList.add("wait"); }
   }
   function first(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
 
@@ -778,11 +821,12 @@ button.pp{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
   function showDone(s) {
     var L = S.last || {};
     view("vDone");
-    backdrop($("eTape"), L.title, L.poster);
+    showCassette(L);
     $("eTitle").textContent = L.title || "Your Watch";
     $("eMeta").textContent = (L.splice ? "Splice Watch" : "Single Watch") + (s && s.elapsedMs >= 60000 ? " · " + Math.round(s.elapsedMs / 60000) + " min" : "");
-    $("doneTxt").textContent = s && s.pending ? "Your Cassette is on its way. The last of it goes up the next time you open Scenapse." : "Your Cassette is on its way.";
-    $("eKey").textContent = L.splice ? "SpliceCast" : "Introspect";
+    $("doneTxt").textContent = s && s.pending ? "The last of the recording goes up the next time you open Scenapse." : "";
+    $("doneTxt").hidden = !(s && s.pending);
+    $("eKey").textContent = L.splice ? "SpliceCast now" : "Introspect now";
     var id = pick(IDS, L.title) || "filmx";
     var q = "?watch=" + encodeURIComponent(L.id || "") + (L.splice ? "&splice=" + encodeURIComponent(L.splice) : "");
     // Hand the cassette page a website sign-in before it loads, so live.js starts signed in at once instead of
