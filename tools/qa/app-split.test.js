@@ -58,7 +58,7 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
   await f.locator('.sc-tabs a[data-k=booth]').tap();await p.waitForTimeout(1200);await shot('4booth-scroll');
   const fb2=await f.evaluate(()=>{const o=[];if(document.getElementById('booth').hidden)o.push('the Booth did not open');['.apx-th','.apx-dd','.apx-back'].forEach(s=>{if([...document.querySelectorAll(s)].some(e=>e.getBoundingClientRect().height>0))o.push(s+' shows on the scrolling Booth')});return o});
   fb2.forEach(x=>fails.push(x));note.push('TOO SHORT FOR THE SPLIT: scrolling pages');throw new Error('stop')}
- note.push(apx.split(/\s+/).filter(x=>/^apx-[hbtp]\d/.test(x)).join(' ')||'full');
+ note.push(apx.split(/\s+/).filter(x=>/^apx-([hbtp]\d|cs|nc)/.test(x)).join(' ')||'full');
  const sai=await f.evaluate(()=>document.documentElement.style.getPropertyValue('--sai-top')+'/'+document.documentElement.style.getPropertyValue('--sai-bottom'));
  if(!TOPM&&sai!==cfg.top+'px/'+cfg.bottom+'px')fails.push('the frame was handed '+sai+', not '+cfg.top+'/'+cfg.bottom);
  add('House',await f.evaluate(i=>__m.house(i),INS));await shot('1house');
@@ -86,7 +86,7 @@ const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=
  await f.locator('#b-fld').tap();await p.waitForTimeout(450);add('Dropdown',await f.evaluate(i=>__m.dd(i),INS));await shot('6dd');
  await f.locator('#b-fld').pressSequentially('pul');await p.waitForTimeout(350);add('Dropdown, typed',await f.evaluate(i=>__m.dd(i,'pul'),INS));
  // the keyboard comes up (Android makes the screen shorter): the split stays, the rows stay on screen, the tab bar is out of the way
- await p.setViewportSize({width:cfg.w,height:cfg.h-300});await p.waitForTimeout(700);
+ await p.setViewportSize({width:cfg.w,height:cfg.h-Math.round(Math.min(300,cfg.h*.45))});   // a keyboard takes up to about 45% of a phoneawait p.waitForTimeout(700);
  {const k=await f.evaluate(()=>{const o=[],de=document.documentElement,dd=document.querySelector('.apx-dd'),bar=document.querySelector('.sc-tabs');
    if(!de.classList.contains('apx'))o.push('the split screens turned off');if(!de.classList.contains('apx-ddon'))o.push('the suggestions closed');
    const r=dd.getBoundingClientRect();if(r.bottom>innerHeight+1)o.push('the suggestions run '+Math.round(r.bottom-innerHeight)+' px under the keyboard');

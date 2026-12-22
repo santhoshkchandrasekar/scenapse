@@ -199,6 +199,13 @@ html.ap.apx.apx-h2:not(.apx-w-world) #worlds-view{padding-bottom:12px!important}
 html.ap.apx.apx-h2:not(.apx-w-splice) #h-screen{padding-top:12px!important;padding-bottom:10px!important;margin-bottom:6px!important}
 html.ap.apx.apx-h3:not(.apx-w-splice) #h-insight{display:none!important}
 html.ap.apx.apx-h4:not(.apx-w-splice) #h-meta{display:none!important}
+/* a small phone: the Splice is its tabs and the viewers who shared it, nothing else. The card, the reel and the line are in the window, one tap away */
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-title,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen .h-reel{display:none!important}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-deck,html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen{flex:none!important}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen{padding:12px 14px!important}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen .h-id{grid-template-columns:minmax(0,1fr)!important}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-cast{grid-area:1/1!important;justify-self:start}
+html.ap.apx.apx-h5:not(.apx-w-splice) #h-screen #h-cast b{width:32px!important;height:32px!important;font-size:13px!important}
 /* Booth: the gaps breathe on a tall phone (--apx-air) and close up on a short one */
 html.ap.apx #booth #ap-saved{padding-top:calc(22px + var(--apx-air,0px))!important}
 html.ap.apx .apx-two{padding-top:calc(24px + var(--apx-air,0px))}
@@ -211,6 +218,9 @@ html.ap.apx.apx-b1:not(.apx-w-ask) #booth #b-ask-t{margin-bottom:4px!important;m
 html.ap.apx.apx-b2 #booth #ap-saved .ap-crit .ap-cf{display:none!important}
 html.ap.apx.apx-b3 #booth #ap-saved .ap-crit p{display:none!important}
 html.ap.apx.apx-b3 #booth #ap-saved .ap-crit blockquote{min-height:0!important}
+html.ap.apx.apx-b4 #booth #ap-saved .ap-crit{padding:10px 12px!important}
+html.ap.apx.apx-b4 #booth #ap-saved .ap-crit blockquote{-webkit-line-clamp:1!important}
+html.ap.apx.apx-b4 .apx-two #b-shelf .b-cs-m,html.ap.apx.apx-b4 .apx-two #b-prog .b-pom{display:none!important}
 html.ap.apx.apx-p4 .apx-two #b-prog{grid-auto-columns:calc((100% - 48px)/4)!important}
 /* a poster's name is one line, so the row of names is level and none is cut */
 html.ap.apx .apx-two #b-prog .b-pof,html.ap.apx .apx-two #b-prog .b-pom{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
@@ -231,3 +241,12 @@ html.ap.apx #b-ask-t,html.ap.apx #splices .sc-wrap>h1.sc-h,html.ap.apx #h-wv-t{m
 html.ap.apx .apx-dd{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 html.ap.apx .apx-dd::-webkit-scrollbar{display:none}
 html.ap.apx.apx-ddon .sc-tabs,html.ap.apx.apx-ddon .sc-more{visibility:hidden}
+
+/* the couch (his art, his ask): the viewers watch their Splice from behind, their heads over the card's lower edge, in the small view and in the window.
+   In the small view it gets smaller, then goes, when room is short (apx-cs, apx-nc, set by the fit) */
+html.ap.apx{--apx-ch:min(calc((100vw - 2 * var(--ap-m,16px)) / 3.88),112px)}
+html.ap.apx.apx-cs:not(.apx-w-splice){--apx-ch:min(calc((100vw - 2 * var(--ap-m,16px)) / 3.88 * .72),80px)}
+html.ap.apx:not(.apx-nc):not(.apx-w-splice) #splices .h-couchbox,html.ap.apx.apx-w-splice #splices .h-couchbox{display:block!important;position:relative!important;left:auto;right:auto;bottom:auto;flex:none;height:calc(var(--apx-ch) + 4px);margin-top:calc(var(--apx-ch) * -.34);z-index:3;pointer-events:none}
+html.ap.apx #splices .h-couchbox .h-couch{left:50%!important;bottom:4px!important;height:var(--apx-ch)!important}
+html.ap.apx:not(.apx-nc):not(.apx-w-splice) #h-screen{margin-bottom:0!important;padding-bottom:calc(var(--apx-ch) * .34 + 8px)!important}
+html.ap.apx.apx-w-splice #h-screen{padding-bottom:calc(var(--apx-ch) * .34 + 14px)!important}

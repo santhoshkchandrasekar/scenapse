@@ -107,14 +107,28 @@
     var rack = $("#h-rack"), sp = $$("#h-rack .h-spine").filter(shown);
     need(out, "Splice strip", rack); if (!sp.length) out.push("no Splice in the strip"); else if (!sp.some(function (x) { return !whole(x); })) out.push("no Splice in the strip is wholly on screen");
     var scr = $("#h-screen"), ti = $("#h-title"), cast = $("#h-cast"), reel = $("#h-reelm svg") || $("#h-screen .h-reel svg"), ins = $("#h-insight");
-    need(out, "Splice card", scr); need(out, "film title in the card", ti);
-    if (shown(cast)) { need(out, "cast in the card", cast); if (ti && overlaps(ti, cast)) out.push("the cast circles cover the film title"); }
-    if (!shown(reel)) out.push("the Splice reel is not shown");
+    /* a small phone (apx-h5): the Splice is its tabs and its viewers, nothing else */
+    var small = document.documentElement.classList.contains("apx-h5");
+    need(out, "Splice card", scr); if (!small) need(out, "film title in the card", ti);
+    if (shown(cast)) { need(out, "cast in the card", cast); if (ti && shown(ti) && overlaps(ti, cast)) out.push("the cast circles cover the film title"); }
+    if (small) { if (!shown(cast)) out.push("small phone: the viewers are not shown");
+      [ti, reel, ins, $("#h-meta")].forEach(function (e) { if (shown(e)) out.push("small phone: " + name(e) + " still shows in the Splice"); }); }
+    else if (!shown(reel)) out.push("the Splice reel is not shown");
     else { need(out, "Splice reel", reel, 1); var rr = R(reel); if (rr.height < 40) out.push("the Splice reel is only " + px(rr.height) + " px tall");
       if (ins && shown(ins) && hit(rr, R(ins), 1)) out.push("the reel and the line under it overlap");
       if (ti && textRects(ti).some(function (r) { return hit(r, rr, 1); })) out.push("the reel overlaps the film title"); }
     if (shown(ins)) need(out, "line under the reel", ins);
     if (scr) { var sr = R(scr); [ti, cast, reel, ins].forEach(function (e) { if (shown(e)) { var r = R(e); if (r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1) out.push(name(e) + " pokes out of the Splice card"); } }); }
+    /* the couch (drawn over the page, so the scan cannot see what it covers): heads over the card's lower edge, never over words */
+    var couch = $("#splices .h-couch");
+    if (shown(couch)) { var cr = R(couch);
+      if (small) out.push("small phone: the couch still shows");
+      if (cr.left < -0.5 || cr.right > W() + 0.5) out.push("the couch runs off the side");
+      /* a line that is cut short to fit (clamped) still reports its hidden lines, so such a box is measured as a box */
+      [ti, $("#h-meta"), ins, t2].forEach(function (e) { if (!shown(e)) return; var bx = cs(e).overflow !== "visible" ? [R(e)] : textRects(e); if (bx.some(function (r) { return hit(r, cr, 0); })) out.push("the couch covers " + name(e)); });
+      if (shown(reel) && hit(R(reel), cr, 0)) out.push("the couch covers the reel");
+      if (scr && cr.top > R(scr).bottom - 4) out.push("the heads do not reach the Splice card");
+      if (cr.height < 40) out.push("the couch is only " + px(cr.height) + " px tall"); }
     var cards = $$("#h-wvl .h-wv-it").filter(function (e) { return R(e).width > 1; });
     if (!cards.length) out.push("no film in World's View");
     else { need(out, "first World film", cards[0]);
@@ -137,7 +151,17 @@
       if (ti && shown(ti)) { var tr = textRects(ti)[0]; if (tr && Math.abs((tr.top + tr.bottom) / 2 - (b.top + b.height / 2)) > 8) out.push("the title is not level with the back arrow (" + px((tr.top + tr.bottom) / 2 - (b.top + b.height / 2)) + " px off)"); } }
     if (ti) { need(out, "window title", ti); if (textRects(ti).some(function (x) { return x.top < INS.top; })) out.push("the window title is under the status bar"); if (Math.abs(fs(ti) - 26 * (M.Z || 1)) > 0.1) out.push("the window title is " + fs(ti) + " px, not 26"); }
     if (host.scrollWidth > host.clientWidth + 1) out.push("the window is wider than the screen (" + host.scrollWidth + " in " + host.clientWidth + ")");
-    return out.concat(scan(host));
+    out = out.concat(scan(host));
+    if (kind === "splice") {   /* the couch closes the window: scroll to it, look, scroll back */
+      var co = $("#splices .h-couch"), was = host.scrollTop;
+      if (!shown(co)) out.push("no couch at the end of the Splice window");
+      else { host.scrollTop = host.scrollHeight; var c2 = R(co), card = $("#h-screen");
+        if (c2.left < -0.5 || c2.right > W() + 0.5) out.push("window: the couch runs off the side");
+        if (c2.bottom > H() + 1) out.push("window: the couch is cut at the bottom by " + px(c2.bottom - H()) + " px");
+        if (card && (c2.top > R(card).bottom - 4 || c2.bottom < R(card).bottom + 10)) out.push("window: the heads do not sit over the card's lower edge");
+        $$("#h-screen *").forEach(function (e) { if (e.children.length || !shown(e) || !(e.textContent || "").trim()) return; if (textRects(e).some(function (r) { return hit(r, c2, 0); })) out.push("window: the couch covers " + name(e)); });
+        host.scrollTop = was; } }
+    return out;
   };
 
   M.booth = function (INS, tab) {

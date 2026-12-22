@@ -89,7 +89,7 @@
      b.appendChild(s);b.addEventListener("click",function(){hide();fld.blur();c.click()});li.appendChild(b);dd.appendChild(li);n++});
     R.classList.toggle("apx-ddon",n>0);room()};
    /* the list never runs under the keyboard: it is as tall as the screen still showing below the box, and scrolls */
-   var room=function(){if(!R.classList.contains("apx-ddon"))return;var v=vv,h=v?v.height+(v.offsetTop||0):innerHeight;dd.style.maxHeight=Math.max(98,Math.round(h-dd.getBoundingClientRect().top-10))+"px"};
+   var room=function(){if(!R.classList.contains("apx-ddon"))return;var v=vv,h=v?v.height+(v.offsetTop||0):innerHeight;dd.style.maxHeight=Math.max(58,Math.round(h-dd.getBoundingClientRect().top-10))+"px"};
    var vv=null;try{vv=W.top.visualViewport}catch(e){}vv=vv||W.visualViewport;
    if(vv){vv.addEventListener("resize",room);addEventListener("pagehide",function(){vv.removeEventListener("resize",room)})}
    addEventListener("resize",function(){setTimeout(room,60)});
@@ -100,9 +100,10 @@
    form.addEventListener("submit",hide,true);
   }
 
-  /* the Booth's fit. Steps: tighter gaps, then the saved cards lose their film row, then their second line. The row of
-     posters goes four across before a step is taken for it. Both shelves are measured, so the switch never moves. */
-  var BL=["apx-b1","apx-b2","apx-b3"];
+  /* the Booth's fit. Steps: tighter gaps, then the saved cards lose their film row, then their second line; on a small
+     phone the saved question is one line and the small line under each cassette and poster goes. The row of posters
+     goes four across before a step is taken for it. Both shelves are measured, so the switch never moves. */
+  var BL=["apx-b1","apx-b2","apx-b3","apx-b4"];
   var show=function(i){secs.forEach(function(s,j){if(j===i)s.removeAttribute("data-off");else s.setAttribute("data-off","")})};
   var need=function(i){show(i);var l=D.querySelector(i?"#b-prog":"#b-shelf"),m=0;if(!l)return 0;
    [].forEach.call(l.querySelectorAll("*"),function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.height>0&&r.bottom>m)m=r.bottom});return m};
@@ -127,22 +128,28 @@
  /* ---- the fit: nothing is ever cut. Each screen gives up its least important parts, one step at a time, until all of
     it shows; a phone too short even then keeps the scrolling pages. It is measured on the phone itself, so a larger
     text size or an unusual screen gets the same care as the sizes that were tried. ---- */
- var HL=["apx-h1","apx-h2","apx-h3","apx-h4"],HMIN=[84,84,76,64,56],fitT=0,nofit="";
+ var HL=["apx-h1","apx-h2","apx-cs","apx-nc","apx-h3","apx-h4","apx-h5"],HMIN=[84,84,76,68,76,64,56,0],fitT=0,nofit="";
  function houseFit(){
   var hs=D.getElementById("house"),w=D.getElementById("worlds-view"),i,svg;
   if(!hs||hs.hidden||!w)return true;
   HL.forEach(function(c){R.classList.remove(c)});
   svg=D.querySelector("#h-reelm svg");if(!svg)return true;   /* not drawn yet: the next pass measures it */
+  /* the order things give way: the line under the reel to one line, the headings closer, the couch smaller, the couch
+     gone, the line gone, the date gone, and on a small phone the card itself */
   for(i=0;i<=HL.length;i++){
    if(i)R.classList.add(HL[i-1]);
-   if(svg.getBoundingClientRect().height>=HMIN[i]&&w.getBoundingClientRect().bottom<=hs.getBoundingClientRect().bottom+1)return true}
+   /* the last step is the small phone's: the Splice is its tabs and its viewers, nothing else (the reel is not shown small, it waits in the window) */
+   if(svg.getBoundingClientRect().height>=HMIN[i]&&w.getBoundingClientRect().bottom<=hs.getBoundingClientRect().bottom+1&&
+      (!scr||!sp||scr.getBoundingClientRect().bottom<=sp.getBoundingClientRect().bottom+1))return true}
   return false}
  /* a heading that has no room for its small Sample mark lets the mark go, never the name */
  function heads(){[].forEach.call(D.querySelectorAll("#splices .sc-wrap>h1.sc-h,#h-wv-t,#b-ask-t"),function(h){
   h.classList.remove("apx-nt");var t=h.querySelector(".sc-tag");if(!t||!t.offsetWidth)return;
-  var r=h.getBoundingClientRect(),c=getComputedStyle(h);if(t.getBoundingClientRect().right>r.right-parseFloat(c.paddingRight)+.5)h.classList.add("apx-nt")})}
+  var r=h.getBoundingClientRect(),c=getComputedStyle(h);var lamp=h.id==="b-ask-t"?D.querySelector("#b-stage .b-lamp"):null,lim=r.right-parseFloat(c.paddingRight);
+  if(lamp&&lamp.offsetWidth)lim=Math.min(lim,lamp.getBoundingClientRect().left-4);   /* the projector sits at the end of the CritAIque row */
+  if(t.getBoundingClientRect().right>lim+.5)h.classList.add("apx-nt")})}
  function off(){if(!ON)return;if(cur)shut();ON=false;
-  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3"].concat(HL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
+  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3","apx-b4"].concat(HL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
  /* a keyboard makes the screen short for a moment (Android): that is not a new phone, so nothing is measured while a field has the caret */
  function typing(){var a=D.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
  function fit(){clearTimeout(fitT);fitT=setTimeout(function(){
