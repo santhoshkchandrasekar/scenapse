@@ -381,7 +381,7 @@ function drawTo(j1) { /* extend the line to sample j1; a seek leaves the skipped
 function paint() {
  var F = S.F, c = S.c, s = S.s, p = S.prof;
  el.setAttribute("data-s", s);
- $(".ww-k").textContent = s === "ready" ? "Start watching" : s === "live" ? (S.paused ? "Paused" : "Watching") : "Watched";
+ $(".ww-k").textContent = s === "ready" ? "Start watching" : s === "live" ? (S.paused ? "WIRE paused" : "WIREd") : "Watched";
  $(".ww-band em").textContent = s === "ready" ? "The body, ready" : s === "live" ? (S.paused ? "The body, waiting" : "The body, recording") : "The body, recorded";
  [N.x, N.x2].forEach(function (x) { x.innerHTML = s === "live" ? IC.down : IC.x; x.setAttribute("aria-label", s === "live" ? "Hide, keep WIREing" : "Close"); });
  var g = "";
@@ -392,7 +392,7 @@ function paint() {
  var ft = $(".ww-foot");
  if (s === "ready") { ft.innerHTML = '<button class="ww-go" type="button"><i>&#9654;</i>WIRE up</button>'; ft.firstChild.onclick = start; }
  else if (s === "live") {
-  ft.innerHTML = '<span class="ww-ind" role="status"><span class="ww-bulbs" aria-hidden="true"><i></i><i></i><i></i></span><span class="ww-indt">' + (S.paused ? "Paused" : "WIREing") + '</span></span><button class="ww-stop" type="button">Stop</button>';
+  ft.innerHTML = '<span class="ww-ind" role="status"><span class="ww-bulbs" aria-hidden="true"><i></i><i></i><i></i></span><span class="ww-indt">' + (S.paused ? "WIRE paused" : "WIREd") + '</span></span><button class="ww-stop" type="button">Stop</button>';
   ft.querySelector(".ww-stop").onclick = askStop;
  } else ft.innerHTML = '<span class="ww-ind" role="status"><span class="ww-bulbs" aria-hidden="true"><i></i><i></i><i></i></span>On its way to your Rack</span>';
  $(".ww-under").hidden = s !== "live" || !!S.fol;
@@ -410,7 +410,7 @@ function pill() {
  var b = D.querySelector(".sc-bar .sc-rdy"); if (!b) return;
  var live = S && S.s === "live", t = b.querySelector("b");
  b.classList.toggle("wwlive", !!live);
- if (t) { if (!t.dataset.t0) t.dataset.t0 = t.textContent; t.textContent = live ? (S.paused ? "Paused " : "WIREing ") + WS.clock(S.min) : t.dataset.t0; }
+ if (t) { if (!t.dataset.t0) t.dataset.t0 = t.textContent; t.textContent = live ? (S.paused ? "WIRE paused " : "WIREd ") + WS.clock(S.min) : t.dataset.t0; }
 }
 function open(id, o) {
  var c = WS.cat(id); if (!c) return false;
