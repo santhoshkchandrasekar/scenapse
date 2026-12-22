@@ -137,6 +137,9 @@ def _host(con, viewer_id: int) -> dict:
     return {"viewer_name": vn, "letter": plan_api._letter(vn)}
 
 
+SAME_ROOM = True      # a booked Splice is for people watching in the same room (APP-32). The one place to change it.
+
+
 def _ticket(con, r, p, viewer_id: Optional[int] = None) -> dict:
     """What anyone holding the code may see: the film, when and where, the host's ViewerName, who is in. Never an
     email, a real name, or who was asked and has not answered."""
@@ -151,7 +154,7 @@ def _ticket(con, r, p, viewer_id: Optional[int] = None) -> dict:
         state = "over"
     elif held >= plan_api.MAX_GUESTS and mine not in ("in", "invited"):
         state = "full"
-    return {"state": state, "title": p["title"], "year": p["year"], "poster": p["poster"], "runtime_s": p["runtime_s"], "at_ms": p["at_ms"], "tz": p["tz"],
+    return {"state": state, "same_room": SAME_ROOM, "title": p["title"], "year": p["year"], "poster": p["poster"], "runtime_s": p["runtime_s"], "at_ms": p["at_ms"], "tz": p["tz"],
             "place_kind": p["place_kind"], "place": p["place"], "host": _host(con, p["viewer_id"]),
             "in": [{"viewer_name": s["watcher_name"], "letter": plan_api._letter(s["watcher_name"])} for s in seats if s["state"] == "in"],
             "open": max(0, plan_api.MAX_GUESTS - held), "my_state": "host" if viewer_id and viewer_id == p["viewer_id"] else mine, "plan_id": p["id"]}
@@ -160,6 +163,8 @@ def _ticket(con, r, p, viewer_id: Optional[int] = None) -> dict:
 # ---------- what plan_api asks of this file ----------
 
 def _on_json(con, p, viewer_id: int, out: dict) -> None:
+    if p["mode"] == "splice":
+        out["same_room"] = SAME_ROOM
     if p["viewer_id"] == viewer_id and p["mode"] == "splice":
         c = code_of(con, p)
         if c:
