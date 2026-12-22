@@ -214,14 +214,15 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
   .sc-mark .rwm{display:inline-block;font-size:1.72rem;color:var(--wm-a)}.sc-mark .rwm .rw-ap{color:var(--wm-b)}
   /* the floating selector */
   .sc-tabs{justify-self:normal;position:fixed;z-index:61;left:max(12px,var(--sai-left,env(safe-area-inset-left,0px)));right:calc(max(12px,var(--sai-right,env(safe-area-inset-right,0px))) + var(--tabh) + 10px);bottom:var(--tabb);gap:2px;padding:3px;height:var(--tabh);box-sizing:border-box;
-    background:rgba(50,17,18,.96);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    background:var(--lo-float);
     box-shadow:0 16px 30px -14px rgba(8,1,3,.75)}
-  :root.lights .sc-tabs{background:rgba(122,20,34,.98);box-shadow:0 16px 30px -16px rgba(60,10,16,.6)}
+  /* solid in both lights (his ask, 22 Dec): nothing of the page shows through the selector */
+  :root.lights .sc-tabs{background:#7A1422;box-shadow:0 16px 30px -16px rgba(60,10,16,.6)}
   .sc-tabs a{flex:1 1 0;width:auto;height:44px}.sc-tabs a[aria-current="page"]{flex:1.7 1 0;width:auto;gap:6px}
   .sc-more{display:grid;place-items:center;position:fixed;z-index:61;right:max(12px,var(--sai-right,env(safe-area-inset-right,0px)));bottom:var(--tabb);width:var(--tabh);height:var(--tabh);border-radius:50%;
-    background:rgba(50,17,18,.96)!important;color:#F3E3E0!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    background:var(--lo-float)!important;color:#F3E3E0!important;
     box-shadow:0 16px 30px -14px rgba(8,1,3,.75);-webkit-tap-highlight-color:transparent;transition:transform .15s,background-color .2s}
-  :root.lights .sc-more{background:rgba(122,20,34,.98)!important;box-shadow:0 16px 30px -16px rgba(60,10,16,.6)}
+  :root.lights .sc-more{background:#7A1422!important;box-shadow:0 16px 30px -16px rgba(60,10,16,.6)}
   .sc-more svg{width:24px;height:24px;fill:currentColor}.sc-more:active{transform:scale(.93)}
   .sc-bar.more .sc-more{background:#F3E3E0!important;color:#7A1422!important}
   /* the page fades out under the selector instead of ending in a hard line */
