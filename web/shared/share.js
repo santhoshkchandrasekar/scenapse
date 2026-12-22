@@ -38,7 +38,7 @@
     ".ss-b svg{width:18px;height:18px;flex:none}.ss-b.main{background:var(--ss-btn);color:var(--ss-btnfg);box-shadow:none}" +
     "@media (hover:hover){.ss-b:hover{background:var(--ss-well)}.ss-b.main:hover{background:var(--ss-btn);filter:brightness(1.12)}}.ss-b:active{transform:scale(.97)}.ss-b[hidden]{display:none}.ss-b:disabled{opacity:.5;cursor:progress}" +
     ".ss-note{min-height:18px;margin:10px 0 0;text-align:center;font:400 11px/1.5 var(--mono,'Space Mono',monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--ss-mut)}" +
-    "@media (max-width:640px){.sc-share{padding:0;place-items:end center}.ss-card{width:100%;max-height:calc(100svh - 28px);border-radius:26px 26px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(100%)}.ss-acts{grid-template-columns:1fr 1fr}.ss-acts [data-a='share']{grid-column:1/-1}}" +
+    "@media (max-width:640px){.sc-share{padding:0;place-items:end center}.ss-card{width:100%;max-height:calc(100svh - 28px);border-radius:26px 26px 0 0;padding:18px 16px calc(16px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));transform:translateY(100%)}.ss-acts{grid-template-columns:1fr 1fr}.ss-acts [data-a='share']{grid-column:1/-1}}" +
     "@media (prefers-reduced-motion:reduce){.sc-share,.ss-card,.ss-prev img{transition:none}}";
   var st = D.createElement("style"); st.id = "sc-share-css"; st.textContent = CSS; (D.head || R).appendChild(st);
 

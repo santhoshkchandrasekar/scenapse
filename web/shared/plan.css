@@ -104,7 +104,7 @@
 @media (prefers-reduced-motion:reduce){.sw-spin i{animation:none}}
 .sw-nscrim{position:fixed;inset:0;z-index:9998;background:rgba(10,0,2,.55);opacity:0;transition:opacity .2s}
 .sw-nscrim.in{opacity:1}
-html.ap .sw-next{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9999;width:auto;max-width:none;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 14px calc(26px + env(safe-area-inset-bottom));transform:translateY(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+html.ap .sw-next{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9999;width:auto;max-width:none;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 14px calc(26px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));transform:translateY(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 html.ap .sw-next.off{transform:translateY(105%)}
 html.ap .sw-next:before{content:"";display:block;width:40px;height:5px;margin:0 auto 12px;border-radius:3px;background:rgba(243,227,224,.25)}
 :root.lights.ap .sw-next:before{background:rgba(122,20,34,.2)}
@@ -318,7 +318,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-lab span{-webkit-line-clamp:3}
 .sw-chip{padding:0 13px}
 .sw-u{margin-left:0}
-.sw-foot{flex-direction:column;align-items:stretch;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sw-foot{flex-direction:column;align-items:stretch;gap:10px;padding:10px 16px calc(16px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
 .sw-sum{text-align:center}
 .sw-book{height:52px;min-width:0}
 }
@@ -447,7 +447,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 @media (max-width:1180px){.sw-tab{max-width:210px}}
 @media (max-width:900px){.sw-tab span{display:none}}
 /* phones: it hangs under the bar, like a ticket in a holder */
-html.ap .sw-tab{position:absolute;z-index:65;left:32px;right:32px;top:calc(env(safe-area-inset-top,0px) + 12px + var(--sw-wh,48px) - 1px);height:36px;max-width:none;margin:0;padding:1px 12px 0 14px;border-radius:0 0 14px 14px;font-size:13px!important;-webkit-mask:none;mask:none;text-align:left}
+html.ap .sw-tab{position:absolute;z-index:65;left:32px;right:32px;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 12px + var(--sw-wh,48px) - 1px);height:36px;max-width:none;margin:0;padding:1px 12px 0 14px;border-radius:0 0 14px 14px;font-size:13px!important;-webkit-mask:none;mask:none;text-align:left}
 html.ap .sw-tab span{display:block;flex:1}
 html.ap .sw-tab svg{display:block}
 html.ap.ap-wire-on .sw-tab,html.imm-ui .sw-tab{display:none}

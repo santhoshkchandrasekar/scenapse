@@ -92,7 +92,7 @@ html.lights .rvbox{--rvcard:#FFFDFB}
 .rvbox .rv-tl .bl.on{position:absolute;z-index:3;pointer-events:auto;margin:0;max-width:none;box-sizing:border-box;padding:16px 16px 18px;background:var(--rvcard);border-radius:18px}
 html.lights .rvbox .rv-tl .bl.on{--fg:#2A0A10;--muted:#6E4A43;--rv-un:#B5481F;--rv-sp:#2A0A10;--rv-btn:#7A1422;--rv-btnfg:#F7EDE9;color:#2A0A10}
 .rvbox .rv-tl .bl .sc b{font-size:21px}
-.rvbox .rv-tl .bl.on{scroll-margin:72px 0 calc(96px + env(safe-area-inset-bottom,0px))}
+.rvbox .rv-tl .bl.on{scroll-margin:72px 0 calc(96px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
 
 @media (max-width:640px){
  .rvx-k{font-size:11px;letter-spacing:.24em}

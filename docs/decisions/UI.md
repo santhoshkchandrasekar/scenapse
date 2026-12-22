@@ -64,6 +64,12 @@ Tabs stay alive "like Insta/Spotify": the other tab preloads in a hidden same-or
 - Rejected: finger-following swipe (it broke on Android and iOS). Never bring it back without his ask.
 - Superseded: "tabs slide, never fade" (2026-12-05).
 
+### UI-29 · Tabs stay alive in the phone apps too `TAKEN` · 2026-12-22 · Santhosh
+His words: the tab changes "are not smooth" and the pages "take time to refresh or load on tab change". Cause: [UI-12](UI.md)'s frame was switched off wherever the screen has a safe area (a status bar drawn over, a notch), because a framed page cannot see it. The apps draw edge to edge, so every Room to House change there was a full page load.
+- Now the page that opened first measures the safe area and hands it to the page behind as `--sai-top`, `--sai-right`, `--sai-bottom` and `--sai-left`. Every stylesheet reads those before `env()`.
+- New CSS must write `var(--sai-top,env(safe-area-inset-top,0px))`, never the bare `env()`, or that rule breaks inside the frame.
+- Still an ordinary page change: data saver, a blocked frame, comment mode.
+
 ### UI-13 · Skeletons for pages, the two-reel loader for actions `TAKEN` · 2026-12-06 · Santhosh
 Pages load behind skeleton placeholders captured from the real page, and content fades in as they lift. A running action shows the two-reel loader (red in lights on, peach in lights off) with a plain word: Unspooling, Rewinding.
 - Superseded: the two-reel loader for every loading state (2026-12-05); curtains that hid content for 3 to 4 seconds.

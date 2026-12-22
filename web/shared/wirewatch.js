@@ -131,7 +131,7 @@ var CSS = [
 /* ---- phones: the whole screen is the cassette; side A in front, side B on the flip ---- */
 ".ww-ps,.ww-face{display:none}",
 "@media (max-width:640px){",
-".ww{display:block;padding:0;overflow:hidden;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}",
+".ww{display:block;padding:0;overflow:hidden;--sa:var(--sai-top,env(safe-area-inset-top,0px));--sb:var(--sai-bottom,env(safe-area-inset-bottom,0px))}",
 ".ww-stage{position:fixed;inset:0;width:auto;min-width:0;display:block;perspective:1700px;perspective-origin:50% 45%}",
 ".ww-cas{position:absolute;inset:0;width:auto;container-type:normal;padding:0;border-radius:0;background:none;box-shadow:none}",
 ":root.lights .ww-cas{box-shadow:none}",

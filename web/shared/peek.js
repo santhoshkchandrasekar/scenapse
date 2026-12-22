@@ -119,7 +119,7 @@ var CSS = [
 ".pk-alt{margin:16px 0 0;text-align:center;font:500 14px/1.3 var(--body,\"Instrument Sans\"),system-ui,sans-serif}",
 ".pk-alt span{opacity:.72}",
 ".pk-alt a{color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 4px;margin:-12px -4px}",
-"@media (max-width:640px){.pk-ov{place-items:end center;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}.pk-card{border-radius:26px;padding:24px 20px 16px}.pk-acts{flex-direction:column}}",
+"@media (max-width:640px){.pk-ov{place-items:end center;padding:0 10px calc(10px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}.pk-card{border-radius:26px;padding:24px 20px 16px}.pk-acts{flex-direction:column}}",
 "@media (prefers-reduced-motion:reduce){.pk-ov,.pk-card,.ap-wire.pk-wire .pk-wbody{transition:none}}"
 ].join("");
 

@@ -37,6 +37,22 @@ A drawer on desktop (tap your initial), a bottom sheet on phones: photo; name an
 Room = the personal, private space. House = the hub where the world comes. Booth = connects both and gives what the viewer cannot see or know alone. All tabs are one product. No curtain on any tab; each tab's top section has its own prop as background ("the top section in each tab is the driver"): Room, his velvet lamp (on and off; a hanging pendant on phones); House, his couch photo with people in front, heads on top; World's View, his full-theatre photo; Booth, his velvet projector. Phones show an audience silhouette instead of the couch.
 - Superseded: the Room layout locked at v51 (2026-11-28); then "the Room has nothing unique" (2026-12-02).
 
+### APP-25 · In the phone apps the House and the Booth are split screens `TAKEN` · 2026-12-22 · Santhosh
+His words: "only for the apps to make it neat and steady and also discoverable"; "they should be minimized versions". Nothing scrolls as a page; each part shows a small view of itself and opens in a window of its own.
+- House: Splices on top (the player card with its tabs, title, cast, whole reel and one line), World's View below (a shelf of films to swipe). Tapping either opens it full screen with a back arrow in the title row. He turned down a separate row for the arrow.
+- Booth: the CritAIque title and the ask box, then Saved CritAIsism two cards at a time. Below, one switch for Mixtapes and Before you watch: two cassettes or three posters across, each whole.
+- Suggestions are not on the page: they drop from the box on a tap and narrow as you type. Any ask (typed, picked or spoken) opens the answer in its window.
+- No Rack, Splices and World switch in the Booth ("we dont need the tab ... at all"). A signed-in ask already reads the Rack only.
+- His rules for it: the same background as the Room and the House; every container the one card colour, the answer card included; the lit part of a switch is velvet, never black or white; nothing runs off an edge; the three titles are one size; the Splice reel is never cut.
+- The Mixtapes switch is a compact pill with a count ("4 tapes") because two equal halves sat over the two cassettes and read as their headings.
+- On in the installed apps. A phone browser keeps the scrolling pages; `?split=1` on the address tries it there.
+- Rejected: World's View above Splices, its own tab, or a shelf in the Room (Splices "also need to be shown primarily"); a velvet panel and a raised sheet for the Booth; suggestion chips on the page; equal half-width tabs.
+
+### APP-26 · The phone's Back closes what is open, then goes to the Room `TAKEN` · 2026-12-22 · Santhosh
+His words: "shouldn't it go back when a opened window is there, and in other cases it should just go to Room tab". Before, Back closed the Android app from any screen.
+- Order: an open window, sheet, menu or dialog closes; otherwise the House or the Booth goes to the Room; on the Room with nothing open the app leaves, as any app does.
+- The screens answer through `window.ScenapseBack` (shared/tabs.js) and the Android app asks it before leaving. The Android half needs a new app build; screens that do not answer keep the old behaviour.
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh
@@ -106,6 +122,9 @@ The Rack's insight line becomes its headline, with "From your N cassettes". The 
 Suggestions are cassettes with the poster filling the face, only the two hubs, flat. Lead suggestion: Sinners (2025). On desktop the cassette page background is the film poster, dimmed.
 - Rejected: a poster with a "What's next?" key ("reads like pirated movie sites, doesn't scream Scenapse").
 - Superseded: blank suggestion cassettes (2026-11-28).
+
+### APP-27 · The three small cassettes say "Or try these" `TAKEN` · 2026-12-22 · Santhosh
+His words: they "are placed with no labels like 'Try these' or something". A small heading over the three suggestion cassettes beside What's next on laptops and tablets. Phones already show all four in one shelf under "What's next?", so nothing changes there.
 
 ### APP-12 · Watcher habits `OPEN`
 Asked back by him on 2026-11-28 as habits with evidence counts, never a score; this conflicts with "no viewer types". See [CPT-16](CPT.md).

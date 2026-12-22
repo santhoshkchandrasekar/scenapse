@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 148">
+<meta name="scenapse-build" content="V3 seq 149">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -61,7 +61,7 @@
 body{background:var(--page);color:var(--fg);font:16px/1.55 var(--f-body)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding-block:28px 110px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 110px;padding-left:max(20px,var(--sai-left,env(safe-area-inset-left,0px)));padding-right:max(20px,var(--sai-right,env(safe-area-inset-right,0px)))}
 /* the page is the cassette: shell, screws, paper label with stripes, tape window, head opening */
 .shell{background:var(--shell);border-radius:30px;padding:14px}
 .screw{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--screw);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(243,239,230,.08)}
@@ -126,7 +126,7 @@ h1 button{font:inherit;letter-spacing:inherit}
 .talk .q{color:var(--muted);font-size:15px}
 .talk q{display:block;font:500 21px/1.35 var(--f-display);quotes:"\201C" "\201D"}
 div.arc{cursor:default}
-nav.wire{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border-radius:30px;padding:6px;background:var(--shell);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+nav.wire{position:fixed;left:max(16px,var(--sai-left,env(safe-area-inset-left,0px)));top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border-radius:30px;padding:6px;background:var(--shell);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 nav.wire svg{width:20px;height:20px;margin:0 7px}
 nav.wire button[data-go="rack"]{margin-bottom:10px}
 @media (min-width:841px){.wrap{padding:28px 92px!important}nav.wire button span{display:none}nav.wire button{width:46px;padding:0}nav.wire b{width:auto}nav.wire svg{margin:0}}
@@ -136,7 +136,7 @@ nav.wire span{font:600 14px var(--f-body);max-width:0;overflow:hidden;white-spac
 nav.wire button:hover{background:rgba(243,227,224,.10)}
 nav.wire button[aria-current="true"]{background:var(--btn);color:var(--btnfg)}
 nav.wire button[aria-current="true"] span{max-width:120px;padding-right:12px}
-@media (max-width:840px){nav.wire{left:50%;top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);flex-direction:row;align-items:center;border-radius:99px}nav.wire button[data-go="rack"]{margin:0 8px 0 0}.home{grid-template-columns:1fr;gap:20px}.wtop,.cells{grid-template-columns:1fr}.stub > div{padding:18px 18px}.stub .tear{padding-inline:18px}.stub .tear::before,.stub .tear::after{margin-left:-30px}.talk > div{grid-template-columns:44px minmax(0,1fr);padding:18px}.sum{padding:16px}.sum{grid-template-columns:44px minmax(0,1fr)}.sum .arrow{display:none}.ltr{width:44px;height:44px;font-size:18px}}
+@media (max-width:840px){nav.wire{left:50%;top:auto;bottom:calc(14px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);flex-direction:row;align-items:center;border-radius:99px}nav.wire button[data-go="rack"]{margin:0 8px 0 0}.home{grid-template-columns:1fr;gap:20px}.wtop,.cells{grid-template-columns:1fr}.stub > div{padding:18px 18px}.stub .tear{padding-inline:18px}.stub .tear::before,.stub .tear::after{margin-left:-30px}.talk > div{grid-template-columns:44px minmax(0,1fr);padding:18px}.sum{padding:16px}.sum{grid-template-columns:44px minmax(0,1fr)}.sum .arrow{display:none}.ltr{width:44px;height:44px;font-size:18px}}
 /* Home: the cassette as an object. Top edge = Watch, Side A = Introspect, Side B = Retrospect, bottom edge = Explore. */
 .deck{--w:clamp(400px,calc((100svh - 300px)/.62),780px);--h:calc(var(--w)*.62);--d-ratio:.19;--d:calc(var(--w)*.19);perspective:1150px;perspective-origin:50% 38%;display:grid;place-items:center;height:calc(var(--h) + 66px);margin-top:0}
 .cas{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;will-change:transform;transform:translateZ(-60px) rotateY(-20deg) rotateX(-12deg)}
@@ -229,7 +229,7 @@ nav.wire[data-hide="all"]{display:none}nav.wire[data-hide="wire"] button:not([da
 .spine .yr{font:700 12px var(--f-mono);letter-spacing:.16em;color:#F3E3E0;flex:none}
 @media (max-width:840px){.spine{gap:12px;padding:12px 14px 12px 20px}.spine:hover{transform:translateX(8px)}.spine .yr{display:none}}
 /* signed-in header: the landing page's velvet bar, logo left, three tabs in the middle */
-.appbar{position:fixed;inset:0 0 auto 0;z-index:25;height:56px;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#7A1422;color:#F3E3E0;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+.appbar{position:fixed;inset:0 0 auto 0;z-index:25;height:56px;padding:0 max(18px,var(--sai-right,env(safe-area-inset-right,0px))) 0 max(12px,var(--sai-left,env(safe-area-inset-left,0px)));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#7A1422;color:#F3E3E0;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
 .mark{--mk-body:#F3E3E0;--mk-a:#F3E3E0;--mk-b:#FFB08E;font:italic 400 2rem/1 "Instrument Serif",Georgia,serif;text-decoration:none;color:#F3E3E0;display:flex;align-items:center;gap:9px;justify-self:start}
 .mark .apse{color:var(--mk-b)}.mark svg{width:48px;height:32px;flex:none}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(42,10,16,.38)}
@@ -303,7 +303,7 @@ nav.wire[data-hide="all"]{display:none}nav.wire[data-hide="wire"] button:not([da
 .prefs .k2{font:400 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 @media (max-width:900px){.lead1{grid-template-columns:1fr;border-radius:22px}.lead1 .pst{width:min(62%,240px);order:-1;justify-self:start}.sugs{grid-template-columns:1fr}.s7,.s5,.s6{grid-column:span 12}.prefs{grid-template-columns:1fr}.hab > div{grid-template-columns:1fr}.bx{padding:20px;border-radius:20px}.modes{grid-template-columns:1fr}}
 /* Room v2: wide layout, What's next block, rack with a preview */
-.wrap.bare{max-width:1600px!important;padding-left:max(clamp(16px,3vw,44px),env(safe-area-inset-left,0px))!important;padding-right:max(clamp(16px,3vw,44px),env(safe-area-inset-right,0px))!important}
+.wrap.bare{max-width:1600px!important;padding-left:max(clamp(16px,3vw,44px),var(--sai-left,env(safe-area-inset-left,0px)))!important;padding-right:max(clamp(16px,3vw,44px),var(--sai-right,env(safe-area-inset-right,0px)))!important}
 .wrap.bare .inner{padding:0}
 .big{font:800 clamp(34px,4.4vw,64px)/1 var(--f-display)!important;letter-spacing:-.03em!important;margin:0 0 20px!important}
 .nextgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:stretch}
@@ -609,7 +609,7 @@ html.enter .welcome{animation:wel 2.3s 1.05s both}
 /* V3: no empty wait. The Room is there as the skeleton lifts; the welcome line rides in under the bar for a moment */
 html.enter .nx{animation:rfade .5s both}
 html.enter #v-rack > section:not(.stage),html.enter .foot{animation:rfade .6s .1s both}
-.welcome.wb{inset:auto;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translateX(-50%);z-index:60;display:block;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:var(--lo-float);box-shadow:0 0 0 1px var(--lo-float-ring),0 12px 32px rgba(0,0,0,.45);font:600 18px/1.3 var(--f-display);letter-spacing:0;color:#F3E3E0}
+.welcome.wb{inset:auto;position:fixed;left:50%;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 72px);transform:translateX(-50%);z-index:60;display:block;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:var(--lo-float);box-shadow:0 0 0 1px var(--lo-float-ring),0 12px 32px rgba(0,0,0,.45);font:600 18px/1.3 var(--f-display);letter-spacing:0;color:#F3E3E0}
 :root.lights .welcome.wb{background:#FBF2EE;color:#2A0E14;box-shadow:0 12px 32px rgba(90,15,26,.18)}
 :root.lights .welcome.wb b{color:#A3283C}
 html.enter .welcome.wb{animation:welb 2.6s .3s both}
@@ -725,7 +725,7 @@ header h1 button{margin-left:-6px}header .meta span{white-space:nowrap}
  .wrap:not(.bare) > .shell{padding:0;border-radius:0;background:none}
  .wrap:not(.bare) .screw{display:none}
  .wrap:not(.bare) .paper{border-radius:0}
- .wrap:not(.bare) .inner{padding:24px 16px calc(104px + env(safe-area-inset-bottom,0px))}
+ .wrap:not(.bare) .inner{padding:24px 16px calc(104px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
  /* the sheet runs from under the bar to the bottom of the screen, so no stray band of page colour shows above or below it; the WIRE dock floats over it */
  .wrap:not(.bare){padding-top:56px!important;padding-bottom:0}
  .wrap:not(.bare) .paper{min-height:calc(100svh - 56px)}
@@ -791,7 +791,7 @@ header h1 button{margin-left:-6px}header .meta span{white-space:nowrap}
 #rv .rv-tl .bl.on{position:absolute;z-index:3;pointer-events:auto;margin:0;max-width:none;box-sizing:border-box;padding:16px 16px 18px;background:var(--rvcard);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.42)}
 #rv .rv-tl .bl .sc b{font-size:21px}
 /* when a View's card opens, scroll it clear of the fixed bar above and the WIRE dock below */
-#rv .rv-tl .bl.on{scroll-margin:72px 0 calc(96px + env(safe-area-inset-bottom,0px))}
+#rv .rv-tl .bl.on{scroll-margin:72px 0 calc(96px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
 #rv .sc .rv-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}#rv .sc .rv-cta[hidden]{display:none}#rv .sc .rv-cta .btn{margin-top:0}
 :root.lights #rv .rvwin{--rvred:#B01E34;--rvcard:#FFFDFB}
 :root.lights #rv .rv-tl .bl.on{box-shadow:0 12px 30px rgba(60,18,14,.16)}
@@ -859,7 +859,7 @@ html #rv .rvwin{background:none;box-shadow:none;padding:0;border-radius:0;margin
 #rv .fine{margin:18px auto 0;max-width:64ch;font:400 12px/1.55 var(--f-body);color:var(--p-mut);text-wrap:balance}
 
 @media (max-width:640px){
- html.on-r .wrap:not(.bare) .inner{padding:22px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+ html.on-r .wrap:not(.bare) .inner{padding:22px 16px calc(112px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
  #rv .rvk{font-size:10px;letter-spacing:.3em}
  #rv .rvt{font-size:clamp(58px,18vw,80px)}
  #rv .cq{padding:0 4px;gap:9px}
@@ -1251,7 +1251,7 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
 /* under 1100px the same lamp stands at the right end of the "What's next?" title row, its base on the title's baseline */
 @media (max-width:1100px){.room-prop svg.rp-pend{top:78px;width:52px;height:64px}}
 @media (max-width:640px){.room-prop svg.rp-pend{display:none!important}
-  .rp-hang{display:block;position:absolute;top:0;right:16px;width:56px;height:var(--hb,104px);clip-path:inset(calc(env(safe-area-inset-top,0px) + 60px) -40px -40px -40px)}
+  .rp-hang{display:block;position:absolute;top:0;right:16px;width:56px;height:var(--hb,104px);clip-path:inset(calc(var(--sai-top,env(safe-area-inset-top,0px)) + 60px) -40px -40px -40px)}
   .rp-hang::before{content:"";position:absolute;left:calc(50% - 1.5px);top:0;width:3px;bottom:32px;background:#861827;border-radius:0 0 2px 2px}
   .rp-hang img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;transition:opacity .8s var(--ease)}
   .rp-hang .lp-on{opacity:0}:root.lights .rp-hang .lp-on{opacity:1}:root.lights .rp-hang .lp-off{opacity:0}
