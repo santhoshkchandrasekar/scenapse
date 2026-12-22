@@ -61,7 +61,7 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-19. When
 
 ## Before a public launch
 
-- Apple Developer Program and TestFlight ([LCH-01](decisions/LCH.md)).
+- Apple Developer Program and TestFlight ([LCH-01](decisions/LCH.md)). The upload job and the privacy manifests are in place ([OPS-21](decisions/OPS.md)); what is left is the account, the four values in [SETUP](SETUP.md) step 6, and the first upload.
 - Chrome Web Store listing ([LCH-02](decisions/LCH.md), [EXT-12](decisions/EXT.md)).
 - Google Play: a new signing key, the closed test and developer verification ([LCH-04](decisions/LCH.md), [REC](decisions/REC.md), [OPS-19](decisions/OPS.md)).
 - Booked Watches ([APP-20](decisions/APP.md)): blocking and reporting a viewer before seat invites widen.

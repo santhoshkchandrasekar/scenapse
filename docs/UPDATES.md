@@ -118,4 +118,10 @@ The host permissions are already optional for that reason; keep new ones optiona
 - **With the paid Apple Developer Program ($99 a year):** the workflow can sign and upload to
   TestFlight. Testers get updates through the TestFlight app (automatic if they leave that on), and
   builds last 90 days. This is the only way friends' iPhones get the app at all.
-- Until then, `ios.yml` compiles the code on every change so errors show up before the Mac session.
+- Until then, `ios.yml` compiles the code on every change so errors show up before the Mac session. It asks a
+  different pool of GitHub's Macs on each try and retries by itself when none was free ([OPS-20](decisions/OPS.md)).
+- **The upload is already built.** In GitHub, Actions, iOS, Run workflow, tick "Sign and upload this build to
+  TestFlight". It is skipped until the four Apple values are in the repository ([SETUP](SETUP.md), step 6), and
+  it has never run: the first upload is its test ([OPS-21](decisions/OPS.md)).
+- **Telling iPhones where to get it:** set `SCENAPSE_STORE_IOS` on the host to the TestFlight public link. `/get/ios`
+  then shows a real install button instead of "App coming soon".

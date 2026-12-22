@@ -99,7 +99,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
         guard let k = m[WireLink.kind] as? String else { return }
         if k == WireLink.pulse, let bpm = (m[WireLink.bpm] as? NSNumber)?.intValue, bpm > 0 {
             lock.lock(); lastPulse = Date(); lock.unlock()
-            Recorder.shared.noteWatchPulse(bpm)
+            Recorder.shared.noteWatchPulse(bpm, version: m[WireLink.ver] as? String)
         }
     }
 

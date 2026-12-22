@@ -1,20 +1,31 @@
-# ios/ only (iPhone app + Apple Watch app). Compiles for the simulator without signing, to catch
-# errors before Harrish opens Xcode. Installing on a real iPhone still happens on his Mac until
-# there is a paid Apple Developer account (docs/UPDATES.md). Mac runners cost 10x minutes on a
-# private repository, so this runs only when ios/ changes.
+# ios/ only (iPhone app + Apple Watch app). Compiles for the simulator without signing, so errors show
+# before anyone opens Xcode. Free on a public repository; this runs only when ios/ changes.
+#
+# Finding a Mac: GitHub's Apple-silicon Macs are often all busy, and a job that waits 15 minutes for one
+# is cancelled without running a step (three releases in a row on 2026-12-22). So each try asks a
+# different pool of Macs, Intel first, and ios-retry.yml starts the next try by itself when a job never
+# got a machine (docs/decisions/OPS.md, OPS-20).
+#
+# TestFlight: the last job signs and uploads a build. It is started by hand, and it is skipped until the
+# Apple Developer Program keys are in the repository (docs/UPDATES.md, "iOS, honestly").
 name: iOS
 on:
   push:
     branches: [main]
     paths: ["ios/**", "VERSION", ".github/workflows/ios.yml"]
   pull_request:
-    paths: ["ios/**"]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Sign and upload this build to TestFlight (needs the Apple keys)"
+        type: boolean
+        default: false
 env:
   SCENAPSE_HOST: ${{ vars.SCENAPSE_HOST }}
 jobs:
   compile:
-    runs-on: macos-latest
+    runs-on: ${{ fromJSON('{"1":"macos-26-intel","2":"macos-26","3":"macos-26-intel","4":"macos-latest"}')[format('{0}', github.run_attempt)] || 'macos-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +40,83 @@ jobs:
           PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
       - name: Version (MARKETING_VERSION from VERSION, build = yyyymmddHH UTC; docs/VERSIONS.md)
         run: python3 tools/versions.py ios-stamp
+      - name: Privacy manifests are well formed and inside both apps
+        run: |
+          plutil -lint ios/Scenapse/PrivacyInfo.xcprivacy ios/ScenapseWatch/PrivacyInfo.xcprivacy
+          test "$(grep -c 'PrivacyInfo.xcprivacy in Resources \*/,' ios/Scenapse.xcodeproj/project.pbxproj)" = 2
       - name: Compile (no signing)
         run: |
           set -o pipefail
+          xcodebuild -version
           xcodebuild -project ios/Scenapse.xcodeproj -scheme Scenapse -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -60
+
+  # Decides, without failing, whether the upload below can run: the keys are the owner's to add.
+  testflight-keys:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+    steps:
+      - id: look
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$KEY" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::No upload. Add the Apple keys first (docs/UPDATES.md, iOS, honestly)."
+          fi
+
+  testflight:
+    needs: [compile, testflight-keys]
+    if: needs.testflight-keys.outputs.ready == 'yes'
+    runs-on: ${{ fromJSON('{"1":"macos-26-intel","2":"macos-26","3":"macos-26-intel","4":"macos-latest"}')[format('{0}', github.run_attempt)] || 'macos-latest' }}
+    timeout-minutes: 45
+    env:
+      TEAM: ${{ vars.APPLE_TEAM_ID }}
+      BUNDLE_PREFIX: ${{ vars.IOS_BUNDLE_PREFIX }}
+      KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Web screens into the app
+        run: |
+          python3 tools/versions.py write --pages
+          PLATFORMS=ios node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
+      - name: Version (build = yyyymmddHH UTC, one per upload)
+        run: python3 tools/versions.py ios-stamp
+      - name: Apple key into a file only this job can read
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/apple-key.p8"
+      - name: Archive, signed by Apple's own automatic signing
+        run: |
+          set -o pipefail
+          EXTRA=""
+          if [ -n "$BUNDLE_PREFIX" ]; then EXTRA="BUNDLE_PREFIX=$BUNDLE_PREFIX"; fi
+          xcodebuild archive -project ios/Scenapse.xcodeproj -scheme Scenapse -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Scenapse.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/apple-key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" $EXTRA | tail -60
+      - name: Upload to TestFlight
+        run: |
+          set -o pipefail
+          sed "s/TEAM_ID/$TEAM/" ios/Config/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Scenapse.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/apple-key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" | tail -60
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/apple-key.p8"

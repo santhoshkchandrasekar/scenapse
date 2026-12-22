@@ -11,10 +11,16 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         WCSession.default.activate()
     }
 
+    /// "1.0 (2026121306)": this watch app's own version, sent with each pulse so the server keeps which build recorded.
+    private static let version: String = {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
+    }()
+
     func sendPulse(_ bpm: Int) {
         let s = WCSession.default
         guard s.activationState == .activated, s.isReachable else { return }
-        s.sendMessage([WireLink.kind: WireLink.pulse, WireLink.bpm: bpm], replyHandler: nil, errorHandler: nil)
+        s.sendMessage([WireLink.kind: WireLink.pulse, WireLink.bpm: bpm, WireLink.ver: Self.version], replyHandler: nil, errorHandler: nil)
     }
 
     func sendState(_ on: Bool) {
