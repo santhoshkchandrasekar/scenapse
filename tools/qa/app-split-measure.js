@@ -284,6 +284,17 @@
     var two = $(".apx-two"), th = $(".apx-th"), tabs = $$(".apx-tabs>button"), cnt = $(".apx-cnt");
     need(out, "Mixtapes / Before you watch switch row", th);
     tabs.forEach(function (t, i) { need(out, "switch part " + (i + 1), t); var sp = $(".sc-h", t); if (sp && sp.scrollWidth > t.clientWidth + 1) out.push("switch part " + (i + 1) + " text does not fit"); });
+    // the words sit in the middle of their pill, across and up and down (a phone showed them high and to the right)
+    tabs.forEach(function (t, i) { var sp = $(".sc-h", t), b = R(t); if (!sp) return; var u = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
+      textRects(sp).concat($$("svg", sp).filter(shown).map(R)).forEach(function (r) { if (r.width < 0.5) return; u.l = Math.min(u.l, r.left); u.t = Math.min(u.t, r.top); u.r = Math.max(u.r, r.right); u.b = Math.max(u.b, r.bottom); });
+      if (u.r < u.l) return; var dx = (u.l + u.r) / 2 - (b.left + b.right) / 2, dy = (u.t + u.b) / 2 - (b.top + b.bottom) / 2;
+      if (Math.abs(dx) > 1.5) out.push("switch part " + (i + 1) + ": the words sit " + px(Math.abs(dx)) + " px " + (dx > 0 ? "right" : "left") + " of the middle of the pill");
+      if (Math.abs(dy) > 1.5) out.push("switch part " + (i + 1) + ": the words sit " + px(Math.abs(dy)) + " px " + (dy > 0 ? "below" : "above") + " the middle of the pill"); });
+    // the count is of tapes: the New tape slot is not one
+    if (!tab && cnt && shown(cnt)) { var real = $$("#b-shelf>li").filter(function (li) { return !$(".b-blank", li); }).length, said = parseInt(cnt.textContent, 10);
+      if (said !== real) out.push("the count says " + cnt.textContent.trim() + " for " + real + " tapes"); }
+    // the card around the ask is gone on phones, so nothing of it may paint: its light showed as a square behind the bar's round corner
+    { var ob = $("#b-obj"), bf = ob && getComputedStyle(ob, "::before"); if (bf && bf.content !== "none" && bf.display !== "none" && (bf.backgroundImage !== "none" || bf.backgroundColor !== "rgba(0, 0, 0, 0)")) out.push("the ask card paints a light behind the ask box (a square shows at its round corner)"); }
     if (tabs.length === 2 && cnt && shown(cnt) && hit(R(cnt), R($(".apx-tabs")), 0.5)) out.push("the count runs into the switch");
     if (cnt && !D.documentElement.classList.contains("apx-t2")) need(out, "count", cnt);
     var lit = tabs.filter(function (t) { return t.getAttribute("aria-pressed") === "true"; })[0];
@@ -306,6 +317,16 @@
       var last = items.slice(0, want).reduce(function (m, li) { return Math.max(m, R(li).bottom); }, 0), gap = tr.bottom - last;
       if (gap > 150) out.push("empty band of " + px(gap) + " px under the " + (tab ? "posters" : "cassettes")); }
     return out.concat(scan(bo));
+  };
+
+  // the wait for an answer says something: words, or the outline of the answer (an empty card read as stuck)
+  M.waiting = function () {
+    var out = [], an = $("#b-ans"), ld = $("#b-ans .b-load"); if (!an || !an.classList.contains("is-wait")) return out;   // already answered: nothing to check
+    if (!ld) return ["the wait has no load layer"];
+    var w = $(".b-wt", ld), bars = $$("i", ld).filter(function (e) { var r = R(e); return r.width > 8 && r.height > 3; });
+    if (w && shown(w) && w.textContent.trim()) { var r = R(w), k = R(an); if (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 1 || r.bottom > k.bottom + 1) out.push("the waiting words poke out of the answer card"); if (r.right > W() + 1) out.push("the waiting words run off the screen"); }
+    else if (!bars.length) out.push("the wait shows an empty card: no words and no outline");
+    return out;
   };
 
   M.dd = function (INS, typed) {

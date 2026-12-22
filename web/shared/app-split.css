@@ -159,7 +159,11 @@ html.ap.apx .apx-tabs{margin-bottom:2px}
 html.ap.apx .apx-th{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 var(--ap-m,16px) 2px}
 html.ap.apx .apx-th .apx-tabs{display:inline-grid;grid-template-columns:auto auto;margin:0;border-radius:999px;padding:4px}
 html.ap.apx .apx-th .apx-tabs>button{height:38px;padding:0 14px;border-radius:999px;font-size:14px;gap:7px}
-html.ap.apx .apx-th .apx-tabs>button .sc-h{gap:7px}
+html.ap.apx .apx-th .apx-tabs>button{display:inline-flex;align-items:center;justify-content:center}
+/* the words sit in the middle of their pill: the heading they are copied from brings a margin under it, and an icon holder with no icon in it still took its gap */
+html.ap.apx .apx-th .apx-tabs>button .sc-h{gap:7px;margin:0!important;padding:0!important;align-items:center;justify-content:center;line-height:1.2;min-height:0}
+html.ap.apx .apx-th .apx-tabs>button [data-ic]{display:inline-flex;align-items:center;margin:0!important}
+html.ap.apx .apx-th .apx-tabs>button [data-ic]:empty{display:none!important}
 html.ap.apx .apx-th .apx-tabs>button .sc-ic,html.ap.apx .apx-th .apx-tabs>button svg{width:16px!important;height:16px!important}
 html.ap.apx .apx-cnt{flex:none;font:600 13px/1 "Instrument Sans",system-ui,sans-serif;color:var(--a-mut);white-space:nowrap;padding-right:2px}
 /* no Rack / Splices / World switch; the box stands alone under the title */
@@ -239,7 +243,7 @@ html.ap.apx.apx-p4 .apx-two #b-prog{grid-auto-columns:calc((100% - 48px)/4)!impo
 /* a poster's name is one line, so the row of names is level and none is cut */
 html.ap.apx .apx-two #b-prog .b-pof,html.ap.apx .apx-two #b-prog .b-pom{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 /* the switch row on a narrow phone: first the two small pictures go, then the count */
-html.ap.apx.apx-t1 .apx-th .apx-tabs>button svg,html.ap.apx.apx-t1 .apx-th .apx-tabs>button .sc-ic{display:none!important}
+html.ap.apx.apx-t1 .apx-th .apx-tabs>button svg,html.ap.apx.apx-t1 .apx-th .apx-tabs>button .sc-ic,html.ap.apx.apx-t1 .apx-th .apx-tabs>button [data-ic]{display:none!important}
 html.ap.apx.apx-t1 .apx-th .apx-tabs>button{padding:0 12px}
 html.ap.apx.apx-t2 .apx-cnt{display:none}
 html.ap.apx.apx-t2 .apx-th .apx-tabs{max-width:100%}
