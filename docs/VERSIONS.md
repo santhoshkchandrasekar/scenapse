@@ -57,7 +57,8 @@ Every device that records says what it runs in the ping it already sends every f
 (`POST /api/devices/ping`, field `version`): the Android and iPhone apps (`app 1.0 (2026121306)`), the extension
 (`ext 0.3.21`) and the website recorder (`web recorder`, which the server writes down as its own build). The
 Android app also passes on the Wear OS watch app it hears (`watch 1.0 (2026121306)`, field `watch_version`): the
-watch adds its version to the pulse it sends the phone every 10 seconds.
+watch adds its version to the pulse it sends the phone every 10 seconds. The iPhone app does the same for the
+Apple Watch app, from builds after 2026-12-22.
 
 The server keeps two small tables:
 

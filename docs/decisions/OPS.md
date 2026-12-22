@@ -78,7 +78,7 @@ Version code = the build's date and hour in UTC (yyyymmddHH), never below the la
 - `RULE` A laptop build sets the number first (`tools/versions.py android-env`, see [VERSIONS](../VERSIONS.md#raising-a-version)). A plain Android Studio build is numbered 1, and Android refuses it over the installed app.
 
 ### OPS-18 · Each Watch keeps the builds that recorded it `TAKEN` · 2026-12-14
-Every device ping carries its version: the phone apps, the extension, the website recorder, and through the Android app its Wear OS watch. The server keeps, per Watch, every build that took part with when it was first and last heard (`watch_versions`: deleted with the Watch, included in the viewer's data export), and per sign-in the build it last ran (`device_versions`: deleted with the account). The team reads both at `GET /api/ops/versions`, behind the ops token. Live 2026-12-19 (PR 34).
+Every device ping carries its version: the phone apps, the extension, the website recorder, and through the phone app its watch (Wear OS, and Apple Watch from iPhone builds after 2026-12-22). The server keeps, per Watch, every build that took part with when it was first and last heard (`watch_versions`: deleted with the Watch, included in the viewer's data export), and per sign-in the build it last ran (`device_versions`: deleted with the account). The team reads both at `GET /api/ops/versions`, behind the ops token. Live 2026-12-19 (PR 34).
 - Why: a wrong REelVIEW line or a broken recording can be traced to the exact app, watch, extension and site builds, even after a fix ships.
 - Limits: it counts sign-ins, not phones; older apps that send no version do not appear; Wear OS versions arrive only from Android apps built from 2026-12-13 on.
 
@@ -86,6 +86,17 @@ Every device ping carries its version: the phone apps, the extension, the websit
 The laptop's key that signed every APK so far, so installed apps update in place. The owner adds it to the repository's secrets himself ([SETUP](../SETUP.md), step 4); the versions audit it needed is on `main` since 2026-12-19. Until he does, CI publishes no Android release. Before any release the Android workflow stops if the new APK's key differs from the APK on the site, or the watch app's key from the phone app's. The repository variable `ANDROID_KEY_CHANGE=yes` lets one deliberate switch through.
 - Rejected: a new permanent key now (every phone uninstalls once, only to save one reinstall at a Google Play launch, where Play signs store installs with its own key by default); laptop-only builds (GitHub would publish nothing).
 - Later: Google Play does not accept this key (a debug key), so going to Play means a new key, the switch above, and one uninstall for everyone. Losing the key costs the same uninstall, so a copy is kept outside the repository.
+
+### OPS-20 · The iPhone check finds a Mac by itself `TAKEN` · 2026-12-22
+Each try of the iPhone compile asks a different pool of GitHub's Macs, Intel first, then Apple silicon, both on the same macOS and Xcode. When a job is cancelled without ever getting a machine, `ios-retry.yml` starts the next try, four at most. A job that ran and failed is left red.
+- Why: on 2026-12-22 the compile for seq 149 and seq 150 was cancelled three times with "The job was not acquired by Runner", after 15 minutes each, because GitHub's Apple-silicon Macs were full. A check that goes red for no fault of the code stops being read.
+- Rejected: Apple silicon only with a hand re-run (what failed); a paid Mac service or a Mac of our own (money and upkeep for a two minute compile); retrying without end (hides a real outage).
+- Limits: the retry reads the workflow from `main`, so it works from the release that carries it. If both pools are full for four tries, about an hour, the run ends red and a hand re-run starts over.
+
+### OPS-21 · The iPhone upload to TestFlight is built and waits for the Apple keys `TAKEN` · 2026-12-22
+The iOS workflow has a hand-started job that archives the iPhone app with its Apple Watch app, lets Apple's automatic signing make the certificates through an App Store Connect key, and uploads to TestFlight. It is skipped, with a warning and no red mark, until the owner adds `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` and the variable `APPLE_TEAM_ID` ([SETUP](../SETUP.md), step 6). Both apps carry a privacy manifest (`PrivacyInfo.xcprivacy`), which Apple asks for at upload.
+- Why: once the account exists ([LCH-01](LCH.md)), the first public iPhone build is four values and one button away, with no Mac.
+- Limits: never run, because there is no paid account yet. The first upload is the test. The privacy manifest's list of what is collected must match the answers given in App Store Connect.
 
 ## Superseded
 - `SUPERSEDED` Netlify static deploy (2026-12-06), replaced by Fly.io the next day because the product needs a backend.
