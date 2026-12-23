@@ -38,6 +38,7 @@ A drawer on desktop (tap your initial), a bottom sheet on phones: photo; name an
 - Each empty part is its own object, blank, and says what fills it: the Rack an empty shelf of cassette slots, Splices the Splice card with 0 Syncs and empty seats, CritAIque unwritten saved-answer cards, Mixtapes the app's own tape with a blank label ("Needs two Watches"), Before you watch a poster with a pencil reel ("Needs three Watches"). The two numbers are the server's own.
 - A part is in this state only while a sample would otherwise stand there; a viewer's own cassette, Splice or first Watch takes it out for good. World's View stays for everyone, marked Sample. "Seen before: 8 films" is gone for a signed-in viewer. Signed out, every page is the sample as before (`web/shared/clean.js`).
 - Replaces the "signed-in accounts get samples back" half of [APP-05](#app-05--samples-never-pose-as-yours-rule--2026-12-08--santhosh): a sample line stood above his Rack as if it were his ([APP-34](#app-34--the-line-above-the-rack-is-grounded-or-absent-taken--2026-12-22--santhosh)).
+- Seq 164, from his phone: a blank card always ends whole inside its part, at any text size (the Splice card's reel shrinks, then gives way; the Booth's blank cards follow its fitting steps). The question ideas under "Ask your Rack" stay ("I dont see any suggestions"): they name no film; asking one before a first Watch says "Needs your first Watch" and never answers. Each "See a sample" fills its own part in place, also on a device whose sample answers were removed.
 - Rejected: one placeholder card repeated in every part ("the placeholders are so bad. They look the same everywhere").
 
 ## The tabs
@@ -88,7 +89,8 @@ His lines: Room "Your Space and Films", House "Couch and Cinema", Booth "Review 
 - A small tab in the bar's own colour rises above the bar: flush with the bar's left edge in the Room, centred in the House, flush right in the Booth. It slides with the white pill when the tab changes, and the pill glides too ("actual move to the tabs and not teleport"); the new tab's word arrives with the pill.
 - "It should be buttery smooth": movement is transform only and starts in the same frame as the tab change (`web/shared/tabline.js`).
 - The tab bar sits lower ("push the tab little down, there is space"): 4 px above the safe area, was 12. The line fades once the page scrolls and returns at the top.
-- Phones only for now; a laptop version was drawn once and not decided.
+- Laptops (seq 164): "for laptop, center it all the time". The line hangs under the top bar in the bar's colour, always under the middle of the tabs; only the pill travels.
+- The line's position notes must never count as a change to the page behind: in seq 163 they did, and every tab change to or from the Room reloaded it ("loads it with time instead of smooth movement"). His bar for every move: "like how it happens between House and Booth".
 - Rejected: the line above each page's first heading; a line that stays at one side without moving ("not in the middle when they are in the room and booth"); the line written inside the lit pill ("this is not what I meant").
 
 ## Room

@@ -2,7 +2,7 @@
 // line riding the tab bar (APP-39). Checks, on a phone and a laptop: no sample words on a new account's Room, House or
 // Booth; each part shows its own empty object; "See a sample" brings the sample back with a way to hide it, and the
 // choice is kept; World's View stays, marked Sample; signed out the pages are the sample as before; a real Watch takes
-// the Rack and the Booth out of the empty state. Phone: the line's words and place for each tab, and none on a laptop.
+// the Rack and the Booth out of the empty state. The line's words and place for each tab: beside the lit tab on a phone, under the middle of the tabs on a laptop.
 // Run: node clean-pages.test.js   (needs the backend's Python packages; exit 0 = pass)
 const pw=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const PORT=8798,B='http://127.0.0.1:'+PORT;let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
@@ -49,21 +49,60 @@ for(const [w,h,phone] of [[390,844,true],[1366,900,false]]){
  await pg.click('.cp-spl .cp-see');await pg.waitForTimeout(700);ok(await shown(pg,'#h-deck'),tag+'House: See a sample brings the sample Splices');
  await pg.evaluate(()=>window.ScenapseSamples.set('splices',false));await pg.close();
  pg=await open(c,'/house.html#booth');
- ok(!(await shown(pg,'#b-qs'))&&!(await shown(pg,'#b-ans')),tag+'Booth: no sample questions or answers');
+ ok(!(await shown(pg,'#b-ans')),tag+'Booth: no sample answer (the question ideas stay, seq 164)');
  ok(await shown(pg,'#b-shelf .cp-blank'),tag+'Booth: Mixtapes is a blank tape');
  ok(!(await shown(pg,'#b-shelf > li:not(.cp-e)')),tag+'Booth: the sample Mixtapes are not shown');
- t=await words(pg,'#booth');ok(!SAMPLE.test(t),tag+'Booth: no sample words'+(SAMPLE.test(t)?' (saw: '+t.match(SAMPLE)[0]+')':''));
+ t=(await words(pg,'#booth')).replace(/When do I go still\?/g,'');ok(!SAMPLE.test(t),tag+'Booth: no sample words'+(SAMPLE.test(t)?' (saw: '+t.match(SAMPLE)[0]+')':''));
  await pg.click('#b-shelf .cp-see');await pg.waitForTimeout(700);ok(await shown(pg,'#b-shelf > li:not(.cp-e)'),tag+'Booth: See a sample brings the sample Mixtapes');
  await pg.evaluate(()=>window.ScenapseSamples.set('mix',false));await pg.close();
  // the line on the tab bar
  for(const [k,url,words_,side] of [['room','/room.html','Your Space and Films','left'],['house','/house.html','Couch and Cinema','mid'],['booth','/house.html#booth','Review your REelVIEWs','right']]){
   pg=await open(c,url);const g=await pg.evaluate(()=>{const c=document.querySelector('.tl-cap'),tb=document.querySelector('.sc-tabs'),h=document.querySelector('.tl-hl'),a=tb&&tb.querySelector('a[aria-current="page"]');if(!c||c.hidden)return null;const r=c.getBoundingClientRect(),q=tb.getBoundingClientRect(),p=h.getBoundingClientRect(),l=a.getBoundingClientRect();return {t:c.textContent,l:Math.round(r.left),r:Math.round(r.right),top:Math.round(r.top),bl:Math.round(q.left),br:Math.round(q.right),bt:Math.round(q.top),pill:Math.abs(p.left-l.left)<2&&Math.abs(p.width-l.width)<2,vw:innerWidth}});
-  if(!phone){ok(g===null,tag+k+': no line on a laptop');await pg.close();continue}
+  // a laptop: the line hangs under the top bar, always under the middle of the tabs
+  if(!phone){ok(!!g&&g.t===words_,tag+k+': the line reads "'+words_+'"'+(g?'':' (no line)'));
+   if(g){ok(Math.abs((g.l+g.r)/2-(g.bl+g.br)/2)<=1,tag+k+': it sits under the middle of the tabs ('+g.l+'..'+g.r+' under '+g.bl+'..'+g.br+')');ok(g.top>g.bt,tag+k+': it hangs under the tabs');ok(g.pill,tag+k+': the white pill sits under the lit tab')}
+   await pg.close();continue}
   ok(!!g&&g.t===words_,tag+k+': the line reads "'+words_+'"'+(g?'':' (no line)'));
   if(g){const at=side==='left'?Math.abs(g.l-g.bl)<=1:side==='right'?Math.abs(g.r-g.br)<=1:Math.abs((g.l+g.r)/2-(g.bl+g.br)/2)<=1;
    ok(at,tag+k+': it sits '+(side==='mid'?'in the centre of the bar':'flush with the bar\'s '+side+' edge')+' ('+g.l+'..'+g.r+' on a bar '+g.bl+'..'+g.br+')');
    ok(g.top<g.bt&&g.l>=0&&g.r<=g.vw,tag+k+': it rises above the bar and stays on screen');ok(g.pill,tag+k+': the white pill sits under the lit tab')}
   await pg.close()}
+ await c.close();
+}
+// seq 164: a tab change never reloads the page behind (the line's own position notes did, on every change), the
+// question ideas show before a first Watch and asking one never answers, and See a sample fills Saved on a device
+// whose sample answers were removed
+{const c=await b.newContext({viewport:{width:412,height:892},isMobile:true,hasTouch:true});
+ await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');if(!sessionStorage.getItem('sd')){sessionStorage.setItem('sd','1');localStorage.setItem('scenapse-critiques','[]')}localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}));document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)});},web);
+ const pg=await c.newPage();await pg.goto(B+'/room.html');await pg.waitForFunction(()=>window.__scTabs&&window.__scTabs.state().ok,null,{timeout:20000}).catch(()=>{});await pg.waitForTimeout(1500);
+ await pg.evaluate(()=>{window.__same=1});const fr=()=>pg.frames().find(x=>x.name()==='sc-tab');
+ await pg.locator('.sc-tabs a[data-k=house]').tap();await pg.waitForTimeout(900);await fr().evaluate(()=>{window.__same=1});
+ await fr().locator('.sc-tabs a[data-k=room]').tap();await pg.waitForTimeout(1500);
+ ok(await pg.evaluate(()=>window.__same===1),'tabs: House to Room does not reload the Room');
+ await pg.locator('.sc-tabs a[data-k=booth]').tap();await pg.waitForTimeout(1500);
+ ok(await fr().evaluate(()=>window.__same===1).catch(()=>false),'tabs: Room to Booth does not reload the page behind');
+ const f=fr();await f.locator('#b-fld').tap();await pg.waitForTimeout(700);
+ ok(await f.locator('.apx-dd button').count()>0&&await f.evaluate(()=>document.documentElement.classList.contains('apx-ddon')),'Booth: the question ideas drop down before a first Watch');
+ await f.locator('.apx-dd button').first().tap();await pg.waitForTimeout(700);
+ ok(await f.locator('.cp-need').count()===1&&await f.evaluate(()=>document.getElementById('b-ans').offsetParent===null),'Booth: asking one says it needs a first Watch and shows no answer');
+ await f.evaluate(()=>document.body.click());await pg.waitForTimeout(200);
+ await f.locator('#ap-saved .cp-see').tap();await pg.waitForTimeout(1200);
+ const sv=await f.evaluate(()=>[...document.querySelectorAll('#ap-saved .ap-crit')].filter(e=>e.offsetParent!==null).map(e=>(e.querySelector('.ap-tag')||{}).textContent||''));
+ ok(sv.length===2&&sv.every(t=>t==='Sample'),'Booth: See a sample fills Saved with two marked samples where the device holds none ('+sv.length+')');
+ await f.evaluate(()=>window.ScenapseSamples.set('ask',false));await c.close();
+}
+// phones with a fixed House (seq 164): the blank Splice card ends above the World's View with its rounded end and room
+// under it, at a tall phone, a phone with larger text (the set-up that cut it) and a short phone
+for(const [w,h,z] of [[412,892,100],[412,892,125],[360,640,100],[375,667,125]]){
+ const c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
+ await c.addInitScript(([t,z])=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}));document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)});
+  if(z!==100){const add=()=>{const s=document.createElement('style');s.textContent='html{-webkit-text-size-adjust:'+z+'%!important;text-size-adjust:'+z+'%!important}';document.documentElement.appendChild(s)};if(document.documentElement)add();else new MutationObserver((m,o)=>{if(document.documentElement){o.disconnect();add()}}).observe(document,{childList:true})}},[web,z]);
+ const pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(2600);
+ const g=await pg.evaluate(()=>{const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),card=q('.cp-spl-card'),sec=q('#splices'),ft=q('.cp-spl-ft');if(!card||!document.documentElement.classList.contains('apx'))return null;return {gap:Math.round(R(sec).bottom-R(card).bottom),in:Math.round(R(card).bottom-R(ft).bottom)}});
+ ok(!!g&&g.gap>=6&&g.in>=6,'phone '+w+'x'+h+(z!==100?' larger text':'')+': the blank Splice card ends inside its part, words inside the card'+(g?' (room under it '+g.gap+', under its words '+g.in+')':' (no fixed House)'));
+ await pg.goto(B+'/house.html#booth');await pg.waitForTimeout(2600);
+ const k=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(),two=document.querySelector('.apx-two'),tabs=document.querySelector('.sc-tabs');if(!two||!document.documentElement.classList.contains('apx'))return null;let m=0;two.querySelectorAll('.cp-e,.cp-e *').forEach(e=>{const r=R(e);if(r.width>0&&r.height>0&&r.bottom>m)m=r.bottom});return {m:Math.round(m),lim:Math.round(R(tabs).top)}});
+ ok(!!k&&k.m<=k.lim,'phone '+w+'x'+h+(z!==100?' larger text':'')+': the Booth keeps its fixed screen and its blank cards end above the tab bar'+(k?' ('+k.m+' of '+k.lim+')':' (no fixed Booth)'));
  await c.close();
 }
 // a real Watch: the Rack and the Booth leave the empty state (the Booth is the server's from then on)
