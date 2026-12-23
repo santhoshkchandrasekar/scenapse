@@ -284,6 +284,8 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 @media (max-width:640px) and (prefers-reduced-motion:reduce){.sc-end,.sc-scrim{transition:none}}
 @keyframes sc-live{50%{opacity:.35}}
 
+/* pages that paint cards with their own --card (Cassette, Room): the sweep in Lights Off, their plain --card otherwise */
+:root:not(.lights){--card-bg:var(--lo-crit-solid) var(--lo-crit)}
 /* Lights On keeps its plain card surfaces (BRD-22 is Lights Off only) */
 :root.lights{--lo-card-bg:var(--lo-raise);--a-card:var(--a-surface)}
 /* a chip inside an ember card sits one step lighter, never a darker well */
