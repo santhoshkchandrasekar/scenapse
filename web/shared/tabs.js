@@ -45,9 +45,12 @@
   /* something this page shows was changed from the other tab while it slept. Only the browser's own storage events count:
      a page that sends itself one to repaint (shared/kit.js, on every read of the server) changed nothing elsewhere, and
      a reload for it made the sleeping Room reload itself over and over on a slow server (Dec 14 2026) */
-  var IGNORE = /^(scenapse-lights$|scenapse-seen$|sc-sk:|sc-bh:)/, stale = false;
+  /* sc-tl-: where the page line and the lit pill stand (shared/tabline.js writes them on every tab change; counting
+     them reloaded the page behind on each change, Dec 22 2026). Only the device's own store can make a page stale. */
+  var IGNORE = /^(scenapse-lights$|scenapse-seen$|sc-sk:|sc-bh:|sc-tl-)/, stale = false;
   addEventListener("storage", function (e) {
     if (!e.isTrusted || !asleep || !e.key || IGNORE.test(e.key)) return;
+    try { if (e.storageArea && e.storageArea !== W.localStorage) return; } catch (x) { }
     /* a CritAIsism removed or saved in the Room: the Booth repaints its own Save mark, no reload (it would lose the answer) */
     if (PAGE === "house" && e.key === "scenapse-critiques") return;
     if (framed) { try { location.reload(); } catch (x) { } } else stale = true;

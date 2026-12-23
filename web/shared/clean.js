@@ -22,8 +22,9 @@ var REAL = false; try { REAL = (L.list ? L.list() : []).some(function (w) { retu
 R.classList.add("cp");
 /* which parts have nothing real in them right now */
 function flags() {
- var c = R.classList, own = false;
- D.querySelectorAll("#crow .crit:not(.cp-e), #ap-saved .ap-crit:not(.cp-e)").forEach(function (a) { var smp = !!a.querySelector(".ct .sc-tag, .ap-tag"); a.classList.toggle("cp-smp", smp); if (!smp) own = true; });
+ var c = R.classList, own = false, had = false;
+ D.querySelectorAll("#crow .crit:not(.cp-e), #ap-saved .ap-crit:not(.cp-e)").forEach(function (a) { var smp = !!a.querySelector(".ct .sc-tag, .ap-tag"); a.classList.toggle("cp-smp", smp); if (smp) had = true; else own = true; });
+ c.toggle("cp-nosmp", !own && !had);   /* the device holds no sample answers (they were removed): clean.js shows its own */
  c.toggle("cp-e-rack", c.contains("lo-rks")); c.toggle("cp-e-splices", !c.contains("lo-hasspl"));
  c.toggle("cp-e-ask", !REAL); c.toggle("cp-e-mix", !REAL); c.toggle("cp-e-call", !REAL); c.toggle("cp-e-saved", !own);
 }
@@ -35,7 +36,14 @@ css.textContent = [
  "html.cp.cp-e-rack:not(.cp-rack) #rack .spine[data-id=filmx]" + X + ",html.cp.cp-e-rack:not(.cp-rack) #lo-slot" + X + ",html.cp.cp-e-rack:not(.cp-rack) #deckcol" + X + ",html.cp.cp-e-rack:not(.cp-rack) #rslot" + X + ",html.cp.cp-e-rack:not(.cp-rack) #rcrq" + X + ",html.cp.cp-e-rack:not(.cp-rack) #racksec .insight" + X + "{display:none!important}",
  "html.cp.cp-e-rack:not(.cp-rack) #racksec .rackrow{display:block}html.cp.cp-e-rack:not(.cp-rack) #rack{display:block;min-height:0;height:auto}",
  "html.cp.cp-e-splices:not(.cp-splices) #h-deck" + X + ",html.cp.cp-e-splices:not(.cp-splices) #splices h1 .sc-tag" + X + "{display:none!important}",
- "html.cp.cp-e-ask:not(.cp-ask) #b-qs" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-ans" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-src" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-ask-t .lo-stag" + X + ",html.cp.cp-e-ask:not(.cp-ask) .apx-dd" + X + "{display:none!important}",
+ "html.cp.cp-e-ask:not(.cp-ask) #b-ans" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-src" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-ask-t .lo-stag" + X + "" + X + "{display:none!important}",
+ /* the question ideas stay (they name no film and promise nothing): asking one with no Watch yet says what it needs, and never answers */
+ ".cp-need{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;padding:10px 10px 10px 18px;border-radius:22px;background:var(--lo-float,#321112);color:#F3E3E0;box-shadow:0 26px 50px -14px rgba(0,0,0,.6);animation:cp-need .2s ease-out}",
+ ".cp-see.cp-dg{height:34px;padding:0 11px;font-size:12.5px;gap:6px}.cp-see.cp-dg2 svg{display:none}",
+ ".cp-need>span{display:grid;gap:3px;min-width:0}html.cp.cp-e-ask:not(.cp-ask) #b-qs .b-qn{display:none!important}",
+ ".cp-need b.cp-t{color:#F3E3E0}.cp-need small.cp-s{color:rgba(243,227,224,.66)}.cp-need .cp-see{flex:none;background:rgba(243,227,224,.14);color:#F3E3E0}",
+ "@keyframes cp-need{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.cp-need{animation:none}}",
+ "html:not(.cp-ask) .cp-sv" + X + ",html:not(.cp-nosmp) .cp-sv" + X + ",html.cp.cp-ask.cp-nosmp #ap-saved .ap-empty" + X + "{display:none!important}",
  "html.cp:not(.cp-ask) #crow .crit.cp-smp" + X + ",html.cp:not(.cp-ask) #ap-saved .ap-crit.cp-smp" + X + "{display:none!important}",
  "html.cp.cp-e-ask:not(.cp-ask) #b-obj{min-height:0!important;height:auto!important}",
  "html.cp.cp-e-mix:not(.cp-mix) #b-shelf>li:not(.cp-e)" + X + ",html.cp.cp-e-mix:not(.cp-mix) #b-decks" + X + ",html.cp.cp-e-mix:not(.cp-mix) #b-mixtapes .ap-scrim2" + X + ",html.cp.cp-e-mix:not(.cp-mix) #b-mx-t .lo-stag" + X + ",html.cp.cp-e-mix:not(.cp-mix) .apx-cnt.cp-c-mix" + X + "{display:none!important}",
@@ -55,7 +63,10 @@ css.textContent = [
  ":root.lights .cp-see{color:#7A1422}.cp-see svg{width:16px;height:16px}",
 
  /* ---- RACK: an empty shelf, the cassette slots waiting ---- */
- ".cp-shelf{display:grid;gap:8px}",
+ ".cp-shelf{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}.cp-slot{min-width:0;max-width:100%;box-sizing:border-box}",
+ /* phones: the slot never runs wider than the screen (larger text made the Room scroll sideways): its second line gives way first */
+ "html.ap .cp-slot:first-child{height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}html.ap .cp-slot .cp-tx{overflow:hidden}html.ap .cp-slot b.cp-t{display:block;white-space:normal}html.ap .cp-slot small.cp-s{display:block;overflow:hidden;text-overflow:ellipsis}html.ap .cp-slot .cp-see{flex:none;height:34px;padding:0 10px;gap:5px;font-size:12.5px}",
+ "html.cp.ap #b-ask-t .cp-hide.cp-t1{padding:0 10px}html.cp.ap #b-ask-t .cp-hide.cp-t2{width:28px;padding:0;justify-content:center}",
  ".cp-slot{display:flex;align-items:center;gap:12px;height:60px;padding:0 10px 0 14px;border-radius:8px;background:var(--cp-card)}",
  ".cp-slot:nth-child(2){opacity:.55}.cp-slot:nth-child(3){opacity:.26}",
  ".cp-slot .cp-ring{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cp-well);color:var(--cp-peach)}.cp-slot .cp-ring svg{width:18px;height:18px}",
@@ -91,6 +102,11 @@ css.textContent = [
  ".cp-po svg{width:92%;height:auto;stroke-width:2}.cp-po em{position:absolute;left:14px;bottom:12px;font:500 13px/1 'Instrument Sans',sans-serif;font-style:normal;color:var(--cp-dim)}",
  "html.ap .cp-po{aspect-ratio:2/3;border-radius:12px}",
  "html.ap.apx .apx-two #b-prog>li.cp-etx{grid-column:span 2!important}",
+ /* the phone Booth's fitting steps (shared/app-split.js, apx-b1 to apx-b4) reach the blank cards too, so a short phone keeps its fixed screen */
+ "html.ap.apx.apx-b1 .cp-e.cp-q{min-height:118px}html.ap.apx.apx-b1 .cp-etx .cp-see{margin-top:10px}",
+ "html.ap.apx.apx-b2 .cp-e.cp-q{min-height:0}html.ap.apx.apx-b2 .cp-q .cp-ln{display:none}html.ap.apx.apx-b2 .cp-q .cp-qm{margin-bottom:10px}",
+ "html.ap.apx.apx-b3 .cp-q .cp-qm,html.ap.apx.apx-b3 .cp-q small.cp-s{display:none}",
+ "html.ap.apx.apx-b4 .cp-e.cp-q{padding:10px 12px!important}html.ap.apx.apx-b4 .cp-etx small.cp-s{display:none}html.ap.apx.apx-b4 #b-shelf .cp-blank .ap-mct{display:none}html.ap.apx.apx-b4 #b-prog .cp-po em{display:none}html.ap.apx.apx-b4 .cp-etx .cp-see{margin-top:8px;height:34px;padding:0 12px;font-size:13px}",
 
  /* Hide sample */
  ".cp-hide{all:unset;box-sizing:border-box;align-items:center;height:30px;margin-left:12px;padding:0 13px;border-radius:15px;background:rgba(243,227,224,.1);color:#F3E3E0;font:600 12.5px/1 'Instrument Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;vertical-align:middle;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}",
@@ -106,6 +122,17 @@ css.textContent = [
  /* phone windows: the title row has no room to spare, and the mark and the key stay on the page behind */
  "html.cp.ap #h-wv-t .cp-tag .sc-i{display:none}html.cp.ap.apx-w-world #h-wv-t .cp-tag" + X + ",html.cp.ap.apx-w-ask #b-ask-t .cp-hide" + X + "{display:none!important}",
  "html.cp.ap.cp-e-splices:not(.cp-splices) #splices .sc-wrap{width:100%!important;box-sizing:border-box!important}",
+ /* the phone House is a fixed screen and gives Splices a set height: the blank card fits it, the reel drawing gives way first */
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-spl{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:14px}",
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-spl>div:first-child{flex:none}",
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-spl-card{flex:0 1 auto;min-height:0}",
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-spl-top,html.cp.ap.apx:not(.apx-w-splice) .cp-spl-ft{flex:none}",
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-reel{flex:0 1 auto;min-height:0;width:auto;max-width:100%}",
+ /* steps the card takes when the space is short (fit() picks the first that fits): 1 no reel, 2 no counts either, 3 one row, 4 one short row */
+ ".cp-spl:is(.cp-f1,.cp-f2,.cp-f3,.cp-f4) .cp-reel,.cp-spl:is(.cp-f2,.cp-f3,.cp-f4) .cp-spl-top,.cp-spl:is(.cp-f3,.cp-f4)>div:first-child{display:none!important}",
+ ".cp-spl.cp-f2 .cp-spl-card{padding:14px 16px 16px}.cp-spl:is(.cp-f3,.cp-f4) .cp-spl-card{border-radius:18px;padding:12px 14px}",
+ ".cp-spl:is(.cp-f3,.cp-f4) .cp-spl-ft small.cp-s{display:none}.cp-spl:is(.cp-f3,.cp-f4) .cp-see{height:36px;padding:0 12px;font-size:13px}",
+ "html.cp.ap.apx:not(.apx-w-splice) .cp-spl.cp-f4{flex:none;margin-bottom:6px}html.cp.ap.apx:not(.apx-w-splice) .cp-spl.cp-f4 .cp-spl-card{flex:none;padding:6px 6px 6px 14px;border-radius:16px}.cp-spl.cp-f4 .cp-spl-ft>span{min-width:0}.cp-spl.cp-f4 .cp-spl-ft b.cp-t{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cp-spl.cp-f4 .cp-see{height:32px;flex:none}",
  /* World's View: marked */
  "html.cp #h-wv-t .cp-tag{display:inline-flex!important}",
  /* the switch in the i */
@@ -131,6 +158,14 @@ function mk(tag, cls, k, html) { var e = D.createElement(tag); e.className = cls
 function hide(k) { var b = D.createElement("button"); b.type = "button"; b.className = "cp-hide"; b.setAttribute("data-k", k); b.setAttribute("aria-label", "Hide sample"); b.innerHTML = '<span class="cp-hw">Hide sample</span><span class="cp-hn">Sample<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></span>'; return b; }
 function once(host, sel, make, before) { if (!host || host.querySelector(sel)) return; var e = make(); if (!e) return; if (before) host.insertBefore(e, before); else host.appendChild(e); }
 
+/* the two sample saved answers, for a device whose own copies were removed: See a sample still fills Saved, in place */
+var SV = [["When do I go still?", "10", "minutes each, your 3 longest still stretches", [["conjuring", "The Conjuring"], ["whiplash", "Whiplash"], ["lalaland", "La La Land"], ["sing", "Sing Street"]]], ["Who do I sync with most?", "3", "Syncs each with Dev and Tara", [["whiplash", "Whiplash"], ["sing", "Sing Street"]]]];
+var QST = ' style="font-family:\'Instrument Sans\',system-ui,sans-serif;font-style:normal;font-weight:600;letter-spacing:0"';
+function svCards(phone) { var f = D.createDocumentFragment(); SV.forEach(function (v) {
+ var im = v[3].map(function (m) { return phone ? '<img src="img/p-' + m[0] + '.jpg" alt="' + m[1] + '">' : '<span class="cm" title="' + m[1] + '"><img src="img/p-' + m[0] + '.jpg" alt="" loading="lazy"><span class="sr">' + m[1] + '</span></span>'; }).join("");
+ f.appendChild(phone ? mk("article", "ap-crit cp-e cp-sv", "smp", '<div class="ap-ct"><span class="ap-src"></span><span class="ap-tag">Sample</span></div><blockquote' + QST + '>\u201C' + v[0] + '\u201D</blockquote><p><b>' + v[1] + '</b><span class="ap-ph">' + v[2] + '</span></p><div class="ap-cf"><span class="ap-cms">' + im + '</span></div>')
+  : mk("article", "sc-card crit cp-e cp-sv", "smp", '<div class="ct"><span class="csrc"></span><span class="sc-tag">Sample</span></div><blockquote class="cq"' + QST + '>\u201C' + v[0] + '\u201D</blockquote><p class="ca"><b class="ad-n">' + v[1] + '</b>' + v[2] + '</p><div class="cf"><span class="cms">' + im + '</span></div>')); });
+ return f; }
 function mount() {
  var hand = R.classList.contains("ap"); flags();
  /* Room: the Rack as an empty shelf */
@@ -142,6 +177,7 @@ function mount() {
  if (cr) { once(cr, ".cp-q", function () { var f = D.createDocumentFragment();
    f.appendChild(mk("article", "sc-card crit cp-e cp-q", "saved", '<span class="cp-qm" aria-hidden="true">\u201C</span><span class="cp-ln" aria-hidden="true"><i></i><i></i></span><span>' + tx("Your saved answers", REAL ? "Save one in the Booth" : "Needs your first Watch") + '</span>'));
    f.appendChild(mk("article", "sc-card crit cp-e cp-q cp-q2", "saved", see("ask"))); return f; }, cr.firstChild);
+  once(cr, ".cp-sv", function () { return svCards(false); });
   once(D.querySelector("#criticism h2"), ".cp-hide", function () { return hide("ask"); }); }
  /* House: the Splice card with nobody in it */
  var sw = D.querySelector("#splices .sc-wrap");
@@ -154,6 +190,7 @@ function mount() {
  if (wv && !wv.querySelector(".cp-tag")) { var t = D.createElement("span"); t.className = "sc-tag lo-stag cp-tag"; t.innerHTML = 'Sample<button type="button" class="sc-i" data-i-title="Sample" aria-label="What is Sample?" data-i="Made-up Watch counts and Reels, so you can see how the World reads a film. Real ones replace them once enough Watches are shared."></button>'; wv.appendChild(D.createTextNode(" ")); wv.appendChild(t); }
  /* Booth: CritAIque */
  var ob = $("b-obj"), sv = D.querySelector("#ap-saved .ap-crow");
+ if (hand && sv) once(sv, ".cp-sv", function () { return svCards(true); });
  if (hand) { if (sv) once(sv, ".cp-q", function () { var f = D.createDocumentFragment();
    f.appendChild(mk("article", "ap-crit cp-e cp-q", "saved", '<span class="cp-qm" aria-hidden="true">\u201C</span><span class="cp-ln" aria-hidden="true"><i></i><i></i></span><span>' + tx("Your saved answers", REAL ? "Save one in the Booth" : "Needs your first Watch") + '</span>'));
    f.appendChild(mk("article", "ap-crit cp-e cp-q cp-q2", "saved", see("ask"))); return f; }); }
@@ -180,6 +217,25 @@ function mount() {
   if (hb.getBoundingClientRect().right > lim) { hb.classList.add("cp-t1"); if (hb.getBoundingClientRect().right > lim) hb.classList.add("cp-t2"); } }
 }
 
+/* a question asked before the first Watch: no made-up answer. A short note under the box says what it needs. */
+var needT = 0;
+function needOff() { clearTimeout(needT); var n = D.querySelector(".cp-need"); if (n) n.remove(); }
+function needOn() {
+ var form = $("b-form"); if (!form) return; needOff(); R.classList.remove("apx-ddon");
+ if (W.getComputedStyle(form).position === "static") form.style.position = "relative";
+ var n = mk("div", "cp-need", "ask", '<span>' + tx("Needs your first Watch", "Answers come from your own Reels") + '</span>' + see("ask")); n.setAttribute("role", "status");
+ form.appendChild(n); needT = setTimeout(needOff, 6000);
+}
+function bare() { return R.classList.contains("cp-e-ask") && !R.classList.contains("cp-ask"); }
+D.addEventListener("click", function (e) {
+ if (!e.target.closest) return; if (!e.target.closest(".cp-need")) needOff(); else if (e.target.closest(".cp-see")) setTimeout(needOff, 0);
+ var b = e.target.closest("#b-qs button"); if (!b || b.hasAttribute("data-go") || !bare()) return;
+ e.preventDefault(); e.stopImmediatePropagation(); var f = $("b-fld"); if (f) { f.value = (b.getAttribute("data-q") || b.textContent || "").trim(); f.blur(); } needOn();
+}, true);
+D.addEventListener("submit", function (e) {
+ if (!e.target || e.target.id !== "b-form" || !bare()) return; var f = $("b-fld"); if (!f || !f.value.trim()) return;
+ e.preventDefault(); e.stopImmediatePropagation(); f.blur(); needOn();
+}, true);
 function apply() { KEYS.forEach(function (k) { R.classList.toggle("cp-" + k, !!S[k]); }); mount(); try { W.dispatchEvent(new Event("resize")); } catch (e) {} }
 function set(k, on) { if (on) S[k] = 1; else delete S[k]; save(); apply(); }
 
@@ -206,7 +262,35 @@ function onI(e) { var b = e.target.closest && e.target.closest(".sc-i"); if (b) 
 D.addEventListener("click", onI, true); D.addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") onI(e); });
 
 var due = 0;
-function soon() { if (due) return; due = setTimeout(function () { due = 0; mount(); }, 120); }
+function soon() { if (due) return; due = setTimeout(function () { due = 0; mount(); fitWatch(); fitSoon(); }, 120); }
+/* the phone House gives Splices a set height: take the fullest form of the blank card that fits it whole */
+var fitT = 0;
+function fit() {
+ var e = D.querySelector(".cp-spl"), sec = $("splices"); if (!e || !sec) return;
+ var split = R.classList.contains("ap") && R.classList.contains("apx") && !R.classList.contains("apx-w-splice"), card = e.querySelector(".cp-spl-card"), reel = e.querySelector(".cp-reel"), ft = e.querySelector(".cp-spl-ft"), n = 0;
+ function put(k) { for (var i = 1; i < 5; i++) e.classList.toggle("cp-f" + i, i === k); }
+ if (!split || !card || !ft || !e.offsetParent) { put(0); return; }
+ for (; n < 5; n++) { put(n); if (card.getBoundingClientRect().bottom <= sec.getBoundingClientRect().bottom - 10 && ft.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom - 10 && (n || (reel && reel.getBoundingClientRect().height >= 46))) break; }
+ if (n > 4) put(4);
+}
+/* phones: the round bug key floats over the page. A See a sample key it would cover gets smaller, then loses its eye. */
+function dodge() {
+ var fab = $("bug-fab"); if (!R.classList.contains("ap")) return; if (fab && fab.dataset.clear === "0") fab = null;
+ [].forEach.call(D.querySelectorAll(".cp-see"), function (b) {
+  b.classList.remove("cp-dg", "cp-dg2"); if (!fab || !fab.offsetParent || !b.offsetParent) return; var f = fab.getBoundingClientRect();
+  function hit() { var r = b.getBoundingClientRect(); return r.right > f.left - 6 && r.left < f.right && r.bottom > f.top - 4 && r.top < f.bottom + 4; }
+  if (hit()) { b.classList.add("cp-dg"); if (hit()) b.classList.add("cp-dg2"); } });
+}
+/* phones: the Sample key beside CritAIque stops before the projector at the right of that heading */
+function askKey() {
+ var h = $("b-ask-t"), k = h && h.querySelector(".cp-hide"); if (!k || !R.classList.contains("ap")) return; k.classList.remove("cp-t1", "cp-t2"); if (!k.offsetParent) return;
+ var lim = R.clientWidth - 92; if (k.getBoundingClientRect().right > lim) { k.classList.add("cp-t1"); if (k.getBoundingClientRect().right > lim) k.classList.add("cp-t2"); }
+}
+function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { fit(); dodge(); askKey(); }, 80); }
+/* the space Splices gets can change with no resize (the top inset arrives late, the page is shown inside the tab frame) */
+var fitRO = null;
+function fitWatch() { var sec = $("splices"); if (fitRO || !sec || !W.ResizeObserver) return; try { fitRO = new ResizeObserver(fitSoon); fitRO.observe(sec); fitRO.observe(R); } catch (e) {} }
+W.addEventListener("resize", fitSoon); W.addEventListener("load", fitSoon); try { D.fonts && D.fonts.ready.then(fitSoon); } catch (e) {}
 function go() { apply(); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true }); new MutationObserver(soon).observe(R, { attributes: true, attributeFilter: ["class"] }); } catch (e) {} }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
 W.addEventListener("load", apply);

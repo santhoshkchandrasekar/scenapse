@@ -294,7 +294,7 @@
       var body=r.cssText.slice(r.cssText.indexOf("{"));
       if(!/font[^;]*(Instrument Serif|var\(--serif\)|--ap-serif)/.test(body))continue;
       r.selectorText.split(/,(?![^(]*\))/).forEach(function(sel){sel=sel.trim();if(!sel||sel.indexOf("::")>-1||/:(before|after)\b/.test(sel)||seen[sel])return;seen[sel]=1;acc.push(":is("+sel+"):where(html.ap *)")});}}
-  function build(){var acc=[];for(var i=0;i<D.styleSheets.length;i++){var sh=D.styleSheets[i];if(sh.ownerNode===out)continue;try{rules(sh.cssRules,acc)}catch(e){}}
+  function build(only){var acc=[];if(only){try{rules(only.cssRules,acc)}catch(e){}}else for(var i=0;i<D.styleSheets.length;i++){var sh=D.styleSheets[i];if(sh.ownerNode===out)continue;try{rules(sh.cssRules,acc)}catch(e){}}
     if(!acc.length)return;var css="";
     for(var j=0;j<acc.length;j+=40)css+=acc.slice(j,j+40).join(",")+"{font-family:'Bricolage Grotesque',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;letter-spacing:-.01em!important}\n";
     out.textContent+=css;if(!out.parentNode)D.body.appendChild(out);}
@@ -302,15 +302,23 @@
     for(var n=h.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&/Your Room/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace("Your Room","Your things");}
   /* rules written with var() inside the font shorthand cannot be read back, so also sweep what is on screen */
   var busy=0,QSEL="q,blockquote,.b-evq,.cq,.bub q,.in-log q,.h-detail q,.rvx .sc q,.ap-crit blockquote";
-  function sweep(){busy=0;var a=D.body.getElementsByTagName("*");for(var i=0;i<a.length;i++){var e=a[i];if(e.__apRs||e instanceof SVGElement||(e.closest&&e.closest(".b-po"))||e.tagName==="SCRIPT"||e.tagName==="STYLE")continue;var c=getComputedStyle(e);
+  function sweep(){busy=0;var a=D.body.getElementsByTagName("*");for(var i=0;i<a.length;i++)one(a[i])}
+  /* after the first pass only what was added is looked at, a few milliseconds at a time and never while this page
+     stands behind the other tab: a walk over every element on each change stalled the tab change (Dec 22 2026) */
+  var todo=[],run=0;
+  function work(){run=0;if(window.__scAsleep){run=setTimeout(work,600);return}var t=performance.now();
+    while(todo.length&&performance.now()-t<5){var n=todo.pop();if(!n.isConnected)continue;one(n);var k=n.children;for(var i=k.length-1;i>=0;i--)todo.push(k[i])}
+    if(todo.length)run=setTimeout(work,30)}
+  function added(m){for(var i=0;i<m.length;i++)for(var k=0;k<m[i].addedNodes.length;k++){var n=m[i].addedNodes[k];if(n.nodeType===1)todo.push(n)}if(todo.length&&!run)run=setTimeout(work,400)}
+  function one(e){if(e.__apRs||e instanceof SVGElement||(e.closest&&e.closest(".b-po"))||e.tagName==="SCRIPT"||e.tagName==="STYLE")return;var c=getComputedStyle(e);
       var f=c.fontFamily;
       if(e.matches(QSEL)){if(/Serif|Bricolage/.test(f.split(",")[0])||c.fontStyle==="italic"){e.__apRs=1;e.style.setProperty("font-family","'Instrument Sans',system-ui,sans-serif","important");e.style.setProperty("font-style","normal","important");e.style.setProperty("font-weight","600","important");e.style.setProperty("letter-spacing","0","important")}}
-      else if(/^"?(Instrument Serif|Source Serif 4)/.test(f)||(c.fontStyle==="italic"&&/^"?Bricolage/.test(f))){e.__apRs=1;e.style.setProperty("font-family","'Bricolage Grotesque',system-ui,sans-serif","important");e.style.setProperty("font-style","normal","important");if(parseFloat(c.fontWeight)<600)e.style.setProperty("font-weight","600","important");e.style.setProperty("letter-spacing","-.01em","important")}}}
+      else if(/^"?(Instrument Serif|Source Serif 4)/.test(f)||(c.fontStyle==="italic"&&/^"?Bricolage/.test(f))){e.__apRs=1;e.style.setProperty("font-family","'Bricolage Grotesque',system-ui,sans-serif","important");e.style.setProperty("font-style","normal","important");if(parseFloat(c.fontWeight)<600)e.style.setProperty("font-weight","600","important");e.style.setProperty("letter-spacing","-.01em","important")}}
   function later(){if(!busy){busy=1;setTimeout(sweep,400)}}
-  function go(){build();you();sweep();new MutationObserver(later).observe(D.body,{childList:true,subtree:true});}
+  function go(){build();you();sweep();new MutationObserver(added).observe(D.body,{childList:true,subtree:true});}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
   addEventListener("load",function(){build();you();later()});
-  new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var k=0;k<m[i].addedNodes.length;k++){var n=m[i].addedNodes[k];if(n.tagName==="STYLE"&&n!==out){build();return}}}).observe(D.head,{childList:true});
+  new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var k=0;k<m[i].addedNodes.length;k++){var n=m[i].addedNodes[k];/* a style added later: only that sheet is read, not every sheet again */if(n.tagName==="STYLE"&&n!==out&&n.sheet)build(n.sheet)}}).observe(D.head,{childList:true});
 })();
 
 /* PASS 7: his six V3 comments. Phones only. */
@@ -416,12 +424,19 @@
     dl.__apFit=dl.textContent+"|"+dl.parentNode.clientWidth}
   function fitAll(){var a=D.querySelectorAll(".ap-dl");for(var i=0;i<a.length;i++)fit(a[i])}
   /* literal Space Mono in page styles and scripts: swap what is on screen */
-  function mono(){var a=D.body.getElementsByTagName("*");for(var i=0;i<a.length;i++){var e=a[i];if(e.__apMono||e instanceof SVGElement||e.tagName==="SCRIPT"||e.tagName==="STYLE")continue;
-      var f=getComputedStyle(e).fontFamily;if(/^"?Space Mono/.test(f)){e.__apMono=1;e.style.setProperty("font-family","'Courier Prime',ui-monospace,monospace","important")}}}
-  var t=0;function later(){if(t)return;t=setTimeout(function(){t=0;mono();fitAll()},120)}
-  function go(){mono();(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(fitAll);new MutationObserver(later).observe(D.body,{childList:true,subtree:true});addEventListener("resize",later)}
+  function mono1(e){if(e.__apMono||e instanceof SVGElement||e.tagName==="SCRIPT"||e.tagName==="STYLE")return;
+      var f=getComputedStyle(e).fontFamily;if(/^"?Space Mono/.test(f)){e.__apMono=1;e.style.setProperty("font-family","'Courier Prime',ui-monospace,monospace","important")}}
+  function mono(){var a=D.body.getElementsByTagName("*");for(var i=0;i<a.length;i++)mono1(a[i])}
+  /* after the first pass only what was added is looked at, in short turns, never while this page stands behind the other tab */
+  var todo=[],run=0;
+  function work(){run=0;if(window.__scAsleep){run=setTimeout(work,600);return}var t0=performance.now();
+    while(todo.length&&performance.now()-t0<5){var n=todo.pop();if(!n.isConnected)continue;mono1(n);var k=n.children;for(var i=k.length-1;i>=0;i--)todo.push(k[i])}
+    if(todo.length)run=setTimeout(work,30)}
+  var t=0;function later(m){if(m&&m.length)for(var i=0;i<m.length;i++)for(var k=0;k<m[i].addedNodes.length;k++){var n=m[i].addedNodes[k];if(n.nodeType===1)todo.push(n)}
+    if(todo.length&&!run)run=setTimeout(work,300);if(t)return;t=setTimeout(function(){t=0;if(window.__scAsleep)return;fitAll()},120)}
+  function go(){mono();(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(fitAll);new MutationObserver(later).observe(D.body,{childList:true,subtree:true});addEventListener("resize",function(){later()})}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
-  addEventListener("load",later);
+  addEventListener("load",function(){mono();later()});
 })();
 
 /* PASS 15: Rack card posters as tall as the evidence beside them (number to the last line). */
