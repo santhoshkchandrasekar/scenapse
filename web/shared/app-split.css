@@ -245,7 +245,19 @@ html.ap.apx.apx-b4 #booth #ap-saved .ap-crit blockquote{-webkit-line-clamp:1!imp
 html.ap.apx.apx-b4 .apx-two #b-shelf .b-cs-m,html.ap.apx.apx-b4 .apx-two #b-prog .b-pom{display:none!important}
 html.ap.apx.apx-p4 .apx-two #b-prog{grid-auto-columns:calc((100% - 48px)/4)!important}
 /* a poster's name is one line, so the row of names is level and none is cut */
-html.ap.apx .apx-two #b-prog .b-pof,html.ap.apx .apx-two #b-prog .b-pom{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.ap.apx .apx-two #b-prog .b-pom{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* a film's name is never shortened with dots: it takes a second line when the poster is too narrow for it */
+html.ap.apx .apx-two #b-prog .b-pof{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.12!important}
+html.ap.apx .apx-two #b-prog li:not(.cp-e){container-type:inline-size}
+@container (max-width:72px){html.ap.apx .apx-two #b-prog .b-pof{font-size:12.5px!important}}
+/* the smallest phones keep one line: there is no room for more */
+html.ap.apx.apx-b4 .apx-two #b-prog .b-pof{display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+/* the Runs lines stay level under one-line and two-line names, at any text size */
+html.ap.apx .apx-two #b-prog{align-items:stretch!important}
+html.ap.apx .apx-two #b-prog li:not(.cp-e){display:flex!important}
+html.ap.apx .apx-two #b-prog .b-po{display:flex!important;flex-direction:column;flex:1;min-width:0}
+html.ap.apx .apx-two #b-prog .b-pot{display:flex!important;flex-direction:column;flex:1;min-width:0}
+html.ap.apx .apx-two #b-prog .b-pom{margin-top:auto!important;padding-top:2px}
 /* the switch row on a narrow phone: first the two small pictures go, then the count */
 html.ap.apx.apx-t1 .apx-th .apx-tabs>button svg,html.ap.apx.apx-t1 .apx-th .apx-tabs>button .sc-ic,html.ap.apx.apx-t1 .apx-th .apx-tabs>button [data-ic]{display:none!important}
 html.ap.apx.apx-t1 .apx-th .apx-tabs>button{padding:0 12px}
@@ -273,3 +285,6 @@ html.ap.apx.apx-w-splice #h-screen{padding-bottom:calc(var(--apx-ch) * .34 + 14p
 /* a viewer's own Splices (the list shared/live.js draws once the samples have stepped aside): the list scrolls inside its part, so no row is ever cut for good */
 html.ap.apx:not(.apx-w-splice) #splices #lv-spl{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0!important;padding:0 0 12px!important;align-content:start;scrollbar-width:none}
 html.ap.apx:not(.apx-w-splice) #splices #lv-spl::-webkit-scrollbar{display:none}
+/* saved answer cards on narrow phones: two film thumbs, so the row never runs into Remove */
+html.ap.apx #booth #ap-saved .ap-crit{container-type:inline-size}
+@container (max-width:156px){html.ap.apx #booth #ap-saved .ap-crit .ap-cms img:nth-child(n+3),html.ap.apx #booth #ap-saved .ap-crit .ap-cms b:nth-child(n+3){display:none!important}}
