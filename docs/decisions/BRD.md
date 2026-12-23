@@ -74,6 +74,7 @@ His words: "Can you make all the containers use the Velvet into amber itself? Ju
 - Chips inside an ember card sit one step lighter (#4C1A20), never a darker well. Bars, sheets, popovers and switches keep #321112 and #260B0C.
 - Rejected on the way: painting by broad selector (it caught the open Splice, chips and transparent wrappers).
 - Round one (seq 170): Room, House, Booth. Round two (seq 172): the Cassette page's card and its tiles ("I hope you change the color everywhere - like everywhere!"), through `--card-bg`, set only in Lights Off. Sheets, windows, bars and the extension are not cards and wait for his word.
+- Round three (seq 173): his "yes" in the project chat (Dec 23, 11:19 AM ET) to the panels that open over a page: avatar menu, film list, Ready to WIRE panel, ticket window, WIRE up window. They take `--card-bg` in place of `--lo-float`; the ticket window is one sweep with a see-through head and rail. The tab bar and the extension stay as they are. Same day he took the Cassette page's big card back: "the main container can have the dark color it had before". It is `--lo-raise` again and the boxes inside it wear the ember.
 - Test: `tools/qa/clean-pages.test.js`.
 
 ## Type

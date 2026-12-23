@@ -38,7 +38,7 @@ css.textContent = [
  "html.cp.cp-e-splices:not(.cp-splices) #h-deck" + X + ",html.cp.cp-e-splices:not(.cp-splices) #splices h1 .sc-tag" + X + "{display:none!important}",
  "html.cp.cp-e-ask:not(.cp-ask) #b-ans" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-src" + X + ",html.cp.cp-e-ask:not(.cp-ask) #b-ask-t .lo-stag" + X + "" + X + "{display:none!important}",
  /* the question ideas stay (they name no film and promise nothing): asking one with no Watch yet says what it needs, and never answers */
- ".cp-need{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;padding:10px 10px 10px 18px;border-radius:22px;background:var(--lo-float,#321112);color:#F3E3E0;box-shadow:0 26px 50px -14px rgba(0,0,0,.6);animation:cp-need .2s ease-out}",
+ ".cp-need{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;padding:10px 10px 10px 18px;border-radius:22px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;box-shadow:0 26px 50px -14px rgba(0,0,0,.6);animation:cp-need .2s ease-out}",
  ".cp-see.cp-dg{height:34px;padding:0 11px;font-size:12.5px;gap:6px}.cp-see.cp-dg2 svg{display:none}",
  ".cp-need>span{display:grid;gap:3px;min-width:0}html.cp.cp-e-ask:not(.cp-ask) #b-qs .b-qn{display:none!important}",
  ".cp-need b.cp-t{color:#F3E3E0}.cp-need small.cp-s{color:rgba(243,227,224,.66)}.cp-need .cp-see{flex:none;background:rgba(243,227,224,.14);color:#F3E3E0}",

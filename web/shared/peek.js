@@ -98,7 +98,7 @@ var CSS = [
 ".pk-ov.on{opacity:1}",
 ".pk-ov[hidden]{display:none}",
 ":root.lights .pk-ov{background:rgba(42,10,16,.3)}",
-".pk-card{width:min(420px,100%);box-sizing:border-box;padding:26px 24px 20px;border-radius:24px;background:var(--lo-float,#321112);color:#F3E3E0;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(243,227,224,.2);transform:translateY(10px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}",
+".pk-card{width:min(420px,100%);box-sizing:border-box;padding:26px 24px 20px;border-radius:24px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(243,227,224,.2);transform:translateY(10px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}",
 ".pk-ov.on .pk-card{transform:none}",
 ":root.lights .pk-card{background:#FFFDFB;color:#2A0A10;box-shadow:0 30px 60px -24px rgba(42,10,16,.45),inset 0 0 0 1px rgba(42,10,16,.1)}",
 ".pk-k{margin:0 0 12px;display:flex;align-items:center;gap:8px;font:700 11px/1 var(--display,\"Instrument Sans\"),system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FFB08E}",

@@ -86,7 +86,7 @@ css.textContent = [
  ".nt-say{margin:10px 0 0;min-height:0;font-size:13.5px;color:var(--pf-bad)}.nt-say:empty{display:none}",
  ".nt-foot{margin:18px 4px 0;text-align:center;font:400 12.5px/1.4 var(--mono,\"Courier Prime\",ui-monospace,monospace);color:var(--pf-mu)}",
  ".nt-ask{position:fixed;left:0;right:0;bottom:0;z-index:2147482000;display:flex;justify-content:center;padding:0 12px calc(12px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));pointer-events:none}",
- ".nt-askc{pointer-events:auto;width:min(420px,100%);padding:18px 18px 14px;border-radius:22px;background:var(--lo-float,#321112);color:#F3E3E0;box-shadow:0 24px 60px rgba(0,0,0,.5);font:400 15px/1.4 var(--body,\"Instrument Sans\",system-ui,sans-serif)}",
+ ".nt-askc{pointer-events:auto;width:min(420px,100%);padding:18px 18px 14px;border-radius:22px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;box-shadow:0 24px 60px rgba(0,0,0,.5);font:400 15px/1.4 var(--body,\"Instrument Sans\",system-ui,sans-serif)}",
  ":root.lights .nt-askc{background:#fff;color:#2A0A10;box-shadow:0 24px 60px rgba(42,10,16,.25)}",
  ".nt-askc b{display:block;font-weight:700;font-size:17px;line-height:1.25}.nt-askc small{display:block;margin-top:4px;font-size:14px;opacity:.78}",
  ".nt-askr{display:flex;gap:10px;margin-top:14px}",
