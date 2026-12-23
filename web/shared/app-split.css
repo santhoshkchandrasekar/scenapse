@@ -45,6 +45,10 @@ html.ap.apx.apx-w-splice #splices,html.ap.apx.apx-w-world #worlds-view,html.ap.a
 @keyframes apx-in{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
 html.ap.apx.apx-w-splice #splices .apx-back,html.ap.apx.apx-w-world #worlds-view .apx-back,html.ap.apx.apx-w-ask #b-stage .apx-back{display:flex;position:fixed;z-index:2147482001;border:0;align-items:center;font:600 15px "Instrument Sans",system-ui,sans-serif}
 html.ap.apx.lights .apx-back{background:#7A1422!important;color:#F7EDE9!important}
+/* the full World's View scrolls, so seats pinned to its box sat at the bottom of the first screen and rode up into the middle of the list: they stand after the last film now, at the foot */
+html.ap.apx.apx-w-world #worlds-view#worlds-view{display:flex!important;flex-direction:column!important;padding-bottom:0!important}
+html.ap.apx.apx-w-world #worlds-view>.sc-wrap{flex:none}
+html.ap.apx.apx-w-world #h-wvprop{display:block!important;position:relative!important;order:9;flex:none;inset:auto!important;margin-top:auto;height:var(--sh,150px)}
 html.ap.apx.apx-w-splice #house,html.ap.apx.apx-w-world #house,html.ap.apx.apx-w-ask #booth,html.ap.apx.apx-w-ask .apx-hero{overflow:visible!important}
 html.ap.apx.apx-w-splice #appbar,html.ap.apx.apx-w-world #appbar,html.ap.apx.apx-w-ask #appbar{visibility:hidden}
 html.ap.apx.apx-w-splice .sc-tabs,html.ap.apx.apx-w-world .sc-tabs,html.ap.apx.apx-w-ask .sc-tabs{visibility:hidden}

@@ -105,6 +105,27 @@ for(const [w,h,z] of [[412,892,100],[412,892,125],[360,640,100],[375,667,125]]){
  ok(!!k&&k.m<=k.lim,'phone '+w+'x'+h+(z!==100?' larger text':'')+': the Booth keeps its fixed screen and its blank cards end above the tab bar'+(k?' ('+k.m+' of '+k.lim+')':' (no fixed Booth)'));
  await c.close();
 }
+// seq 167: the Sample key beside CritAIque always shows its cross and stops before the projector, at his phone's
+// size with larger text (where it had lost the cross), a narrow phone and a wide one
+for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
+ const c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
+ await c.addInitScript(([t,z])=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-samples','{"ask":1}');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}));document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)});
+  if(z!==100){const add=()=>{const s=document.createElement('style');s.textContent='html{-webkit-text-size-adjust:'+z+'%!important;text-size-adjust:'+z+'%!important}';document.documentElement.appendChild(s)};if(document.documentElement)add();else new MutationObserver((m,o)=>{if(document.documentElement){o.disconnect();add()}}).observe(document,{childList:true})}},[web,z]);
+ const pg=await c.newPage();await pg.goto(B+'/house.html#booth');await pg.waitForTimeout(2800);
+ const k=await pg.evaluate(()=>{const k=document.querySelector('#b-ask-t .cp-hide');if(!k||!k.offsetParent)return null;const x=k.querySelector('svg').getBoundingClientRect();return {r:Math.round(k.getBoundingClientRect().right),x:x.width,lim:document.documentElement.clientWidth-76}});
+ ok(!!k&&k.x>=8,'phone '+w+'x'+h+(z!==100?' larger text':'')+': the Sample key beside CritAIque shows its cross');
+ ok(!!k&&k.r<=k.lim,'phone '+w+'x'+h+(z!==100?' larger text':'')+': the Sample key stops before the projector'+(k?' ('+k.r+' of '+k.lim+')':''));
+ await c.close();
+}
+// the blank Splice card wears velvet into ember (seq 167), not the plain card shade
+{const c=await ctx(1366,900,false,web);const pg=await open(c,'/house.html');const g=await pg.evaluate(()=>{const e=document.querySelector('.cp-spl .cp-spl-card');return e?getComputedStyle(e).backgroundImage:''});
+ ok(/gradient/.test(g)&&/66, 16, 27/.test(g),'the blank Splice card is velvet into ember');await c.close()}
+// seq 167: in the full World's View the seats stand at the foot, after the last film (they rode up into the middle of the list)
+{const c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true});
+ await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}));document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)})},web);
+ const pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(2800);await pg.locator('#h-wvl .h-wv-it').first().click();await pg.waitForTimeout(900);
+ const k=await pg.evaluate(()=>{const w=document.getElementById('worlds-view'),h=document.getElementById('h-wvprop'),l=document.getElementById('h-wvl');if(!document.documentElement.classList.contains('apx-w-world'))return null;const a=h.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1;w.scrollTo(0,99999);return {a,end:Math.round(h.getBoundingClientRect().bottom),vh:innerHeight}});
+ ok(!!k&&k.a,'full World\'s View: the seats start after the last film');ok(!!k&&Math.abs(k.end-k.vh)<=1,'full World\'s View: the seats end at the foot of the screen'+(k?' ('+k.end+' of '+k.vh+')':' (window did not open)'));await c.close()}
 // a real Watch: the Rack and the Booth leave the empty state (the Booth is the server's from then on)
 await J('/api/watches',{title:'Whiplash',service:'Netflix',duration_s:6400,media_s:0,wall_ms:Date.now()-400000},ext2);
 const wid=(await J('/api/watches/current',null,ext2)).current_watch.id;await J('/api/watches/'+wid+'/events',{kind:'end',wall_ms:Date.now()},ext2);

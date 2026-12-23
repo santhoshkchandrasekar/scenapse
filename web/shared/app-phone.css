@@ -475,6 +475,10 @@ html.ap .ap-nxl{position:static!important;grid-column:auto!important;margin:0 0 
    is small and the gap between the pairs is twice that, so the eye groups them (APP-37). */
 html.ap.ap .nx .nxh{height:44px!important;margin:0 0 2px!important}
 html.ap .ap-nxl{margin-top:14px!important}
+/* The label is a small heading of the same family as "What's next?" and Rack, in their colour, so it reads as one of
+   the set (APP-37). */
+html.ap.ap .ap-nxl{font:700 17px/20px "Bricolage Grotesque",system-ui,sans-serif!important;letter-spacing:-.02em;color:var(--a-fg,#F3E3E0)!important;opacity:1}
+:root.lights.ap.ap .ap-nxl{color:#7A1422!important;opacity:1}
 /* Left lines of the phone Room (APP-36): every container starts at 16, every row's first mark at 32 (the pill's light,
    the question, the label, the Rack and Your things marks), and the words beside a mark at 60 (the pill's words, the
    ticket's field, Rack, Your things). A cassette's own words stay on its label. */

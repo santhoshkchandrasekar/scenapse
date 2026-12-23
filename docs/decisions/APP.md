@@ -40,6 +40,7 @@ A drawer on desktop (tap your initial), a bottom sheet on phones: photo; name an
 - Replaces the "signed-in accounts get samples back" half of [APP-05](#app-05--samples-never-pose-as-yours-rule--2026-12-08--santhosh): a sample line stood above his Rack as if it were his ([APP-34](#app-34--the-line-above-the-rack-is-grounded-or-absent-taken--2026-12-22--santhosh)).
 - Seq 164, from his phone: a blank card always ends whole inside its part, at any text size (the Splice card's reel shrinks, then gives way; the Booth's blank cards follow its fitting steps). The question ideas under "Ask your Rack" stay ("I dont see any suggestions"): they name no film; asking one before a first Watch says "Needs your first Watch" and never answers. Each "See a sample" fills its own part in place, also on a device whose sample answers were removed.
 - Rejected: one placeholder card repeated in every part ("the placeholders are so bad. They look the same everywhere").
+- Seq 167: the blank Splice card wears velvet into ember (#42101B into #3B1611, the shade of [BRD-19](BRD.md)); Lights On, peach (#F4CDBC into #F7DDD0). "Can u give the splice place holder a better color? But something that the app already uses!"; his pick of three. The Sample key beside CritAIque always keeps its cross ("there is no cross near Sample for the CritAIque"): it tightens first and gives up its word, never the cross.
 
 ## The tabs
 
@@ -235,6 +236,7 @@ Asked whether a booked Splice is same room only, and whether to warn iPhone frie
 ### APP-37 · The suggestion cassettes carry one small label `TAKEN` · 2026-12-22 · Santhosh
 He asked for "a small label" on the row of cassettes that starts with Sinners, "short but impactful". It reads "Take one for a spin" above the shelf on phones and replaces "Or try these" on the laptop, so there is never a second label.
 - Replaces [APP-27](#app-27--the-three-small-cassettes-say-or-try-these-superseded-by-app-37--2026-12-22--santhosh): "Or try these" only made sense beside the big cassette on a laptop, and phones had no label at all.
+- Seq 167: the label is a small heading in the heading font, so it reads as one of the set ("Take one for a spin looks so different to any fonts in the page").
 
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
