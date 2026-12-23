@@ -1186,3 +1186,33 @@ html.ap.ap #you .ap-see{margin-block:-9px}
 html.ap:not(.lights):not(.ap-you) #you #c-gad .chp{background:var(--a-card,var(--a-surface2))!important}
 /* the Splice tab row runs to the screen's own edge: it stopped 32 px short, so the second tab looked cut square */
 html.ap #h-rack{width:calc(100% + 2*var(--ap-m,16px))!important;max-width:none!important}
+
+/* Windows keep the pages' gaps (APP-42): a heading sits 8 above its part, parts sit 8 apart, and a new group starts 24 down.
+   Ticket window */
+html.ap.ap .sw-h3{margin-bottom:8px!important}
+html.ap.ap .sw-h3+.sw-lede{margin-top:-2px!important}
+html.ap.ap .sw-lede{margin-bottom:8px!important}
+html.ap.ap .sw-h3+.sw-where2,html.ap.ap .sw-h3+.sw-opts,html.ap.ap .sw-h3+.sw-recap,html.ap.ap .sw-h3+.sw-note{margin-top:0!important}
+html.ap.ap .sw-where2{margin-bottom:8px!important}
+html.ap.ap .sw-opts{gap:8px!important}
+html.ap.ap .sw-k{margin:24px 0 8px!important}
+html.ap.ap .sw-lede+.sw-k{margin-top:0!important}
+html.ap.ap .sw-when .sw-k{margin-top:0!important}
+html.ap.ap .sw-nowp+.sw-when,html.ap.ap .sw-sp{margin-top:24px!important}
+html.ap.ap .sw-when{gap:24px!important}
+html.ap.ap .sw-mh{margin-bottom:8px!important}
+html.ap.ap .sw-seats{margin-bottom:0!important}
+html.ap.ap .sw-sp .sw-k+.sw-qr{margin-top:0!important}
+html.ap.ap .sw-recap{margin-bottom:0!important}
+html.ap.ap .sw-nh{margin-bottom:8px!important}
+/* WIRE up window */
+html.ap.ap .wst-h{margin-bottom:8px!important}
+html.ap.ap .wst-body>.wst-st:first-child{margin-top:0!important}
+html.ap.ap .wst-b,html.ap.ap .wst-l{margin-top:8px!important}
+/* Profile and Notifications */
+html.ap.ap .pf-h{margin:24px 0 8px!important}
+html.ap.ap .pf-body>.pf-row{margin-top:8px!important}
+html.ap.ap .pf-body>.pf-go,html.ap.ap .pf-out{margin-top:24px!important}
+html.ap.ap #pf-hx>.pf-go{margin-top:0!important}
+html.ap.ap .nt-h{margin:24px 0 8px!important}
+html.ap.ap .nt-foot{margin-top:24px!important}
