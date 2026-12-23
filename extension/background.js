@@ -183,12 +183,13 @@ var FIND = {
   netflix: "https://www.netflix.com/search?q=", prime: "https://www.primevideo.com/search/?phrase=", disney: "https://www.disneyplus.com/browse/search?q=",
   max: "https://play.max.com/search?q=", hulu: "https://www.hulu.com/search?q=", appletv: "https://tv.apple.com/search?term=",
   youtube: "https://www.youtube.com/results?search_query=", hotstar: "https://www.hotstar.com/in/explore?search_query=", mubi: "https://mubi.com/en/search/films?query=",
-  crunchyroll: "https://www.crunchyroll.com/search?q=", peacock: "https://www.peacocktv.com/watch/search?q=", paramount: "https://www.paramountplus.com/search/?q="
+  crunchyroll: "https://www.crunchyroll.com/search?q=", peacock: "https://www.peacocktv.com/watch/search?q=", paramount: "https://www.paramountplus.com/search/?q=",
+  googleplay: "https://play.google.com/store/search?c=movies&q="
 };
 // the service as the ticket names it ("Amazon Prime Video", "Disney Plus", "Apple TV Plus") to this list's id
 function siteOf(name) {
   var n = String(name || "").toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim(); if (!n) return "";
-  var keys = [["netflix", "netflix"], ["prime", "prime"], ["amazon", "prime"], ["disney", "disney"], ["hbo", "max"], ["max", "max"], ["hulu", "hulu"], ["apple", "appletv"], ["youtube", "youtube"],
+  var keys = [["netflix", "netflix"], ["prime", "prime"], ["amazon", "prime"], ["disney", "disney"], ["hbo", "max"], ["max", "max"], ["hulu", "hulu"], ["apple", "appletv"], ["youtube", "youtube"], ["google play", "googleplay"],
     ["hotstar", "hotstar"], ["mubi", "mubi"], ["crunchyroll", "crunchyroll"], ["peacock", "peacock"], ["paramount", "paramount"]];
   for (var i = 0; i < keys.length; i++) if ((" " + n + " ").indexOf(" " + keys[i][0] + " ") >= 0 || n.indexOf(keys[i][0]) === 0) return keys[i][1];
   return "";

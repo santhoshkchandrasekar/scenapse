@@ -71,6 +71,12 @@ Part of [APP-29](APP.md). Extension 0.3.25.
 - Rack and Streaming are the app's chips; each Watch and the site list sit on a quiet card ("have a good container, a subtle one").
 - "Phone not recording yet" is now "Phone not recording" so the pill never cuts it.
 
+### EXT-18 · "I want to watch" in the popup, booked on the website `TAKEN` · 2026-12-22 · Santhosh
+His words: "there should be a I want to watch option in the extension too right? which would redirect me to the website?" Extension 0.3.27.
+- The popup shows the Room's own ticket line (red stub, cream body; velvet in Lights On) between Ready to WIRE and the Rack. While a film is WIREd it steps away.
+- Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
+- Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
+
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
 Part of [BE-17](BE.md). Extension 0.3.26.
 - Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.

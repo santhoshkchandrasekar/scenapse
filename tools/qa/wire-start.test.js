@@ -22,10 +22,14 @@ await press(pg);let t=await body(pg);ok(/WIRE up/.test(t)&&/Sinners/.test(t),'th
 ok(!(await pg.evaluate(()=>{const w=document.querySelector('.ww');return w&&!w.hidden})),'the sample Watch window stays shut');
 await pg.waitForTimeout(2500);t=await body(pg);ok(/Extension Chrome on Windows/.test(t),'the extension is found, by name');
 ok(/No phone app/.test(t)&&/Get the app/.test(t)&&/WIRE up without my phone/.test(t)&&!/Waiting for the film/.test(t),'extension but no phone app: said before the film step');await shot(pg,'0-nophone');
-await pg.click('[data-a=nophone]');await pg.waitForTimeout(300);t=await body(pg);ok(/Without your phone/.test(t)&&/Waiting for the film/.test(t),'without the phone: the route carries on');await shot(pg,'0-without');
+await pg.click('[data-a=nophone]');await pg.waitForTimeout(300);t=await body(pg);ok(/Without your phone/.test(t)&&/Film not open yet/.test(t),'without the phone: the route carries on');await shot(pg,'0-without');
 await J('/api/signin',{who:'rt.s',password:'longenough',device:'phone',label:'Android phone'});await pg.waitForTimeout(2600);t=await body(pg);
 ok(/Phone Android phone/.test(t)&&!/Without your phone/.test(t),'the phone signs in: the row turns to found, by name');
-ok(/Waiting for the film/.test(t)&&/4 Follow the extension/.test(t),'no service on a plain cassette: it waits for the film');await shot(pg,'1-wait');
+ok(/Open it in Chrome on Windows, on/.test(t)&&/Netflix/.test(t)&&/YouTube/.test(t)&&/I will open it myself/.test(t)&&/4 Follow the extension/.test(t),'no service on a plain cassette: it asks where, with the Open choices');await shot(pg,'1-where');
+await pg.click('.wst-p:has-text("Netflix")');await pg.waitForTimeout(600);t=await body(pg);
+{const q=await J('/api/devices/ping',{},ext);ok(q.wire_start&&q.wire_start.open===true&&q.wire_start.service==='Netflix','one tap on a service: the extension is told to open it there');ok(/Opening Netflix/.test(t),'and the window says so');}
+await pg.evaluate(()=>ScenapseStart.close());await pg.waitForTimeout(300);await press(pg);await pg.waitForTimeout(2600);
+await pg.click('[data-a=self]');await pg.waitForTimeout(300);t=await body(pg);ok(/Waiting for the film/.test(t),'"I will open it myself" waits for the film');
 await pg.evaluate(()=>ScenapseStart.close());await pg.waitForTimeout(300);ok((await J('/api/wire/start',null,web)).start===null,'closing the window takes the press back');
 // with a service: the two keys
 await pg.evaluate(()=>ScenapseStart.open({title:'Sinners',how:'splice',service:'Netflix'}));await pg.waitForTimeout(2600);t=await body(pg);

@@ -167,6 +167,13 @@ async function rack() {
   }).join("");
   $("rack").querySelectorAll(".sp").forEach(function (b) { b.onclick = function () { openDetail(+b.dataset.id); }; });
 }
+// I want to watch: the film is found and booked on the website; the popup only carries the name across (EXT-18)
+$("want").onsubmit = function (e) {
+  e.preventDefault();
+  var q = $("wantQ").value.trim().slice(0, 80);
+  bg("openSite", { path: "/room.html#want" + (q ? "=" + encodeURIComponent(q).replace(/[^\w\-.%]/g, function (c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); }) : "") });
+  window.close();
+};
 $("rackAll").onclick = function () { bg("openSite", { path: "/room.html#rack" }); window.close(); };
 
 // ---------- one Watch: what it recorded so far, or in full. Facts in the viewer's own terms, no score ----------
