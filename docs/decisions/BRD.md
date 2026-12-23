@@ -73,7 +73,7 @@ His words: "Can you make all the containers use the Velvet into amber itself? Ju
 - A film's own surface is never ember: "the splices should not have the Velvet color for the films... only the placeholder should have velvet into amber... the samples and new splices should have the color themes from posters like how they were". The Splice deck sets `--a-card` to its film colour (`web/house.html`).
 - Chips inside an ember card sit one step lighter (#4C1A20), never a darker well. Bars, sheets, popovers and switches keep #321112 and #260B0C.
 - Rejected on the way: painting by broad selector (it caught the open Splice, chips and transparent wrappers).
-- Round one: Room, House, Booth. The pages outside them follow in a second round.
+- Round one (seq 170): Room, House, Booth. Round two (seq 172): the Cassette page's card and its tiles ("I hope you change the color everywhere - like everywhere!"), through `--card-bg`, set only in Lights Off. Sheets, windows, bars and the extension are not cards and wait for his word.
 - Test: `tools/qa/clean-pages.test.js`.
 
 ## Type

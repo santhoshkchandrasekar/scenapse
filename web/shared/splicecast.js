@@ -17,7 +17,7 @@ var CSS = [
 ".scx-s{margin:0;max-width:44ch;font:400 15px/1.45 var(--body);color:var(--mut);text-wrap:pretty}",
 ".scx-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}",
 ".scx-deck>.scx-card:last-child:nth-child(odd){grid-column:1/-1}",
-".scx-card{position:relative;display:grid;gap:12px;align-content:start;padding:16px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s}",
+".scx-card{position:relative;display:grid;gap:12px;align-content:start;padding:16px;border-radius:16px;background:var(--card-bg,var(--card));box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s}",
 ".scx-card.rec{transform:scale(1.02);box-shadow:inset 0 0 0 2px var(--un),0 16px 36px -16px rgba(0,0,0,.6)}",
 ".scx-card.done{opacity:.72}",
 ".scx-ct{display:flex;align-items:center;gap:8px;min-width:0;font:400 13px/1.2 var(--body);color:var(--mut)}",

@@ -144,6 +144,11 @@ for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
  pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(3600);
  const r=await pg.evaluate(()=>{const e=document.getElementById('h-rack');return e?Math.round(e.getBoundingClientRect().right):0});
  ok(r>=384,'phone: the Splice tab row reaches the screen edge ('+r+' of 384)');await c.close()}
+// seq 172 (BRD-22, round two): the Cassette page's card wears velvet into ember in Lights Off and stays plain in Lights On
+{for(const on of [0,1]){const c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(([t,on])=>{sessionStorage.setItem('scenapse-web-token',t);if(on)localStorage.setItem('scenapse-lights','1')},[web,on]);
+ const pg=await c.newPage();await pg.goto(B+'/cassette.html');await pg.waitForTimeout(3600);
+ const g=await pg.evaluate(()=>{const e=document.getElementById('card');return e?getComputedStyle(e).backgroundImage:'missing'});
+ ok(on?!/66, 16, 27/.test(g)&&g!=='missing':/66, 16, 27/.test(g),on?'Lights On: the Cassette page card stays plain':'Lights Off: the Cassette page card wears velvet into ember');await c.close()}}
 // a real Watch: the Rack and the Booth leave the empty state (the Booth is the server's from then on)
 await J('/api/watches',{title:'Whiplash',service:'Netflix',duration_s:6400,media_s:0,wall_ms:Date.now()-400000},ext2);
 const wid=(await J('/api/watches/current',null,ext2)).current_watch.id;await J('/api/watches/'+wid+'/events',{kind:'end',wall_ms:Date.now()},ext2);
