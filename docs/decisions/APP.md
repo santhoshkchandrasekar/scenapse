@@ -26,10 +26,19 @@ His name for the tourist mode: a read-only tour of Room, House and Booth with no
 
 ### APP-05 · Samples never pose as yours `RULE` · 2026-12-08 · Santhosh
 A signed-in viewer never sees samples as their own, and samples never name a real person (the sample gadget is "Your laptop"). "I don't want users to see empty places in the app": signed-in accounts get samples back, each with a Sample mark, each leaving once their own data fills that spot (Rack: one sample cassette; House: three sample Splices; Booth: every sample). The signed-out preview shows no "Sample" word. Sample numbers agree across pages.
+- Replaced in part by [APP-38](#app-38--a-signed-in-viewers-pages-open-clean-a-sample-shows-only-when-asked-for-taken--2026-12-22--santhosh) (2026-12-22): the samples no longer stand in a signed-in viewer's pages by default. Still the rule: a sample never poses as yours and always carries its Sample mark.
 - Superseded: empty pages for signed-in viewers.
 
 ### APP-06 · Profile `TAKEN` · 2026-12-08
 A drawer on desktop (tap your initial), a bottom sheet on phones: photo; name and ViewerName (free to change in the first 30 minutes, then once per 30 days); email change (link to the new address, notice to the old); sign-ins with per-device sign out; taste and where you watch; REelVIEW alerts; account links; "Open Scenapse on the web" (apps only); Sign out. "Send it to my laptop" emails the extension link (3 per hour).
+
+### APP-38 · A signed-in viewer's pages open clean; a sample shows only when asked for `TAKEN` · 2026-12-22 · Santhosh
+"I want the user to have a completely clean page on opening. Only real grounded one should appear." A toggle in the i, "Show samples", brings the samples back; "if not clicked it's empty with a placeholder". World's View "is common and doesn't depend on user's data so it's okay".
+- One switch per part, kept on the device: Rack, Splices, CritAIque (with saved CritAIsism), Mixtapes, Before you watch. "See a sample" on the empty place, "Show samples" in that part's i, and a shown sample carries its Sample mark with "Hide sample" (phones: a "Sample" key with a cross).
+- Each empty part is its own object, blank, and says what fills it: the Rack an empty shelf of cassette slots, Splices the Splice card with 0 Syncs and empty seats, CritAIque unwritten saved-answer cards, Mixtapes the app's own tape with a blank label ("Needs two Watches"), Before you watch a poster with a pencil reel ("Needs three Watches"). The two numbers are the server's own.
+- A part is in this state only while a sample would otherwise stand there; a viewer's own cassette, Splice or first Watch takes it out for good. World's View stays for everyone, marked Sample. "Seen before: 8 films" is gone for a signed-in viewer. Signed out, every page is the sample as before (`web/shared/clean.js`).
+- Replaces the "signed-in accounts get samples back" half of [APP-05](#app-05--samples-never-pose-as-yours-rule--2026-12-08--santhosh): a sample line stood above his Rack as if it were his ([APP-34](#app-34--the-line-above-the-rack-is-grounded-or-absent-taken--2026-12-22--santhosh)).
+- Rejected: one placeholder card repeated in every part ("the placeholders are so bad. They look the same everywhere").
 
 ## The tabs
 
@@ -73,6 +82,14 @@ His words: "shouldn't it go back when a opened window is there, and in other cas
 - The Cassette page has no Ready to WIRE bar and keeps its three dots at the foot.
 - Rejected: the three rows inside the Ready to WIRE panel (no new key, but lights and the account hide behind a chevron that reads as gadgets only); shrinking or removing the bar's words.
 - Test: `tools/qa/app-avatar.test.js`.
+
+### APP-39 · Each page has a line that rides the phone tab bar and travels with the lit pill `TAKEN` · 2026-12-22 · Santhosh
+His lines: Room "Your Space and Films", House "Couch and Cinema", Booth "Review your REelVIEWs". "How about we show this above the bottom tab", and "I want the lines and the pill to move along with the tab highlighter. And when moving to the edges the lines pills should fill the edges and stop there."
+- A small tab in the bar's own colour rises above the bar: flush with the bar's left edge in the Room, centred in the House, flush right in the Booth. It slides with the white pill when the tab changes, and the pill glides too ("actual move to the tabs and not teleport"); the new tab's word arrives with the pill.
+- "It should be buttery smooth": movement is transform only and starts in the same frame as the tab change (`web/shared/tabline.js`).
+- The tab bar sits lower ("push the tab little down, there is space"): 4 px above the safe area, was 12. The line fades once the page scrolls and returns at the top.
+- Phones only for now; a laptop version was drawn once and not decided.
+- Rejected: the line above each page's first heading; a line that stays at one side without moving ("not in the middle when they are in the room and booth"); the line written inside the lit pill ("this is not what I meant").
 
 ## Room
 
