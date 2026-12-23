@@ -21,6 +21,10 @@ html{-webkit-tap-highlight-color:transparent}:focus:not(:focus-visible){outline:
   --lo-raise:#260B0C;--lo-raise-ring:transparent;--lo-float:#321112;--lo-float-ring:transparent;
   /* CritAIque surface in Lights Off: velvet sweeping into ember, the brand meeting the AI colour; lifted above cards, no ring (BRD-19) */
   --lo-crit:linear-gradient(135deg,#42101B 0%,#3B1611 100%);--lo-crit-solid:#3F1317;
+  /* Every card and container in Lights Off wears that sweep (BRD-22, replaces the flat card of BRD-20). These two hold a
+     colour and an image, so they go only where a whole background is set. Lights On: the plain surface. A film's own
+     card (the open Splice, a poster's card) never uses them. */
+  --lo-card-bg:var(--lo-crit-solid) var(--lo-crit);--a-card:var(--lo-crit-solid) var(--lo-crit);
   --accent:#E0485A;--btn:#C8283E;--btn-fg:#F3E3E0;
   --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;
   --mono:"Space Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;--wordmark:Urbanist,system-ui,sans-serif;
@@ -279,3 +283,8 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){.sc-end,.sc-scrim{transition:none}}
 @keyframes sc-live{50%{opacity:.35}}
+
+/* Lights On keeps its plain card surfaces (BRD-22 is Lights Off only) */
+:root.lights{--lo-card-bg:var(--lo-raise);--a-card:var(--a-surface)}
+/* a chip inside an ember card sits one step lighter, never a darker well */
+:root:not(.lights) .pstrip{--a-surface2:#4C1A20}

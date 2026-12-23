@@ -12,7 +12,7 @@ if (!LV || !LV.signed || !LV.api || !LV.ready || (W.ScenapsePeek && W.ScenapsePe
 var S = { items: [], fresh: 0, skew: 0, open: false }, ROW = null, BOX = null, last = null;
 
 var CSS =
- ".hb-row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:18px;background:var(--lo-raise,#260B0C);color:var(--a-fg,#F3E3E0);font-family:'Instrument Sans',system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+ ".hb-row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:18px;background:var(--lo-card-bg,var(--lo-raise,#260B0C));color:var(--a-fg,#F3E3E0);font-family:'Instrument Sans',system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
  ":root.lights .hb-row{background:#FFFFFF;color:#2A0A10}" +
  ".hb-row:focus-visible,div.hb :focus-visible{outline:2px solid #FFB08E;outline-offset:2px}" +
  ".hb-t em{display:block;margin-top:3px;font:600 12px/1.2 \"Instrument Sans\",sans-serif;font-style:normal;color:#FFB08E}:root.lights .hb-t em{color:#8A1E2B}" +

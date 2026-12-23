@@ -40,7 +40,7 @@ css.textContent = [
  "html.lo-signed:not(.lo-hasspl) #splices#splices h1 .sc-tag,html.lo-signed #b-ask-t#b-ask-t .lo-stag,html.lo-signed #b-mx-t#b-mx-t .lo-stag,html.lo-signed #b-call-t#b-call-t .lo-stag,html.lo-signed #crow#crow .crit .ct .sc-tag,html.lo-signed .ap-crit .ap-tag.ap-tag.ap-tag,html.lo-signed .sc-tag.sc-tag.sc-smp.sc-smp{display:inline-flex!important}",
  /* the Rack with only its sample: the cassette keeps its own height and a dashed slot below says where theirs will land */
  "html.lo-signed #rack{align-content:start}",
- ".lo-slot{display:flex;align-items:center;gap:20px;min-height:64px;padding:12px 20px 12px 30px;border-radius:6px;background:var(--lo-raise,#260B0C);color:#C9B3AF;font:500 15px/1.4 var(--f-body,var(--body,inherit));text-align:left}",
+ ".lo-slot{display:flex;align-items:center;gap:20px;min-height:64px;padding:12px 20px 12px 30px;border-radius:6px;background:var(--lo-card-bg,var(--lo-raise,#260B0C));color:#C9B3AF;font:500 15px/1.4 var(--f-body,var(--body,inherit));text-align:left}",
  "@media (max-width:840px){.lo-slot{gap:12px;padding:12px 14px 12px 20px}}",
  ".lo-smp{font-weight:650;color:#FFB08E}",
  /* wide screens: the Rack stands beside the cassette preview, so the slot fills the column with the three steps to a first cassette */
@@ -59,7 +59,7 @@ css.textContent = [
  ":root.lights .lo-slot{background:#FFFFFF;color:#6E4A43}",
  ".lo-slot svg{width:22px;height:22px;flex:none}",
  ".lo-slot>span:first-child{display:grid;place-items:center;width:40px;flex:none}",
- ".lo-empty{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 0 8px;padding:20px 22px;border-radius:20px;background:var(--lo-raise,#260B0C);box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0;text-align:left}",
+ ".lo-empty{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 0 8px;padding:20px 22px;border-radius:20px;background:var(--lo-card-bg,var(--lo-raise,#260B0C));box-shadow:inset 0 0 0 1px rgba(243,227,224,.14);color:#F3E3E0;text-align:left}",
  ":root.lights .lo-empty{background:#FFF9F5;box-shadow:inset 0 0 0 1px rgba(122,20,34,.16);color:#2A0A10}",
  ".lo-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(243,227,224,.1)}",
  ":root.lights .lo-ic{background:rgba(122,20,34,.08)}",

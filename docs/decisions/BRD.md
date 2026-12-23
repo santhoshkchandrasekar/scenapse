@@ -66,6 +66,16 @@ His words: the dark of the background is "colliding" with darker cards, "inside 
 - The Unspoken and Spoken pair on the cassette page became two tiles with a gap, so the line between them is gone (BRD-18, both modes).
 - Left as they are: drawn objects in film colours (cassette shells, the deck, the House seats), scrims over posters, controls with outlines.
 
+### BRD-22 · Cards and containers in Lights Off wear velvet into ember `TAKEN` · 2026-12-23 · Santhosh
+His words: "Can you make all the containers use the Velvet into amber itself? Just for lights off." After the mockup: "I like the Velvet into amber", "Do it".
+- A card or container in Lights Off is the sweep of [BRD-19](#brd-19--critaiques-booth-surface-velvet-into-ember-taken--2026-12-20--santhosh) (#42101B into #3B1611) over #3F1317. Replaces the flat #260B0C card of BRD-20; that colour stays the fallback and the colour of small controls.
+- Tokens `--a-card` and `--lo-card-bg` (`web/shared/scenapse.css`) hold a colour and an image, so they are used only where a whole `background` is set. Lights On: the plain surface, nothing changes.
+- A film's own surface is never ember: "the splices should not have the Velvet color for the films... only the placeholder should have velvet into amber... the samples and new splices should have the color themes from posters like how they were". The Splice deck sets `--a-card` to its film colour (`web/house.html`).
+- Chips inside an ember card sit one step lighter (#4C1A20), never a darker well. Bars, sheets, popovers and switches keep #321112 and #260B0C.
+- Rejected on the way: painting by broad selector (it caught the open Splice, chips and transparent wrappers).
+- Round one: Room, House, Booth. The pages outside them follow in a second round.
+- Test: `tools/qa/clean-pages.test.js`.
+
 ## Type
 
 ### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh
