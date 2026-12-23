@@ -6,7 +6,8 @@
        sign-up, saved back to the server when changed), and the Rack's one sample cassette marked Sample;
      - House and Booth: the samples stay, each marked Sample, until the viewer's own fills that place (a real
        Splice; a real Watch for the CritAIque box, which shared/live-booth.js then takes over).
-   Nothing is left empty (Santhosh, Dec 8). A missing gadget is the Ready to WIRE strip's to say (shared/live-setup.js,
+   Since Dec 22 the samples step aside until asked for: shared/clean.js hides each one behind its own empty object
+   and a "See a sample" key (APP-38). This file still marks and words every sample. A missing gadget is the Ready to WIRE strip's to say (shared/live-setup.js,
    shared/app-phone.js), with "Send it to my laptop" there. What's next and World's View stay as they are.
    ScenapseOwn = { rackEmpty(el), sendLaptop(button, say), me(), paint() } */
 (function (W) {

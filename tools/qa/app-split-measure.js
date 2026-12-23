@@ -296,7 +296,10 @@
     // the card around the ask is gone on phones, so nothing of it may paint: its light showed as a square behind the bar's round corner
     { var ob = $("#b-obj"), bf = ob && getComputedStyle(ob, "::before"); if (bf && bf.content !== "none" && bf.display !== "none" && (bf.backgroundImage !== "none" || bf.backgroundColor !== "rgba(0, 0, 0, 0)")) out.push("the ask card paints a light behind the ask box (a square shows at its round corner)"); }
     if (tabs.length === 2 && cnt && shown(cnt) && hit(R(cnt), R($(".apx-tabs")), 0.5)) out.push("the count runs into the switch");
-    if (cnt && !D.documentElement.classList.contains("apx-t2")) need(out, "count", cnt);
+    // a shown sample carries its "Sample" key where the count stands (APP-38); a viewer's own tapes keep the count
+    var smp = $(".apx-th .cp-hide");
+    if (smp && shown(smp)) { if (hit(R(smp), R($(".apx-tabs")), 0.5)) out.push("the Sample key runs into the switch"); }
+    else if (cnt && !D.documentElement.classList.contains("apx-t2")) need(out, "count", cnt);
     var lit = tabs.filter(function (t) { return t.getAttribute("aria-pressed") === "true"; })[0];
     if (!lit) out.push("no switch part is lit"); else if (cs(lit).backgroundColor !== "rgb(122, 20, 34)") out.push("the lit switch part is " + cs(lit).backgroundColor + ", not velvet");
     if (sv && shown(sv) && th && R(th).top < R(sv).bottom - 1) out.push("the switch row overlaps Saved by " + px(R(sv).bottom - R(th).top) + " px");

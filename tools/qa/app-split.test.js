@@ -30,7 +30,8 @@ const tag=c=>`${c.w}x${c.h}${c.lights?'-on':''}${c.zoom!==100?'-t'+c.zoom:''}`;
 const run=async cfg=>{const id=tag(cfg),fails=[],note=[];const add=(where,list)=>list.forEach(x=>fails.push(where+': '+x));
  const c=await b.newContext({viewport:{width:cfg.w,height:cfg.h},hasTouch:true,isMobile:true,deviceScaleFactor:1});
  if(fake)await c.addInitScript(fake);
- await c.addInitScript(([l,z,seen,web])=>{try{localStorage.setItem('scenapse-seen',seen);if(l)localStorage.setItem('scenapse-lights','1');if(web)localStorage.setItem('scenapse-split','1')}catch(e){}
+ // the samples are switched on (APP-38 hides them for a signed-in viewer): this suite measures the full House and Booth
+ await c.addInitScript(([l,z,seen,web])=>{try{localStorage.setItem('scenapse-seen',seen);localStorage.setItem('scenapse-samples','{"rack":1,"splices":1,"ask":1,"mix":1,"call":1}');if(l)localStorage.setItem('scenapse-lights','1');if(web)localStorage.setItem('scenapse-split','1')}catch(e){}
    if(z!==100){const add=()=>{const s=document.createElement('style');s.textContent='html{-webkit-text-size-adjust:'+z+'%!important;text-size-adjust:'+z+'%!important}';document.documentElement.appendChild(s)};
     if(document.documentElement)add();else new MutationObserver((m,o)=>{if(document.documentElement){o.disconnect();add()}}).observe(document,{childList:true})}},[cfg.lights,cfg.zoom,SEEN,PLAT==='web']);
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>{if(!/Transition was aborted|ViewTransition/.test(e.message))errs.push(e.message.slice(0,120))});

@@ -203,7 +203,7 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 .sc-more,.sc-scrim,.sc-lseg,.sc-wl{display:none}
 .sc-who{display:contents}
 @media (max-width:640px){
-  :root{--tabh:50px;--tabb:calc(12px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));--tabclear:calc(var(--tabh) + var(--tabb) + 14px)}
+  :root{--tabh:50px;--tabb:calc(4px + var(--sai-bottom,env(safe-area-inset-bottom,0px)));--tabclear:calc(var(--tabh) + var(--tabb) + 14px)}
   .sc-bar,:root.lights .sc-bar{position:absolute;display:flex;justify-content:center;align-items:center;padding:0 16px;background:none;box-shadow:none;--wm-a:#F3E3E0;--wm-b:#FFB08E}
   :root.lights .sc-bar{--wm-a:#7A1422;--wm-b:#B5481F}
   :root{--tabfade:#130102}:root.lights{--tabfade:#F0D6CA}
