@@ -89,6 +89,17 @@
     sc.addEventListener("click",function(){set(false)});
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     bar.appendChild(sc);bar.appendChild(w);
+    /* the three dots leave the tab line (APP-35): with this bar up, the key is the viewer's own avatar at its end,
+       and the same sheet drops from it. The letter follows the one live-own writes into the sheet */
+    /* a status too long for the bar beside the avatar is never cut: the three small gadget icons step aside for it */
+    var fit=function(){if(w.classList.contains("on"))return;w.classList.remove("ap-tight");if(title.clientWidth&&title.scrollWidth>title.clientWidth+1)w.classList.add("ap-tight")};
+    new MutationObserver(fit).observe(title,{childList:true,characterData:true,subtree:true});
+    if(window.ResizeObserver)new ResizeObserver(fit).observe(w);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(fit);fit();
+    var more=bar.querySelector(".sc-more"),me=bar.querySelector(".sc-me");
+    if(more&&me&&!more.querySelector(".sc-mav")){var av=D.createElement("i");av.className="sc-mav";av.setAttribute("aria-hidden","true");more.appendChild(av);
+      var letter=function(){var t=(me.textContent||"").trim().slice(0,2);if(av.textContent!==t)av.textContent=t};letter();
+      new MutationObserver(letter).observe(me,{childList:true,characterData:true,subtree:true});
+      more.setAttribute("aria-label","You and the house lights");D.documentElement.classList.add("ap-av")}
   }
   /* Splice tabs: scroll the open one flush to a panel edge and tell the panel which corner it owns */
   function tabs(){

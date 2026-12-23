@@ -63,6 +63,17 @@ His words: "shouldn't it go back when a opened window is there, and in other cas
 - The Cassette page answers too: Back takes the way back that page shows.
 - The screens answer through `window.ScenapseBack` (shared/tabs.js, cassette.html) and the Android app asks it before leaving. The Android half needs a new app build; screens that do not answer keep the old behaviour.
 
+### APP-35 · The three dots leave the tab line; the viewer's avatar is the key `TAKEN` · 2026-12-22 · Santhosh
+"I dont quite like that the 3 dots are part of the tab line, need to move elsewhere." On phones (the apps and a phone browser) the key that opens House lights, Signed in and Open Scenapse on the web is the viewer's avatar at the top right, beside Ready to WIRE, on Room, House and Booth. The tab bar holds the three tabs only and takes the full width.
+- The tab bar is solid in both lights ("make it solid"): #321112 in Lights Off, velvet in Lights On, no blur. The page showed faintly through it.
+- The avatar is a bare velvet disc (#7A1422) with the viewer's letter, the same in both lights, the same height as the Ready to WIRE bar, with nothing round it ("no need to have that whitish thick border", "why is there a thick border in the lights off?", "the diameter of the avatar should be the same as the pill").
+- The Room's pendant hangs from the middle of the avatar ("make the lamp hang right in the middle of the avatar").
+- The words in Ready to WIRE are never cut and the three gadget icons stay ("I dont like that words are getting hidden", "im sure you can put icons in that space"): beside the avatar the icons sit closer and a touch smaller. Only a status too long even then sends the icons away. Phones 370 px wide and under never showed the icons.
+- The same sheet as before drops from the avatar. It scrolls away with the Room's head, as Ready to WIRE does; the Room keeps the lamp and Your things within reach.
+- The Cassette page has no Ready to WIRE bar and keeps its three dots at the foot.
+- Rejected: the three rows inside the Ready to WIRE panel (no new key, but lights and the account hide behind a chevron that reads as gadgets only); shrinking or removing the bar's words.
+- Test: `tools/qa/app-avatar.test.js`.
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh
