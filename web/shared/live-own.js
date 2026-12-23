@@ -68,7 +68,7 @@ css.textContent = [
  ".lo-tx b{font:600 17px/1.25 var(--f-display,var(--display,inherit))}",
  ".lo-tx span{font:400 14px/1.45 var(--f-body,var(--body,inherit));opacity:.78}",
  ".rk-empty{width:100%}",
- ".lo-toast{position:fixed;left:50%;bottom:calc(var(--sai-bottom,env(safe-area-inset-bottom,0px)) + 96px);z-index:70;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--lo-float,#321112);color:#F3E3E0;font:500 14px/1.4 var(--f-body,var(--body,inherit));box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 12px 32px rgba(0,0,0,.45)}",
+ ".lo-toast{position:fixed;left:50%;bottom:calc(var(--sai-bottom,env(safe-area-inset-bottom,0px)) + 96px);z-index:70;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;font:500 14px/1.4 var(--f-body,var(--body,inherit));box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 12px 32px rgba(0,0,0,.45)}",
  ":root.lights .lo-toast{background:#FBF2EE;color:#2A0E14;box-shadow:0 12px 32px rgba(90,15,26,.18)}",
  ".sc-me.lo-ph{background-size:cover;background-position:center;color:transparent}",
  /* phones: the gadget tiles say Add for the phone and the extension (they are added, not paired) */
