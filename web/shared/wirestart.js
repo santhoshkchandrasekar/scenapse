@@ -19,7 +19,7 @@ var CSS = ".wst{position:fixed;inset:0;z-index:1500;display:grid;place-items:cen
  "html.lights .wst{--wst-g:#FAF1EB;--wst-c:#FFFFFF;--wst-t:#F1E2DA;--wst-fg:#2A0A10;--wst-mut:#6E4A43;--wst-ac:#B5481F;--wst-wash:rgba(255,176,142,.6)}" +
  ".wst[hidden]{display:none}.wst-sc{position:absolute;inset:0;background:rgba(10,2,4,.62)}" +
  ".wst-card{position:relative;width:min(420px,100%);max-height:100%;overflow:auto;border-radius:24px;padding:22px 20px 20px;background:radial-gradient(130% 150px at 50% 0,var(--wst-wash),transparent 72%),var(--wst-g)}" +
- ".wst-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:var(--wst-c);color:var(--wst-fg);font:500 20px/1 system-ui;cursor:pointer}" +
+ ".wst-x{position:absolute;top:16px;right:20px;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:var(--wst-c);color:var(--wst-fg);cursor:pointer;display:grid;place-items:center}.wst-x svg{display:block;width:16px;height:16px}" +
  ".wst-k{font:700 12px/1 'Instrument Sans',system-ui,sans-serif;color:var(--wst-ac);margin:0 0 6px}.wst-k i{font-style:normal;color:var(--wst-fg)}" +
  ".wst-h{font:700 30px/1.05 var(--f-display,'Bagnard Sans','Instrument Sans',system-ui,sans-serif);margin:0 48px 14px 0;overflow-wrap:anywhere;color:var(--ws-fg);letter-spacing:0}" +
  ".wst-st{display:flex;align-items:center;gap:12px;background:var(--wst-c);border-radius:16px;padding:12px 14px;margin-top:8px;min-height:60px}" +
@@ -43,20 +43,23 @@ function mk() {
  if (el) return;
  var st = D.createElement("style"); st.textContent = CSS; D.head.appendChild(st);
  el = D.createElement("div"); el.className = "wst"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "WIRE up");
- el.innerHTML = '<div class="wst-sc"></div><div class="wst-card"><button type="button" class="wst-x" aria-label="Close">\u00d7</button><p class="wst-k">WIRE <i>up</i></p><h2 class="wst-h"></h2><div class="wst-body" aria-live="polite"></div></div>';
+ el.innerHTML = '<div class="wst-sc"></div><div class="wst-card"><button type="button" class="wst-x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><p class="wst-k">WIRE <i>up</i></p><h2 class="wst-h"></h2><div class="wst-body" aria-live="polite"></div></div>';
  D.body.appendChild(el);
  el.querySelector(".wst-sc").addEventListener("click", function () { close(); });
  el.querySelector(".wst-x").addEventListener("click", function () { close(); });
  el.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); close(); } });
  el.querySelector(".wst-body").addEventListener("click", act);
 }
+/* a service as a viewer would say it: the film list's "HBO Max Amazon Channel" is HBO Max inside Prime Video (the extension opens Prime Video for it) */
+function plain(n) { n = String(n || ""); var m = /^(.+?) (Amazon|Apple TV|Roku Premium) Channel$/i.exec(n); return m ? m[1] + " on " + (/amazon/i.test(m[2]) ? "Prime Video" : /apple/i.test(m[2]) ? "Apple TV" : "Roku") : n; }
 function row(cls, disc, b, small) { return '<div class="wst-st ' + cls + '"><div class="wst-d ' + (disc === "ok" ? "ok" : disc === "no" ? "no" : disc === "sp" ? "sp" : "") + '">' + (disc === "ok" ? "\u2713" : disc === "no" ? "!" : disc === "sp" ? "" : disc) + "</div><div><b>" + b + "</b>" + (small ? "<small>" + small + "</small>" : "") + "</div></div>"; }
 var TV = '<button type="button" class="wst-l" data-a="tv">Watching on a TV or in a cinema?</button>';
 
 function draw() {
  if (!S || !el) return;
  var v = S.v || {}, x = v.extension || {}, film = v.film, st = v.start || {}, app = inApp(), t = esc(S.title), h = "", keys = "";
- var found = !!x.found || (!app && extHere && !S.v), dev = esc(x.label || (app ? "your laptop" : "this browser")), svc = esc(S.service || "");
+ var last = app ? "3" : "4";     /* set before any row is drawn: the "looking" rows printed "undefined" in the disc */
+ var found = !!x.found || (!app && extHere && !S.v), dev = esc(x.label || (app ? "your laptop" : "this browser")), svc = esc(plain(S.service));
  if (S.view === "tv") {
   el.querySelector(".wst-body").innerHTML = row("", "1", "Open Scenapse on your phone", "") + row("", "2", "Ready to WIRE, then This phone", "Press Open") + row("", "3", "Start as the film starts", "Then pocket the phone") +
    (S.theatre ? "" : '<button type="button" class="wst-b gh" data-a="back">Back</button>');
@@ -78,7 +81,7 @@ function draw() {
  h = row("", "ok", "Extension", dev);
  /* 2 the phone, on the website only (in the app the phone is the one asking). A viewer with the extension and no app
     hears it here, before the film, not at "Pocket your phone, tap it twice" */
- var ph = v.phone, last = app ? "3" : "4";
+ var ph = v.phone;
  if (!app && ph) {
   if (!ph.found && !S.nophone) {
    h += row("now", "no", "No phone app", "Your phone records your side of the Watch") + row("dim", "3", "Film", "") + row("dim", "4", "Follow the extension", "");
@@ -104,7 +107,7 @@ function draw() {
   /* no service known (a suggestion cassette, or "At home, another way"): ask where, and the answer opens it. His words,
      Dec 22 2026: "shouldn't it give me the option to click open it on chrome..?" */
   h += row("now", "sp", "Film not open yet", app ? "On your laptop" : "Looking through your tabs") + row("dim", last, "Follow the extension", "It takes over on the film");
-  keys = '<p class="wst-q">Open it in ' + dev + ", on</p>" + '<div class="wst-ps">' + (S.places || []).map(function (n, i) { return '<button type="button" class="wst-p" data-a="place" data-i="' + i + '">' + esc(n) + "</button>"; }).join("") + "</div>" +
+  keys = '<p class="wst-q">Open it in ' + dev + ", on</p>" + '<div class="wst-ps">' + (S.places || []).map(function (n, i) { return '<button type="button" class="wst-p" data-a="place" data-i="' + i + '">' + esc(plain(n)) + "</button>"; }).join("") + "</div>" +
    '<button type="button" class="wst-b gh" data-a="self">I will open it myself</button>';
  } else if (S.self || !svc) {
   h += row("now", "sp", "Waiting for the film", "Open " + t + " in " + dev) + row("dim", last, "Follow the extension", "It takes over on the film");
@@ -156,12 +159,17 @@ function places() {
 function press() {
  api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null }).then(function (v) { take(v); say("ext-start"); try { ((W.top || W).scenapseWired || W.scenapseWired || function () {})(); } catch (e) {} }, function () { draw(); });
 }
+function fit() {
+ if (!el) return; var vv = W.visualViewport, w = vv && vv.width, full = D.documentElement.clientWidth;
+ if (w && full - w > 1) { el.style.right = "auto"; el.style.width = Math.round(w) + "px"; } else { el.style.right = ""; el.style.width = ""; }
+}
+W.addEventListener("resize", fit); if (W.visualViewport) W.visualViewport.addEventListener("resize", fit);
 function open(o) {
  var L = LV(); if (!L || !L.signed || !o || !o.title) return false;
  if (o.theatre && inApp()) { try { (W.top || W).location.href = "app-record.html"; } catch (x) { location.href = "app-record.html"; } return true; }   /* a cinema has no browser: the phone records by itself */
  mk(); stop(); lastFocus = D.activeElement;
  S = { title: String(o.title), how: o.how === "splice" ? "splice" : "single", service: String(o.service || ""), film_ref: o.film_ref || null, plan_id: +o.plan_id || null, nophone: false, places: OPENS.slice(), theatre: !!o.theatre, at: Date.now(), v: null, view: o.theatre ? "tv" : "", self: false, done: false, skip: "" };
- el.querySelector(".wst-h").textContent = S.title; el.querySelector(".wst-body").__h = ""; el.hidden = false; D.documentElement.style.overflow = "hidden";
+ el.querySelector(".wst-h").textContent = S.title; el.querySelector(".wst-body").__h = ""; el.hidden = false; D.documentElement.style.overflow = "hidden"; fit();
  draw(); try { var c = el.querySelector(".wst-card"); c.tabIndex = -1; c.style.outline = "none"; c.focus({ preventScroll: true }); } catch (e) {}
  if (S.theatre) return true;
  say("ext-ping"); press(); if (!S.service) places();

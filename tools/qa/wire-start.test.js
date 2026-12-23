@@ -20,6 +20,9 @@ const press=async pg=>{await pg.evaluate(()=>{const b=[...document.querySelector
 let pg=await page(1366,900,false,false);
 await press(pg);let t=await body(pg);ok(/WIRE up/.test(t)&&/Sinners/.test(t),'the cassette opens the WIRE up window, not the sample');
 ok(!(await pg.evaluate(()=>{const w=document.querySelector('.ww');return w&&!w.hidden})),'the sample Watch window stays shut');
+{const g=await pg.evaluate(()=>{const x=document.querySelector('.wst-x').getBoundingClientRect(),i=document.querySelector('.wst-x svg').getBoundingClientRect(),r=document.querySelector('.wst-st').getBoundingClientRect();return{dx:Math.abs((i.left+i.right)/2-(x.left+x.right)/2),dy:Math.abs((i.top+i.bottom)/2-(x.top+x.bottom)/2),edge:Math.abs(x.right-r.right)}});
+ok(!/undefined/.test(t)&&!(await pg.evaluate(()=>/undefined/.test(document.querySelector('.wst-card').innerText))),'no disc prints "undefined" while it is still looking');ok(g.dx<0.6&&g.dy<0.6,'the close mark sits in the middle of its circle');ok(g.edge<0.6,'the circle ends where the rows end');}
+ok(await pg.evaluate(()=>{ScenapseStart.close();return true}),'(reopen)');await press(pg);
 await pg.waitForTimeout(2500);t=await body(pg);ok(/Extension Chrome on Windows/.test(t),'the extension is found, by name');
 ok(/No phone app/.test(t)&&/Get the app/.test(t)&&/WIRE up without my phone/.test(t)&&!/Waiting for the film/.test(t),'extension but no phone app: said before the film step');await shot(pg,'0-nophone');
 await pg.click('[data-a=nophone]');await pg.waitForTimeout(300);t=await body(pg);ok(/Without your phone/.test(t)&&/Film not open yet/.test(t),'without the phone: the route carries on');await shot(pg,'0-without');
