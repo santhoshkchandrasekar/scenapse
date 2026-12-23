@@ -100,6 +100,13 @@ He picked "All headings at the card edge", then: "Should be for all the pages" a
 - The page lines above the tab bar (APP-39) are not headings and stay where they are.
 - Test: `tools/qa/heading-edge.test.js` (six phone sizes, both lights).
 
+### APP-41 · One set of gaps under headings, on every phone page `TAKEN` · 2026-12-23 · Santhosh
+"Make sure the space betweeb headers and components, and between two components is consistent acorss pages and everywhere."
+- A page's title row (48 tall) sits 2 above its first part on the Room, the House and the Booth; a section heading sits 8 above its part; parts sit 8 apart.
+- What was off: CritAIque sat 8 above its ask bar (the form's own top margin showed through), Saved had 10 and 6 on short phones, World's View dropped to 4 on short phones, and Your things sat 8 lower than the Rack because its row was as tall as the See all key.
+- A fit step (APP-25) may take room from the space between sections, never from under a heading.
+- Test: `tools/qa/heading-gap.test.js` (six phone sizes).
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh

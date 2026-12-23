@@ -288,3 +288,12 @@ html.ap.apx:not(.apx-w-splice) #splices #lv-spl::-webkit-scrollbar{display:none}
 /* saved answer cards on narrow phones: two film thumbs, so the row never runs into Remove */
 html.ap.apx #booth #ap-saved .ap-crit{container-type:inline-size}
 @container (max-width:156px){html.ap.apx #booth #ap-saved .ap-crit .ap-cms img:nth-child(n+3),html.ap.apx #booth #ap-saved .ap-crit .ap-cms b:nth-child(n+3){display:none!important}}
+/* One set of gaps on every phone page: a page's title row (48 tall) sits 2 above its first part, as on the Room and
+   the House; a section heading sits 8 above its part; parts sit 8 apart. A fit step may only take room from the
+   space between sections, never from under a heading. */
+html.ap.apx.apx:not(.apx-w-ask) #booth #b-ask-t{margin-bottom:0!important}
+html.ap.apx.apx #booth .b-top{margin-bottom:2px!important}
+html.ap.apx.apx:not(.apx-w-ask) #booth #b-form{margin-top:0!important}
+html.ap.apx.apx #booth #ap-saved h2.sc-h{margin-bottom:8px!important}
+html.ap.apx.apx.apx-h2:not(.apx-w-world) #h-wv-t{margin-bottom:8px!important}
+html.ap.apx.apx.apx-h2:not(.apx-w-world) #worlds-view{padding-bottom:8px!important}

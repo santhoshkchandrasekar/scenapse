@@ -1178,3 +1178,7 @@ html.ap-av .ap-dev svg{width:13px;height:13px}
 .ap-wl li.ap-stk{grid-template-columns:40px minmax(0,1fr);row-gap:4px}
 .ap-wl li.ap-stk>.ap-ic{grid-row:1 / span 2;align-self:start}
 .ap-wl li.ap-stk>em{grid-column:2;justify-self:start}
+/* Your things sits under the Rack as the Rack sits under the cassettes: its heading row is the heading's own height,
+   and the See all key keeps its full touch height by reaching past the row. */
+html.ap.ap #you .ap-yhd{height:26px}
+html.ap.ap #you .ap-see{margin-block:-9px}
