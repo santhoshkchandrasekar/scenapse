@@ -84,7 +84,11 @@
       else{if(H1&&H1.parentNode)H1.parentNode.removeChild(H1);if(H2&&H2.parentNode)H2.parentNode.removeChild(H2);seq=LI}
       for(j=0;j<seq.length;j++)if(ul.children[j]!==seq[j])ul.insertBefore(seq[j],ul.children[j]||null)}
     sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,subtree:true,characterData:true});
-    function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false")}
+    /* A row whose name no longer fits one line beside its state (a narrow phone, or a phone set to larger text) puts the
+       state under the name, so no name breaks word by word in a sliver of a column. Measured each time the panel opens. */
+    function roomy(){var ul=w.querySelector(".ap-wl");if(!ul)return;[].forEach.call(ul.children,function(li){var b=li.querySelector(".ap-nm b");if(!b)return;li.classList.remove("ap-stk");
+      var lh=parseFloat(getComputedStyle(b).lineHeight)||20;if(b.getBoundingClientRect().height>lh*1.5)li.classList.add("ap-stk")})}
+    function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false");if(on){roomy();requestAnimationFrame(roomy)}}
     head.addEventListener("click",function(){set(!w.classList.contains("on"))});
     sc.addEventListener("click",function(){set(false)});
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});

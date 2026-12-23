@@ -479,6 +479,9 @@ html.ap .ap-nxl{margin-top:14px!important}
    the set (APP-37). */
 html.ap.ap .ap-nxl{font:700 17px/20px "Bricolage Grotesque",system-ui,sans-serif!important;letter-spacing:-.02em;color:var(--a-fg,#F3E3E0)!important;opacity:1}
 :root.lights.ap.ap .ap-nxl{color:#7A1422!important;opacity:1}
+/* headings start where their cards start, on every phone page (APP-40) */
+html.ap.ap .sc-h{padding-inline-start:0!important}
+html.ap.ap .ap-nxl{padding-left:0!important}
 /* Left lines of the phone Room (APP-36): every container starts at 16, every row's first mark at 32 (the pill's light,
    the question, the label, the Rack and Your things marks), and the words beside a mark at 60 (the pill's words, the
    ticket's field, Rack, Your things). A cassette's own words stay on its label. */
@@ -656,7 +659,7 @@ html.ap .ap-cms b{font:600 15px/1 var(--ap-serif)!important}
 /* Your things: four equal tiles on one row */
 html.ap:not(.ap-you) #you #c-gad{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;flex-wrap:nowrap!important}
 html.ap:not(.ap-you) #you #c-gad .chp{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
-  height:88px!important;min-height:0!important;width:auto!important;min-width:0!important;padding:8px 4px!important;margin:0!important;border:0!important;border-radius:12px!important;
+  height:88px!important;min-height:0!important;width:auto!important;min-width:0!important;padding:8px 2px!important;margin:0!important;border:0!important;border-radius:12px!important;
   background:var(--ap-card2)!important;color:var(--a-fg,#F3E3E0)!important;box-shadow:none!important}
 :root.lights html.ap:not(.ap-you) #you #c-gad .chp,:root.lights #you #c-gad .chp{color:#2A0A10!important}
 html.ap:not(.ap-you) #you #c-gad .chp svg{width:22px!important;height:22px!important;margin:0 0 4px!important;flex:none;opacity:.9}
@@ -1170,3 +1173,8 @@ html.ap-av .ap-devs{gap:4px!important}
 html.ap-av .ap-dev{width:24px!important;height:24px!important}
 html.ap-av .ap-dev svg{width:13px;height:13px}
 .ap-wire.ap-tight:not(.on) .ap-devs{display:none}
+
+/* Ready to WIRE panel: a row too narrow for its name and its state side by side stacks them (app-phone.js marks it) */
+.ap-wl li.ap-stk{grid-template-columns:40px minmax(0,1fr);row-gap:4px}
+.ap-wl li.ap-stk>.ap-ic{grid-row:1 / span 2;align-self:start}
+.ap-wl li.ap-stk>em{grid-column:2;justify-self:start}

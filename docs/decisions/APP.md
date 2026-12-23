@@ -94,6 +94,12 @@ His lines: Room "Your Space and Films", House "Couch and Cinema", Booth "Review 
 - The line's position notes must never count as a change to the page behind: in seq 163 they did, and every tab change to or from the Room reloaded it ("loads it with time instead of smooth movement"). His bar for every move: "like how it happens between House and Booth".
 - Rejected: the line above each page's first heading; a line that stays at one side without moving ("not in the middle when they are in the room and booth"); the line written inside the lit pill ("this is not what I meant").
 
+### APP-40 · Headings start where their cards start, on every phone page `TAKEN` · 2026-12-23 · Santhosh
+He picked "All headings at the card edge", then: "Should be for all the pages" and "Make sure nothing breaks and you test it across all sizes".
+- On phones every heading on the Room, the House and the Booth begins on the same left line as the page's cards (16). This replaces the 32 line for headings in APP-36; marks and words inside a card keep their lines.
+- The page lines above the tab bar (APP-39) are not headings and stay where they are.
+- Test: `tools/qa/heading-edge.test.js` (six phone sizes, both lights).
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh

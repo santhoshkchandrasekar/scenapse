@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 167">
+<meta name="scenapse-build" content="V3 seq 168">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -346,6 +346,8 @@ svg.lit .r-mark:not(.on){opacity:.28}
   html.imm #card{visibility:hidden}
   html.imm #stage{position:fixed;z-index:2;left:50%;top:calc(var(--it) + (100svh - var(--it) - var(--ib))/2);width:var(--Lw);height:calc(var(--Lw)/1.525);margin:0;aspect-ratio:auto;transform:translate(-50%,-50%) rotate(var(--rot))}
   html.imm #c3d,html.imm #c3d *{touch-action:none!important}
+  html.imm #c3d{inset:-16%}
+  html.imm #stage.rv-in:not(.rv-below) #c3d{transform-origin:50% 64.4%}
   #dn{display:grid;place-items:center;position:fixed;z-index:51;left:50%;margin-left:-24px;width:48px;height:48px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 66px);border-radius:50%;color:var(--pill-tx);background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-ring),0 10px 18px -10px rgba(30,2,8,.7);
     opacity:0;pointer-events:none;transform:translateY(18px);transition:opacity .45s var(--ez),transform .7s var(--ez)}
   #dn svg{width:22px;height:22px;animation:dnbob 2.2s ease-in-out infinite}
@@ -356,7 +358,8 @@ svg.lit .r-mark:not(.on){opacity:.28}
 }
 @keyframes dnbob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(2.5px)}}
 @media (max-width:640px) and (orientation:portrait){
-  :root{--it:58px;--ib:calc(max(12px,env(safe-area-inset-bottom,0px)) + 132px);--rot:90deg;--Lw:min(calc(100svh - var(--it) - var(--ib)),152.5vw)}
+  /* --it is the room kept for the Back line: the status bar's height plus the line (without the status bar the cassette's top edge ran under the word) */
+  :root{--it:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 58px);--ib:calc(max(12px,env(safe-area-inset-bottom,0px)) + 132px);--rot:90deg;--Lw:min(calc(100svh - var(--it) - var(--ib)),152.5vw)}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:940px){
   :root{--it:52px;--ib:calc(max(10px,env(safe-area-inset-bottom,0px)) + 76px);--rot:0deg;--Lw:min(calc((100svh - var(--it) - var(--ib))*1.525),calc(100vw - 24px))}
@@ -768,7 +771,10 @@ function makeCassette(f,face,k0){
   var ph=$("#ph");if(ph){ph.style.setProperty("--ph",f.shell);ph.classList.toggle("thin",face==="top"||face==="entry"||face==="bottom")}
   var BLD=window.ScenapsePalette?ScenapsePalette.of(f.id):null;if(ph&&BLD)ph.style.setProperty("--ph",BLD[1]);
   var o={film:f.id,shell:f.shell,shellOn:"#F3E3E0",blend:BLD,lights:lightsOn(),face:face||"rest",interactive:true,label:labelFor(f,k0||"w")};
-  if(!emb){o.pad=PAD;o.edgePitch=87}
+  /* full screen on a phone the canvas is wider and taller than the cassette's box, so a turning cassette is never cut by
+     the canvas edge; the pad grows with it, measured at each fit, so the cassette itself stays the size it was */
+  if(!emb){var st0=$("#stage"),kx=function(){return st0&&st0.offsetWidth?Math.max(1,host.offsetWidth/st0.offsetWidth):1},ky=function(){return st0&&st0.offsetHeight?Math.max(1,host.offsetHeight/st0.offsetHeight):1};
+    o.pad={get x(){return 1-(1-PAD.x)/kx()},get y(){return 1-(1-PAD.y)/ky()},get dy(){return PAD.dy/ky()}};o.edgePitch=87}
   /* v2: the cassette is two WebGL layers drawn every frame; phones with little memory (or Data Saver on) draw it at a lower pixel ratio */
   try{var lowDev=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
     if(lowDev&&matchMedia("(pointer:coarse)").matches)o.pixelRatio=Math.min(window.devicePixelRatio||1,1.5)}catch(e){}

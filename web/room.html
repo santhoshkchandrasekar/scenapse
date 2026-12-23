@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 167">
+<meta name="scenapse-build" content="V3 seq 168">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -1315,10 +1315,22 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
             function own(){try{if(document.querySelector('#rack .spine:not([data-id="filmx"])'))return true;var W=window.ScenapseWatches;return !!(W&&W.list&&W.list().length)}catch(e){return false}}
             function set(){var w=mark()||own();if(w&&!mark())try{localStorage.setItem(K,"1")}catch(e){}
               var first=!w;if(R.classList.contains("nx-first")===first&&h.__d)return;h.__d=1;R.classList.toggle("nx-first",first);
-              h.innerHTML=first?"What&rsquo;s first <br>to WIRE up?":"What&rsquo;s <br>next?"}
+              h.innerHTML=first?"What&rsquo;s first <br>to WIRE up?":"What&rsquo;s <br>next?";fit()}
+            /* On a phone the question is one line that stops before the lamp. A phone set to larger text makes the words
+               wider than that room, so the line is measured and its size taken down until it fits, never wrapped or cut. */
+            function wide(){var r=document.createRange();r.selectNodeContents(h);var q=r.getBoundingClientRect();return q}
+            function fit(){h.style.removeProperty("font-size");h.style.removeProperty("white-space");
+              if(innerWidth>640||!R.classList.contains("nx-first"))return;
+              h.style.setProperty("white-space","nowrap","important");
+              var lamp=document.querySelector(".rp-hang"),lr=lamp&&lamp.getBoundingClientRect(),box=h.parentElement.getBoundingClientRect();
+              var end=lr&&lr.width>0&&lr.left>box.left?lr.left-10:box.right;
+              for(var i=0;i<4;i++){var q=wide(),room=end-q.left;if(q.width<1||q.width<=room)break;
+                var f=parseFloat(getComputedStyle(h).fontSize)||24,now=parseFloat(h.style.fontSize)||f;
+                h.style.setProperty("font-size",Math.max(14,Math.floor(now*room/q.width*10)/10)+"px","important")}}
+            addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
             window.scenapseWired=function(){try{localStorage.setItem(K,"1")}catch(e){}set()};
             set();document.addEventListener("DOMContentLoaded",function(){set();var r=document.getElementById("rack");if(r&&window.MutationObserver)new MutationObserver(set).observe(r,{childList:true,subtree:true})});
-            addEventListener("load",set)})();
+            addEventListener("load",function(){set();fit();setTimeout(fit,600)})})();
           </script>
           
           
