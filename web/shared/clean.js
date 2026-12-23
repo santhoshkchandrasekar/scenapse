@@ -66,7 +66,7 @@ css.textContent = [
  ".cp-shelf{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}.cp-slot{min-width:0;max-width:100%;box-sizing:border-box}",
  /* phones: the slot never runs wider than the screen (larger text made the Room scroll sideways): its second line gives way first */
  "html.ap .cp-slot:first-child{height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}html.ap .cp-slot .cp-tx{overflow:hidden}html.ap .cp-slot b.cp-t{display:block;white-space:normal}html.ap .cp-slot small.cp-s{display:block;overflow:hidden;text-overflow:ellipsis}html.ap .cp-slot .cp-see{flex:none;height:34px;padding:0 10px;gap:5px;font-size:12.5px}",
- "html.cp.ap #b-ask-t .cp-hide.cp-t1{padding:0 10px}html.cp.ap #b-ask-t .cp-hide.cp-t2{width:28px;padding:0;justify-content:center}",
+ "html.cp.ap #b-ask-t .cp-hide.cp-tc{height:26px;margin-left:6px;padding:0 6px 0 7px;font-size:11px}html.cp.ap #b-ask-t .cp-hide.cp-tc .cp-hn{gap:4px}html.cp.ap #b-ask-t .cp-hide.cp-t2{width:28px;height:28px;padding:0;justify-content:center}",
  ".cp-slot{display:flex;align-items:center;gap:12px;height:60px;padding:0 10px 0 14px;border-radius:8px;background:var(--cp-card)}",
  ".cp-slot:nth-child(2){opacity:.55}.cp-slot:nth-child(3){opacity:.26}",
  ".cp-slot .cp-ring{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cp-well);color:var(--cp-peach)}.cp-slot .cp-ring svg{width:18px;height:18px}",
@@ -76,6 +76,9 @@ css.textContent = [
 
  /* ---- SPLICES: the Splice card with nobody in it yet ---- */
  ".cp-spl{display:block}",
+ /* the blank Splice card wears velvet into ember (BRD-19's shade; his pick, Dec 23 2026: "a better color, something the app already uses"); Lights On, the peach of the top wash */
+ ".cp-spl{--cp-well:rgba(243,227,224,.13);--cp-ghost:rgba(243,227,224,.38)}.cp-spl .cp-spl-card{background:linear-gradient(135deg,#42101B,#3B1611)}.cp-spl .cp-spl-tab{background:#42101B}",
+ ":root.lights .cp-spl{--cp-well:rgba(122,20,34,.1);--cp-ghost:rgba(122,20,34,.36)}:root.lights .cp-spl .cp-spl-card{background:linear-gradient(135deg,#F4CDBC,#F7DDD0)}:root.lights .cp-spl .cp-spl-tab{background:#F4CDBC}",
  ".cp-spl-tab{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;border-radius:14px 14px 0 0;background:var(--cp-card);vertical-align:bottom}",
  ".cp-spl-tab i{flex:none;width:30px;height:44px;border-radius:4px;background:var(--cp-well)}",
  ".cp-spl-card{display:flex;flex-direction:column;gap:14px;padding:18px 18px 20px;border-radius:0 20px 20px 20px;background:var(--cp-card)}",
@@ -283,8 +286,10 @@ function dodge() {
 }
 /* phones: the Sample key beside CritAIque stops before the projector at the right of that heading */
 function askKey() {
- var h = $("b-ask-t"), k = h && h.querySelector(".cp-hide"); if (!k || !R.classList.contains("ap")) return; k.classList.remove("cp-t1", "cp-t2"); if (!k.offsetParent) return;
- var lim = R.clientWidth - 92; if (k.getBoundingClientRect().right > lim) { k.classList.add("cp-t1"); if (k.getBoundingClientRect().right > lim) k.classList.add("cp-t2"); }
+ var h = $("b-ask-t"), k = h && h.querySelector(".cp-hide"); if (!k || !R.classList.contains("ap")) return; k.classList.remove("cp-tc", "cp-t1", "cp-t2"); if (!k.offsetParent) return;
+ /* the key keeps its cross (without it nothing says the sample can be hidden): it tightens first, and only then gives up its word */
+ var pj = D.querySelector("#b-stage .b-proj"), pr = pj && pj.offsetParent ? pj.getBoundingClientRect() : null, lim = (pr && pr.width > 0 ? pr.left : R.clientWidth - 76) - 4;   /* the projector is drawn about 76 px in from the right */
+ if (k.getBoundingClientRect().right > lim) { k.classList.add("cp-tc"); if (k.getBoundingClientRect().right > lim) k.classList.add("cp-t2"); }
 }
 function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { fit(); dodge(); askKey(); }, 80); }
 /* the space Splices gets can change with no resize (the top inset arrives late, the page is shown inside the tab frame) */

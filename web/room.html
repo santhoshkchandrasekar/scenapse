@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 165">
+<meta name="scenapse-build" content="V3 seq 167">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -373,7 +373,8 @@ nav.wire[data-hide="all"]{display:none}nav.wire[data-hide="wire"] button:not([da
 @keyframes nudge{50%{transform:translateX(6px)}}
 .nxs{display:grid;grid-template-rows:16px repeat(3,minmax(0,1fr));gap:14px}
 /* the three small cassettes are suggestions, and say so */
-.nxl{margin:0;font:700 13px/16px "Instrument Sans",system-ui,sans-serif;letter-spacing:.01em;color:var(--untext);white-space:nowrap}
+.nxl{margin:0;font:700 16px/18px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;color:var(--untext);white-space:nowrap}
+:root:not(.lights) .nxl{color:#F3E3E0}
 .kas{position:relative;display:block;width:100%;aspect-ratio:1.6;container-type:inline-size;padding:0;border:0;background:none;color:#F3E3E0;text-align:left;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
 .kas:hover,.kas:focus-visible{transform:translateY(-1.4cqw)}
 .kin{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;background:var(--noise),linear-gradient(172deg,color-mix(in srgb,var(--c1) 86%,#fff),var(--c1) 26%,color-mix(in srgb,var(--c1) 70%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -.7cqw 0 rgba(0,0,0,.42),0 4cqw 6cqw -4cqw rgba(0,0,0,.75)}
