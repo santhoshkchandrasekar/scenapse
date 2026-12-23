@@ -107,6 +107,13 @@ He picked "All headings at the card edge", then: "Should be for all the pages" a
 - A fit step (APP-25) may take room from the space between sections, never from under a heading.
 - Test: `tools/qa/heading-gap.test.js` (six phone sizes).
 
+### APP-42 · Windows keep the pages' gaps, on phones `TAKEN` · 2026-12-23 · Santhosh
+"Match it" (the ticket window's first card sat 18 under its heading while its cards sat 10 apart), after "consistent acorss pages and everywhere".
+- In the ticket window, the WIRE up window, Profile and Notifications: a heading sits 8 above its part, parts sit 8 apart, and a new group starts 24 down.
+- What was off: the ticket window used 16, 18 and 24 under headings, 10 between cards and 16 to 22 between groups; the WIRE up window 14; Profile 10 and 28; Notifications 20, with headings 4 in from the cards.
+- Left alone: rows and fields inside one card, the laptop windows, and the account and legal pages (reading pages with their own 16 and 40).
+- Rules sit at the end of `web/shared/app-phone.css`. Test: `tools/qa/window-gap.test.js` (three phone sizes).
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh
