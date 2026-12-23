@@ -89,7 +89,7 @@
     sc.addEventListener("click",function(){set(false)});
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     bar.appendChild(sc);bar.appendChild(w);
-    /* the three dots leave the tab line (APP-34): with this bar up, the key is the viewer's own avatar at its end,
+    /* the three dots leave the tab line (APP-35): with this bar up, the key is the viewer's own avatar at its end,
        and the same sheet drops from it. The letter follows the one live-own writes into the sheet */
     /* a status too long for the bar beside the avatar is never cut: the three small gadget icons step aside for it */
     var fit=function(){if(w.classList.contains("on"))return;w.classList.remove("ap-tight");if(title.clientWidth&&title.scrollWidth>title.clientWidth+1)w.classList.add("ap-tight")};

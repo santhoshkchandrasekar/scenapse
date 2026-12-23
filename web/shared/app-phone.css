@@ -1129,7 +1129,7 @@ html.ap:not(.lights).ap-you #you .pstrip,html.ap:not(.lights) .ap-sheet{box-shad
 @media (prefers-reduced-motion:reduce){:root{transition:none}}
 .ap-wl em.ap-go::before{display:none}
 
-/* ---- APP-34: the three dots are not part of the tab line. With Ready to WIRE up, the key is the viewer's avatar at the
+/* ---- APP-35: the three dots are not part of the tab line. With Ready to WIRE up, the key is the viewer's avatar at the
    end of that bar (top right, every tab); the sheet drops from it; the selector takes the full width ---- */
 html.ap-av .ap-wire{right:72px}
 html.ap-av .sc-tabs{right:max(12px,var(--sai-right,env(safe-area-inset-right,0px)))!important}
