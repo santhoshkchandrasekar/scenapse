@@ -119,7 +119,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 
 /* ---------- Cassette page ---------- */
 .sc-app #card.sc-card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
-.sc-app #card .tix,.sc-app #card .line-u,.sc-app #card .rvx-cap,.sc-app #card .tile,.sc-app #card button.bub{background:var(--a-surface)!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
+.sc-app #card .tix,.sc-app #card .line-u,.sc-app #card .rvx-cap,.sc-app #card .tile,.sc-app #card button.bub{background:var(--a-card,var(--a-surface))!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
 .sc-app #card button.bub{border-radius:16px 16px 16px 4px!important}
 .sc-app #card .bub.none{box-shadow:none!important;background:none!important;padding-left:0!important}
 .sc-app #card .bub.none q,.sc-app #card .bub.none q b{font:500 13px/1.35 "Instrument Sans",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--a-mut)!important}
@@ -188,7 +188,7 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-app .rack .spine{background:var(--sh-spine)!important;border-radius:8px!important}
 
 /* CritAIsism cards: plain surface */
-.sc-app .crit.sc-card,.sc-app .cslot.more{background:var(--a-surface)!important}
+.sc-app .crit.sc-card,.sc-app .cslot.more{background:var(--a-card,var(--a-surface))!important}
 
 /* Your Room: no box, rows on the ground */
 .sc-app .pstrip.sc-card{background:none!important;padding:0!important;border-radius:0!important}
@@ -291,11 +291,11 @@ html.imm-ui .ap-rdy{display:none}
 /* ---- Mixtapes: one player, then its scenes ---- */
 .sc-app .b-dk.is-on{display:flex!important;flex-direction:column!important}
 .sc-app .b-jc-body{display:contents!important}
-.sc-app .b-jc-r{order:1;display:block!important;background:var(--a-surface)!important;border-radius:16px 16px 0 0!important;padding:16px 16px 0!important;margin:0!important}
+.sc-app .b-jc-r{order:1;display:block!important;background:var(--a-card,var(--a-surface))!important;border-radius:16px 16px 0 0!important;padding:16px 16px 0!important;margin:0!important}
 .sc-app .b-jc-r .b-reel{height:112px!important;margin:0!important}
 .sc-app .b-jc-r .b-reel svg{height:100%!important;width:auto!important;max-width:100%!important;display:block;margin:0 auto}
 .sc-app .b-now{margin:12px 0 0!important;text-align:center!important;color:var(--a-fg)!important;font-weight:600!important}
-.sc-app .b-deck{order:2;background:var(--a-surface)!important;border-radius:0 0 16px 16px!important;padding:14px 16px 16px!important;margin:0!important;display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:0 14px!important}
+.sc-app .b-deck{order:2;background:var(--a-card,var(--a-surface))!important;border-radius:0 0 16px 16px!important;padding:14px 16px 16px!important;margin:0!important;display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:0 14px!important}
 .sc-app .b-deck .b-play{height:40px!important;min-height:40px!important;padding:0 16px!important;font-size:14px!important}
 .sc-app .b-deck .b-strip{padding-top:16px!important;padding-bottom:0!important}
 .sc-app .b-tl{order:3;margin:20px 0 0!important}
@@ -1182,3 +1182,7 @@ html.ap-av .ap-dev svg{width:13px;height:13px}
    and the See all key keeps its full touch height by reaching past the row. */
 html.ap.ap #you .ap-yhd{height:26px}
 html.ap.ap #you .ap-see{margin-block:-9px}
+/* Lights Off: the gadget tiles under Your things stand on the ground, so they are cards and wear the card sweep (BRD-22) */
+html.ap:not(.lights):not(.ap-you) #you #c-gad .chp{background:var(--a-card,var(--a-surface2))!important}
+/* the Splice tab row runs to the screen's own edge: it stopped 32 px short, so the second tab looked cut square */
+html.ap #h-rack{width:calc(100% + 2*var(--ap-m,16px))!important;max-width:none!important}

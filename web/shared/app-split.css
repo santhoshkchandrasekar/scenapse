@@ -86,7 +86,7 @@ html.ap.apx.apx-w-splice #splices .sc-wrap>h1.sc-h{margin-left:40px!important}
 html.ap.apx.apx-w-world #worlds-view #h-wv-t{margin-left:0!important;padding-left:50px!important}
 
 
-html.ap.apx{--apx-c:var(--a-surface,#260B0C);--apx-v:#7A1422;--apx-vt:#F7EDE9}
+html.ap.apx{--apx-c:var(--a-card,var(--a-surface,#260B0C));--apx-v:#7A1422;--apx-vt:#F7EDE9}
 html.ap.apx #booth:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
 html.ap.apx .apx-hero{position:relative;z-index:3;min-height:0;display:flex;flex-direction:column}
 html.ap.apx:not(.apx-w-ask) #booth .apx-hero #b-stage.sc-stage{min-height:0!important;height:auto!important;padding-bottom:0!important;margin:0!important;overflow:visible!important}
@@ -124,7 +124,7 @@ html.ap.apx #booth #ap-saved .ap-crit blockquote{font-size:15px!important;line-h
 html.ap.apx #booth #ap-saved .ap-crit p{font-size:13px!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 /* Mixtapes and Before you watch: one switch, then the things themselves on the ground */
 html.ap.apx .apx-two{min-height:0;display:flex;flex-direction:column;padding:24px 0 0;overflow:hidden}
-html.ap.apx .apx-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 var(--ap-m,16px) 16px;padding:4px;border-radius:14px;background:var(--apx-c)}
+html.ap.apx .apx-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 var(--ap-m,16px) 16px;padding:4px;border-radius:14px;background:var(--a-surface,#260B0C)}
 html.ap.apx .apx-tabs>button{all:unset;box-sizing:border-box;cursor:pointer;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 "Instrument Sans",system-ui,sans-serif;color:var(--a-fg);transition:background .2s,color .2s}
 html.ap.apx .apx-tabs>button .sc-h{all:unset;display:flex;align-items:center;gap:8px;font:inherit!important;color:inherit!important;white-space:nowrap;pointer-events:none}
 html.ap.apx .apx-tabs>button .sc-h *{color:inherit!important}

@@ -126,6 +126,24 @@ for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
  const pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(2800);await pg.locator('#h-wvl .h-wv-it').first().click();await pg.waitForTimeout(900);
  const k=await pg.evaluate(()=>{const w=document.getElementById('worlds-view'),h=document.getElementById('h-wvprop'),l=document.getElementById('h-wvl');if(!document.documentElement.classList.contains('apx-w-world'))return null;const a=h.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1;w.scrollTo(0,99999);return {a,end:Math.round(h.getBoundingClientRect().bottom),vh:innerHeight}});
  ok(!!k&&k.a,'full World\'s View: the seats start after the last film');ok(!!k&&Math.abs(k.end-k.vh)<=1,'full World\'s View: the seats end at the foot of the screen'+(k?' ('+k.end+' of '+k.vh+')':' (window did not open)'));await c.close()}
+// seq 170 (BRD-22): in Lights Off a card wears velvet into ember; a film's Splice keeps its own colours; Lights On is plain
+{const img=sel=>{const e=document.querySelector(sel);return e?getComputedStyle(e).backgroundImage:'missing'};
+ let c=await ctx(1366,900,false,web);let pg=await open(c,'/room.html');
+ ok(/66, 16, 27/.test(await pg.evaluate(img,'.cp-slot')),'Lights Off: the blank Rack slot wears velvet into ember');
+ ok(/66, 16, 27/.test(await pg.evaluate(img,'.pstrip')),'Lights Off: the Your Room card wears velvet into ember');await c.close();
+ c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-samples','{"splices":1}');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
+ pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(4200);
+ const f=await pg.evaluate(()=>{const e=document.getElementById('h-screen');if(!e||!e.offsetParent)return null;const cs=getComputedStyle(e);return {i:cs.backgroundImage,c:cs.backgroundColor}});
+ ok(!!f&&!/66, 16, 27/.test(f.i)&&!/^rgb\((63, 19, 23|38, 11, 12)\)/.test(f.c),'Lights Off: a film\'s Splice keeps its own colours, not ember'+(f?' ('+f.c+')':' (no open Splice)'));await c.close();
+ c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-lights','1');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
+ pg=await c.newPage();await pg.goto(B+'/room.html');await pg.waitForTimeout(4200);
+ const lo=await pg.evaluate(()=>document.documentElement.classList.contains('lights'));
+ ok(lo&&!/66, 16, 27/.test(await pg.evaluate(img,'.pstrip'))&&!/66, 16, 27/.test(await pg.evaluate(img,'.cp-slot')),'Lights On: cards stay plain');await c.close();
+ // phones: the Splice tab row runs to the screen's own edge (it stopped 32 px short and cut the second tab square)
+ c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-samples','{"splices":1}');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
+ pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(3600);
+ const r=await pg.evaluate(()=>{const e=document.getElementById('h-rack');return e?Math.round(e.getBoundingClientRect().right):0});
+ ok(r>=384,'phone: the Splice tab row reaches the screen edge ('+r+' of 384)');await c.close()}
 // a real Watch: the Rack and the Booth leave the empty state (the Booth is the server's from then on)
 await J('/api/watches',{title:'Whiplash',service:'Netflix',duration_s:6400,media_s:0,wall_ms:Date.now()-400000},ext2);
 const wid=(await J('/api/watches/current',null,ext2)).current_watch.id;await J('/api/watches/'+wid+'/events',{kind:'end',wall_ms:Date.now()},ext2);
