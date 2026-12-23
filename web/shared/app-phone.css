@@ -469,6 +469,22 @@ html.ap .nxh .sc-h.hero{margin:0!important}
 html.ap .nxs,html.ap .ap-sub{display:none!important}
 html.ap .ap-shelf{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--ap-m));padding:0 var(--ap-m);scroll-padding-inline:var(--ap-m);scrollbar-width:none}
 html.ap .ap-shelf::-webkit-scrollbar{display:none}
+html.ap .ap-nxl{position:static!important;grid-column:auto!important;margin:0 0 8px!important;padding-left:16px;font:600 13px/16px "Instrument Sans",system-ui,sans-serif;letter-spacing:.01em;color:#F3E3E0;opacity:.72;white-space:nowrap}
+:root.lights.ap .ap-nxl{color:#7A1422;opacity:.8}
+/* The Room's top reads as two pairs: the question with its ticket, the label with its cassettes. The gap inside a pair
+   is small and the gap between the pairs is twice that, so the eye groups them (APP-37). */
+html.ap.ap .nx .nxh{height:44px!important;margin:0 0 2px!important}
+html.ap .ap-nxl{margin-top:14px!important}
+/* Left lines of the phone Room (APP-36): every container starts at 16, every row's first mark at 32 (the pill's light,
+   the question, the label, the Rack and Your things marks), and the words beside a mark at 60 (the pill's words, the
+   ticket's field, Rack, Your things). A cassette's own words stay on its label. */
+html.ap.ap .ap-wh{padding-right:8px!important}
+html.ap.ap .ap-wh .ap-lt{margin-left:0!important}
+html.ap.ap .ap-wh .ap-wt{margin-left:4px}
+html.ap.ap .ap-wire:not(.ap-unset) .ap-wh .ap-lt{margin:0 2px 0 5px!important}
+html.ap.ap .ap-wire:not(.ap-unset) .ap-wh .ap-wt{margin-left:5px}
+html.ap.ap .sw-lstub{width:36px}
+html.ap.ap .sw-bar .sw-field input{padding-left:8px!important}
 html.ap .ap-shelf>.kas{flex:none;width:calc(100vw - 60px);scroll-snap-align:start;margin:0!important}
 html.ap .ap-dots{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
 html.ap .ap-dots i{width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.3;transition:width .25s,opacity .25s}

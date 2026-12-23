@@ -415,6 +415,7 @@ function pill() {
 function open(id, o) {
  var c = WS.cat(id); if (!c) return false;
  if (S && S.s === "live") { show(); return true; }
+ try { if (root.scenapseWired) root.scenapseWired(); } catch (e) {}
  mk(); o = o || {};
  var F = WS.prime(c.id), now = new Date(), tm = stamp(now), prof = profile();
  S = { s: "ready", c: c, F: F, prof: prof, min: 0, paused: false, seen: [], at: now, tm: tm, j: -1, path: null, pts: [], key: null, jolt: 0 };

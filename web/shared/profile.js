@@ -411,6 +411,7 @@ function wire() {
  /* sign out */
  $("pf-out").addEventListener("click", function () {
   var b = this; b.disabled = true; say("pf-os", "");
+  try { W.localStorage.removeItem("scenapse-wired"); } catch (e) {}   /* the next viewer on this device starts at "What's first to WIRE up?" */
   if (APP) {   /* the app signs the phone out and goes back to its own sign-in screen (ScenapseApp.signOut, a promise).
                   It refuses while a Watch is recording: its reason shows under the button */
    var no = function (e) { b.disabled = false; var t = e && (e.message || (typeof e === "string" ? e : "")); say("pf-os", t || "Couldn't sign out just now. Try again.", "bad"); };
