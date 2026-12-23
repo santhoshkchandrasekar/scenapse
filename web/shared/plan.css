@@ -133,7 +133,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 :root.lights .sw-scrim{background:rgba(42,10,16,.5)}
 :root.lights .sw-scrim.deep{background:rgba(26,6,10,.9)}
 .sw-win{position:fixed;z-index:941;left:50%;top:50%;width:min(980px,calc(100vw - 48px));height:min(660px,calc(100vh - 48px));transform:translate(-50%,-48%);opacity:0;transition:opacity .22s,transform .26s cubic-bezier(.2,.9,.2,1),filter .3s;
-  display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--sw-panel);color:var(--sw-ink);border:0;border-radius:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.85);overflow:hidden;font-family:var(--sw-text);text-align:left}
+  display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--sw-side);color:var(--sw-ink);border:0;border-radius:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.85);overflow:hidden;font-family:var(--sw-text);text-align:left}
 .sw-win.in{opacity:1;transform:translate(-50%,-50%)}
 .sw-win.out{opacity:0;transform:translate(-50%,-50%) scale(.94);filter:blur(6px);pointer-events:none}
 .sw-close{position:absolute;right:10px;top:10px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sw-ink);cursor:pointer;display:grid;place-items:center;z-index:3}
@@ -151,12 +151,12 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 /* the chain: five steps hung on one strip of tape */
 .sw-chain{position:relative;flex:1;min-height:0;overflow-y:auto;margin:0;padding:6px 12px 16px;list-style:none;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
 .sw-chain li{margin:0;padding:0}
-.sw-tape{position:absolute;left:39px;top:36px;bottom:44px;width:2px;background:repeating-linear-gradient(var(--sw-hair) 0 6px,transparent 6px 10px)}
+.sw-tape{position:absolute;left:39px;top:36px;bottom:44px;width:2px}     /* no dashed track: only the done part is drawn (his words, Dec 22 2026: "why is there dashed lines on the left") */
 .sw-tape i{position:absolute;left:0;width:2px;background:var(--sw-peach);transition:height .45s cubic-bezier(.3,.7,.2,1)}
 .sw-st{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:10px 12px;border:0;border-radius:18px;background:var(--sw-side);color:var(--sw-ink);text-align:left;cursor:pointer;transition:background .2s}
 .sw-st:hover:not(:disabled):not(.on){background:var(--sw-well)}
 .sw-st:disabled{cursor:default}
-.sw-st.no{opacity:.5}
+.sw-st.no>*{opacity:.5}     /* the step stays solid so the tape never shows through its words */
 .sw-node{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sw-well2);border:0;color:var(--sw-dim);transition:background .25s,border-color .25s,color .25s}
 .sw-lab{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .sw-lab b{font:700 12.5px/1 var(--sw-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sw-dim)}
@@ -276,7 +276,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-rsay{min-height:0}
 .sw-rsay:empty{display:none}
 
-.sw-foot{flex:none;display:flex;align-items:center;gap:16px;padding:14px 22px 18px 36px;background:var(--sw-well)}
+.sw-foot{flex:none;display:flex;align-items:center;gap:16px;padding:14px 22px 18px 36px}
 .sw-sum{flex:1;min-width:0;font:700 12px/1.35 var(--sw-mono);color:var(--sw-dim);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sw-sum.bad{color:#FF8A9A}
 :root.lights .sw-sum.bad{color:#B3122A}

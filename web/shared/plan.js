@@ -146,6 +146,14 @@ function line() {
  suggest(L, phone);
  var inp = L.querySelector("input"), box = L.querySelector(".sw-sugg"), seq = 0, at = -1, rows = [];
  function close() { box.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; }
+ /* the extension's "I want to watch" line lands here with the film already typed (#want=Sinners, EXT-18) */
+ function carried() {
+  var m = /^#want(?:=(.*))?$/.exec(location.hash); if (!m) return;
+  var q = ""; try { q = decodeURIComponent(m[1] || "").slice(0, 80); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  setTimeout(function () { inp.value = q; try { L.scrollIntoView({ block: "center" }); inp.focus({ preventScroll: true }); } catch (e) {} inp.dispatchEvent(new Event("input", { bubbles: true })); }, 350);
+ }
+ W.addEventListener("hashchange", carried); setTimeout(carried, 0);
  /* the list is a whole shape (Santhosh, 2026-12-22: "I dont like the dropdown getting cut abruptly"): it ends on a whole row,
     above the keyboard and the phone's tab bar, and scrolls inside itself when there are more films than fit */
  function room() {
@@ -371,19 +379,19 @@ function film(f, from, plan) {
  function val(k) {
   if (k === "how") return DR.kind === "theatre" ? "Theatre" : DR.kind === "streaming" ? "Streaming" : "";
   if (k === "where") return done("where") ? placeSay() : "";
-  if (k === "when") return DR.now ? "Now" : DR.timed ? dateOf(at()) + ", " + clock(at()) : "";
+  if (k === "when") return DR.now ? (DR.whenSeen ? "Now" : "") : DR.timed ? dateOf(at()) + ", " + clock(at()) : "";
   if (k === "who") { var n = held().length + 1; return DR.mode === "single" ? "Just me" : DR.mode === "splice" ? "Splice, " + n + (n === 1 ? " seat" : " seats") : ""; }
   return "";
  }
  function done(k) {
   if (k === "how") return !!DR.kind;
   if (k === "where") return DR.kind === "theatre" ? !!(DR.place || "").trim() : DR.kind === "streaming" && DR.place != null;
-  if (k === "when") return DR.now || (DR.timed && at() >= now() - 60000);
+  if (k === "when") return (DR.now && DR.whenSeen) || (!DR.now && DR.timed && at() >= now() - 60000);     /* Now counts once WHEN has been looked at, not before */
   if (k === "who") return !!DR.mode;
   return false;
  }
  function open(k) { for (var i = 0; i < STEPS.indexOf(k); i++) if (!done(STEPS[i])) return false; return true; }
- function go(k) { if (!open(k)) return; DR.step = k; DR.thOpen = false; draw(true); }
+ function go(k) { if (!open(k)) return; DR.step = k; if (k === "when") DR.whenSeen = true; DR.thOpen = false; draw(true); }
  function after(k) { setTimeout(function () { if (WIN && WIN.box === box && DR.step === k) go(STEPS[STEPS.indexOf(k) + 1]); }, 260); }
 
  /* ---- the chain ---- */
@@ -394,8 +402,8 @@ function film(f, from, plan) {
    b.className = "sw-st" + (on ? " on" : "") + (ok ? " ok" : "") + (can ? "" : " no");
    b.disabled = !can; if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
    b.querySelector(".sw-node").innerHTML = sv(ok ? "ok" : k);
-   b.querySelector(".sw-lab span").textContent = v || (on ? "Now" : can ? "Pick" : "");
-   b.setAttribute("aria-label", SAY[k] + (v ? ": " + v : on ? ", now" : ""));
+   b.querySelector(".sw-lab span").textContent = v || (on ? "Pick" : "");
+   b.setAttribute("aria-label", SAY[k] + (v ? ": " + v : on ? ", this step" : ""));
    if (done(k)) last = i;
   });
   requestAnimationFrame(function () {

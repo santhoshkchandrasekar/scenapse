@@ -33,6 +33,8 @@ var CSS = ".wst{position:fixed;inset:0;z-index:1500;display:grid;place-items:cen
  ".wst-b.gh{background:var(--wst-t);color:var(--wst-fg);margin-top:8px}.wst-b:focus-visible,.wst-x:focus-visible,.wst-l:focus-visible{outline:2px solid var(--wst-ac);outline-offset:2px}" +
  ".wst-n{margin:7px 0 0;text-align:center;font:400 12.5px/1.3 'Instrument Sans',system-ui,sans-serif;color:var(--wst-mut)}" +
  ".wst-l{display:block;width:100%;margin-top:14px;padding:6px;border:0;background:none;text-align:center;font:600 13.5px/1.2 'Instrument Sans',system-ui,sans-serif;color:var(--wst-ac);cursor:pointer}" +
+ ".wst-ps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wst-p{min-height:48px;padding:6px 12px;border:0;border-radius:14px;background:var(--wst-c);color:var(--wst-fg);font:650 14px/1.15 'Instrument Sans',system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}" +
+ ".wst-p:hover{background:var(--wst-t)}.wst-p:focus-visible{outline:2px solid var(--wst-ac);outline-offset:2px}.wst-q{margin:14px 2px 0;font:650 14px/1.2 'Instrument Sans',system-ui,sans-serif}" +
  ".wst-big{text-align:center;padding:34px 0 26px}.wst-ic{width:74px;height:74px;border-radius:50%;background:var(--wst-c);margin:0 auto 18px;display:grid;place-items:center;color:var(--wst-ac)}" +
  ".wst-big h3{font:700 25px/1.12 var(--f-display,'Bagnard Sans','Instrument Sans',system-ui,sans-serif);margin:0}.wst-big p{margin:10px 0 0;font-size:13.5px;color:var(--wst-mut)}" +
  "@media (max-width:640px){.wst{place-items:end center;padding:0}.wst-card{width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(20px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}}";
@@ -98,6 +100,12 @@ function draw() {
   h += row("now", "no", "Open it yourself", "The extension has no address for " + (svc || "that service")) + row("dim", last, "Follow the extension", "");
  } else if (st.open_asked) {
   h += row("now", "sp", st.opened ? "Opened " + (svc || "it") : "Opening " + (svc || "it"), st.opened ? "Start " + t + " there" : "In " + dev) + row("dim", last, "Follow the extension", "It takes over on the film");
+ } else if (!svc && !S.self) {
+  /* no service known (a suggestion cassette, or "At home, another way"): ask where, and the answer opens it. His words,
+     Dec 22 2026: "shouldn't it give me the option to click open it on chrome..?" */
+  h += row("now", "sp", "Film not open yet", app ? "On your laptop" : "Looking through your tabs") + row("dim", last, "Follow the extension", "It takes over on the film");
+  keys = '<p class="wst-q">Open it in ' + dev + ", on</p>" + '<div class="wst-ps">' + (S.places || []).map(function (n, i) { return '<button type="button" class="wst-p" data-a="place" data-i="' + i + '">' + esc(n) + "</button>"; }).join("") + "</div>" +
+   '<button type="button" class="wst-b gh" data-a="self">I will open it myself</button>';
  } else if (S.self || !svc) {
   h += row("now", "sp", "Waiting for the film", "Open " + t + " in " + dev) + row("dim", last, "Follow the extension", "It takes over on the film");
  } else {
@@ -114,6 +122,11 @@ function stop() { clearInterval(timer); timer = 0; }
 function act(e) {
  var b = e.target.closest("[data-a]"); if (!b || !S) return; var a = b.getAttribute("data-a");
  if (a === "open") { S.self = false; api("/api/wire/start/open", {}).then(function (v) { take(v); say("ext-start"); }, function () {}); }
+ else if (a === "place") {
+  S.service = (S.places || [])[+b.getAttribute("data-i")] || ""; if (!S.service) return; S.self = false;
+  api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null })
+   .then(function () { return api("/api/wire/start/open", {}); }).then(function (v) { take(v); say("ext-start"); }, function () { draw(); });
+ }
  else if (a === "self") { S.self = true; draw(); }
  else if (a === "nophone") { S.nophone = true; draw(); }
  else if (a === "goto") say("ext-goto");
@@ -125,6 +138,21 @@ function act(e) {
   S.view = "tv"; draw();
  }
 }
+/* where this film plays, for the question above: the film's own places (streaming first), else the services the extension can open */
+var OPENS = ["Netflix", "Prime Video", "Disney+", "Max", "Hulu", "Apple TV", "YouTube", "Peacock"];
+function places() {
+ var mine = S, set = function (f) {
+  if (S !== mine) return; var p = (f && f.places) || {}, out = [], seen = {};
+  (Array.isArray(p) ? p : (p.stream || []).concat(p.rent || [], p.buy || [])).forEach(function (x) { var n = x && x.name; if (n && !seen[n.toLowerCase()] && out.length < 6) { seen[n.toLowerCase()] = 1; out.push(n); } });
+  if (out.length) { S.places = out; if (f.ref && !S.film_ref) S.film_ref = f.ref; draw(); }
+ };
+ var byRef = function (ref) { return api("/api/film-places?ref=" + encodeURIComponent(ref) + "&title=" + encodeURIComponent(S.title)).then(set); };
+ if (S.film_ref) return byRef(S.film_ref).then(null, function () {});
+ api("/api/film-search?q=" + encodeURIComponent(S.title)).then(function (d) {
+  if (S !== mine) return; var fs = (d && d.films) || [], t = S.title.toLowerCase(), f = fs.filter(function (x) { return (x.title || "").toLowerCase() === t; })[0];
+  if (f) { set(f); if (f.ref) byRef(f.ref).then(null, function () {}); }
+ }).then(null, function () {});
+}
 function press() {
  api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null }).then(function (v) { take(v); say("ext-start"); }, function () { draw(); });
 }
@@ -132,11 +160,11 @@ function open(o) {
  var L = LV(); if (!L || !L.signed || !o || !o.title) return false;
  if (o.theatre && inApp()) { try { (W.top || W).location.href = "app-record.html"; } catch (x) { location.href = "app-record.html"; } return true; }   /* a cinema has no browser: the phone records by itself */
  mk(); stop(); lastFocus = D.activeElement;
- S = { title: String(o.title), how: o.how === "splice" ? "splice" : "single", service: String(o.service || ""), film_ref: o.film_ref || null, plan_id: +o.plan_id || null, nophone: false, theatre: !!o.theatre, at: Date.now(), v: null, view: o.theatre ? "tv" : "", self: false, done: false, skip: "" };
+ S = { title: String(o.title), how: o.how === "splice" ? "splice" : "single", service: String(o.service || ""), film_ref: o.film_ref || null, plan_id: +o.plan_id || null, nophone: false, places: OPENS.slice(), theatre: !!o.theatre, at: Date.now(), v: null, view: o.theatre ? "tv" : "", self: false, done: false, skip: "" };
  el.querySelector(".wst-h").textContent = S.title; el.querySelector(".wst-body").__h = ""; el.hidden = false; D.documentElement.style.overflow = "hidden";
  draw(); try { var c = el.querySelector(".wst-card"); c.tabIndex = -1; c.style.outline = "none"; c.focus({ preventScroll: true }); } catch (e) {}
  if (S.theatre) return true;
- say("ext-ping"); press();
+ say("ext-ping"); press(); if (!S.service) places();
  timer = setInterval(poll, 2000); setTimeout(draw, 4600);
  return true;
 }

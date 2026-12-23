@@ -222,3 +222,22 @@ body.page h1{font-size:32px}
 .wl li.wsec{display:block;grid-template-columns:none;padding:10px 8px 0;font:700 12.5px/1.2 var(--s);color:#FFB08E;letter-spacing:.03em}
 .wl li.wsec2{margin-top:6px;padding-top:14px;border-radius:0}
 html.lights .wl li.wsec{color:#7A1422}
+
+/* I want to watch (EXT-18): the Room's ticket line, same shape and colours; it opens the Room with the film typed in */
+.want{display:flex;align-items:stretch;height:46px;margin-top:12px}
+html.live .want{display:none}
+.wstub{flex:none;width:36px;display:grid;place-items:center;background:#C8283E;color:#fff;border-radius:12px 0 0 12px;
+ -webkit-mask:radial-gradient(circle at 100% 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat;
+ mask:radial-gradient(circle at 100% 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat}
+.wstub svg{width:19px;height:19px}
+.wbody{flex:1;min-width:0;display:block;background:#F3E3E0;cursor:text;
+ -webkit-mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top left/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom left/100% 51% no-repeat;
+ mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top left/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom left/100% 51% no-repeat}
+.wbody input{display:block;width:100%;height:46px;padding:0 6px 0 12px;border:0;background:transparent;color:#2A0A10;font:600 14.5px/46px var(--s);outline:none}
+.wbody input::placeholder{color:#2A0A10;opacity:.62}
+.wgo{flex:none;width:44px;display:grid;place-items:center;background:#F3E3E0;color:#7A1422;border-radius:0 12px 12px 0;transition:color .18s}
+.wgo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wgo:hover,.wgo:focus-visible{color:#C8283E}
+html.lights .wbody,html.lights .wgo{background:#7A1422}
+html.lights .wbody input,html.lights .wbody input::placeholder,html.lights .wgo{color:#F3E3E0}
+html.lights .wbody input::placeholder{opacity:.75}

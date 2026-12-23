@@ -18,6 +18,8 @@ await pg.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>
 await pg.evaluate(()=>ScenapsePlan.open({title:'Sinners',year:2025,runtime_s:8220}));await pg.waitForTimeout(900);
 const T=()=>pg.evaluate(()=>document.querySelector('.sw-win').innerText.replace(/\s+/g,' '));
 await pg.click('[data-how=streaming]');await pg.waitForTimeout(700);
+{const c=await pg.evaluate(()=>{const g=k=>{const b=document.querySelector('.sw-st[data-s="'+k+'"]');return{t:b.querySelector('.sw-lab span').textContent,ok:b.classList.contains('ok'),solid:getComputedStyle(b).opacity==='1'}};return{where:g('where'),when:g('when'),who:g('who'),foot:(document.querySelector('.sw-foot')||document.querySelector('.sw-win')).innerText}});
+ok(c.where.t==='Pick'&&c.when.t===''&&!c.when.ok,tag+' on WHERE the chain says Pick, and WHEN says nothing yet (was "Now" twice)');ok(c.when.solid&&c.who.solid,tag+' steps ahead stay solid, so the tape never shows through their words');}
 await pg.evaluate(()=>document.querySelector('.sw-pl[data-p]').click());await pg.waitForTimeout(700);
 let t=await T();ok(/When\?/.test(t)&&/Now WIRE up right away/.test(t)&&/Later Pick a day and time/.test(t),tag+' WHEN shows Now and Later');
 ok(await pg.evaluate(()=>document.querySelector('[data-now="1"]').getAttribute('aria-pressed')==='true'&&!document.querySelector('.sw-cal2')),tag+' Now is chosen first, no calendar');
