@@ -155,6 +155,8 @@
     var nx=D.querySelector(".nx"),big=D.getElementById("wireup");
     if(nx&&big&&!D.querySelector(".ap-shelf")){
       var shelf=el("div","ap-shelf");big.parentNode.insertBefore(shelf,big);shelf.appendChild(big);
+      /* the shelf's small label (APP-37): the same words as the laptop's, read from the page */
+      var nl=D.querySelector(".nxs .nxl");if(nl&&nl.textContent.trim()){var lab=el("h3","nxl ap-nxl");lab.textContent=nl.textContent.trim();shelf.parentNode.insertBefore(lab,shelf)}
       [].slice.call(D.querySelectorAll(".nxs .kas")).forEach(function(k){k.classList.remove("ksm");k.classList.add("kbig","ap-k2");shelf.appendChild(k)});
       var n=shelf.children.length,dots=el("div","ap-dots");for(var i=0;i<n;i++)dots.appendChild(el("i",i?"":"on"));
       shelf.parentNode.insertBefore(dots,shelf.nextSibling);

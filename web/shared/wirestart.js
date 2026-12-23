@@ -154,7 +154,7 @@ function places() {
  }).then(null, function () {});
 }
 function press() {
- api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null }).then(function (v) { take(v); say("ext-start"); }, function () { draw(); });
+ api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null }).then(function (v) { take(v); say("ext-start"); try { ((W.top || W).scenapseWired || W.scenapseWired || function () {})(); } catch (e) {} }, function () { draw(); });
 }
 function open(o) {
  var L = LV(); if (!L || !L.signed || !o || !o.title) return false;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 161">
+<meta name="scenapse-build" content="V3 seq 162">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -425,6 +425,10 @@ nav.wire[data-hide="all"]{display:none}nav.wire[data-hide="wire"] button:not([da
 @media (max-width:1100px){.nx{grid-template-columns:minmax(0,1fr);gap:18px}.nxh{flex-direction:row;align-items:end;gap:16px}.nxh h2 br{display:none}.nxh p{max-width:none;text-align:right}.nxs{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}.nxl{grid-column:1/-1}}
 @media (max-width:700px){.nxh{flex-direction:column;align-items:start;gap:8px}.nxh p{text-align:left}.nxh p span{transform:rotate(90deg);animation:none}.kbig{--fk:2.6cqw;--fc:4.6cqw}.nxs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 14px;scrollbar-width:none}.nxs .kas{scroll-snap-align:start}.nxs{position:relative;padding-top:30px}.nxl{position:absolute;left:0;top:6px}}
 @media (prefers-reduced-motion:reduce){.kcta,.kcta::after,.nxh p span,.krl{animation:none}}
+/* APP-36: the longer first question keeps the title's place. Laptop: two lines in the same column; tablet: one line that leaves the ticket bar its room; phone: one line, sized to end before the lamp */
+@media (min-width:1101px){html.nx-first .sc-stage .nextgrid .sc-h.hero{display:block!important;font-size:clamp(28px,3.05vw,46px)!important;line-height:1.02!important}}
+@media (min-width:641px) and (max-width:1100px){html.nx-first .sc-stage .nextgrid .sc-h.hero{font-size:clamp(28px,4vw,40px)!important}}
+@media (max-width:640px){html.nx-first.nx-first .sc-stage .nxh .sc-h.hero{font-size:min(30px,calc((100vw - 140px) / 10.4))!important;white-space:nowrap;line-height:32px!important}}
 .label{font:400 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 
 .bar0{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1300,7 +1304,21 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
       <p class="welcome" aria-hidden="true"><span>Welcome viewer,<br>let&rsquo;s get <b>WIREd</b> up</span></p>
       <div class="nextgrid"><div class="nx">
         <div class="nxh">
-          <h2 class="sc-h hero">What&rsquo;s <br>next?</h2>
+          <h2 class="sc-h hero" id="nxq">What&rsquo;s <br>next?</h2>
+          <script>
+          /* The Room's question (APP-36): "What's first to WIRE up?" until this viewer has started a WIRE up, "What's next?" from then on.
+             Started = a cassette of their own in the Rack, a Watch kept on this device, or a WIRE up pressed here (localStorage
+             "scenapse-wired", cleared at sign-out). Decided before first paint from that mark, corrected when the Rack lands. */
+          (function(){var h=document.getElementById("nxq"),K="scenapse-wired",R=document.documentElement;
+            function mark(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
+            function own(){try{if(document.querySelector('#rack .spine:not([data-id="filmx"])'))return true;var W=window.ScenapseWatches;return !!(W&&W.list&&W.list().length)}catch(e){return false}}
+            function set(){var w=mark()||own();if(w&&!mark())try{localStorage.setItem(K,"1")}catch(e){}
+              var first=!w;if(R.classList.contains("nx-first")===first&&h.__d)return;h.__d=1;R.classList.toggle("nx-first",first);
+              h.innerHTML=first?"What&rsquo;s first <br>to WIRE up?":"What&rsquo;s <br>next?"}
+            window.scenapseWired=function(){try{localStorage.setItem(K,"1")}catch(e){}set()};
+            set();document.addEventListener("DOMContentLoaded",function(){set();var r=document.getElementById("rack");if(r&&window.MutationObserver)new MutationObserver(set).observe(r,{childList:true,subtree:true})});
+            addEventListener("load",set)})();
+          </script>
           
           
         </div>
@@ -1308,7 +1326,7 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
         <svg class="wirecord" aria-hidden="true" focusable="false"><path class="cd-base" d=""/><path class="cd-pulse" pathLength="1" d=""/><g class="cd-jack"><rect class="jk-soc" rx="2.5"/><g class="jk-plug"><path class="jk-rel" d=""/><rect class="jk-body" rx="3.5"/><rect class="jk-tip" rx="1.5"/></g></g></svg>
 <svg class="rp-lamp" viewBox="0 0 120 150" aria-hidden="true" focusable="false"><defs><linearGradient id="lp-beam-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A6" stop-opacity=".9"/><stop offset=".55" stop-color="#FFC98C" stop-opacity=".35"/><stop offset="1" stop-color="#FFC98C" stop-opacity="0"/></linearGradient><filter id="lp-beam-f" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs><path class="lp-beam" d="M16 58H104L176 150H-56Z" fill="url(#lp-beam-g)" filter="url(#lp-beam-f)"/><ellipse class="lp-sh" cx="60" cy="148" rx="46" ry="4.5"/><image class="lp-off" href="img/lamp-off.webp" x="10" y="0" width="100" height="150"/><image class="lp-on" href="img/lamp-on.webp" x="10.6" y="0" width="98.8" height="150"/></svg>
 <div class="nxs">
-          <h3 class="nxl">Or try these</h3>
+          <h3 class="nxl">Take one for a spin</h3>
           <button class="kas ksm" style="--c1:#6A4420;--ac:#F2C14E;--img:url(img/p-madmax-wide.jpg);--pos:center" aria-label="WIRE up Mad Max: Fury Road"><span class="kin"><i class="scr s1"></i><i class="scr s2"></i><i class="scr s3"></i><i class="scr s4"></i><span class="klab"><span class="krow"><span class="kk">Action</span><span class="recdot"><i></i><em>Ready to record</em></span></span><strong class="kt">Mad Max: Fury Road</strong><span class="kwin"><span class="krl full"></span><span class="ktape"></span><span class="krl"></span></span></span><span class="kfoot"><i class="hole"></i><i class="hole"></i><span class="kcta"><i>&#9654;</i><b>WIRE up</b></span><i class="hole"></i><i class="hole"></i></span></span></button>
           <button class="kas ksm" style="--c1:#3D2B26;--ac:#E7B94A;--img:url(img/p-knives.jpg);--pos:center 60%" aria-label="WIRE up Knives Out"><span class="kin"><i class="scr s1"></i><i class="scr s2"></i><i class="scr s3"></i><i class="scr s4"></i><span class="klab"><span class="krow"><span class="kk">Mystery</span><span class="recdot"><i></i><em>Ready to record</em></span></span><strong class="kt">Knives Out</strong><span class="kwin"><span class="krl full"></span><span class="ktape"></span><span class="krl"></span></span></span><span class="kfoot"><i class="hole"></i><i class="hole"></i><span class="kcta"><i>&#9654;</i><b>WIRE up</b></span><i class="hole"></i><i class="hole"></i></span></span></button>
           <button class="kas ksm" style="--c1:#2A2F55;--ac:#FF9A6B;--img:url(img/p-spider.jpg);--pos:center 60%" aria-label="WIRE up Across the Spider-Verse"><span class="kin"><i class="scr s1"></i><i class="scr s2"></i><i class="scr s3"></i><i class="scr s4"></i><span class="klab"><span class="krow"><span class="kk">Animation</span><span class="recdot"><i></i><em>Ready to record</em></span></span><strong class="kt">Across the Spider-Verse</strong><span class="kwin"><span class="krl full"></span><span class="ktape"></span><span class="krl"></span></span></span><span class="kfoot"><i class="hole"></i><i class="hole"></i><span class="kcta"><i>&#9654;</i><b>WIRE up</b></span><i class="hole"></i><i class="hole"></i></span></span></button>

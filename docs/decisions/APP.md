@@ -145,7 +145,7 @@ Suggestions are cassettes with the poster filling the face, only the two hubs, f
 - Rejected: a poster with a "What's next?" key ("reads like pirated movie sites, doesn't scream Scenapse").
 - Superseded: blank suggestion cassettes (2026-11-28).
 
-### APP-27 · The three small cassettes say "Or try these" `TAKEN` · 2026-12-22 · Santhosh
+### APP-27 · The three small cassettes say "Or try these" `SUPERSEDED` by [APP-37](#app-37--the-suggestion-cassettes-carry-one-small-label-taken--2026-12-22--santhosh) · 2026-12-22 · Santhosh
 His words: they "are placed with no labels like 'Try these' or something". A small heading over the three suggestion cassettes beside What's next on laptops and tablets. Phones already show all four in one shelf under "What's next?", so nothing changes there.
 
 ### APP-12 · Watcher habits `OPEN`
@@ -205,6 +205,17 @@ Asked whether a booked Splice is same room only, and whether to warn iPhone frie
 - Signed in, the place above the Rack shows a line only when it comes from the viewer's own real Watches. Otherwise it is empty.
 - The gap: the sample line was hidden only while The Conjuring sample sat in the Rack, and replaced only by a real Watch. A sample Watch on the device pushed The Conjuring out without being a real Watch.
 - Unchanged: signed out the page is the sample; the CritAIsism cards keep their Sample tag ([APP-05](#app-05--samples-never-pose-as-yours-rule--2026-12-08--santhosh)).
+
+### APP-36 · The Room asks "What's first to WIRE up?" until the first WIRE up `TAKEN` · 2026-12-22 · Santhosh
+"What's first to WIRE up? should replace What's next for the new users, and what's next should happen when they start a wire up." He chose this after seeing three redesigns of the Room's opening screen and a blank-cassette version, and keeping the live screen ("what we have now is better").
+- Started means: a cassette of their own in the Rack, a Watch kept on the device, the Watch window opened, or a WIRE up pressed. The device remembers it (`scenapse-wired`); signing out forgets it.
+- The longer line keeps the title's place: one line on a phone, sized to end before the lamp and starting on the Rack title's left line; one line on a tablet; two lines in the laptop's column.
+- He found the top "not properly aligned, like they are just spread out", then "some seem too left or right and not aligned in one line". On phones the top now reads as two pairs (the question on its ticket, the label on its cassettes, with the wider gap between the pairs), and the left edges share three lines: containers at 16, each row's first mark at 32, the words beside a mark at 60. A cassette's own words stay on its label.
+- Rejected: a greeting with a headline that changes with the viewer's night; the viewer's Reel as the opening picture; a blank 3D cassette that Suggest paints with a film. Test: `tools/qa/room-first.test.js`.
+
+### APP-37 · The suggestion cassettes carry one small label `TAKEN` · 2026-12-22 · Santhosh
+He asked for "a small label" on the row of cassettes that starts with Sinners, "short but impactful". It reads "Take one for a spin" above the shelf on phones and replaces "Or try these" on the laptop, so there is never a second label.
+- Replaces [APP-27](#app-27--the-three-small-cassettes-say-or-try-these-superseded-by-app-37--2026-12-22--santhosh): "Or try these" only made sense beside the big cassette on a laptop, and phones had no label at all.
 
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
