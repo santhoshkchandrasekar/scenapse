@@ -290,3 +290,8 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 :root.lights{--lo-card-bg:var(--lo-raise);--a-card:var(--a-surface)}
 /* a chip inside an ember card sits one step lighter, never a darker well */
 :root:not(.lights) .pstrip{--a-surface2:#4C1A20}
+/* ---- Lights On legibility: small quiet labels were dimmed twice, a muted ink and then an opacity made for Lights Off,
+   and sank into the cream. In Lights On they keep the muted ink at full strength. ---- */
+:root.lights{--world:#755C58}
+:root.lights .pl,:root.lights .sc-tag,:root.lights .sc-seg button i,:root.lights #racksec .insight .ap-cap,:root.lights.ap #you .prow .pl,:root.lights.ap .sc-h small,:root.lights.ap .sc-h .sc-tag{opacity:1!important}
+:root.lights #booth .b-ln.dim{opacity:.5}

@@ -77,6 +77,17 @@ His words: "Can you make all the containers use the Velvet into amber itself? Ju
 - Round three (seq 173): his "yes" in the project chat (Dec 23, 11:19 AM ET) to the panels that open over a page: avatar menu, film list, Ready to WIRE panel, ticket window, WIRE up window. They take `--card-bg` in place of `--lo-float`; the ticket window is one sweep with a see-through head and rail. The tab bar and the extension stay as they are. Same day he took the Cassette page's big card back: "the main container can have the dark color it had before". It is `--lo-raise` again and the boxes inside it wear the ember.
 - Test: `tools/qa/clean-pages.test.js`.
 
+
+### BRD-23 · Lights On: nothing sinks into the cream, and the W I R E bar turns over `TAKEN` · 2026-12-24 · Santhosh
+His words, with a picture of the Share key beside Spool back: "check for instances in light on mode where elements get submerged in the white... I need a full check on all the pages, menus, and every element", and "the W I R E bar/tab doesn't change color... it's odd - check for that too everywhere".
+- The W I R E bar is the Lights Off bar turned over: white, letters in the muted ink #6E4A43, the lit letter #B01E34 with cream words. The phone's Spool back dock and the down key use the same tokens (`--pill*` in `web/cassette.html`). No ring round the bar or the dock in Lights On, a soft shadow only.
+- A key that rides the phone's dock takes the dock's ink only on phones. On a laptop the row stays in the card and keeps the card's ink: that was the faded Share key.
+- A label is dimmed once. A muted ink under an opacity made for Lights Off fell under 3 to 1 on cream; in Lights On such labels keep the muted ink at full (`web/shared/scenapse.css`, last block).
+- Laptop, tape unspooled: the Views are dark words on the film's poster, so the poster steps back behind a cream veil (84%) while the tape is out and returns at full when it is spooled back. This bends "lights on shows the poster at full" (2026-12-06) for that one state.
+- Laptop, over a poster: the way back, the film's name and CritAIque ride one white bar in dark ink (his words: "check how you can handle the movie titles and rack back button so that it doesn't blend with the poster in the lights on mode. and place the buttons and title at the suitable place"). Cream words with a shadow sank on pale posters. Phones and the apps have no poster behind the header and keep dark ink on cream. Lights Off keeps cream words on its scrim.
+- Left as they are, on purpose: keys that are switched off (Rewind while unspooled, Next before a choice, days gone by, steps not reached), the ghost shapes of empty cards, the inverse hint bubble, selected chips in dark ink, the velvet app bar.
+- Test: `tools/qa/lights-on.test.js`.
+
 ## Type
 
 ### BRD-07 · Wordmark = Urbanist with reel e and a `TAKEN` · 2026-12-04 23:43 · Santhosh
