@@ -278,7 +278,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   usRom=["I","II","III","IV","V","VI"],usHome=extra.list.parentNode,usNext=extra.list.nextSibling,
   usReset=()=>{if(!us)return;cancelAnimationFrame(us.raf);us.undo();us=null;extra.open.textContent="Unspool";extra.open.disabled=false},
   usBuild=()=>{
-  const host=svg.parentNode,Wpx=host.clientWidth,VERT=Wpx<640,vb0=svg.getAttribute("viewBox").split(/[ ,]+/).map(Number),k0=Wpx/vb0[2],
+  const host=svg.parentNode,Wpx=host.clientWidth,FL=!!window.ReelFlat,HV=Wpx<640,VERT=HV&&!FL,MG=FL?56:88,vb0=svg.getAttribute("viewBox").split(/[ ,]+/).map(Number),k0=Wpx/vb0[2],
    CUM=K.cumK,LT=40,LL=LT/(S1-S0)*CUM,sOf=t=>(t-S0)/(S1-S0)*CUM,TOT=LL+CUM,
    PH0=VERT?0:-Math.PI/2,dX=-Math.sin(PH0),dY=Math.cos(PH0),nX=Math.cos(PH0),nY=Math.sin(PH0),
    mix=(a,b,u)=>Math.round(a+(b-a)*u),inkCol=u=>`color-mix(in srgb,var(--rv-s,#F3E3E0) ${(u*100).toFixed(1)}%,var(--rv-u,#FFB08E))`,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),
@@ -304,7 +304,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   const parts=(()=>{const i=BVTXT.indexOf(". ");return i>0?[BVTXT.slice(0,i+1),BVTXT.slice(i+2)]:[BVTXT]})(),
    meas=(txt,fs)=>{const m=document.createElementNS(NSV,"text");for(const a in BVF)m.setAttribute(a,BVF[a]);m.setAttribute("font-size",fs);m.textContent=txt;svg.appendChild(m);const w=m.getComputedTextLength();m.remove();return w>0?w:txt.length*13},
    L27=parts.map(p=>meas(p,27)),LF27=meas(BVTXT,27),A27=parts.map((p,i)=>i?LF27-L27[i]:0),SL=30,
-   Fpx=VERT?Math.min(21,(Wpx-40)*27/Math.max(...L27)):Math.min(28,(Wpx-80)*27/LF27),y1px=24+Fpx*.8,headB=VERT&&parts.length>1?y1px+Fpx*1.24+Fpx*.3:y1px+Fpx*.3;
+   Fpx=HV?Math.min(21,(Wpx-40-(FL?44:0))*27/Math.max(...L27)):Math.min(28,(Wpx-80)*27/LF27),y1px=24+Fpx*.8,headB=HV&&parts.length>1?y1px+Fpx*1.24+Fpx*.3:y1px+Fpx*.3;
   // the View's own arc, as it sits on the wound Reel (it is drawn from its far end inward, and the Reel is turned by rE0)
   const q1=QS+bvS(),q0=QS-.12,arcP=[],arcL=[];{let prev=null,acc=0;for(let q=q1+.35;q>=q0-.35;q-=.002){const z=LP(q,0,206+G2*q/TP),dx=z[0]-250,dy=z[1]-250,c=Math.cos(rE0),s=Math.sin(rE0),p=[250+dx*c-dy*s,250+dx*s+dy*c];if(prev)acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);arcP.push(p);arcL.push(acc);prev=p}}
   const l1=arcL[Math.round(.35/.002)],arcAt=l=>{const L=l1+l;let lo=0,hi=arcL.length-1;if(L<=0)return arcP[0];if(L>=arcL[hi])return arcP[hi];while(hi-lo>1){const m=(lo+hi)>>1;arcL[m]<L?lo=m:hi=m}const u=(L-arcL[lo])/((arcL[hi]-arcL[lo])||1);return[arcP[lo][0]+(arcP[hi][0]-arcP[lo][0])*u,arcP[lo][1]+(arcP[hi][1]-arcP[lo][1])*u]},HM=48;
@@ -313,21 +313,26 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    const src=[];for(let j=0;j<=HM;j++)src.push(arcAt(A27[i]-SL+(L27[i]+2*SL)*j/HM));return{p,t,src,i}});
   // a straight line for each sentence: two centred lines on a phone, one line on a wider screen. kk is px per unit, top is the frame's top, xc its centre.
   const mcache=new Map(),measF=F=>{const key=F.toFixed(1);let r=mcache.get(key);if(!r){r={full:meas(BVTXT,key),L:parts.map(p=>meas(p,key))};mcache.set(key,r)}return r},
-   headLine=(h,kk,top,xc)=>{const F=Fpx/kk,mf=measF(F),y=top+(VERT&&h.i?y1px+Fpx*1.24:y1px)/kk,len=mf.L[h.i],x0=VERT?xc-len/2:xc-mf.full/2+(h.i?mf.full-len:0),out=[];
+   headLine=(h,kk,top,xc)=>{const F=Fpx/kk,mf=measF(F),y=top+(HV&&h.i?y1px+Fpx*1.24:y1px)/kk,len=mf.L[h.i],x0=HV?xc-len/2:xc-mf.full/2+(h.i?mf.full-len:0),out=[];
    for(let j=0;j<=HM;j++)out.push([x0-SL+(len+2*SL)*j/HM,y]);return{F,out}},
    setHead=(h,u,line)=>{let d="";for(let j=0;j<=HM;j++){const a=h.src[j],b=line.out[j];d+=(j?"L":"M")+(a[0]+(b[0]-a[0])*u).toFixed(2)+" "+(a[1]+(b[1]-a[1])*u).toFixed(2)}h.p.setAttribute("d",d);h.t.setAttribute("font-size",(27+(line.F-27)*u).toFixed(2))};
   // ---------- the layout the tape lands in
   const vx=vb0[0],vy=vb0[1],xc=vx+vb0[2]/2,LY={};
   if(VERT){LY.Xr=vx+58/k0;LY.yT=vy+(headB+30)/k0;LY.cxA=xc;LY.cyA=LY.yT+197;LY.cxE=LY.Xr-50;LY.top=LY.yT+50}
+  else if(FL){LY.kf=Math.min(k0,(Wpx-MG)/(CUM+2*LL));LY.Yr=vy+(headB+26)/k0;LY.cxA=xc;LY.cyA=LY.Yr+197;LY.cxE=xc-CUM/2-LL}
   else{const kf=Math.min(k0,(Wpx-88)/TOT);LY.kf=kf;LY.Yr=vy+(headB+26)/k0;LY.cxA=xc;LY.cyA=LY.Yr+197;LY.cxE=xc-TOT/2}
   const centre=c=>{const [,rc]=thr(c),u=(c+LL)/TOT,cx=LY.cxE+(LY.cxA-LY.cxE)*u;return[cx,VERT?LY.yT+rc:LY.Yr+rc,rc]};
   // ---------- every scene's View beside the tape
   const ov=document.createElement("div");ov.className="rv-tl "+(VERT?"v":"h");ov.style.visibility="hidden";host.style.position="relative";host.appendChild(ov);
   const arcN=ts=>{if(XD&&XD.arcAt){const n=XD.arcAt[ts];return n?`<em>Arc ${usRom[n-1]||n}</em>`:""}const i=[S0,...ARCS].indexOf(ts);return i<0?"":`<em>Arc ${usRom[i]}</em>`},
    item=(sc,j)=>`<span class="rv-time">${usHM(sc.ts)}</span><span class="rv-kick">${arcN(sc.ts)}${arcN(sc.ts)?" ":""}${VERT?"":`${usHM(sc.ts)} · `}${sc.n}</span><b>${sc.v}</b>${sc.q?(VERT&&document.documentElement.classList.contains("ap")?`<span class="ap-dl y"><i class="ap-av" aria-hidden="true">S</i><span class="tx"><b class="c">You</b><span class="d">${sc.q}</span></span></span>`:`<i>“${VERT?sc.q:cut(sc.q)}”</i>`):""}${sc.od.length?`<span class="rv-od">+ your overdub</span>`:""}`;
-  const els=SCENES.map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
+  let rf=null,rfEl=null;
+  if(FL){rfEl=document.createElement("div");rfEl.style.setProperty("--rf-fs",Fpx.toFixed(2)+"px");host.appendChild(rfEl);
+   rf=ReelFlat.mount(rfEl,{S1,arcs:ARCS,scenes:SCENES,beats:BEATS,mv,pu,at,head:usEsc(BVTXT),headParts:HV?parts.map(usEsc):null,fitK:CUM/(CUM+2*LL),live:!!(XD&&XD.live),overdub:XD&&XD.overdub?(sc,v)=>XD.overdub(sc,v):null,
+    below:()=>{const a=document.querySelector("#card .rvx-acts");return a&&getComputedStyle(a).position==="fixed"?innerHeight-a.getBoundingClientRect().top+10:24}})}
+  const els=(FL?[]:SCENES).map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
-  gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");
+  if(!FL)gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");
   let open=-1;const card=extra.list;
   // on a phone the two columns say what they are: the tape is the Reel, the words beside it are its Views
   const labs=VERT?["Reel","Views"].map((t,i)=>{const e=document.createElement("span");e.className="rv-lab"+(i?" rv-lab-v":" rv-lab-r");e.textContent=t;ov.appendChild(e);return e}):null;
@@ -342,6 +347,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    ix.forEach((i,m)=>{const q=smp[i];if(!m||!q.u)return;h+=`<path d="M${P(ix[m-1])}L${P(i)}" stroke="${inkCol(q.u)}" stroke-width="${f((1.5+3.3*q.u)*1.25)}"/>`});
    zg.innerHTML=h+"</g>"};
   const layout=()=>{// positions in px of the final frame
+   if(FL){LY.vyf=LY.Yr-rf.lineY()/LY.kf;LY.VHf=rf.height()/LY.kf;return}
    if(VERT){const left=(LY.Xr-vx)*k0+16,wd=Math.max(140,Wpx-left-12);let lim=-1e9;
     els.forEach((e,j)=>{const y=(tickAt(SCENES[j].ts)[1]-vy)*k0-8;e.style.left=left+"px";e.style.width=wd+"px";const tp=Math.max(y,lim);e.style.top=tp+"px";e.querySelector(".rv-time").style.left=(-(left-8))+"px";e.querySelector(".rv-time").style.width=(left-32)+"px";lim=tp+e.offsetHeight+14;
      // the open View's card sits right under it and the Views after it move down below the card, so it never lies over them
@@ -365,7 +371,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     els[j].innerHTML=item(sc,j);layout();fit();pick(j)};
    if(VERT){layout();fit();card.scrollIntoView({block:"nearest",behavior:"smooth"})}else card.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const fit=()=>{if(us&&us.T>=TT)svg.setAttribute("viewBox",VERT?`${f(vx)} ${f(vy)} ${f(vb0[2])} ${f(LY.VHf)}`:`${f(xc-Wpx/LY.kf/2)} ${f(LY.vyf)} ${f(Wpx/LY.kf)} ${f(LY.VHf)}`)};
-  layout();
+  layout();if(rf)rf.onSize(()=>{const h=LY.VHf;layout();if(Math.abs(h-LY.VHf)>.5)fit()});
   // ---------- the lead-in tape, wound in behind the View as it lifts
   const extArc=qe=>{if(qe<1e-3)return"";let p=`M${f(K.last[0])} ${f(K.last[1])}`;const n=Math.max(2,Math.ceil(qe/.05));for(let i=0;i<=n;i++){const q=qe*i/n,z=LP(q,TH,197+G2*q/TP);p+="L"+f(z[0])+" "+f(z[1])}return p},exPieces=exG?[...exG.children]:[];
   const VH0=vb0[3],botA=LY.cyA+207+24/k0;
@@ -385,23 +391,25 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     arcQ.forEach((qq,i)=>{const A=pf(qq[0]),Bq=pf(qq[1]),C=pf(qq[2]);arcEl[i].setAttribute("transform",`translate(${f(Bq[0])} ${f(Bq[1])}) rotate(${(Math.atan2(C[1]-A[1],C[0]-A[0])*180/Math.PI).toFixed(1)})`)});
     if(VERT){const bot=Math.max(cy+rc+10,pts[pts.length-1][1])+24/k0;cam=[vx,vy,vb0[2],Math.max(VH0,botA-vy,bot-vy)]}
     else{let mnx=1e9,mxx=-1e9,mxy=-1e9;pts.forEach(p=>{if(p[0]<mnx)mnx=p[0];if(p[0]>mxx)mxx=p[0];if(p[1]>mxy)mxy=p[1]});
-     const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(k0,(Wpx-88)/(2*Hc)),VW=Wpx/kk,top=vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
+     const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(k0,(Wpx-MG)/(2*Hc)),VW=Wpx/kk,top=vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
    else{cam=VERT?[vx,vy,vb0[2],Math.max(VH0,250+(LY.cyA-250)*ea+207+24/k0-vy)]:[vx,vy,vb0[2],VH0+(botA-vy-VH0)*ea]}
    if(cS>0)cam=VERT?[vx,vy,vb0[2],Math.max(cam[3],LY.VHf)]:[xc-Wpx/LY.kf/2,LY.vyf,Wpx/LY.kf,LY.VHf];
    svg.setAttribute("viewBox",cam.map(v=>v.toFixed(1)).join(" "));
    const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(cl((a-(h.i?.3:0))/.7,0,1)),headLine(h,kk,cam[1],xc)));
    // 3 Settle
+   if(FL){const x=ez(cS);g.style.opacity=(1-x).toFixed(3);heads.forEach(h=>h.t.style.opacity=(1-x).toFixed(3));rf.show(x);return}
    gTick.setAttribute("opacity",ez(cS*2).toFixed(2));ov.style.visibility=cS>0?"visible":"hidden";els.forEach((e,j)=>e.style.opacity=ez(cS*1.7-j/els.length*.7).toFixed(2));if(cS<=0&&open>=0){open=-1;card.classList.remove("on");card.innerHTML=""}};
-  const undo=()=>{g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
+  const undo=()=>{if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
    ru.style.display="";exR.style.display="";if(exG)exG.style.display="";exPieces.forEach(e=>e.style.display="");bvT.style.display=""};
-  return{T:0,raf:0,TT,draw,undo,vert:VERT,w:Wpx,layout,fit}},
+  return{T:0,raf:0,TT,draw,undo,vert:VERT,w:Wpx,layout,fit,flat:rf}},
  usRun=dir=>{if(dir>0&&!us)us=usBuild();const u=us;if(!u)return;cancelAnimationFrame(u.raf);
   if(dir<0){extra.list.classList.remove("on");extra.list.innerHTML=""}
-  const fin=()=>{extra.open.disabled=false;if(dir<0){usReset();frame(END);set(true)}else{u.fit();extra.open.textContent="Spool back";cap.innerHTML=CAPF("<span>Your Reelview, unspooled · tap a View to see it, or overdub it</span>")}};
+  const fin=()=>{extra.open.disabled=false;if(dir<0){usReset();frame(END);set(true)}else{u.fit();extra.open.textContent="Spool back";cap.innerHTML=CAPF(u.flat?"<span>Your Reelview, unspooled · play it, or tap a scene</span>":"<span>Your Reelview, unspooled · tap a View to see it, or overdub it</span>");if(u.flat){const f=u.flat;f.opened();setTimeout(()=>{if(us===u)f.fitScreen()},120)}}};
   if(matchMedia("(prefers-reduced-motion:reduce)").matches){u.T=dir>0?u.TT:0;if(dir>0)u.draw(u.T);fin();return}
+  if(dir<0&&u.flat&&u.T>=u.TT&&!u.pre){u.pre=1;extra.open.disabled=true;u.flat.toWhole(()=>{if(us===u)usRun(-1)});return}
   extra.open.disabled=true;let last=performance.now();const tick=n=>{u.T=Math.max(0,Math.min(u.TT,u.T+dir*(n-last)));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
  // a turned phone or a resized window lays the tape out again for the new width
- let usW=0;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();extra.open.textContent="Spool back";cap.innerHTML=CAPF("<span>Your Reelview, unspooled · tap a View to see it, or overdub it</span>")},180)});
+ let usW=0;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
  fade.forEach(e=>e.style.pointerEvents="none");fl.forEach(e=>e.style.pointerEvents="none");vw.forEach(e=>{if(e.dataset.k!=="s")return;e.addEventListener("click",()=>{if(!wound)return;const u=uq.find(x=>x.dataset.i===e.dataset.i),showQ=e.getAttribute("opacity")!=="0";e.setAttribute("opacity",showQ?"0":"1");u.setAttribute("opacity",showQ?"1":"0")})});
  frame(0);set(false);(window.__wind=window.__wind||{})[k]={hb:HB,us:()=>us,usBuild:()=>usBuild(),to:frame,END,plan,stop:()=>{cancelAnimationFrame(raf);btn.disabled=false;frame(0);set(false)},play:()=>{cancelAnimationFrame(raf);btn.disabled=false;wound=false;frame(0);btn.onclick()}}}
 // Merge: the two tapes part at the splice and each reel winds its own half home. Then, still turning, the Spoken reel is laid onto the Unspoken reel.
@@ -500,8 +508,8 @@ window.SCReel={mount(o){
   box.style.left=pad+"px";box.style.top=((k?k.offsetTop:0)+h+gap)+"px";box.style.width=(stage.clientWidth-2*pad)+"px"};
  const toBelow=()=>{const k=c3();stageH0=stage.offsetHeight;const h=k?k.offsetHeight:stageH0,gap=parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;
   /* phones (his ask): the cassette turns upright, reels one over the other, and the tape runs on down the page from it */
-  let hv=h;if(k&&PH()&&!document.documentElement.classList.contains("embed")){const w=k.offsetWidth,sc=Math.min(1,(innerWidth*.62)/h);hv=Math.round(w*sc);
-   k.style.transition=RM()?"none":"transform .8s cubic-bezier(.2,.7,.2,1)";k.style.transformOrigin="50% 50%";k.style.transform="translateY("+((hv-h)/2).toFixed(1)+"px) rotate(90deg) scale("+sc.toFixed(3)+")";stage.classList.add("rv-up");
+  let hv=h;if(k&&PH()&&!document.documentElement.classList.contains("embed")){const flat=!!window.ReelFlat,w=k.offsetWidth,sc=flat?.56:Math.min(1,(innerWidth*.62)/h);hv=Math.round((flat?h:w)*sc);
+   k.style.transition=RM()?"none":"transform .8s cubic-bezier(.2,.7,.2,1)";k.style.transformOrigin="50% 50%";k.style.transform="translateY("+((hv-h)/2).toFixed(1)+"px) "+(flat?"":"rotate(90deg) ")+"scale("+sc.toFixed(3)+")";stage.classList.add("rv-up");
    try{if(c&&c.setInteractive)c.setInteractive(false)}catch(e){}}
   if(k){k.style.height=h+"px";k.style.bottom="auto"}stage.style.setProperty("--c3h",hv+"px");
   placeBelow(k,hv,gap);
