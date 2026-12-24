@@ -5,148 +5,430 @@
  ],
  "year": 2013,
  "runtime_s": 6720,
- "built": "2026-11-21 (scare map); JSON 2026-12-07",
- "source": "wheresthejump.com/jump-scares-in-the-conjuring-2013 (read Nov 21 2026), paraphrased: /mnt/project-files/enthra/field-test/conjuring-scare-map.md",
- "timing": "each scene is the 30 s either side of a listed jump scare; the cut is not stated, streams may differ by a few seconds",
+ "built": "2026-12-24 (Film Reader read, checked and tightened by hand); scare map 2026-11-21",
+ "source": "Film Reader (ai-core/2) on an English subtitle file with sound cues, Dec 24 2026: 52 scenes, 12 descriptions held back by the second reader and rewritten here to say less. Lines shortened by hand to fit two lines on the Reel, using only what the Reader's own checked lines state. The twelve scenes with a cue are the jump scares from wheresthejump.com/jump-scares-in-the-conjuring-2013 (read Nov 21 2026), paraphrased; they keep their ids s1 to s12. Reader scenes are r<n>, the Reader's own numbering.",
+ "timing": "scene starts are the first spoken line in the subtitle file, exact to the second there; each scene runs to the start of the next, so the map has no gaps. A scare's scene is cut around its cue: s5, s6, s9, s10 and r39 divide Reader scenes at the old scare boundaries, and s2 and s8 run about 12 s past the next spoken line so the reaction to the scare stays with it. Another cut of the film can shift all of it by a few seconds.",
  "coverage": [
   [
-   186,
-   246
-  ],
-  [
-   1942,
-   2002
-  ],
-  [
-   2196,
-   2256
-  ],
-  [
-   2320,
-   2380
-  ],
-  [
-   2408,
-   2468
-  ],
-  [
-   2530,
-   2590
-  ],
-  [
-   4018,
-   4078
-  ],
-  [
-   4330,
-   4390
-  ],
-  [
-   4709,
-   4750
-  ],
-  [
-   4750,
-   4791
-  ],
-  [
-   4800,
-   4860
-  ],
-  [
-   5083,
-   5143
+   0,
+   6720
   ]
  ],
- "arcs_note": "By story, not position. Arc 1 (s1 to s6): the prologue and the family's first nights in the house, up to the wardrobe. Arc 2 (s7 to s12): the Warrens investigate. Arc 3 (the exorcism) holds none of the mapped scares. Tagged from the scare list and general knowledge of the film, not from a full scene map.",
+ "arcs_note": "By story, from the Film Reader's arc pass. Arc 1 (r1 to r24): the Annabelle case, the family's first nights, Carolyn asks the Warrens for help. Arc 2 (r25 to r44): the Warrens investigate. Arc 3 (r45 on): the exorcism. The credits carry arc 3 so numbers never go back.",
  "scenes": [
   {
+   "id": "r1",
+   "t0": "0:00:00",
+   "t1": "0:02:36",
+   "label": "The Annabelle story",
+   "ref": "Debbie and Camilla explaining the moving doll",
+   "film_side": "Debbie and Camilla tell Ed and Lorraine how the doll began to move around.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
    "id": "s1",
-   "t0": "0:03:06",
-   "t1": "0:04:06",
+   "t0": "0:02:36",
+   "t1": "0:03:51",
    "label": "The opening bang",
    "ref": "the bang at the start",
-   "film_side": "A jump scare: Two girls are startled by a loud bang.",
+   "film_side": "Two girls are startled by a loud bang.",
    "cue": "0:03:36",
    "arc": 1
   },
   {
+   "id": "r2",
+   "t0": "0:03:51",
+   "t1": "0:04:55",
+   "label": "The inhuman spirit",
+   "ref": "the explanation of the inhuman spirit",
+   "film_side": "The doll is explained as a conduit for an inhuman spirit.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r3",
+   "t0": "0:04:55",
+   "t1": "0:06:42",
+   "label": "Ed and Lorraine Warren",
+   "ref": "the questions after the presentation",
+   "film_side": "Ed tells Drew to shut it down, and questions about the doll are answered.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r4",
+   "t0": "0:06:42",
+   "t1": "0:08:56",
+   "label": "Arriving at the farmhouse",
+   "ref": "the family arriving at their new house",
+   "film_side": "The family arrives at the new house and the girls pick rooms.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r5",
+   "t0": "0:08:56",
+   "t1": "0:09:56",
+   "label": "Playing hide and clap",
+   "ref": "the girls playing hide and clap",
+   "film_side": "The girls play a clapping hiding game.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r6",
+   "t0": "0:09:56",
+   "t1": "0:10:52",
+   "label": "The boarded up cellar",
+   "ref": "the discovery of the boarded up cellar",
+   "film_side": "After an argument about a broken wall, someone says they might have a cellar.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r7",
+   "t0": "0:10:52",
+   "t1": "0:13:17",
+   "label": "Inspecting the cellar",
+   "ref": "Roger inspecting the cellar before bed",
+   "film_side": "Roger and Carolyn send the children to bed and talk about the new house.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r8",
+   "t0": "0:13:17",
+   "t1": "0:16:10",
+   "label": "Finding Sadie",
+   "ref": "the family finding Sadie outside",
+   "film_side": "Carolyn finds the clocks stopped at 3:07 and a bruise. Sadie is found dead.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r9",
+   "t0": "0:16:10",
+   "t1": "0:20:39",
+   "label": "The artifact room",
+   "ref": "Ed showing the artifact room",
+   "film_side": "Ed explains why cursed items from past cases are kept. Annabelle comes up.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r11",
+   "t0": "0:20:39",
+   "t1": "0:22:55",
+   "label": "A wordless stretch",
+   "ref": "the wordless stretch at 0:20:39",
+   "film_side": null,
+   "source": "silence",
+   "arc": 1
+  },
+  {
+   "id": "r12",
+   "t0": "0:22:55",
+   "t1": "0:24:57",
+   "label": "Cindy sleepwalking",
+   "ref": "Cindy sleepwalking into Andrea's room",
+   "film_side": "Cindy is found sleepwalking, and seeing a doctor about a bruise comes up.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r13",
+   "t0": "0:24:57",
+   "t1": "0:26:09",
+   "label": "April's friend Rory",
+   "ref": "the talk about April's friend Rory",
+   "film_side": "A new friend, Rory, shows in the music box mirror when the key is turned.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r14",
+   "t0": "0:26:09",
+   "t1": "0:27:13",
+   "label": "Starting hide and clap",
+   "ref": "Carolyn and April starting a game of hide and clap",
+   "film_side": "April talks her mother into a game of hide and clap and goes to hide.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r15",
+   "t0": "0:27:13",
+   "t1": "0:28:15",
+   "label": "Calling for claps",
+   "ref": "the search for April by her claps",
+   "film_side": "Someone calls for April, asks for a third clap, and says they know where she is.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r16",
+   "t0": "0:28:15",
+   "t1": "0:29:42",
+   "label": "The Florida route",
+   "ref": "Roger taking a route to Florida",
+   "film_side": "Roger takes a week long route to Florida. Nancy is told to stop grabbing feet.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r17",
+   "t0": "0:29:42",
+   "t1": "0:31:26",
+   "label": "A wordless stretch",
+   "ref": "the wordless stretch at 0:29:42",
+   "film_side": null,
+   "source": "silence",
+   "arc": 1
+  },
+  {
    "id": "s2",
-   "t0": "0:32:22",
-   "t1": "0:33:22",
+   "t0": "0:31:26",
+   "t1": "0:33:07",
    "label": "The bedroom door",
    "ref": "the slamming bedroom door",
-   "film_side": "A jump scare: A girl's bedroom door slams.",
+   "film_side": "Christine tells Nancy someone is standing behind the door. Then it slams.",
+   "source": "dialogue",
    "cue": "0:32:52",
    "arc": 1
   },
   {
+   "id": "r19",
+   "t0": "0:33:07",
+   "t1": "0:36:07",
+   "label": "Someone in the room",
+   "ref": "Christine saying someone threatened her family",
+   "film_side": "Christine says someone threatened her family. Ed and Lorraine weigh a new case.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
    "id": "s3",
-   "t0": "0:36:36",
-   "t1": "0:37:36",
+   "t0": "0:36:07",
+   "t1": "0:38:04",
    "label": "The falling paintings",
    "ref": "the falling paintings",
-   "film_side": "A jump scare: Carolyn searches the house; a loud bang and the paintings fall.",
+   "film_side": "Carolyn searches the house. A loud bang, and the paintings fall.",
    "cue": "0:37:06",
    "arc": 1
   },
   {
    "id": "s4",
-   "t0": "0:38:40",
+   "t0": "0:38:04",
    "t1": "0:39:40",
    "label": "The basement door",
    "ref": "the basement door",
-   "film_side": "A jump scare: The basement door slams in Carolyn's face.",
+   "film_side": "Carolyn follows a noise down. The basement door slams in her face.",
+   "source": "dialogue",
    "cue": "0:39:10",
    "arc": 1
   },
   {
    "id": "s5",
-   "t0": "0:40:08",
+   "t0": "0:39:40",
    "t1": "0:41:08",
    "label": "The clap in the basement",
    "ref": "the clap in the basement",
-   "film_side": "A jump scare: Hands clap behind Carolyn in the basement.",
+   "film_side": "A voice asks to play hide and clap. Hands clap behind Carolyn in the basement.",
+   "source": "dialogue",
    "cue": "0:40:38",
    "arc": 1
   },
   {
    "id": "s6",
-   "t0": "0:42:10",
-   "t1": "0:43:10",
+   "t0": "0:41:08",
+   "t1": "0:42:52",
    "label": "On top of the wardrobe",
    "ref": "the figure on the wardrobe",
-   "film_side": "A jump scare: A figure is crouched on top of a girl's wardrobe.",
+   "film_side": "A figure is crouched on top of a girl's wardrobe.",
+   "source": "dialogue",
    "cue": "0:42:40",
    "arc": 1
   },
   {
+   "id": "r23",
+   "t0": "0:42:52",
+   "t1": "0:43:57",
+   "label": "Fear and Maurice",
+   "ref": "Ed's lecture on Maurice",
+   "film_side": "Roger demands to know what happened. Ed lectures on a possessed farmer, Maurice.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r24",
+   "t0": "0:43:57",
+   "t1": "0:45:58",
+   "label": "Carolyn asks for help",
+   "ref": "Carolyn asking the Warrens to visit her home",
+   "film_side": "After Ed's lecture, a woman begs the Warrens to help protect her five daughters.",
+   "source": "dialogue",
+   "arc": 1
+  },
+  {
+   "id": "r25",
+   "t0": "0:45:58",
+   "t1": "0:48:38",
+   "label": "Meeting the Perrons",
+   "ref": "the Warrens meeting the Perron family",
+   "film_side": "The Warrens hear of rotting smells, banging doors and stopped clocks.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r26",
+   "t0": "0:48:38",
+   "t1": "0:50:05",
+   "label": "Documenting the occurrences",
+   "ref": "Ed interviewing Carolyn",
+   "film_side": "Ed interviews Carolyn about what has happened. A sad friend, Rory, comes up.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r27",
+   "t0": "0:50:05",
+   "t1": "0:51:36",
+   "label": "A wordless stretch",
+   "ref": "the wordless stretch at 0:50:05",
+   "film_side": null,
+   "source": "silence",
+   "arc": 2
+  },
+  {
+   "id": "r28",
+   "t0": "0:51:36",
+   "t1": "0:55:06",
+   "label": "The latched entity",
+   "ref": "Lorraine explaining the latched entity",
+   "film_side": "Lorraine warns that a hateful entity has latched onto the family.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r29",
+   "t0": "0:55:06",
+   "t1": "0:57:50",
+   "label": "The curse of Bathsheba",
+   "ref": "the history of Bathsheba and her curse",
+   "film_side": "Carolyn's voice did not record. Lorraine tells how Bathsheba cursed the land.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r30",
+   "t0": "0:57:50",
+   "t1": "1:02:05",
+   "label": "Setting up equipment",
+   "ref": "setting up the investigation equipment",
+   "film_side": "Ed and Drew set up cameras. Lorraine and Carolyn talk about family memories.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r31",
+   "t0": "1:02:05",
+   "t1": "1:04:11",
+   "label": "Down to the cellar",
+   "ref": "going down into the cellar",
+   "film_side": "The cellar door opens on its own, and the group heads down.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r32",
+   "t0": "1:04:11",
+   "t1": "1:05:45",
+   "label": "After the cellar",
+   "ref": "the aftermath in the cellar",
+   "film_side": "Something is declared gone. Drew mentions a slammed door. It is 3:08.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r33",
+   "t0": "1:05:45",
+   "t1": "1:06:50",
+   "label": "Watching the house",
+   "ref": "watching over the Perron family",
+   "film_side": "Carolyn rests while Roger takes the girls for ice cream.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
    "id": "s7",
-   "t0": "1:06:58",
-   "t1": "1:07:58",
+   "t0": "1:06:50",
+   "t1": "1:08:12",
    "label": "The washing line",
    "ref": "the sheet on the washing line",
-   "film_side": "A jump scare: A sheet blows off the washing line and wraps around a figure.",
+   "film_side": "A sheet blows off the washing line and wraps around a figure.",
    "cue": "1:07:28",
    "arc": 2
   },
   {
+   "id": "r34",
+   "t0": "1:08:12",
+   "t1": "1:11:43",
+   "label": "Working on the Chevy",
+   "ref": "Ed and Roger working on the Chevy",
+   "film_side": "Carolyn woke up nauseous. Roger hears how a past case took a toll on Lorraine.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
    "id": "s8",
-   "t0": "1:12:10",
-   "t1": "1:13:10",
+   "t0": "1:11:43",
+   "t1": "1:12:55",
    "label": "The voice behind Roger",
    "ref": "the voice that shouts at Roger",
-   "film_side": "A jump scare: A woman's voice shouts at Roger as he leaves a room.",
+   "film_side": "A woman twice says to look what she made her do. A voice shouts at Roger.",
+   "source": "dialogue",
    "cue": "1:12:40",
    "arc": 2
   },
   {
+   "id": "r36",
+   "t0": "1:12:55",
+   "t1": "1:13:40",
+   "label": "Someone with Cindy",
+   "ref": "Cindy sleepwalking with someone beside her",
+   "film_side": "Brad spots a woman in a maid's dress. Cindy is sleepwalking, and not alone.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r37",
+   "t0": "1:13:40",
+   "t1": "1:15:17",
+   "label": "The search for Cindy",
+   "ref": "searching for Cindy with a UV light",
+   "film_side": "Another voice is heard speaking to Cindy. Brad asks for a UV light.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r38",
+   "t0": "1:15:17",
+   "t1": "1:18:32",
+   "label": "Finding Cindy",
+   "ref": "finding Cindy",
+   "film_side": "Someone is found. A music box is asked for, and a voice keeps calling Lorraine.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
    "id": "s9",
-   "t0": "1:18:29",
+   "t0": "1:18:32",
    "t1": "1:19:10",
    "label": "The music box",
    "ref": "the music box",
-   "film_side": "A jump scare: Lorraine moves the music box and an old woman is behind it.",
+   "film_side": "Lorraine moves the music box and an old woman is behind it.",
+   "source": "dialogue",
    "cue": "1:18:59",
    "arc": 2
   },
@@ -156,29 +438,172 @@
    "t1": "1:19:51",
    "label": "Legs by the table",
    "ref": "the legs beside the table",
-   "film_side": "A jump scare: Legs drop beside the table Lorraine is hiding under.",
+   "film_side": "Legs drop beside the table Lorraine is hiding under.",
+   "source": "dialogue",
    "cue": "1:19:21",
    "arc": 2
   },
   {
+   "id": "r39",
+   "t0": "1:19:51",
+   "t1": "1:20:25",
+   "label": "Lorraine's revelation",
+   "ref": "Lorraine telling what the witch did",
+   "film_side": "Lorraine says the witch possessed mothers to kill their children.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
    "id": "s11",
-   "t0": "1:20:00",
-   "t1": "1:21:00",
+   "t0": "1:20:25",
+   "t1": "1:22:01",
    "label": "Nancy's hair",
    "ref": "Nancy's hair being pulled",
-   "film_side": "A jump scare: Nancy's hair is pulled upward.",
+   "film_side": "Nancy's hair is pulled upward. Ed plans to send the footage to Father Gordon.",
+   "source": "dialogue",
    "cue": "1:20:30",
    "arc": 2
   },
   {
+   "id": "r41",
+   "t0": "1:22:01",
+   "t1": "1:23:43",
+   "label": "The vision of Judy",
+   "ref": "Lorraine calling home after a vision",
+   "film_side": "Lorraine asks her mother to check on Judy after a vision of her in the water.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r42",
+   "t0": "1:23:43",
+   "t1": "1:24:33",
+   "label": "Meeting Father Gordon",
+   "ref": "asking Father Gordon for the Vatican's approval",
+   "film_side": "The Father agrees to push approval through the Vatican himself.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
    "id": "s12",
-   "t0": "1:24:43",
-   "t1": "1:25:43",
+   "t0": "1:24:33",
+   "t1": "1:25:37",
    "label": "Pulled in bed",
    "ref": "the child pulled in bed",
-   "film_side": "A jump scare: A child is pulled in bed.",
+   "film_side": "A child is pulled in bed.",
    "cue": "1:25:13",
    "arc": 2
+  },
+  {
+   "id": "r43",
+   "t0": "1:25:37",
+   "t1": "1:27:40",
+   "label": "Judy in danger",
+   "ref": "Judy calling for help at home",
+   "film_side": "Judy calls out for her parents and Nanna, then cries out.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r44",
+   "t0": "1:27:40",
+   "t1": "1:29:00",
+   "label": "Rescuing Judy",
+   "ref": "the rescue of Judy",
+   "film_side": "Judy says someone was rocking in the chair with Annabelle.",
+   "source": "dialogue",
+   "arc": 2
+  },
+  {
+   "id": "r45",
+   "t0": "1:29:00",
+   "t1": "1:30:44",
+   "label": "Carolyn takes the children",
+   "ref": "the news that Carolyn took the children",
+   "film_side": "Roger says Carolyn took Christine and April. Lorraine insists on coming along.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r46",
+   "t0": "1:30:44",
+   "t1": "1:31:45",
+   "label": "Confronting Carolyn",
+   "ref": "stopping Carolyn in the cellar",
+   "film_side": "Ed plans to take Carolyn to a priest for an exorcism. Drew searches for April.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r47",
+   "t0": "1:31:45",
+   "t1": "1:36:29",
+   "label": "Starting the exorcism",
+   "ref": "Ed deciding to perform the exorcism",
+   "film_side": "With Father Gordon too far away, Ed decides to perform the exorcism himself.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r48",
+   "t0": "1:36:29",
+   "t1": "1:38:51",
+   "label": "The exorcism",
+   "ref": "the exorcism of Carolyn",
+   "film_side": "Carolyn begs Roger for help. Ed is told to stop. A command: reveal yourself.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r49",
+   "t0": "1:38:51",
+   "t1": "1:40:15",
+   "label": "April under the kitchen",
+   "ref": "finding April beneath the kitchen",
+   "film_side": "Roger demands his wife be released. April is found under the house.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r50",
+   "t0": "1:40:15",
+   "t1": "1:42:07",
+   "label": "Reaching Carolyn",
+   "ref": "Lorraine reminding Carolyn of her family",
+   "film_side": "Roger urges Carolyn to fight. Lorraine reminds her what she would leave behind.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r51",
+   "t0": "1:42:07",
+   "t1": "1:44:28",
+   "label": "The ordeal ends",
+   "ref": "the end of the exorcism",
+   "film_side": "April calls for Mommy, and Roger says it is over.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r52",
+   "t0": "1:44:28",
+   "t1": "1:45:13",
+   "label": "The Vatican's approval",
+   "ref": "the word from the Vatican",
+   "film_side": "The Vatican approved the exorcism. Father Gordon has a case in Long Island.",
+   "source": "dialogue",
+   "arc": 3
+  },
+  {
+   "id": "r53",
+   "t0": "1:45:13",
+   "t1": "1:52:00",
+   "label": "A wordless stretch",
+   "ref": "the wordless stretch at 1:45:13",
+   "film_side": null,
+   "source": "silence",
+   "arc": 3,
+   "credits": true
   }
  ]
 }
