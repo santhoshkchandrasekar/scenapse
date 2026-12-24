@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 175">
+<meta name="scenapse-build" content="V3 seq 177">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -246,6 +246,9 @@ svg.lit .r-mark:not(.on){opacity:.28}
 /* nothing to open */
 .na{display:grid;justify-items:center;gap:16px;padding:14px 0 6px;text-align:center}
 .na p{font:600 16px/1.35 var(--body);color:var(--mut)}
+/* a sample with no REelVIEW says so in R (CAS-05): the name keeps its two weights in the line's own font, and on a phone the line stays clear of the share key in the card's corner */
+.na .rv-tag{font:inherit;font-weight:700;letter-spacing:inherit}.na .rv-tag i{font-weight:400}
+@media (max-width:640px){.na-r p{padding:0 54px}}
 
 /* phones: the dock */
 @media (max-width:999.98px){
@@ -668,8 +671,8 @@ function renderI(f){
   return'<div class="trk" role="group" aria-label="Your answers on the timeline">'+pins+ends+'</div><ol class="talk">'+items+'</ol>';
 }
 function renderNA(f,k){
-  var what={i:"answers",r:"Reel",e:"Splice or World"}[k];
-  return'<div class="na"><p>'+esc(f.t)+' has no '+what+' here.</p><a class="sc-btn" data-from="'+origin().page+'" href="cassette.html#filmx-'+K[k].name+'">Open The Conjuring</a></div>';
+  var what={i:"answers",r:'<span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span>',e:"Splice or World"}[k];
+  return'<div class="na na-'+k+'"><p>'+esc(f.t)+' has no '+what+' here.</p><a class="sc-btn" data-from="'+origin().page+'" href="cassette.html#filmx-'+K[k].name+'">Open The Conjuring</a></div>';
 }
 /* the Splice, read the way the House reads it: Syncs and Crosses marked on the tape (a double tick, an x) */
 var NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
@@ -909,7 +912,7 @@ function mountFilm(id,k0){
   }else{
     secs.i.innerHTML=f.watch?'<div id="intro"></div>':renderNA(f,"i");
     var XD=window.SCREEL_DATA&&SCREEL_DATA.id===id?SCREEL_DATA:null;
-    secs.r.innerHTML=XD?'<div id="rv-chapter"></div><p class="cred">'+esc(XD.counts)+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>':f.watch?'<div class="rv-none"><p class="rv-need big">Complete <button type="button" class="rv-in" data-go="i" aria-label="Introspect">INTROSPECT</button> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span></p></div><p class="cred">Movement by your phone'+(f.dev?", pulse by your smartwatch":"")+', words by you'+info("Your Reel","Left reel: what your body did, minute by minute. Right reel: what you said, pinned where it belongs.")+'</p>':'<div class="samp"><span class="sc-tag sc-smp">Sample'+info("Sample","A sample Reel. The real one is drawn from your own Watch.")+'</span></div>';
+    secs.r.innerHTML=XD?'<div id="rv-chapter"></div><p class="cred">'+esc(XD.counts)+info("Credits","Movement by your phone, pulse by your smartwatch, words by you, views by Scenapse.")+'</p>':f.watch?'<div class="rv-none"><p class="rv-need big">Complete <button type="button" class="rv-in" data-go="i" aria-label="Introspect">INTROSPECT</button> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span></p></div><p class="cred">Movement by your phone'+(f.dev?", pulse by your smartwatch":"")+', words by you'+info("Your Reel","Left reel: what your body did, minute by minute. Right reel: what you said, pinned where it belongs.")+'</p>':'<div class="samp"><span class="sc-tag sc-smp">Sample'+info("Sample","A sample Reel. The real one is drawn from your own Watch.")+'</span></div>'+renderNA(f,"r");
     secs.e.innerHTML=spliceOf(f.id)?renderE(f):renderNA(f,"e");
   }
   /* arrival, one rule: a face with the reels showing and its key lit (R), unless the link names a chapter */
