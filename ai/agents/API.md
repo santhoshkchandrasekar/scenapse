@@ -69,7 +69,7 @@ Suggest my next. `rack` = the Rack kept to films with a REelVIEW; `candidates = 
 The Film Reader: subtitle text (SRT or VTT) in, the scene map a Watch needs out. The backend fetches the file (film library, then OpenSubtitles) and passes the text; this function never fetches.
 - Returns `{film, scenes:[{id, t0, t1, secs, label, ref, film_side, source, arc}], cues, withheld:[{id, why, was}], arcs, arcs_note}`.
 - `arc` is the story arc of each scene (1-based, never going backwards, 2 to 5 arcs, placed by story turn and not by running time). It is on every scene or on none: if the arc pass fails its check, no scene carries `arc`, `arcs` is null and `arcs_note` says why. `film_reader.arcs_ok(scenes)` is the check, usable on any map.
-- `source` is `dialogue` or `silence`. Subtitles carry speech only, so a silent stretch of 90 s or more is its own scene with `label`, `ref` and `film_side` null. A scene whose description failed the check keeps its time span with `film_side` null. Lines may name such scenes by time only.
+- `source` is `dialogue` or `silence`. Subtitles carry speech only, so a silent stretch of 60 s or more is its own scene (a shorter pause belongs to the scene before it: the scenes cover the film without a gap, from 0:00:00 to the running time where it is given) with `label`, `ref` and `film_side` null. A scene whose description failed the check keeps its time span with `film_side` null. Lines may name such scenes by time only.
 - Roles: `SCENAPSE_MODEL_FILMREADER_READER` (default gemini-3.8-flash), `SCENAPSE_MODEL_FILMREADER_CHECKER` (default gpt-6.2-sol).
 - Tested only on a made-up subtitle file so far, not on a real film.
 
