@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 177">
+<meta name="scenapse-build" content="V3 seq 180">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -54,7 +54,7 @@ html.embed:has(#stage.rv-below){overflow-x:hidden!important;overflow-y:auto!impo
   --well:#F1E2DA;--line:rgba(42,10,16,.2);--btn:#C8283E;--btn-fg:#F7EDE9;--focus:#7A1422;--chip:#F1E2DA;--chip-ring:rgba(42,10,16,.4);
   --sink:#8A5A00;
   --s-tx:#2A0A10;--s-mut:#6E4A43;
-  --pill:#3A0A12;--pill-ring:rgba(255,176,142,.55);--pill-tx:rgba(243,227,224,.8);--pill-on:#F3E3E0;--pill-on-tx:#7A1422;
+  --pill:#FFFFFF;--pill-ring:rgba(42,10,16,.3);--pill-tx:#6E4A43;--pill-on:#B01E34;--pill-on-tx:#F7EDE9;
   --win-bg:#EDD8CE;--win-ink:#6E4A43;
 }
 :root.lights.g-velvet{--ground:#7A1422;--pool:rgba(255,176,142,.12);--s-tx:#F3E3E0;--s-mut:rgba(243,227,224,.8)}
@@ -117,7 +117,12 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 #wire button[aria-current="true"]{background:var(--pill-on);color:var(--pill-on-tx);padding:0 18px 0 0}
 #wire button[aria-current="true"] span{display:block}
 #wire button:focus-visible{outline-color:#F3E3E0;outline-offset:-3px}
-:root.lights #wire button:focus-visible{outline-color:#FFB08E}
+/* Lights On: the W I R E keys are a white bar with dark letters and the lit letter in red, the Lights Off bar turned over */
+:root.lights #wire{box-shadow:0 12px 22px -12px rgba(42,10,16,.4)}
+:root.lights #wire button:not([aria-current="true"]):hover{color:#2A0A10}
+:root.lights #wire button:focus-visible{outline-color:#7A1422}
+:root.lights #wire button[aria-current="true"]:focus-visible{outline-color:#F7EDE9}
+:root.lights #dn{box-shadow:0 10px 18px -10px rgba(42,10,16,.5)}
 
 /* ---------- the inlay card: its own surface, a straight crisp top edge ---------- */
 #card{position:relative;container-type:inline-size;width:100%;margin:0 auto clamp(36px,6vw,72px);
@@ -511,7 +516,9 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
 #fast2.rvx-btn:disabled{cursor:default}
 @media (max-width:899px){html.embed #fast2{display:none!important}}
 @media (max-width:640px){#card .rvx-acts>.sc-shk.in-row{width:52px;height:52px}}
-html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:46px;height:46px;color:var(--pill-tx);box-shadow:inset 0 0 0 1px var(--pill-ring)}
+/* only on phones is the row a dock of its own; on a laptop it stays in the card and keeps the card's ink */
+@media (max-width:640px){html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:46px;height:46px;color:var(--pill-tx);box-shadow:inset 0 0 0 1px var(--pill-ring)}
+:root.lights:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts{box-shadow:0 12px 22px -12px rgba(42,10,16,.4)}}
 @media (hover:hover){#card .rvx-acts>.sc-shk.in-row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
 </style>
 

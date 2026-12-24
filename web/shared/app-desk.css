@@ -83,11 +83,20 @@ html.ad #ad-pbg .s{position:absolute;inset:0;background:
   linear-gradient(rgba(18,8,9,.36),rgba(18,8,9,.36)),
   radial-gradient(120% 90% at 50% 38%,rgba(18,8,9,.12) 0,rgba(18,8,9,.42) 70%,rgba(18,8,9,.62) 100%),
   linear-gradient(180deg,rgba(18,8,9,.62) 0,rgba(18,8,9,.12) 16%,rgba(18,8,9,.2) 60%,rgba(18,8,9,.88) 100%)}
-:root.lights.ad #ad-pbg .s{background:none}
 /* his ask (Dec 6): no haze that scrolls with the cassette; lights on shows the poster at full; the cassette casts its own shadow */
 html.ad.ad-pbg main#cas{background:none!important}
 html.ad.ad-pbg #c3d{filter:drop-shadow(0 30px 24px rgba(14,4,6,.5)) drop-shadow(0 8px 8px rgba(14,4,6,.32))}
-:root.lights.ad.ad-pbg .st-top :is(.back,.back span,h1.ttl,h1.ttl span,h1.ttl small){color:#FBF2EC!important;text-shadow:0 1px 2px rgba(14,4,6,.7),0 0 14px rgba(14,4,6,.45)}
+/* Lights On over a poster: the way back, the film's name and CritAIque ride one white bar, in dark ink, so they read on
+   any poster, pale or busy (cream words with a shadow sank on pale posters). Lights Off keeps cream words on its scrim. */
+:root.lights.ad.ad-pbg .st-top{background:#FFFFFF;border-radius:99px;min-height:56px;padding:0 8px 0 6px;margin:10px 0 12px;gap:4px;box-shadow:0 14px 24px -16px rgba(42,10,16,.45)}
+:root.lights.ad.ad-pbg .st-top :is(.back,.back span,h1.ttl,h1.ttl span,h1.ttl small){color:#2A0A10!important;text-shadow:none}
+:root.lights.ad.ad-pbg .st-top :is(.back span,h1.ttl small){color:#6E4A43!important}
+:root.lights.ad.ad-pbg .st-top .back{margin-left:0}
+/* Lights On, the tape unspooled: the Views are dark words laid straight on the poster and sank wherever the poster is dark.
+   While the tape is out the poster steps back behind a cream veil; spooled back, it shows at full again. */
+:root.lights.ad #ad-pbg .s{background:#FAF1EB;opacity:0;transition:opacity .5s ease}
+:root.lights.ad.ad-pbg:has(#stage.rv-below) #ad-pbg .s{opacity:.84}
+:root.lights.ad.ad-pbg:has(#stage.rv-below) #c3d{filter:drop-shadow(0 30px 24px rgba(42,10,16,.28)) drop-shadow(0 8px 8px rgba(42,10,16,.18))}
 
 /* V3 desktop: the open Splice tab grows out of the panel. No hairline ring; the closed tabs stop 16px short;
    the open tab runs flush into the panel with 16px inside curves above and below it. */
@@ -163,8 +172,8 @@ html.ad .b-top>.sc-h{padding-inline-start:0}
 /* V3 desktop: the projector's throw is short now (lens to field), so it can carry the photo's warm light */
 html.ad #booth .b-w1{background:linear-gradient(90deg,rgba(236,196,168,.34) 0%,rgba(236,196,168,.16) 45%,rgba(236,196,168,.07) 100%)}
 html.ad #booth .b-w2{background:linear-gradient(90deg,rgba(255,222,196,.2) 0%,rgba(236,196,168,.08) 60%,rgba(236,196,168,0) 100%)}
-:root.lights.ad.ad-pbg .st-top #crit{background:#FFFFFF!important;box-shadow:none!important}
-:root.lights.ad.ad-pbg .st-top .xp{background:#FFFFFF!important;color:#2A0A10!important}
+:root.lights.ad.ad-pbg .st-top #crit{background:#F1E2DA!important;box-shadow:none!important}
+:root.lights.ad.ad-pbg .st-top .xp{background:#F1E2DA!important;color:#2A0A10!important}
 
 /* House cast: the first face sits on peach in both lights, so its letter is dark ink */
 html.ad #h-cast b:first-child{color:#2A0A10!important}
