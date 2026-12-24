@@ -84,7 +84,8 @@ The unspooled Reel "feels like a chart"; he wanted it "engaging and unique but a
 - A View wears a small mark of two tails about to touch, peach rising from below and white coming down, as in the logo; the Main View's mark is bolder. Said and Unsaid text share one size; only Views are set in the display face.
 - Overdub is the name of the key that adds words to any scene ([AI-05](AI.md)); zoomed out it asks for a scene first.
 - A small bar over the keys shows the Arcs and a dot per moment. In the phone apps the View and the keys stay where they are while the upright Reel scrolls.
-- Open: a live Watch can only Overdub scenes the server gave a line to; the friend's Reel in a Splice is not drawn in this view.
+- On a real Watch every scene takes an Overdub. A scene with a line has it written again ([AI-05](AI.md)); any other scene, or a stretch the scene map does not cover, keeps the words exactly and shows them at once with no new run (`POST /api/watches/{id}/overdub` with `scene_id` or `at_s`). They join the viewer's words the next time the cassette is written.
+- Open: the friend's Reel in a Splice is not drawn in this view.
 - Rejected: a separate player ("the black play button is so bad"); five headed columns; words that animate in by mood ("its not nice"); gliding past quiet scenes; the word Unsaid; scene times in the header; a literal cut of the logo as the View mark ("kinda big").
 
 ### CAS-14 · Lights on for the Reel `TAKEN` · 2026-12-03 20:40 · Santhosh

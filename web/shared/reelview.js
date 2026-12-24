@@ -328,7 +328,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    item=(sc,j)=>`<span class="rv-time">${usHM(sc.ts)}</span><span class="rv-kick">${arcN(sc.ts)}${arcN(sc.ts)?" ":""}${VERT?"":`${usHM(sc.ts)} · `}${sc.n}</span><b>${sc.v}</b>${sc.q?(VERT&&document.documentElement.classList.contains("ap")?`<span class="ap-dl y"><i class="ap-av" aria-hidden="true">S</i><span class="tx"><b class="c">You</b><span class="d">${sc.q}</span></span></span>`:`<i>“${VERT?sc.q:cut(sc.q)}”</i>`):""}${sc.od.length?`<span class="rv-od">+ your overdub</span>`:""}`;
   let rf=null,rfEl=null;
   if(FL){rfEl=document.createElement("div");rfEl.style.setProperty("--rf-fs",Fpx.toFixed(2)+"px");host.appendChild(rfEl);
-   rf=ReelFlat.mount(rfEl,{S1,arcs:ARCS,scenes:SCENES,beats:BEATS,mv,pu,at,head:usEsc(BVTXT),headParts:HV?parts.map(usEsc):null,fitK:CUM/(CUM+2*LL),live:!!(XD&&XD.live),overdub:XD&&XD.overdub?(sc,v)=>XD.overdub(sc,v):null,
+   rf=ReelFlat.mount(rfEl,{S1,arcs:ARCS,scenes:SCENES,beats:BEATS,mv,pu,at,head:usEsc(BVTXT),headParts:HV?parts.map(usEsc):null,fitK:CUM/(CUM+2*LL),live:!!(XD&&XD.live),loose:XD&&XD.loose||[],overdub:XD&&XD.overdub?(sc,v)=>XD.overdub(sc,v):null,
     below:()=>{const a=document.querySelector("#card .rvx-acts");return a&&getComputedStyle(a).position==="fixed"?innerHeight-a.getBoundingClientRect().top+10:24}})}
   const els=(FL?[]:SCENES).map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];

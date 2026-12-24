@@ -32,14 +32,14 @@ window.ReelFlat = { mount(root, D) {
   const ac = new AbortController(), addEventListener = (t, f, o) => window.addEventListener(t, f, Object.assign({ signal: ac.signal }, typeof o === "object" ? o : {}));
   // Every stretch of the film is a stop on the Reel (CAS-23): a film whose map starts late gets a first stretch named by its time.
   const SCENES = D.scenes.map(c => ({ src: c, ts: c.ts, te: c.te, n: c.n || HM(c.ts), v: c.v || "", r: c.r || "" }));
-  if (!SCENES.length || SCENES[0].ts > 30) SCENES.unshift({ src: null, ts: 0, te: SCENES.length ? SCENES[0].ts : S1, n: HM(0), v: "", r: "" });
+  if (!SCENES.length || SCENES[0].ts > 30) { const te = SCENES.length ? SCENES[0].ts : S1; SCENES.unshift({ src: { ts: 0, od: (D.loose || []).filter(x => x.ts < te).map(x => x.words) }, ts: 0, te, n: HM(0), v: "", r: "" }); }
   // the moments: a Beat sits on the scene it falls in. A long scene lights only the stretch round the Beat.
   const MOMENTS = [];
   D.beats.forEach(b => { const sc = SCENES.find(s => b.ts >= s.ts && b.ts < s.te) || SCENES[SCENES.length - 1]; if (MOMENTS.some(m => m.sc === sc)) return; const long = sc.te - sc.ts > 300;
     MOMENTS.push({ ts: b.ts, a: long ? Math.max(sc.ts, b.ts - 100) : sc.ts, b: long ? Math.min(sc.te, b.ts + 100) : sc.te, why: b.why || "", v: b.v || "", q: b.q || "", ask: b.guess || "", sc }); });
   // words the viewer already laid on a scene that has no Beat
   SCENES.forEach(sc => { const c = sc.src; if (!c) return; const w = c.q || (c.od && c.od.length ? escU(c.od[c.od.length - 1]) : ""), m = MOMENTS.find(m => m.sc === sc); if (m) { if (!m.q && w) m.q = w; } else if (w) MOMENTS.push({ ts: sc.ts, a: sc.ts, b: sc.te, why: "", v: "", q: w, ask: "", sc }); });
-  const canDub = o => !D.live || !!(o.sc.src && o.sc.src.oid);          // a live Watch can only lay words on a scene the server gave a line to
+  const canDub = () => true;          // every stretch of the film takes the viewer's words, with or without a line from the server
   // ---------- the Unsaid marks, drawn the way the tape draws the body: flat for still, a notch for a jolt, a shake for busy
   const ic = p => `<svg class="ic" viewBox="0 0 22 22" aria-hidden="true">${p}</svg>`;
   const BODY = {
