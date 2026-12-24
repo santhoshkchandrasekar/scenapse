@@ -1,6 +1,7 @@
 /* Scenapse: the finger guide, and the room the Wind control needs in the sample frame.
    1. On a touch screen, a full-screen cassette (and the sample one on the landing page) shows one quiet line that says it turns
       by dragging. It leaves after the first real turn and is not shown again on this device (localStorage "scenapse-turned").
+      It sits above the arrow that leaves full screen and never hides it: the arrow is there from the first moment.
    2. In the sample frame the Wind control floats above the W I R E keys. Its height is published as --rvxh so the wound-up
       cassette can sit clear of it on short frames (the rule is in cassette.html). */
 (function () {
@@ -33,15 +34,17 @@ function guide() {
   "html.embed:has(#stage.rv-in) #fgd{opacity:0}" +
   "html:not(.embed) #fgd{bottom:calc(max(12px,var(--sai-bottom,env(safe-area-inset-bottom,0px))) + 72px);display:none}" +
   "html.imm-ui:not(.embed) #fgd{display:flex}" +
-  "html.imm-ui:not(.embed) #dn{transition:opacity .45s cubic-bezier(.32,.72,0,1),transform .7s cubic-bezier(.32,.72,0,1)}" +
-  "html.imm-ui.fgd-on:not(.embed) #dn{opacity:0;pointer-events:none}" +
   "@media (prefers-reduced-motion:reduce){#fgd{transition:none}}";
  D.head.appendChild(st);
  var g = D.createElement("p"); g.id = "fgd"; g.setAttribute("role", "note");
  g.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 0 1 12-5M17 10a7 7 0 0 1-12 5"/><path d="M15 2v3h-3M5 18v-3h3"/></svg><span>Drag to turn it. Each side is a letter of WIRE.</span>';
  D.body.appendChild(g);
  var shown = false, done = false, t = 0;
- function show() { if (done || shown) return; shown = true; R.classList.add("fgd-on"); g.classList.add("on"); }
+ /* the line never covers the arrow that leaves full screen: where the arrow sits in the middle, the line sits just above it */
+ function place() { var a = D.getElementById("dn"); if (EMB || !a || !a.offsetWidth) return; var mid = a.offsetLeft + a.offsetWidth / 2, w = R.clientWidth;
+  g.style.bottom = mid > w * .25 && mid < w * .75 ? Math.round(R.clientHeight - a.offsetTop + 8) + "px" : ""; }
+ addEventListener("resize", place);
+ function show() { if (done || shown) return; shown = true; place(); R.classList.add("fgd-on"); g.classList.add("on"); }
  function hide(keep) { if (done) return; done = true; clearTimeout(t); g.classList.remove("on"); R.classList.remove("fgd-on"); if (keep) try { localStorage.setItem(KEY, "1"); } catch (e) {} setTimeout(function () { g.remove(); }, 600); }
  /* the sample waits until it is picked up (the landing page lifts its veil then, and the frame takes focus) */
  if (EMB) { var up = function () { show(); }; addEventListener("focus", up); D.addEventListener("pointerdown", up, true); }
