@@ -72,7 +72,11 @@ for(const [w,h] of [[384,832],[360,780],[412,915]]){const tag=w+'x'+h+' at 125%:
   return {k:h.offsetWidth/s.offsetWidth,pad:window.__scOpts&&window.__scOpts.pad?(1-window.__scOpts.pad.x)*h.offsetWidth/s.offsetWidth:0,back:!!(e&&e.closest('#back'))}});
  ok(r.k>=1.25,tag+'Cassette page: the canvas is larger than the cassette\'s box, so a turn is not cut ('+r.k.toFixed(2)+' times)');
  ok(Math.abs(r.pad-0.96)<0.005,tag+'Cassette page: the resting cassette is still fitted to its box ('+r.pad.toFixed(3)+')');
- ok(r.back,tag+'Cassette page: the Back line can still be pressed');await c.close();
+ ok(r.back,tag+'Cassette page: the Back line can still be pressed');
+ // the Reel stays in the window on every letter, so a turn that passes side B never shows an empty window
+ r=[];for(const k of ['w','e','r','w']){await p.locator('#wire [data-k="'+k+'"]').click();await p.waitForTimeout(700);
+  const op=await p.evaluate(()=>{const s=document.querySelector('#c3d .s3d-slot');return s?getComputedStyle(s).opacity:'none'});if(op!=='1')r.push(k.toUpperCase()+' '+op)}
+ ok(!r.length,tag+'Cassette page: the Reel is lit in the window on every letter'+(r.length?' (not on '+r.join(', ')+')':''));await c.close();
  // the Booth, Before you watch
  [c,p]=await open(w,h,'/house.html#booth',true);
  await p.evaluate(()=>{const k=[...document.querySelectorAll('#booth button')].find(x=>/Before you watch/.test(x.textContent));if(k)k.click()});await p.waitForTimeout(900);
