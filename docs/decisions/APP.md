@@ -278,6 +278,15 @@ His words: "if a person has seen the films present in the Take a spin, they shou
 - Nothing fresh to give (the catalogue did not answer): the cassette stays, never an empty place. Signed out and in a Sneak Peek the sample shelf is untouched. A booking on the big cassette is left alone.
 - Server `GET /api/shelf` (backend/suggest_api.py), page `web/shared/shelf.js`. Tests: `backend/tests/test_shelf.py`, `tools/qa/room-shelf.test.js`.
 
+### APP-45 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
+His words: "I dont see i anymore for rack, splices, and others..?", then "Yes make sure they dont overlap with the sample close button". One rule had hidden the heading i everywhere but the laptop. The words are the product's own (Rack, Splice, World's View, Mixtape), so a new viewer needs the i most on the phone.
+- Rack, Splices and World's View show their i right after the word, small and quiet; a tap opens the same words as on a laptop. Signed in, it also carries Show samples ([APP-38](#app-38--signed-in-pages-open-clean-samples-only-on-request)).
+- Mixtapes and Before you watch are a switch on phones, with their headings hidden: one i sits beside the switch and speaks for the part that is lit.
+- The i never crowds a neighbour: its tap area stops short of the Sample key, the Rack's count and the tabs. On a tight Booth row things give way in this order: tab icons, the count, the Sample key's cross, its word, and only then the i.
+- The House titles keep their 26 px; on a phone under 350 px wide World's View closes its gaps instead.
+- Rejected: an i inside a tab (a key inside a key), and shrinking the titles on narrow phones.
+- Files: `web/room.html`, `web/house.html`, `web/shared/app-phone.css`, `web/shared/app-split.css`, `web/shared/app-split.js` (`rowFit`, `ScenapseApxRow`), `web/shared/clean.js`. Test: `tools/qa/heading-i.test.js`.
+
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
 - One wide row, "Notifications", above the gadget tiles in Your things, with a red count; a red dot on the Room tab while anything is new (`web/shared/hub.js`).
