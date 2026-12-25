@@ -389,16 +389,18 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 /* the name is whole: plan.js steps --ts down and lets a long name take a third line; nothing is clamped */
 .sw-tk h2{margin:10px 0 0;font:800 46px/1.12 var(--sw-film);font-size:calc(46px*var(--ts,1));color:#2A0A10;overflow-wrap:break-word;padding-bottom:.22em;margin-bottom:-.22em}
 .sw-tk h2.l{font-size:calc(34px*var(--ts,1))}
-.sw-tkg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px 14px;margin:14px 0 0}
+.sw-tkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr);gap:12px 14px;margin:14px 0 0}
 .sw-tkg div{min-width:0;display:flex;flex-direction:column;gap:5px}
 .sw-tkg span{font:700 10px/1 var(--sw-mono);letter-spacing:.14em;text-transform:uppercase;color:#8A1C2C}
-.sw-tkg b{font:600 15px/1.2 var(--sw-text);overflow-wrap:anywhere}
-.sw-tks{display:flex;align-items:center;gap:6px;margin:14px 0 0;flex-wrap:wrap}
+.sw-tkg b{font:700 15px/1.22 var(--sw-text);overflow-wrap:anywhere}
+.sw-tks{display:flex;align-items:center;gap:6px;margin:1px 0 0;flex-wrap:wrap}
+.sw-tkg .sw-tks{flex-direction:row}
 .sw-tks b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px dashed #2A0A10;font:700 12px/1 var(--sw-text)}
 .sw-tks b.h{border:0;background:#FFC94D}
 .sw-tks b.in{border-style:solid}
 .sw-tks b.out{opacity:.35;text-decoration:line-through}
-.sw-tks span{margin-left:6px;font:400 11px/1.2 var(--sw-mono);color:#6E4A43}
+.sw-wn{display:flex;flex-wrap:wrap;gap:0 .42em}.sw-wn em{font-style:normal;white-space:nowrap}
+.sw-tks span{flex-basis:100%;margin:2px 0 0;font:400 11px/1.25 var(--sw-mono);letter-spacing:0;text-transform:none;color:#6E4A43}
 .sw-stub{display:grid;gap:7px;margin:14px 0 0;padding:12px 0 0;border-top:1.5px dashed rgba(42,10,16,.28);font:600 13.5px/1.25 var(--sw-text)}
 .sw-stub div{display:flex;align-items:center;gap:9px;min-height:24px;flex-wrap:wrap}
 .sw-stub svg{flex:none}
@@ -436,17 +438,24 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-also em{flex:none;font:700 10px/1 var(--sw-mono);letter-spacing:.12em;font-style:normal;color:#FFC94D}
 @media (max-width:760px){
 .sw-tkw{padding:96px 16px 20px;justify-content:flex-start}
-.sw-tk{grid-template-columns:1fr;grid-template-rows:148px auto auto;width:min(360px,100%);
+.sw-tk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:18px;width:min(360px,100%);
   -webkit-mask:radial-gradient(circle 11px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 11px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat}
-.sw-tkp{border-radius:18px 18px 0 0}
-.sw-tkp .sw-po img{object-position:50% 28%}
-/* the picture does not stop on a line: its lower part melts into the ticket's paper, and the words start inside the melt */
-.sw-tkp .sw-po.sw-wd img{object-position:50% 30%}
-.sw-tkp::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:62%;pointer-events:none;background:linear-gradient(to bottom,rgba(243,227,224,0),rgba(243,227,224,.5) 45%,rgba(243,227,224,.9) 78%,#F3E3E0)}
-.sw-tkt{position:relative;margin-top:-30px}
-.sw-tkt{padding:16px 18px 14px}
-.sw-tk h2{font-size:calc(40px*var(--ts,1))}.sw-tk h2.l{font-size:calc(30px*var(--ts,1))}
+/* phones: the poster and the words are two equal halves at one height; the poster is whole, never cropped to a band */
+.sw-tkp{grid-column:1;grid-row:1;margin:18px 0 0 18px;border-radius:8px;min-height:0;aspect-ratio:2/3;box-shadow:0 10px 22px -10px rgba(42,10,16,.6)}
+.sw-tkt{display:contents}
+.sw-tkm2{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;margin:18px 18px 0 0}
+.sw-tkm2 h2{margin:-3px 0 0}
+.sw-tkm2 .sw-tkg{margin:0;grid-template-columns:1fr;gap:10px}.sw-tkm2 .sw-tkg div{gap:4px}.sw-tkm2 .sw-tks{flex-direction:row}
+.sw-tks{gap:4px;flex-wrap:nowrap}.sw-tkm2 .sw-tks span{display:none}.sw-tks b{flex:none;width:min(26px,6.4vw);height:min(26px,6.4vw)}.sw-tks b.open{font-size:10.5px;color:#6E4A43}
+.sw-tk>.sw-tkt>.sw-stub,.sw-stub{grid-column:1/-1;grid-row:2;margin:18px 18px 0;padding:12px 0 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 12px}
+.sw-stub div{flex:1 1 100%}.sw-stub .sw-rm,.sw-stub .sw-cl{flex:0 1 auto;flex-wrap:nowrap}.sw-stub .sw-rm>span,.sw-stub .sw-cl>span{flex:none}
+.sw-tkst{grid-column:1/-1;grid-row:3}
+.sw-tk h2{font-size:calc(min(27px,7vw)*var(--ts,1));line-height:1.08}.sw-tk h2.l{font-size:calc(min(24px,6.3vw)*var(--ts,1))}
+.sw-stub{font-size:12.5px}.sw-stub a,.sw-stub button{font-size:12.5px}.sw-stub div{gap:7px}
+.sw-tkm2 .sw-tkg>div>b{font-size:min(15px,3.9vw)}
+@media (max-width:370px){.sw-tkm2{gap:8px}.sw-tkm2 .sw-tkg{gap:7px}.sw-tkm2 .sw-tkg div{gap:3px}}
+@media (max-width:340px){.sw-tk h2{font-size:calc(6.5vw*var(--ts,1))}.sw-tk h2.l{font-size:calc(6vw*var(--ts,1))}.sw-tkp{margin:16px 0 0 16px}.sw-tkm2{margin:16px 16px 0 0}.sw-tk{column-gap:16px}.sw-tk>.sw-tkt>.sw-stub,.sw-stub{margin:16px 16px 0}}
 .sw-tkg{grid-template-columns:1fr 1fr}
 .sw-tkst{flex-direction:row;height:72px;padding:0 18px;border-left:0;border-top:2px dashed rgba(42,10,16,.3);border-radius:0 0 18px 18px}
 .sw-adm{writing-mode:horizontal-tb;transform:none;font-size:28px}
@@ -504,6 +513,7 @@ html.ap .sw-tab i{order:-1;display:flex;flex:none;height:1.35em;margin:-.18em -.
 html.ap .sw-tab i svg{flex:none;width:1.35em;height:1.35em;margin:0;fill:currentColor;fill-opacity:0;transition:fill-opacity .32s ease}
 /* the filled mark is the booking in front; its tear line is drawn in the strip's own colour */
 html.ap .sw-tab i svg.on{fill-opacity:1}html.ap .sw-tab i svg path+path{transition:stroke .32s ease}html.ap .sw-tab i svg.on path+path{stroke:var(--sw-pb)}
+html.ap .kas.sw-ask .kcta>i{display:none}html.ap .sw-tab.seat.sw-said b{color:#7A1422}
 html.ap .sw-tab.sw-chg{overflow:hidden;white-space:nowrap}html.ap .sw-tab.sw-chg span,html.ap .sw-tab.sw-chg b{animation:sw-wrd .32s ease both}@keyframes sw-wrd{from{opacity:0}to{opacity:1}}
 html.ap .sw-tab i.sw-many svg{width:1.2em;height:1.2em;margin-top:.075em}html.ap .sw-tab i.sw-many svg+svg{margin-left:.08em}
 :root.lights.ap .sw-tab:not(.seat) i{--sw-pb:#7A1422}html.ap .sw-tab.seat i{--sw-pb:#FFC94D}
