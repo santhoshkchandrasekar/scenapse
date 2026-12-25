@@ -130,14 +130,23 @@ function tab() {
  if (phone) swap();
 }
 /* the strip speaks for the booked cassette in front of it */
-var FRONT = null;
+var FRONT = null, GROW = 0;
 function words(p) {
- if (!TAB || !p || FRONT === p) return; FRONT = p;
+ if (!TAB || !p || FRONT === p) return; var was = FRONT; FRONT = p;
  var st = stage(p), due = st > 0;
  TAB.classList.toggle("due", st === 1); TAB.classList.toggle("late", st > 1);
  /* one ticket mark for each booked Watch; the filled one is the cassette in front */
  var at = booked().indexOf(p); [].forEach.call(TAB.children[3].children, function (m, j) { m.classList.toggle("on", j === Math.max(0, at)); });
- TAB.children[1].textContent = LSAY[st]; TAB.children[2].textContent = due ? "" : until(p.at_ms);
+ /* from one booked cassette to the next the strip grows or shrinks to its new words, and the words come in softly */
+ var t1 = LSAY[st], t2 = due ? "" : until(p.at_ms), chg = was && (TAB.children[1].textContent !== t1 || TAB.children[2].textContent !== t2), w0 = chg ? TAB.getBoundingClientRect().width : 0;
+ if (chg) { clearTimeout(GROW); TAB.style.transition = ""; TAB.style.width = ""; }
+ TAB.children[1].textContent = t1; TAB.children[2].textContent = t2;
+ if (chg && !(W.matchMedia && W.matchMedia("(prefers-reduced-motion:reduce)").matches)) {
+  var w1 = TAB.getBoundingClientRect().width;
+  TAB.classList.remove("sw-chg"); TAB.style.width = w0 + "px"; void TAB.offsetWidth;
+  TAB.classList.add("sw-chg"); TAB.style.transition = "width .32s cubic-bezier(.3,.7,.2,1)"; TAB.style.width = w1 + "px";
+  GROW = setTimeout(function () { if (TAB) { TAB.style.transition = ""; TAB.style.width = ""; TAB.classList.remove("sw-chg"); } }, 380);
+ }
  TAB.setAttribute("aria-label", (due ? LSAY[st] + ": " : "Your next Watch: ") + p.title + ", " + when(p.at_ms) + (booked().length > 1 ? ". " + booked().length + " tickets" : ""));
 }
 /* "in 25 min", "in 13 hours", "in 3 days" */
@@ -971,7 +980,9 @@ function ticket(p, from, o) {
  var q = function (s) { return box.querySelector(s); }, h2 = q("h2"), tk = q(".sw-tk");
  h2.textContent = p.title; if (p.title.length > 14) h2.className = "l";
  q(".sw-pl2").textContent = p.place || "At home";
- q(".sw-tkp").appendChild(pic("sw-po", p.poster, p.title, p.title + " poster"));
+ /* phones: the band runs across the ticket, so it wears the film's wide picture when there is one, and melts into the paper */
+ var band = W.matchMedia && W.matchMedia("(max-width:760px)").matches && p.wide;
+ q(".sw-tkp").appendChild(pic("sw-po" + (band ? " sw-wd" : ""), band ? p.wide : p.poster, p.title, p.title + " poster"));
  shell(box, p);
  var stub = q(".sw-stub"), btns = q(".sw-tkb"), msg = q(".sw-tkm"); msg.textContent = o.said || "";
  function close() { shut(); }

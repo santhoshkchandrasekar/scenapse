@@ -436,11 +436,15 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-also em{flex:none;font:700 10px/1 var(--sw-mono);letter-spacing:.12em;font-style:normal;color:#FFC94D}
 @media (max-width:760px){
 .sw-tkw{padding:96px 16px 20px;justify-content:flex-start}
-.sw-tk{grid-template-columns:1fr;grid-template-rows:112px auto auto;width:min(360px,100%);
+.sw-tk{grid-template-columns:1fr;grid-template-rows:148px auto auto;width:min(360px,100%);
   -webkit-mask:radial-gradient(circle 11px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 11px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat}
 .sw-tkp{border-radius:18px 18px 0 0}
 .sw-tkp .sw-po img{object-position:50% 28%}
+/* the picture does not stop on a line: its lower part melts into the ticket's paper, and the words start inside the melt */
+.sw-tkp .sw-po.sw-wd img{object-position:50% 30%}
+.sw-tkp::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:62%;pointer-events:none;background:linear-gradient(to bottom,rgba(243,227,224,0),rgba(243,227,224,.5) 45%,rgba(243,227,224,.9) 78%,#F3E3E0)}
+.sw-tkt{position:relative;margin-top:-30px}
 .sw-tkt{padding:16px 18px 14px}
 .sw-tk h2{font-size:calc(40px*var(--ts,1))}.sw-tk h2.l{font-size:calc(30px*var(--ts,1))}
 .sw-tkg{grid-template-columns:1fr 1fr}
@@ -497,9 +501,10 @@ html.ap .sw-tab.sw-said em,html.ap .sw-tab.sw-said b:empty{display:none}html.ap 
 html.ap .sw-tab span,html.ap .sw-tab b{display:block}
 html.ap .sw-tab svg{display:block;margin-top:-.18em}
 html.ap .sw-tab i{order:-1;display:flex;flex:none;height:1.35em;margin:-.18em -.1em 0 0;color:#C8283E;--sw-pb:#F3E3E0}
-html.ap .sw-tab i svg{flex:none;width:1.35em;height:1.35em;margin:0;fill:none;transition:fill .18s}
+html.ap .sw-tab i svg{flex:none;width:1.35em;height:1.35em;margin:0;fill:currentColor;fill-opacity:0;transition:fill-opacity .32s ease}
 /* the filled mark is the booking in front; its tear line is drawn in the strip's own colour */
-html.ap .sw-tab i svg.on{fill:currentColor}html.ap .sw-tab i svg.on path+path{stroke:var(--sw-pb)}
+html.ap .sw-tab i svg.on{fill-opacity:1}html.ap .sw-tab i svg path+path{transition:stroke .32s ease}html.ap .sw-tab i svg.on path+path{stroke:var(--sw-pb)}
+html.ap .sw-tab.sw-chg{overflow:hidden;white-space:nowrap}html.ap .sw-tab.sw-chg span,html.ap .sw-tab.sw-chg b{animation:sw-wrd .32s ease both}@keyframes sw-wrd{from{opacity:0}to{opacity:1}}
 html.ap .sw-tab i.sw-many svg{width:1.2em;height:1.2em;margin-top:.075em}html.ap .sw-tab i.sw-many svg+svg{margin-left:.08em}
 :root.lights.ap .sw-tab:not(.seat) i{--sw-pb:#7A1422}html.ap .sw-tab.seat i{--sw-pb:#FFC94D}
 @media (prefers-reduced-motion:reduce){html.ap .sw-tab i svg{transition:none}}
