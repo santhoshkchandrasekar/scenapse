@@ -212,7 +212,9 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Laptops: pointing at a cassette puts it on the deck beside the Rack and it stays there; the deck holds the keys.
 - A sideways drag that starts on a cassette never changes the tab. On phones Share is the first row of the cassette's own menu ([CAS-24](CAS.md)).
 - The empty Rack is one blank cassette (blank head, "Your first cassette", an empty window) with "See a sample" as words by the heading. His words on the old one: "I also dont like the placeholder look. It uses rack symbol twice".
-- Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette). Test: `tools/qa/rack-cassette.test.js`.
+- A cassette answers the finger: it dips and shifts in tone the moment a touch lands, and lets go on a drag, a scroll, a hold or the lift. A finger may slip up to 12 px on a tap before it counts as a drag. His words from his phone, the evening it shipped: "No it opens but I dont feel the tap at all".
+- A sample shown in a signed-in Rack reads "Sample" alone on its second line on phones and tablets (the full line was cut), and the card under it is the same blank cassette, not a line of text with a second Rack symbol.
+- Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
 ## House
