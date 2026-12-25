@@ -56,6 +56,24 @@ for(const [w,h] of [[384,832],[360,780],[412,915],[390,844],[320,568]])for(const
 {const tok=await viewer('Digger'),o=await open(384,832,0,tok);const id=(await J('/api/plans',null,tok)).plans[0].id;
  await o.pg.evaluate(async([id,t])=>{await fetch('/api/plans/'+id+'/cancel',{method:'POST',headers:{Authorization:'Bearer '+t}})},[id,tok]);
  await o.pg.reload();await o.pg.waitForTimeout(3000);const m=await read(o.pg);ok(!m.tab&&m.lop===1&&m.films.length===4&&m.films[0]==='Sinners'&&m.dots===4,'cancelled: no strip, the label shows, four cassettes again');await o.cx.close()}
+// several booked Watches: each is a cassette in front, soonest first, at most five; the strip stacks its ticket marks, counts down
+// to the cassette in front, stays over the booked ones and gives way only after the last; a tap opens the tickets, one dot each
+for(const [n,w,h] of [[2,384,832],[3,384,832],[6,360,780]]){const tok=await viewer(null),T=['Digger','Past Lives','Heat','Arrival','Tenet','Dune'];
+ for(let i=0;i<n;i++)await J('/api/plans',{title:T[i],at_ms:Date.now()+(13+i*30)*3600000+60000,place:'Netflix'},tok);
+ const o=await open(w,h,0,tok),tag=n+' booked, '+w+'x'+h+': ',show=Math.min(n,5);let m=await read(o.pg);
+ ok(m.films.length===show+4&&m.films.slice(0,show).join()===T.slice(0,show).join()&&m.films[show]==='Sinners'&&m.dots===show+4,tag+show+' booked cassettes in front, soonest first, then the four films ('+m.films.map(x=>x.slice(0,6)).join(', ')+')');
+ ok(m.mark===Math.min(3,n)+1&&m.words==='Coming upin 13 hours'&&m.tab.r<=w-15&&!m.timeCut,tag+Math.min(3,n)+' ticket marks and an arrow, the words whole ('+m.words+')');
+ const step=await o.pg.evaluate(()=>{const s=document.querySelector('.ap-shelf');return s.children[1].offsetLeft-s.children[0].offsetLeft});
+ await slide(o.pg,step);let m2=await read(o.pg);
+ ok(m2.op===1&&m2.lop===0&&m2.words==='Coming upin 43 hours'&&Math.abs(m2.shelf.t-m.shelf.t)<1,tag+'on the second booked cassette the strip stays and counts to it ('+m2.words+')');
+ await slide(o.pg,step*show);m2=await read(o.pg);ok(m2.vis==='hidden'&&m2.lop===1,tag+'on the first shelf film the label shows');
+ await slide(o.pg,0);await o.pg.locator('.sw-tab').tap();await o.pg.waitForTimeout(800);
+ const tk=()=>o.pg.evaluate(()=>({n:document.querySelectorAll('.sw-pg button').length,on:[].findIndex.call(document.querySelectorAll('.sw-pg button'),b=>b.classList.contains('on')),t:(document.querySelector('.sw-tkw h2')||{}).textContent,wide:document.documentElement.scrollWidth>innerWidth+1}));
+ let t=await tk();ok(t.n===n&&t.on===0&&t.t==='Digger'&&!t.wide,tag+'a tap opens the first ticket with '+n+' dots');
+ await o.pg.evaluate(()=>{const b=document.querySelector('.sw-tkw'),f=(type,x)=>b.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchend'?[]:[new Touch({identifier:1,target:b,clientX:x,clientY:300})],changedTouches:[new Touch({identifier:1,target:b,clientX:x,clientY:300})]}));f('touchstart',300);f('touchend',120)});
+ await o.pg.waitForTimeout(600);t=await tk();ok(t.on===1&&t.t==='Past Lives',tag+'a swipe to the left shows the next ticket ('+t.t+')');
+ await o.pg.locator('.sw-pg button').first().tap();await o.pg.waitForTimeout(600);t=await tk();ok(t.on===0&&t.t==='Digger',tag+'a dot goes back to the first');
+ await o.cx.close()}
 // laptops: the booking takes the big cassette and its film heads the small ones, four in the place of three; nothing overlaps or runs off
 for(const [w,h] of [[1440,900],[1280,720],[1000,800],[760,900]]){const tok=await viewer('Digger');
  const cx=await b.newContext({viewport:{width:w,height:h}});await cx.addInitScript(([t])=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-wired','1');document.addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='.cns-ov{display:none!important}';document.head.appendChild(e)})},[tok]);

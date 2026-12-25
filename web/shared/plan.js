@@ -87,7 +87,9 @@ function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].
 function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); tellPhone(); }
 function asked() { return S.plans.filter(function (p) { return p.my_state === "invited"; })[0] || null; }
 function next() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; })[0] || null; }
-function paint() { tab(); cassette(); }
+/* the booked Watches a viewer goes to, soonest first; the shelf and the strip show up to five */
+function booked() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; }).slice(0, 5); }
+function paint() { cassette(); tab(); }
 
 /* ---------- the tab on Ready to WIRE ---------- */
 var TAB = null, TICK = 0, TRY = 0, SLOT = null, RAIL = null;
@@ -101,7 +103,7 @@ function tab() {
  if (phone ? !shelf : !rdw) { TRY = (TRY || 0) + 1; if (TRY < 40) setTimeout(paint, 300); return; }
  if (!TAB) {
   TAB = el("button", "sw-tab", "<em></em><span></span><b></b><i>" + IC.stub + "</i>" + IC.go); TAB.type = "button";
-  TAB.addEventListener("click", function () { var q = asked() || next(); if (q) ticket(q, TAB); }); printed(TAB);
+  TAB.addEventListener("click", function () { var q = asked() || FRONT || next(); if (q) ticket(q, TAB); }); printed(TAB);
  }
  if (phone) slot(shelf);
  else if (TAB.nextSibling !== rdw) rdw.parentNode.insertBefore(TAB, rdw);
@@ -111,11 +113,20 @@ function tab() {
  /* the film's name may shorten; the time is always whole */
  /* laptops: the film and its time, the time always whole. Phones: the pill stands over the booked film's own cassette, which
     says the film and the time, so it says only how long until it starts: a ticket mark, "Coming up in 13 hours", an arrow */
- if (phone && !seat) { TAB.children[1].textContent = due ? "Starting now" : "Coming up"; TAB.children[2].textContent = due ? "" : until(p.at_ms); }
+ if (phone && !seat) { var n = booked().length, mk = Math.min(3, Math.max(1, n)), ic = TAB.children[3]; if (ic.children.length !== mk) { ic.innerHTML = new Array(mk + 1).join(IC.stub); } FRONT = null; words(p); }
  else { TAB.children[1].textContent = p.title; TAB.children[2].textContent = "\u00b7 " + when(p.at_ms); }
  TAB.classList.toggle("sw-said", phone && !seat);
  TAB.setAttribute("aria-label", (seat ? p.host.viewer_name + " kept you a seat: " : due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms));
  if (phone) swap();
+}
+/* the strip speaks for the booked cassette in front of it */
+var FRONT = null;
+function words(p) {
+ if (!TAB || !p || FRONT === p) return; FRONT = p;
+ var due = p.due || p.at_ms <= now();
+ TAB.classList.toggle("due", !!due);
+ TAB.children[1].textContent = due ? "Starting now" : "Coming up"; TAB.children[2].textContent = due ? "" : until(p.at_ms);
+ TAB.setAttribute("aria-label", (due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms) + (booked().length > 1 ? ". " + booked().length + " tickets" : ""));
 }
 /* "in 25 min", "in 13 hours", "in 3 days" */
 function until(t) {
@@ -141,7 +152,11 @@ function unslot() {
 }
 function swap() {
  if (!SLOT || !RAIL || !TAB) return;
- var k = RAIL.firstElementChild, w = k ? k.offsetWidth : 0, f = w ? Math.max(0, Math.min(1, Math.abs(RAIL.scrollLeft) / (w * .6))) : 0, lab = SLOT.querySelector(".ap-nxl");
+ var kids = RAIL.children, k = kids[0], w = k ? k.offsetWidth : 0, lab = SLOT.querySelector(".ap-nxl"), sl = Math.abs(RAIL.scrollLeft);
+ var nb = RAIL.querySelectorAll(".sw-bk").length, step = kids[1] ? kids[1].offsetLeft - k.offsetLeft : w + 8, last = Math.max(0, nb - 1) * step;
+ var f = w ? Math.max(0, Math.min(1, (sl - last) / (w * .6))) : 0;
+ /* over the booked cassettes the strip stays, and counts down to the one in front */
+ if (nb > 1 && !TAB.classList.contains("seat")) { var bk = booked(), q = bk[Math.max(0, Math.min(nb - 1, Math.round(sl / step)))]; if (q) words(q); }
  /* one leaves before the other arrives, so the two lines of words never sit on each other */
  var out = Math.min(1, f * 2), inn = Math.max(0, f * 2 - 1);
  TAB.style.opacity = String(1 - out); TAB.style.pointerEvents = f > .25 ? "none" : ""; TAB.style.visibility = out >= 1 ? "hidden" : "";
@@ -153,17 +168,30 @@ var K0 = null;
 function cassette() {
  var big = D.getElementById("wireup"); if (!big) return;
  var p = next(), phone = D.documentElement.classList.contains("ap"), shelf = phone && D.querySelector(".ap-shelf");
- /* phones: the booking is a cassette of its own in front of the shelf's films, which all stay */
+ /* phones: every booking is a cassette of its own in front of the shelf's films, soonest first, up to five; the films all stay */
  if (phone) {
-  if (!p) { unbook(); return; }
+  var bk = booked();
+  if (!bk.length) { unbook(); return; }
   if (!shelf) return;   /* tab() asks again once the shelf is built */
-  if (!BK || !BK.isConnected) {
-   unbook(); BK = big.cloneNode(true); BK.removeAttribute("id"); BK.classList.add("sw-bk"); delete BK.dataset.ref;
-   BK.onclick = function () { var q = next(), S = W.ScenapseStart; if (!q) return; if (S && S.open({ title: q.title, how: BK.dataset.how, service: BK.dataset.service, film_ref: BK.dataset.ref, plan_id: BK.dataset.plan, theatre: BK.dataset.theatre === "1" })) return; if (W.ScenapseWatch) W.ScenapseWatch.open(q.title, { from: BK }); };
-   shelf.insertBefore(BK, shelf.firstChild); shelf.scrollLeft = 0; dots(shelf, 1);
+  var have = [].slice.call(shelf.querySelectorAll(".sw-bk")), ids = bk.map(function (x) { return String(x.id); }).join(",");
+  if (have.map(function (x) { return x.dataset.bk; }).join(",") !== ids) {
+   var first = have.length === 0, keep = {}; have.forEach(function (x) { keep[x.dataset.bk] = x; x.remove(); });
+   var at = shelf.firstChild;
+   bk.forEach(function (q) {
+    var c = keep[q.id];
+    if (!c) { c = big.cloneNode(true); c.removeAttribute("id"); c.classList.remove("sw-booked"); c.classList.add("sw-bk"); delete c.dataset.ref; c.dataset.bk = q.id;
+     c.onclick = function () { var x = booked().filter(function (y) { return String(y.id) === c.dataset.bk; })[0], S2 = W.ScenapseStart; if (!x) return; if (S2 && S2.open({ title: x.title, how: c.dataset.how, service: c.dataset.service, film_ref: c.dataset.ref, plan_id: c.dataset.plan, theatre: c.dataset.theatre === "1" })) return; if (W.ScenapseWatch) W.ScenapseWatch.open(x.title, { from: c }); }; }
+    shelf.insertBefore(c, at);
+   });
+   if (first) shelf.scrollLeft = 0;
+   dots(shelf);
   }
-  var twin = [].filter.call(shelf.children, function (x) { var t = x !== BK && x.querySelector(".kt"); return t && t.textContent.trim().toLowerCase() === p.title.trim().toLowerCase(); })[0];
-  dress(BK, p, twin ? twin.style.cssText : null); return;
+  bk.forEach(function (q) {
+   var c = shelf.querySelector('.sw-bk[data-bk="' + q.id + '"]'); if (!c) return;
+   var twin = [].filter.call(shelf.children, function (x) { var t = !x.classList.contains("sw-bk") && x.querySelector(".kt"); return t && t.textContent.trim().toLowerCase() === q.title.trim().toLowerCase(); })[0];
+   dress(c, q, twin ? twin.style.cssText : null);
+  });
+  return;
  }
  var kk = big.querySelector(".kk"), kt = big.querySelector(".kt"), old = big.querySelector(".sw-kseats");
  if (!kk || !kt) return;
@@ -199,12 +227,12 @@ function own(big) {
  nxs.insertBefore(OWN, lab ? lab.nextSibling : nxs.firstChild); nx.classList.add("sw-four");
 }
 function unown() { if (!OWN) return; OWN.remove(); OWN = null; var nx = D.querySelector(".nx"); if (nx) nx.classList.remove("sw-four"); }
-var BK = null;
-function unbook() { if (!BK) return; var shelf = BK.parentNode; BK.remove(); BK = null; if (shelf) dots(shelf, -1); }
-/* the shelf's row of dots (shared/app-phone.js) gains or loses one with the booking's cassette */
-function dots(shelf, n) {
+function unbook() { var shelf = D.querySelector(".ap-shelf"); if (!shelf) return; var have = shelf.querySelectorAll(".sw-bk"); if (!have.length) return; [].forEach.call(have, function (x) { x.remove(); }); dots(shelf); }
+/* the shelf's row of dots (shared/app-phone.js) has one for each cassette, the booked ones too */
+function dots(shelf) {
  var d = shelf.parentNode && shelf.parentNode.querySelector(".ap-dots"); if (!d) return;
- if (n > 0) d.insertBefore(D.createElement("i"), d.firstChild); else if (d.children.length > shelf.children.length) d.removeChild(d.firstChild);
+ while (d.children.length < shelf.children.length) d.appendChild(D.createElement("i"));
+ while (d.children.length > shelf.children.length) d.removeChild(d.lastChild);
  var w = shelf.children[0] ? shelf.children[0].getBoundingClientRect().width + 8 : 1, k = Math.round(shelf.scrollLeft / w);
  [].forEach.call(d.children, function (x, j) { x.classList.toggle("on", j === k); });
 }
@@ -931,7 +959,19 @@ function ticket(p, from, o) {
   btns.appendChild(btn("sw-b1", "Done", close));
  }
  var rest = S.plans.filter(function (x) { return x.id !== p.id; });
- if (rest.length && !o.fresh) {
+ /* several tickets: a swipe, the arrow keys or a dot moves to the next one, in the order of their times */
+ var deck = S.plans.slice(), di = deck.map(function (x) { return x.id; }).indexOf(p.id);
+ if (deck.length > 1 && di >= 0 && !o.fresh) {
+  var go = function (j) { if (j < 0 || j >= deck.length || j === di) return; ticket(deck[j], lastFocus, { slide: j > di ? "n" : "p" }); };
+  var pg = el("div", "sw-pg"); pg.setAttribute("role", "group"); pg.setAttribute("aria-label", "Ticket " + (di + 1) + " of " + deck.length);
+  deck.forEach(function (x, j) { var b = btn(j === di ? "on" : "", "", function () { go(j); }); b.setAttribute("aria-label", "Ticket " + (j + 1) + ": " + x.title); if (j === di) b.setAttribute("aria-current", "true"); pg.appendChild(b); });
+  tk.insertAdjacentElement("afterend", pg);
+  if (o.slide) tk.classList.add(o.slide === "n" ? "sw-fn" : "sw-fp");
+  var tx = null, ty = 0;
+  box.addEventListener("touchstart", function (e) { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } else tx = null; }, { passive: true });
+  box.addEventListener("touchend", function (e) { if (tx == null) return; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(di + (dx < 0 ? 1 : -1)); }, { passive: true });
+  box.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { e.preventDefault(); go(di + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(di - 1); } });
+ } else if (rest.length && !o.fresh) {
   var ul = el("ul", "sw-also"); ul.setAttribute("aria-label", "Also booked");
   rest.slice(0, 4).forEach(function (x) { var li = el("li"), b = btn("", (x.my_state === "invited" ? "<em>SEAT</em>" : "") + "<b>" + esc(x.title) + "</b><small>" + esc(when(x.at_ms)) + "</small>", function () { ticket(x, lastFocus); }); li.appendChild(b); ul.appendChild(li); });
   box.appendChild(ul);
