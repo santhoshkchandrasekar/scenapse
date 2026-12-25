@@ -19,7 +19,7 @@ const open=async(w,h,lights,tok)=>{const cx=await b.newContext({viewport:{width:
  const pg=await cx.newPage();pg.on('pageerror',e=>{console.log('ERR',e.message);fail++});await pg.goto(B+'/room.html');await pg.waitForTimeout(3200);return {cx,pg}};
 const read=pg=>pg.evaluate(()=>{const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom}},q=s=>document.querySelector(s),t=q('.sw-tab'),l=q('.ap-nxl');
  return {tab:r(t),op:t?+getComputedStyle(t).opacity:null,vis:t?getComputedStyle(t).visibility:null,name:t&&[t.children[1].scrollWidth,t.children[1].clientWidth],time:t&&r(t.children[2]),timeCut:t&&t.children[2].scrollWidth>t.children[2].clientWidth+1,
-  words:t?[].filter.call(t.querySelectorAll('em,b,span'),e=>getComputedStyle(e).display!=='none').map(e=>e.textContent).join(''):'',kw:(q('.ap-shelf')||{}).firstElementChild?q('.ap-shelf').firstElementChild.getBoundingClientRect().width:0,kl:q('.ap-shelf')?q('.ap-shelf').firstElementChild.getBoundingClientRect().left:0,tl:t?Math.min.apply(0,[].filter.call(t.children,e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect().left)):0,tr:t?Math.max.apply(0,[].filter.call(t.children,e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect().right)):0,lab:r(l),lop:l?+getComputedStyle(l).opacity:null,h:r(q('.nxh .sc-h')),line:r(q('.sw-line')),shelf:r(q('.ap-shelf')),films:[].map.call(document.querySelectorAll('.ap-shelf .kas .kt'),e=>e.textContent),dots:document.querySelectorAll('.ap-dots i').length,dot:[].findIndex.call(document.querySelectorAll('.ap-dots i'),e=>e.classList.contains('on')),ids:document.querySelectorAll('#wireup').length,mark:t?[].filter.call(t.querySelectorAll('svg'),e=>e.getBoundingClientRect().width>4).length:0,wide:document.documentElement.scrollWidth>innerWidth+1}});
+  words:t?[].filter.call(t.querySelectorAll('em,b,span'),e=>getComputedStyle(e).display!=='none').map(e=>e.textContent).join(''):'',kw:(q('.ap-shelf')||{}).firstElementChild?q('.ap-shelf').firstElementChild.getBoundingClientRect().width:0,kl:q('.ap-shelf')?q('.ap-shelf').firstElementChild.getBoundingClientRect().left:0,tl:t?Math.min.apply(0,[].filter.call(t.children,e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect().left)):0,tr:t?Math.max.apply(0,[].filter.call(t.children,e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect().right)):0,lab:r(l),lop:l?+getComputedStyle(l).opacity:null,h:r(q('.nxh .sc-h')),line:r(q('.sw-line')),shelf:r(q('.ap-shelf')),films:[].map.call(document.querySelectorAll('.ap-shelf .kas .kt'),e=>e.textContent),dots:document.querySelectorAll('.ap-dots i').length,dot:[].findIndex.call(document.querySelectorAll('.ap-dots i'),e=>e.classList.contains('on')),ids:document.querySelectorAll('#wireup').length,fill:t?[].map.call(t.querySelectorAll('i svg'),(e,j)=>getComputedStyle(e).fill!=='none'?j:-1).filter(j=>j>=0):[],mark:t?[].filter.call(t.querySelectorAll('svg'),e=>e.getBoundingClientRect().width>4).length:0,wide:document.documentElement.scrollWidth>innerWidth+1}});
 const slide=(pg,x)=>pg.evaluate(async x=>{const s=document.querySelector('.ap-shelf');s.style.scrollSnapType='none';s.scrollLeft=x;await new Promise(r=>setTimeout(r,250))},x);
 const LONG='The Long Night Ferry to the Far Side of Nowhere';
 const plain=await viewer(null),short=await viewer('Digger'),long=await viewer(LONG);
@@ -37,7 +37,7 @@ for(const [w,h] of [[384,832],[360,780],[412,915],[390,844],[320,568]])for(const
   ok(Math.abs(m.shelf.t-a.shelf.t)<1&&Math.abs(m.h.t-a.h.t)<1,tag+nm+': the question and the shelf are where they are with nothing booked');
   ok(!m.wide,tag+nm+': the page is no wider than the screen');
   ok(m.films.length===5&&m.films[0]===title&&m.films[1]==='Sinners'&&m.dots===5&&m.dot===0&&m.ids===1,tag+nm+': the booking is an extra cassette in front, Sinners and the rest stay, five dots ('+m.films.map(x=>x.slice(0,10)).join(', ')+')');
-  ok(m.mark===2&&m.tab.l<=m.lab.l+1,tag+nm+': the strip starts on the left line with the ticket mark and an arrow');
+  ok(m.mark===2&&m.fill.join()==='0'&&m.tab.l<=m.lab.l+1,tag+nm+': the strip starts on the left line with a filled ticket mark and an arrow');
   await slide(o.pg,40);const mid=await read(o.pg);
   ok(mid.op<1&&mid.op>0&&mid.lop===0&&Math.abs(mid.shelf.t-m.shelf.t)<1,tag+nm+': a short swipe dims the strip, the label waits, the shelf does not move');
   await slide(o.pg,Math.round(w*.72));const far=await read(o.pg);
@@ -56,6 +56,24 @@ for(const [w,h] of [[384,832],[360,780],[412,915],[390,844],[320,568]])for(const
 {const tok=await viewer('Digger'),o=await open(384,832,0,tok);const id=(await J('/api/plans',null,tok)).plans[0].id;
  await o.pg.evaluate(async([id,t])=>{await fetch('/api/plans/'+id+'/cancel',{method:'POST',headers:{Authorization:'Bearer '+t}})},[id,tok]);
  await o.pg.reload();await o.pg.waitForTimeout(3000);const m=await read(o.pg);ok(!m.tab&&m.lop===1&&m.films.length===4&&m.films[0]==='Sinners'&&m.dots===4,'cancelled: no strip, the label shows, four cassettes again');await o.cx.close()}
+// several booked Watches: each is a cassette in front, soonest first, at most five; the strip stacks its ticket marks, counts down
+// to the cassette in front, stays over the booked ones and gives way only after the last; a tap opens the tickets, one dot each
+for(const [n,w,h] of [[2,384,832],[3,384,832],[6,360,780]]){const tok=await viewer(null),T=['Digger','Past Lives','Heat','Arrival','Tenet','Dune'];
+ for(let i=0;i<n;i++)await J('/api/plans',{title:T[i],at_ms:Date.now()+(13+i*30)*3600000+60000,place:'Netflix'},tok);
+ const o=await open(w,h,0,tok),tag=n+' booked, '+w+'x'+h+': ',show=Math.min(n,5);let m=await read(o.pg);
+ ok(m.films.length===show+4&&m.films.slice(0,show).join()===T.slice(0,show).join()&&m.films[show]==='Sinners'&&m.dots===show+4,tag+show+' booked cassettes in front, soonest first, then the four films ('+m.films.map(x=>x.slice(0,6)).join(', ')+')');
+ ok(m.mark===show+1&&m.fill.join()==='0'&&m.words==='Coming upin 13 hours'&&m.tab.r<=w-15&&!m.timeCut&&m.name[0]<=m.name[1]+1,tag+show+' ticket marks, the first filled, and an arrow; the words whole ('+m.words+')');
+ const step=await o.pg.evaluate(()=>{const s=document.querySelector('.ap-shelf');return s.children[1].offsetLeft-s.children[0].offsetLeft});
+ await slide(o.pg,step);let m2=await read(o.pg);
+ ok(m2.fill.join()==='1'&&m2.op===1&&m2.lop===0&&m2.words==='Coming upin 43 hours'&&Math.abs(m2.shelf.t-m.shelf.t)<1,tag+'on the second booked cassette the strip stays, fills the second mark and counts to it ('+m2.words+')');
+ await slide(o.pg,step*show);m2=await read(o.pg);ok(m2.vis==='hidden'&&m2.lop===1,tag+'on the first shelf film the label shows');
+ await slide(o.pg,0);await o.pg.locator('.sw-tab').tap();await o.pg.waitForTimeout(800);
+ const tk=()=>o.pg.evaluate(()=>({n:document.querySelectorAll('.sw-pg button').length,on:[].findIndex.call(document.querySelectorAll('.sw-pg button'),b=>b.classList.contains('on')),t:(document.querySelector('.sw-tkw h2')||{}).textContent,wide:document.documentElement.scrollWidth>innerWidth+1}));
+ let t=await tk();ok(t.n===n&&t.on===0&&t.t==='Digger'&&!t.wide,tag+'a tap opens the first ticket with '+n+' dots');
+ await o.pg.evaluate(()=>{const b=document.querySelector('.sw-tkw'),f=(type,x)=>b.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchend'?[]:[new Touch({identifier:1,target:b,clientX:x,clientY:300})],changedTouches:[new Touch({identifier:1,target:b,clientX:x,clientY:300})]}));f('touchstart',300);f('touchend',120)});
+ await o.pg.waitForTimeout(600);t=await tk();ok(t.on===1&&t.t==='Past Lives',tag+'a swipe to the left shows the next ticket ('+t.t+')');
+ await o.pg.locator('.sw-pg button').first().tap();await o.pg.waitForTimeout(600);t=await tk();ok(t.on===0&&t.t==='Digger',tag+'a dot goes back to the first');
+ await o.cx.close()}
 // laptops: the booking takes the big cassette and its film heads the small ones, four in the place of three; nothing overlaps or runs off
 for(const [w,h] of [[1440,900],[1280,720],[1000,800],[760,900]]){const tok=await viewer('Digger');
  const cx=await b.newContext({viewport:{width:w,height:h}});await cx.addInitScript(([t])=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-wired','1');document.addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='.cns-ov{display:none!important}';document.head.appendChild(e)})},[tok]);

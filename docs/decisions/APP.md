@@ -169,6 +169,7 @@ His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" 
 - The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
 - Rejected: the two tabs; a row of the next 14 days.
 - 2026-12-24: the show itself (the cassette that winds a strip of paper) is replaced by [APP-47](#app-47--booking-prints-the-ticket-taken--2026-12-24--santhosh); the chain and the ticket stand.
+- 2026-12-25 (seq 202), from his phone ("the left side or column has the line crossing the words"): on phones the tape is drawn only from under a step's words to the next disc, so it never runs through them. A step used to be painted solid to hide the tape, which stopped working when Lights Off windows took the velvet into ember ([BRD-22](BRD.md)). The film's name at the top of the window keeps the tails of its letters. BOOK's heading ("Change the Watch", his "Can you not put it in one line, instead of 2?") stays on one line, stepping down in size until it fits. Test: `tools/qa/booking-rail.test.js`.
 
 ### APP-47 · Booking prints the ticket `TAKEN` · 2026-12-24 · Santhosh
 His words on the first show: "I actually hate the cassette reel to ticket printing animation - it can be 2D But it looks so cartoonish and AI Made". Of three moving mockups he picked the second, Printed ("I like 2"). Replaces the show of [APP-22](#app-22--booking-is-a-chain-and-the-cassette-winds-the-ticket-taken--2026-12-19--santhosh).
@@ -185,6 +186,14 @@ His report from his phone: "I booked a watch..and the white strip up hides whats
 - The booking is a cassette of its own in front of the shelf. No film of the shelf leaves for it. On laptops the booking takes the big cassette and the film that was on it heads the small ones, four in the place of three.
 - The strip never shows on the House or the Booth on phones. Laptops keep the strip in the top bar with the film and its time, the time never cut. Test: `tools/qa/booked-strip.test.js`.
 - Rejected on the way: a row of its own under the bar, a strip as wide as the cassette, a tab joined to the cassette ("u shouldn't change the look of the cassette"), a pill reading "Your next booked Watch in", a heading with no strip, the film and time in the strip.
+
+### APP-49 · Every booked Watch has its cassette, and the strip opens the tickets `TAKEN` · 2026-12-25 · Santhosh
+His words: "When I book multiple watches, I dont see any of them in the line - I see only the first, limit should be 5. And for more than 2 the white pill should show multiple ticket icons, and pressing is should show all the tickets which I can swipe to see." Builds on [APP-48](#app-48--a-booked-watch-is-an-extra-cassette-under-a-coming-up-strip-taken--2026-12-24--santhosh).
+- Phones: each booked Watch is a cassette of its own in front of the shelf, soonest first, five at most. The shelf's films follow, none leaves, and the row of dots counts them all.
+- The strip's ticket mark is filled. With several bookings there is a mark for each, five at most, and the filled one is the cassette in front: it moves along as the shelf is swiped (his words, Dec 25: "Can you fill the ticket for single. And for many, let's use the ticket fill as the indicator, like filled for first, and when scrolled to right fill the second"). The strip stays while a booked cassette is in front and counts down to that one; "Take one for a spin" comes back only past the last booked cassette.
+- A tap on the strip opens the ticket of the cassette in front. With several tickets there is a dot for each under the ticket; a swipe, a dot or the arrow keys move to the next, in the order of their times. This replaces the "Also booked" list.
+- Five is how many show on the shelf, not a limit on booking (the coordinator's reading; his to change).
+- Laptops: the soonest booking alone is on the big cassette; the strip in the top bar opens the same tickets. Test: `tools/qa/booked-strip.test.js`.
 
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
 His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".
@@ -363,3 +372,10 @@ Ask your Rack ("What do you want to ask your Rack?": blush field, dark text, red
 ### APP-18 · CritAIque and CritAIsism `TAKEN` · 2026-12-05 · Santhosh
 The Critique key sends a cassette to the Booth; results get Save; saved criticism lives in the Room as CritAIsism. Symbol: a magnifying glass over one reel, tape outside the lens, dashes for words inside. The "AI" in both words is tinted ([VOC-13](VOC.md)).
 - Removed on desktop (2026-12-06): the CritAIsism wash and the AI ring.
+
+### APP-50 · A booked Watch in the way of a new one `TAKEN` · 2026-12-25 · Santhosh
+His ask: "If I have already booked a movie for day X at 11:30 AM, the app shouldn't allow me to book another movie until the end time of the first one ... it should first tell me that I have another watch booked whose runtime clashes with this, and it should suggest the next time (with one hour break) or let me go ahead and book it". Built to that; the look and the reading below wait for his yes.
+- A Watch runs from its start to its start plus the film's length, two hours when the length is not known. Only Watches the viewer hosts or has taken a seat in count; an invitation not yet answered does not.
+- In BOOK, under the recap: "Clashes with", the Watch in the way with its poster and its start and end, and two keys. "Move to" takes the next free start, an hour after the Watch in the way ends, on a quarter hour, and past any other Watch it would run into. "Keep" books both. The Book key waits until one is picked.
+- Changing a booked Watch is checked the same way, never against itself. Now (WIRE up right away) is not checked.
+- The check is made in the browser from the viewer's booked Watches, read afresh when the window opens; the server still takes any time. Test: `tools/qa/watch-clash.test.js`.
