@@ -34,7 +34,7 @@ for(const [w,h,phone] of [[390,844,true],[1366,900,false]]){
  ok(await shown(pg,'.cp-shelf'),tag+'Room: the Rack is an empty shelf');
  ok(!(await shown(pg,'#rack .spine[data-id="filmx"]')),tag+'Room: the sample cassette is not shown');
  let t=await words(pg,'#racksec, #criticism, #ap-saved');ok(!SAMPLE.test(t),tag+'Room: no sample words in the Rack or saved answers'+(SAMPLE.test(t)?' (saw: '+t.match(SAMPLE)[0]+')':''));
- await pg.click('.cp-shelf .cp-see');await pg.waitForTimeout(700);
+ await pg.click('#racksec .rhead .cp-see');await pg.waitForTimeout(700);
  ok(await shown(pg,'#rack .spine[data-id="filmx"]'),tag+'Room: See a sample brings the sample cassette');
  ok(!(await shown(pg,'.cp-shelf')),tag+'Room: and the empty shelf steps aside');
  ok(await shown(pg,'#rackh .cp-hide'),tag+'Room: with a way to hide it');
