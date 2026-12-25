@@ -169,6 +169,7 @@ His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" 
 - The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
 - Rejected: the two tabs; a row of the next 14 days.
 - 2026-12-24: the show itself (the cassette that winds a strip of paper) is replaced by [APP-47](#app-47--booking-prints-the-ticket-taken--2026-12-24--santhosh); the chain and the ticket stand.
+- 2026-12-25 (seq 202), from his phone ("the left side or column has the line crossing the words"): on phones the tape is drawn only from under a step's words to the next disc, so it never runs through them. A step used to be painted solid to hide the tape, which stopped working when Lights Off windows took the velvet into ember ([BRD-22](BRD.md)). The film's name at the top of the window keeps the tails of its letters. Test: `tools/qa/booking-rail.test.js`.
 
 ### APP-47 · Booking prints the ticket `TAKEN` · 2026-12-24 · Santhosh
 His words on the first show: "I actually hate the cassette reel to ticket printing animation - it can be 2D But it looks so cartoonish and AI Made". Of three moving mockups he picked the second, Printed ("I like 2"). Replaces the show of [APP-22](#app-22--booking-is-a-chain-and-the-cassette-winds-the-ticket-taken--2026-12-19--santhosh).

@@ -142,7 +142,8 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-head{display:flex;gap:14px;align-items:center;flex:none;padding:22px 18px 16px 20px}
 .sw-head .sw-po{width:56px;height:82px;border-radius:8px;font-size:28px}
 .sw-hd{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-.sw-hd h2{margin:0;font:800 32px/1.24 var(--sw-film);letter-spacing:.005em;color:var(--sw-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* the name's box is cut at its edge, and the tails of g, j, p, q, y hang below the last line: the box reaches down to hold them */
+.sw-hd h2{margin:0 0 -.12em;padding:0 0 .12em;font:800 32px/1.24 var(--sw-film);letter-spacing:.005em;color:var(--sw-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sw-hd h2.l{font-size:25px}
 .sw-meta,.sw-cnt{font:400 12px/1.25 var(--sw-mono);color:var(--sw-dim)}
 .sw-cnt{display:flex;flex-wrap:wrap;gap:4px 14px}
@@ -152,7 +153,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-chain{position:relative;flex:1;min-height:0;overflow-y:auto;margin:0;padding:6px 12px 16px;list-style:none;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
 .sw-chain li{margin:0;padding:0}
 .sw-tape{position:absolute;left:39px;top:36px;bottom:44px;width:2px}     /* no dashed track: only the done part is drawn (his words, Dec 22 2026: "why is there dashed lines on the left") */
-.sw-tape i{position:absolute;left:0;width:2px;background:var(--sw-peach);transition:height .45s cubic-bezier(.3,.7,.2,1)}
+.sw-tape i{position:absolute;left:0;width:2px;background:var(--sw-peach) no-repeat;transition:height .45s cubic-bezier(.3,.7,.2,1)}
 .sw-st{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:10px 12px;border:0;border-radius:18px;background:var(--sw-side);color:var(--sw-ink);text-align:left;cursor:pointer;transition:background .2s}
 .sw-st:hover:not(:disabled):not(.on){background:var(--sw-well)}
 .sw-st:disabled{cursor:default}
@@ -298,7 +299,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-hd h2.l{font-size:22px}
 .sw-chain{grid-column:1;grid-row:2;padding:10px 4px 16px;gap:4px;background:var(--sw-side)}
 .sw-tape{left:45px;top:34px}
-.sw-st{flex-direction:column;align-items:center;gap:7px;min-height:84px;padding:10px 1px;border-radius:16px;text-align:center}
+.sw-st{flex-direction:column;align-items:center;gap:7px;min-height:84px;padding:10px 1px;border-radius:16px;text-align:center;background:transparent}     /* nothing to hide here: plan.js draws the tape only between a step's words and the next disc */
 .sw-lab{align-items:center;gap:4px;width:100%}
 .sw-lab b{font-size:11px;letter-spacing:.1em}
 .sw-lab span{font-size:11px;line-height:1.2;text-align:center}

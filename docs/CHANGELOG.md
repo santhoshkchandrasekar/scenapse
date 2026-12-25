@@ -69,6 +69,7 @@ Prepared and tested, not on `main`. Each round needs the owner's typed word ([OP
 | `film-list-shape` | 2026-12-22 | Seq 153: the film list under "I want to watch" is a whole shape on every screen ([APP-23](decisions/APP.md)): no longer cut straight across a row where the Rack begins, it ends on a whole row above the keyboard and the tab bar and scrolls inside itself. |
 | `loose-ends` | 2026-12-22 | Backend only, no seq: a deleted ViewerName rests for 30 days, a deleted friend's name leaves the host's feed, the server's builder pages are closed, robots.txt, frames by Scenapse pages only, cheaper QR pictures and extension zip, the website keeps a sign-in for 30 days ([BE-17](decisions/BE.md)) |
 | `after-course-wording` | 2026-12-22 | Backend only, no seq: the Privacy, Terms and Support pages and every footer say an independent project in early testing; the course evaluation consent is retired for new viewers and stays withdrawable for those who gave it; the Privacy page names booked Watches and seats, the photo, the bug report screenshot, the seat email and the 30 day name mark; policy version 2026-12-22, so each viewer agrees once more ([BE-19](decisions/BE.md)). |
+| `booking-rail` | 2026-12-25 | Seq 202: in the booking window on phones the tape that joins HOW, WHERE, WHEN, WHO and BOOK no longer runs through their words, and the film's name at the top keeps the tails of its letters ([APP-22](decisions/APP.md)). Test: `tools/qa/booking-rail.test.js`. |
 
 ## Merged to main
 

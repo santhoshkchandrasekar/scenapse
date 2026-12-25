@@ -408,8 +408,21 @@ function film(f, from, plan) {
   });
   requestAnimationFrame(function () {
    var bs = chain.querySelectorAll(".sw-node"), tape = chain.querySelector(".sw-tape i"); if (!bs.length || !tape) return;
-   var c = chain.getBoundingClientRect(), a = bs[0].getBoundingClientRect(), z = bs[Math.min(last + 1, 4)].getBoundingClientRect();
-   tape.style.top = (a.top + a.height / 2 - c.top) + "px"; tape.style.height = last < 0 ? "0px" : Math.max(0, z.top - a.top) + "px";
+   var a = bs[0].getBoundingClientRect(), z = bs[Math.min(last + 1, 4)].getBoundingClientRect();
+   var t0 = a.top + a.height / 2;
+   tape.style.top = (t0 - tape.parentNode.getBoundingClientRect().top) + "px"; tape.style.height = last < 0 ? "0px" : Math.max(0, z.top - a.top) + "px";
+   /* on phones a step's words sit under its disc, in the tape's way: the tape is drawn only from under the words to the next disc, so it never runs through them */
+   var st = chain.querySelectorAll(".sw-st"), stops = [], len = 0;
+   if (getComputedStyle(st[0]).flexDirection === "column") {
+    for (var i = 0; i < bs.length - 1; i++) {
+     var lab = st[i].querySelector(".sw-lab").getBoundingClientRect(), nx = bs[i + 1].getBoundingClientRect();
+     var from = Math.round(lab.bottom + 4 - t0), to = Math.round(nx.top - t0); len = to;
+     if (to > from) stops.push("transparent " + from + "px", "var(--sw-peach) " + from + "px", "var(--sw-peach) " + to + "px", "transparent " + to + "px");
+    }
+   }
+   tape.style.backgroundColor = stops.length || len ? "transparent" : "";
+   tape.style.backgroundImage = stops.length ? "linear-gradient(to bottom, transparent 0px, " + stops.join(", ") + ")" : "";
+   tape.style.backgroundSize = stops.length ? "2px " + len + "px" : "";
   });
  }
 
