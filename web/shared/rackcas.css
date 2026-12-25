@@ -1,0 +1,84 @@
+/* Scenapse · the Rack's cassettes at rest (APP-45, Dec 24 2026).
+   A cassette lies on its side: the film's poster at its head, the title, who watched and when, and the Watch's own Reel
+   in a small window at its tail. One tap opens it. On a phone a drag to the left (or a hold) lets its tail give way to
+   its keys: CritAIque, Splice, Delete. The head and the title stay where they are. Script: shared/rackcas.js. */
+.rack{position:relative}
+body .rack>.spine.spine{position:relative;z-index:1;box-sizing:border-box!important;width:calc(100% - var(--rkx,0px))!important;max-width:none!important;justify-self:start!important;min-height:74px!important;padding:10px 10px 10px 66px!important;gap:12px!important;overflow:hidden;isolation:isolate;animation:none!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:width .34s cubic-bezier(.2,.8,.2,1),padding-left .3s,transform .25s,box-shadow .25s}
+body .rack>.spine.rk-drag,body .rack>.spine.rk-drag .rk-win{transition:none}
+.rack>.spine::before{display:none!important}
+.rack>.spine .wl,.rack>.spine .yr{display:none!important}
+.rack>.spine .st{position:relative;z-index:2;display:grid;gap:6px!important;flex:1;min-width:0}
+body .rack>.spine strong{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px!important}
+.rack>.spine .rk-l2{display:flex;align-items:center;gap:8px;min-width:0}
+.rack>.spine .rk-l2 small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rack>.spine .rk-l2 .spx{flex:none;margin:0!important;min-width:0!important;gap:0!important}
+.rack>.spine .rk-l2 .spx .ws b{width:20px!important;height:20px!important;font-size:9.500px!important;margin-left:-5px!important}
+.rack>.spine .rk-l2 .spx .ws b:first-child{margin-left:0!important}
+.rack>.spine .rk-l2 .spx .ws b:nth-child(n+5){display:none!important}
+.rack>.spine .rk-po{position:absolute;left:0;top:0;bottom:0;z-index:0;width:54px;background-color:color-mix(in srgb,var(--c1,#321112) 55%,#000);background-size:cover;background-position:center 22%;pointer-events:none;transition:width .3s}
+.rack>.spine .rk-win{position:relative;z-index:2;flex:none;display:grid;place-items:center;width:124px;height:54px;border-radius:6px;background:#0C0808;overflow:hidden;pointer-events:none;transition:margin-right .34s cubic-bezier(.2,.8,.2,1),opacity .34s}
+.rack>.spine .rk-win svg{display:block;width:116px;height:auto}
+.rack>.spine .todo{position:relative;z-index:2;flex:none}
+.rack>.spine:has(.todo) .rk-win{display:none}
+
+/* the slot behind a cassette: its keys */
+.rk-tray{position:absolute;right:0;z-index:0;display:flex;justify-content:flex-end;gap:6px;visibility:hidden}
+.rk-tray.on{visibility:visible}
+.rk-key{all:unset;box-sizing:border-box;flex:none;min-width:52px;height:100%;padding:0 6px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--lo-float,#321112);color:#FFB08E;font:600 11px/1 "Instrument Sans",system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.rk-key svg{width:22px;height:22px;display:block}
+.rk-key b{font-weight:800}
+.rk-key:active{transform:scale(.94)}
+.rk-key:focus-visible{outline:2px solid #FFB08E;outline-offset:2px}
+.rk-key.sp{color:#FFD166}
+.rk-key.del{background:#C8283E;color:#FFF4F1}
+:root.lights .rk-key{background:#F1E2DA;color:#7A1422}
+:root.lights .rk-key.sp{color:#7A4B00}
+:root.lights .rk-key.del{background:#B01E34;color:#FFF4F1}
+
+/* a pulled cassette: the second line and the poster step aside so the title stays whole */
+@media (max-width:1100px){
+  .rack>.rdeck{display:none!important}
+  body .rack>.spine.open{border-radius:8px!important}
+  body .rack>.spine.rk-pulled{padding-left:16px!important}
+  .rack>.spine.rk-pulled .rk-po{width:0}
+  .rack>.spine.rk-pulled .rk-l2{display:none}
+}
+@media (max-width:640px){.rack>.spine .rk-l2 .spx .ws b:nth-child(n+4){display:none!important}}
+/* laptops: a click opens it; the deck beside the Rack previews it and holds its keys */
+@media (min-width:1101px){
+  body .rack>.spine.spine{min-height:80px!important;padding-left:78px!important;cursor:pointer}
+  body .rack>.spine strong{font-size:24px!important}
+  .rack>.spine .rk-po{width:60px}
+  .rack>.spine .rk-win{width:150px;height:62px}
+  .rack>.spine .rk-win svg{width:140px}
+  .rk-tray{display:none}
+}
+@media (prefers-reduced-motion:reduce){body .rack>.spine.spine,.rack>.spine .rk-win,.rack>.spine .rk-po{transition:none}}
+
+/* the empty Rack (shared/clean.js): one blank cassette waiting in the slot, and "See a sample" as words by the heading */
+#rack .cp-shelf .cp-slot{position:relative;overflow:hidden;height:auto;min-height:74px;padding:10px 10px 10px 66px;gap:12px;border-radius:8px}
+#rack .cp-slot .cp-head{position:absolute;left:0;top:0;bottom:0;width:54px;background:var(--lo-float,#321112)}
+#rack .cp-slot .cp-win{flex:none;display:grid;place-items:center;width:104px;height:54px;border-radius:6px;background:#130102;color:#F3E3E0}
+#rack .cp-slot .cp-win svg{display:block;width:100px;height:auto}
+:root.lights #rack .cp-slot .cp-head,:root.lights #rack .cp-slot .cp-win{background:#F1E2DA;color:#7A1422}
+.rhead>.cp-see.cp-seet{display:none;margin-left:auto;height:44px;padding:0;background:none;color:#FFB08E;font:600 15px/1 "Instrument Sans",system-ui,sans-serif}
+.rhead>.cp-see.cp-seet svg{display:none}
+:root.lights .rhead>.cp-see.cp-seet{color:#7A1422}
+html.cp.cp-e-rack:not(.cp-rack) .rhead>.cp-see.cp-seet{display:inline-flex}
+@media (max-width:350px){#rack .cp-slot .cp-win{display:none}}
+@media (min-width:1101px){#rack .cp-shelf .cp-slot{min-height:80px;padding-left:78px}#rack .cp-slot .cp-head{width:60px}}
+
+/* a film with no poster: the cassette keeps its colour and starts at the title */
+body .rack>.spine.rk-nop{padding-left:20px!important}
+.rack>.spine.rk-nop .rk-po{display:none}
+.rk-tray .rk-key span,.rk-tray .rk-key span b{font:600 11px/1 "Instrument Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:inherit!important}
+.rk-tray .rk-key span b{font-weight:800!important}
+@media (max-width:1100px){.rack>.spine.rk-pulled .todo{display:none}}
+/* the narrowest phones: a smaller head and window, so a long title still has its two lines */
+@media (max-width:350px){
+  body .rack>.spine.spine{padding-left:56px!important;gap:10px!important}
+  .rack>.spine .rk-po{width:46px}
+  .rack>.spine .rk-win{width:88px;height:44px}
+  .rack>.spine .rk-win svg{width:84px}
+  body .rack>.spine strong{font-size:16px!important}
+}

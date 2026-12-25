@@ -36,7 +36,7 @@ function reelData(id) {
   var bl = (pb.beats || []).filter(function (b) { return b.scene_id === s.id && b.line; })[0], ln = rd || bl || null;
   var quoted = (pb.beats || []).filter(function (b) { return b.scene_id === s.id && b.words; }).map(function (b) { return b.words; });
   return { t: s.t, n: esc(s.label || ""), v: esc(s.film_side || ""), r: ln ? esc(ln.line || "") + (tag(ln) ? " · " + esc(tag(ln)) : "") : "", oid: rd && rd.overdub ? rd.id : ub ? ub.id : null,
-   od: said.filter(function (x) { return quoted.indexOf(x) < 0; }) };
+   od: said.filter(function (x) { return quoted.indexOf(x) < 0; }), sid: s.id };
  });
  if (!scenes.length) return null;
  var n = scenes.length, cut = function (f) { var s = (pb.scenes || [])[Math.max(1, Math.min(n - 1, Math.round(n * f)))]; return s ? s.t0_s / 60 : min * f; };
@@ -55,7 +55,9 @@ function reelData(id) {
   '<p class="bdate">Now playing in your Room</p>' + (notes ? '<p class="fine">' + notes + "</p>" : "");
  return { id: id, live: true, wid: wid, version: pb.version, head: pb.head && pb.head.line ? esc(pb.head.line) : "", title: esc(title), min: min, arcs: arcs, arcAt: arcAt,
   mv: F.B.mv.slice(), pu: F.B.pu.slice(), beats: beats, scenes: scenes, bill: bill, counts: n + " scenes · " + beats.length + " beats · " + dur(min) + (notes ? " · " + notes : ""),
-  overdub: function (sc, words) { return overdub(wid, sc && sc.oid, words); } };
+  loose: (pb.spoken || []).filter(function (x) { return x.at_s != null && x.words; }).map(function (x) { return { ts: x.at_s, words: x.words }; }),   /* words laid on a stretch the scene map does not cover */
+  /* a scene with a line has it written again; any other scene, or a stretch outside the map, keeps the words as they are */
+  overdub: function (sc, words) { return sc && sc.oid ? overdub(wid, sc.oid, words) : keep(wid, sc, words); } };
 }
 
 /* ---------- the server's REelVIEW: fetch, keep, and show the waiting states ---------- */
@@ -112,6 +114,10 @@ function check(wid) {
   if (wait && !D.hidden) pollT = setTimeout(function () { check(wid); }, wait);
   return v;
  }, function () { pollT = setTimeout(function () { check(wid); }, 15000); });
+}
+function keep(wid, sc, words) {
+ if (!wid || !sc || !words || (!sc.sid && sc.ts == null)) return Promise.resolve(null);
+ return L.api("/api/watches/" + wid + "/overdub", { json: sc.sid ? { scene_id: sc.sid, words: words } : { at_s: Math.round(sc.ts), words: words } }).then(function () { return { ok: true }; }, function () { return null; });
 }
 var od = null;
 function overdub(wid, lineId, words) {

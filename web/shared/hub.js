@@ -20,11 +20,11 @@ var CSS =
  ".hb-n{flex:none;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#C8283E;color:#fff;font:700 12px/20px 'Instrument Sans',sans-serif;text-align:center;font-style:normal;letter-spacing:0}" +
  ".hb-n[hidden]{display:none!important}" +
  ".hb-av{position:absolute;right:-2px;top:-2px;z-index:2;pointer-events:none}" +
- "@media (min-width:861px){.sc-bar .sc-who.hb-host{display:grid;position:relative}.sc-who>.hb-av{right:-5px;top:-5px}}" +
- "@media (max-width:860px){.sc-who>.hb-av{display:none}}" +
+ "@media (min-width:641px){.sc-bar .sc-who.hb-host{display:grid;position:relative}.sc-who>.hb-av{right:-5px;top:-5px}}" +
+ "@media (max-width:640px){.sc-who>.hb-av{display:none}}" +
  /* phones: the Notifications row in the avatar's sheet, in the sheet's own type */
  ".hb-srow{display:none}" +
- "@media (max-width:860px){.hb-srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0;min-height:48px;padding:14px 0 0;border:0;background:none;color:inherit;font:600 15px/1.2 var(--body,'Instrument Sans',system-ui,sans-serif);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}}" +
+ "@media (max-width:640px){.hb-srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0;min-height:48px;padding:14px 0 0;border:0;background:none;color:inherit;font:600 15px/1.2 var(--body,'Instrument Sans',system-ui,sans-serif);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}}" +
  ".hb-srow>span{flex:1;min-width:0}.hb-srow small{display:block;margin-top:4px;font:500 13px/1.2 var(--body,'Instrument Sans',system-ui,sans-serif);color:#FFB08E}:root.lights .hb-srow small{color:#B5481F}" +
  ".hb-srow>svg,.hb-menu button>svg{flex:none;opacity:.6}.hb-srow>svg[hidden],.hb-menu button>svg[hidden]{display:none}" +
  /* a laptop: the two-row menu under the avatar, on the Ready to WIRE panel's surface */

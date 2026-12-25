@@ -23,25 +23,27 @@ for(const [w,h,app] of [[390,844,true],[1366,900,false]]){
  await pg.addInitScript(([t,app,s])=>{sessionStorage.setItem('scenapse-web-token',t);if(!sessionStorage.getItem('rd-seeded')){sessionStorage.setItem('rd-seeded','1');localStorage.setItem('scenapse-watches',JSON.stringify([s]))}
   document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)});if(app)window.ScenapseApp={server:location.origin,refreshWebToken(){}}},[web,app,sample]);
  await pg.goto(B+'/room.html');await pg.waitForTimeout(3500);
- const pick=async id=>{await pg.evaluate(id=>document.querySelector('.rack .spine[data-id="'+id+'"]').click(),id);await pg.waitForTimeout(1200)};
- const bin=()=>pg.evaluate(()=>{const k=document.querySelector('#rdeck .dk-acts>.sc-bin');if(!k||k.hidden)return null;const r=k.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),shown:r.width>0&&getComputedStyle(k).visibility!=='hidden'}});
+ // a laptop points at a cassette and its key is on the deck; a phone pulls the cassette left and the key is behind it (APP-45)
+ const wide=w>=1101,BIN=wide?'#rdeck .dk-acts>.sc-bin':'.rk-tray .rk-key.del';
+ const pick=async id=>{if(wide)await pg.hover('.rack .spine[data-id="'+id+'"]');else await pg.evaluate(id=>{const r=document.querySelector('.rack .spine[data-id="'+id+'"]');r.scrollIntoView({block:'center'});window.ScenapseRack.out(r)},id);await pg.waitForTimeout(1200)};
+ const bin=()=>pg.evaluate(s=>{const k=document.querySelector(s);if(!k||k.hidden)return null;const r=k.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),shown:r.width>0&&getComputedStyle(k).visibility!=='hidden'}},BIN);
  const spines=()=>pg.evaluate(()=>[...document.querySelectorAll('.rack .spine')].map(s=>s.dataset.id));
  let ids=await spines();ok(ids.includes('obsession')&&ids.includes('lw'+wid),tag+'both cassettes are in the Rack');
  // the sample Watch kept on this device
  await pick('obsession');let k=await bin();ok(k&&k.shown&&k.w>=40&&k.h>=40,tag+'a sample Watch kept on the device has the delete key');
  if(process.argv.includes('--shots'))await pg.screenshot({path:path.join(os.tmpdir(),'room-delete-'+(app?'phone':'laptop')+'.png')});
- await pg.click('#rdeck .dk-acts>.sc-bin');await pg.waitForTimeout(400);
+ await pg.click(BIN,{position:{x:12,y:12}});await pg.waitForTimeout(400);
  let q=await pg.evaluate(()=>{const e=document.querySelector('.sc-binq');return e?e.innerText.replace(/\s+/g,' '):''});
  ok(/Delete this cassette\?/.test(q)&&/Sinners, watched Tue 22 Dec/.test(q)&&/on this device only/.test(q),tag+'it asks first, and says it is on this device only');
  if(process.argv.includes('--shots'))await pg.screenshot({path:path.join(os.tmpdir(),'room-delete-ask-'+(app?'phone':'laptop')+'.png')});
  await pg.click('.sc-binq .bq-no');await pg.waitForTimeout(300);ok((await spines()).includes('obsession'),tag+'Keep it keeps it');
- await pg.click('#rdeck .dk-acts>.sc-bin');await pg.waitForTimeout(300);await pg.click('.sc-binq .bq-yes');await pg.waitForTimeout(4500);
+ await pick('obsession');await pg.click(BIN,{position:{x:12,y:12}});await pg.waitForTimeout(300);await pg.click('.sc-binq .bq-yes');await pg.waitForTimeout(4500);
  ids=await spines();ok(!ids.includes('obsession')&&ids.includes('lw'+wid),tag+'deleted: it is gone from the Rack, the real Watch stays');
  ok(calls.length===0,tag+'and the server was asked nothing');
  ok((await pg.evaluate(()=>localStorage.getItem('scenapse-watches')))==='[]',tag+'nothing of it is left on the device');
  // the real Watch still waiting for its Introspect
  await pick('lw'+wid);k=await bin();ok(k&&k.shown,tag+'a real Watch waiting for its Introspect has the delete key');
- if(!app){await pg.click('#rdeck .dk-acts>.sc-bin');await pg.waitForTimeout(300);await pg.click('.sc-binq .bq-yes');await pg.waitForTimeout(5500);
+ if(!app){await pg.click(BIN,{position:{x:12,y:12}});await pg.waitForTimeout(300);await pg.click('.sc-binq .bq-yes');await pg.waitForTimeout(5500);
   ok(!(await spines()).includes('lw'+wid)&&calls.some(u=>u.endsWith('/api/watches/'+wid)),tag+'and it deletes on the server');}
  await pg.close();
 }

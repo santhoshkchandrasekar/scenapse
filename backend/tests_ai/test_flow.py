@@ -108,5 +108,17 @@ if REAL:
     for (k, m), u in sorted(use.items()):
         print(f"   used {k:11} {m:24} calls {u[0]:3} in {u[1]:7} out {u[2]:6} known ${u[3]:.4f}")
     print("real cassette saved to", out)
+# Overdub on any scene (CAS-23): words on a scene with no line, or on a stretch outside the map, are kept and served at once, with no new run
+r = c.get(f"/api/watches/{wid}/reelview", headers=H).json(); v0 = r["version"]; sid = r["playback"]["scenes"][-1]["id"]
+x = c.post(f"/api/watches/{wid}/overdub", headers=H, json={"scene_id": sid, "words": "  I  was somewhere else here "}); assert x.status_code == 200 and x.json() == {"ok": True, "queued": False, "why_not": "kept"}, x.text
+x = c.post(f"/api/watches/{wid}/overdub", headers=H, json={"scene_id": sid, "words": "I drifted here"}); assert x.status_code == 200, x.text
+x = c.post(f"/api/watches/{wid}/overdub", headers=H, json={"at_s": 5 * 3600, "words": "After the credits"}); assert x.status_code == 200, x.text
+assert c.post(f"/api/watches/{wid}/overdub", headers=H, json={"scene_id": "nope", "words": "x"}).status_code == 404
+assert c.post(f"/api/watches/{wid}/overdub", headers=H, json={"words": "x"}).status_code == 404
+r = c.get(f"/api/watches/{wid}/reelview", headers=H).json(); sp = r["playback"]["spoken"]
+assert r["version"] == v0 and r["status"] in ("ready", "partial"), (r["status"], r["version"])
+assert [q["words"] for q in sp if q.get("scene_id") == sid][-1] == "I drifted here" and not any(q["words"] == "I was somewhere else here" for q in sp), sp
+assert any(q.get("at_s") == 5 * 3600 and q["words"] == "After the credits" for q in sp), sp
+print("overdub on any scene: kept and served, version", r["version"])
 time.sleep(7)
 print("worker after idle:", RUNNER.status()["worker"])

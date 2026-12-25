@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 193">
+<meta name="scenapse-build" content="V3 seq 197">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -30,6 +30,7 @@ html.embed:has(#stage.rv-below){overflow-x:hidden!important;overflow-y:auto!impo
 <link rel="stylesheet" href="shared/scenapse.css">
 <link rel="stylesheet" href="shared/app.css">
 <link rel="stylesheet" href="shared/reelview.css">
+<link rel="stylesheet" href="shared/reelflat.css">
 <style>
 /* CASSETTE. One whole object on the wall, the deck's transport keys under it, the inlay card under them.
    Cassette, keys and card share one column (card width = cassette width, face-on); nothing overlaps or fades into anything else.
@@ -603,6 +604,7 @@ try{var __b=ScenapseKit.back();document.getElementById("appbar").setAttribute("d
 <script>window.Scenapse3D||document.write('<script src="shared/cassette3d-stub.js"><\/script>')</script>
 <script>/* the Reelview engine plays one film a page: the one this page opened on, when it is a recorded Watch */
 try{(function(){var m=location.hash.slice(1).toLowerCase().match(/^([a-z0-9]+)/),d=m&&window.ScenapseIntro&&ScenapseIntro.reelData(m[1]);if(d)window.SCREEL_DATA=d})()}catch(e){}</script>
+<script src="shared/reelflat.js"></script>
 <script src="shared/reelview.js"></script>
 <script>window.SCReel||document.write('<script src="shared/screel-stub.js"><\/script>')</script>
 <script>
@@ -881,7 +883,7 @@ function watchBox(){
   var st=$("#stage"),box=st.querySelector(".rvbox");if(!box)return;
   /* unspooled, the Reel can be zoomed and panned; any Rewind or Spool back first returns it to the full view */
   if(window.ScenapseKit&&ScenapseKit.zoom){
-    var op=$("#open2"),zm=ScenapseKit.zoom(st,function(){return box.classList.contains("on")?box:(st.querySelector(".rvw")||box)},{stick:true}),zs=function(){/Spool back/.test(op.textContent)&&box.classList.contains("on")?zm.on():zm.off()};
+    var op=$("#open2"),zm=ScenapseKit.zoom(st,function(){return box.classList.contains("on")?box:(st.querySelector(".rvw")||box)},{stick:true}),zs=function(){/* the sideways Reel has its own zoom (CAS-23): the box is never scaled under it */!window.ReelFlat&&/Spool back/.test(op.textContent)&&box.classList.contains("on")?zm.on():zm.off()};
     if(op){new MutationObserver(zs).observe(op,{childList:true,characterData:true,subtree:true});
       D.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#wind2,#open2"))zm.off()},true)}
   }
@@ -930,7 +932,8 @@ function setBack(){
   if(b.page==="landing"&&!a.__lb){a.__lb=1;a.addEventListener("click",function(e){if(origin().page!=="landing"||history.length<2)return;e.preventDefault();var h=a.getAttribute("href");history.back();setTimeout(function(){if(document.visibilityState==="visible")location.href=h},700)})}
 }
 /* the phone's Back in the Android app (APP-26) takes the way back this page shows */
-window.ScenapseBack=function(){var a=document.getElementById("back");if(!a)return false;a.click();return true};
+/* the phone's Back first closes what is open on the unspooled Reel (the Overdub field, then the upright Reel), and only then leaves */
+window.ScenapseBack=function(){try{var u=window.__wind&&__wind.x&&__wind.x.us&&__wind.x.us();if(u&&u.flat&&u.flat.back())return true}catch(e){}var a=document.getElementById("back");if(!a)return false;a.click();return true};
 function mountFilm(id,k0){
   var f=FILMS[id];
   if(reel){try{reel.activate(false);reel.dispose()}catch(e){}reel=null}

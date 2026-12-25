@@ -173,7 +173,9 @@ function mount() {
  var hand = R.classList.contains("ap"); flags();
  /* Room: the Rack as an empty shelf */
  once($("rack"), ".cp-shelf", function () { return mk("div", "cp-e cp-shelf", "rack",
-  '<div class="cp-slot"><span class="cp-ring" aria-hidden="true">' + ic("rack") + '</span><span class="cp-tx">' + tx("Your first cassette", "WIRE a film to fill it") + '</span>' + see("rack") + '</div><div class="cp-slot" aria-hidden="true"></div><div class="cp-slot" aria-hidden="true"></div>'); });
+  '<div class="cp-slot"><span class="cp-head" aria-hidden="true"></span><span class="cp-tx">' + tx("Your first cassette", "WIRE a film to fill it") + '</span><span class="cp-win" aria-hidden="true"><svg viewBox="0 0 116 50" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2" opacity=".5"><circle cx="30" cy="25" r="15"/><circle cx="86" cy="25" r="15"/></g><g fill="currentColor" opacity=".7"><circle cx="30" cy="25" r="5"/><circle cx="86" cy="25" r="5"/></g></svg></span></div>'); });
+ /* its "See a sample" sits by the Rack's heading, as words (APP-45) */
+ var rh = D.querySelector("#racksec .rhead"); if (rh) once(rh, ".cp-see[data-k=rack]", function () { var t = D.createElement("template"); t.innerHTML = see("rack"); t.content.firstChild.classList.add("cp-seet"); return t.content.firstChild; });
  if ($("rackh")) once($("rackh"), ".cp-hide", function () { return hide("rack"); });
  /* Room, laptop: saved CritAIsism as unwritten cards */
  var cr = $("crow");

@@ -124,7 +124,8 @@ His words: "we need to move 'Your things out of the Room' into either Ready to w
 - Replaces the tiles of [APP-10](#app-10--your-things-and-ready-to-wire-taken--2026-11-28-and-2026-12-06--santhosh) and, in [APP-31](#app-31--notifications-in-your-things-with-a-signal-taken--2026-12-22--santhosh), the row in Your things and the red dot on the Room tab. The list itself is unchanged.
 - Changed on the way: a smartwatch that is not paired read "Not paired"; it has the same Pair key as the earbuds. The phone sheet's row no longer repeats the viewer's name, which Profile shows.
 - Left alone: the Cassette page's own keys. Rejected: the gadget rows inside the avatar sheet (the sheet would hold two lists of devices).
-- `web/shared/hub.js`, `profile.js`, `appbar.js`, `live-setup.js`, `app-phone.js`. Test: `tools/qa/things-move.test.js` (three phones, two laptops, both lights).
+- Seq 193: between a phone and a laptop (641 to 860 wide) the bar is the laptop's bar, so the avatar gets the laptop's menu and count there. Seq 189 gave those widths the phone sheet's rows, which spilled into the bar as loose words and squeezed the avatar.
+- `web/shared/hub.js`, `profile.js`, `appbar.js`, `live-setup.js`, `app-phone.js`. Test: `tools/qa/things-move.test.js` (three phones, three tablet widths, two laptops, both lights).
 
 ## Room
 
@@ -202,6 +203,17 @@ His words: they "are placed with no labels like 'Try these' or something". A sma
 
 ### APP-12 · Watcher habits `OPEN`
 Asked back by him on 2026-11-28 as habits with evidence counts, never a score; this conflicts with "no viewer types". See [CPT-16](CPT.md).
+
+### APP-45 · A cassette in the Rack: poster, Reel, one tap, keys behind it `TAKEN` · 2026-12-24 · Santhosh
+His words: "make the cassette previews look better in the rack", and "I dont like tapping it once to open the window below it..and then opening it - its two taps to open a cassette. Instead we can drag it left to show the content like CritAIque, Delete, Splice in that right space." He picked "Poster and Reel" from three looks on a clickable mockup.
+- At rest a cassette carries the film's poster at its head, the title on up to two lines, who watched and when, and the Watch's own Reel in a small window at its tail. A film with no poster keeps its colour and starts at the title.
+- One tap or click opens it. On phones and tablets the preview under a cassette is gone.
+- Phones and tablets: a drag to the left, a hold, or the Left arrow lets the tail give way to the keys: CritAIque, Splice (Splice Watches), Delete (the viewer's own cassettes only, and it asks first, as before). The head and title stay. The top cassette leans out once on a device so the keys are found.
+- Laptops: pointing at a cassette puts it on the deck beside the Rack and it stays there; the deck holds the keys.
+- A sideways drag that starts on a cassette never changes the tab. On phones Share is the first row of the cassette's own menu ([CAS-24](CAS.md)).
+- The empty Rack is one blank cassette (blank head, "Your first cassette", an empty window) with "See a sample" as words by the heading. His words on the old one: "I also dont like the placeholder look. It uses rack symbol twice".
+- Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette). Test: `tools/qa/rack-cassette.test.js`.
+- Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
 ## House
 

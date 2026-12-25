@@ -67,10 +67,27 @@ A review of the Watch in experience words (his example: "You were immersed, espe
 ### CAS-13 · Unspool `TAKEN` · 2026-12-04 05:26 · Santhosh
 It happens in the same frame, from the reel: no separate frame, no camera pan. The View lifts to the top as the headline; the rest pays out below as a straight timeline, vertical on phones (the priority), horizontal on desktop. The cassette stays; the tape drops out of it.
 - "The heartbeat of Scenapse, needs to look wow": the Unspoken reel beats with the pulse only at rest, never during playback or scrubbing. Playback of the Watch takes about 33 s with a peach play-arrow head.
+- Superseded in part: "vertical on phones" gave way to the sideways Reel on every screen ([CAS-23](#cas-23--the-unspooled-reel-runs-sideways-taken--2026-12-24--santhosh)).
 - `OPEN` Unspooled Splice reel as a "clean score" (one band and one named pill per Sync or Async): recommended on a card, his tap never recorded.
 
 ### CAS-21 · An open View on phones `TAKEN` · 2026-12-19 · Santhosh
 His asks, after the open card sat hidden behind the phone's bars: a tapped View opens its card right under it, in the flow, and the Views after it move down; a second tap closes it. The open View's stretch of tape grows to the height of the View and its card, in a frame, while the rest of the tape steps back. The two columns are labelled Reel and Views. In Lights Off the card is lifted a step and ringed, and the Overdub field gets its own edge, so neither blends into the page.
+
+### CAS-23 · The unspooled Reel runs sideways `TAKEN` · 2026-12-24 · Santhosh
+The unspooled Reel "feels like a chart"; he wanted it "engaging and unique but also simple and not crowded", and calls it "the actual moat". Replaces the vertical phone tape of [CAS-13](#cas-13--unspool-taken--2026-12-04-0526--santhosh) and the phone layout of CAS-21. Built in `web/shared/reelflat.js`, joined to the unspool in `reelview.js`.
+- One strip of tape, sideways on every screen; "the reel doesn't move, we actually move". Zoom in steps: the whole Reel, an Arc, the scenes, one scene magnified in a frame. Pinch, the mouse wheel or a tap; no zoom keys and no level label.
+- Unspool ends on the whole Reel; its highlight fades in only after the tape has landed, then one slow move goes into the first scene. Spool back first draws out to the whole Reel. On phones the cassette stays unturned and smaller above it.
+- Keys under the Reel: Overdub, back, play, forward, flip. Play rests on a moment and travels the quiet scenes slower than a skip; a head rides the tape and the phone buzzes with it. Every stretch of the film is a stop, mapped or not: "we cannot decide that a user won't introspect a quiet scene or overdub it".
+- The flip turns the Reel upright as "another mode itself": scene names left of the tape, Views right, Arcs as folds, a tapped scene opens in a frame with its words. Play and the keys work there too, and their icons turn with it.
+- Above the tape, in a place that never moves: the scene's name and the film's own line for it. Under it: the viewer's words with a mic, or nothing. The headline is the Main View zoomed out and the scene's View when one scene is magnified.
+- The tape itself is the Unsaid: no body word (Still, Jolt) in the normal view. A tap on the scene's tape shows the proof, with the scene's time, which shows nowhere else.
+- A View wears a small mark of two tails about to touch, peach rising from below and white coming down, as in the logo; the Main View's mark is bolder. Said and Unsaid text share one size; only Views are set in the display face.
+- Overdub is the name of the key that adds words to any scene ([AI-05](AI.md)); zoomed out it asks for a scene first.
+- A small bar over the keys shows the Arcs and a dot per moment. In the phone apps the View and the keys stay where they are while the upright Reel scrolls.
+- On a real Watch every scene takes an Overdub. A scene with a line has it written again ([AI-05](AI.md)); any other scene, or a stretch the scene map does not cover, keeps the words exactly and shows them at once with no new run (`POST /api/watches/{id}/overdub` with `scene_id` or `at_s`). They join the viewer's words the next time the cassette is written.
+- Unspooled on a phone the foot of the screen steps back, so play is the only red: the three dots are not shown ("we don't need to show that at all in this screen"), W I R E is its four letters with a tonal lit letter, and Spool back sits beside it on the same row in the bar's own surface. Rewind and Share return with the dock on Spool back. The page under the Reel does not scroll there; the phone's Back closes the Overdub field, then the upright Reel, then leaves.
+- Open: the friend's Reel in a Splice is not drawn in this view.
+- Rejected: a separate player ("the black play button is so bad"); five headed columns; words that animate in by mood ("its not nice"); gliding past quiet scenes; the word Unsaid; scene times in the header; a literal cut of the logo as the View mark ("kinda big").
 
 ### CAS-14 · Lights on for the Reel `TAKEN` · 2026-12-03 20:40 · Santhosh
 A paper Reelview window for lights on. Paper inks: Unspoken #B5481F, Spoken wine #2A0A10.
