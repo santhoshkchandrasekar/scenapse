@@ -195,6 +195,16 @@ His words: "When I book multiple watches, I dont see any of them in the line - I
 - Five is how many show on the shelf, not a limit on booking (the coordinator's reading; his to change).
 - Laptops: the soonest booking alone is on the big cassette; the strip in the top bar opens the same tickets. Test: `tools/qa/booked-strip.test.js`.
 
+### APP-51 · A booked time that has passed, and the label under the strip `TAKEN` · 2026-12-25 · Santhosh
+His words: "after a watch time has been crossed, the white stip, it it didn't detect me wire up or extension detection, it should say something different...like 'Missed' or something better idk..?" and "can u make the 'Take one for a spin' like become unhidden from the white strop when scrolling to the suggested cassettes?" Shown to him as pictures and a recording; his answer: ship it.
+- With no Watch seen for a booking, the strip says "Starting now" for the first 15 minutes, "Still on?" up to an hour, then "Pick a new time" until the booking leaves the list four hours after its start. Not "Missed": the app may only have failed to see the Watch.
+- A booking on "Pick a new time" steps behind the bookings still to come, on the shelf and in the strip's marks, and is not in the way of a new booking ([APP-50](#app-50--a-booked-watch-in-the-way-of-a-new-one-taken--2026-12-25--santhosh)). Its ticket's keys are Pick a new time, Done and Remove it.
+- A Watch the server saw start already clears its booking (unchanged).
+- Phones: past the last booked cassette the strip slides away with the shelf and uncovers "Take one for a spin" behind it, finished as the first shelf film arrives, and covers it again on the way back. This replaces the fade of [APP-48](#app-48--a-booked-watch-is-an-extra-cassette-under-a-coming-up-strip-taken--2026-12-24--santhosh).
+- Between booked cassettes the strip grows or shrinks to its new words over a third of a second, the words come in softly, and the ticket fill fades from one mark to the next (his words: "just cut to big and small, can you make the growth and shrink smooth ... same for the ticket fills"). Still for reduced motion.
+- The ticket on phones (his words: "the poster part in the ticket (maximized) is very cut abrupt"): the band is taller, wears the film's wide picture when there is one, and melts into the paper instead of stopping on a line.
+- Test: `tools/qa/booked-strip.test.js`.
+
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
 His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".
 - The line is a ticket: a red stub with the ticket mark, notches, the field ("I want to watch..."), and a Suggest stub with the CritAIque mark. No magnifier on the field: CritAIque's own mark is a magnifier, and a plain search bar reads as "search to stream".

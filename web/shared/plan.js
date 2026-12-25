@@ -86,9 +86,19 @@ function load() {
 function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].id === p.id) break; S.plans[i] = p; S.plans.sort(function (a, b) { return a.at_ms - b.at_ms || a.id - b.id; }); paint(); tellPhone(); }
 function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); tellPhone(); }
 function asked() { return S.plans.filter(function (p) { return p.my_state === "invited"; })[0] || null; }
-function next() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; })[0] || null; }
+/* A booked time that has passed with no Watch seen for it (APP-51). 0: still ahead. 1: the first quarter hour, "Starting now".
+   2: up to an hour in, "Still on?". 3: after that, "Pick a new time"; such a booking steps behind the ones still to come,
+   and is not in the way of a new booking. A Watch the server saw start has already left the list. */
+var LATE1 = 900000, LATE2 = 3600000;
+function stage(p) { var d = now() - p.at_ms; return d >= LATE2 ? 3 : d >= LATE1 ? 2 : (d >= 0 || p.due) ? 1 : 0; }
+function going() {
+ var a = S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; });
+ return a.filter(function (p) { return stage(p) < 3; }).concat(a.filter(function (p) { return stage(p) === 3; }));
+}
+var LSAY = ["Coming up", "Starting now", "Still on?", "Pick a new time"], LSAYL = ["NEXT", "NOW", "STILL ON?", "NEW TIME?"];
+function next() { return going()[0] || null; }
 /* the booked Watches a viewer goes to, soonest first; the shelf and the strip show up to five */
-function booked() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && p.at_ms > now() - 4 * 3600000; }).slice(0, 5); }
+function booked() { return going().slice(0, 5); }
 function paint() { cassette(); tab(); }
 
 /* ---------- the tab on Ready to WIRE ---------- */
@@ -107,36 +117,45 @@ function tab() {
  }
  if (phone) slot(shelf);
  else if (TAB.nextSibling !== rdw) rdw.parentNode.insertBefore(TAB, rdw);
- var seat = p.my_state === "invited", due = !seat && (p.due || p.at_ms <= now());
- TAB.className = "sw-tab" + (seat ? " seat" : due ? " due" : "");
- TAB.firstChild.textContent = seat ? "SEAT" : due ? "NOW" : "NEXT";
+ var seat = p.my_state === "invited", st = seat ? 0 : stage(p), due = st === 1;
+ TAB.className = "sw-tab" + (seat ? " seat" : due ? " due" : st > 1 ? " late" : "");
+ TAB.firstChild.textContent = seat ? "SEAT" : LSAYL[st];
  /* the film's name may shorten; the time is always whole */
  /* laptops: the film and its time, the time always whole. Phones: the pill stands over the booked film's own cassette, which
     says the film and the time, so it says only how long until it starts: a ticket mark, "Coming up in 13 hours", an arrow */
  if (phone && !seat) { var n = booked().length, mk = Math.min(5, Math.max(1, n)), ic = TAB.children[3]; ic.classList.toggle("sw-many", mk > 1); if (ic.children.length !== mk) { ic.innerHTML = new Array(mk + 1).join(IC.stub); } FRONT = null; words(p); }
  else { TAB.children[1].textContent = p.title; TAB.children[2].textContent = "\u00b7 " + when(p.at_ms); }
  TAB.classList.toggle("sw-said", phone && !seat);
- TAB.setAttribute("aria-label", (seat ? p.host.viewer_name + " kept you a seat: " : due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms));
+ TAB.setAttribute("aria-label", (seat ? p.host.viewer_name + " kept you a seat: " : st ? LSAY[st] + ": " : "Your next Watch: ") + p.title + ", " + when(p.at_ms));
  if (phone) swap();
 }
 /* the strip speaks for the booked cassette in front of it */
-var FRONT = null;
+var FRONT = null, GROW = 0;
 function words(p) {
- if (!TAB || !p || FRONT === p) return; FRONT = p;
- var due = p.due || p.at_ms <= now();
- TAB.classList.toggle("due", !!due);
+ if (!TAB || !p || FRONT === p) return; var was = FRONT; FRONT = p;
+ var st = stage(p), due = st > 0;
+ TAB.classList.toggle("due", st === 1); TAB.classList.toggle("late", st > 1);
  /* one ticket mark for each booked Watch; the filled one is the cassette in front */
  var at = booked().indexOf(p); [].forEach.call(TAB.children[3].children, function (m, j) { m.classList.toggle("on", j === Math.max(0, at)); });
- TAB.children[1].textContent = due ? "Starting now" : "Coming up"; TAB.children[2].textContent = due ? "" : until(p.at_ms);
- TAB.setAttribute("aria-label", (due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms) + (booked().length > 1 ? ". " + booked().length + " tickets" : ""));
+ /* from one booked cassette to the next the strip grows or shrinks to its new words, and the words come in softly */
+ var t1 = LSAY[st], t2 = due ? "" : until(p.at_ms), chg = was && (TAB.children[1].textContent !== t1 || TAB.children[2].textContent !== t2), w0 = chg ? TAB.getBoundingClientRect().width : 0;
+ if (chg) { clearTimeout(GROW); TAB.style.transition = ""; TAB.style.width = ""; }
+ TAB.children[1].textContent = t1; TAB.children[2].textContent = t2;
+ if (chg && !(W.matchMedia && W.matchMedia("(prefers-reduced-motion:reduce)").matches)) {
+  var w1 = TAB.getBoundingClientRect().width;
+  TAB.classList.remove("sw-chg"); TAB.style.width = w0 + "px"; void TAB.offsetWidth;
+  TAB.classList.add("sw-chg"); TAB.style.transition = "width .32s cubic-bezier(.3,.7,.2,1)"; TAB.style.width = w1 + "px";
+  GROW = setTimeout(function () { if (TAB) { TAB.style.transition = ""; TAB.style.width = ""; TAB.classList.remove("sw-chg"); } }, 380);
+ }
+ TAB.setAttribute("aria-label", (due ? LSAY[st] + ": " : "Your next Watch: ") + p.title + ", " + when(p.at_ms) + (booked().length > 1 ? ". " + booked().length + " tickets" : ""));
 }
 /* "in 25 min", "in 13 hours", "in 3 days" */
 function until(t) {
  var m = Math.max(1, Math.round((t - now()) / 60000)), h = Math.round(m / 60), d = Math.round(m / 1440);
  return m < 60 ? "in " + m + " min" : h < 48 ? "in " + h + (h === 1 ? " hour" : " hours") : "in " + d + " days";
 }
-/* phones: a small pill takes the place of the shelf's label ("Take one for a spin") while the first cassette is in front.
-   A swipe to the next films fades it out and the label in, with the finger, in the same space; the shelf never moves. */
+/* phones: a small pill lies over the shelf's label ("Take one for a spin") while a booked cassette is in front.
+   A swipe to the shelf's own films slides it away with the finger and uncovers the label; the shelf never moves. */
 function slot(shelf) {
  D.documentElement.classList.add("sw-tabbed");
  if (SLOT && SLOT.isConnected && RAIL === shelf) { if (TAB.parentNode !== SLOT) SLOT.appendChild(TAB); return; }
@@ -149,20 +168,26 @@ function unslot() {
  D.documentElement.classList.remove("sw-tabbed");
  if (RAIL) { RAIL.removeEventListener("scroll", swap); W.removeEventListener("resize", swap); } RAIL = null;
  if (!SLOT) return;
- var lab = SLOT.querySelector(".ap-nxl"); if (lab) { lab.style.opacity = ""; SLOT.parentNode.insertBefore(lab, SLOT); }
+ var lab = SLOT.querySelector(".ap-nxl"); if (lab) { lab.style.opacity = ""; lab.style.clipPath = lab.style.webkitClipPath = ""; SLOT.parentNode.insertBefore(lab, SLOT); }
  SLOT.remove(); SLOT = null;
 }
 function swap() {
  if (!SLOT || !RAIL || !TAB) return;
  var kids = RAIL.children, k = kids[0], w = k ? k.offsetWidth : 0, lab = SLOT.querySelector(".ap-nxl"), sl = Math.abs(RAIL.scrollLeft);
  var nb = RAIL.querySelectorAll(".sw-bk").length, step = kids[1] ? kids[1].offsetLeft - k.offsetLeft : w + 8, last = Math.max(0, nb - 1) * step;
- var f = w ? Math.max(0, Math.min(1, (sl - last) / (w * .6))) : 0;
  /* over the booked cassettes the strip stays, and counts down to the one in front */
  if (nb > 1 && !TAB.classList.contains("seat")) { var bk = booked(), q = bk[Math.max(0, Math.min(nb - 1, Math.round(sl / step)))]; if (q) words(q); }
- /* one leaves before the other arrives, so the two lines of words never sit on each other */
- var out = Math.min(1, f * 2), inn = Math.max(0, f * 2 - 1);
- TAB.style.opacity = String(1 - out); TAB.style.pointerEvents = f > .25 ? "none" : ""; TAB.style.visibility = out >= 1 ? "hidden" : "";
- if (lab) { lab.style.opacity = String(inn); lab.setAttribute("aria-hidden", f < .5 ? "true" : "false"); }
+ /* past the last booked cassette the strip leaves with it, at the finger's pace, and the label it was lying on is
+    uncovered behind its trailing edge; back again, the strip covers the label the same way */
+ var tw = TAB.offsetWidth, far = tw + 20, d = Math.max(0, sl - last), gone;
+ if (step < far) d = d * far / step;      /* a strip wider than a cassette still finishes as the next film arrives */
+ gone = d >= far - 1;
+ TAB.style.opacity = gone ? "0" : "1"; TAB.style.transform = d && !gone ? "translateX(" + (-Math.round(d * 10) / 10) + "px)" : ""; TAB.style.pointerEvents = d > tw * .3 ? "none" : ""; TAB.style.visibility = gone ? "hidden" : "";
+ if (lab) {
+  var cut = Math.max(0, tw - d);
+  lab.style.opacity = String(Math.min(1, d / 24)); lab.style.clipPath = lab.style.webkitClipPath = cut && !gone ? "inset(-4px 0 -4px " + cut + "px)" : "";
+  lab.setAttribute("aria-hidden", d < tw * .5 ? "true" : "false");
+ }
 }
 
 /* ---------- the What's next cassette carries the booking ---------- */
@@ -501,7 +526,7 @@ function film(f, from, plan) {
     is not known. The viewer is told which Watch, and picks: the next free start, an hour after it ends, or both anyway. ---- */
  var RUN0 = 7200, GAP = 3600000;
  function ends(p) { return p.at_ms + (p.runtime_s || RUN0) * 1000; }
- function mine() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && !(plan && p.id === plan.id); }); }
+ function mine() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && !(plan && p.id === plan.id) && stage(p) < 3; }); }
  function inWay(t, gap) { var e = t + (f.runtime_s || RUN0) * 1000; return mine().filter(function (p) { return p.at_ms < e + gap && t < ends(p) + gap; }); }
  function freeFrom(t) {      /* on a quarter hour, with an hour clear on both sides */
   for (var i = 0, h; i < 12 && (h = inWay(t, i ? GAP : 0)).length; i++) t = Math.ceil((Math.max.apply(null, h.map(ends)) + GAP) / 900000) * 900000;
@@ -955,7 +980,9 @@ function ticket(p, from, o) {
  var q = function (s) { return box.querySelector(s); }, h2 = q("h2"), tk = q(".sw-tk");
  h2.textContent = p.title; if (p.title.length > 14) h2.className = "l";
  q(".sw-pl2").textContent = p.place || "At home";
- q(".sw-tkp").appendChild(pic("sw-po", p.poster, p.title, p.title + " poster"));
+ /* phones: the band runs across the ticket, so it wears the film's wide picture when there is one, and melts into the paper */
+ var band = W.matchMedia && W.matchMedia("(max-width:760px)").matches && p.wide;
+ q(".sw-tkp").appendChild(pic("sw-po" + (band ? " sw-wd" : ""), band ? p.wide : p.poster, p.title, p.title + " poster"));
  shell(box, p);
  var stub = q(".sw-stub"), btns = q(".sw-tkb"), msg = q(".sw-tkm"); msg.textContent = o.said || "";
  function close() { shut(); }
@@ -999,11 +1026,12 @@ function ticket(p, from, o) {
   }, 6000);
  }
  if (host) {
-  btns.appendChild(btn("sw-b2", "Change it", function () { film({ title: p.title, year: p.year, ref: p.film_ref, poster: p.poster, wide: p.wide, runtime_s: p.runtime_s }, lastFocus, p); }));
-  btns.appendChild(btn("sw-b1", "Done", close));
-  var off = btn("sw-b3", "Call it off", function () {
+  var gone = stage(p) > 1;      /* its time has passed: the main key picks a new one */
+  btns.appendChild(btn(gone ? "sw-b1" : "sw-b2", gone ? "Pick a new time" : "Change it", function () { film({ title: p.title, year: p.year, ref: p.film_ref, poster: p.poster, wide: p.wide, runtime_s: p.runtime_s }, lastFocus, p); }));
+  btns.appendChild(btn(gone ? "sw-b2" : "sw-b1", "Done", close));
+  var off = btn("sw-b3", gone ? "Remove it" : "Call it off", function () {
    if (off.getAttribute("data-sure")) { LV.api("/api/plans/" + p.id + "/cancel", { json: {} }).then(function () { drop(p.id); close(); }, fail); return; }
-   off.setAttribute("data-sure", "1"); off.textContent = "Call off this Watch? Press again"; });
+   off.setAttribute("data-sure", "1"); off.textContent = (gone ? "Remove this Watch?" : "Call off this Watch?") + " Press again"; });
   box.appendChild(off);
  } else if (asked1) {
   btns.appendChild(btn("sw-b2", "Not this time", function () { LV.api("/api/plans/" + p.id + "/answer", { json: { going: false } }).then(function () { drop(p.id); close(); }, fail); }));
