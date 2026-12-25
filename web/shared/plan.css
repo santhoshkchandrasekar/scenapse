@@ -176,6 +176,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .sw-pane{flex:1;min-height:0;overflow-y:auto;padding:30px 40px 24px 36px;scrollbar-width:thin;scrollbar-color:rgba(243,227,224,.25) transparent}
 .sw-h3{margin:0 48px 6px 0;font:500 30px/1.12 var(--sw-head);color:var(--sw-ink);outline:none}
+.sw-win .sw-h3.one{white-space:nowrap!important;text-wrap:nowrap!important;font-size:calc(30px*var(--hs,1))}     /* the phone layer balances headings with text-wrap, which would let this one wrap */
 .sw-lede{margin:0 0 22px;font:500 14px/1.3 var(--sw-text);color:var(--sw-dim)}
 .sw-h3+.sw-where2,.sw-h3+.sw-opts,.sw-h3+.sw-recap,.sw-h3+.sw-note{margin-top:18px}
 .sw-k{display:block;margin:22px 0 10px;font:700 11px/1 var(--sw-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sw-dim)}
@@ -319,6 +320,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-main{grid-column:2;grid-row:2}
 .sw-pane{padding:20px 16px 18px}
 .sw-h3{font-size:24px;margin-right:0}
+.sw-win .sw-h3.one{font-size:calc(24px*var(--hs,1))}
 .sw-lede{margin-bottom:16px}
 .sw-opts{grid-template-columns:1fr;gap:10px}
 .sw-opt2{min-height:124px;padding:16px}

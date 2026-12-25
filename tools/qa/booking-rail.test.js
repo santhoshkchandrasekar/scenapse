@@ -1,7 +1,7 @@
 // The booking window on a phone: the tape that joins the steps never runs through a step's words, and the film's name
 // at the top is whole. Signed in at 384 x 832 with 125% text and at two more phone sizes, in both lights, for a short
 // name with tails ("Digger") and a long one: every drawn piece of the tape sits clear of HOW, WHERE, WHEN, WHO and
-// their values, each pair of steps is still joined, and no tail of g, j, p, q, y falls outside the name's box.
+// their values, each pair of steps is still joined, no tail of g, j, p, q, y falls outside the name's box, and BOOK's heading ("Change the Watch") is on one line.
 // Starts the backend itself.
 //   node tools/qa/booking-rail.test.js
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
@@ -50,7 +50,10 @@ const SEEN=JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,r
      if(tops.length>shown){const up=x.measureText(hh.textContent).actualBoundingBoxAscent,next=box.top+shown*lh+(lh-content)/2+mt.fontBoundingBoxAscent-up;if(next<box.bottom-.5)o.name.push('the hidden line shows by '+(box.bottom-next).toFixed(1)+' px')}
      const nx=hh.nextElementSibling;if(nx&&nx.getBoundingClientRect().top<ink+1)o.name.push('the line below touches the name');
      if(box.right>win.querySelector('.sw-close').getBoundingClientRect().left+1)o.name.push('the name runs under the close key');
+     const h3=win.querySelector('.sw-h3'),hr=document.createRange();hr.selectNodeContents(h3);const hl=[...new Set([...hr.getClientRects()].filter(q=>q.width>1).map(q=>Math.round(q.top)))];
+     o.head=hl.length>1?'"'+h3.textContent+'" takes '+hl.length+' lines':h3.scrollWidth>h3.clientWidth+1?'"'+h3.textContent+'" is wider than its pane':'';
      return o});
+    ok(!m.head,tag+'the step\'s heading is on one line'+(m.head?'\n   '+m.head:''));
     ok(!m.rail.length,tag+'the tape is clear of the steps\' words'+(m.rail.length?'\n   '+[...new Set(m.rail)].join('\n   '):''));
     ok(!m.name.length,tag+'the film name is whole at the top'+(m.name.length?'\n   '+m.name.join('\n   '):''));
     if(process.argv.includes('--shots'))await p.screenshot({path:path.join(os.tmpdir(),'rail-'+w+(title.length>10?'-long':'-short')+(lights?'-on':'')+'.png')});

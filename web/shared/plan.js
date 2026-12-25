@@ -608,7 +608,13 @@ function film(f, from, plan) {
   var cw = pane.querySelector(".sw-cw"), cl = cw && clash(); if (cl) cw.insertBefore(pic("sw-po", cl.p.poster, cl.p.title), cw.firstChild);
   pane.scrollTop = keep;
   if (fresh || shown !== DR.step) { shown = DR.step; pane.scrollTop = 0; var h3 = pane.querySelector(".sw-h3"); if (h3 && fresh) try { h3.focus({ preventScroll: true }); } catch (e) {} }
-  drawChain(); foot();
+  oneLine(); drawChain(); foot();
+ }
+ /* BOOK's heading ("Book the Watch", "Change the Watch", "Ready to WIRE up") stays on one line: it steps down in size until it fits */
+ function oneLine() {
+  var h = pane.querySelector(".sw-h3"); if (!h || DR.step !== "book") return;
+  h.classList.add("one"); h.style.removeProperty("--hs");
+  for (var k = 1; k > .66 && h.scrollWidth > h.clientWidth + .5; k -= .03) h.style.setProperty("--hs", k.toFixed(2));
  }
  function logos(root) {
   [].forEach.call(root.querySelectorAll(".sw-pt[data-logo]"), function (s) {
@@ -796,7 +802,7 @@ function film(f, from, plan) {
  WIN = { box: box, scrim: sc, key: key };
  draw(); requestAnimationFrame(function () { box.classList.add("in"); drawChain(); });
  load().then(function () { if (WIN && WIN.box === box && DR.step === "book") draw(); });     /* the newest bookings, for the clash check */
- W.addEventListener("resize", function rz() { if (!WIN || WIN.box !== box) { W.removeEventListener("resize", rz); return; } drawChain(); });
+ W.addEventListener("resize", function rz() { if (!WIN || WIN.box !== box) { W.removeEventListener("resize", rz); return; } oneLine(); drawChain(); });
  setTimeout(function () { try { (pane.querySelector(".sw-h3") || q(".sw-close")).focus({ preventScroll: true }); } catch (e) {} }, 30);
 }
 
