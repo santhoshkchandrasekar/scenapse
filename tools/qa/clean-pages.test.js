@@ -147,9 +147,9 @@ for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
 // seq 173 (BRD-22): the Cassette page's big card is back on its dark colour and the boxes inside it wear velvet into ember; Lights On stays plain
 {for(const on of [0,1]){const c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(([t,on])=>{sessionStorage.setItem('scenapse-web-token',t);if(on)localStorage.setItem('scenapse-lights','1')},[web,on]);
  const pg=await c.newPage();await pg.goto(B+'/cassette.html');await pg.waitForTimeout(3600);
- const g=await pg.evaluate(()=>{const e=document.getElementById('card');if(!e)return null;const em=x=>/66, 16, 27/.test(getComputedStyle(x).backgroundImage);return {card:em(e),col:getComputedStyle(e).backgroundColor,in:[...e.querySelectorAll('*')].filter(x=>x.offsetWidth>80&&em(x)).length}});
+ const g=await pg.evaluate(()=>{const e=document.getElementById('card');if(!e)return null;const em=x=>/66, 16, 27/.test(getComputedStyle(x).backgroundImage);return {card:em(e),col:getComputedStyle(e).backgroundColor,in:[...e.querySelectorAll('*')].filter(x=>x.offsetWidth>80&&em(x)).length,all:[...e.querySelectorAll('.cq,.tile')].filter(em).length}});
  if(on)ok(g&&!g.card&&!g.in,'Lights On: the Cassette page card and its boxes stay plain');
- else{ok(g&&!g.card&&g.col==='rgb(38, 11, 12)','Lights Off: the Cassette page big card is on its dark colour ('+(g&&g.col)+')');ok(g&&g.in>0,'Lights Off: the boxes inside the Cassette card wear velvet into ember')}
+ else{ok(g&&!g.card&&g.col==='rgb(38, 11, 12)','Lights Off: the Cassette page big card is on its dark colour ('+(g&&g.col)+')');ok(g&&g.all>0,'Lights Off: the boxes inside the Cassette card wear velvet into ember (the pair is hidden at rest since seq 202, so hidden boxes count)')}
  await c.close()}}
 // seq 173 (BRD-22): panels that open over a page wear velvet into ember in Lights Off: avatar menu, Ready to WIRE panel, film list, ticket window
 {for(const on of [0,1]){const c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true});await c.addInitScript(([t,on])=>{sessionStorage.setItem('scenapse-web-token',t);if(on)localStorage.setItem('scenapse-lights','1')},[web,on]);
