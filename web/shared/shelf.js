@@ -43,7 +43,7 @@ function save() { try { W.localStorage.setItem(KEY, JSON.stringify({ tk: mark(),
 var S = load();
 
 /* ---------- the cassettes ---------- */
-function slots() { return [].slice.call(D.querySelectorAll("#wireup, .kas.ksm, .kas.ap-k2")); }
+function slots() { return [].slice.call(D.querySelectorAll("#wireup, .kas.ksm:not(.sw-own), .kas.ap-k2")); }
 function parts(k) { return { kk: k.querySelector(".kk"), kt: k.querySelector(".kt") }; }
 /* what room.html wrote on this cassette, read once, before anything here changes it */
 function own(k) {
