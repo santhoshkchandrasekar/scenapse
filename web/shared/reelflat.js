@@ -62,7 +62,7 @@ window.ReelFlat = { mount(root, D) {
   const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d"), wrap = root, inner = root.firstElementChild;
   const S = { Z: 0, Zt: 0, C: S1 / 2, Ct: S1 / 2, cur: 0, playing: false, p: 0, ended: false, sp: 0, spT: 0, vt: 0, nudged: false, drag: null, saying: null, raf: 0, last: 0, W: 0, phone: true, col: {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  let REEL_Y = 128, LOW = 164; const BAND = 48;
+  let REEL_Y = 128, LOW = 164, FDH = 39.2; const BAND = 48;
 
   // the body, sampled finely so a magnified scene stays smooth
   const N = 3000, SMP = []; { let ph = 0; for (let i = 0; i <= N; i++) { const t = S1 * i / N; ph += .3; const p = at(pu, t), mo = MOMENTS.find(m => t >= m.a && t <= m.b); SMP.push({ t, r: Math.min(ROWS.length - 1, ROWS.findIndex(o => t < o.b) < 0 ? ROWS.length - 1 : ROWS.findIndex(o => t < o.b)), amp: Math.sin(ph) * Math.pow(at(mv, t), 1.1), w: p < -.35 ? 1 : 1.7 + 3.4 * Math.max(0, p), bt: mo ? (mo.q ? 2 : 1) : 0, mo }); } }
@@ -202,7 +202,7 @@ window.ReelFlat = { mount(root, D) {
       o.dn.style.width = Math.min(300, W - 40) + "px"; o.dn.style.pointerEvents = dn > .4 ? "auto" : "none"; o.up.style.pointerEvents = up > .4 ? "auto" : "none";
       o.eB.style.opacity = (wl * SP).toFixed(3); o.eB.style.display = SP > .01 ? "" : "none";
       if (wl < .5) o.eM.classList.remove("show");
-      o.eD.style.height = (39.2 * wl).toFixed(1) + "px"; o.eD.style.opacity = wl.toFixed(3); o.eD.style.marginBottom = (10 * wl).toFixed(1) + "px"; o.eH.style.marginBottom = (10 - 4 * wl).toFixed(1) + "px";
+      o.eD.style.height = (FDH * wl).toFixed(1) + "px"; o.eD.style.opacity = wl.toFixed(3); o.eD.style.marginBottom = (10 * wl).toFixed(1) + "px"; o.eH.style.marginBottom = (10 - 4 * wl).toFixed(1) + "px";
     });
   }
 
@@ -392,7 +392,8 @@ window.ReelFlat = { mount(root, D) {
   // the tape sits low enough for the tallest scene block, the headline's box takes its tallest line set, and its lines are shrunk to fit.
   function fit() {
     ROWS.forEach(o => { o.hu = o.hd = 0; });
-    let top = 0; ROWS.forEach(o => { top = Math.max(top, o.up.offsetHeight); });
+    let fdh = 20, nameH = 0; ROWS.forEach(o => { o.eD.style.height = "auto"; }); ROWS.forEach(o => { fdh = Math.max(fdh, o.eD.offsetHeight); nameH = Math.max(nameH, o.eH.offsetHeight); });       // the film's line at its real height (two lines, larger with the phone's text setting)
+    FDH = fdh; const top = nameH + 6 + fdh + 10;
     const ry = Math.max(128, Math.ceil(top) + 12 + 14 + 22 + (BAND + 22) / 2);
     let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, at = live ? Math.max(topIn, headEl.getBoundingClientRect().top) : topIn, room = innerHeight - at - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 200)); }
     if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); root.style.setProperty("--rf-ql", Math.max(1, Math.floor((low - 78) / 22))); }
