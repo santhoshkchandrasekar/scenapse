@@ -45,7 +45,7 @@ css.textContent = [
  ".lo-smp{font-weight:650;color:#FFB08E}",
  /* wide screens: the Rack stands beside the cassette preview, so the slot fills the column with the three steps to a first cassette */
  ".lo-steps{display:none}",
- ".lo-sh{margin:0;font:inherit;color:inherit}",
+ ".lo-sh{margin:0;font:inherit;color:inherit}.lo-p,.lo-win{display:none}",
  "@media (max-width:1100px){.lo-slot.lo-next{display:none}}",
  "@media (min-width:1101px){html.lo-slotted #rack{display:flex;flex-direction:column}html.lo-slotted #rack .lo-slot{flex:1 1 auto}",
  " #rack .lo-slot{display:grid;grid-template-columns:40px minmax(0,1fr);align-content:center;align-items:center;column-gap:14px;row-gap:22px;padding:28px 34px}",
@@ -130,7 +130,8 @@ function rackSample() {
   if (!sl) { sl = D.createElement("div"); sl.id = "lo-slot"; sl.setAttribute("role", "note"); }
   if (sl.__k !== k2) {
    sl.__k = k2; sl.className = "lo-slot" + (on ? "" : " lo-next");
-   sl.innerHTML = '<span aria-hidden="true">' + icon("rack") + '</span><p class="lo-sh"><span>' + (on ? "Your first WIREd film lands here as a cassette." : "Your next WIREd film lands here.") + '</span></p>' +
+   sl.innerHTML = '<span aria-hidden="true">' + icon("rack") + '</span><p class="lo-sh"><span>' + (on ? '<span class="lo-w">Your first WIREd film lands here as a cassette.</span><span class="lo-p"><b>Your first cassette</b><small>WIRE a film to fill it</small></span>' : "Your next WIREd film lands here.") + '</span></p>' +
+    (on ? '<span class="lo-win" aria-hidden="true"><svg viewBox="0 0 116 50" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2" opacity=".5"><circle cx="30" cy="25" r="15"/><circle cx="86" cy="25" r="15"/></g><g fill="currentColor" opacity=".7"><circle cx="30" cy="25" r="5"/><circle cx="86" cy="25" r="5"/></g></svg></span>' : "") +
     (on ? '<ol class="lo-steps"><li><b>1</b>Press WIRE up when your film starts.</li><li><b>2</b>Pocket your phone and watch.</li><li><b>3</b>Introspect after the film. Your cassette lands here.</li></ol>' : "");
   }
   if (sl.parentNode !== r || sl !== r.lastElementChild) r.appendChild(sl);

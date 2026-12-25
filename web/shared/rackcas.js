@@ -33,7 +33,7 @@ new MutationObserver(function () { rows().forEach(dress); if (cur && (!rack.cont
 
 /* ---------- the keys behind a cassette ---------- */
 var tray = D.createElement("div"); tray.className = "rk-tray"; tray.setAttribute("role", "group"); rack.appendChild(tray);
-var cur = null, TW = 0, ate = 0;
+var cur = null, TW = 0, ate = 0, SLIP = 12;
 function keys(r) {
  var t = esc(name(r)), h = '<button type="button" class="rk-key cq" data-a="cq" aria-label="CritAIque ' + t + '">' + ic("ask") + "<span>Crit<b>AI</b>que</span></button>";
  if (r.getAttribute("data-kind") === "splice") h += '<button type="button" class="rk-key sp" data-a="sp" aria-label="Splice, ' + t + '">' + ic("splice") + "<span>Splice</span></button>";
@@ -70,22 +70,30 @@ tray.addEventListener("click", function (e) {
 });
 
 /* ---------- the drag and the hold ---------- */
-var g = null;
+var g = null, pr = null, prt = 0;
+/* the press: a cassette answers the finger the moment it lands, and lets go on a drag, a scroll, a hold or the lift */
+function press(r) { unpress(); pr = r; r.classList.add("rk-press"); }
+function unpress(late) {
+ clearTimeout(prt); var r = pr; if (!r) return;
+ if (late) { prt = setTimeout(function () { if (pr === r) { r.classList.remove("rk-press"); pr = null; } }, 160); return; }
+ r.classList.remove("rk-press"); pr = null;
+}
 rack.addEventListener("pointerdown", function (e) {
  if (wide.matches || (e.pointerType === "mouse" && e.button !== 0)) return;
  var r = e.target.closest && e.target.closest(".spine"); if (!r) return;
  if (cur && cur !== r) { shut(); ate = Date.now(); return; }
  g = { r: r, x: e.clientX, y: e.clientY, id: e.pointerId, lock: 0, base: cur === r ? -TW : 0, dx: 0, lx: e.clientX, lt: Date.now(), v: 0 };
- g.hold = setTimeout(function () { if (g && !g.lock && cur !== r) { out(r); g.held = 1; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} } }, 480);
+ if (cur !== r) press(r);
+ g.hold = setTimeout(function () { if (g && !g.lock && cur !== r) { unpress(); out(r); g.held = 1; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} } }, 480);
 });
 rack.addEventListener("pointermove", function (e) {
  if (!g || e.pointerId !== g.id) return;
  var dx = e.clientX - g.x, dy = e.clientY - g.y, now = Date.now();
  if (!g.lock) {
-  if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { clearTimeout(g.hold); if (g.held) ate = now; g = null; return; }
-  if (Math.abs(dx) < 8) return;
+  if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { clearTimeout(g.hold); unpress(); if (g.held) ate = now; g = null; return; }
+  if (Math.abs(dx) < SLIP) return;                                                  /* a finger slips a little on a tap */
   if (dx > 0 && !g.base && !g.held) { clearTimeout(g.hold); g = null; return; }      /* a closed cassette does not go right */
-  g.lock = 1; clearTimeout(g.hold); if (g.held) g.base = -TW; if (cur !== g.r) lay(g.r); g.r.classList.add("rk-drag"); try { g.r.setPointerCapture(g.id); } catch (x) {}
+  g.lock = 1; clearTimeout(g.hold); unpress(); if (g.held) g.base = -TW; if (cur !== g.r) lay(g.r); g.r.classList.add("rk-drag"); try { g.r.setPointerCapture(g.id); } catch (x) {}
  }
  var x = g.base + dx; if (x > 0) x = 0; if (x < -TW) x = -TW + (x + TW) * .22;
  if (now > g.lt) g.v = (e.clientX - g.lx) / (now - g.lt); g.lx = e.clientX; g.lt = now; g.dx = x;
@@ -93,7 +101,7 @@ rack.addEventListener("pointermove", function (e) {
 });
 function up(e) {
  if (!g || (e && e.pointerId !== g.id)) return;
- var s = g; g = null; clearTimeout(s.hold);
+ var s = g; g = null; clearTimeout(s.hold); unpress(!(e && e.type === "pointercancel"));
  if (s.held && !s.lock) { ate = Date.now(); return; }          /* the lift after a hold is not a tap */
  if (!s.lock) return;
  ate = Date.now(); s.r.classList.remove("rk-drag");
@@ -103,6 +111,7 @@ rack.addEventListener("pointerup", up); rack.addEventListener("pointercancel", u
 rack.addEventListener("contextmenu", function (e) { if (!wide.matches && e.target.closest && e.target.closest(".spine")) e.preventDefault(); });
 D.addEventListener("pointerdown", function (e) { if (cur && !rack.contains(e.target) && !(e.target.closest && e.target.closest(".sc-binq"))) shut(); }, true);
 if (wide.addEventListener) wide.addEventListener("change", function () { shut(true); });
+W.addEventListener("pagehide", function () { unpress(); }); W.addEventListener("pageshow", function () { unpress(); });
 
 /* the keyboard's way to the same keys */
 rack.addEventListener("keydown", function (e) {
