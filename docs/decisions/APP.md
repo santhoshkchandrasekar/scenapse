@@ -278,7 +278,7 @@ His words: "if a person has seen the films present in the Take a spin, they shou
 - Nothing fresh to give (the catalogue did not answer): the cassette stays, never an empty place. Signed out and in a Sneak Peek the sample shelf is untouched. A booking on the big cassette is left alone.
 - Server `GET /api/shelf` (backend/suggest_api.py), page `web/shared/shelf.js`. Tests: `backend/tests/test_shelf.py`, `tools/qa/room-shelf.test.js`.
 
-### APP-45 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
+### APP-46 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
 His words: "I dont see i anymore for rack, splices, and others..?", then "Yes make sure they dont overlap with the sample close button". One rule had hidden the heading i everywhere but the laptop. The words are the product's own (Rack, Splice, World's View, Mixtape), so a new viewer needs the i most on the phone.
 - Rack, Splices and World's View show their i right after the word, small and quiet; a tap opens the same words as on a laptop. Signed in, it also carries Show samples ([APP-38](#app-38--signed-in-pages-open-clean-samples-only-on-request)).
 - Mixtapes and Before you watch are a switch on phones, with their headings hidden: one i sits beside the switch and speaks for the part that is lit.
