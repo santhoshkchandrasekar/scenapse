@@ -169,7 +169,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
  // The poster's key art is also its play button: at rest, a click on the Reel winds it up (the button below does the same, and keeps the keyboard path)
  if(BIG){svg.addEventListener("click",()=>{if(!wound&&!btn.disabled)btn.click()});const cur=()=>{svg.style.cursor=!wound&&!btn.disabled?"pointer":""};new MutationObserver(cur).observe(btn,{attributes:true,attributeFilter:["disabled"],childList:true,characterData:true,subtree:true});cur()}
  // First glimpse: one big View for the whole Reel, written as the Spoken tape is drawn in. Opening the Reel gives each Beat its own View.
- const NSV="http://www.w3.org/2000/svg",BVTXT=XD?(XD.head||""):"You talked about 3 scenes. Your Reel adds the cellar.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
+ const NSV="http://www.w3.org/2000/svg",BVTXT=XD?(XD.head||""):"The clapping game had you before the first scare did.",BVF={"font-family":"Bricolage Grotesque","font-weight":"700","font-size":"27","letter-spacing":".2",fill:"var(--rv-s,#F3E3E0)",style:'font-variation-settings:"opsz" 28'},mk=[];let bvT=null,bvP=null,bvN=-1;
  // The View is the Reel's own outer line: its letters carry the spiral on past the red, and the Reel turns so they sit at the bottom.
  const bvLay=()=>{if(bvS_!==null||!bvT)return;const m=document.createElementNS(NSV,"text");for(const a in BVF)m.setAttribute(a,BVF[a]);m.textContent=BVTXT;svg.appendChild(m);let w=m.getComputedTextLength();m.remove();if(!(w>0))w=700;w+=6;let S=3;for(let i=0;i<8;i++)S=w/(206+G2*(QS+S/2)/TP);bvS_=S;
    let d="";const q1=QS+S,q0=QS-.12,n=Math.ceil((q1-q0)/.02);for(let i=0;i<=n;i++){const q=q1-(q1-q0)*i/n,z=LP(q,0,206+G2*q/TP);d+=(i?"L":"M")+z[0].toFixed(2)+" "+z[1].toFixed(2)}bvP.setAttribute("d",d);bvN=-1};
@@ -302,8 +302,11 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   // where the tape is when c units of it are still on the Reel, and the Reel's centre is (cx,cy)
   const thr=c=>{const [an,r]=K.base(S0+c/CUM*(S1-S0));return[an+Math.PI/2,r]},
    posAt=(c,cx,cy)=>{const [tc,rc]=thr(c),px=cx+rc*nX,py=cy+rc*nY;return q=>{if(q.s<=c){const a=q.th-tc+PH0,R=q.r+q.ex;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]}const d=q.s-c;return[px+d*dX+q.ex*nX,py+d*dY+q.ex*nY]}};
-  // ---------- the headline: the View's two sentences
-  const parts=(()=>{const i=BVTXT.indexOf(". ");return i>0?[BVTXT.slice(0,i+1),BVTXT.slice(i+2)]:[BVTXT]})(),
+  // ---------- the headline: the View's sentence, in two parts
+  const parts=(()=>{const i=BVTXT.indexOf(". ");if(i>0)return[BVTXT.slice(0,i+1),BVTXT.slice(i+2)];
+   // one sentence (what the agents write): break it at the space nearest its middle, so a phone still gets two centred lines
+   const m=BVTXT.length/2;let b=-1;for(let j=BVTXT.indexOf(" ");j>0;j=BVTXT.indexOf(" ",j+1))if(b<0||Math.abs(j-m)<Math.abs(b-m))b=j;
+   return b>0&&BVTXT.length>28?[BVTXT.slice(0,b),BVTXT.slice(b+1)]:[BVTXT]})(),
    meas=(txt,fs)=>{const m=document.createElementNS(NSV,"text");for(const a in BVF)m.setAttribute(a,BVF[a]);m.setAttribute("font-size",fs);m.textContent=txt;svg.appendChild(m);const w=m.getComputedTextLength();m.remove();return w>0?w:txt.length*13},
    L27=parts.map(p=>meas(p,27)),LF27=meas(BVTXT,27),A27=parts.map((p,i)=>i?LF27-L27[i]:0),SL=30,
    Fpx=VERT?Math.min(21,(Wpx-40)*27/Math.max(...L27)):Math.min(28,(Wpx-80)*27/LF27),y1px=24+Fpx*.8,headB=VERT&&parts.length>1?y1px+Fpx*1.24+Fpx*.3:y1px+Fpx*.3;

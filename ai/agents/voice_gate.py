@@ -40,6 +40,16 @@ TAG_WORDS = (r"stillness|still|movement|moving|moved|response|responses|reaction
              r"reading|readings|record\w*|position|shift\w*|approximate|approx|gap")      # a unit names the place or the thing counted
 BRUSH_OFF = r"(pass|skip|no|nope|nah|nothing|nothing else|nothing really|not much|not really|none|idk|dunno|i don'?t know|don'?t know|can'?t remember|i don'?t remember|don'?t remember|no idea|n/?a|\.+|-+)"
 YES_NO = r"\s*(did|do|does|was|were|is|are|have|has|had|can|could|would|will|should|shall)\b"
+# The headline (CAS-12) says what the Watch was like, in experience words. It never counts, never names a part of the app,
+# never reports what the viewer talked about or left out, and is one sentence.
+HEAD_COUNT = (r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|a few|a couple of|a couple|many|every|all|both)\s+"
+              r"(?:of\s+)?(?:the\s+|those\s+|these\s+)?(?:\w+\s+)?(scenes?|times|places|parts|beats|views|spikes|peaks)\b|"
+              r"\b(twice|thrice)\b")
+HEAD_APP = r"\b(Reel|Reels|View|Views|Rack|Watch|Watches|Cassette|Scenapse|Introspect|Splice|Splices|CritAIque|Overdub)\b"   # case matters: "watch" the verb is fine
+HEAD_APP_YOUR = r"\byour (reel|view|views|rack|watch|cassette|recording|answers?|words)\b"
+HEAD_TALK = (r"\byou(?:'ve| have|'d| had)? (?:(?:also|only|never|barely|hardly|just) )?(talked|spoke|spoken|mentioned|said|named|brought up|told|described|"
+             r"answered|skipped|left out)\b|\b(said nothing|did(?: not|n't) (?:say|mention|talk|bring up)|never (?:said|mentioned|talked|brought up)|"
+             r"went unmentioned|unmentioned|you left out)\b")
 
 
 
@@ -206,6 +216,27 @@ def check_line(line: str, *, kind: str = "cassette", stat=None, unit=None, footi
         iss.append(f"limit: {len(s)} characters, the slot holds {max_chars}")
     if max_words and words(s) > max_words:
         iss.append(f"limit: {words(s)} words, the slot holds {max_words}")
+    return iss
+
+
+def check_headline(line: str, own=()) -> list[str]:
+    """The Main View's line (slot watch_headline), on top of the checks every line gets. own: lower-case words the viewer used
+    about the cited places or that are in their scene names (a scene called "The night watch" may be named)."""
+    s = _norm_quotes(line or "").strip()
+    out = outside_quotes(s)
+    own = set(own or ())
+    iss = []
+    m = re.search(HEAD_COUNT, out, re.I)
+    if m:
+        iss.append(f'a headline does not count ("{m.group(0)}"): say what the film did to them, in experience words')
+    m = next((x for x in re.finditer(HEAD_APP, out) if x.group(0).lower() not in own), None) or re.search(HEAD_APP_YOUR, out, re.I)
+    if m:
+        iss.append(f'a headline is about the film and the viewer, not the app ("{m.group(0)}")')
+    m = re.search(HEAD_TALK, out, re.I)
+    if m:
+        iss.append(f'a headline does not report what the viewer talked about or left out ("{m.group(0)}"): say what the film did')
+    if re.search(r"[.?!][\s]+\S", re.sub(r'"[^"]*"', '"q"', s)):
+        iss.append("a headline is one sentence")
     return iss
 
 
