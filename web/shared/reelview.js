@@ -520,7 +520,7 @@ window.SCReel={mount(o){
     Unspooled, it still plays inside the window on wide screens. On phones the unspooled Reel runs down the page, so there the tape is drawn
     out below the cassette, which stays in view above it with its reels at rest. Rewind takes it all back. */
  const PH=()=>matchMedia("(max-width:640px)").matches,c3=()=>stage.querySelector("#c3d");
- const zoom=(inn,ms)=>{if(!c||!c.turnTo)return Promise.resolve();try{return Promise.resolve(c.turnTo("b",inn?{frame:"window",ms:RM()?0:(ms==null?1100:ms)}:{ms:RM()?0:(ms==null?900:ms)})).catch(()=>{})}catch(e){return Promise.resolve()}};
+ const zoom=(inn,ms)=>{if(!c||!c.turnTo)return Promise.resolve();try{return Promise.resolve(c.turnTo("b",inn&&!document.documentElement.classList.contains("imm")?{frame:"window",ms:RM()?0:(ms==null?1100:ms)}:{ms:RM()?0:(ms==null?900:ms)})).catch(()=>{})}catch(e){return Promise.resolve()}};
  let ghost=null;
  const placeBelow=(k,h,gap)=>{k=k||c3();h=h||parseFloat(stage.style.getPropertyValue("--c3h"))||(k?k.offsetHeight:0);gap=gap||parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;const pad=PH()?10:0;
   box.style.left=pad+"px";box.style.top=((k?k.offsetTop:0)+h+gap)+"px";box.style.width=(stage.clientWidth-2*pad)+"px"};
@@ -544,10 +544,12 @@ window.SCReel={mount(o){
  const usDone=()=>new Promise(res=>{const wait=()=>{const v=W_.us&&W_.us();if(!v||!(v.T>0))return res();requestAnimationFrame(wait)};requestAnimationFrame(wait)});
  /* runs before the engine's own handler on the button (capture on the chapter), so the Reel is already in its new place when the engine lays it out */
  ch.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#open2")||op.disabled||state!=="out"||(btn.classList.contains("wnd-busy")&&!btn.classList.contains("wnd-rev")))return;
-  if(!box.classList.contains("on")){const qk=!!W_.unDone;setTimeout(()=>{if(!op.disabled)return;const done=opBusy("Unspooling",qk?700:((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back");const w=()=>{op.disabled?requestAnimationFrame(w):done()};w()},0);
+  if(!box.classList.contains("on")){footHold(true);const qk=!!W_.unDone;setTimeout(()=>{if(!op.disabled)return;const done=opBusy("Unspooling",qk?700:((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back");const w=()=>{op.disabled?requestAnimationFrame(w):done()};w()},0);
    toBelow();zoom(false);if(!PH()||document.documentElement.classList.contains("embed"))setTimeout(()=>{const r=box.getBoundingClientRect();if(r.top>innerHeight*.45)scrollBy({top:r.top-innerHeight*.38,behavior:RM()?"auto":"smooth"})},700)}
   else{let done=null;setTimeout(()=>{done=opBusy("Spooling back",760,true,"Unspool");op.disabled=true},0);
-   setTimeout(()=>usDone().then(()=>{op.disabled=true;return lift(220)}).then(()=>{if(state==="out"&&box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true,420)}op.disabled=false;if(done)done()}),60)}},true);
+   setTimeout(()=>usDone().then(()=>{op.disabled=true;return lift(220)}).then(()=>{if(state==="out"&&box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true,420)}op.disabled=false;if(done)done();footHold(false)}),60)}},true);
+ /* phones: the foot row is asked for at the press, before the flat Reel exists, and let go once the Reel is back in the shell */
+ const footHold=on=>{window.__rfHold=!!on;const u=W_.us&&W_.us(),f=u&&u.flat;if(on){if(window.ReelFlat&&ReelFlat.footRow&&PH()&&!document.documentElement.classList.contains("embed"))ReelFlat.footRow(true)}else if(f&&f.footHold)f.footHold();else if(window.ReelFlat&&ReelFlat.footRow)ReelFlat.footRow(false)};
  /* unspooled, a tap on the cassette or a swipe down the page spools the Reel back at once (his ask) */
  const quickBack=()=>{if(state==="out"&&unsp()&&!op.disabled&&!op.classList.contains("wnd-busy"))op.click()};
  stage.addEventListener("click",e=>{if(stage.classList.contains("rv-below")&&e.target.closest&&e.target.closest("#c3d"))quickBack()});

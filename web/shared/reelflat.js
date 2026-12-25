@@ -20,7 +20,22 @@ const HTML = `<div class="rf-in">
   <div class="sheet" id="rf-sheet" hidden></div>
   <div class="sheet end" id="rf-end" role="dialog" aria-label="End of the Reel"></div>
 </div>`;
-window.ReelFlat = { mount(root, D) {
+// Unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and the key beside it (CAS-23).
+// The key that reads Unspool or Spool back makes ONE move between its place in the card and its place beside W I R E, in step with
+// W I R E narrowing or widening (his words: "they change places abruptly ... unspool moves twice"). The row is asked for at the
+// press on Unspool (window.__rfHold, set by the page) and let go once the Reel is back in the cassette.
+function footRow(to) {
+  const h = document.documentElement, was = h.classList.contains("rf-open"); if (to === was) return false;
+  const w = document.getElementById("wire");
+  if (w && to) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
+    h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
+  const key = document.getElementById("open2"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, r0 = key && key.offsetWidth ? key.getBoundingClientRect() : null;
+  h.classList.toggle("rf-open", to);
+  if (key && r0 && !calm && key.animate) { const r1 = key.getBoundingClientRect();
+    if (r1.width && (Math.abs(r1.left - r0.left) > 2 || Math.abs(r1.top - r0.top) > 2)) key.animate([{ transform: "translate(" + (r0.left - r1.left) + "px," + (r0.top - r1.top) + "px)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,.7,.2,1)" }); }
+  return true;
+}
+window.ReelFlat = { footRow, mount(root, D) {
   root.classList.add("rf"); root.innerHTML = HTML;
   const $ = id => root.querySelector("#rf-" + id);
 
@@ -430,9 +445,7 @@ window.ReelFlat = { mount(root, D) {
   }
   // a phone holds the Reel still: the page under it does not scroll while it is unspooled, only the upright list does
   // unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and Spool back beside it (CAS-23)
-  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); const to = !!on && phone(); if (to === was) return; const w = document.getElementById("wire"); if (w && on) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
-      h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
-    h.classList.toggle("rf-open", to);
+  const foot = on => { const to = (!!on || !!window.__rfHold) && phone(); if (!footRow(to)) return;
     setTimeout(() => { dock(); size(); if (sizeCb) sizeCb(); }, 60); };
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
@@ -455,6 +468,8 @@ function dock() { root.style.setProperty("--rf-below", (D.below ? D.below() : 24
     lineY: () => stage.getBoundingClientRect().top - root.getBoundingClientRect().top + REEL_Y,       // where the tape's line sits, from the top of the Reel's box
     height: () => inner.offsetHeight + (D.pad ? D.pad() : 0),       // on a phone the box runs down behind what is docked, so nothing of the page shows under the keys
     onSize(cb) { sizeCb = cb; },
+    // the foot row (W I R E as letters, the key beside it) is held from the press on Unspool until the Reel is back in the cassette
+    footHold() { foot(live); },
     show(a, ha) { if (ha == null) ha = a; root.style.opacity = Math.max(a, ha) > 0 ? "1" : "0"; root.style.setProperty("--rf-a", a >= 1 ? "1" : a.toFixed(3)); root.style.setProperty("--rf-ha", ha >= 1 ? "1" : ha.toFixed(3)); const was = live; live = a >= 1; root.classList.toggle("on", live); if (live && !was && !S.saying) { inner.style.transform = ""; headEl.classList.remove("sw"); headEl.firstChild.innerHTML = headNow; } foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
     // unspooled: the Main View holds a moment, then one slow, even move into the first scene
     // on a short screen the page moves up just enough for the keys to clear what is docked at the bottom
