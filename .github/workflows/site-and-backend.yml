@@ -183,6 +183,9 @@ jobs:
           SCENAPSE_DATA="$RUNNER_TEMP/gadgets" SCENAPSE_LANDING="$GITHUB_WORKSPACE/web" python -m uvicorn app:app --port 8013 &
           sleep 6
           NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tests/gadgets_live.js http://127.0.0.1:8013
+      - name: The Reel's keys, W I R E and the Reel agree in every state (a walk of the Cassette page; blocking)
+        timeout-minutes: 12
+        run: node tools/qa/reel-walk.test.js quick
       - name: Regression tests from the QA sweep (reported, not yet blocking)
         continue-on-error: true
         timeout-minutes: 6
