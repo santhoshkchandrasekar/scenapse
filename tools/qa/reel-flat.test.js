@@ -37,7 +37,7 @@ for(const [w,h,lights,big] of SIZES){
  ok(lights?s.ink==='#2A0A10':s.ink==='#F3E3E0',tag+'the ink follows the lights ('+s.ink+')');
  // out to the whole Reel: the headline is the Main View; one step in is the Arc level
  await pg.evaluate(()=>window.__wind.x.us().flat.zoom(0));await pg.waitForTimeout(500);s=await look(pg);
- ok(/You talked about 3 scenes/.test(s.headTxt),tag+'zoomed out, the headline is the Main View');
+ ok(/The clapping game had you/.test(s.headTxt),tag+'zoomed out, the headline is the Main View');
  await pg.evaluate(()=>window.__wind.x.us().flat.zoom(1));await pg.waitForTimeout(500);s=await look(pg);
  ok(/^ARC \d OF 3$/.test(s.arc)&&s.arcOn,tag+'one step in is the Arc level ('+s.arc+')');
  await pg.evaluate(()=>window.__wind.x.us().flat.zoom(4));await pg.waitForTimeout(500);const flat=await look(pg);
@@ -84,7 +84,7 @@ for(const [w,h,lights,big] of SIZES){
 // once with motion on: the Reel pays out, the Main View holds, then one slow move into the first scene; and back
 if(!ONE){const [pg,c]=await open(384,832,false,false,true);
  await pg.click('#wind2');await pg.waitForTimeout(11500);await pg.click('#open2');await pg.waitForTimeout(5600);
- let s=await look(pg);ok(!!s&&s.on&&s.st.Zt<=4&&/You talked about 3 scenes/.test(s.headTxt)||(!!s&&s.st.Zt===4),'motion: the tape pays out into the sideways Reel');
+ let s=await look(pg);ok(!!s&&s.on&&s.st.Zt<=4&&/The clapping game had you/.test(s.headTxt)||(!!s&&s.st.Zt===4),'motion: the tape pays out into the sideways Reel');
  await pg.waitForTimeout(4200);s=await look(pg);ok(s.st.Zt===4&&s.st.Z>3.95&&s.keys,'motion: then it moves into the first scene (zoom '+s.st.Z.toFixed(2)+')');
  await pg.click('#open2');await pg.waitForTimeout(9000);
  const back=await pg.evaluate(()=>({rf:!!document.querySelector('.rf'),key:document.querySelector('#open2').textContent.trim()}));
