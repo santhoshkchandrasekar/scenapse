@@ -513,6 +513,8 @@ def watch_input(con, w, film: Optional[dict] = None) -> tuple[Optional[dict], di
              "moving_pct": pct, "hr_median": None, "hr_peak": None}
         if s.get("credits"):
             d["credits"] = True             # never a place for a line
+        if s.get("cue"):
+            d["cue"] = s["cue"]             # a marked moment inside the scene (a jump scare), on the film clock
         if s.get("source"):
             d["source"] = s["source"]       # Film Reader maps: "silence" = no dialogue, so no description; name it by time
         if _arc_n(s) is not None:
@@ -703,6 +705,11 @@ def shape_reelview(W: dict, targets: list, why: dict, result: dict, made_ms: int
     beats.sort(key=lambda b: b["at_s"])
     scenes = [dict(id=s["id"], t=s["t0"], t0_s=secs(s["t0"]), t1_s=secs(s["t1"]), label=s["label"], film_side=s["film_side"],
                    reading=readings.get(s["id"])) for s in W["scenes"]]
+    for d, s in zip(scenes, W["scenes"]):
+        if s.get("cue"):
+            d["cue_s"] = secs(s["cue"])     # where a marked moment (a jump scare) lands inside the scene
+        if s.get("source"):
+            d["source"] = s["source"]       # "silence": a stretch with no dialogue, so no film_side; the Reel shows its name alone
     arcs = _arcs(W["scenes"])
     if arcs:
         for d, s in zip(scenes, W["scenes"]):

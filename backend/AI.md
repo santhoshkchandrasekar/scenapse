@@ -136,7 +136,7 @@ it by itself and alert then: show "Your REelVIEW is being built" and no button. 
  head:  line | null,                                      // the cassette's headline
  rack_line: line | null,                                  // only on a viewer's first Watch
  beats: [{id, kind: "quoted" | "unsaid", at_s, t, scene_id, scene, words, ...line}],
- scenes:[{id, t, t0_s, t1_s, label, film_side, arc?, reading: {id, span, ...line} | null}],
+ scenes:[{id, t, t0_s, t1_s, label, film_side, source?, cue_s?, arc?, reading: {id, span, ...line} | null}],
  arcs:  [{n, t0_s, t1_s, scene_ids}] | null,              // the film's arcs, only when the scene map names them
  spoken:[{scene_id, words}],                              // the viewer's own words, placed on scenes
  withheld: 0,                                             // lines not shown
@@ -153,6 +153,8 @@ it by itself and alert then: show "Your REelVIEW is being built" and no button. 
   number: a list may start above 1 or hold a single arc (a Watch or a map that covers part of the film), so never assume
   three and never renumber.
 - `film_side` may be null or empty (a stretch without dialogue in a film mapped from subtitles): show the label only.
+- `source`, where the map gives one: `"dialogue"`, or `"silence"` for a stretch with no dialogue (its label is "A wordless stretch" and it never has a `film_side`). Maps made by hand before Dec 24 2026 carry none.
+- `cue_s`, on a scene that holds a marked moment (a jump scare in The Conjuring): its film second, inside `t0_s` to `t1_s`.
 - The cassette's `record.spoken` is now `{from: "introspect", answers: [{n, question, answer, scenes}]}` for a single Watch.
 
 **Overdub**: `POST /api/watches/{id}/overdub {line_id, words}` where `line_id` is a beat's or reading's `id`. The words

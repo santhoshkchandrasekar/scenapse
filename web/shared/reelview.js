@@ -191,6 +191,8 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
  // the tape lights up behind it, it slows at each Beat, the hub counts the film time, a drop falls on the tape at the Beat, and the outer line, which carries
  // the View, says what happened there: the viewer's own words, or what the body did. When the playback ends, the beat comes back softly.
  // Hover the Reel (or hold it on a phone) to move the arrow yourself. On Android the phone beats in your hand while you hold it. Tap the Reel to play from there.
+ // A hold counts anywhere in the cassette's window, not only on the tape: off the tape the arrow stays at its minute. The first beat lands as the hold
+ // takes, the rings beat with the phone, and each pulse is long enough (30 and 18 ms) for a phone's motor to render.
  const HB=(()=>{if(!BIG||thread||matchMedia("(prefers-reduced-motion:reduce)").matches)return null;
   const RM=330,NST=64,N=1500,V0=(S1-S0)/22000,
    el=(tag,at0,par)=>{const e=document.createElementNS(NSV,tag);for(const a in at0)e.setAttribute(a,at0[a]);if(par)par.appendChild(e);return e},
@@ -232,9 +234,9 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    tick=now=>{raf2=0;if(mode==="off"||!vis)return;const dt=Math.min(80,now-last);last=now;let bpm=60,amp=.45;
     if(mode==="play"){const slow=BEATS.reduce((m,b)=>m+5*Math.exp(-Math.pow((tf-b.ts)/80,2)),0);tf=Math.min(S1,tf+dt*V0/(1+slow));bpm=bpmAt(tf);amp=0;
      BEATS.forEach((b,i)=>{if(!done.has(i)&&tf>=b.ts){done.add(i);drop(i,now)}});if(tf>=S1&&!endAt)endAt=now+900;if(endAt&&now>endAt+700){endAt=0;mode="idle";idleAt=now}}
-    else if(mode==="scrub"){bpm=bpmAt(tf);amp=0}else if(mode==="idle"){bpm=62;amp=.5*ez((now-idleAt)/2500)}
-    ph+=dt*bpm/60000;if(ph>=1){ph%=1;if(amp>.01)wave(now,amp);if(buzz)vib(16);dubAt=now+230*Math.sqrt(64/bpm);dubA=amp*.55}
-    if(dubAt>0&&now>=dubAt){if(dubA>.01)wave(now,dubA);dubAt=-1;if(buzz)vib(9)}
+    else if(mode==="scrub"){bpm=bpmAt(tf);amp=buzz?.6:0}else if(mode==="idle"){bpm=62;amp=.5*ez((now-idleAt)/2500)}
+    ph+=dt*bpm/60000;if(ph>=1){ph%=1;if(amp>.01)wave(now,amp);if(buzz)vib(30);dubAt=now+230*Math.sqrt(64/bpm);dubA=amp*.55}
+    if(dubAt>0&&now>=dubAt){if(dubA>.01)wave(now,dubA);dubAt=-1;if(buzz)vib(18)}
     if(mode==='play'||mode==='scrub'||now-(tick.r||0)>31){tick.r=now;render(now)}raf2=requestAnimationFrame(tick)},
    go=()=>{if(!raf2&&mode!=="off"&&vis&&!document.hidden){last=performance.now();raf2=requestAnimationFrame(tick)}},
    clear=()=>{cancelAnimationFrame(raf2);raf2=0;waves=[];drops.forEach(d=>d.c.remove());drops=[];sv.fill(0);sp.fill(0);stops.forEach(s=>s.setAttribute("stop-opacity","0"));vO=0;qO=0;qN=-1;endAt=0;say=null;vV=1;vQ=0;render.q=render.v=render.h=null;TL.innerHTML="";TL.setAttribute("opacity","0");HD.setAttribute("opacity","0");CT.setAttribute("opacity","0");bq.setAttribute("opacity","0");bvT.setAttribute("opacity","1");hv.setAttribute("opacity","1")},
@@ -247,13 +249,13 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   // your own hand on the Reel: the head follows the nearest point of tape
   const near=(cx,cy)=>{const m=ru.getScreenCTM();if(!m)return -1;const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());let bi=-1,bd=1e9;for(let i=0;i<=N;i+=2){const dx=PT[i][0]-p.x,dy=PT[i][1]-p.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}return bd<46*46?bi:-1},
    live=()=>mode==="play"||mode==="idle"||mode==="scrub",
-   grab=i=>{if(mode!=="scrub"){prev=mode;tfP=tf;mode="scrub";endAt=0;go()}tf=S0+(S1-S0)*i/N},
+   grab=i=>{if(mode!=="scrub"){prev=mode;tfP=tf;mode="scrub";endAt=0;go()}if(i>=0)tf=S0+(S1-S0)*i/N},
    let_go=()=>{if(mode!=="scrub")return;buzz=false;if(prev==="play"){tf=tfP;mode="play"}else{mode="idle";idleAt=performance.now()}};
   let hold=0,held=false,x0=0,y0=0,moved=false,quiet=false,eat=false;svg.style.webkitUserSelect=svg.style.userSelect="none";svg.style.webkitTouchCallout="none";
   svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){if(!live()||quiet)return;const i=near(e.clientX,e.clientY);if(i>=0)grab(i);else let_go();return}
    if(held){const i=near(e.clientX,e.clientY);if(i>=0)grab(i)}else if(hold&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(hold);hold=0;moved=true}});
   svg.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){quiet=false;let_go()}});
-  svg.addEventListener("pointerdown",e=>{moved=false;eat=false;if(e.pointerType==="mouse"||!live())return;x0=e.clientX;y0=e.clientY;clearTimeout(hold);hold=setTimeout(()=>{hold=0;const i=near(x0,y0);if(i<0)return;held=true;eat=true;buzz=true;vib(12);grab(i)},280)});
+  svg.addEventListener("pointerdown",e=>{moved=false;eat=false;if(e.pointerType==="mouse"||!live())return;x0=e.clientX;y0=e.clientY;clearTimeout(hold);hold=setTimeout(()=>{hold=0;held=true;eat=true;buzz=true;ph=1;grab(near(x0,y0))},280)});
   const up=()=>{clearTimeout(hold);hold=0;if(held){held=false;let_go()}};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
   svg.addEventListener("touchmove",e=>{if(held)e.preventDefault()},{passive:false});svg.addEventListener("contextmenu",e=>{if(held)e.preventDefault()});
   svg.addEventListener("click",e=>{if(moved||eat||!wound||!live()||(us&&us.T>0))return;const i=near(e.clientX,e.clientY);play(i>=0?S0+(S1-S0)*i/N:S0);if(e.pointerType!=="touch"&&e.pointerType!=="pen")quiet=true});

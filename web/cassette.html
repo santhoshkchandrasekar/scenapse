@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 181">
+<meta name="scenapse-build" content="V3 seq 188">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -101,6 +101,9 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 #c3d.ready{opacity:1}
 #c3d:focus-visible{outline-offset:-4px}
 #stage.rv-out:not(.rv-keep) #c3d{visibility:hidden}
+/* zoom (initZoom): the zoom keys sit under the stage's right corner, level with the W I R E keys, laptops only; off full screen the
+   stage is the frame a zoomed cassette is seen through (the script clips the canvas to it, so the keys outside it stay whole) */
+#stage>.sc-zoom.cz{top:calc(100% + 5px);right:0}
 #stage>.rvbox{position:absolute!important;transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease)}
 /* the same silhouette, in the same box, until the canvas has drawn */
 .ph{position:absolute;left:50%;top:50%;width:calc(100% * (1 - var(--px)));aspect-ratio:1.574;translate:-50% -50%;border-radius:3.6%/5.7%;background:var(--ph,#7A1422);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 22px 28px -22px rgba(0,0,0,.55);transition:opacity .28s ease;pointer-events:none}
@@ -775,7 +778,7 @@ function parseHash(h){
 function setHash(){try{history.replaceState(null,"","#"+film.id+(cur?"-"+K[cur].name:""))}catch(e){}}
 
 /* ---------- the cassette ---------- */
-var PAD={x:.04,y:.07,dy:.02};   /* the same numbers as --px and --py in the CSS: the cassette is fitted whole inside the reserved box */
+var PAD={x:.04,y:.07,dy:.02},ZF=1;   /* ZF: the zoom the engine has drawn (see initZoom); 1 at rest */   /* the same numbers as --px and --py in the CSS: the cassette is fitted whole inside the reserved box */
 function makeCassette(f,face,k0){
   var host=$("#c3d"),emb=root.classList.contains("embed");host.innerHTML="";host.classList.remove("ready");
   var ph=$("#ph");if(ph){ph.style.setProperty("--ph",f.shell);ph.classList.toggle("thin",face==="top"||face==="entry"||face==="bottom")}
@@ -784,7 +787,7 @@ function makeCassette(f,face,k0){
   /* full screen on a phone the canvas is wider and taller than the cassette's box, so a turning cassette is never cut by
      the canvas edge; the pad grows with it, measured at each fit, so the cassette itself stays the size it was */
   if(!emb){var st0=$("#stage"),kx=function(){return st0&&st0.offsetWidth?Math.max(1,host.offsetWidth/st0.offsetWidth):1},ky=function(){return st0&&st0.offsetHeight?Math.max(1,host.offsetHeight/st0.offsetHeight):1};
-    o.pad={get x(){return 1-(1-PAD.x)/kx()},get y(){return 1-(1-PAD.y)/ky()},get dy(){return PAD.dy/ky()}};o.edgePitch=87}
+    o.pad={get x(){return 1-(1-PAD.x)*ZF/kx()},get y(){return 1-(1-PAD.y)*ZF/ky()},get dy(){return PAD.dy*ZF/ky()}};o.edgePitch=87}
   /* v2: the cassette is two WebGL layers drawn every frame; phones with little memory (or Data Saver on) draw it at a lower pixel ratio */
   try{var lowDev=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
     if(lowDev&&matchMedia("(pointer:coarse)").matches)o.pixelRatio=Math.min(window.devicePixelRatio||1,1.5)}catch(e){}
@@ -1098,6 +1101,101 @@ function initImm(){
   var lv=function(){if(!PHQ.matches){root.classList.remove("imm","imm-ui");busy=false}};
   PHQ.addEventListener?PHQ.addEventListener("change",lv):PHQ.addListener(lv);
 }
+/* ---------- zoom: the cassette at rest (Side A, Side B, its edges) can be looked at closely ----------
+   Phones, full screen: two fingers pinch and move it, a double tap goes in and back out. One finger still turns the cassette.
+   Laptops: a pinch on the trackpad (or Ctrl and the wheel) toward the pointer, a double click, and the little zoom keys; zoomed, a scroll moves it.
+   While fingers move, the picture is stretched (cheap); when they rest the engine draws the cassette again at the new size, so it stays sharp.
+   The wound and the unspooled Reel are not zoomed here (the unspooled Reel has its own zoom); any letter, full screen in or out, or a new window size goes back to the whole cassette. */
+function initZoom(){
+  var st=$("#stage"),host=$("#c3d"),MAX=3,z=1,tx=0,ty=0,tm=0,ui=null,bOut,bIn,bR,zBusy=false,pin=null,ptr={},imm0=isImm(),key0="";
+  var off=function(){return busy||st.classList.contains("rv-in")||st.classList.contains("rv-out")||(PHQ.matches&&!isImm())},
+      turned=function(){return isImm()&&PORT.matches},
+      /* a point on the screen, as the stage sees it from its own middle (full screen on a tall phone the stage is turned 90deg) */
+      loc=function(cx,cy){var r=st.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);return turned()?[dy,-dx]:[dx,dy]},
+      vec=function(dx,dy){return turned()?[dy,-dx]:[dx,dy]},
+      clamp=function(){z=Math.max(1,Math.min(MAX,z));var mx=(z-1)*st.offsetWidth/2,my=(z-1)*st.offsetHeight/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
+  /* off full screen only the stage's own box shows: the canvas is larger than the stage once zoomed, and moved */
+  function clip(){
+    if(z<=1.001||isImm()){host.style.clipPath="";return}
+    var k=z/ZF,W=host.offsetWidth,H=host.offsetHeight,w=st.offsetWidth/2,h=st.offsetHeight/2,
+        l=W/2+(-w-tx)/k,r=W/2-(w-tx)/k,t=H/2+(-h-ty)/k,b=H/2-(h-ty)/k;
+    host.style.clipPath="inset("+t.toFixed(1)+"px "+r.toFixed(1)+"px "+b.toFixed(1)+"px "+l.toFixed(1)+"px round "+(28/k).toFixed(1)+"px)";
+  }
+  function commit(){
+    tm=0;if(z<1.004){z=1;tx=ty=0}
+    host.style.transition="none";   /* the swap from the stretched picture to the drawn one is one frame, never a glide */
+    if(Math.abs(z-ZF)>.003){ZF=z;paintSoon=true;
+      if(z>1){host.style.setProperty("inset",(-((isImm()?1.32:1)*z-1)*50).toFixed(2)+"%","important")}else host.style.removeProperty("inset");
+      host.style.scale=""}
+    if(z===1){host.style.transition="";host.style.translate=""}
+    clip();
+  }
+  function paint(anim){
+    clamp();var k=z/ZF;key0=lit();imm0=isImm();
+    host.style.transition=anim&&!RM.matches?"scale .28s cubic-bezier(.2,.7,.2,1),translate .28s cubic-bezier(.2,.7,.2,1)":"none";
+    host.style.scale=Math.abs(k-1)<.0005?"":k.toFixed(4);host.style.translate=tx||ty?tx.toFixed(1)+"px "+ty.toFixed(1)+"px":"";
+    st.classList.toggle("zm",z>1.001);clip();
+    if(ui){bOut.disabled=z<=1.001;bIn.disabled=z>=MAX-.001;bR.disabled=z<=1.001;bR.textContent=Math.round(z*100)+"%"}
+    clearTimeout(tm);tm=setTimeout(commit,anim&&!RM.matches?300:140);
+  }
+  /* zoom to n, keeping what is under the point (cx,cy) under it; with no point, the middle of the stage */
+  function at(n,cx,cy,anim){var q=cx==null?[0,0]:loc(cx,cy),px=(q[0]-tx)/z,py=(q[1]-ty)/z;z=Math.max(1,Math.min(MAX,n));tx=q[0]-z*px;ty=q[1]-z*py;paint(anim)}
+  function reset(anim){if(z===1&&ZF===1&&!tm)return;z=1;tx=ty=0;paint(anim);if(!anim){clearTimeout(tm);commit()}}
+  window.__zoom={get z(){return z},get drawn(){return ZF},at:at,reset:reset};
+  /* whatever changes the cassette's place or state puts the whole cassette back */
+  var lit=function(){return(D.querySelector('#wire [aria-current="true"],#ew [aria-current="true"]')||{dataset:{}}).dataset.k||""};key0=lit();
+  new MutationObserver(function(){var k=lit(),i=isImm();
+    if(st.classList.contains("rv-in")||st.classList.contains("rv-out")||i!==imm0)reset(false);else if(k!==key0)reset(true);imm0=i;key0=k;
+    if(ui)ui.hidden=off()}).observe(D.documentElement,{attributes:true,subtree:true,attributeFilter:["class","aria-current"]});
+  addEventListener("resize",function(){reset(false)});
+
+  /* ---- fingers: the second finger on the cassette ends the turn the first one began and starts a pinch; until every finger has lifted, nothing turns */
+  var endTurn=function(){var r=$(".s3d-root",host)||host;Object.keys(ptr).forEach(function(id){try{r.dispatchEvent(new PointerEvent("pointercancel",{pointerId:+id,pointerType:turned()?"mouse":"touch",bubbles:true}))}catch(e){}})};
+  ["pointerdown","pointermove","pointerup","pointercancel"].forEach(function(t){
+    addEventListener(t,function(e){
+      if(!e.isTrusted||e.pointerType!=="touch"||!(e.target&&e.target.closest&&e.target.closest("#c3d")))return;
+      if(t==="pointerdown"){ptr[e.pointerId]=1;if(!zBusy&&Object.keys(ptr).length>1&&!off()){endTurn();zBusy=true}}
+      if(zBusy)e.stopImmediatePropagation();
+      if(t==="pointerup"||t==="pointercancel"){delete ptr[e.pointerId];if(!Object.keys(ptr).length)zBusy=false}
+    },true)});
+  var mid=function(a,b){return[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1]},tap=null,last=null;
+  st.addEventListener("touchstart",function(e){
+    if(off()||!(e.target.closest&&e.target.closest("#c3d")))return;
+    if(e.touches.length===2){var m=mid(e.touches[0],e.touches[1]);pin={d:m[2],z0:z,x:m[0],y:m[1]};tap=null;e.preventDefault()}
+    else if(e.touches.length===1)tap={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now()};
+  },{passive:false});
+  st.addEventListener("touchmove",function(e){
+    if(!pin||e.touches.length<2)return;e.preventDefault();
+    var m=mid(e.touches[0],e.touches[1]),q0=loc(pin.x,pin.y),px=(q0[0]-tx)/z,py=(q0[1]-ty)/z,q1=loc(m[0],m[1]);
+    z=Math.max(1,Math.min(MAX,pin.z0*m[2]/pin.d));tx=q1[0]-z*px;ty=q1[1]-z*py;pin.x=m[0];pin.y=m[1];paint(false);
+  },{passive:false});
+  var tend=function(e){
+    if(pin&&e.touches.length<2){pin=null;if(z<1.06)reset(true)}
+    if(e.touches.length||!tap||off()){if(!e.touches.length)tap=null;return}
+    var c=e.changedTouches[0],n=performance.now(),ok=Math.hypot(c.clientX-tap.x,c.clientY-tap.y)<10&&n-tap.t<300;tap=null;
+    if(!ok){last=null;return}
+    if(last&&n-last.t<320&&Math.hypot(c.clientX-last.x,c.clientY-last.y)<32){last=null;if(e.cancelable)e.preventDefault();if(z>1.001)reset(true);else at(2.2,c.clientX,c.clientY,true)}
+    else last={x:c.clientX,y:c.clientY,t:n};
+  };
+  st.addEventListener("touchend",tend,{passive:false});st.addEventListener("touchcancel",function(){pin=null;tap=null});
+
+  /* ---- mouse and trackpad */
+  st.addEventListener("wheel",function(e){
+    if(off()||PHQ.matches||!(e.target.closest&&e.target.closest("#c3d")))return;
+    if(e.ctrlKey||e.metaKey){e.preventDefault();at(z*Math.exp(-e.deltaY*(e.deltaMode?.05:.01)),e.clientX,e.clientY,false);return}
+    if(z<=1.001)return;var x0=tx,y0=ty,v=vec(e.deltaX,e.deltaY);tx-=v[0];ty-=v[1];clamp();
+    if(Math.abs(tx-x0)+Math.abs(ty-y0)>.5){e.preventDefault();paint(false)}   /* at its edge the page scrolls on */
+  },{passive:false});
+  st.addEventListener("dblclick",function(e){
+    if(off()||PHQ.matches||!(e.target.closest&&e.target.closest("#c3d")))return;e.preventDefault();if(z>1.001)reset(true);else at(2,e.clientX,e.clientY,true)});
+  if(window.ScenapseKit&&ScenapseKit.zoom){   /* the same little keys as the unspooled Reel's (their look is in kit.js); never on phones */
+    ui=D.createElement("div");ui.className="sc-zoom cz";ui.setAttribute("role","group");ui.setAttribute("aria-label","Zoom");
+    ui.innerHTML='<button type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button type="button" class="zr" aria-label="Back to the whole cassette">100%</button><button type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>';
+    var b=ui.querySelectorAll("button");bOut=b[0];bR=b[1];bIn=b[2];
+    bOut.addEventListener("click",function(){at(z/1.5,null,null,true)});bIn.addEventListener("click",function(){at(z*1.5,null,null,true)});bR.addEventListener("click",function(){reset(true)});
+    st.appendChild(ui);paint(false);
+  }
+}
 function init(){
   try{history.scrollRestoration="manual"}catch(e){}
   themeMeta(lightsOn());
@@ -1128,7 +1226,7 @@ function init(){
     if(film&&film.id!==p.film){location.reload();return}
     window.scrollTo(0,0);route(false);
   });
-  initImm();hostFix();
+  initImm();hostFix();initZoom();
   route(true);
   hostPaint();paintSoon=false;
   var t0=$("#e-splice");if(t0)lightK(t0,0);var t1=$("#e-world");if(t1&&$(".chips button",t1))lightK(t1,0);
