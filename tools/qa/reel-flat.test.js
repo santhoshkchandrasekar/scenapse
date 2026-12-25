@@ -47,7 +47,24 @@ for(const [w,h,lights,big] of SIZES){
  if(phone)ok(same(up.play,flat.play)&&same(up.head.slice(0,2),flat.head.slice(0,2)),tag+'upright, the View and the keys are where they were ('+flat.play+' / '+up.play+')');
  await pg.evaluate(()=>document.querySelector('#rf-vert').scrollBy(0,400));await pg.waitForTimeout(300);const sc=await look(pg);
  ok(same(sc.play,up.play)&&same(sc.head,up.head)&&sc.keys,tag+'scrolling the upright Reel moves neither the View nor the keys');
- await pg.click('#rf-list');await pg.waitForTimeout(900);
+ // real fingers and the wheel: nothing moves the page under the Reel, and the list keeps the wheel to itself
+ {const y0=await pg.evaluate(()=>scrollY);await pg.mouse.move(w/2,(up.head[3]+up.play[1])/2);for(let i=0;i<6;i++){await pg.mouse.wheel(0,600);await pg.waitForTimeout(60)}
+  const y1=await pg.evaluate(()=>scrollY);ok(y1===y0,tag+'a wheel over the upright list does not move the page ('+(y1-y0)+')');await pg.evaluate(y=>scrollTo(0,y),y0);
+  if(phone){const cdp=await c.newCDPSession(pg),tt=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts}),
+   drag=async(x,ya,yb)=>{await tt('touchStart',[{x,y:ya}]);for(let i=1;i<=6;i++){await tt('touchMove',[{x,y:ya+(yb-ya)*i/6}]);await pg.waitForTimeout(20)}await tt('touchEnd',[]);await pg.waitForTimeout(300)};
+   const vr=await pg.evaluate(()=>{const b=document.querySelector('#rf-vert').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.8,b.top+b.height*.15]});
+   for(let i=0;i<5;i++)await drag(vr[0],vr[1],vr[2]);await drag((up.head[0]+up.head[2])/2,up.head[3]-5,up.head[3]-150);await drag(up.play[0]-50,up.play[1]+20,up.play[1]-150);
+   const a=await look(pg);ok(a.keys&&same(a.play,up.play)&&same(a.head,up.head)&&await pg.evaluate(()=>scrollY)===y0,tag+'fingers dragged on the list, the View and the keys move none of them');
+   await pg.click('#rf-list');await pg.waitForTimeout(900);const g=await look(pg),sb=await pg.evaluate(()=>{const b=document.querySelector('#rf-stage').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]});
+   await drag(sb[0],sb[1]+40,sb[1]-140);
+   // two fingers apart, one above the other, then a double tap: the Reel's own zoom answers, the box is never scaled
+   await pg.evaluate(()=>window.__wind.x.us().flat.zoom(1));await pg.waitForTimeout(500);
+   await tt('touchStart',[{x:sb[0],y:sb[1]-10,id:1},{x:sb[0],y:sb[1]+10,id:2}]);for(let i=1;i<=6;i++){await tt('touchMove',[{x:sb[0],y:sb[1]-10-i*12,id:1},{x:sb[0],y:sb[1]+10+i*12,id:2}]);await pg.waitForTimeout(20)}await tt('touchEnd',[]);await pg.waitForTimeout(700);
+   for(let i=0;i<2;i++){await tt('touchStart',[{x:sb[0],y:sb[1]}]);await tt('touchEnd',[]);await pg.waitForTimeout(90)}await pg.waitForTimeout(500);
+   const z=await look(pg),box=await pg.evaluate(()=>{const e=document.querySelector('.rvbox'),t=getComputedStyle(e).transform,r=document.querySelector('.rf').getBoundingClientRect();return{t,w:Math.round(r.width)}});
+   ok(z.st.Zt>1&&(box.t==='none'||/^matrix\(1, 0, 0, 1,/.test(box.t))&&box.w<=w&&z.keys&&same(z.play,g.play)&&await pg.evaluate(()=>scrollY)===y0,tag+'a finger on the tape, a pinch apart and a double tap zoom the Reel and leave the box and the page alone (zoom '+z.st.Zt+', '+box.t+')');
+   await pg.evaluate(()=>window.__wind.x.us().flat.zoom(4));await pg.waitForTimeout(500)}
+  else{await pg.click('#rf-list');await pg.waitForTimeout(900)}}
  // Overdub on the scene we are on
  await pg.click('#rf-dub');await pg.waitForTimeout(500);
  const inp=await pg.$('#rf-sayit');ok(!!inp,tag+'Overdub opens a field on the scene');
@@ -57,6 +74,8 @@ for(const [w,h,lights,big] of SIZES){
  // play and pause
  await pg.click('#rf-play');await pg.waitForTimeout(1600);s=await look(pg);ok(s.st.playing&&s.st.cur>=1,tag+'play moves along the Reel (scene '+s.st.cur+')');
  await pg.click('#rf-play');await pg.waitForTimeout(200);s=await look(pg);ok(!s.st.playing,tag+'and stops');
+ // the phone's Back closes the upright Reel before it leaves the page
+ if(phone){await pg.click('#rf-list');await pg.waitForTimeout(700);const used=await pg.evaluate(()=>window.ScenapseBack()),fl=(await look(pg)).flip;ok(used===true&&!fl&&/cassette/.test(pg.url()),tag+'Back turns the upright Reel flat and stays on the page');await pg.waitForTimeout(600)}
  // Spool back takes it away
  await pg.click('#open2');await pg.waitForTimeout(2600);
  const back=await pg.evaluate(()=>({rf:!!document.querySelector('.rf'),below:document.querySelector('#stage').classList.contains('rv-below'),key:document.querySelector('#open2').textContent.trim()}));

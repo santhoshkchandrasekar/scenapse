@@ -85,6 +85,8 @@ const CAPF=h=>h.replace(/<span>([^·<]+) · ([^<]+)<\/span>/g,"<span><b>$1</b><e
 const CRIT=()=>{const hm=t=>Math.floor(t/3600)+":"+String(Math.floor(t/60)%60).padStart(2,"0"),sc=b=>at(pu,b.ts),top=(L,f)=>L.slice().sort((x,y)=>f(y)-f(x))[0],
  both=BEATS.filter(b=>b.q&&b.v),u=both.length?top(both,sc):top(BEATS.filter(b=>b.v),sc),w=both.length?u:top(BEATS.filter(b=>b.q),b=>b.q.length);
  return (u&&u.v?`<div class="cq u"><i>The Unspoken</i><q>${u.v}</q><small>Your body · ${hm(u.ts)}</small></div>`:"")+(w&&w.q?`<div class="cq s"><i>The Spoken</i><q>${w.q}</q><small>You · ${hm(w.ts)}</small></div>`:"")};
+const rfFoot=()=>{let top=innerHeight,fx=false,flow=0;const acts=document.querySelector("#card .rvx-acts");document.querySelectorAll("#card .rvx-acts,.sc-tabs,#wire,.ap-tabs").forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&getComputedStyle(e).position==="fixed"&&r.top>innerHeight*.5){fx=true;top=Math.min(top,r.top)}});
+ if(acts&&getComputedStyle(acts).position!=="fixed")flow=acts.getBoundingClientRect().height;return{top,fx,flow}};
 function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementById("cs"+k),PKU=pack(svg.querySelector(".ru"),1e9),PKS=pack(svg.querySelector(".rs"),14),K=window.__cass[k],W=K.W,CL=250,CR=W-250,D=CR-CL,sg=cross?-1:1,$=q=>svg.querySelector(q),ru=$(".ru"),rs=$(".rs"),uqs=$(".uqs"),sqs=$(".sqs"),tpL=$(".tpL"),tpR=$(".tpR"),spl=$(".spl"),exR=$(".exR"),exP=$(".exP"),rx=$(".rx"),st=rs.querySelector(".st"),hubL=ru.querySelector(".hub"),spk=(()=>{const e=document.createElementNS("http://www.w3.org/2000/svg","g");e.setAttribute("stroke-linecap","round");svg.querySelector(".exP").parentNode.appendChild(e);return e})(),
  sq=[...svg.querySelectorAll(".sq")],uq=[...svg.querySelectorAll(".uq")],fl=[...svg.querySelectorAll(".flq")],fps=fl.map(e=>e.querySelector("path")),fade=[...svg.querySelectorAll(".fade")],vw=[...svg.querySelectorAll(".vw")],gb=[...ru.querySelectorAll(".gb")],VIEWS=vw.length>0,BIG=VIEWS&&!thread&&!!extra,NSEG=K.segTh.length,heal={},
  ez=u=>u<0?0:u>1?1:u*u*(3-2*u),io=u=>u<0?0:u>1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,f=v=>v.toFixed(1);rs.querySelectorAll(".hs").forEach(e=>(heal[e.dataset.s]=heal[e.dataset.s]||[]).push(e));let wound=false,raf=0,cutAt=NSEG;
@@ -329,7 +331,10 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   let rf=null,rfEl=null;
   if(FL){rfEl=document.createElement("div");rfEl.style.setProperty("--rf-fs",Fpx.toFixed(2)+"px");host.appendChild(rfEl);
    rf=ReelFlat.mount(rfEl,{S1,arcs:ARCS,scenes:SCENES,beats:BEATS,mv,pu,at,head:usEsc(BVTXT),headParts:HV?parts.map(usEsc):null,fitK:CUM/(CUM+2*LL),live:!!(XD&&XD.live),loose:XD&&XD.loose||[],overdub:XD&&XD.overdub?(sc,v)=>XD.overdub(sc,v):null,
-    below:()=>{const a=document.querySelector("#card .rvx-acts");return a&&getComputedStyle(a).position==="fixed"?innerHeight-a.getBoundingClientRect().top+10:24}})}
+    /* what is docked at the foot of the screen (the Spool back dock, the W I R E bar): the keys clear the highest of them. Where the Spool back row follows the Reel in the page instead, the keys leave room for it too. */
+    below:()=>{const F=rfFoot();return (F.fx?innerHeight-F.top+10:0)+(F.flow?Math.min(140,F.flow+34):F.fx?0:24)},
+    pad:()=>{const F=rfFoot();return F.fx&&!F.flow?innerHeight-F.top+44:0},
+    pinned:()=>rfFoot().fx&&(innerWidth<900||matchMedia("(pointer:coarse)").matches),spool:extra.open})}
   const els=(FL?[]:SCENES).map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
   if(!FL)gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");

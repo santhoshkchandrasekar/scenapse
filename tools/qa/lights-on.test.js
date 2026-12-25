@@ -37,7 +37,9 @@ for(const [w,h,phone] of [[1440,900,false],[390,844,true]]){
  await pg.click('#wind2');await pg.waitForTimeout(11000);await pg.click('#open2');await pg.waitForTimeout(13000);
  const below=await pg.evaluate(()=>document.querySelector('#stage').classList.contains('rv-below'));ok(below,tag+'the tape is unspooled');
  const sh=await look(pg,'#card .rvx-acts .sc-shk');
- if(phone){const dock=await look(pg,'#card .rvx-acts');ok(!!sh&&!!dock&&cr(over(rgb(sh.ink),rgb(dock.fill)),rgb(dock.fill))>=4.5,tag+'the Share key reads on the Spool back dock'+(sh?' ('+sh.ink+' on '+dock.fill+')':''))}
+ // on a phone the unspooled foot is one quiet row (CAS-23): Spool back wears the W I R E bar's surface beside it, and Share waits for Spool back
+ if(phone){const sp=await look(pg,'#open2'),wr=await look(pg,'#wire'),shown=await pg.evaluate(()=>{const e=document.querySelector('#card .rvx-acts .sc-shk');return !!e&&getComputedStyle(e).display!=='none'});
+  ok(!!sp&&!!wr&&!shown&&cr(rgb(sp.ink),rgb(sp.fill))>=4.5&&lum(rgb(sp.fill))>.9,tag+'Spool back reads on its own white pill beside W I R E, with no Share key in the row'+(sp?' ('+sp.ink+' on '+sp.fill+')':''))}
  else{ok(!!sh&&sh.op===1&&cr(over(rgb(sh.ink),CARD),CARD)>=7,tag+'the Share key keeps the card\'s dark ink beside Spool back'+(sh?' ('+sh.ink+')':''));
   const veil=await pg.evaluate(()=>{const e=document.querySelector('#ad-pbg .s');if(!e)return null;const c=getComputedStyle(e);return {op:+c.opacity,bg:c.backgroundColor}});
   ok(!!veil&&veil.op>=.8&&lum(rgb(veil.bg))>.8,tag+'the poster sits behind a cream veil while the tape is out'+(veil?' ('+veil.op+')':''));

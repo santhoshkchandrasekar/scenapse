@@ -62,7 +62,7 @@ window.ReelFlat = { mount(root, D) {
   const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d"), wrap = root, inner = root.firstElementChild;
   const S = { Z: 0, Zt: 0, C: S1 / 2, Ct: S1 / 2, cur: 0, playing: false, p: 0, ended: false, sp: 0, spT: 0, vt: 0, nudged: false, drag: null, saying: null, raf: 0, last: 0, W: 0, phone: true, col: {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  const REEL_Y = 128, BAND = 48;
+  let REEL_Y = 128, LOW = 164; const BAND = 48;
 
   // the body, sampled finely so a magnified scene stays smooth
   const N = 3000, SMP = []; { let ph = 0; for (let i = 0; i <= N; i++) { const t = S1 * i / N; ph += .3; const p = at(pu, t), mo = MOMENTS.find(m => t >= m.a && t <= m.b); SMP.push({ t, r: Math.min(ROWS.length - 1, ROWS.findIndex(o => t < o.b) < 0 ? ROWS.length - 1 : ROWS.findIndex(o => t < o.b)), amp: Math.sin(ph) * Math.pow(at(mv, t), 1.1), w: p < -.35 ? 1 : 1.7 + 3.4 * Math.max(0, p), bt: mo ? (mo.q ? 2 : 1) : 0, mo }); } }
@@ -76,7 +76,7 @@ window.ReelFlat = { mount(root, D) {
     if (o.m.q) return `<span class="quote">${MIC}“${esc(o.m.q)}”</span>`;
     return canDub(o) ? `<button type="button" class="ask">${MIC}${o.fail ? "Try again" : "Overdub"}</button>` : "";
   }
-  function fillSaid(o) { o.hd = 0;
+  function fillSaid(o) { o.hd = 0; root.classList.toggle("rf-typing", !!S.saying);
     o.eQ.innerHTML = saidHTML(o);
     const ask = o.eQ.querySelector(".ask"), inp = o.eQ.querySelector("input");
     if (ask) ask.onclick = ev => { ev.stopPropagation(); stop(); const was = S.saying; S.saying = o; if (was) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); const i = $("sayit"); if (i) i.focus({ preventScroll: true }); };
@@ -145,7 +145,7 @@ window.ReelFlat = { mount(root, D) {
     { const AL = S.open ? 0 : sm(.35, 1, S.Z) * (1 - sm(1, 1.75, S.Z)), q = AR[arcAt(S.C)]; if (AL > .01) { const xa = X(q.a), xb = X(q.b); ctx.globalAlpha = AL; ctx.fillStyle = COL.raise; rr(xa - 2, REEL_Y - bh / 2 - 10, xb - xa + 4, bh + 20, 16); } }
     { // one frame, not one per scene: between two scenes its edges travel from the old stretch to the new, so it glides instead of one fading out as another fades in
       let sw = 0, fa = 0, fb = 0; ROWS.forEach((o, r) => { if (o.w < .001) return; sw += o.w; fa += o.w * X(o.a, r); fb += o.w * X(o.b, r); });
-      if (sw > 0 && LOCK > .01) { fa /= sw; fb /= sw; const wl = LOCK * Math.min(1, sw), h = bh + 44 * wl + 10 * kick; ctx.globalAlpha = wl; ctx.fillStyle = COL.raise; rr(fa - 10 * wl, REEL_Y - h / 2, fb - fa + 20 * wl, h, 16); }
+      if (sw > 0 && LOCK > .01) { fa /= sw; fb /= sw; const wl = LOCK * Math.min(1, sw), h = bh + 44 * wl + 10 * kick; ctx.globalAlpha = wl; ctx.fillStyle = COL.raise; const xa = Math.max(6, fa - 10 * wl), xb = Math.min(W - 6, fb + 10 * wl); if (xb > xa) rr(xa, REEL_Y - h / 2, xb - xa, h, 16); }
     }
     ctx.globalAlpha = 1;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -189,13 +189,13 @@ window.ReelFlat = { mount(root, D) {
     ROWS.forEach((o, r) => {
       let wl = o.w * LOCK, xc = (X(o.m ? o.m.a : o.a, r) + X(o.m ? o.m.b : o.b, r)) / 2, xs = (X(o.a, r) + X(o.b, r)) / 2, x = xc + (xs - xc) * LOCK;
       const dim = 1 - .62 * LOCK * (1 - o.w), base = o.m ? 1 : wl, lift = 22 * wl;
-      const up = Math.max(oU, oH) * base * dim, dn = o.m || S.saying === o ? oQ * dim : 0, vis = x > -160 && x < W + 160;
+      const up = Math.max(oU, oH) * base * dim, dn = o.m || S.saying === o ? oQ * (1 - LOCK * (1 - o.w)) : 0, vis = x > -160 && x < W + 160;
       o.up.style.visibility = vis && up > .01 ? "visible" : "hidden"; o.dn.style.visibility = (vis && dn > .01) || S.saying === o ? "visible" : "hidden";
       if (!vis) return;
       // a scene that is partly on screen keeps its words whole: they slide in from the edge instead of being cut by it
       const on = X(o.a, r) < W && X(o.b, r) > 0, hu = o.hu || (o.hu = o.up.offsetWidth / 2), hd = o.hd || (o.hd = o.dn.offsetWidth / 2), kx = (h, v) => on && 2 * h + 16 <= W ? Math.max(h + 8, Math.min(W - h - 8, v)) : v;
       const xd = kx(hd, x); x = kx(hu, x);
-      o.up.style.transform = `translate(${x.toFixed(1)}px,${(REEL_Y - bh / 2 - 14 - lift - 150).toFixed(1)}px) translateX(-50%)`;
+      o.up.style.transform = `translate(${x.toFixed(1)}px,${(REEL_Y - bh / 2 - 14 - lift).toFixed(1)}px) translate(-50%,-100%)`; o.up.style.setProperty("--nb", (1 - LOCK * (1 - o.w)).toFixed(2));
       o.dn.style.transform = `translate(${xd.toFixed(1)}px,${(REEL_Y + bh / 2 + 16 + lift).toFixed(1)}px) translateX(-50%)`;
       o.up.style.opacity = dim.toFixed(3); o.dn.style.opacity = dn.toFixed(3);
       o.eU.style.opacity = (oU * base).toFixed(3); o.eH.style.opacity = (oU * base).toFixed(3); o.eV.style.opacity = (oV * o.w).toFixed(3);
@@ -231,7 +231,10 @@ window.ReelFlat = { mount(root, D) {
   // Overdub: on a scene it opens the field there; zoomed out it asks for a scene first
   const dubKey = $("dub"), hint = $("hint");
   function dubOff() { S.pickDub = false; hint.classList.remove("on"); dubKey.setAttribute("aria-pressed", "false"); }
-  function openSay(o) { stop(); unflip(); const was = S.saying; S.saying = o; if (was && was !== o) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); o.dn.style.visibility = "visible"; const i = $("sayit"); if (i) i.focus({ preventScroll: true }); }
+  function openSay(o) { stop(); unflip(); const was = S.saying; S.saying = o; if (was && was !== o) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); o.dn.style.visibility = "visible"; const i = $("sayit"); if (i) { i.focus({ preventScroll: true }); seeField(); } }
+  // a keyboard shortens the screen: the field you are typing in is brought back into it
+  function seeField() { setTimeout(() => { const i = $("sayit"); if (!i || !S.saying) return; const r = i.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight; if (r.bottom > vh - 12) scrollBy({ top: r.bottom - vh + 24, behavior: "auto" }); }, 320); }
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (S.saying) seeField(); }, { signal: ac.signal });
   dubKey.innerHTML = MIC;
   dubKey.onclick = ev => {
     ev.stopPropagation(); hideEnd();
@@ -316,7 +319,7 @@ window.ReelFlat = { mount(root, D) {
       e.className = "vr" + (o.m ? " mo" : "") + (j && ARCS.some(a => Math.abs(a - o.a) < 1) ? " arc" : ""); e.tabIndex = 0; e.setAttribute("role", "button");
       
       const said = o.m ? (o.m.q ? `<span class="quote">${MIC}“${esc(o.m.q)}”</span>` : canDub(o) ? `<div><button type="button" class="ask">${MIC}Overdub</button></div>` : "") : "";
-      e.innerHTML = `<span class="scene">${esc(o.sc.n)}</span><div class="vb"><div class="vd"><div><div class="pad"><span class="fd">${o.sc.v}</span><span class="pf">${HM(o.sc.ts) + (o.why ? " · " + o.why : "")}</span>${said}</div></div></div>${o.m && o.m.v ? `<div class="view">${VM}${esc(o.m.v)}</div>` : ""}</div>`;
+      e.innerHTML = `<span class="scene">${esc(o.sc.n)}</span><div class="vb"><div class="vd"><div><div class="pad"><span class="fd">${o.sc.v}</span><span class="rfp">${HM(o.sc.ts) + (o.why ? " · " + o.why : "")}</span>${said}</div></div></div>${o.m && o.m.v ? `<div class="view">${VM}${esc(o.m.v)}</div>` : ""}</div>`;
       const pick = () => { S.vopen = !(S.cur === j && S.vopen); stop(); lockTo(j); };          // a tap opens the scene's frame; a second tap shuts it
       e.onclick = pick; e.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); pick(); } };
       const ask = e.querySelector(".ask"); if (ask) ask.onclick = ev => { ev.stopPropagation(); unflip(); const k = o.eQ.querySelector(".ask"); if (k) k.click(); else lockTo(j); };
@@ -352,13 +355,13 @@ window.ReelFlat = { mount(root, D) {
   let moved = false; const PT = new Map(); let pinch = null, snapT = 0;
   stage.addEventListener("pointerdown", e => {
     if (e.target.closest("input")) return;
-    PT.set(e.pointerId, e.clientX); moved = false;
-    if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch = { d: Math.abs(a - b) || 1, z: S.Z }; S.drag = null; return; }
+    PT.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
+    if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: S.Z }; S.drag = null; return; }       // the fingers may sit side by side or one above the other
     S.drag = { x: e.clientX, c: S.C };
   });
   addEventListener("pointermove", e => {
-    if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, e.clientX);
-    if (pinch && PT.size === 2) { const [a, b] = [...PT.values()]; stop(); S.Zt = S.Z = clamp(pinch.z + Math.log2((Math.abs(a - b) || 1) / pinch.d) * 2.2, 0, 4); moved = true; go(); return; }
+    if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && PT.size === 2) { const [a, b] = [...PT.values()]; stop(); S.Zt = S.Z = clamp(pinch.z + Math.log2((Math.hypot(a[0] - b[0], a[1] - b[1]) || 1) / pinch.d) * 2.2, 0, 4); moved = true; go(); return; }
     if (!S.drag) return; const dx = e.clientX - S.drag.x;
     if (!moved && Math.abs(dx) < 6) return;
     if (!moved) { moved = true; stop(); stage.classList.add("drag"); try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
@@ -373,6 +376,8 @@ window.ReelFlat = { mount(root, D) {
     else if (e.target === cv) { const r = rowAt(timeAtX(e.clientX - stage.getBoundingClientRect().left)); if (S.Z > 3.9 && r === S.cur) ROWS[r].eM.classList.toggle("show"); else { stop(); lockTo(r); } }      // a tap on the scene's own tape shows its proof
   };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  // a wheel over the upright list moves the list and stops there: at either end it does not pass on to the page
+  $("vert").addEventListener("wheel", e => { const v = e.currentTarget, d = e.deltaY; if ((d < 0 && v.scrollTop <= 0) || (d > 0 && v.scrollTop + v.clientHeight >= v.scrollHeight - 1)) e.preventDefault(); }, { passive: false });
   stage.addEventListener("wheel", e => {
     e.preventDefault();
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) {                    // the wheel, or a pinch on a trackpad, zooms; it settles on the nearest level
@@ -381,7 +386,27 @@ window.ReelFlat = { mount(root, D) {
   }, { passive: false });
 
   // ---------- the top keys, sizes, and the opening: the whole Reel first, then in to the first scene
-  function size() { if (S.flip) setTimeout(vdraw, 0); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
+  // Text can be larger than the page asked for (a phone's text setting), so what the words need is measured, never assumed:
+  // the tape sits low enough for the tallest scene block, the headline's box takes its tallest line set, and its lines are shrunk to fit.
+  function fit() {
+    ROWS.forEach(o => { o.hu = o.hd = 0; });
+    let top = 0; ROWS.forEach(o => { top = Math.max(top, o.up.offsetHeight); });
+    const ry = Math.max(128, Math.ceil(top) + 4 + 14 + 22 + (BAND + 22) / 2);
+    let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, room = innerHeight - topIn - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 164)); }
+    if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); }
+    const h1 = headEl, box = h1.firstChild, keep = box.innerHTML; h1.style.minHeight = "0"; root.style.removeProperty("--rf-fk");
+    box.innerHTML = MAINV; let wide = 0; box.querySelectorAll(".ml").forEach(e => { wide = Math.max(wide, e.scrollWidth); });
+    const room = h1.clientWidth - parseFloat(getComputedStyle(h1).paddingLeft) - parseFloat(getComputedStyle(h1).paddingRight);
+    if (wide > room && room > 0) root.style.setProperty("--rf-fk", Math.max(.6, room / wide - .01).toFixed(3));
+    let tall = h1.offsetHeight; ROWS.forEach(o => { if (o.m && o.m.v) { box.innerHTML = VM + esc(o.m.v); tall = Math.max(tall, h1.offsetHeight); } });
+    box.innerHTML = keep; h1.style.minHeight = tall + "px";
+  }
+  // a phone holds the Reel still: the page under it does not scroll while it is unspooled, only the upright list does
+  // unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and Spool back beside it (CAS-23)
+  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); h.classList.toggle("rf-open", !!on && phone()); if (h.classList.contains("rf-open") === was) return; const w = document.getElementById("wire"); if (w && on) h.style.setProperty("--rf-wb", Math.max(0, innerHeight - w.getBoundingClientRect().bottom) + "px"); setTimeout(() => { dock(); if (sizeCb) sizeCb(); }, 60); };
+  const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
+    lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
+  function size() { if (S.flip) setTimeout(vdraw, 0); fit(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
   addEventListener("resize", () => { size(); dock(); if (S.flip) upH(); });
   if (window.ResizeObserver) new ResizeObserver(() => { if (stage.clientWidth !== S.W) size(); }).observe(stage);
   // the upright Reel takes the height the screen has left, so the View above and the keys below stay where they are
@@ -394,19 +419,21 @@ function dock() { root.style.setProperty("--rf-below", (D.below ? D.below() : 24
   return {
     el: root,
     lineY: () => stage.getBoundingClientRect().top - root.getBoundingClientRect().top + REEL_Y,       // where the tape's line sits, from the top of the Reel's box
-    height: () => inner.offsetHeight,
+    height: () => inner.offsetHeight + (D.pad ? D.pad() : 0),       // on a phone the box runs down behind what is docked, so nothing of the page shows under the keys
     onSize(cb) { sizeCb = cb; },
-    show(a) { root.style.opacity = a >= 1 ? "1" : a.toFixed(3); live = a >= 1; root.classList.toggle("on", live); if (live) dock(); if (a > 0 && !S.W) size(); },
+    show(a) { root.style.opacity = a >= 1 ? "1" : a.toFixed(3); live = a >= 1; root.classList.toggle("on", live); foot(live); if (live) dock(); if (a > 0 && !S.W) size(); },
     // unspooled: the Main View holds a moment, then one slow, even move into the first scene
     // on a short screen the page moves up just enough for the keys to clear what is docked at the bottom
-  fitScreen() { dock(); const need = inner.getBoundingClientRect().bottom - (innerHeight - (D.below ? D.below() : 24)); if (need > 1) scrollBy({ top: need, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
+  // on a laptop the Spool back row comes into view too, as long as the View stays on screen
+  fitScreen() { dock(); const need = inner.getBoundingClientRect().bottom - (innerHeight - (D.below ? D.below() : 24)); const topIn = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sai-top")) || 0) + 6, sp = D.spool && D.spool.getBoundingClientRect(), by = phone() ? Math.min(need, headEl.getBoundingClientRect().top - topIn) : Math.min(Math.max(need, sp && sp.height ? sp.bottom + 16 - innerHeight : 0), headEl.getBoundingClientRect().top - 70); if (by > 1) scrollBy({ top: by, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); lock(true); setTimeout(() => { if (live) lock(true); }, 700); },
   opened(now) { clearTimeout(holdT); if (now || matchMedia("(prefers-reduced-motion:reduce)").matches) { S.Z = 4; ROWS[0].w = 1; S.C = mid(ROWS[0]); lockTo(0); return; } holdT = setTimeout(() => { if (S.Zt === 0 && !S.flip && !S.playing) { S.open = performance.now(); lockTo(0); } }, 700); },
     // before it winds in: back out to the whole Reel
-    toWhole(cb) { clearTimeout(holdT); stop(); dubOff(); hideEnd(); unflip(); S.open = null; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); } S.Zt = 0; ui(); go(); const t0 = performance.now(), w = () => { if (S.Z < .04 || performance.now() - t0 > 2500) cb(); else requestAnimationFrame(w); }; w(); },
+    toWhole(cb) { lock(false); foot(false); clearTimeout(holdT); stop(); dubOff(); hideEnd(); unflip(); S.open = null; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); } S.Zt = 0; ui(); go(); const t0 = performance.now(), w = () => { if (S.Z < .04 || performance.now() - t0 > 2500) cb(); else requestAnimationFrame(w); }; w(); },
+    back() { if (!live) return false; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); ui(); go(); return true; } if (S.pickDub) { dubOff(); return true; } if (S.flip) { unflip(); return true; } return false; },
     state: () => ({ cur: S.cur, Zt: S.Zt, Z: S.Z, flip: !!S.flip, playing: S.playing, scenes: ROWS.length, arcs: AR.length }),
   zoom(z) { zoomTo(z); },
-    restore(st) { if (!st) return; S.Z = S.Zt = st.Zt; S.cur = clamp(st.cur, 0, ROWS.length - 1); ROWS.forEach((o, r) => o.w = r === S.cur ? 1 : 0); S.C = S.Ct = st.Zt === 1 ? arcMid(arcAt(mid(ROWS[S.cur]))) : mid(ROWS[S.cur]); ui(); size(); if (st.flip) flip(); },
-    destroy() { clearTimeout(holdT); stop(); cancelAnimationFrame(S.raf); ac.abort(); root.classList.remove("rf", "on", "up"); root.innerHTML = ""; }
+    restore(st) { if (!st) return; lock(true); S.Z = S.Zt = st.Zt; S.cur = clamp(st.cur, 0, ROWS.length - 1); ROWS.forEach((o, r) => o.w = r === S.cur ? 1 : 0); S.C = S.Ct = st.Zt === 1 ? arcMid(arcAt(mid(ROWS[S.cur]))) : mid(ROWS[S.cur]); ui(); size(); if (st.flip) flip(); },
+    destroy() { lock(false); foot(false); clearTimeout(holdT); stop(); cancelAnimationFrame(S.raf); ac.abort(); root.classList.remove("rf", "on", "up"); root.innerHTML = ""; }
   };
 }};
 })();

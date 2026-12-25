@@ -85,6 +85,7 @@ The unspooled Reel "feels like a chart"; he wanted it "engaging and unique but a
 - Overdub is the name of the key that adds words to any scene ([AI-05](AI.md)); zoomed out it asks for a scene first.
 - A small bar over the keys shows the Arcs and a dot per moment. In the phone apps the View and the keys stay where they are while the upright Reel scrolls.
 - On a real Watch every scene takes an Overdub. A scene with a line has it written again ([AI-05](AI.md)); any other scene, or a stretch the scene map does not cover, keeps the words exactly and shows them at once with no new run (`POST /api/watches/{id}/overdub` with `scene_id` or `at_s`). They join the viewer's words the next time the cassette is written.
+- Unspooled on a phone the foot of the screen steps back, so play is the only red: the three dots are not shown ("we don't need to show that at all in this screen"), W I R E is its four letters with a tonal lit letter, and Spool back sits beside it on the same row in the bar's own surface. Rewind and Share return with the dock on Spool back. The page under the Reel does not scroll there; the phone's Back closes the Overdub field, then the upright Reel, then leaves.
 - Open: the friend's Reel in a Splice is not drawn in this view.
 - Rejected: a separate player ("the black play button is so bad"); five headed columns; words that animate in by mood ("its not nice"); gliding past quiet scenes; the word Unsaid; scene times in the header; a literal cut of the logo as the View mark ("kinda big").
 
