@@ -167,7 +167,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
  if(BIG&&!thread&&window.ResizeObserver){let lw=0;new ResizeObserver(()=>{const w=svg.clientWidth;if(!w||Math.abs(w-lw)<1)return;lw=w;if(!wound&&!btn.disabled)frame(0)}).observe(svg.parentNode)}
  const set=on=>{wound=on;btn.textContent=on?"Rewind":"Wind up";if(BIG){extra.open.style.display=on?"":"none";if(!on)usReset()}cap.innerHTML=!on&&BIG?CRIT():CAPF(on?(BIG?`<span>Your Reelview · ${HB?HB.hint:"unspool it for a View of every scene"}</span>`:VIEWS?"<span>Your Reelview · tap a View to read your own words</span>":"<span>Your Reelview · body and words on one reel</span>"):`<span>Unspoken · what the body did</span><span>${capB}</span>`);if(HB)on?HB.wound():HB.rest()};
  btn.onclick=()=>{cancelAnimationFrame(raf);if(wound){frame(0);set(false);return}if(matchMedia("(prefers-reduced-motion:reduce)").matches){frame(END);set(true);return}
-  if(HB)HB.arm();btn.disabled=true;const H=window.__wind&&window.__wind[k];if(H)H.rate=1;let t=0,last=performance.now();const tick=n=>{t+=Math.max(0,n-last)*((H&&H.rate)||1);last=n;frame(Math.min(t,END));if(t<END)raf=requestAnimationFrame(tick);else{btn.disabled=false;if(H)H.rate=1;set(true)}};raf=requestAnimationFrame(tick)};
+  if(HB)HB.arm();btn.disabled=true;const H=window.__wind&&window.__wind[k];if(H)H.rate=H.done?12:1;let t=0,last=performance.now();const tick=n=>{t+=Math.max(0,n-last)*((H&&H.rate)||1);last=n;frame(Math.min(t,END));if(t<END)raf=requestAnimationFrame(tick);else{btn.disabled=false;if(H){H.rate=1;H.done=1}set(true)}};raf=requestAnimationFrame(tick)};
  // The poster's key art is also its play button: at rest, a click on the Reel winds it up (the button below does the same, and keeps the keyboard path)
  if(BIG){svg.addEventListener("click",()=>{if(!wound&&!btn.disabled)btn.click()});const cur=()=>{svg.style.cursor=!wound&&!btn.disabled?"pointer":""};new MutationObserver(cur).observe(btn,{attributes:true,attributeFilter:["disabled"],childList:true,characterData:true,subtree:true});cur()}
  // First glimpse: one big View for the whole Reel, written as the Spoken tape is drawn in. Opening the Reel gives each Beat its own View.
@@ -407,17 +407,18 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    svg.setAttribute("viewBox",cam.map(v=>v.toFixed(1)).join(" "));
    const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(cl((a-(h.i?.3:0))/.7,0,1)),headLine(h,kk,cam[1],xc)));
    // 3 Settle
-   if(FL){const x=ez(cS);g.style.opacity=(1-x).toFixed(3);heads.forEach(h=>h.t.style.opacity=(1-x).toFixed(3));rf.show(x);return}
+   if(FL){const x=ez(cS);g.style.opacity=(1-x).toFixed(3);heads.forEach(h=>h.t.style.opacity="0");rf.show(x,ez(cl(b*1.5-.15,0,1)));return}
    gTick.setAttribute("opacity",ez(cS*2).toFixed(2));ov.style.visibility=cS>0?"visible":"hidden";els.forEach((e,j)=>e.style.opacity=ez(cS*1.7-j/els.length*.7).toFixed(2));if(cS<=0&&open>=0){open=-1;card.classList.remove("on");card.innerHTML=""}};
   const undo=()=>{if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
    ru.style.display="";exR.style.display="";if(exG)exG.style.display="";exPieces.forEach(e=>e.style.display="");bvT.style.display=""};
   return{T:0,raf:0,TT,draw,undo,vert:VERT,w:Wpx,layout,fit,flat:rf}},
  usRun=dir=>{if(dir>0&&!us)us=usBuild();const u=us;if(!u)return;cancelAnimationFrame(u.raf);
   if(dir<0){extra.list.classList.remove("on");extra.list.innerHTML=""}
-  const fin=()=>{extra.open.disabled=false;if(dir<0){usReset();frame(END);set(true)}else{u.fit();extra.open.textContent="Spool back";cap.innerHTML=CAPF(u.flat?"<span>Your Reelview, unspooled · play it, or tap a scene</span>":"<span>Your Reelview, unspooled · tap a View to see it, or overdub it</span>");if(u.flat){const f=u.flat;f.opened();setTimeout(()=>{if(us===u)f.fitScreen()},120)}}};
+  const fin=()=>{extra.open.disabled=false;if(dir<0){usReset();frame(END);set(true)}else{{const H=window.__wind&&window.__wind[k];if(H)H.unDone=1}u.fit();extra.open.textContent="Spool back";cap.innerHTML=CAPF(u.flat?"<span>Your Reelview, unspooled · play it, or tap a scene</span>":"<span>Your Reelview, unspooled · tap a View to see it, or overdub it</span>");if(u.flat){const f=u.flat;f.opened();setTimeout(()=>{if(us===u)f.fitScreen()},120)}}};
   if(matchMedia("(prefers-reduced-motion:reduce)").matches){u.T=dir>0?u.TT:0;if(dir>0)u.draw(u.T);fin();return}
-  if(dir<0&&u.flat&&u.T>=u.TT&&!u.pre){u.pre=1;extra.open.disabled=true;u.flat.toWhole(()=>{if(us===u)usRun(-1)});return}
-  extra.open.disabled=true;let last=performance.now();const tick=n=>{u.T=Math.max(0,Math.min(u.TT,u.T+dir*(n-last)));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
+  if(dir<0&&u.flat&&u.T>=u.TT&&!u.pre){u.pre=1;extra.open.disabled=true;u.flat.toWhole(()=>{if(us===u)usRun(-1)},true);return}
+  const H=window.__wind&&window.__wind[k],rate=dir<0?Math.max(1,u.TT/520):H&&H.unDone?Math.max(1,u.TT/700):1;if(dir>0&&H)H.unNow=1;
+  extra.open.disabled=true;let last=performance.now();const tick=n=>{u.T=Math.max(0,Math.min(u.TT,u.T+dir*(n-last)*rate));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
  // a turned phone or a resized window lays the tape out again for the new width
  let usW=0,usIW=innerWidth;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;if(us.flat&&(innerWidth===usIW||us.flat.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;usIW=innerWidth;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
  fade.forEach(e=>e.style.pointerEvents="none");fl.forEach(e=>e.style.pointerEvents="none");vw.forEach(e=>{if(e.dataset.k!=="s")return;e.addEventListener("click",()=>{if(!wound)return;const u=uq.find(x=>x.dataset.i===e.dataset.i),showQ=e.getAttribute("opacity")!=="0";e.setAttribute("opacity",showQ?"0":"1");u.setAttribute("opacity",showQ?"1":"0")})});
@@ -499,7 +500,7 @@ window.SCReel={mount(o){
  /* Unspool and Spool back show the same in-progress state as Wind up: the two reels, the fill, the word for what is happening */
  const opBusy=(label,ms,back,after)=>{op.innerHTML=LD()+`<span class="wnd-l">${label}</span>`;op.classList.add("wnd-busy");op.classList.toggle("wnd-rev",!!back);op.classList.toggle("drain",!!back);op.style.setProperty("--wd",ms+"ms");op.setAttribute("aria-busy","true");
   return ()=>{op.classList.remove("wnd-busy","wnd-rev","drain");op.removeAttribute("aria-busy");if(op.querySelector(".wnd-l"))op.textContent=after}};
- const lift=()=>new Promise(res=>{if(RM()||!box.classList.contains("on"))return res();box.classList.remove("rv-drop");box.classList.add("rv-lift");setTimeout(res,640)});
+ const lift=ms=>new Promise(res=>{if(RM()||!box.classList.contains("on"))return res();box.classList.remove("rv-drop");box.style.animationDuration=ms?ms+"ms":"";box.classList.add("rv-lift");setTimeout(()=>{box.style.animationDuration="";res()},ms||640)});
  const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
  const place=()=>{const r=host.getBoundingClientRect(),s=stage.getBoundingClientRect();
   box.style.left=(r.left-s.left)+"px";box.style.top=(r.top-s.top)+"px";box.style.width=r.width+"px"};
@@ -518,7 +519,7 @@ window.SCReel={mount(o){
   box.style.left=pad+"px";box.style.top=((k?k.offsetTop:0)+h+gap)+"px";box.style.width=(stage.clientWidth-2*pad)+"px"};
  const toBelow=()=>{const k=c3();stageH0=stage.offsetHeight;const h=k?k.offsetHeight:stageH0,gap=parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;
   /* phones (his ask): the cassette turns upright, reels one over the other, and the tape runs on down the page from it */
-  let hv=h;if(k&&PH()&&!document.documentElement.classList.contains("embed")){const flat=!!window.ReelFlat,w=k.offsetWidth,sc=flat?.56:Math.min(1,(innerWidth*.62)/h);hv=Math.round((flat?h:w)*sc);
+  let hv=h;if(k&&PH()&&!document.documentElement.classList.contains("embed")){const flat=!!window.ReelFlat,w=k.offsetWidth,sc=flat?.5:Math.min(1,(innerWidth*.62)/h);hv=Math.round((flat?h:w)*sc);
    k.style.transition=RM()?"none":"transform .8s cubic-bezier(.2,.7,.2,1)";k.style.transformOrigin="50% 50%";k.style.transform="translateY("+((hv-h)/2).toFixed(1)+"px) "+(flat?"":"rotate(90deg) ")+"scale("+sc.toFixed(3)+")";stage.classList.add("rv-up");
    try{if(c&&c.setInteractive)c.setInteractive(false)}catch(e){}}
   if(k){k.style.height=h+"px";k.style.bottom="auto"}stage.style.setProperty("--c3h",hv+"px");
@@ -526,28 +527,37 @@ window.SCReel={mount(o){
   /* the Reel leaves the cassette: it starts small at the window and drops to its place below before it opens out */
   if(!RM()){box.style.setProperty("--rvdy",Math.round(hv*.5+gap)+"px");box.classList.remove("rv-drop");void box.offsetWidth;box.classList.add("rv-drop")}
   box.appendChild(svg);box.classList.add("on");stage.classList.add("rv-out","rv-keep","rv-below");
-  if(!ghost&&window.ReelMini){ghost=document.createElement("div");ghost.className="rvw-ghost";ghost.setAttribute("aria-hidden","true");ghost.innerHTML=ReelMini.svg({film:(window.SCREEL_DATA&&SCREEL_DATA.id)||"filmx",frame:"full",focus:"both",theme:"dark",px:520});host.appendChild(ghost)}
+  /* the flat Reel is the tape itself, out of the shell: the window shows two bare hubs and no tape (his word: "shouldn't the cassette have no reels after the unspool"). The older layouts keep a faint picture of the wound Reel. */
+  if(!ghost&&window.ReelFlat){ghost=document.createElement("div");ghost.className="rvw-ghost bare";ghost.setAttribute("aria-hidden","true");const hub=x=>{let t="";for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);t+=`<path d="M${(x+20*c).toFixed(1)} ${(250+20*n).toFixed(1)}L${(x+30*c).toFixed(1)} ${(250+30*n).toFixed(1)}"/>`}return `<circle cx="${x}" cy="250" r="46"/><circle cx="${x}" cy="250" r="15"/>${t}`};
+   ghost.innerHTML=`<svg viewBox="0 0 1060 500" fill="none" stroke="var(--rv-u,#FFB08E)" stroke-width="3" stroke-linecap="round">${hub(250)}${hub(810)}</svg>`;host.appendChild(ghost)}
+  if(!ghost&&window.ReelMini&&!window.ReelFlat){ghost=document.createElement("div");ghost.className="rvw-ghost";ghost.setAttribute("aria-hidden","true");ghost.innerHTML=ReelMini.svg({film:(window.SCREEL_DATA&&SCREEL_DATA.id)||"filmx",frame:"full",focus:"both",theme:"dark",px:520});host.appendChild(ghost)}
   requestAnimationFrame(fit)};
  box.addEventListener("animationend",e=>{if(e.target===box)box.classList.remove("rv-drop")});
  const unBelow=()=>{box.classList.remove("rv-drop","rv-lift");const k=c3();if(k){k.style.height="";k.style.bottom="";if(stage.classList.contains("rv-up")){k.style.transform="";setTimeout(()=>{k.style.transition="";k.style.transformOrigin=""},850);try{if(c&&c.setInteractive)c.setInteractive(state==="rest")}catch(e){}}}stage.classList.remove("rv-up");stage.style.removeProperty("--c3h");stage.classList.remove("rv-keep","rv-below");if(ghost){ghost.remove();ghost=null}};
  const usDone=()=>new Promise(res=>{const wait=()=>{const v=W_.us&&W_.us();if(!v||!(v.T>0))return res();requestAnimationFrame(wait)};requestAnimationFrame(wait)});
  /* runs before the engine's own handler on the button (capture on the chapter), so the Reel is already in its new place when the engine lays it out */
  ch.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#open2")||op.disabled||state!=="out"||(btn.classList.contains("wnd-busy")&&!btn.classList.contains("wnd-rev")))return;
-  if(!box.classList.contains("on")){setTimeout(()=>{if(!op.disabled)return;const done=opBusy("Unspooling",((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back");const w=()=>{op.disabled?requestAnimationFrame(w):done()};w()},0);
+  if(!box.classList.contains("on")){const qk=!!W_.unDone;setTimeout(()=>{if(!op.disabled)return;const done=opBusy("Unspooling",qk?700:((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back");const w=()=>{op.disabled?requestAnimationFrame(w):done()};w()},0);
    toBelow();zoom(false);if(!PH()||document.documentElement.classList.contains("embed"))setTimeout(()=>{const r=box.getBoundingClientRect();if(r.top>innerHeight*.45)scrollBy({top:r.top-innerHeight*.38,behavior:RM()?"auto":"smooth"})},700)}
-  else{let done=null;setTimeout(()=>{done=opBusy("Spooling back",((W_.us&&W_.us()&&W_.us().TT)||2400),true,"Unspool");op.disabled=true},0);
-   setTimeout(()=>usDone().then(()=>{op.disabled=true;return lift()}).then(()=>{if(state==="out"&&box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true)}op.disabled=false;if(done)done()}),60)}},true);
+  else{let done=null;setTimeout(()=>{done=opBusy("Spooling back",760,true,"Unspool");op.disabled=true},0);
+   setTimeout(()=>usDone().then(()=>{op.disabled=true;return lift(220)}).then(()=>{if(state==="out"&&box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true,420)}op.disabled=false;if(done)done()}),60)}},true);
+ /* unspooled, a tap on the cassette or a swipe down the page spools the Reel back at once (his ask) */
+ const quickBack=()=>{if(state==="out"&&unsp()&&!op.disabled&&!op.classList.contains("wnd-busy"))op.click()};
+ stage.addEventListener("click",e=>{if(stage.classList.contains("rv-below")&&e.target.closest&&e.target.closest("#c3d"))quickBack()});
+ {let t0=null;const skip="#rf-stage,#rf-vert,.rf .keys,.rf .segs,input,textarea,#wire,.rvx-acts,.sc-bar,.st-top";
+  addEventListener("touchstart",e=>{t0=null;if(e.touches.length!==1||!document.documentElement.classList.contains("rf-open")||(e.target.closest&&e.target.closest(skip)))return;t0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+  addEventListener("touchend",e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1];t0=null;if(dy>56&&dy>Math.abs(dx)*1.5)quickBack()},{passive:true})}
  const spoolBack=()=>new Promise(res=>{let asked=false;const wait=()=>{const v=W_.us&&W_.us();if(!v||!(v.T>0))return res();if(!asked&&!op.disabled){asked=true;op.click()}requestAnimationFrame(wait)};wait()});
- const rewind=()=>{if(state!=="out")return;state="rewinding";btn.disabled=true;busy("Rewinding",2600,true);
+ const rewind=()=>{if(state!=="out")return;state="rewinding";btn.disabled=true;const RD=W_.rwDone?520:2600;W_.rwDone=1;busy("Rewinding",RD,true);
   spoolBack().then(()=>new Promise(res=>{op.disabled=true;if(W_.hb&&W_.hb.stop)W_.hb.stop();if(RM()){W_.to(0);return res()}
-   btn.classList.add("drain");op.classList.remove("wnd-out");op.classList.add("wnd-in");const T0=W_.END,D=2600,st=performance.now(),tick=n=>{const u=Math.min(1,(n-st)/D);W_.to(T0*(1-ease(u)));u<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)}))
+   btn.classList.add("drain");op.classList.remove("wnd-out");op.classList.add("wnd-in");const T0=W_.END,D=RD,st=performance.now(),tick=n=>{const u=Math.min(1,(n-st)/D);W_.to(T0*(1-ease(u)));u<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)}))
   .then(()=>{op.disabled=false;W_.stop();toSlot();state="closing";return zoom(false)})
   .then(()=>{state="rest";try{if(c&&c.setInteractive)c.setInteractive(true)}catch(x){}if(c&&c.refreshBack)c.refreshBack()})};
  btn.onclick=e=>{
   if(state==="rest"){if(!active){ch.dispatchEvent(new CustomEvent("screel:open",{bubbles:true}));return}state="opening";
    // the shell lifts while the reels start to turn (they barely move in the first second), then the Reel leaves the shell
-   stage.classList.add("rv-in");try{if(c&&c.setInteractive)c.setInteractive(false)}catch(x){}zoom(true).then(()=>{if(state==="opening")state="out"});
-   engineClick.call(btn,e);if(btn.disabled){busy("Winding up",Math.round(W_.END));if(W_.END>=6000)fast.style.display=""}return}
+   const qk=!!W_.done;stage.classList.add("rv-in");try{if(c&&c.setInteractive)c.setInteractive(false)}catch(x){}zoom(true,qk?450:null).then(()=>{if(state==="opening")state="out"});
+   engineClick.call(btn,e);if(btn.disabled){busy("Winding up",Math.round(W_.END/(qk?12:1)));if(W_.END>=6000&&!qk)fast.style.display=""}return}
   if(state==="out"&&!btn.disabled&&!unsp())rewind()};
  const reset=()=>{// leaving the R chapter: the Reel goes home at once and the shell closes without a show
   if(state==="rest")return;
