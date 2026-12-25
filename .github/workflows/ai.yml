@@ -53,6 +53,7 @@ jobs:
           python test_fence.py
           python test_faults.py
           python test_grounding.py
+          python test_headline.py
       - name: Regression script runs (stand-in model, no cost)
         env:
           SCENAPSE_AI_FAKE: "1"

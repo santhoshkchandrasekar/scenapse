@@ -11,7 +11,7 @@ const SEEN=JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,r
 const SIZES=[[320,568],[344,882],[360,640],[384,832],[412,915],[480,1040]];
 // [page, address, [what, the heading's box, the part under it, the gap]]
 const PAGES=[
- ['Room','room.html',[['the label and the cassettes','.ap-nxl','.ap-shelf',8],['Rack and its first row','.rhead','.rhead ~ *',8],['Your things and its tiles','#you .ap-yhd','#you .ap-yhd ~ *',8]]],
+ ['Room','room.html',[['the label and the cassettes','.ap-nxl','.ap-shelf',8],['Rack and its first row','.rhead','.rhead ~ *',8]]],
  ['House','house.html',[['Splices and its card','#splices .sc-wrap > h1.sc-h','#splices .sc-wrap > h1.sc-h ~ *',2],["World's View and its cards",'#h-wv-t','#h-wvl',8]]],
  ['Booth','house.html#booth',[['CritAIque and the ask bar','#booth .b-top','#b-form',2],['Saved and its cards','#ap-saved h2.sc-h','#ap-saved h2.sc-h ~ *',8]]]];
 (async()=>{const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));

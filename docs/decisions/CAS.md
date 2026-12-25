@@ -107,6 +107,16 @@ His ask: "is there a way where you can zoom into the cassette in the A and B sid
 - Rejected: one zoom key only (less free than a pinch); leaving it to Wind up.
 - `OPEN` Not tried on a real phone. Safari on a Mac sends its own pinch events, which are not read yet: the keys and the double click work there.
 
+### CAS-25 · The Watch card is one arrangement `TAKEN` · 2026-12-24 · Santhosh
+His words on the old card: "chaotic and hard to read, with no proper alignment, no order"; "lets not full spell the names, phones and watch, and make sure the time and duration sit in 2 seperate lines without breaking". On phones the poster stands whole in the left column, with When, Where and With beside it and Recorded by on one line under them (`web/cassette.html`). Every cassette wears this one arrangement.
+- Viewers are letters, never names; past five, four letters and a count. Gadgets are icons with no words.
+- One i, beside With, says what kind of Watch it is. A Splice wears the Splice icon before With.
+- Sample sits under the card, outside it, on the sample only.
+- A real Watch says what recorded it, read from its cassette: the phone, a watch, earbuds, and the laptop when the extension kept the film's clock (`web/shared/live.js`). A Watch still open has no such line yet.
+- Rejected, each in his words: a column of names beside a column of values with a small poster ("make the poster bigger", "so much empty space on the right"); two i's; the kind line with Sample inside the card ("I dont like"); the fixed Unspoken line under the sample's card ("idk what the Unspoken here is meant to do"); a second arrangement for cassettes with fewer facts ("why is the alignment differing").
+- A poster is never cropped to fill its column: cropping cut film titles.
+- `OPEN` Recorded by on a real Watch was checked against a local server with stand-in recordings, not on a real phone.
+
 ## Live Watch and Introspect screens
 
 ### CAS-17 · The live Watch window is an empty cassette `TAKEN` · 2026-12-05 17:15 · Santhosh

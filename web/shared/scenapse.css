@@ -295,3 +295,7 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 :root.lights{--world:#755C58}
 :root.lights .pl,:root.lights .sc-tag,:root.lights .sc-seg button i,:root.lights #racksec .insight .ap-cap,:root.lights.ap #you .prow .pl,:root.lights.ap .sc-h small,:root.lights.ap .sc-h .sc-tag{opacity:1!important}
 :root.lights #booth .b-ln.dim{opacity:.5}
+/* Pair: the state of an optional gadget that is missing is a quiet key (APP-43) */
+.sc-row em.sc-pair{height:40px;padding:0 16px;border-radius:20px;background:rgba(243,227,224,.16);color:#F3E3E0;font:600 14px/40px var(--body);letter-spacing:0;text-transform:none;cursor:pointer;opacity:1!important}
+:root.lights .sc-row em.sc-pair{background:rgba(122,20,34,.09);color:#2A0A10}
+.sc-row em.sc-pair:focus-visible{outline:2px solid currentColor;outline-offset:2px}

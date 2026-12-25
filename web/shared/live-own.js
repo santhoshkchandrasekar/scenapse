@@ -2,8 +2,8 @@
    On only when shared/live.js says this tab is signed in (ScenapseLive.signed). It reads the viewer from live.js
    (ScenapseLive.me(), refreshed after every server read: window event "scenapse-live-me") and paints:
      - the bar: the viewer's initial (or photo) and ViewerName;
-     - Room: the welcome line, Your things (gadgets from the devices that checked in, taste and services from
-       sign-up, saved back to the server when changed), and the Rack's one sample cassette marked Sample;
+     - Room: the welcome line and the Rack's one sample cassette marked Sample (gadgets are Ready to WIRE's to
+       show, taste and services are Profile's: Your things left the Room, APP-43);
      - House and Booth: the samples stay, each marked Sample, until the viewer's own fills that place (a real
        Splice; a real Watch for the CritAIque box, which shared/live-booth.js then takes over).
    Since Dec 22 the samples step aside until asked for: shared/clean.js hides each one behind its own empty object
@@ -28,7 +28,7 @@ function addr() { var s = (L.server && L.server()) || location.origin || "https:
 
 var css = D.createElement("style"); css.id = "lo-css";
 css.textContent = [
- "html.lo-signed .pline,html.lo-signed #you#you .pline.pline,html.lo-signed #rackh .sc-tag{display:none!important}",
+ "html.lo-signed #rackh .sc-tag{display:none!important}",
  "html.rk-none #rslot#rslot#rslot,html.rk-none #deckcol#deckcol#deckcol,html.rk-none #racksec#racksec#racksec .insight.insight.insight{display:none!important}",
  "html.rk-none #racksec .rackrow{display:block}",
  /* the one sample cassette: the CritAIque line over the Rack speaks of the whole sample Rack, so it waits for the viewer's own */
@@ -70,9 +70,7 @@ css.textContent = [
  ".rk-empty{width:100%}",
  ".lo-toast{position:fixed;left:50%;bottom:calc(var(--sai-bottom,env(safe-area-inset-bottom,0px)) + 96px);z-index:70;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;font:500 14px/1.4 var(--f-body,var(--body,inherit));box-shadow:0 0 0 1px var(--lo-float-ring,rgba(243,227,224,.2)),0 12px 32px rgba(0,0,0,.45)}",
  ":root.lights .lo-toast{background:#FBF2EE;color:#2A0E14;box-shadow:0 12px 32px rgba(90,15,26,.18)}",
- ".sc-me.lo-ph{background-size:cover;background-position:center;color:transparent}",
- /* phones: the gadget tiles say Add for the phone and the extension (they are added, not paired) */
- "html.ap #you#you #c-gad .chp.lo-add[aria-pressed=\"false\"] .dot::after{content:\"Add\"}"
+ ".sc-me.lo-ph{background-size:cover;background-position:center;color:transparent}"
 ].join("\n");
 D.head.appendChild(css);
 
@@ -114,86 +112,6 @@ function rackEmpty(e) {
  rackEl.textContent = "";
  rackEl.appendChild(ready ? card("rack", "Your Rack is empty", "Every film you WIRE lands here as a cassette.") : card("rack", "Getting your Rack", ""));
 }
-var GAD = [["Phone", "phone", "phone"], ["Smartwatch", "watch", "watch"], ["Earbuds", "buds", "earbuds"], ["Extension", "ext", "ext"]];
-var ICONS = null;
-function gadgets(m) {
- var g = $("c-gad"); if (!g || !m) return;
- if (!ICONS) {
-  ICONS = {};
-  [].forEach.call(g.querySelectorAll(".chp"), function (b) { var t = b.textContent, s = b.querySelector("svg"); if (!s) return;
-   if (/Phone/.test(t)) ICONS.phone = s.outerHTML; else if (/watch/i.test(t)) ICONS.watch = s.outerHTML; else if (/buds/i.test(t)) ICONS.buds = s.outerHTML; else if (/Extension/.test(t)) ICONS.ext = s.outerHTML; });
- }
- var d = m.devices || {};
- g.textContent = "";
- GAD.forEach(function (r) {
-  var x = d[r[2]] || {}, on = x.state === "ready", lab = on && x.label ? x.label : "", b = D.createElement("button");
-  b.type = "button"; b.className = "sc-chip chp" + (r[1] === "ext" || r[1] === "phone" ? " lo-add" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
-  b.innerHTML = (ICONS[r[1]] || "") + "<span>" + r[0] + "</span>" + (lab ? '<span class="dv">' + esc(lab) + "</span>" : "") +
-   (on ? "" : '<span class="st">' + (r[1] === "ext" || r[1] === "phone" ? "Add" : "Pair") + "</span>") + '<span class="dot" aria-hidden="true"></span>';
-  b.setAttribute("aria-label", r[0] + (lab ? " on " + lab : "") + (on ? ", connected" : ", not connected yet"));
-  b.addEventListener("click", function () { if (!on) gadget(r[1], b); });
-  g.appendChild(b);
- });
-}
-function gadget(k, b) {
- if (k === "ext") {
-  if (HAND) { var st = b.querySelector(".st"); sendLaptop(null, function (t) { toast(t); }, st); return; }
-  W.open(((L.server && L.server()) || location.origin) + "/get/extension", "_blank", "noopener");
-  return;
- }
- if (k === "phone") { if (W.ScenapseApp) return; location.href = "index.html#setup"; return; }
- toast(k === "watch" ? "Your smartwatch pairs through the Scenapse phone app." : "Your earbuds pair through the Scenapse phone app.");
-}
-
-/* taste and services: the sign-up chips, editable here, saved to the account */
-var saveT = 0;
-function save(m) {
- clearTimeout(saveT);
- saveT = setTimeout(function () {
-  var t = m.taste || {};
-  L.api("/api/me/taste", { json: { genres: t.genres || [], where: t.where || [], directors: t.directors || [], actors: t.actors || [], gadgets: t.gadgets || [] } })
-   .then(function () {}, function () { toast("That didn't save. Check your connection and try again."); });
- }, 500);
-}
-function uniq(a) { var s = {}, o = []; (a || []).forEach(function (x) { var k = String(x).trim(); if (k && !s[k.toLowerCase()]) { s[k.toLowerCase()] = 1; o.push(k); } }); return o; }
-function addKey(host, label, onAdd) {
- var add = D.createElement("button"); add.type = "button"; add.className = "sc-chip chp add"; add.textContent = "+ " + label;
- add.addEventListener("click", function () {
-  var inp = D.createElement("input"); inp.className = "chp-in"; inp.type = "text"; inp.maxLength = 40; inp.placeholder = label; inp.setAttribute("aria-label", label);
-  host.replaceChild(inp, add); inp.focus(); var done = false;
-  var fin = function (ok) { if (done) return; done = true; var v = inp.value.trim(); host.replaceChild(add, inp); if (ok && v) onAdd(v); add.focus(); };
-  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); fin(true); } else if (e.key === "Escape") fin(false); });
-  inp.addEventListener("blur", function () { fin(true); });
- });
- return add;
-}
-function taste(m) {
- var h = $("c-taste"); if (!h || !m) return;
- var t = m.taste = m.taste || {};
- h.textContent = "";
- [["genres"], ["directors"], ["actors"]].forEach(function (k) {
-  uniq(t[k[0]]).forEach(function (v) {
-   var s = D.createElement("span"); s.className = "sc-chip chp tg";
-   s.innerHTML = "<span>" + esc(v) + '</span><button type="button" aria-label="Remove ' + esc(v) + '">&times;</button>';
-   s.querySelector("button").addEventListener("click", function () { t[k[0]] = (t[k[0]] || []).filter(function (x) { return x !== v; }); taste(m); save(m); });
-   h.appendChild(s);
-  });
- });
- h.appendChild(addKey(h, "Add", function (v) { t.genres = uniq((t.genres || []).concat([v])); taste(m); save(m); }));
-}
-function where(m) {
- var h = $("c-where"); if (!h || !m) return;
- var t = m.taste = m.taste || {}, on = uniq(t.where), all = uniq(on.concat(h.__lo || []));
- h.__lo = all;
- h.textContent = "";
- all.forEach(function (v) {
-  var b = D.createElement("button"), is = on.indexOf(v) >= 0; b.type = "button"; b.className = "sc-chip chp" + (is ? " on" : ""); b.setAttribute("aria-pressed", is ? "true" : "false"); b.textContent = v;
-  b.addEventListener("click", function () { var now = b.getAttribute("aria-pressed") !== "true"; t.where = now ? uniq((t.where || []).concat([v])) : (t.where || []).filter(function (x) { return x !== v; }); where(m); save(m); });
-  h.appendChild(b);
- });
- h.appendChild(addKey(h, "Add", function (v) { t.where = uniq((t.where || []).concat([v])); where(m); save(m); }));
-}
-
 /* the Rack's one sample cassette (shared/live.js keeps The Conjuring until the viewer's own first cassette) */
 function rackSample() {
  var on = !!D.querySelector('#rack .spine[data-id="filmx"]'), r = $("rack"), sl = $("lo-slot"), m = me();
@@ -267,7 +185,7 @@ function house() {
 function paint() {
  var m = me();
  bar(m);
- if (PAGE === "room") { welcome(m); gadgets(m); taste(m); where(m); rackEmpty(); rackSample(); }
+ if (PAGE === "room") { welcome(m); rackEmpty(); rackSample(); }
  if (PAGE === "house") house();
 }
 function go() { paint(); W.addEventListener("load", paint); setTimeout(paint, 1200); }
@@ -275,7 +193,6 @@ try { bar(me()); } catch (e) {}   /* the bar is already drawn (appbar.js runs fi
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
 W.addEventListener("scenapse-live-me", paint);
 /* the Ready to WIRE strip reads the devices again while one is missing (shared/live-setup.js): the gadget tiles follow */
-W.addEventListener("scenapse-live-devices", function () { var m = me(); if (m && PAGE === "room") gadgets(m); });
 
 W.ScenapseOwn = { rackEmpty: rackEmpty, sendLaptop: sendLaptop, me: me, paint: paint };
 })(window);
