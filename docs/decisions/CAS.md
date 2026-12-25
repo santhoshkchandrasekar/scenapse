@@ -100,6 +100,13 @@ A poster for the Watch: "Your Retrospect of", giant title, the Reel as key art, 
 ### CAS-16 · Sharing `TAKEN` · 2026-12-05 and 12-06 · Santhosh
 A share key on the Rack deck and on the opened cassette shares a picture of the REelVIEW: Wound (default: two reels at rest, no words) or Unwound (flat strip with up to 3 Views). No Splice names on a shared picture; AI guesses never appear on a shared Reel. Sharing never breaks or moves anything on screen. The mark reads REelVIEW everywhere (RE and VIEW strong, "el" light); the label says "Your REelVIEW".
 
+### CAS-22 · Zoom on the cassette `TAKEN` · 2026-12-24 · Santhosh
+His ask: "is there a way where you can zoom into the cassette in the A and B side? in phones and desktop?" His pick on the card: "Pinch and double tap". The cassette at rest can be looked at closely, up to 3x. Phones, full screen: two fingers pinch and move it, a double tap goes in and out, one finger still turns it. Laptops: a trackpad pinch (or Ctrl and the wheel) toward the pointer, a double click, and three small keys level with W I R E; zoomed, a scroll moves it. While it moves the picture is stretched; at rest the engine draws it again at the new size, so the words stay sharp (`web/cassette.html`, initZoom).
+- A tap or click on the Reel in the window still winds it, so the double tap and double click work on the rest of the cassette. A pinch works everywhere.
+- A letter, Wind up, full screen in or out, or a new window size goes back to the whole cassette. The wound Reel is not zoomed here; the unspooled Reel keeps its own zoom.
+- Rejected: one zoom key only (less free than a pinch); leaving it to Wind up.
+- `OPEN` Not tried on a real phone. Safari on a Mac sends its own pinch events, which are not read yet: the keys and the double click work there.
+
 ## Live Watch and Introspect screens
 
 ### CAS-17 · The live Watch window is an empty cassette `TAKEN` · 2026-12-05 17:15 · Santhosh

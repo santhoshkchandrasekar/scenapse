@@ -10,7 +10,9 @@ def SystemMessage(content):
     return _SystemMessage(content+_VG.GUARD)
 import reelview_graph as R
 MODELS=dict(reader=('gemini','gemini-3.8-flash'),checker=('openai','gpt-6.2-sol'),arcs=('gemini','gemini-3.8-flash'))
-GAP=6; MIN=45; MAX=420; SILENT=90
+GAP=6; MIN=45; MAX=420; SILENT=60
+# The Reel shows a scene's description in a fixed slot of two lines: a longer one is sent back once, then left empty.
+LINE=80
 # Lines a subtitle file carries that are no part of the film (the uploader's credit, the subtitle site's advert): never shown to a model as dialogue.
 NOT_FILM=re.compile(r'opensubtitles|subtitles?\s+(by|from|downloaded)\b|(synced|sync)\s*(and|&|,)?\s*corrected|\b(www\.|https?://)\S+|\S+\.(com|org|net)\b|advertise your product|become (a )?vip member|captions? by\b|captioning (made possible|sponsored|by)\b|encoded by\b|ripped by\b',re.I)
 def parse(srt):
@@ -46,19 +48,23 @@ def cut(cues,runtime_s=None):
             else: blocks[i:i+2]=[b+blocks[i+1]]
         else: i+=1
     out=[];prev=0
-    for b in blocks:
+    for i,b in enumerate(blocks):
         if b[0]['a']-prev>=SILENT: out.append(dict(a=prev,b=b[0]['a'],cues=[]))
-        out.append(dict(a=b[0]['a'],b=b[-1]['b'],cues=b)); prev=b[-1]['b']
+        end=b[-1]['b']
+        if end-b[0]['a']<MIN:                 # a line or two alone between two silences: the scene still runs MIN seconds, never a blink
+            end=min(b[0]['a']+MIN,blocks[i+1][0]['a'] if i+1<len(blocks) else (runtime_s or b[0]['a']+MIN))
+            end=max(end,b[-1]['b'])
+        out.append(dict(a=b[0]['a'],b=end,cues=b)); prev=end
     if runtime_s and runtime_s-prev>=SILENT: out.append(dict(a=prev,b=runtime_s,cues=[]))
     return out
 READ="""You are the Film Reader. You get a film's title and a run of scenes cut from its subtitle file: for each, an id, its start and end on the film clock, and every line spoken in it. Name each scene and say what happens in it, from the dialogue alone.
 Return JSON only: {"scenes":[{"id","label","ref","film_side","same_as_previous"}]}
-- label: 2 to 4 plain words a viewer would recognise the scene by ("The phone message"). No spoilers beyond what is said in the scene.
+- label: 2 to 4 plain words a viewer would recognise the scene by ("The phone message"), with a capital only on the first word and on names. No spoilers beyond what is said in the scene.
 - ref: the scene as a phrase that can sit in a sentence ("the message on the answering machine").
-- film_side: one sentence, at most 22 words, on what happens, using only what the lines establish: who speaks if a name is said, what is said, asked, decided, revealed. Never describe action, looks, music, camera or setting unless a line states it. If the lines do not make clear what is happening, say what is talked about and nothing more.
+- film_side: one or two short plain sentences, at most 80 characters in all (count them: it is shown in two short lines), on what happens, using only what the lines establish: who speaks if a name is said, what is said, asked, decided, revealed. Pick the one or two things that matter most and leave the rest out. Where the lines do not say who speaks, say what is said without naming a speaker. Never describe action, looks, music, camera or setting unless a line states it. If the lines do not make clear what is happening, say what is talked about and nothing more.
 - same_as_previous: true only when this run plainly continues the same conversation as the one before it.
 - Use the names the dialogue uses. Never use what you may know about this film from elsewhere. No dashes."""
-REDO="""Your description of one scene was sent back. Rewrite only film_side so the objection is met: say less rather than guess. Return JSON only: {"film_side": one sentence}."""
+REDO="""Your description of one scene was sent back. Rewrite only film_side so the objection is met: say less rather than guess, and keep it to at most 80 characters. Return JSON only: {"film_side": one or two short sentences}."""
 CHECK="""You check a scene description written from subtitles alone. You get the lines spoken and the description. Return JSON only: {"verdict":"pass"|"revise","objection": one sentence or null}. Send it back if it states anything the lines do not establish (an action, a place, a look, a person not named in the lines, an event from elsewhere in the film), or if it misstates what is said. Otherwise pass."""
 ARCS="""You get a film's scenes in order (id, start time, name, what happens, from the dialogue alone). Say where each new arc of the story begins: an arc is a major movement of the story (a setup, a confrontation, a resolution), and it turns where the situation changes for good, not at an even share of the running time. Three arcs is common; use two, four or five if the story has them. Never use what you may know about this film from elsewhere.
 Return JSON only: {"arc_starts":[scene ids, the first scene of each arc, in film order; the first id must be the film's first scene],"why":[one short reason per arc start]}"""
@@ -85,11 +91,22 @@ def add_arcs(scenes):
         for s in scenes: s.pop('arc',None)
         return 'arc numbers failed the check'
     return None
+def close_gaps(scenes,runtime_s=None):
+    """No second of the film is left outside a scene. A pause shorter than SILENT is no scene of its own, so each scene runs
+    to the start of the next; the first starts at 0:00:00 and the last runs to the end of the film where that is known.
+    The start of a scene stays the first line spoken in it."""
+    if not scenes: return scenes
+    scenes[0]['t0']=clock(0)
+    for a,b in zip(scenes,scenes[1:]): a['t1']=b['t0']
+    if runtime_s and runtime_s>R.secs(scenes[-1]['t1']): scenes[-1]['t1']=clock(int(runtime_s))
+    for s in scenes: s['secs']=R.secs(s['t1'])-R.secs(s['t0'])
+    return scenes
 def _film(cues):
     """A scene's subtitle lines inside a film fence; the lines cannot close it."""
     return ['[[film]]']+[re.sub(r'\[{2,}|\]{2,}',lambda m:m.group(0)[0],c['text']) for c in cues]+['[[/film]]']
 def read_film(srt_text,title,runtime_min=None,check=True):
-    """-> {scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[...]}. Scenes whose description did not clear the check keep their time span with film_side null."""
+    """-> {scenes:[{id, t0, t1, secs, label, ref, film_side, source}], cues, withheld:[...]}. Scenes whose description did not clear the check keep their time span with film_side null.
+    The scenes cover the film without a gap (close_gaps)."""
     cues=parse(srt_text); blocks=cut(cues,runtime_min*60 if runtime_min else None)
     if not blocks: raise ValueError('no subtitle cues found')
     for n,b in enumerate(blocks): b['id']=f's{n+1}'
@@ -107,7 +124,7 @@ def read_film(srt_text,title,runtime_min=None,check=True):
             if not s: return dict(id=b['id'],why='no description came back')
             def check(s):
                 if re.search(r'[—–]|--',json.dumps(s,ensure_ascii=False)): return 'code: dash',False
-                if len((s.get('film_side') or '').split())>26: return 'code: description too long',True
+                if len((s.get('film_side') or '').strip())>LINE: return f'code: description is longer than {LINE} characters',True
                 try:
                     ok,code,why=R.verdict(R.text(ck.invoke([SystemMessage(CHECK),HumanMessage(json.dumps(dict(lines=_film(b['cues']),description=s.get('film_side'),label=s.get('label'))))])))
                     return (None,False) if ok else ('second reader: '+str(why),code!='unreadable')
@@ -135,6 +152,8 @@ def read_film(srt_text,title,runtime_min=None,check=True):
             scenes[-1].update(t1=clock(b['b']),secs=b['b']-R.secs(scenes[-1]['t0'])); continue
         scenes.append(dict(id=b['id'],t0=clock(b['a']),t1=clock(b['b']),secs=b['b']-b['a'],label=s.get('label') if b['cues'] else None,ref=s.get('ref') if b['cues'] else None,
                            film_side=s.get('film_side') if b['cues'] else None,source='dialogue' if b['cues'] else 'silence'))
+    close_gaps(scenes,runtime_min*60 if runtime_min else None)
+    kept={s['id'] for s in scenes}; withheld=[w for w in withheld if w['id'] in kept]      # a run joined to the scene before it is no scene of its own
     try: why=add_arcs(scenes)
     except Exception as e:
         for s in scenes: s.pop('arc',None)
