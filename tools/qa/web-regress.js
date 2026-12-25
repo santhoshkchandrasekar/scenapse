@@ -26,7 +26,7 @@ const tests={
  async rackOpen(){const {execFileSync}=require('child_process');const runs=[];
    for(let k=0;k<5;k++){const ctx=await phone(390,844,()=>{if(/cassette\.html/.test(location.pathname)){const t0=performance.now();(function f(){const h=document.querySelector('#c3d');if(h)h.getBoundingClientRect();if(performance.now()-t0<6000)requestAnimationFrame(f)})()}});
     const pg=await ctx.newPage();await pg.goto(B+'room.html');await pg.waitForTimeout(3000);
-    await pg.locator('button.spine',{hasText:'Whiplash'}).first().tap();await pg.waitForTimeout(1500);await pg.locator('a,button',{hasText:'Open'}).locator('visible=true').last().tap();await pg.waitForTimeout(4500);
+    await pg.locator('button.spine',{hasText:'Whiplash'}).first().tap();await pg.waitForTimeout(4500);   // one tap opens a cassette (APP-45)
     // the page loader can still be fading on a slow machine: wait for it to leave before measuring
     await pg.waitForFunction(()=>!document.querySelector('.sc-loadpage'),null,{timeout:10000}).catch(()=>{});await pg.waitForTimeout(600);
     const f=path.join(require('os').tmpdir(),'sc-rack-'+k+'.png');await pg.screenshot({path:f});
