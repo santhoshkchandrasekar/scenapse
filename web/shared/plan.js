@@ -90,50 +90,123 @@ function next() { return S.plans.filter(function (p) { return (p.my_state === "h
 function paint() { tab(); cassette(); }
 
 /* ---------- the tab on Ready to WIRE ---------- */
-var TAB = null;
+var TAB = null, TICK = 0, TRY = 0, SLOT = null, RAIL = null;
 function tab() {
  var p = asked() || next(), bar = D.getElementById("appbar") || D.querySelector(".sc-bar");
- if (!p || !bar) { if (TAB) { TAB.remove(); TAB = null; } D.documentElement.classList.remove("sw-tabbed"); return; }
- var phone = D.documentElement.classList.contains("ap"), wire = bar.querySelector(".ap-wire"), rdw = bar.querySelector(".sc-rdw");
- /* phones: the ticket hangs where there is room for it, over What's next in the Room */
- if (phone && !D.querySelector(".nxh")) { if (TAB) { TAB.remove(); TAB = null; } return; }
- if (phone ? !wire : !rdw) { setTimeout(tab, 300); return; }
+ if (!p || !bar) { unslot(); if (TAB) { TAB.remove(); TAB = null; } return; }
+ var phone = D.documentElement.classList.contains("ap"), rdw = bar.querySelector(".sc-rdw");
+ /* phones: the ticket sits in the Room only, in the place of the shelf's label */
+ if (phone && !D.querySelector(".nxh")) { unslot(); if (TAB) { TAB.remove(); TAB = null; } return; }
+ var shelf = phone && D.querySelector(".ap-shelf");
+ if (phone ? !shelf : !rdw) { TRY = (TRY || 0) + 1; if (TRY < 40) setTimeout(paint, 300); return; }
  if (!TAB) {
-  TAB = el("button", "sw-tab", "<em></em><span></span>" + IC.go); TAB.type = "button";
+  TAB = el("button", "sw-tab", "<em></em><span></span><b></b><i>" + IC.stub + "</i>" + IC.go); TAB.type = "button";
   TAB.addEventListener("click", function () { var q = asked() || next(); if (q) ticket(q, TAB); }); printed(TAB);
  }
- if (phone) { if (TAB.parentNode !== bar) bar.appendChild(TAB); TAB.style.setProperty("--sw-wh", (wire.querySelector(".ap-wh") || wire).offsetHeight + "px"); room(); }
+ if (phone) slot(shelf);
  else if (TAB.nextSibling !== rdw) rdw.parentNode.insertBefore(TAB, rdw);
  var seat = p.my_state === "invited", due = !seat && (p.due || p.at_ms <= now());
  TAB.className = "sw-tab" + (seat ? " seat" : due ? " due" : "");
  TAB.firstChild.textContent = seat ? "SEAT" : due ? "NOW" : "NEXT";
- TAB.children[1].textContent = p.title + " \u00b7 " + when(p.at_ms);
+ /* the film's name may shorten; the time is always whole */
+ /* laptops: the film and its time, the time always whole. Phones: the pill stands over the booked film's own cassette, which
+    says the film and the time, so it says only how long until it starts: a ticket mark, "Coming up in 13 hours", an arrow */
+ if (phone && !seat) { TAB.children[1].textContent = due ? "Starting now" : "Coming up"; TAB.children[2].textContent = due ? "" : until(p.at_ms); }
+ else { TAB.children[1].textContent = p.title; TAB.children[2].textContent = "\u00b7 " + when(p.at_ms); }
+ TAB.classList.toggle("sw-said", phone && !seat);
  TAB.setAttribute("aria-label", (seat ? p.host.viewer_name + " kept you a seat: " : due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms));
+ if (phone) swap();
 }
-/* phones: the page starts a little lower while a ticket hangs from the bar */
-function room() { D.documentElement.classList.add("sw-tabbed"); }
+/* "in 25 min", "in 13 hours", "in 3 days" */
+function until(t) {
+ var m = Math.max(1, Math.round((t - now()) / 60000)), h = Math.round(m / 60), d = Math.round(m / 1440);
+ return m < 60 ? "in " + m + " min" : h < 48 ? "in " + h + (h === 1 ? " hour" : " hours") : "in " + d + " days";
+}
+/* phones: a small pill takes the place of the shelf's label ("Take one for a spin") while the first cassette is in front.
+   A swipe to the next films fades it out and the label in, with the finger, in the same space; the shelf never moves. */
+function slot(shelf) {
+ D.documentElement.classList.add("sw-tabbed");
+ if (SLOT && SLOT.isConnected && RAIL === shelf) { if (TAB.parentNode !== SLOT) SLOT.appendChild(TAB); return; }
+ unslot();
+ var lab = shelf.parentNode.querySelector(".ap-nxl");
+ SLOT = el("div", "sw-slot"); shelf.parentNode.insertBefore(SLOT, lab || shelf); if (lab) SLOT.appendChild(lab); SLOT.appendChild(TAB);
+ RAIL = shelf; shelf.addEventListener("scroll", swap, { passive: true }); W.addEventListener("resize", swap); if (!TICK) TICK = setInterval(function () { if (SLOT) tab(); }, 60000);
+}
+function unslot() {
+ D.documentElement.classList.remove("sw-tabbed");
+ if (RAIL) { RAIL.removeEventListener("scroll", swap); W.removeEventListener("resize", swap); } RAIL = null;
+ if (!SLOT) return;
+ var lab = SLOT.querySelector(".ap-nxl"); if (lab) { lab.style.opacity = ""; SLOT.parentNode.insertBefore(lab, SLOT); }
+ SLOT.remove(); SLOT = null;
+}
+function swap() {
+ if (!SLOT || !RAIL || !TAB) return;
+ var k = RAIL.firstElementChild, w = k ? k.offsetWidth : 0, f = w ? Math.max(0, Math.min(1, Math.abs(RAIL.scrollLeft) / (w * .6))) : 0, lab = SLOT.querySelector(".ap-nxl");
+ /* one leaves before the other arrives, so the two lines of words never sit on each other */
+ var out = Math.min(1, f * 2), inn = Math.max(0, f * 2 - 1);
+ TAB.style.opacity = String(1 - out); TAB.style.pointerEvents = f > .25 ? "none" : ""; TAB.style.visibility = out >= 1 ? "hidden" : "";
+ if (lab) { lab.style.opacity = String(inn); lab.setAttribute("aria-hidden", f < .5 ? "true" : "false"); }
+}
 
 /* ---------- the What's next cassette carries the booking ---------- */
 var K0 = null;
 function cassette() {
- var k = D.getElementById("wireup"); if (!k) return;
- var kk = k.querySelector(".kk"), kt = k.querySelector(".kt"), p = next(), old = k.querySelector(".sw-kseats");
+ var big = D.getElementById("wireup"); if (!big) return;
+ var p = next(), phone = D.documentElement.classList.contains("ap"), shelf = phone && D.querySelector(".ap-shelf");
+ /* phones: the booking is a cassette of its own in front of the shelf's films, which all stay */
+ if (phone) {
+  if (!p) { unbook(); return; }
+  if (!shelf) return;   /* tab() asks again once the shelf is built */
+  if (!BK || !BK.isConnected) {
+   unbook(); BK = big.cloneNode(true); BK.removeAttribute("id"); BK.classList.add("sw-bk"); delete BK.dataset.ref;
+   BK.onclick = function () { var q = next(), S = W.ScenapseStart; if (!q) return; if (S && S.open({ title: q.title, how: BK.dataset.how, service: BK.dataset.service, film_ref: BK.dataset.ref, plan_id: BK.dataset.plan, theatre: BK.dataset.theatre === "1" })) return; if (W.ScenapseWatch) W.ScenapseWatch.open(q.title, { from: BK }); };
+   shelf.insertBefore(BK, shelf.firstChild); shelf.scrollLeft = 0; dots(shelf, 1);
+  }
+  var twin = [].filter.call(shelf.children, function (x) { var t = x !== BK && x.querySelector(".kt"); return t && t.textContent.trim().toLowerCase() === p.title.trim().toLowerCase(); })[0];
+  dress(BK, p, twin ? twin.style.cssText : null); return;
+ }
+ var kk = big.querySelector(".kk"), kt = big.querySelector(".kt"), old = big.querySelector(".sw-kseats");
+ if (!kk || !kt) return;
+ if (!p) { unown(); if (old) old.remove(); if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; big.setAttribute("aria-label", K0.al); big.style.cssText = K0.css; big.classList.remove("sw-booked"); delete big.dataset.how; delete big.dataset.service; delete big.dataset.ref; delete big.dataset.theatre; delete big.dataset.plan; K0 = null; } return; }
+ if (!K0) { K0 = { kk: kk.textContent, kt: kt.textContent, al: big.getAttribute("aria-label") || "", css: big.style.cssText }; own(big); }
+ dress(big, p, K0.kt.trim().toLowerCase() === p.title.trim().toLowerCase() ? K0.css : null);
+}
+/* a cassette wears a booking: its date, its film, its seats. own = the cassette's own colours and picture when it is the same film */
+function dress(k, p, own) {
+ var kk = k.querySelector(".kk"), kt = k.querySelector(".kt"), old = k.querySelector(".sw-kseats"), img = p.wide || p.poster;
  if (!kk || !kt) return;
  if (old) old.remove();
- if (!p) { if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; k.setAttribute("aria-label", K0.al); k.style.cssText = K0.css; k.classList.remove("sw-booked"); delete k.dataset.how; delete k.dataset.service; delete k.dataset.ref; delete k.dataset.theatre; delete k.dataset.plan; K0 = null; } return; }
- if (!K0) K0 = { kk: kk.textContent, kt: kt.textContent, al: k.getAttribute("aria-label") || "", css: k.style.cssText };
- var img = p.wide || p.poster, same = K0.kt.trim().toLowerCase() === p.title.trim().toLowerCase();
  k.classList.add("sw-booked");
  /* WIRE up on it starts with the booking's own choices (shared/wirestart.js, APP-29) */
  k.dataset.how = p.mode === "splice" ? "splice" : "single"; k.dataset.service = p.place_kind === "streaming" ? (p.place || "") : ""; k.dataset.ref = p.film_ref || ""; k.dataset.theatre = p.place_kind === "theatre" ? "1" : ""; k.dataset.plan = p.my_state === "host" ? p.id : "";
  kk.textContent = when(p.at_ms, true) + (p.place ? " \u00b7 " + p.place : "");
  kt.textContent = p.title; k.setAttribute("aria-label", "WIRE up " + p.title);
- if (!same) { k.style.setProperty("--c1", tint(p.title)); k.style.setProperty("--img", img ? 'url("' + img.replace(/["\\\n]/g, "") + '")' : "none"); k.style.setProperty("--pos", p.wide ? "center" : "center 22%"); }
+ if (own != null && (k.id === "wireup" || !img)) k.style.cssText = own;
+ else { k.style.setProperty("--c1", tint(p.title)); k.style.setProperty("--img", img ? 'url("' + img.replace(/["\\\n]/g, "") + '")' : "none"); k.style.setProperty("--pos", p.wide ? "center" : "center 22%"); }
  if (p.mode === "splice") {
   var s = el("span", "sw-kseats"), who = [p.host].concat(p.seats.filter(function (x) { return x.state !== "out"; }));
   s.setAttribute("aria-label", who.length + " seats"); s.innerHTML = who.map(function (x) { return "<b>" + esc(x.letter) + "</b>"; }).join("");
   kt.insertAdjacentElement("afterend", s);
  }
+}
+/* laptops: the booking takes the big cassette, and the film that was on it moves to the head of the small ones, so no film leaves */
+var OWN = null;
+function own(big) {
+ var nxs = D.querySelector(".nxs"), nx = D.querySelector(".nx"), lab = nxs && nxs.querySelector(".nxl"); if (!nxs || !nx || OWN) return;
+ OWN = big.cloneNode(true); OWN.removeAttribute("id"); OWN.classList.remove("kbig", "sw-booked"); OWN.classList.add("ksm", "sw-own");
+ var kk = OWN.querySelector(".kk"); if (kk && /blank cassette/i.test(kk.textContent)) kk.textContent = "Horror";   /* as the phone names it (shared/app-phone.js) */
+ OWN.onclick = function () { var t = OWN.querySelector(".kt").textContent, S = W.ScenapseStart; if (S && S.open({ title: t, film_ref: OWN.dataset.ref })) return; if (W.ScenapseWatch) W.ScenapseWatch.open(t, { from: OWN }); };
+ nxs.insertBefore(OWN, lab ? lab.nextSibling : nxs.firstChild); nx.classList.add("sw-four");
+}
+function unown() { if (!OWN) return; OWN.remove(); OWN = null; var nx = D.querySelector(".nx"); if (nx) nx.classList.remove("sw-four"); }
+var BK = null;
+function unbook() { if (!BK) return; var shelf = BK.parentNode; BK.remove(); BK = null; if (shelf) dots(shelf, -1); }
+/* the shelf's row of dots (shared/app-phone.js) gains or loses one with the booking's cassette */
+function dots(shelf, n) {
+ var d = shelf.parentNode && shelf.parentNode.querySelector(".ap-dots"); if (!d) return;
+ if (n > 0) d.insertBefore(D.createElement("i"), d.firstChild); else if (d.children.length > shelf.children.length) d.removeChild(d.firstChild);
+ var w = shelf.children[0] ? shelf.children[0].getBoundingClientRect().width + 8 : 1, k = Math.round(shelf.scrollLeft / w);
+ [].forEach.call(d.children, function (x, j) { x.classList.toggle("on", j === k); });
 }
 
 /* ---------- the line ---------- */
