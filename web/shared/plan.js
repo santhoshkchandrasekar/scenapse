@@ -773,6 +773,7 @@ function shell(root, p) {
  var P = W.ScenapsePalette, set = function (c) {
   if (!c) return;
   root.style.setProperty("--sh", "radial-gradient(90% 120% at 100% 0%," + c[2] + ",transparent 60%),radial-gradient(90% 130% at 0% 100%," + c[0] + ",transparent 62%)," + c[1]);
+  root.style.setProperty("--sh-mid", c[1]);
   root.style.setProperty("--sh-band", "linear-gradient(98deg," + c[0] + " 0%," + c[1] + " 46%," + c[1] + " 68%," + c[2] + " 128%)");
  };
  var c0 = P && P._sh ? P._sh(tint(p.title), null) : null; set(c0 || ["#3A0A12", "#7A1422", "#B5481F"]);
@@ -866,12 +867,12 @@ function ticket(p, from, o) {
  var sc = scrim(close), key = trap(box, close);
  box.addEventListener("click", function (e) { if (e.target === box) close(); });
  D.body.appendChild(box); D.addEventListener("keydown", key, true); D.documentElement.style.overflow = "hidden";
- /* a title longer than two lines ends in three dots by its words: the lines a clamp hides would show their tops in the
-    room the letters' tails need under the last line */
+ /* the film's name is always whole (APP-22): it steps down in size to hold in two lines, and a name too long for
+    that takes a third line before it goes smaller still. Nothing is shortened and nothing is hidden. */
  (function () {
-  var r = D.createRange(), lh = parseFloat(getComputedStyle(h2).lineHeight) || 0, w = p.title.split(" "), n = 0;
-  var tall = function () { r.selectNodeContents(h2); return r.getBoundingClientRect().height > lh * 2.5; };
-  while (lh && w.length > 1 && n++ < 60 && tall()) { w.pop(); h2.textContent = w.join(" ").replace(/[\s,;:.\u2013-]+$/, "") + "\u2026"; }
+  var r = D.createRange(), tries = [[1, 2], [.9, 2], [1, 3], [.9, 3], [.8, 3], [.7, 3], [.62, 9]], i;
+  var lines = function () { r.selectNodeContents(h2); return r.getBoundingClientRect().height / (parseFloat(getComputedStyle(h2).lineHeight) || 1); };
+  for (i = 0; i < tries.length; i++) { h2.style.setProperty("--ts", tries[i][0]); if (lines() < tries[i][1] + .5) break; }
  })();
  var me1 = TKW = { box: box, scrim: sc, key: key };
  function land() {
@@ -883,93 +884,61 @@ function ticket(p, from, o) {
  if (S.alerts.some(function (a) { return a.plan_id === p.id; })) LV.api("/api/plans/seen", { json: { plan_id: p.id } }).then(function (d) { if (d && d.alerts) S.alerts = d.alerts; }, function () {});
 }
 
-/* ---------- booking it: the cassette winds the ticket ----------
-   The cassette rises in the film's colours, its empty reels turn, a strip of paper printed with the Watch slides in
-   from one side, winds onto both reels and out the other, then opens into the ticket while the cassette shrinks to
-   the top. Reduce Motion skips all of it (the ticket just appears). */
+/* ---------- booking it: the cassette prints the ticket ----------
+   The film's own cassette (its poster on the whole face, as on the shelf) sits still above; its reels turn at one
+   speed and the ticket is fed out from under its lower edge a line at a time. Then the ticket comes free, the cassette
+   leaves upward and the ticket settles where it stays. Nothing bounces or tilts, and it is over in about 2.3 seconds.
+   The cassette is as wide as the paper; where the screen is short or the ticket wide (laptops), both are drawn smaller
+   while printing and the ticket grows to its size as it settles. Reduce Motion skips all of it (the ticket just appears). */
+function hubPath(a) {
+ var RO = 48.6, RI = 30, RT = 25.5, P = Math.PI, pt = function (r, t) { return (50 + r * Math.cos(t)).toFixed(2) + " " + (50 + r * Math.sin(t)).toFixed(2); }, hole = "", k, t0, w = .12;
+ for (k = 0; k < 6; k++) { t0 = a + P / 6 + k * P / 3; hole += (k ? "L" : "M") + pt(RI, t0 - P / 6 + .02) + "A" + RI + " " + RI + " 0 0 1 " + pt(RI, t0 - w) + "L" + pt(RT, t0 - w * .55) + "A" + RT + " " + RT + " 0 0 1 " + pt(RT, t0 + w * .55) + "L" + pt(RI, t0 + w) + "A" + RI + " " + RI + " 0 0 1 " + pt(RI, t0 + P / 6 - .02); }
+ return "M" + pt(RO, 0) + "A" + RO + " " + RO + " 0 1 1 " + pt(RO, P) + "A" + RO + " " + RO + " 0 1 1 " + pt(RO, 0) + "Z" + hole + "Z";
+}
 function wind(box, p, alive, end) {
  var tk = box.querySelector(".sw-tk"), rest = [].filter.call(box.children, function (x) { return x !== tk; });
- var phone = innerWidth <= 760, cw = Math.round(Math.min(phone ? 300 : 440, innerWidth * .8)), sw = Math.max(18, Math.round(cw * .07));
- var line = (p.title + " \u00b7 " + dateOf(p.at_ms) + " \u00b7 " + clock(p.at_ms) + " \u00b7 " + (p.place || "At home") + " \u00b7 Admit " + (p.mode === "splice" ? p.seat_count : 1) + " \u00b7 ").toUpperCase();
- var st = el("div", "sw-stage"); st.setAttribute("aria-hidden", "true"); st.style.setProperty("--cw", cw + "px"); st.style.setProperty("--sw", sw + "px");
- var strip = function () { var s = el("div", "sw-strip"), t = el("span"); t.textContent = line + line + line + line; s.appendChild(t); return s; };
- var sIn = strip(), sOut = strip(), cas = el("div", "sw-cas"), cue = el("div", "sw-cue", "Winding your ticket");
- function hub(cx) {
-  var cy = 34, g = '<g class="sp" style="transform-origin:' + cx + "px " + cy + 'px;transform-box:view-box;transform:scale(var(--k,.4))">';
-  for (var r = 13; r <= 33; r += 1.25) g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + ((r * 4) % 10 < 5 ? "#F1E0DB" : "#E2CBC4") + '"/>';
-  g += '</g><g class="hb" style="transform-origin:' + cx + "px " + cy + 'px;transform-box:view-box"><circle cx="' + cx + '" cy="' + cy + '" r="13" fill="#2A0F12" stroke="rgba(243,227,224,.55)" stroke-width="1.2"/><circle cx="' + cx + '" cy="' + cy + '" r="5.6" fill="#0D0405" stroke="rgba(243,227,224,.65)" stroke-width="1"/>';
-  for (var k = 0; k < 6; k++) g += '<rect x="' + (cx - 1.1) + '" y="' + (cy - 6.4) + '" width="2.2" height="2.8" fill="rgba(243,227,224,.85)" transform="rotate(' + k * 60 + " " + cx + " " + cy + ')"/>';
-  for (var j = 0; j < 3; j++) g += '<rect x="' + (cx - 1.4) + '" y="' + (cy - 12.2) + '" width="2.8" height="4.2" rx="1" fill="rgba(243,227,224,.5)" transform="rotate(' + (j * 120 + 30) + " " + cx + " " + cy + ')"/>';
-  return g + "</g>";
- }
- cas.innerHTML = '<div class="sw-cl"><div class="sw-ct"><b></b><small></small></div><div class="sw-cb"></div></div>' +
-  '<div class="sw-cw"><svg viewBox="0 0 240 72" preserveAspectRatio="xMidYMid meet">' +
-  '<rect class="s1" x="-8" y="65" width="68" height="5" fill="#F3E3E0" style="transform-origin:-8px 67px;transform-box:view-box;transform:scaleX(0)"/>' +
-  '<rect class="s2" x="60" y="65" width="120" height="5" fill="#F3E3E0" style="transform-origin:60px 67px;transform-box:view-box;transform:scaleX(0)"/>' +
-  '<rect class="s3" x="180" y="65" width="68" height="5" fill="#F3E3E0" style="transform-origin:180px 67px;transform-box:view-box;transform:scaleX(0)"/>' +
-  hub(60) + hub(180) + "</svg></div>" +
-  '<div class="sw-ch"><i></i><i></i></div><i class="sw-sc a"></i><i class="sw-sc b"></i><i class="sw-sc c"></i><i class="sw-sc d"></i>';
- var cb = cas.querySelector(".sw-ct b"); cb.textContent = p.title; if (p.title.length > 13) cb.className = "l";
- cas.querySelector(".sw-ct small").textContent = dateOf(p.at_ms).toUpperCase();
- st.appendChild(sIn); st.appendChild(sOut); st.appendChild(cas); st.appendChild(cue);
+ var st = el("div", "sw-stage"); st.setAttribute("aria-hidden", "true");
  box.insertBefore(st, box.firstChild);
- rest.forEach(function (x) { x.style.opacity = "0"; }); tk.style.opacity = "0";
- var A = function (e, k, o) { return e.animate(k, Object.assign({ fill: "forwards", easing: "cubic-bezier(.2,.7,.2,1)" }, o)); };
+ rest.forEach(function (x) { x.style.opacity = "0"; });
+ var tr = tk.getBoundingClientRect(), H = tr.height, Wt = tr.width, VH = innerHeight, phone = innerWidth <= 760, lip = 8;
+ /* the cassette: as wide as the ticket, or as wide as leaves room for the whole ticket under it */
+ var cw = Math.max(150, Math.min(phone ? Wt : Math.min(Wt, 460), (VH - 36) / (1 / 1.6 + (H - lip) / Wt))), k = cw / Wt, ch = cw / 1.6, all = ch + (H - lip) * k;
+ var top = phone ? Math.max(20, Math.min(tr.top - 26, VH - 16 - all)) : Math.max(20, (VH - all) / 2), slot = top + ch - lip * k;
+ var cas = el("div", "sw-kas"), hub = function (a) { return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#120708"/><g><path fill-rule="evenodd" fill="#F3E3E0" d="' + hubPath(a) + '"/></g></svg>'; };
+ cas.style.cssText = "left:" + (tr.left + (Wt - cw) / 2) + "px;top:" + top + "px;width:" + cw + "px;height:" + ch + "px";
+ cas.innerHTML = '<div class="sw-kin"><i class="sw-krim"></i><i class="sw-ksc a"></i><i class="sw-ksc b"></i><i class="sw-ksc c"></i><i class="sw-ksc d"></i>' +
+  '<span class="sw-klab"><span class="sw-ktxt"><span class="sw-kk"></span><strong class="sw-kt"></strong></span></span>' +
+  '<span class="sw-kwin">' + hub(-1.9) + hub(1.2) + '</span><span class="sw-kfoot"><i></i><i></i><i class="w"></i><i></i><i></i></span></div><i class="sw-kslot"></i>';
+ var kin = cas.firstChild, kt = cas.querySelector(".sw-kt"), kk = cas.querySelector(".sw-kk"), ktxt = cas.querySelector(".sw-ktxt");
+ kk.textContent = dateOf(p.at_ms) + ", " + clock(p.at_ms); kt.textContent = p.title;
+ /* the poster on the whole face: the wide still when there is one (it carries no title of its own), else the poster */
+ var art = [p.wide, p.poster].filter(function (u) { return u && /^(https:\/\/image\.tmdb\.org\/|\/film-art\/)/.test(u); })[0];
+ if (art) { var im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = function () { kin.style.backgroundImage = 'url("' + im.src + '")'; kin.classList.add("art"); }; im.src = art.charAt(0) === "/" ? LV.server() + art : art; }
+ st.appendChild(cas);
+ /* the film's name is whole on the cassette: it steps down in size until all of it sits inside the label, above the window */
+ (function () { var s = 1; while (s > .34 && kk.offsetHeight + kt.offsetHeight + ktxt.clientHeight * .05 > ktxt.clientHeight) { s -= .03; cas.style.setProperty("--fs", s.toFixed(2)); } })();
+ var AN = [], A = function (e, kf, o) { var a = e.animate(kf, Object.assign({ fill: "both", easing: "cubic-bezier(.4,0,.2,1)" }, o)); AN.push(a); return a; };
  var T = []; function later(ms, f) { T.push(setTimeout(function () { if (alive()) f(); }, ms)); }
- var sp = cas.querySelectorAll(".sp"), hb = cas.querySelectorAll(".hb"), seg = [".s1", ".s2", ".s3"].map(function (s) { return cas.querySelector(s); }), spin = [], rate = .25, ramp, H = innerHeight, Wd = innerWidth;
- function grow(e, to, ms) { var t0 = performance.now(), from = parseFloat(e.style.getPropertyValue("--k")) || .4; (function f(t) { var k = Math.min(1, (t - t0) / ms), v = 1 - Math.pow(1 - k, 2); e.style.setProperty("--k", from + (to - from) * v); if (k < 1 && alive()) requestAnimationFrame(f); })(t0); }
- var cr, y, feedW, outX, outW;
- /* 1 the cassette rises to the middle */
- A(cas, [{ opacity: 1, transform: "perspective(900px) translateY(" + H * .75 + "px) rotateX(38deg) rotate(-8deg) scale(.86)" }, { opacity: 1, transform: "perspective(900px) translateY(-16px) rotateX(-6deg) rotate(1.2deg) scale(1.02)", offset: .7 }, { opacity: 1, transform: "perspective(900px) translateY(2px) rotateX(1deg) scale(.995,.985)", offset: .86 }, { opacity: 1, transform: "perspective(900px) translateY(0) scale(1)" }], { duration: 1050, delay: 150, easing: "cubic-bezier(.18,.8,.25,1)" });
- /* 2 the empty reels turn together */
- later(1150, function () {
-  hb.forEach(function (h) { spin.push(h.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-360deg)" }], { duration: 1100, iterations: Infinity })); });
-  ramp = setInterval(function () { rate = Math.min(rate + .12, 2.4); spin.forEach(function (a) { a.playbackRate = rate; }); }, 60);
-  cr = cas.getBoundingClientRect(); cue.style.top = (cr.bottom + 26) + "px"; A(cue, [{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+ var N = 13, per = 104, T0 = 300, T1 = T0 + N * per + 140, UP = 420, CUT = "cubic-bezier(.7,0,.18,1)", y1 = slot - tr.top, kf = [], i, f;
+ tk.style.transformOrigin = "50% 0";
+ /* fed out a line at a time: the part still inside the cassette is cut off at its lower edge */
+ for (i = 0; i <= N; i++) { f = 1 - i / N; kf.push({ transform: "translateY(" + (y1 - H * k * f).toFixed(1) + "px) scale(" + k.toFixed(4) + ")", clipPath: "inset(" + (H * f).toFixed(1) + "px 0px 0px 0px)", easing: "cubic-bezier(.45,0,.35,1)" }); }
+ A(cas, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "linear" });
+ A(tk, kf, { delay: T0, duration: N * per, easing: "linear" });
+ [].forEach.call(cas.querySelectorAll(".sw-kwin g"), function (g) { A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(-540deg)" }], { delay: T0 - 120, duration: N * per + 240, easing: "cubic-bezier(.3,0,.7,1)" }); });
+ A(cas.lastChild, [{ opacity: 0 }, { opacity: 1 }], { delay: T0, duration: 120, easing: "linear" });
+ /* it comes free: the cassette leaves upward, the ticket settles at its place and its size */
+ A(cas.lastChild, [{ opacity: 1 }, { opacity: 0 }], { fill: "forwards", delay: T1, duration: 100, easing: "linear" });
+ A(tk, [{ transform: "translateY(" + y1.toFixed(1) + "px) scale(" + k.toFixed(4) + ")" }, { transform: "translateY(0px) scale(1)" }], { fill: "forwards", delay: T1, duration: UP, easing: CUT });
+ A(cas, [{ transform: "translateY(0px)", opacity: 1 }, { transform: "translateY(" + (-(top + ch + 40)).toFixed(0) + "px)", opacity: 0 }], { fill: "forwards", delay: T1, duration: UP, easing: CUT });
+ function done() { AN.forEach(function (a) { try { a.cancel(); } catch (e) {} }); tk.style.transformOrigin = ""; st.remove(); }
+ later(T1 + UP * .8, function () {
+  rest.forEach(function (x) { if (x === st) return; x.style.opacity = ""; x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.7,.2,1)" }); });
  });
- /* 3 a strip of paper slides in from the side */
- later(1670, function () {
-  var wr = cas.querySelector(".sw-cw").getBoundingClientRect(); y = wr.top + wr.height * (67 / 72) - sw / 2; feedW = cr.left + cw * .3;
-  sIn.style.top = y + "px"; sIn.style.left = "0px"; sIn.style.opacity = "1";
-  A(sIn, [{ width: "0px" }, { width: feedW + "px" }], { duration: 700, easing: "cubic-bezier(.5,0,.3,1)" });
-  sIn.firstChild.animate([{ transform: "translateX(0)" }, { transform: "translateX(-600px)" }], { duration: 2600, iterations: Infinity });
- });
- /* 4 it winds onto the left reel, across, onto the right reel */
- later(2230, function () { A(seg[0], [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 260, easing: "linear" }); });
- later(2470, function () { grow(sp[0], .97, 1500); });
- later(2890, function () { A(seg[1], [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 360, easing: "linear" }); });
- later(3220, function () { grow(sp[1], .95, 1300); });
- /* 5 the tail is pulled in, and out the far side it comes */
- later(3780, function () {
-  A(sIn, [{ width: feedW + "px", left: "0px" }, { width: "0px", left: feedW + "px" }], { duration: 900, easing: "cubic-bezier(.5,0,.4,1)" });
-  A(seg[2], [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "linear" });
- });
- later(4000, function () {
-  outX = cr.right - cw * .3; outW = Math.min(Wd - outX, phone ? Wd * .6 : Wd * .42);
-  sOut.style.top = y + "px"; sOut.style.left = outX + "px"; sOut.style.opacity = "1";
-  sOut.firstChild.animate([{ transform: "translateX(-600px)" }, { transform: "translateX(0)" }], { duration: 2600, iterations: Infinity });
-  A(sOut, [{ width: "0px" }, { width: outW + "px" }], { duration: 900, easing: "cubic-bezier(.3,.6,.3,1)" });
- });
- /* 6 the cassette goes small at the top; the paper comes to the front and opens into the ticket */
- later(5000, function () {
-  A(cue, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
-  var top = (phone ? 50 : 70) - (cr.top + cr.height / 2);
-  A(cas, [{ transform: "perspective(900px) translateY(0) scale(1)" }, { transform: "perspective(900px) translateY(" + top + "px) scale(" + (phone ? .3 : .3) + ")" }], { duration: 900, easing: "cubic-bezier(.6,0,.2,1)" });
-  A(sOut, [{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(" + (Wd / 2 - outX - outW / 2) + "px," + (H * .5 - y) + "px) rotate(-4deg)", opacity: 1, offset: .55 }, { transform: "translate(" + (Wd / 2 - outX - outW / 2) + "px," + (H * .5 - y) + "px) rotate(0)", opacity: 0 }], { duration: 820, easing: "cubic-bezier(.5,0,.3,1)" });
-  clearInterval(ramp); var slow = setInterval(function () { rate = Math.max(rate * .9, 0); spin.forEach(function (a) { a.playbackRate = rate; }); if (rate < .02 || !alive()) { clearInterval(slow); spin.forEach(function (a) { a.pause(); }); } }, 60);
- });
- later(5420, function () {
-  tk.style.opacity = "";
-  A(tk, [{ opacity: 1, transform: "perspective(1100px) rotateX(78deg) scale(.62,.08)" }, { opacity: 1, transform: "perspective(1100px) rotateX(-12deg) scale(1.04)", offset: .62 }, { opacity: 1, transform: "perspective(1100px) rotateX(4deg) scale(.995)", offset: .82 }, { opacity: 1, transform: "perspective(1100px) rotateX(0) scale(1)" }], { duration: 1150, easing: "cubic-bezier(.2,.8,.2,1)" });
- });
- later(6350, function () {
-  var s = tk.querySelector(".sw-stamp"); if (s) A(s, [{ opacity: 0, transform: "rotate(-30deg) scale(2.2)" }, { opacity: .95, transform: "rotate(-14deg) scale(.94)", offset: .7 }, { opacity: .9, transform: "rotate(-14deg) scale(1)" }], { duration: 380, easing: "cubic-bezier(.5,0,.6,1.4)" });
-  rest.forEach(function (x) { if (x === st) return; x.style.opacity = ""; x.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "ease-out" }); });
-  box.classList.remove("winding"); end();
- });
+ later(T1 + UP + 20, function () { done(); box.classList.remove("winding"); end(); });
  /* a close or Escape during the show stops it */
- var stop = setInterval(function () { if (!alive()) { clearInterval(stop); clearInterval(ramp); T.forEach(clearTimeout); } }, 200);
- setTimeout(function () { clearInterval(stop); }, 8000);
+ var stop = setInterval(function () { if (!alive()) { clearInterval(stop); T.forEach(clearTimeout); done(); } }, 200);
+ setTimeout(function () { clearInterval(stop); }, T1 + UP + 600);
 }
 
 /* the calendar file needs the sign-in, so it is fetched and handed over as a download */
@@ -993,6 +962,6 @@ function go() { if (begun) return; begun = true; start(); }
 function boot() { var f = function () { setTimeout(function () { LV.ready(go); }, 0); }; if (D.readyState === "complete") f(); else W.addEventListener("load", f); }
 boot();
 W.ScenapsePlan = { open: function (f) { film(f); }, refresh: load, plans: function () { return S.plans.slice(); },
- /* the hub opens a booked Watch by its id */
- ticket: function (id, from) { var go = function () { var p = S.plans.filter(function (x) { return x.id === id; })[0]; if (p) ticket(p, from || null); return !!p; }; if (!go()) load().then(go); } };
+ /* the hub opens a booked Watch by its id; o.wind plays the printing again (the tests use it) */
+ ticket: function (id, from, o) { var go = function () { var p = S.plans.filter(function (x) { return x.id === id; })[0]; if (p) ticket(p, from || null, o); return !!p; }; if (!go()) load().then(go); } };
 })();

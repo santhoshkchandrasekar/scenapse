@@ -168,6 +168,15 @@ His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" 
 - BOOK recaps the four steps (each opens its step), the reminder chips of [APP-21](#app-21--notifications-one-page-one-switch-per-kind-taken--2026-12-19--santhosh) with Other time, and the calendar: Google Calendar, a calendar file or none (the choice is kept in the browser).
 - The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
 - Rejected: the two tabs; a row of the next 14 days.
+- 2026-12-24: the show itself (the cassette that winds a strip of paper) is replaced by [APP-47](#app-47--booking-prints-the-ticket-taken--2026-12-24--santhosh); the chain and the ticket stand.
+
+### APP-47 · Booking prints the ticket `TAKEN` · 2026-12-24 · Santhosh
+His words on the first show: "I actually hate the cassette reel to ticket printing animation - it can be 2D But it looks so cartoonish and AI Made". Of three moving mockups he picked the second, Printed ("I like 2"). Replaces the show of [APP-22](#app-22--booking-is-a-chain-and-the-cassette-winds-the-ticket-taken--2026-12-19--santhosh).
+- The film's own cassette, the shelf's, with its poster on the whole face, sits still. Its reels turn at one speed and the ticket is fed out from under its lower edge a line at a time; then the ticket comes free, the cassette leaves upward and the ticket settles. About 2.3 seconds, where the old show took over six. Nothing bounces, tilts or overshoots, and no words are shown while it runs.
+- The cassette is as wide as the paper. On a short phone or a laptop both are drawn smaller while printing and the ticket grows to its size as it settles. The Booked stamp is printed on the ticket; it no longer lands afterwards.
+- The film's name is whole on the cassette and on the ticket: it steps down in size, and on the ticket a name too long for two lines takes a third. Nothing is shortened to three dots (this replaces the two lines and dots of seq 198).
+- Reduce Motion still skips the show. Tests: `tools/qa/ticket-print.test.js`, `tools/qa/ticket-title.test.js`.
+- Rejected: the brown cassette with a paper strip through both reels, its rise, tilt and bounce, and the "Winding your ticket" line. Match cut (the cassette becomes the ticket) and Box office (no cassette, the lines struck on) were the other two mockups.
 
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
 His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".

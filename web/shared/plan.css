@@ -370,8 +370,9 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-tkp .sw-po{position:absolute;inset:0;width:100%;height:100%;border-radius:0;font-size:64px}
 .sw-tkt{min-width:0;padding:20px 22px 16px}
 .sw-tkr{display:flex;justify-content:space-between;gap:10px;font:700 10.5px/1.2 var(--sw-mono);letter-spacing:.16em;text-transform:uppercase;color:#8A1C2C}
-.sw-tk h2{margin:10px 0 0;font:800 46px/1.12 var(--sw-film);color:#2A0A10;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.22em;margin-bottom:-.22em}
-.sw-tk h2.l{font-size:34px}
+/* the name is whole: plan.js steps --ts down and lets a long name take a third line; nothing is clamped */
+.sw-tk h2{margin:10px 0 0;font:800 46px/1.12 var(--sw-film);font-size:calc(46px*var(--ts,1));color:#2A0A10;overflow-wrap:break-word;padding-bottom:.22em;margin-bottom:-.22em}
+.sw-tk h2.l{font-size:calc(34px*var(--ts,1))}
 .sw-tkg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px 14px;margin:14px 0 0}
 .sw-tkg div{min-width:0;display:flex;flex-direction:column;gap:5px}
 .sw-tkg span{font:700 10px/1 var(--sw-mono);letter-spacing:.14em;text-transform:uppercase;color:#8A1C2C}
@@ -415,7 +416,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-tkp{border-radius:18px 18px 0 0}
 .sw-tkp .sw-po img{object-position:50% 28%}
 .sw-tkt{padding:16px 18px 14px}
-.sw-tk h2{font-size:40px}.sw-tk h2.l{font-size:30px}
+.sw-tk h2{font-size:calc(40px*var(--ts,1))}.sw-tk h2.l{font-size:calc(30px*var(--ts,1))}
 .sw-tkg{grid-template-columns:1fr 1fr}
 .sw-tkst{flex-direction:row;height:72px;padding:0 18px;border-left:0;border-top:2px dashed rgba(42,10,16,.3);border-radius:0 0 18px 18px}
 .sw-adm{writing-mode:horizontal-tb;transform:none;font-size:28px}
@@ -424,26 +425,31 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-tkb{flex-direction:column-reverse}.sw-tkb button{flex:none;height:54px}
 }
 
-/* ---------- booking it: the cassette winds the ticket ---------- */
-.sw-stage{position:fixed;inset:0;z-index:0;pointer-events:none;--cw:420px;--sw:28px}
+/* ---------- booking it: the cassette prints the ticket ----------
+   The cassette is the shelf's: the poster on the whole shell, the label pressed in, the window a step lower, two solid hubs,
+   the foot with its guide holes. Parts are told apart by depth and tone; nothing is outlined. Sizes are in its own width (cqw). */
+.sw-stage{position:fixed;inset:0;z-index:2;pointer-events:none}
 .sw-tkw>*:not(.sw-stage){position:relative;z-index:1}
-.sw-strip{position:absolute;width:0;height:var(--sw);opacity:0;overflow:hidden;background-color:#F3E3E0;background-image:radial-gradient(circle at 50% 3px,rgba(42,10,16,.38) 1.4px,transparent 1.8px),radial-gradient(circle at 50% calc(100% - 3px),rgba(42,10,16,.38) 1.4px,transparent 1.8px);background-size:9px 100%;box-shadow:0 6px 16px rgba(0,0,0,.5)}
-.sw-strip span{position:absolute;inset:0;display:flex;align-items:center;padding-left:12px;white-space:nowrap;font:700 calc(var(--sw) * .4)/1 var(--sw-mono);letter-spacing:.14em;color:rgba(42,10,16,.6)}
-.sw-cas{position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:1.58/1;margin-left:calc(var(--cw) / -2);margin-top:calc(var(--cw) / -3.16);border-radius:calc(var(--cw) * .05);background:var(--sh);opacity:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -6px 0 rgba(0,0,0,.22),0 40px 80px rgba(0,0,0,.6)}
-.sw-cl{position:absolute;left:6%;right:6%;top:7%;height:66%;border-radius:calc(var(--cw) * .025);background:#F3E3E0;color:#2A0A10}
-.sw-ct{position:absolute;left:5%;right:5%;top:3%;display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}
-.sw-ct b{min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 calc(var(--cw) * .085)/1.18 var(--sw-film);letter-spacing:.01em;padding-bottom:.17em}
-.sw-ct b.l{font-size:calc(var(--cw) * .06)}
-.sw-ct small{flex:none;margin-left:auto;font:700 calc(var(--cw) * .026)/1 var(--sw-mono);letter-spacing:.1em;color:#8A1C2C}
-.sw-cb{position:absolute;left:0;right:0;bottom:5%;height:7%;background:var(--sh-band)}
-.sw-cw{position:absolute;left:15%;right:15%;top:27%;height:36%;border-radius:calc(var(--cw) * .03);background:#130102;box-shadow:inset 0 2px 8px rgba(0,0,0,.8);overflow:hidden}
-.sw-cw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.sw-ch{position:absolute;left:22%;right:22%;bottom:0;height:16%;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);background:rgba(0,0,0,.28)}
-.sw-ch i{position:absolute;bottom:26%;width:7%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.55);left:18%}
-.sw-ch i+i{left:auto;right:18%}
-.sw-sc{position:absolute;width:3.2%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.sw-sc.a{left:3%;top:4.5%}.sw-sc.b{right:3%;top:4.5%}.sw-sc.c{left:3%;bottom:6%}.sw-sc.d{right:3%;bottom:6%}
-.sw-cue{position:absolute;left:0;right:0;text-align:center;font:700 12px/1 var(--sw-mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(243,227,224,.7);opacity:0}
+.sw-tkw.winding .sw-tk{will-change:transform,clip-path}
+.sw-kas{position:absolute;container-type:inline-size;color:#F3E3E0;opacity:0;--kc:var(--sh-mid,#5A0F1A);--kd:color-mix(in srgb,var(--kc) 78%,#000)}
+.sw-kin{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;background:var(--kc) 50% 42%/cover no-repeat;box-shadow:0 12px 22px -14px rgba(0,0,0,.7)}
+.sw-krim{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.1cqw var(--kd),inset 0 1.4cqw 0 -.2cqw rgba(255,255,255,.1)}
+.sw-ksc{position:absolute;z-index:3;width:2.3cqw;height:2.3cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4347,#1a0c0f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.18)}
+.sw-ksc.a{left:2cqw;top:2cqw}.sw-ksc.b{right:2cqw;top:2cqw}.sw-ksc.c{left:2cqw;bottom:2cqw}.sw-ksc.d{right:2cqw;bottom:2cqw}
+.sw-klab{position:absolute;left:5cqw;right:5cqw;top:4.4cqw;bottom:13.2cqw;border-radius:2.6cqw;overflow:hidden;box-shadow:0 0 0 100cqw color-mix(in srgb,var(--kd) 30%,transparent),inset 0 .5cqw .9cqw -.2cqw rgba(0,0,0,.55),inset 0 -.25cqw 0 rgba(255,255,255,.12)}
+/* over a poster the name and the date sit on a shade in the shell's own dark tone, strong enough for any picture */
+.sw-kin.art .sw-klab::before{content:"";position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,color-mix(in srgb,var(--kd) 78%,transparent) 0,color-mix(in srgb,var(--kd) 78%,transparent) 60%,transparent 100%)}
+.sw-ktxt{position:absolute;left:3.4cqw;right:3.4cqw;top:2.4cqw;height:15.4cqw;display:flex;flex-direction:column;gap:.9cqw}
+.sw-kk{flex:none;font:700 3.6cqw/1.1 var(--sw-text);color:rgba(243,227,224,.86);white-space:nowrap}
+.sw-kt{flex:none;font:800 calc(8.6cqw*var(--fs,1))/1.08 var(--sw-film);letter-spacing:-.01em;overflow-wrap:break-word}
+.sw-kwin{position:absolute;left:50%;top:25.2cqw;width:64cqw;height:15.2cqw;transform:translateX(-50%);border-radius:2.2cqw;display:flex;align-items:center;justify-content:space-between;padding:0 4.4cqw;background:linear-gradient(180deg,rgba(8,3,5,.2),rgba(8,3,5,.06) 45%,rgba(8,3,5,.12));box-shadow:inset 0 .7cqw 1.1cqw -.2cqw rgba(0,0,0,.7),inset 0 0 0 .45cqw var(--kd),inset 0 -.75cqw 0 -.3cqw rgba(255,255,255,.16)}
+.sw-kwin svg{flex:none;display:block;width:10cqw;height:10cqw;overflow:visible}
+.sw-kwin g{transform-origin:50px 50px}
+.sw-kfoot{position:absolute;z-index:2;left:13cqw;right:13cqw;bottom:0;height:14.6cqw;display:flex;align-items:center;justify-content:center;gap:3cqw;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.14) 0,rgba(255,255,255,0) .5cqw),color-mix(in srgb,var(--kd) 66%,transparent)}
+.sw-kfoot i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:rgba(0,0,0,.7);box-shadow:inset 0 .2cqw .3cqw rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14)}
+.sw-kfoot i.w{margin:0 9cqw}
+/* the shade the cassette's lower edge throws on the paper coming out */
+.sw-kslot{position:absolute;left:1.5cqw;right:1.5cqw;top:100%;margin-top:-2.3cqw;height:3cqw;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0));opacity:0}
 
 
 /* ---------- the booked Watch, hanging from Ready to WIRE ---------- */

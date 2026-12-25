@@ -1,7 +1,7 @@
 // The ticket's film name is never cut (APP-22). Signed in on a phone at 384 x 832 with 125% text, in both lights,
 // for a short name with tails ("Digger") and a name too long for two lines: no letter's ink falls outside the name's
-// box (the tails of g, j, p, q, y were cut), a long name ends in three dots after a whole word with no hidden third
-// line under it, and the name sits clear of the row below. Starts the backend itself.
+// box (the tails of g, j, p, q, y were cut), a long name is whole, never shortened, on three lines at most,
+// and the name sits clear of the row below. Starts the backend itself.
 //   node tools/qa/ticket-title.test.js
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const PORT=8797,A='http://127.0.0.1:'+PORT;let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
@@ -26,14 +26,15 @@ const SEEN=JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,r
     const m=await p.evaluate(async()=>{const o=[],h=document.querySelector('.sw-tkw .sw-tk h2');if(!h)return ['no ticket'];await document.fonts.ready;
      const cs=getComputedStyle(h),fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight),box=h.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(h);
      const lines=[...r.getClientRects()].filter(q=>q.width>1),tops=[...new Set(lines.map(q=>Math.round(q.top)))];
-     if(tops.length>2)o.push(tops.length+' lines are laid out, so one hides under the second');
+     if(tops.length>3)o.push(tops.length+' lines: a name takes three at most');
      // where the ink of the tails ends: measured from the font, below the last line's baseline
      const x=document.createElement('canvas').getContext('2d');x.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily.split(',')[0];const mt=x.measureText('gjpqy');
      const content=mt.fontBoundingBoxAscent+mt.fontBoundingBoxDescent,lastTop=box.top+(tops.length-1)*lh,base=lastTop+(lh-content)/2+mt.fontBoundingBoxAscent,ink=base+mt.actualBoundingBoxDescent;
      const pad=parseFloat(cs.paddingBottom)||0,clip=box.bottom;   /* overflow:hidden cuts at the padding edge, which is the box's bottom */
      if(ink>clip+.5)o.push('the tails are cut by '+(ink-clip).toFixed(1)+' px');
-     const t=h.textContent;if(t.length>20&&!/\S\u2026$/.test(t))o.push('a long name does not end in three dots: '+t);
-     if(/\u2026$/.test(t)&&h.scrollWidth>h.clientWidth+1)o.push('the name is wider than its box');
+     const t=h.textContent;if(/\u2026/.test(t)||t.length<h.closest('.sw-tkw').getAttribute('aria-label').replace(/^[^:]*: /,'').length)o.push('the name is shortened: '+t);
+     if(Math.max(...lines.map(q=>q.right))>box.right+1||h.scrollWidth>h.clientWidth+1)o.push('the name is wider than its box');
+     if(getComputedStyle(h).overflow!=='visible')o.push('the name can be clipped');
      const nx=h.nextElementSibling;if(nx&&nx.getBoundingClientRect().top<ink+2)o.push('the row below touches the name');
      const tk=document.querySelector('.sw-tkw .sw-tk').getBoundingClientRect();if(tk.right>innerWidth+1||tk.left<-1)o.push('the ticket runs off the screen');
      return o});
