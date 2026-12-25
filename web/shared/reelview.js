@@ -286,10 +286,10 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    CUM=K.cumK,LT=40,LL=LT/(S1-S0)*CUM,sOf=t=>(t-S0)/(S1-S0)*CUM,TOT=LL+CUM,
    PH0=VERT?0:-Math.PI/2,dX=-Math.sin(PH0),dY=Math.cos(PH0),nX=Math.cos(PH0),nY=Math.sin(PH0),
    mix=(a,b,u)=>Math.round(a+(b-a)*u),inkCol=u=>`color-mix(in srgb,var(--rv-s,#F3E3E0) ${(u*100).toFixed(1)}%,var(--rv-u,#FFB08E))`,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),
-   TA=1100,TB=2800,TC=900,TT=TA+TB+TC,rE0=bvDl(),DEL=((PH0+Math.PI/2-rE0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+   TA=FL?1000:1100,TB=FL?2300:2800,TC=FL?700:900,TT=TA+TB+TC,rE0=bvDl(),DEL=((PH0+Math.PI/2-rE0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
   // the tape, sampled exactly as the Reel draws it: same time steps, same wiggle, same weights
   const smp=[],mk1=(t,i)=>{const [an,r]=K.base(t),q={t,s:sOf(t),th:an+Math.PI/2,r,ex:0,w:1.9,op:1,u:0};
-   if(i>=0){q.ex=Math.sin(.6*(i+1))*10*Math.pow(at(mv,t),1.1);const p=at(pu,t),b=BEATS.find(b=>b.q&&Math.abs(t-b.ts)<70);q.w=p<-.35?.9:1.9+3.6*Math.max(0,p);q.op=p<-.35?.6:b?1:.78}return q};
+   if(i>=0){q.ex=Math.sin(FL?.6*i+.3:.6*(i+1))*10*Math.pow(at(mv,t),1.1);const p=at(pu,t),b=BEATS.find(b=>b.q&&Math.abs(t-b.ts)<70);q.w=p<-.35?.9:1.9+3.6*Math.max(0,p);q.op=p<-.35?.6:b?1:.78}return q};
   for(let j=0;j<8;j++)smp.push(mk1(S0-LT+LT*j/8,-1));
   const NS1=1500;for(let i=0;i<=NS1;i++)smp.push(mk1(S0+(S1-S0)*i/NS1,i));
   // ink where the viewer spoke, weighted the way the wound Reel weights it
@@ -298,12 +298,12 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   g.innerHTML=`<g class="rv-line" stroke="${RED}"></g><g class="ink"></g><g class="rv-arcs" stroke="${PALE}" stroke-width="2.4"></g><g class="rv-ticks" stroke="${PALE}" stroke-opacity=".4" stroke-width="1.4" opacity="0"></g><path class="rv-arrow" fill="${RED}" stroke="${RED}" stroke-width="1" d="M-11.5 -4.6L1 0L-11.5 4.6Z"/>`;
   svg.insertBefore(g,ru.nextSibling);
   const gLine=g.children[0],gInk=g.children[1],gArc=g.children[2],gTick=g.children[3],arrow=g.children[4],CH=4,chunks=[],inks=[];
-  for(let i0=0;i0<smp.length-1;i0+=CH){const i1=Math.min(smp.length-1,i0+CH);let w=0,o=0;for(let i=i0+1;i<=i1;i++){w+=smp[i].w;o+=smp[i].op}const el=document.createElementNS(NSV,"path");el.setAttribute("stroke-width",(w/(i1-i0)).toFixed(2));el.setAttribute("opacity",(o/(i1-i0)).toFixed(2));gLine.appendChild(el);chunks.push({i0,i1,el})}
+  for(let i0=0;i0<smp.length-1;i0+=CH){const i1=Math.min(smp.length-1,i0+CH);let w=0,o=0;for(let i=i0+1;i<=i1;i++){w+=smp[i].w;o+=smp[i].op}const el=document.createElementNS(NSV,"path");el.setAttribute("stroke-width",(w/(i1-i0)).toFixed(2));el.setAttribute("opacity",(o/(i1-i0)).toFixed(2));gLine.appendChild(el);chunks.push({i0,i1,el,w:w/(i1-i0)})}
   smp.forEach((q,i)=>{if(!q.u)return;const el=document.createElementNS(NSV,"path");el.setAttribute("stroke-width",(1.5+3.3*q.u).toFixed(2));el.setAttribute("stroke",inkCol(q.u));el.style.setProperty("--u",q.u.toFixed(3));gInk.appendChild(el);inks.push({i,el})});
   const arcQ=ARCS.map(a=>[a-2,a,a+2].map(t=>{const q=mk1(t,-1);q.ex=0;return q})),arcEl=ARCS.map(()=>{const el=document.createElementNS(NSV,"path");el.setAttribute("d","M-4 -8L4 8");gArc.appendChild(el);return el});
   // where the tape is when c units of it are still on the Reel, and the Reel's centre is (cx,cy)
   const thr=c=>{const [an,r]=K.base(S0+c/CUM*(S1-S0));return[an+Math.PI/2,r]},
-   posAt=(c,cx,cy)=>{const [tc,rc]=thr(c),px=cx+rc*nX,py=cy+rc*nY;return q=>{if(q.s<=c){const a=q.th-tc+PH0,R=q.r+q.ex;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]}const d=q.s-c;return[px+d*dX+q.ex*nX,py+d*dY+q.ex*nY]}};
+   posAt=(c,cx,cy,G,Wd)=>{const [tc,rc]=thr(c),px=cx+rc*nX,py=cy+rc*nY;return q=>{if(q.s<=c){const a=q.th-tc+PH0,R=q.r+q.ex;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]}const d=q.s-c,e=G==null?q.ex:q.ex*(1+(G-1)*ez(d/Wd));return[px+d*dX+e*nX,py+d*dY+e*nY]}};
   // ---------- the headline: the View's sentence, in two parts
   const parts=(()=>{const i=BVTXT.indexOf(". ");if(i>0)return[BVTXT.slice(0,i+1),BVTXT.slice(i+2)];
    // one sentence (what the agents write): break it at the space nearest its middle, so a phone still gets two centred lines
@@ -319,8 +319,11 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    const t=document.createElementNS(NSV,"text");for(const a in BVF)t.setAttribute(a,BVF[a]);t.setAttribute("class","rv-head");t.innerHTML=`<textPath href="#${id}" startOffset="${SL}">${usEsc(txt)}</textPath>`;svg.appendChild(t);
    const src=[];for(let j=0;j<=HM;j++)src.push(arcAt(A27[i]-SL+(L27[i]+2*SL)*j/HM));return{p,t,src,i}});
   // a straight line for each sentence: two centred lines on a phone, one line on a wider screen. kk is px per unit, top is the frame's top, xc its centre.
-  const mcache=new Map(),measF=F=>{const key=F.toFixed(1);let r=mcache.get(key);if(!r){r={full:meas(BVTXT,key),L:parts.map(p=>meas(p,key))};mcache.set(key,r)}return r},
-   headLine=(h,kk,top,xc)=>{const F=Fpx/kk,mf=measF(F),y=top+(HV&&h.i?y1px+Fpx*1.24:y1px)/kk,len=mf.L[h.i],x0=HV?xc-len/2:xc-mf.full/2+(h.i?mf.full-len:0),out=[];
+  let flatHead=null;const mcache=new Map(),measF=F=>{const key=F.toFixed(1);let r=mcache.get(key);if(!r){r={full:meas(BVTXT,key),L:parts.map(p=>meas(p,key))};mcache.set(key,r)}return r},
+   headLine=(h,kk,top,xc)=>{const tg=flatHead&&flatHead(),g2=tg&&tg[h.i];
+    /* with the flat Reel, the line lands on the flat Reel's own headline, letter for letter, so the hand-over between them cannot be seen */
+    if(g2){const F=g2.fs/kk,y=top+g2.y/kk,x0=xc-Wpx/kk/2+g2.x/kk,len=g2.w/kk,out=[];for(let j=0;j<=HM;j++)out.push([x0-SL+(len+2*SL)*j/HM,y]);return{F,out}}
+    const F=Fpx/kk,mf=measF(F),y=top+(HV&&h.i?y1px+Fpx*1.24:y1px)/kk,len=mf.L[h.i],x0=HV?xc-len/2:xc-mf.full/2+(h.i?mf.full-len:0),out=[];
    for(let j=0;j<=HM;j++)out.push([x0-SL+(len+2*SL)*j/HM,y]);return{F,out}},
    setHead=(h,u,line)=>{let d="";for(let j=0;j<=HM;j++){const a=h.src[j],b=line.out[j];d+=(j?"L":"M")+(a[0]+(b[0]-a[0])*u).toFixed(2)+" "+(a[1]+(b[1]-a[1])*u).toFixed(2)}h.p.setAttribute("d",d);h.t.setAttribute("font-size",(27+(line.F-27)*u).toFixed(2))};
   // ---------- the layout the tape lands in
@@ -340,6 +343,9 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     below:()=>{const F=rfFoot();return (F.fx?innerHeight-F.top+10:0)+(F.flow?Math.min(140,F.flow+34):F.fx?0:24)},
     pad:()=>{const F=rfFoot();return F.fx&&!F.flow?innerHeight-F.top+44:0},
     pinned:()=>matchMedia("(pointer:coarse)").matches||rfFoot().fx&&innerWidth<900,spool:extra.open})}
+  if(FL){{const hh=rfEl.querySelector("#rf-head");if(hh)hh.style.translate="none"}let fh=null;flatHead=()=>{if(fh)return fh;const ml=[...rfEl.querySelectorAll("#rf-head .ml")];if(ml.length!==parts.length)return null;const hr=host.getBoundingClientRect();if(svg.getAnimations&&svg.getAnimations().length)return null;
+    const o=ml.map(e=>{const r=document.createRange();r.selectNodeContents(e);const sv=e.querySelector("svg");if(sv)r.setStartAfter(sv);const b=r.getBoundingClientRect(),fs=parseFloat(getComputedStyle(e).fontSize)||Fpx;return{x:b.left-hr.left,w:b.width,y:b.top-hr.top+b.height/2+fs*.34,fs}});
+    if(o.some(q=>!(q.w>4)))return null;fh=o;return fh}}
   const els=(FL?[]:SCENES).map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
   if(!FL)gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");
@@ -384,7 +390,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   layout();if(rf)rf.onSize(()=>{const h=LY.VHf;layout();if(Math.abs(h-LY.VHf)>.5)fit()});
   // ---------- the lead-in tape, wound in behind the View as it lifts
   const extArc=qe=>{if(qe<1e-3)return"";let p=`M${f(K.last[0])} ${f(K.last[1])}`;const n=Math.max(2,Math.ceil(qe/.05));for(let i=0;i<=n;i++){const q=qe*i/n,z=LP(q,TH,197+G2*q/TP);p+="L"+f(z[0])+" "+f(z[1])}return p},exPieces=exG?[...exG.children]:[];
-  const VH0=vb0[3],botA=LY.cyA+207+24/k0;
+  const VH0=vb0[3],botA=LY.cyA+207+24/k0;let us_kk=0;
   const draw=T=>{const a=cl(T/TA,0,1),b=cl((T-TA)/TB,0,1),cS=cl((T-TA-TB)/TC,0,1),ea=io(a),eb=io(b);
    bvT.style.display="none";
    // 1 Lift
@@ -394,20 +400,25 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    else{ru.style.display="none";exR.style.display="none";if(exG)exG.style.display="none";g.style.display=""}
    // 2 Pay out
    let cam;
-   if(b>0){const c=CUM-TOT*eb,[cx,cy,rc]=centre(c),pf=posAt(c,cx,cy),pts=smp.map(pf);
+   if(b>0){const c=CUM-TOT*eb,[cx,cy,rc]=centre(c),kp=us_kk||k0,tb=ez(cl(b*2.2,0,1)),Wd=46/kp,
+     /* one shape all the way (his words: "they all are 3 different shapes ... no weird transition"): as the tape straightens it takes the flat Reel's own swing and weight on screen, so the line that lands is the flat Reel */
+     pf=FL?posAt(c,cx,cy,1+(-1.5/kp-1)*tb,Wd):posAt(c,cx,cy),pts=smp.map(pf);
+    if(FL)chunks.forEach(ch=>{const d=smp[ch.i0].s-c;ch.el.setAttribute("stroke-width",(ch.w*(d>0?1+(1/kp-1)*tb*ez(d/Wd):1)).toFixed(2))});
     chunks.forEach(ch=>{let d="";for(let i=ch.i0;i<=ch.i1;i++)d+=(i>ch.i0?"L":"M")+f(pts[i][0])+" "+f(pts[i][1]);ch.el.setAttribute("d",d)});
     inks.forEach(o=>{const p0=pts[o.i-1],p1=pts[o.i];o.el.setAttribute("d",`M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}`)});
     {const p0=pts[0],p1=pts[2];arrow.setAttribute("transform",`translate(${f(p0[0])} ${f(p0[1])}) rotate(${(Math.atan2(p1[1]-p0[1],p1[0]-p0[0])*180/Math.PI).toFixed(1)})`)}
     arcQ.forEach((qq,i)=>{const A=pf(qq[0]),Bq=pf(qq[1]),C=pf(qq[2]);arcEl[i].setAttribute("transform",`translate(${f(Bq[0])} ${f(Bq[1])}) rotate(${(Math.atan2(C[1]-A[1],C[0]-A[0])*180/Math.PI).toFixed(1)})`)});
     if(VERT){const bot=Math.max(cy+rc+10,pts[pts.length-1][1])+24/k0;cam=[vx,vy,vb0[2],Math.max(VH0,botA-vy,bot-vy)]}
     else{let mnx=1e9,mxx=-1e9,mxy=-1e9;pts.forEach(p=>{if(p[0]<mnx)mnx=p[0];if(p[0]>mxx)mxx=p[0];if(p[1]>mxy)mxy=p[1]});
-     const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(k0,(Wpx-MG)/(2*Hc)),VW=Wpx/kk,top=vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
+     const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(k0,(Wpx-MG)/(2*Hc)),VW=Wpx/kk;us_kk=kk;const top=vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
    else{cam=VERT?[vx,vy,vb0[2],Math.max(VH0,250+(LY.cyA-250)*ea+207+24/k0-vy)]:[vx,vy,vb0[2],VH0+(botA-vy-VH0)*ea]}
    if(cS>0)cam=VERT?[vx,vy,vb0[2],Math.max(cam[3],LY.VHf)]:[xc-Wpx/LY.kf/2,LY.vyf,Wpx/LY.kf,LY.VHf];
    svg.setAttribute("viewBox",cam.map(v=>v.toFixed(1)).join(" "));
    const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(cl((a-(h.i?.3:0))/.7,0,1)),headLine(h,kk,cam[1],xc)));
+   if(FL){const tg=cS>0&&flatHead&&flatHead();heads.forEach(h=>{const tp=h.t.firstChild;if(tg&&tg[h.i])tp.setAttribute("textLength",(tg[h.i].w/kk).toFixed(2));else tp.removeAttribute("textLength")})}
    // 3 Settle
-   if(FL){const x=ez(cS);g.style.opacity=(1-x).toFixed(3);heads.forEach(h=>h.t.style.opacity="0");rf.show(x,ez(cl(b*1.5-.15,0,1)));return}
+   if(FL){/* the flat Reel comes up under the same line, then the line lets go: no dip between them. The Main View is the Reel's own line, lifted off it and grown into the headline. */
+    const x=ez(cS*2),y=ez(cS*2-1);g.style.opacity=(1-y).toFixed(3);heads.forEach(h=>h.t.style.opacity=(1-y).toFixed(3));rf.show(x,x);return}
    gTick.setAttribute("opacity",ez(cS*2).toFixed(2));ov.style.visibility=cS>0?"visible":"hidden";els.forEach((e,j)=>e.style.opacity=ez(cS*1.7-j/els.length*.7).toFixed(2));if(cS<=0&&open>=0){open=-1;card.classList.remove("on");card.innerHTML=""}};
   const undo=()=>{if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
    ru.style.display="";exR.style.display="";if(exG)exG.style.display="";exPieces.forEach(e=>e.style.display="");bvT.style.display=""};
@@ -540,8 +551,11 @@ window.SCReel={mount(o){
   if(k){k.style.height=h+"px";k.style.bottom="auto"}stage.style.setProperty("--c3h",hv+"px");
   placeBelow(k,hv,gap);
   /* the Reel leaves the cassette: it starts small at the window and drops to its place below before it opens out */
-  if(!RM()&&!W_.unDone){box.style.setProperty("--rvdy",Math.round(hv*.5+gap)+"px");box.classList.remove("rv-drop");void box.offsetWidth;box.classList.add("rv-drop")}
+  const fly=!RM()&&!W_.unDone&&!!window.ReelFlat&&!!svg.animate,r0=fly?svg.getBoundingClientRect():null;
+  if(!RM()&&!W_.unDone&&!fly){box.style.setProperty("--rvdy",Math.round(hv*.5+gap)+"px");box.classList.remove("rv-drop");void box.offsetWidth;box.classList.add("rv-drop")}
   box.appendChild(svg);box.classList.add("on");stage.classList.add("rv-out","rv-keep","rv-below");
+  /* the Reel in the window is the Reel that leaves: it starts exactly where it sat in the shell, at that size, and travels to its place below (his words: "the reel inside the cassette to jump out") */
+  if(fly&&r0.width>4){const r1=svg.getBoundingClientRect();if(r1.width>4)svg.animate([{transformOrigin:"0 0",transform:"translate("+(r0.left-r1.left).toFixed(1)+"px,"+(r0.top-r1.top).toFixed(1)+"px) scale("+(r0.width/r1.width).toFixed(4)+")"},{transformOrigin:"0 0",transform:"none"}],{duration:900,easing:"cubic-bezier(.3,.7,.2,1)"})}
   /* the flat Reel is the tape itself, out of the shell: the window shows two bare hubs and no tape (his word: "shouldn't the cassette have no reels after the unspool"). The older layouts keep a faint picture of the wound Reel. */
   if(!ghost&&window.ReelFlat){ghost=document.createElement("div");ghost.className="rvw-ghost bare";ghost.setAttribute("aria-hidden","true");const hub=x=>{let t="";for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);t+=`<path d="M${(x+20*c).toFixed(1)} ${(250+20*n).toFixed(1)}L${(x+30*c).toFixed(1)} ${(250+30*n).toFixed(1)}"/>`}return `<circle cx="${x}" cy="250" r="46"/><circle cx="${x}" cy="250" r="15"/>${t}`};
    ghost.innerHTML=`<svg viewBox="0 0 1060 500" fill="none" stroke="var(--rv-u,#FFB08E)" stroke-width="3" stroke-linecap="round">${hub(250)}${hub(810)}</svg>`;host.appendChild(ghost)}
