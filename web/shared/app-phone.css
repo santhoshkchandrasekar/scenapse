@@ -119,11 +119,11 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 
 /* ---------- Cassette page ---------- */
 .sc-app #card.sc-card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
-.sc-app #card .tix,.sc-app #card .line-u,.sc-app #card .rvx-cap,.sc-app #card .tile,.sc-app #card button.bub{background:var(--a-card,var(--a-surface))!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
+.sc-app #card .tix,.sc-app #card .rvx-cap,.sc-app #card .tile,.sc-app #card button.bub{background:var(--a-card,var(--a-surface))!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
 .sc-app #card button.bub{border-radius:16px 16px 16px 4px!important}
 .sc-app #card .bub.none{box-shadow:none!important;background:none!important;padding-left:0!important}
 .sc-app #card .bub.none q,.sc-app #card .bub.none q b{font:500 13px/1.35 "Instrument Sans",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--a-mut)!important}
-.sc-app .st-top .back span,.sc-app #card .fact dt,.sc-app #card .line-u > b,.sc-app #card .cq > i,.sc-app #card p.cred,.sc-app #card p.k > b,.sc-app #card .th .k{font-family:"Instrument Sans",system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
+.sc-app .st-top .back span,.sc-app #card .fact dt,.sc-app #card .cq > i,.sc-app #card p.cred,.sc-app #card p.k > b,.sc-app #card .th .k{font-family:"Instrument Sans",system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
 .sc-app #card p.cred{font-weight:500!important;color:var(--a-mut)!important}
 .sc-app #card li > time,.sc-app #card .trk .e,.sc-app #card .chips .sc-chip{font-family:"Instrument Sans",system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}
 .sc-app #card li > time,.sc-app #card .trk .e{font-size:13px!important}
@@ -133,7 +133,6 @@ body.sc-app{ background-image:linear-gradient(180deg,#7A1422 0,rgba(122,20,34,.5
 .sc-app #card .who i:not(.me){background:var(--a-surface2)!important}
 .sc-app .st-top .back{color:var(--a-fg)!important;opacity:.8}
 .sc-app #card .ex{gap:8px!important}
-.sc-app #card .tix + .line-u{margin-top:8px!important}
 
 /* ---------- House and Booth touch-ups ---------- */
 .sc-app #h-deck .sc-btn.ghost,.sc-app #h-open{background:rgba(0,0,0,.18)!important;box-shadow:none!important}
@@ -1030,19 +1029,6 @@ html.ap #racksec .insight.ap-evon .ap-ask{grid-area:4/1/5/4!important}
 html.ap #racksec .insight.ap-evon .ap-pr b[data-t]{font-size:0!important}
 html.ap #racksec .insight.ap-evon .ap-pr b[data-t]::after{content:attr(data-t);font:700 24px/1 "Big Shoulders Display","Instrument Sans",sans-serif;color:#FFB08E;padding:0 4px;text-align:center}
 :root.lights html.ap #racksec .insight.ap-evon .ap-pr b,html.ap.lights #racksec .insight.ap-evon .ap-pr b{background:#7A1422!important}
-}
-/* Watch ticket on phones (Dec 6): the right of the poster holds the kind + When/Where, so nothing sits short-left */
-@media (max-width:640px){
-html.ap .tix{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)!important;column-gap:12px!important;row-gap:16px!important;align-items:start!important}
-html.ap .tix .stub{grid-area:1/1/3/2!important}
-html.ap .tix .tixh{grid-area:1/2/2/4!important;align-self:start!important;flex-wrap:wrap}
-html.ap .tix .facts{display:contents!important}
-html.ap .tix .facts .fact:nth-child(1){grid-area:2/2/3/3!important}
-html.ap .tix .facts .fact:nth-child(2){grid-area:2/3/3/4!important}
-html.ap .tix .facts .fact:nth-child(3){grid-area:3/1/4/3!important}
-html.ap .tix .facts .fact:nth-child(4){grid-area:3/3/4/4!important}
-html.ap .tix .facts .fact:nth-child(n+5){grid-column:1/-1!important}
-html.ap .tix .fact,html.ap .tix .fact dd,html.ap .tix .fact dt{min-width:0}
 }
 /* Cassette page phones: the app bar strip lay over Back and the zoom key (Dec 6) */
 @media (max-width:640px){html.ap:has(main#cas) #appbar{pointer-events:none!important}
