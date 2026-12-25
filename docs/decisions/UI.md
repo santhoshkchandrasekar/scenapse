@@ -119,7 +119,7 @@ Main key red #C8283E with #FFF4F1 text in both lights. Second filled key blush #
 
 ### UI-23 · Touch `RULE` · 2026-12-06 to 12-09
 A tap for every hover; 44 px targets; safe areas and svh/dvh; installable. On touch screens hover looks are removed (they stick); tooltips stay. No blue tap highlight in the apps. Horizontal rows on phones run full-bleed.
-- 2026-12-25 (seq 207), from a measure of every page at seven widths: the controls drawn 40 high (switches, small keys, chips, the top bar's tabs, the landing's section links) keep their drawing and take a 44 tap area through an unseen extension, 2 above and 2 below. The small key and the chips become positioned for it, so the i beside them is lifted one layer to keep its own area. Still under 44 and waiting for the owner: the House's viewer letters (they overlap) and the landing's Beat markers (neighbours closer than 44).
+- 2026-12-25 (seq 209), from a measure of every page at seven widths: the controls drawn 40 high (switches, small keys, chips, the top bar's tabs, the landing's section links) keep their drawing and take a 44 tap area through an unseen extension, 2 above and 2 below. The small key and the chips become positioned for it, so the i beside them is lifted one layer to keep its own area. Still under 44 and waiting for the owner: the House's viewer letters (they overlap) and the landing's Beat markers (neighbours closer than 44).
 - Rejected: a zero-specificity rule for the small key's position. The key's base rule unsets position, so the extension filled the nearest positioned ancestor and lay over the viewer letters.
 
 ## Motion

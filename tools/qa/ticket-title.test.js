@@ -1,6 +1,6 @@
 // The ticket's film name is never cut (APP-22). Signed in on a phone at 384 x 832 with 125% text, in both lights,
 // for a short name with tails ("Digger") and a name too long for two lines: no letter's ink falls outside the name's
-// box (the tails of g, j, p, q, y were cut), a long name is whole, never shortened, on three lines at most,
+// box (the tails of g, j, p, q, y were cut), a long name holds in two lines and is cut at a word with dots (APP-52),
 // and the name sits clear of the row below. Starts the backend itself.
 //   node tools/qa/ticket-title.test.js
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
@@ -26,19 +26,19 @@ const SEEN=JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,r
     const m=await p.evaluate(async()=>{const o=[],h=document.querySelector('.sw-tkw .sw-tk h2');if(!h)return ['no ticket'];await document.fonts.ready;
      const cs=getComputedStyle(h),fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight),box=h.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(h);
      const lines=[...r.getClientRects()].filter(q=>q.width>1),tops=[...new Set(lines.map(q=>Math.round(q.top)))];
-     if(tops.length>3)o.push(tops.length+' lines: a name takes three at most');
+     if(tops.length>2)o.push(tops.length+' lines: a name takes two at most');
      // where the ink of the tails ends: measured from the font, below the last line's baseline
      const x=document.createElement('canvas').getContext('2d');x.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily.split(',')[0];const mt=x.measureText('gjpqy');
      const content=mt.fontBoundingBoxAscent+mt.fontBoundingBoxDescent,lastTop=box.top+(tops.length-1)*lh,base=lastTop+(lh-content)/2+mt.fontBoundingBoxAscent,ink=base+mt.actualBoundingBoxDescent;
      const pad=parseFloat(cs.paddingBottom)||0,clip=box.bottom;   /* overflow:hidden cuts at the padding edge, which is the box's bottom */
      if(ink>clip+.5)o.push('the tails are cut by '+(ink-clip).toFixed(1)+' px');
-     const t=h.textContent;if(/\u2026/.test(t)||t.length<h.closest('.sw-tkw').getAttribute('aria-label').replace(/^[^:]*: /,'').length)o.push('the name is shortened: '+t);
+     const t=h.textContent,full=h.closest('.sw-tkw').getAttribute('aria-label').replace(/^[^:]*: /,'');if(full.length<=10&&t!==full)o.push('a short name is shortened: '+t);if(t!==full&&!/\S\u2026$/.test(t))o.push('a cut name does not end on a word with dots: '+t);
      if(Math.max(...lines.map(q=>q.right))>box.right+1||h.scrollWidth>h.clientWidth+1)o.push('the name is wider than its box');
      if(getComputedStyle(h).overflow!=='visible')o.push('the name can be clipped');
      const nx=h.nextElementSibling;if(nx&&nx.getBoundingClientRect().top<ink+2)o.push('the row below touches the name');
      const tk=document.querySelector('.sw-tkw .sw-tk').getBoundingClientRect();if(tk.right>innerWidth+1||tk.left<-1)o.push('the ticket runs off the screen');
      return o});
-    ok(!m.length,tag+'the film name is whole on the ticket'+(m.length?'\n   '+m.join('\n   '):''));
+    ok(!m.length,tag+'the film name holds in two lines, cut at a word when too long, its tails whole'+(m.length?'\n   '+m.join('\n   '):''));
     if(process.argv.includes('--shots'))await p.screenshot({path:path.join(os.tmpdir(),'ticket-'+(title.length>10?'long':'short')+(lights?'-on':'')+'.png')});
     await p.evaluate(()=>{const k=[...document.querySelectorAll('.sw-tkw button')].find(e=>/^Done$/.test(e.textContent.trim()));if(k)k.click()});await p.waitForTimeout(600)}
    await c.close()}
