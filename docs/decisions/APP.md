@@ -169,6 +169,7 @@ His ask, from the mockup he asked to build: the "Where to watch" and "Schedule" 
 - The cassette and the ticket's stub take the film's colours from its poster (`shared/palette.js`). Reduce Motion skips the show: the ticket simply appears. Changing a booked Watch opens on BOOK and saves without the show.
 - Rejected: the two tabs; a row of the next 14 days.
 - 2026-12-24: the show itself (the cassette that winds a strip of paper) is replaced by [APP-47](#app-47--booking-prints-the-ticket-taken--2026-12-24--santhosh); the chain and the ticket stand.
+- 2026-12-25 (seq 202), from his phone ("the left side or column has the line crossing the words"): on phones the tape is drawn only from under a step's words to the next disc, so it never runs through them. A step used to be painted solid to hide the tape, which stopped working when Lights Off windows took the velvet into ember ([BRD-22](BRD.md)). The film's name at the top of the window keeps the tails of its letters. BOOK's heading ("Change the Watch", his "Can you not put it in one line, instead of 2?") stays on one line, stepping down in size until it fits. Test: `tools/qa/booking-rail.test.js`.
 
 ### APP-47 · Booking prints the ticket `TAKEN` · 2026-12-24 · Santhosh
 His words on the first show: "I actually hate the cassette reel to ticket printing animation - it can be 2D But it looks so cartoonish and AI Made". Of three moving mockups he picked the second, Printed ("I like 2"). Replaces the show of [APP-22](#app-22--booking-is-a-chain-and-the-cassette-winds-the-ticket-taken--2026-12-19--santhosh).
@@ -371,3 +372,10 @@ Ask your Rack ("What do you want to ask your Rack?": blush field, dark text, red
 ### APP-18 · CritAIque and CritAIsism `TAKEN` · 2026-12-05 · Santhosh
 The Critique key sends a cassette to the Booth; results get Save; saved criticism lives in the Room as CritAIsism. Symbol: a magnifying glass over one reel, tape outside the lens, dashes for words inside. The "AI" in both words is tinted ([VOC-13](VOC.md)).
 - Removed on desktop (2026-12-06): the CritAIsism wash and the AI ring.
+
+### APP-50 · A booked Watch in the way of a new one `TAKEN` · 2026-12-25 · Santhosh
+His ask: "If I have already booked a movie for day X at 11:30 AM, the app shouldn't allow me to book another movie until the end time of the first one ... it should first tell me that I have another watch booked whose runtime clashes with this, and it should suggest the next time (with one hour break) or let me go ahead and book it". Built to that; the look and the reading below wait for his yes.
+- A Watch runs from its start to its start plus the film's length, two hours when the length is not known. Only Watches the viewer hosts or has taken a seat in count; an invitation not yet answered does not.
+- In BOOK, under the recap: "Clashes with", the Watch in the way with its poster and its start and end, and two keys. "Move to" takes the next free start, an hour after the Watch in the way ends, on a quarter hour, and past any other Watch it would run into. "Keep" books both. The Book key waits until one is picked.
+- Changing a booked Watch is checked the same way, never against itself. Now (WIRE up right away) is not checked.
+- The check is made in the browser from the viewer's booked Watches, read afresh when the window opens; the server still takes any time. Test: `tools/qa/watch-clash.test.js`.

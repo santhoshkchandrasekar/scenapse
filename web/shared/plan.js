@@ -497,6 +497,30 @@ function film(f, from, plan) {
  function go(k) { if (!open(k)) return; DR.step = k; if (k === "when") DR.whenSeen = true; DR.thOpen = false; draw(true); }
  function after(k) { setTimeout(function () { if (WIN && WIN.box === box && DR.step === k) go(STEPS[STEPS.indexOf(k) + 1]); }, 260); }
 
+ /* ---- a booked Watch in the way (APP-48). A Watch runs from its start to its start plus the film's length, two hours when the length
+    is not known. The viewer is told which Watch, and picks: the next free start, an hour after it ends, or both anyway. ---- */
+ var RUN0 = 7200, GAP = 3600000;
+ function ends(p) { return p.at_ms + (p.runtime_s || RUN0) * 1000; }
+ function mine() { return S.plans.filter(function (p) { return (p.my_state === "host" || p.my_state === "in") && !(plan && p.id === plan.id); }); }
+ function inWay(t, gap) { var e = t + (f.runtime_s || RUN0) * 1000; return mine().filter(function (p) { return p.at_ms < e + gap && t < ends(p) + gap; }); }
+ function freeFrom(t) {      /* on a quarter hour, with an hour clear on both sides */
+  for (var i = 0, h; i < 12 && (h = inWay(t, i ? GAP : 0)).length; i++) t = Math.ceil((Math.max.apply(null, h.map(ends)) + GAP) / 900000) * 900000;
+  return t;
+ }
+ function clash() {
+  if (DR.now || !DR.timed) return null;
+  var h = inWay(at(), 0); if (!h.length) return null;
+  return { p: h[0], more: h.length - 1, to: freeFrom(at()), kept: DR.keep === at() };
+ }
+ function stamp(t) { return (day0(t) === day0(at()) ? "" : dateOf(t) + ", ") + clock(t); }
+ function clashBox() {
+  var c = clash(); if (!c) return "";
+  return '<div class="sw-clash" role="group" aria-label="Clashes with ' + esc(c.p.title) + '"><span class="sw-ck">Clashes with</span>' +
+   '<div class="sw-cw"><span><b>' + esc(c.p.title) + (c.more ? " and " + c.more + " more" : "") + "</b><small>" + dateOf(c.p.at_ms) + ", " + clock(c.p.at_ms) + " to " + clock(ends(c.p)) + "</small></span></div>" +
+   '<div class="sw-cl2"><button type="button" class="sw-clk' + (c.kept ? "" : " go") + '" data-clash="move"><b>Move to ' + stamp(c.to) + "</b><span>An hour after it ends</span></button>" +
+   '<button type="button" class="sw-clk" data-clash="keep" aria-pressed="' + c.kept + '"><b>Keep ' + clock(at()) + "</b><span>Book both anyway</span></button></div></div>";
+ }
+
  /* ---- the chain ---- */
  function drawChain() {
   var last = -1;
@@ -511,8 +535,21 @@ function film(f, from, plan) {
   });
   requestAnimationFrame(function () {
    var bs = chain.querySelectorAll(".sw-node"), tape = chain.querySelector(".sw-tape i"); if (!bs.length || !tape) return;
-   var c = chain.getBoundingClientRect(), a = bs[0].getBoundingClientRect(), z = bs[Math.min(last + 1, 4)].getBoundingClientRect();
-   tape.style.top = (a.top + a.height / 2 - c.top) + "px"; tape.style.height = last < 0 ? "0px" : Math.max(0, z.top - a.top) + "px";
+   var a = bs[0].getBoundingClientRect(), z = bs[Math.min(last + 1, 4)].getBoundingClientRect();
+   var t0 = a.top + a.height / 2;
+   tape.style.top = (t0 - tape.parentNode.getBoundingClientRect().top) + "px"; tape.style.height = last < 0 ? "0px" : Math.max(0, z.top - a.top) + "px";
+   /* on phones a step's words sit under its disc, in the tape's way: the tape is drawn only from under the words to the next disc, so it never runs through them */
+   var st = chain.querySelectorAll(".sw-st"), stops = [], len = 0;
+   if (getComputedStyle(st[0]).flexDirection === "column") {
+    for (var i = 0; i < bs.length - 1; i++) {
+     var lab = st[i].querySelector(".sw-lab").getBoundingClientRect(), nx = bs[i + 1].getBoundingClientRect();
+     var from = Math.round(lab.bottom + 4 - t0), to = Math.round(nx.top - t0); len = to;
+     if (to > from) stops.push("transparent " + from + "px", "var(--sw-peach) " + from + "px", "var(--sw-peach) " + to + "px", "transparent " + to + "px");
+    }
+   }
+   tape.style.backgroundColor = stops.length || len ? "transparent" : "";
+   tape.style.backgroundImage = stops.length ? "linear-gradient(to bottom, transparent 0px, " + stops.join(", ") + ")" : "";
+   tape.style.backgroundSize = stops.length ? "2px " + len + "px" : "";
   });
  }
 
@@ -585,7 +622,7 @@ function film(f, from, plan) {
    [["min", "Min"], ["hr", "Hrs"], ["day", "Days"]].map(function (u) { return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (DR.ed.u === u[0]) + '">' + u[1] + "</button>"; }).join("") + '</span><button type="button" class="sw-add" data-add>Add</button></div>' : "";
   var cals = [["google", "Google Calendar"], ["file", "Calendar file"], ["none", "None"]].filter(function (c) { return !(c[0] === "file" && inApp()); });
   if (DR.now) return head("Ready to WIRE up", "") + '<div class="sw-recap">' + rec + "</div>";
-  return head(plan ? "Change the Watch" : "Book the Watch", "") + '<div class="sw-recap">' + rec + "</div>" +
+  return head(plan ? "Change the Watch" : "Book the Watch", "") + '<div class="sw-recap">' + rec + "</div>" + clashBox() +
    '<span class="sw-k">Remind me</span><div class="sw-chips">' + remChips() + "</div>" + ed + '<p class="sw-say2 sw-rsay" role="status"></p>' +
    (plan ? "" : '<span class="sw-k">Add to calendar</span><div class="sw-chips">' + cals.map(function (c) { return '<button type="button" class="sw-chip" data-cal="' + c[0] + '" aria-pressed="' + (DR.cal === c[0]) + '">' + (c[0] !== "none" ? sv("when", 15) : "") + c[1] + "</button>"; }).join("") + "</div>");
  }
@@ -598,9 +635,16 @@ function film(f, from, plan) {
   if (DR.step === "who" && DR.mode === "splice") seats();
   if (DR.step === "where" && DR.kind === "theatre") theatreBox();
   if (DR.step === "who" && DR.mode === "splice") seatFind();
+  var cw = pane.querySelector(".sw-cw"), cl = cw && clash(); if (cl) cw.insertBefore(pic("sw-po", cl.p.poster, cl.p.title), cw.firstChild);
   pane.scrollTop = keep;
   if (fresh || shown !== DR.step) { shown = DR.step; pane.scrollTop = 0; var h3 = pane.querySelector(".sw-h3"); if (h3 && fresh) try { h3.focus({ preventScroll: true }); } catch (e) {} }
-  drawChain(); foot();
+  oneLine(); drawChain(); foot();
+ }
+ /* BOOK's heading ("Book the Watch", "Change the Watch", "Ready to WIRE up") stays on one line: it steps down in size until it fits */
+ function oneLine() {
+  var h = pane.querySelector(".sw-h3"); if (!h || DR.step !== "book") return;
+  h.classList.add("one"); h.style.removeProperty("--hs");
+  for (var k = 1; k > .66 && h.scrollWidth > h.clientWidth + .5; k -= .03) h.style.setProperty("--hs", k.toFixed(2));
  }
  function logos(root) {
   [].forEach.call(root.querySelectorAll(".sw-pt[data-logo]"), function (s) {
@@ -612,6 +656,7 @@ function film(f, from, plan) {
   if (DR.now) return DR.kind === "theatre" && !(DR.place || "").trim() ? "Name the theatre" : "";
   if (at() < now() - 60000) return "That time has passed";
   if (DR.kind === "theatre" && !(DR.place || "").trim()) return "Name the theatre";
+  var c = clash(); if (c && !c.kept) return "Clashes with " + c.p.title;
   return "";
  }
  function foot(msg) {
@@ -719,6 +764,12 @@ function film(f, from, plan) {
   if (a("data-ap")) { var pm = a("data-ap") === "1"; if (pm && DR.min < 720) DR.min += 720; if (!pm && DR.min >= 720) DR.min -= 720; draw(); return; }
   if (a("data-mode")) { DR.mode = a("data-mode"); draw(); if (DR.mode === "single") after("who"); else setTimeout(function () { var i = pane.querySelector(".sw-vn"); if (i) try { i.focus({ preventScroll: true }); } catch (er) {} }, 40); return; }
   if (a("data-go")) { go(a("data-go")); return; }
+  if (a("data-clash")) {
+   var cl = clash(); if (!cl) { draw(); return; }
+   if (a("data-clash") === "keep") DR.keep = cl.kept ? null : at();
+   else { DR.day = day0(cl.to); DR.min = Math.round((cl.to - DR.day) / 60000); DR.other = true; DR.keep = null; var d2 = new Date(DR.day); DR.month = new Date(d2.getFullYear(), d2.getMonth(), 1).getTime(); }
+   draw(); return;
+  }
   if (a("data-rem")) {
    var m = +a("data-rem"), i = DR.reminds.indexOf(m), rs;
    if (i >= 0) DR.reminds.splice(i, 1); else if (DR.reminds.length < 4) DR.reminds.push(m); else { draw(); rs = pane.querySelector(".sw-rsay"); if (rs) rs.textContent = "Up to four reminders"; return; }
@@ -780,7 +831,8 @@ function film(f, from, plan) {
  D.body.appendChild(box); D.addEventListener("keydown", key, true); D.documentElement.style.overflow = "hidden";
  WIN = { box: box, scrim: sc, key: key };
  draw(); requestAnimationFrame(function () { box.classList.add("in"); drawChain(); });
- W.addEventListener("resize", function rz() { if (!WIN || WIN.box !== box) { W.removeEventListener("resize", rz); return; } drawChain(); });
+ load().then(function () { if (WIN && WIN.box === box && DR.step === "book") draw(); });     /* the newest bookings, for the clash check */
+ W.addEventListener("resize", function rz() { if (!WIN || WIN.box !== box) { W.removeEventListener("resize", rz); return; } oneLine(); drawChain(); });
  setTimeout(function () { try { (pane.querySelector(".sw-h3") || q(".sw-close")).focus({ preventScroll: true }); } catch (e) {} }, 30);
 }
 
