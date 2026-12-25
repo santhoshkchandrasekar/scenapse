@@ -16,6 +16,12 @@
    "watch_id": true
   }
  },
+ "DELETE /api/watches/{watch_id}/details": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
  "DELETE /api/watches/{watch_id}/hide": {
   "params": {
    "authorization": false,
@@ -815,6 +821,12 @@
  "POST /api/wire/start/seen": {
   "params": {
    "authorization": false
+  }
+ },
+ "PUT /api/watches/{watch_id}/details": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
   }
  }
 }

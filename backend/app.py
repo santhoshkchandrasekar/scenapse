@@ -100,6 +100,15 @@ create table if not exists watch_hidden(
   viewer_id integer not null,
   at_ms integer not null
 );
+create table if not exists watch_details(
+  watch_id integer primary key,
+  viewer_id integer not null,
+  shown_ms integer,
+  mode text,
+  place text,
+  company text,
+  at_ms integer not null
+);
 create table if not exists watch_gone(
   id integer primary key,
   viewer_id integer not null,
@@ -695,6 +704,11 @@ def watch_json(con, w, full=False) -> dict:
     d["open"] = w["ended_ms"] is None
     # taken out of the viewer's own Rack only (delete_api: POST /api/watches/{id}/hide); its Reel stays on its Splice
     d["rack_hidden"] = bool(con.execute("select 1 from watch_hidden where watch_id=?", (w["id"],)).fetchone())
+    # what the viewer corrected on the cassette's ticket (details_api): shown in place of the recorded facts, which stay
+    det = con.execute("select shown_ms, mode, place, company from watch_details where watch_id=?", (w["id"],)).fetchone()
+    if det:
+        d["details"] = clean({"shown_ms": det["shown_ms"], "mode": det["mode"], "place": det["place"],
+                              "company": json.loads(det["company"]) if det["company"] else None})
     if full:
         d["events"] = [clean(dict(e)) for e in con.execute(
             f"select {EVENT_COLS}, seq, v, offset_ms, rtt_ms from events where watch_id=? order by wall_ms, id", (w["id"],))]
@@ -1389,6 +1403,9 @@ history_api.register(app)
 # The bin on a cassette: one Watch erased for good, website only (delete_api.py, Dec 11 2026).
 import delete_api  # noqa: E402
 delete_api.register(app)
+# The ticket's facts corrected by the viewer: when, where, who was there (details_api.py, Dec 24 2026).
+import details_api  # noqa: E402
+details_api.register(app)
 # Poster art for cassette colours: fetched once from TMDB, served from here (poster_api.py, Dec 12 2026).
 import poster_api  # noqa: E402
 poster_api.register(app)
