@@ -446,7 +446,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    u.raf=requestAnimationFrame(tick);return}
   extra.open.disabled=true;u.draw(u.T);let last=0;const tick=n=>{/* a slow frame never skips the move ahead: each frame advances by its own time, at most two frames' worth */if(!last){last=n;if(dir>0&&H&&H.go)H.go()}u.T=Math.max(0,Math.min(u.TT,u.T+dir*Math.min(34,n-last)*rate));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
  // a turned phone or a resized window lays the tape out again for the new width
- let usW=0,usIW=innerWidth;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;if(us.flat&&(innerWidth===usIW||us.flat.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;usIW=innerWidth;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
+ let usW=0,usIW=innerWidth;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;if(us.flat&&(innerWidth===usIW||us.flat.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;usIW=innerWidth;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat){const f=us.flat;f.restore(st);/* laid out again for the new size: on a short screen the page moves once more so the keys clear what is docked at the foot */f.opened();setTimeout(()=>{if(us&&us.flat===f)f.fitScreen()},120)}extra.open.textContent="Spool back"},180)});
  fade.forEach(e=>e.style.pointerEvents="none");fl.forEach(e=>e.style.pointerEvents="none");vw.forEach(e=>{if(e.dataset.k!=="s")return;e.addEventListener("click",()=>{if(!wound)return;const u=uq.find(x=>x.dataset.i===e.dataset.i),showQ=e.getAttribute("opacity")!=="0";e.setAttribute("opacity",showQ?"0":"1");u.setAttribute("opacity",showQ?"1":"0")})});
  frame(0);set(false);(window.__wind=window.__wind||{})[k]={hb:HB,us:()=>us,usBuild:()=>usBuild(),to:frame,END,plan,stop:()=>{cancelAnimationFrame(raf);btn.disabled=false;frame(0);set(false)},play:()=>{cancelAnimationFrame(raf);btn.disabled=false;wound=false;frame(0);btn.onclick()}}}
 // Merge: the two tapes part at the splice and each reel winds its own half home. Then, still turning, the Spoken reel is laid onto the Unspoken reel.
@@ -509,7 +509,11 @@ window.SCReel={mount(o){
  stage.appendChild(box);
  wire("x",true,btn,cap,"Spoken · what you said, turned round",false,{open:op,list:bl});
  const W_=window.__wind.x,engineClick=btn.onclick;
- let state="rest",active=true,stageH0=0;
+ /* ONE source for where the Reel is (his words: "I dont want any issues in this again"). state is the cassette (rest, opening, out, rewinding,
+    closing) and tape is the strip ("in" the shell, "leaving", "out" on the page, "returning"). The foot row, the hold flag,
+    the page lock and the keys are all set from these two, in sync() and reset(), and from nowhere else. gen counts every reset: a step still
+    waiting from an earlier press (a timer, a finished animation) checks it and stops, so nothing half done comes back after the Reel went home. */
+ let state="rest",active=true,stageH0=0,tape="in",gen=0;
  /* a cassette that was wound, unspooled or rewound before stays quick on later visits (his word: "on the 2nd visits ... instant but yet smooth").
     Kept per Watch on this device; the newest 80 Watches are remembered. */
  {const K="scenapse-wound",id=String((window.SCREEL_DATA&&SCREEL_DATA.id)||(location.hash.slice(1).match(/^[a-z0-9]+/i)||["x"])[0]);let m={};
@@ -579,43 +583,56 @@ window.SCReel={mount(o){
  const unBelow=()=>{box.classList.remove("rv-drop","rv-lift");const k=c3();if(k){k.style.height="";k.style.bottom="";if(stage.classList.contains("rv-up")){k.style.transform="";setTimeout(()=>{k.style.transition="";k.style.transformOrigin=""},850);try{if(c&&c.setInteractive)c.setInteractive(state==="rest")}catch(e){}}}stage.classList.remove("rv-up");stage.style.removeProperty("--c3h");stage.classList.remove("rv-keep","rv-below");if(ghost){ghost.remove();ghost=null}};
  const usDone=()=>new Promise(res=>{const wait=()=>{const v=W_.us&&W_.us();if(!v||!(v.T>0))return res();requestAnimationFrame(wait)};requestAnimationFrame(wait)});
  /* runs before the engine's own handler on the button (capture on the chapter), so the Reel is already in its new place when the engine lays it out */
- ch.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#open2")||op.disabled||state!=="out"||(btn.classList.contains("wnd-busy")&&!btn.classList.contains("wnd-rev")))return;
-  if(!box.classList.contains("on")){const k0=op.getBoundingClientRect();const qk=!!W_.unDone;setTimeout(()=>{if(!op.disabled)return;const done=opBusy("Unspooling",qk?1300:((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back");const w=()=>{op.disabled?requestAnimationFrame(w):done()};w()},0);
-   toBelow();footHold(true,k0);       /* after toBelow: only then is the card's section no longer a containing block, so the key's place beside W I R E is its true one */
-   zoom(false);if(!PH()||document.documentElement.classList.contains("embed"))setTimeout(()=>{const r=box.getBoundingClientRect();if(r.top>innerHeight*.45)scrollBy({top:r.top-innerHeight*.38,behavior:RM()?"auto":"smooth"})},700)}
-  else{let done=null;setTimeout(()=>{done=opBusy("Spooling back",W_.fly?1100:760,true,"Unspool");op.disabled=true},0);
-   setTimeout(()=>usDone().then(()=>{op.disabled=true;return W_.fly?null:lift(220)}).then(()=>{if(state==="out"&&box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true,420)}svg.style.opacity="";op.disabled=false;if(done)done();footHold(false)}),60)}},true);
+ ch.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#open2"))return;
+  /* this is the one gate for the key. A press counts only when the cassette is wound and the strip is at rest, in or out; any other press
+     (still winding, mid flight, a second tap on the way) is dropped here, before the engine sees it, so the two can never disagree */
+  const winding=btn.disabled||(btn.classList.contains("wnd-busy")&&!btn.classList.contains("wnd-rev"));
+  if(op.disabled||winding||op.style.display==="none"||(state!=="out"&&state!=="opening")||(tape!=="in"&&tape!=="out")){e.stopImmediatePropagation();e.preventDefault();return}
+  state="out";const g=gen;
+  if(tape==="in"){tape="leaving";const k0=op.getBoundingClientRect();const qk=!!W_.unDone;let done=null;setTimeout(()=>{if(g!==gen||!op.disabled)return;done=opBusy("Unspooling",qk?1300:((W_.us&&W_.us()&&W_.us().TT)||2400),false,"Spool back")},0);
+   /* the strip is out once the engine has laid all of it down */
+   {const t0=performance.now(),w=()=>{if(g!==gen)return;const u=W_.us&&W_.us();if(op.disabled||!u||u.T<u.TT){if(performance.now()-t0>20000&&!op.disabled&&!u){tape="in";toSlot();sync();return}requestAnimationFrame(w);return}if(done)done();tape="out";sync()};requestAnimationFrame(w)}
+   toBelow();sync(k0);       /* after toBelow: only then is the card's section no longer a containing block, so the key's place beside W I R E is its true one */
+   zoom(false);if(!PH()||document.documentElement.classList.contains("embed"))setTimeout(()=>{if(g!==gen)return;const r=box.getBoundingClientRect();if(r.top>innerHeight*.45)scrollBy({top:r.top-innerHeight*.38,behavior:RM()?"auto":"smooth"})},700)}
+  else{tape="returning";let done=null;setTimeout(()=>{if(g!==gen)return;done=opBusy("Spooling back",W_.fly?1100:760,true,"Unspool");op.disabled=true},0);
+   setTimeout(()=>{if(g!==gen)return;usDone().then(()=>{if(g!==gen)return;op.disabled=true;return W_.fly?null:lift(220)}).then(()=>{if(g!==gen)return;if(box.classList.contains("on")){toSlot();stage.classList.add("rv-in");zoom(true,420)}svg.style.opacity="";op.disabled=false;if(done)done();tape="in";sync()})},60)}},true);
  /* phones: the foot row is asked for at the press, before the flat Reel exists, and let go once the Reel is back in the shell */
  /* for the engine: where the window is now, and a way to put the Reel back in it on the very frame the flight home ends */
  W_.slotRect=()=>host.getBoundingClientRect();W_.slotNow=()=>{if(svg.parentNode!==host)host.appendChild(svg)};
- const footHold=(on,from)=>{window.__rfHold=!!on;const u=W_.us&&W_.us(),f=u&&u.flat;if(on){if(window.ReelFlat&&ReelFlat.footRow&&PH()&&!document.documentElement.classList.contains("embed"))ReelFlat.footRow(true,from)}else if(f&&f.footHold)f.footHold();else if(window.ReelFlat&&ReelFlat.footRow)ReelFlat.footRow(false)};
+ const sync=from=>{const on=tape!=="in";window.__rfHold=on;const u=W_.us&&W_.us(),f=u&&u.flat;if(on){if(window.ReelFlat&&ReelFlat.footRow&&PH()&&!document.documentElement.classList.contains("embed"))ReelFlat.footRow(true,from)}else{if(f&&f.footHold)f.footHold();else if(window.ReelFlat&&ReelFlat.footRow)ReelFlat.footRow(false);if(!f)document.documentElement.classList.remove("rf-lock")}};
  /* unspooled, a tap on the cassette or a swipe down the page spools the Reel back at once (his ask) */
- const quickBack=()=>{if(state==="out"&&unsp()&&!op.disabled&&!op.classList.contains("wnd-busy"))op.click()};
+ const quickBack=()=>{if(state==="out"&&tape==="out"&&unsp()&&!op.disabled&&!op.classList.contains("wnd-busy"))op.click()};
  stage.addEventListener("click",e=>{if(stage.classList.contains("rv-below")&&e.target.closest&&e.target.closest("#c3d"))quickBack()});
  {let t0=null;const skip="#rf-stage,#rf-vert,.rf .keys,.rf .segs,input,textarea,#wire,.rvx-acts,.sc-bar,.st-top";
   addEventListener("touchstart",e=>{t0=null;if(e.touches.length!==1||!document.documentElement.classList.contains("rf-open")||(e.target.closest&&e.target.closest(skip)))return;t0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
   addEventListener("touchend",e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1];t0=null;if(dy>56&&dy>Math.abs(dx)*1.5)quickBack()},{passive:true})}
- const spoolBack=()=>new Promise(res=>{let asked=false;const wait=()=>{const v=W_.us&&W_.us();if(!v||!(v.T>0))return res();if(!asked&&!op.disabled){asked=true;op.click()}requestAnimationFrame(wait)};wait()});
- const rewind=()=>{if(state!=="out")return;state="rewinding";btn.disabled=true;const RD=W_.rwDone?520:2600;W_.rwDone=1;busy("Rewinding",RD,true);
-  spoolBack().then(()=>new Promise(res=>{op.disabled=true;if(W_.hb&&W_.hb.stop)W_.hb.stop();if(RM()){W_.to(0);return res()}
-   btn.classList.add("drain");op.classList.remove("wnd-out");op.classList.add("wnd-in");const T0=W_.END,D=RD,st=performance.now(),tick=n=>{const u=Math.min(1,(n-st)/D);W_.to(T0*(1-ease(u)));u<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)}))
-  .then(()=>{op.disabled=false;W_.stop();toSlot();state="closing";return zoom(false)})
-  .then(()=>{state="rest";try{if(c&&c.setInteractive)c.setInteractive(true)}catch(x){}if(c&&c.refreshBack)c.refreshBack()})};
+ const spoolBack=()=>new Promise(res=>{const g=gen;let asked=false;const wait=()=>{const v=W_.us&&W_.us();if(g!==gen||!v||!(v.T>0))return res();if(!asked&&!op.disabled){asked=true;op.click()}requestAnimationFrame(wait)};wait()});
+ const rewind=()=>{if(state!=="out"||tape!=="in")return;const g=gen,live=v=>{if(g!==gen)throw 0;return v};state="rewinding";btn.disabled=true;const RD=W_.rwDone?520:2600;W_.rwDone=1;busy("Rewinding",RD,true);
+  spoolBack().then(()=>new Promise(res=>{live();op.disabled=true;if(W_.hb&&W_.hb.stop)W_.hb.stop();if(RM()){W_.to(0);return res()}
+   btn.classList.add("drain");op.classList.remove("wnd-out");op.classList.add("wnd-in");const T0=W_.END,D=RD,st=performance.now(),tick=n=>{if(g!==gen)return res();const u=Math.min(1,(n-st)/D);W_.to(T0*(1-ease(u)));u<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)}))
+  .then(()=>{live();op.disabled=false;W_.stop();toSlot();tape="in";sync();state="closing";return zoom(false)})
+  .then(()=>{live();state="rest";try{if(c&&c.setInteractive)c.setInteractive(true)}catch(x){}if(c&&c.refreshBack)c.refreshBack()}).catch(e=>{if(e!==0)throw e})};
  btn.onclick=e=>{
   if(state==="rest"){if(!active){ch.dispatchEvent(new CustomEvent("screel:open",{bubbles:true}));return}state="opening";
    // the shell lifts while the reels start to turn (they barely move in the first second), then the Reel leaves the shell
-   const qk=!!W_.done;stage.classList.add("rv-in");try{if(c&&c.setInteractive)c.setInteractive(false)}catch(x){}zoom(true,qk?450:null).then(()=>{if(state==="opening")state="out"});
+   const qk=!!W_.done,g=gen;stage.classList.add("rv-in");try{if(c&&c.setInteractive)c.setInteractive(false)}catch(x){}zoom(true,qk?450:null).then(()=>{if(g===gen&&state==="opening")state="out"});
    engineClick.call(btn,e);if(btn.disabled){busy("Winding up",Math.round(W_.END/(qk?12:1)));if(W_.END>=6000&&!qk)fast.style.display=""}return}
   if(state==="out"&&!btn.disabled&&!unsp())rewind()};
  const reset=()=>{// leaving the R chapter: the Reel goes home at once and the shell closes without a show
-  if(state==="rest")return;
-  W_.stop();op.disabled=false;toSlot();state="rest";zoom(false,0);try{if(c&&c.setInteractive)c.setInteractive(true)}catch(x){}};
+  const was=state;gen++;
+  /* whatever was under way is over: the engine stops and takes the strip apart, both keys drop their in-progress look, the cassette lets go of its move, and everything that hangs off the Reel (foot row, hold, page lock) is set from the one state */
+  W_.stop();fastOff();btn.disabled=false;btn.classList.remove("wnd-busy","wnd-rev","drain","wnd-off");btn.removeAttribute("aria-busy");btn.removeAttribute("aria-disabled");
+  op.disabled=false;op.classList.remove("wnd-busy","wnd-rev","drain","wnd-in","wnd-out");op.removeAttribute("aria-busy");if(op.querySelector(".wnd-l"))op.textContent="Unspool";
+  {const k=c3();if(k&&k.getAnimations)k.getAnimations().forEach(a=>{try{a.cancel()}catch(x){}})}W_.go=null;W_.fly=null;svg.style.opacity="";
+  if(box.classList.contains("on")||stage.classList.contains("rv-in")||stage.classList.contains("rv-below")||svg.parentNode!==host)toSlot();
+  tape="in";state="rest";sync();
+  if(was!=="rest"){zoom(false,0);try{if(c&&c.setInteractive)c.setInteractive(true)}catch(x){}}};
  if(c&&c.on)c.on("face",f=>{if(f==="b"&&state==="rest"&&active)W_.to(0)});
  const api={
   activate(on){active=!!on;if(!on){reset();if(W_.hb&&W_.hb.stop)W_.hb.stop()}else if(state==="rest"){W_.to(0);if(W_.hb&&W_.hb.rest)W_.hb.rest()}},
   setLights(){},
   dispose(){reset();box.remove();host.remove();ch.innerHTML=""},
-  get state(){return state}
+  get state(){return state},get tape(){return tape},reset
  };
  if(c&&c.refreshBack)(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>c.refreshBack(),120));
  return api}};

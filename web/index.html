@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="scenapse-build" content="V3 seq 208">
+<meta name="scenapse-build" content="V3 seq 209">
 <script>/* /signin and /signup open the landing with the ticket or the counter up: handed to the page as its own #signin and #join */try{var __pg=location.pathname.replace(/\/+$/,"");if(/^https?:$/.test(location.protocol)&&(__pg==="/signin"||__pg==="/signup"))history.replaceState(null,"","/"+location.search+(__pg==="/signup"?"#join":"#signin"))}catch(e){}</script>
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>/* calm landing: on iPhones the page scrolls plainly (no falling cassette, no travelling letters, no opening run). localStorage "scenapse-calm" 1 or 0 forces it either way. */
@@ -73,6 +73,8 @@ section[id]{scroll-margin-top:72px}
 .mark svg{width:48px;height:32px;flex:none}
 .signin{font-size:.92rem;font-weight:700;text-decoration:none;white-space:nowrap;padding:8px 20px;border-radius:999px;background:#C8283E;color:#F3E3E0;box-shadow:0 6px 20px -8px rgba(0,0,0,.7);transition:transform .2s var(--ease),background .2s}
 .signin:hover{transform:translateY(-1px);background:#D63049}
+/* TAP44 (UI-23): drawn as it is, tapped across 44 */
+.signin,.rv-cap .rv-tag{position:relative}.signin::after,.rv-cap .rv-tag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .lights .signin{background:#F3E3E0;color:#7A1422}.lights .signin:hover{background:#fff}
 .lightsw{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;padding:4px 2px;border-radius:10px;color:var(--muted);cursor:pointer;transition:color .5s}
 .lightsw .proj{width:66px;height:33px;flex:none;overflow:visible;transition:filter .5s}
@@ -213,7 +215,7 @@ section[id]{scroll-margin-top:72px}
 
 /* What do I get: the tape, playing. Three layers over one film */
 .g-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
-.g-key{display:flex;gap:18px;font:400 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.g-key{display:flex;gap:18px;font:400 .8125rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .g-key span{display:inline-flex;align-items:center;gap:7px}
 .g-key i{width:14px;height:2px;border-radius:2px;background:var(--un)}
 .g-key i.o{width:9px;height:9px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.6px var(--fg)}
@@ -231,7 +233,7 @@ section[id]{scroll-margin-top:72px}
 .g-card h3{font:700 clamp(1.1rem,1.7vw,1.4rem)/1.2 var(--display);letter-spacing:-.01em;margin-top:10px;text-wrap:balance}
 .g-two{display:grid;gap:10px}
 .g-two p{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:10px;align-items:baseline;font:400 clamp(1rem,1.3vw,1.14rem)/1.35 var(--display)}
-.g-two i{font:700 .62rem/1 var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.g-two i{font:700 .8125rem/1 var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
 .g-two .u{color:var(--un)}.g-two .none{color:var(--muted)}
 .g-card.sw > *{animation:gsw .5s ease both}
 @keyframes gsw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1086,7 +1088,7 @@ html body .g-dot,html body .m-un{fill:var(--unspoken)}
 html body .g-key i,html body .dot-un,html body .brw-view u::before{background:var(--unspoken)}
 html body .rips i{box-shadow:inset 0 0 0 1.5px var(--unspoken)}
 html body .mc-pulse .ln,html body .mc-pulse .rg{stroke:var(--unspoken)}html body .mc-pulse .bt{fill:var(--unspoken)}html body .mc-tr.u b{color:var(--unspoken)}
-html body .s-gate{background:linear-gradient(180deg,rgba(243,227,224,.085),rgba(243,227,224,.03))}html body .s-gate iframe{background:transparent;color-scheme:dark}@media (max-width:860px){html body .g-key,html body .g-two i,html body .tz-row i{font-size:11px}html body .s-gate .s-pick{top:14px;bottom:auto}html body .s-gate{height:62svh;min-height:420px}html body .snav a{display:inline-flex;align-items:center;height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0;border:solid transparent;border-width:5px 0;background-clip:padding-box}}/* Gadgets step: the phone app's QR opens in place, under its own row (replaces the full-screen projection for this row only) */
+html body .s-gate{background:linear-gradient(180deg,rgba(243,227,224,.085),rgba(243,227,224,.03))}html body .s-gate iframe{background:transparent;color-scheme:dark}@media (max-width:860px){html body .g-key,html body .g-two i{font-size:13px}html body .tz-row i{font-size:11px}html body .s-gate .s-pick{top:14px;bottom:auto}html body .s-gate{height:62svh;min-height:420px}html body .snav a{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding-top:0;padding-bottom:0;border:solid transparent;border-width:5px 0 9px;background-clip:padding-box}html body .snav{height:44px;align-items:flex-start;background:linear-gradient(color-mix(in srgb,var(--house) 90%,transparent),color-mix(in srgb,var(--house) 90%,transparent)) 0 0/100% 40px no-repeat}}/* Gadgets step: the phone app's QR opens in place, under its own row (replaces the full-screen projection for this row only) */
 .qrx{display:grid;grid-template-rows:0fr;margin:-8px 0 0;visibility:hidden;transition:grid-template-rows .3s var(--ease),margin .3s var(--ease),visibility 0s .3s}
 .qrx > div{overflow:hidden;min-height:0}
 .qrx.on{grid-template-rows:1fr;margin:0;visibility:visible;transition:grid-template-rows .3s var(--ease),margin .3s var(--ease),visibility 0s}

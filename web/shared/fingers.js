@@ -26,7 +26,7 @@ function guide() {
  var st = D.createElement("style");
  st.textContent =
   "#fgd{position:fixed;z-index:50;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;" +
-  "background:rgba(18,8,9,.72);color:#F3E3E0;font:500 12.5px/1.3 \"Instrument Sans\",system-ui,sans-serif;text-align:left;box-shadow:inset 0 0 0 1px rgba(243,227,224,.16);" +
+  "background:rgba(18,8,9,.72);color:#F3E3E0;font:500 13px/1.3 \"Instrument Sans\",system-ui,sans-serif;text-align:left;box-shadow:inset 0 0 0 1px rgba(243,227,224,.16);" +
   "-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .45s ease}" +
   "#fgd svg{flex:none;width:20px;height:20px}" +
   "#fgd.on{opacity:1}" +
