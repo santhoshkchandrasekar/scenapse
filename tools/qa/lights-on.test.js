@@ -31,16 +31,16 @@ for(const [w,h,phone] of [[1440,900,false],[390,844,true]]){
  ok(!!bar&&lum(rgb(bar.fill))>.8,tag+'Lights On, the W I R E bar is a light bar'+(bar?' ('+bar.fill+')':''));
  ok(!!let_&&cr(over(rgb(let_.ink),rgb(bar.fill)),rgb(bar.fill))>=4.5,tag+'its letters are dark enough to read');
  ok(!!lit&&cr(rgb(lit.ink),rgb(lit.fill))>=4.5&&lum(rgb(lit.fill))<.2,tag+'the lit letter is a filled key with words that read');
- if(!phone){const hb=await look(pg,'.st-top'),ti=await look(pg,'.st-top #title'),bk0=await look(pg,'.st-top a.back span');
-  ok(!!hb&&lum(rgb(hb.fill))>.9&&!!ti&&cr(rgb(ti.ink),[255,255,255])>=7&&!!bk0&&cr(rgb(bk0.ink),[255,255,255])>=4.5,tag+'over a poster the way back and the film\'s name ride a white bar in dark ink')}
- // Wind up, then Unspool: the Share key beside Spool back
+ if(!phone){const hb=await look(pg,'.st-top'),ti=await look(pg,'.st-top #cm'),bk0=await look(pg,'.st-top a.back span');
+  ok(!!hb&&lum(rgb(hb.fill))>.9&&!!ti&&cr(rgb(ti.ink),[255,255,255])>=7&&!!bk0&&cr(rgb(bk0.ink),[255,255,255])>=4.5,tag+'over a poster the way back and the cassette\'s dots ride a white bar in dark ink')}
+ // Wind up, then Unspool: Share is in the cassette's menu now (CAS-24), so no Share key stands in the row
  await pg.click('#wind2');await pg.waitForTimeout(11000);await pg.click('#open2');await pg.waitForTimeout(13000);
  const below=await pg.evaluate(()=>document.querySelector('#stage').classList.contains('rv-below'));ok(below,tag+'the tape is unspooled');
  const sh=await look(pg,'#card .rvx-acts .sc-shk');
  // on a phone the unspooled foot is one quiet row (CAS-23): Spool back wears the W I R E bar's surface beside it, and Share waits for Spool back
  if(phone){const sp=await look(pg,'#open2'),wr=await look(pg,'#wire'),shown=await pg.evaluate(()=>{const e=document.querySelector('#card .rvx-acts .sc-shk');return !!e&&getComputedStyle(e).display!=='none'});
   ok(!!sp&&!!wr&&!shown&&cr(rgb(sp.ink),rgb(sp.fill))>=4.5&&lum(rgb(sp.fill))>.9,tag+'Spool back reads on its own white pill beside W I R E, with no Share key in the row'+(sp?' ('+sp.ink+' on '+sp.fill+')':''))}
- else{ok(!!sh&&sh.op===1&&cr(over(rgb(sh.ink),CARD),CARD)>=7,tag+'the Share key keeps the card\'s dark ink beside Spool back'+(sh?' ('+sh.ink+')':''));
+ else{ok(!sh,tag+'no Share key in the card\'s row: it is the first row of the dots');
   const veil=await pg.evaluate(()=>{const e=document.querySelector('#ad-pbg .s');if(!e)return null;const c=getComputedStyle(e);return {op:+c.opacity,bg:c.backgroundColor}});
   ok(!!veil&&veil.op>=.8&&lum(rgb(veil.bg))>.8,tag+'the poster sits behind a cream veil while the tape is out'+(veil?' ('+veil.op+')':''));
   const bk=await look(pg,'.st-top a.back');ok(!!bk&&cr(rgb(bk.ink),over(rgb(bk.fill),CREAM))>=7,tag+'the Back link reads on its key')}

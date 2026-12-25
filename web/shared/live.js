@@ -121,12 +121,15 @@ function record(w, rk, cas, sp, meName) {
  var min = w.open && !(body && body.film_end_s) ? Math.max((c && c.min) || 120, Math.round(endS / 60) + 30) : Math.max(1, Math.round(endS / 60)), seen = (pl.spans || []).map(function (s) { return [Math.max(0, s.media_from_s / 60 / min), Math.min(1, s.media_to_s / 60 / min)]; }).filter(function (s) { return s[1] - s[0] > .002; });
  var said = (cas && cas.record && cas.record.spoken && cas.record.spoken.answers || []).map(function (a) { return { t: a.at_s != null ? a.at_s / 60 / min : null, q: a.answer, by: a.asker && a.asker.name }; });
  var mates = sp ? sp.members.filter(function (m) { return !m.you; }).map(function (m) { return m.name; }) : [];
+ /* what the viewer corrected in the cassette's menu (Edit details) stands in for the recorded facts; the recording keeps its own */
+ var dt = w.details || {}, at = dt.shown_ms || w.started_ms, mode = dt.mode || w.mode, svc = dt.place != null ? dt.place : (dt.mode && dt.mode !== w.mode ? "" : w.service || "");
+ if (!sp && dt.company && dt.company.length) mates = dt.company.slice();
  var r = {
   id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || yr || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
-  min: min, at: w.started_ms, date: day(w.started_ms), time: hour(w.started_ms), service: w.service || "", mode: w.mode === "theatre" ? "Theatre" : "Streaming",
-  place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false, gad: gadgets(cas),
+  min: min, at: at, date: day(at), time: hour(at), service: svc, mode: mode === "theatre" ? "Theatre" : "Streaming",
+  place: mode === "theatre" ? (dt.place || "Cinema") : (svc || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false, gad: gadgets(cas),
   scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
-  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden },
+  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden, at: w.started_ms, mode: w.mode, service: w.service || "", edited: !!w.details },
   body: body && body.movement && body.movement.length ? bodyOf(body, min) : null
  };
  return r;
@@ -202,7 +205,7 @@ function pull() {
  });
  return busy;
 }
-function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].concat(w.rack_hidden ? ["h"] : []).join(","); }
+function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].concat(w.rack_hidden ? ["h"] : []).concat(w.details ? ["d" + JSON.stringify(w.details)] : []).join(","); }
 function ready(fn) { if (W.ScenapseLive.on) fn(); else waiters.push(fn); }
 function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x(); } catch (e) {} }); }
 
@@ -274,6 +277,8 @@ function cassette(FILMS) {
   var f = FILMS[r.id]; if (!f) return;
   f.place = r.mode; f.placeS = r.service || (r.mode === "Theatre" ? "Cinema" : "");
   f.dev = false; f.gad = r.gad || null;
+  f.date = r.date; f.time = r.time;
+  if (r.kind !== "splice" && r.with.length) f.withN = r.with.slice();
   if (r.kind === "splice") { f.kind = "splice"; f.withN = r.with.slice(); f.who = [(r.me || "Y")[0]].concat(r.with.map(function (n) { return n[0]; })); f.splice = r.live.splice; f.liveWatch = r.live.watch; }
  });
  if (q && !r0) openWait(q[1]);

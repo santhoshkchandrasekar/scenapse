@@ -117,6 +117,15 @@ His words on the old card: "chaotic and hard to read, with no proper alignment, 
 - A poster is never cropped to fill its column: cropping cut film titles.
 - `OPEN` Recorded by on a real Watch was checked against a local server with stand-in recordings, not on a real phone.
 
+### CAS-24 · The cassette's own menu `TAKEN` · 2026-12-24 · Santhosh
+"I don't like that the share button sits in the line of primary buttons"; the three dots on an opened cassette should hold things about this cassette, not the app's. The dots are the last key of the Cassette page's top row, on every letter and every screen. Built in `web/shared/casmenu.js`; test `tools/qa/cassette-menu.test.js`.
+- Five rows, his yes to all: Share ([CAS-16](#cas-16--sharing-taken--2026-12-05-and-12-06--santhosh)), Watch it again (a new ticket with this film filled in), Edit details (when, where, who was there: [BE-20](BE.md)), Something's wrong (the report, tagged with the film, the side and the minute), Delete cassette (last, and it asks first: the Rack's own question). A row shows only when it can do its job: a film the Rack is dressed with has no Edit and no Delete, a signed-out page no ticket, a cassette with no REelVIEW no Share.
+- Share leaves the card's row of keys. The app's dots (Ready to WIRE, House lights, the viewer) leave the phone's Cassette page, since the Room has them, and W I R E takes the whole foot.
+- The film's name, his words: "the title of the movie should be in the Watch and Explore at the top, but not in Side A and Side B since it's in the cassette". On a narrow phone the name steps down in size before it is cut. Full screen keeps its key in the row.
+- The top row never runs under a phone's status bar: a strip of the page's own ground stays there, and a framed page takes the bar's height from the page that holds it.
+- Rejected: full screen moved to the cassette's corner to make room (the name leaving Side A and B made the room); dropping the dots from an opened cassette.
+- `OPEN` Not seen on a real phone. Watch it again fills in the film's name, not its catalogue match. A sample Watch kept on the device has no Edit details.
+
 ## Live Watch and Introspect screens
 
 ### CAS-17 · The live Watch window is an empty cassette `TAKEN` · 2026-12-05 17:15 · Santhosh

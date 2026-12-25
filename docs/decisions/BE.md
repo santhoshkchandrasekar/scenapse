@@ -73,6 +73,13 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - Rejected: a ping alone opening the Watch again (a paused film in a tab left open overnight would never end); keeping every quiet Watch open longer (the Introspect would wait on a film nobody is watching); a second Watch for the rest of the film (two half cassettes for one viewing).
 - `OPEN` Tried in a real Chromium stopped mid-film (`tools/qa/ext-sleep.test.js`), not yet with a real lid on a real laptop.
 
+### BE-20 · A cassette's facts can be corrected, the recording never `TAKEN` · 2026-12-24 · Santhosh
+Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, streaming or theatre, the place, and who was there. `backend/details_api.py`: `PUT` and `DELETE /api/watches/{id}/details`, table `watch_details`, website sign-in only, the viewer's own ended Watch.
+- The Watch keeps its own start time, mode and service: the Reel is lined up against that clock and a Splice against that Watch. What the viewer says is kept beside it and shown in its place on the ticket and in the Rack (`details` on `GET /api/watches`); "As recorded" removes it.
+- Who was there is the viewer's own note, read by nobody else and never drawn on a shared picture. A Watch on a Splice takes no names: its seats say who was there.
+- The row goes with the Watch and with the account (both clear every table that names the Watch or the viewer).
+- His yes, 24 Dec: the Privacy page names these details in "What we collect" (Cassette details), so the policy version is 2026-12-24 and everyone is asked to agree again.
+
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.

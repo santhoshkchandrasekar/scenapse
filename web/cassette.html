@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 192">
+<meta name="scenapse-build" content="V3 seq 193">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -82,6 +82,18 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 .ttl{display:flex;align-items:baseline;gap:12px;min-width:0;font-weight:400;flex:1}
 .ttl #title{font:italic 400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--s-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-bottom:.16em;margin-bottom:-.16em}
 .ttl small{flex:none;font:400 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--s-mut)}
+/* the film's name is in the row on Watch and Explore, where the cassette shows a thin edge; on Introspect and Retrospect the
+   cassette's own label says it, so the row does not say it again (CAS-24). Off, the heading keeps its place (the keys stay at
+   the right) and stays the page's heading for a screen reader */
+.st-top .ttl{transition:opacity .3s var(--ease);margin-right:8px}
+#cas:not([data-side="w"]):not([data-side="e"]) .st-top .ttl{opacity:0;pointer-events:none}
+/* the cassette's own menu: the last key of the row */
+.cm-k{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-10px;border-radius:50%;color:var(--s-tx);transition:background-color .2s,opacity .35s}
+.cm-k svg{width:22px;height:22px;fill:currentColor}
+@media (hover:hover){.cm-k:hover{background:color-mix(in srgb,var(--s-tx) 9%,transparent)}}
+.cm-k[aria-expanded="true"]{background:color-mix(in srgb,var(--s-tx) 14%,transparent)}
+.cm-k:active{transform:scale(.93)}
+html.embed .cm-k,.cm-k[hidden]{display:none}
 #crit{flex:none;margin-right:0;color:var(--s-tx);--a-hair2:color-mix(in srgb,var(--s-tx) 38%,transparent)}
 #crit .ci{display:inline-flex}#crit .sc-ic{width:18px;height:18px}
 
@@ -472,16 +484,15 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx>:not(.rvx-acts){position:a
 html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts{margin:0;width:auto}
 html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{flex:none;min-width:132px;height:44px}
 @media (min-width:641px){html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx{bottom:9px;left:calc(50% + 112px);transform:none}}
-/* phones: the share key owns the right end of the head row; the Wind row starts on its own line below it, in every state */
+/* phones: the Wind row starts on its own line below the head row, in every state */
 @media (max-width:640px){
- #card>.sc-shk{top:16px;right:16px;width:44px;height:44px}
- #card .rvx>.rvx-k{box-sizing:border-box;min-height:44px;padding:9px 56px 0 0}
+ #card .rvx>.rvx-k{box-sizing:border-box;min-height:44px;padding:9px 0 0}
  /* v2: an opened cassette is a page you step into (Back takes you out), so its W I R E keys own the foot of the screen.
-    The Room / House / Booth selector rests here; the three dots stay on the keys' row. */
+    The Room / House / Booth selector rests here. */
  .sc-bar .sc-tabs{display:none}.sc-bar::after{content:none}
- html:not(.imm):not(.imm-ui) #wire{right:calc(max(12px,env(safe-area-inset-right,0px)) + var(--tabh,50px) + 10px);bottom:var(--tabb,12px)}
- .sc-bar .sc-more{bottom:calc(var(--tabb,12px) + 8px)}
- .sc-bar .sc-end{bottom:calc(var(--tabb,12px) + 76px)}
+ html:not(.imm):not(.imm-ui) #wire{bottom:var(--tabb,12px)}
+ /* the app's three dots (Ready to WIRE, House lights, the viewer) stay in the Room: this page's dots are the cassette's own, in the top row (CAS-24) */
+ .sc-bar .sc-more,.sc-bar .sc-end,.sc-bar .sc-scrim{display:none!important}
  html:not(.imm):not(.imm-ui) body{padding-bottom:calc(var(--tabb,12px) + 86px)}
  /* while the Reel winds or spools, the Unspoken and Spoken pair stays in its place, dimmed, so the card never shows a hole */
  #card .rvx:has(#wind2:disabled) .rvx-cap,#card .rvx:has(#open2:disabled) .rvx-cap{opacity:.38}
@@ -505,6 +516,9 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
  .tile .say{text-align:center;text-wrap:balance}
  .tile>.sc-btn{justify-self:center}
 }
+/* phones: nothing on the page slides under the status bar. The page scrolls, and its top row went up under the clock and the
+   battery; a strip of the page's own ground, as tall as the status bar, stays there (the body's ground, so nothing shows at rest) */
+@media (max-width:640px){html:not(.embed) body::before{content:"";position:fixed;z-index:58;left:0;right:0;top:0;height:var(--sai-top,env(safe-area-inset-top,0px));background:inherit;pointer-events:none}}
 /* phones: each W I R E key is as wide as its own word plus room either side, so the highlight always holds Introspect and Retrospect whole */
 @media (max-width:640px){
   #wire#wire{display:flex;gap:2px}
@@ -513,24 +527,20 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
 }
 @media (max-width:380px){#wire#wire button{padding:0 7px}}
 @media (max-width:340px){#wire#wire button{padding:0 5px}#wire#wire span{font-size:10px}}
-/* share is the last key of the R card's action row: round, icon only, same height and ring as Rewind */
-#card .rvx-acts>.sc-shk.in-row{position:static;flex:none!important;width:46px;height:46px;min-width:0;background:transparent;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px var(--a-hair2,rgba(243,227,224,.28))}
-#card .rvx-acts>.sc-shk.in-row svg{width:20px;height:20px}
 /* every key of the row sits on one centre line, whatever its height */
 #card .rvx-acts{align-items:center}
-#card .rvx-acts>.sc-shk.in-row{align-self:center;margin:0;top:auto;right:auto;bottom:auto;left:auto}
 #fast2[style*="none"]{display:none!important}
-/* Speed up wears the share key's ring, so it reads as a key beside the filled one */
+/* Speed up wears a ring, so it reads as a key beside the filled one */
 #fast2.rvx-btn{box-shadow:inset 0 0 0 1.5px var(--a-hair2,rgba(243,227,224,.28))!important;min-width:142px!important}
 #fast2.rvx-btn:disabled{cursor:default}
 @media (max-width:899px){html.embed #fast2{display:none!important}}
-@media (max-width:640px){#card .rvx-acts>.sc-shk.in-row{width:52px;height:52px}}
 /* only on phones is the row a dock of its own; on a laptop it stays in the card and keeps the card's ink */
-@media (max-width:640px){html:not(.embed) body:has(#stage.rv-below) #card .rvx-acts>.sc-shk.in-row{width:46px;height:46px;color:var(--pill-tx);box-shadow:inset 0 0 0 1px var(--pill-ring)}
-:root.lights:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts{box-shadow:0 12px 22px -12px rgba(42,10,16,.4)}}
-@media (hover:hover){#card .rvx-acts>.sc-shk.in-row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
+@media (max-width:640px){:root.lights:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts{box-shadow:0 12px 22px -12px rgba(42,10,16,.4)}}
 </style>
 
+<script>/* a page shown inside another page's frame cannot see the status bar's height: take it from the page that holds the frame, so the top row never runs under the clock */
+(function(){try{if(window.parent===window)return;var P=window.parent,i=P.__scTabs&&P.__scTabs.insets&&P.__scTabs.insets(),R=document.documentElement,cs=P.getComputedStyle(P.document.documentElement);
+["top","right","bottom","left"].forEach(function(k){var v=i&&+i[k]?i[k]+"px":cs.getPropertyValue("--sai-"+k).trim();if(v&&parseFloat(v)>0&&!R.style.getPropertyValue("--sai-"+k))R.style.setProperty("--sai-"+k,v)})}catch(e){}})();</script>
 <script src="shared/loader.js" data-cover></script>
 <script>window.ScenapseLoader&&ScenapseLoader.hold()</script>
 <header id="appbar" data-page="room"></header>
@@ -542,6 +552,7 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
       <h1 class="ttl"><span id="title">The Conjuring</span><small>Cassette</small></h1>
       <a class="sc-btn ghost sm" id="crit" href="house.html#critique-filmx" aria-label="Critique"><span class="ci"></span><span class="cl"><span class="cw">Crit<b class="ai">AI</b>que</span></span></a>
       <button type="button" class="xp" id="xp" aria-label="Open the cassette full screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-5.5 5.5M3 17l5.5-5.5"/></svg></button>
+      <button type="button" class="cm-k" id="cm" aria-label="More for this cassette" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
     </div>
     <section id="stage" aria-label="Cassette">
       <div id="c3d"></div>
@@ -575,14 +586,14 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
 </main>
 
 <script src="shared/kit.js"></script>
-<script src="shared/share.js"></script>
+<script src="shared/share.js"></script><script src="shared/casmenu.js"></script>
 <script>/* the app bar marks the tab this cassette was opened from (Rack opens in Room, a Splice in House, a Critique in Booth) */
 try{var __b=ScenapseKit.back();document.getElementById("appbar").setAttribute("data-page",__b.page==="house"||__b.page==="booth"?__b.page:"room")}catch(e){}</script>
 <script src="shared/appbar.js"></script>
 <script src="shared/reelmini.js"></script>
 <script src="shared/palette.js"></script>
 <script src="shared/watches.js"></script>
-<script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/notify.js"></script><script src="shared/history.js"></script><script src="shared/live-setup.js"></script>
+<script src="shared/peek.js"></script><script src="shared/live.js"></script><script src="shared/bin.js"></script><script src="shared/live-own.js"></script><script src="shared/profile.js"></script><script src="shared/notify.js"></script><script src="shared/history.js"></script><script src="shared/live-setup.js"></script>
 <script src="shared/introspect.js"></script>
 <script src="shared/splicecast.js"></script>
 <script src="shared/live-ai.js"></script><script src="shared/live-alerts.js"></script><script src="shared/consent.js"></script><script src="shared/fingers.js"></script>
@@ -778,6 +789,14 @@ function renderE(f){
 }
 
 /* ---------- state ---------- */
+/* the name in the top row never pushes a key off the row: on a narrow phone it steps down in size until it fits, and only a name too long even then is cut with an ellipsis */
+function fitTitle(){var t=$("#title");if(!t)return;t.style.fontSize="";if(!t.clientWidth)return;var fs=parseFloat(getComputedStyle(t).fontSize),n=0;while(t.scrollWidth>t.clientWidth+1&&fs>18&&n++<12){fs-=1;t.style.fontSize=fs+"px"}}
+addEventListener("resize",function(){clearTimeout(fitTitle.t);fitTitle.t=setTimeout(fitTitle,120)});
+/* the name is measured again once its own font has arrived (the stand-in font is narrower) and once the page has settled */
+if(D.fonts&&D.fonts.ready)D.fonts.ready.then(function(){fitTitle()});addEventListener("load",function(){setTimeout(fitTitle,60)});
+/* the cassette's own menu (shared/casmenu.js): what it is told about the film on the page */
+var MENU=null;
+function menuFilm(){if(!film)return null;var o=origin();return{id:film.id,title:film.t,kind:film.kind,year:film.y||null,poster:film.poster||null,side:cur||"w",canShare:!$("#card .rv-none"),back:o&&o.page!=="landing"?o.href:"room.html#rack"}}
 var mini=null,film=null,cur=null,at={face:"rest"},c=null,reel=null,ready=false,secs={};
 
 function parseHash(h){
@@ -898,8 +917,9 @@ function go(k,o){
     if(c)c.setInteractive(k!=="r"||!reel||reel.state==="rest");
   }
   railCurrent(k);
-  /* R carries the share key (a picture of this REelVIEW, wound or unwound); it sits in the card's free corner, nothing moves for it */
-  if(window.ScenapseShare&&film){var row=$("#card .rvx-acts"),sk=$("#card .sc-shk")||ScenapseShare.button(row||$("#card"),function(){return film?{id:film.id,title:film.t,kind:film.kind}:null},row?"in-row":"on-paper");if(sk)sk.hidden=k!=="r"||!!$("#card .rv-none")}
+  /* Share is the first row of the cassette's menu (the dots in the top row), on every letter: the card's row keeps the Reel's own keys */
+  $("#cas").setAttribute("data-side",k);fitTitle();
+  if(MENU)MENU.sync();
   if(c){setFocus(k);if(o.fromDrag){at={face:faceOf(k)};c.setLabel(labelFor(film,k));setSlot(k)}else if(!o.noTurn)turn(k,prev)}
   if(o.hash!==false)setHash();
   if(!o.instant&&!o.fromDrag&&window.scrollY>4)window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});
@@ -1241,6 +1261,7 @@ function init(){
     window.scrollTo(0,0);route(false);
   });
   initImm();hostFix();initZoom();
+  if(window.ScenapseCasMenu){MENU=ScenapseCasMenu.mount($("#cm"),menuFilm);var ms=function(){MENU&&MENU.sync()};if(window.ScenapseLive&&ScenapseLive.ready)try{ScenapseLive.ready(ms)}catch(e){}}
   route(true);
   hostPaint();paintSoon=false;
   var t0=$("#e-splice");if(t0)lightK(t0,0);var t1=$("#e-world");if(t1&&$(".chips button",t1))lightK(t1,0);
