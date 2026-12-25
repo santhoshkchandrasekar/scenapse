@@ -866,6 +866,13 @@ function ticket(p, from, o) {
  var sc = scrim(close), key = trap(box, close);
  box.addEventListener("click", function (e) { if (e.target === box) close(); });
  D.body.appendChild(box); D.addEventListener("keydown", key, true); D.documentElement.style.overflow = "hidden";
+ /* a title longer than two lines ends in three dots by its words: the lines a clamp hides would show their tops in the
+    room the letters' tails need under the last line */
+ (function () {
+  var r = D.createRange(), lh = parseFloat(getComputedStyle(h2).lineHeight) || 0, w = p.title.split(" "), n = 0;
+  var tall = function () { r.selectNodeContents(h2); return r.getBoundingClientRect().height > lh * 2.5; };
+  while (lh && w.length > 1 && n++ < 60 && tall()) { w.pop(); h2.textContent = w.join(" ").replace(/[\s,;:.\u2013-]+$/, "") + "\u2026"; }
+ })();
  var me1 = TKW = { box: box, scrim: sc, key: key };
  function land() {
   var b = box.querySelector(".sw-b1"); try { if (b) b.focus({ preventScroll: true }); } catch (e) {}
