@@ -20,7 +20,22 @@ const HTML = `<div class="rf-in">
   <div class="sheet" id="rf-sheet" hidden></div>
   <div class="sheet end" id="rf-end" role="dialog" aria-label="End of the Reel"></div>
 </div>`;
-window.ReelFlat = { mount(root, D) {
+// Unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and the key beside it (CAS-23).
+// The key that reads Unspool or Spool back makes ONE move between its place in the card and its place beside W I R E, in step with
+// W I R E narrowing or widening (his words: "they change places abruptly ... unspool moves twice"). The row is asked for at the
+// press on Unspool (window.__rfHold, set by the page) and let go once the Reel is back in the cassette.
+function footRow(to, from) {
+  const h = document.documentElement, was = h.classList.contains("rf-open"); if (to === was) return false;
+  const w = document.getElementById("wire");
+  if (w && to) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
+    h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
+  const key = document.getElementById("open2"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, r0 = from || (key && key.offsetWidth ? key.getBoundingClientRect() : null);
+  h.classList.toggle("rf-open", to);
+  if (key && r0 && !calm && key.animate) { const r1 = key.getBoundingClientRect();
+    if (r1.width && (Math.abs(r1.left - r0.left) > 2 || Math.abs(r1.top - r0.top) > 2)) key.animate([{ transform: "translate(" + (r0.left - r1.left) + "px," + (r0.top - r1.top) + "px)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,.7,.2,1)" }); }
+  return true;
+}
+window.ReelFlat = { footRow, mount(root, D) {
   root.classList.add("rf"); root.innerHTML = HTML;
   const $ = id => root.querySelector("#rf-" + id);
 
@@ -186,6 +201,8 @@ window.ReelFlat = { mount(root, D) {
     arcN.style.opacity = arcV.style.opacity = AL.toFixed(3); arcV.style.pointerEvents = AL > .5 ? "auto" : "none"; arcV.style.visibility = arcN.style.visibility = AL > .01 ? "visible" : "hidden";
     arcN.style.transform = `translate(${((X(AR[ai].a) + X(AR[ai].b)) / 2).toFixed(1)}px,${(REEL_Y - bh / 2 - 40).toFixed(1)}px) translateX(-50%)`; arcV.style.top = (REEL_Y + bh / 2 + 28) + "px";
     const oU = sm(1.3, 2, S.Z), oQ = sm(1.3, 2, S.Z), oH = sm(1.3, 2, S.Z), oV = sm(3.3, 4, S.Z);
+    // after a fit the rows' widths are read once, together: reading them one by one between writes made the phone lay the page out again for every row
+    if (S.needW) { S.needW = false; ROWS.forEach(o => { o.dn.style.width = (S.saying === o ? Math.min(W - 16, 440) : Math.min(300, W - 40)) + "px"; }); ROWS.forEach(o => { o.hu = o.up.offsetWidth / 2; o.hd = o.dn.offsetWidth / 2; }); }
     ROWS.forEach((o, r) => {
       let wl = o.w * LOCK, xc = (X(o.m ? o.m.a : o.a, r) + X(o.m ? o.m.b : o.b, r)) / 2, xs = (X(o.a, r) + X(o.b, r)) / 2, x = xc + (xs - xc) * LOCK;
       const sh = sm(.5, 1, o.w), dim = 1 - .62 * LOCK * (1 - o.w), base = o.m ? 1 : wl, lift = GR * wl;
@@ -410,7 +427,7 @@ window.ReelFlat = { mount(root, D) {
   // the tape sits low enough for the tallest scene block, the headline's box takes its tallest line set, and its lines are shrunk to fit.
   function fit() {
     if (S.saying) return;       // a keyboard is up: nothing is measured against the shortened screen
-    ROWS.forEach(o => { o.hu = o.hd = 0; });
+    ROWS.forEach(o => { o.hu = o.hd = 0; }); S.needW = true;
     let fdh = 20, nameH = 0; ROWS.forEach(o => { o.eD.style.height = "auto"; }); ROWS.forEach(o => { fdh = Math.max(fdh, o.eD.offsetHeight); nameH = Math.max(nameH, o.eH.offsetHeight); });       // the film's line at its real height (two lines, larger with the phone's text setting)
     FDH = fdh; const top = nameH + 6 + fdh + 10;
     S.phone = phone() && innerWidth <= 640; S.small = S.phone; const GR = S.phone ? 13 : 22, ry = Math.max(S.phone ? 100 : 128, Math.ceil(top) + (S.phone ? 4 : 12) + 14 + GR + (BAND + 2 * GR) / 2 - (S.phone ? 0 : 11));
@@ -425,14 +442,15 @@ window.ReelFlat = { mount(root, D) {
     box.innerHTML = MAINV; let wide = 0; box.querySelectorAll(".ml").forEach(e => { wide = Math.max(wide, e.scrollWidth); });
     const room = h1.clientWidth - parseFloat(getComputedStyle(h1).paddingLeft) - parseFloat(getComputedStyle(h1).paddingRight);
     if (wide > room && room > 0) root.style.setProperty("--rf-fk", Math.max(.6, room / wide - .01).toFixed(3));
-    let tall = h1.offsetHeight; ROWS.forEach(o => { if (o.m && o.m.v) { box.innerHTML = VM + esc(o.m.v); tall = Math.max(tall, h1.offsetHeight); } });
+    // every scene's line is measured in one pass, in unseen copies of the headline, not by swapping the real one a line at a time
+    let tall = h1.offsetHeight; { const w = h1.offsetWidth, hold = document.createElement("div"); hold.setAttribute("aria-hidden", "true"); hold.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:" + w + "px";
+      ROWS.forEach(o => { if (!(o.m && o.m.v)) return; const c = h1.cloneNode(false); c.removeAttribute("id"); c.style.cssText = "position:static;box-sizing:border-box;min-height:0;opacity:0;translate:none;width:" + w + "px"; const sp = document.createElement("span"); sp.innerHTML = VM + esc(o.m.v); c.appendChild(sp); hold.appendChild(c); });
+      if (hold.firstChild) { h1.parentNode.appendChild(hold); for (const c of hold.children) tall = Math.max(tall, c.offsetHeight); hold.remove(); } }
     box.innerHTML = keep; h1.style.minHeight = tall + "px";
   }
   // a phone holds the Reel still: the page under it does not scroll while it is unspooled, only the upright list does
   // unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and Spool back beside it (CAS-23)
-  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); const to = !!on && phone(); if (to === was) return; const w = document.getElementById("wire"); if (w && on) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
-      h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
-    h.classList.toggle("rf-open", to);
+  const foot = on => { const to = (!!on || !!window.__rfHold) && phone(); if (!footRow(to)) return;
     setTimeout(() => { dock(); size(); if (sizeCb) sizeCb(); }, 60); };
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
@@ -450,12 +468,15 @@ function dock() { root.style.setProperty("--rf-below", (D.below ? D.below() : 24
   if (window.ResizeObserver) new ResizeObserver(() => { if (sizeCb) sizeCb(); }).observe(inner);
   ui(); size();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => size());       // the room for words is measured again once the real faces are in
+  const shown = { o: null, a: null, h: null };
   return {
     el: root,
     lineY: () => stage.getBoundingClientRect().top - root.getBoundingClientRect().top + REEL_Y,       // where the tape's line sits, from the top of the Reel's box
     height: () => inner.offsetHeight + (D.pad ? D.pad() : 0),       // on a phone the box runs down behind what is docked, so nothing of the page shows under the keys
     onSize(cb) { sizeCb = cb; },
-    show(a, ha) { if (ha == null) ha = a; root.style.opacity = Math.max(a, ha) > 0 ? "1" : "0"; root.style.setProperty("--rf-a", a >= 1 ? "1" : a.toFixed(3)); root.style.setProperty("--rf-ha", ha >= 1 ? "1" : ha.toFixed(3)); const was = live; live = a >= 1; root.classList.toggle("on", live); if (live && !was && !S.saying) { inner.style.transform = ""; headEl.classList.remove("sw"); headEl.firstChild.innerHTML = headNow; } foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
+    // the foot row (W I R E as letters, the key beside it) is held from the press on Unspool until the Reel is back in the cassette
+    footHold() { foot(live); },
+    show(a, ha) { if (ha == null) ha = a; /* written only when it changes: a custom property set again, even to the same value, makes the browser restyle every element of the Reel on that frame */ { const o = Math.max(a, ha) > 0 ? "1" : "0", va = a >= 1 ? "1" : a.toFixed(3), vh = ha >= 1 ? "1" : ha.toFixed(3); if (o !== shown.o) root.style.opacity = shown.o = o; if (va !== shown.a) root.style.setProperty("--rf-a", shown.a = va); if (vh !== shown.h) root.style.setProperty("--rf-ha", shown.h = vh); } const was = live; live = a >= 1; root.classList.toggle("on", live); if (live && !was && !S.saying) { inner.style.transform = ""; headEl.classList.remove("sw"); headEl.firstChild.innerHTML = headNow; } foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
     // unspooled: the Main View holds a moment, then one slow, even move into the first scene
     // on a short screen the page moves up just enough for the keys to clear what is docked at the bottom
   // on a laptop the Spool back row comes into view too, as long as the View stays on screen

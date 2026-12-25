@@ -854,8 +854,8 @@ html.ap #wcap2>span>em{display:block!important;font:500 13px/1.4 "Instrument San
 html.ap #wcap2>span>em::first-letter{text-transform:uppercase}
 html.ap #wcap2>span>em::after{content:"."}
 :root.lights.ap #wcap2>span>em{color:rgba(42,10,16,.6)!important}
-html.ap #stage:not(.rv-out)~#card .rvx-acts:not(:has(#open2[style*="none"])) #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.32)!important}
-:root.lights.ap #stage:not(.rv-out)~#card .rvx-acts:not(:has(#open2[style*="none"])) #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(42,10,16,.28)!important}
+html.ap #stage:not(.rv-out)~#card .rvx-acts.op-on #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(243,227,224,.32)!important}
+:root.lights.ap #stage:not(.rv-out)~#card .rvx-acts.op-on #wind2:not(:disabled){box-shadow:inset 0 0 0 1.5px rgba(42,10,16,.28)!important}
 html.ap #card #wcap2:has(>span>em){background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 html.ap #wcap2:has(>span>em)::before,html.ap #wcap2:has(>span>em)::after{display:none!important}
 html.ap #stage:not(.rv-out)~#card .rvx-acts #open2{height:48px!important;min-height:48px!important}

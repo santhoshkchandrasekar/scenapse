@@ -1,4 +1,4 @@
-// The controls drawn 40 high take a 44 tap area (UI-23, seq 203), and four small labels are 13.
+// The controls drawn 40 high take a 44 tap area (UI-23, seq 205), and four small labels are 13.
 // Signed out with the sample data, on a phone (390 wide) and a touch tablet (840 wide), each named control is probed
 // outward from its centre: the finger must reach it across 44 up and down, and the control itself must be what
 // answers at its centre. That second check is the one that matters when a tap area is grown with an unseen
