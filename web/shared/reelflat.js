@@ -76,7 +76,7 @@ window.ReelFlat = { mount(root, D) {
     if (o.m.q) return `<span class="quote">${MIC}“${esc(o.m.q)}”</span>`;
     return canDub(o) ? `<button type="button" class="ask">${MIC}${o.fail ? "Try again" : "Overdub"}</button>` : "";
   }
-  function fillSaid(o) { o.hd = 0; root.classList.toggle("rf-typing", !!S.saying);
+  function fillSaid(o) { o.hd = 0; root.classList.toggle("rf-typing", !!S.saying); if (!S.saying) inner.style.transform = "";
     o.eQ.innerHTML = saidHTML(o);
     const ask = o.eQ.querySelector(".ask"), inp = o.eQ.querySelector("input");
     if (ask) ask.onclick = ev => { ev.stopPropagation(); stop(); const was = S.saying; S.saying = o; if (was) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); const i = $("sayit"); if (i) i.focus({ preventScroll: true }); };
@@ -233,7 +233,7 @@ window.ReelFlat = { mount(root, D) {
   function dubOff() { S.pickDub = false; hint.classList.remove("on"); dubKey.setAttribute("aria-pressed", "false"); }
   function openSay(o) { stop(); unflip(); const was = S.saying; S.saying = o; if (was && was !== o) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); o.dn.style.visibility = "visible"; const i = $("sayit"); if (i) { i.focus({ preventScroll: true }); seeField(); } }
   // a keyboard shortens the screen: the field you are typing in is brought back into it
-  function seeField() { setTimeout(() => { const i = $("sayit"); if (!i || !S.saying) return; const r = i.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight; if (r.bottom > vh - 12) scrollBy({ top: r.bottom - vh + 24, behavior: "auto" }); }, 320); }
+  function seeField() { setTimeout(() => { const i = $("sayit"); inner.style.transform = ""; if (!i || !S.saying) return; const r = i.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight, over = r.bottom + 14 - vh; if (over > 0) { inner.style.transition = "transform .2s"; inner.style.transform = `translateY(${-Math.ceil(over)}px)`; } }, 320); }       // the Reel itself is lifted, so it works with the page locked
   if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (S.saying) seeField(); }, { signal: ac.signal });
   dubKey.innerHTML = MIC;
   dubKey.onclick = ev => {
@@ -378,6 +378,8 @@ window.ReelFlat = { mount(root, D) {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   // a wheel over the upright list moves the list and stops there: at either end it does not pass on to the page
   $("vert").addEventListener("wheel", e => { const v = e.currentTarget, d = e.deltaY; if ((d < 0 && v.scrollTop <= 0) || (d > 0 && v.scrollTop + v.clientHeight >= v.scrollHeight - 1)) e.preventDefault(); }, { passive: false });
+  // a list that fits has nothing to scroll: a finger on it must not pull the page instead
+  $("vert").addEventListener("touchmove", e => { const v = e.currentTarget; if (v.scrollHeight <= v.clientHeight + 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   stage.addEventListener("wheel", e => {
     e.preventDefault();
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) {                    // the wheel, or a pinch on a trackpad, zooms; it settles on the nearest level
@@ -391,9 +393,9 @@ window.ReelFlat = { mount(root, D) {
   function fit() {
     ROWS.forEach(o => { o.hu = o.hd = 0; });
     let top = 0; ROWS.forEach(o => { top = Math.max(top, o.up.offsetHeight); });
-    const ry = Math.max(128, Math.ceil(top) + 4 + 14 + 22 + (BAND + 22) / 2);
-    let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, room = innerHeight - topIn - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 164)); }
-    if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); }
+    const ry = Math.max(128, Math.ceil(top) + 12 + 14 + 22 + (BAND + 22) / 2);
+    let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, at = live ? Math.max(topIn, headEl.getBoundingClientRect().top) : topIn, room = innerHeight - at - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 200)); }
+    if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); root.style.setProperty("--rf-ql", Math.max(1, Math.floor((low - 78) / 22))); }
     const h1 = headEl, box = h1.firstChild, keep = box.innerHTML; h1.style.minHeight = "0"; root.style.removeProperty("--rf-fk");
     box.innerHTML = MAINV; let wide = 0; box.querySelectorAll(".ml").forEach(e => { wide = Math.max(wide, e.scrollWidth); });
     const room = h1.clientWidth - parseFloat(getComputedStyle(h1).paddingLeft) - parseFloat(getComputedStyle(h1).paddingRight);
@@ -403,7 +405,7 @@ window.ReelFlat = { mount(root, D) {
   }
   // a phone holds the Reel still: the page under it does not scroll while it is unspooled, only the upright list does
   // unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and Spool back beside it (CAS-23)
-  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); h.classList.toggle("rf-open", !!on && phone()); if (h.classList.contains("rf-open") === was) return; const w = document.getElementById("wire"); if (w && on) h.style.setProperty("--rf-wb", Math.max(0, innerHeight - w.getBoundingClientRect().bottom) + "px"); setTimeout(() => { dock(); if (sizeCb) sizeCb(); }, 60); };
+  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); h.classList.toggle("rf-open", !!on && phone()); if (h.classList.contains("rf-open") === was) return; const w = document.getElementById("wire"); if (w && on) h.style.setProperty("--rf-wb", Math.max(0, innerHeight - w.getBoundingClientRect().bottom) + "px"); setTimeout(() => { if (w && on) h.style.setProperty("--rf-wl", Math.round(w.getBoundingClientRect().right + 8) + "px"); dock(); size(); if (sizeCb) sizeCb(); }, 60); };
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
   function size() { if (S.flip) setTimeout(vdraw, 0); fit(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
@@ -416,12 +418,13 @@ function dock() { root.style.setProperty("--rf-below", (D.below ? D.below() : 24
   let live = false, sizeCb = null, holdT = 0;
   if (window.ResizeObserver) new ResizeObserver(() => { if (sizeCb) sizeCb(); }).observe(inner);
   ui(); size();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => size());       // the room for words is measured again once the real faces are in
   return {
     el: root,
     lineY: () => stage.getBoundingClientRect().top - root.getBoundingClientRect().top + REEL_Y,       // where the tape's line sits, from the top of the Reel's box
     height: () => inner.offsetHeight + (D.pad ? D.pad() : 0),       // on a phone the box runs down behind what is docked, so nothing of the page shows under the keys
     onSize(cb) { sizeCb = cb; },
-    show(a) { root.style.opacity = a >= 1 ? "1" : a.toFixed(3); live = a >= 1; root.classList.toggle("on", live); foot(live); if (live) dock(); if (a > 0 && !S.W) size(); },
+    show(a) { root.style.opacity = a >= 1 ? "1" : a.toFixed(3); const was = live; live = a >= 1; root.classList.toggle("on", live); foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
     // unspooled: the Main View holds a moment, then one slow, even move into the first scene
     // on a short screen the page moves up just enough for the keys to clear what is docked at the bottom
   // on a laptop the Spool back row comes into view too, as long as the View stays on screen

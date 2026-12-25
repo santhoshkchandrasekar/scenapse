@@ -334,7 +334,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     /* what is docked at the foot of the screen (the Spool back dock, the W I R E bar): the keys clear the highest of them. Where the Spool back row follows the Reel in the page instead, the keys leave room for it too. */
     below:()=>{const F=rfFoot();return (F.fx?innerHeight-F.top+10:0)+(F.flow?Math.min(140,F.flow+34):F.fx?0:24)},
     pad:()=>{const F=rfFoot();return F.fx&&!F.flow?innerHeight-F.top+44:0},
-    pinned:()=>rfFoot().fx&&(innerWidth<900||matchMedia("(pointer:coarse)").matches),spool:extra.open})}
+    pinned:()=>matchMedia("(pointer:coarse)").matches||rfFoot().fx&&innerWidth<900,spool:extra.open})}
   const els=(FL?[]:SCENES).map((sc,j)=>{const e=document.createElement("button");e.type="button";e.className="rv-view";e.dataset.j=j;e.innerHTML=item(sc,j);ov.appendChild(e);e.addEventListener("click",()=>open===j?shut():pick(j));return e});
   const tickAt=ts=>VERT?[LY.Xr,LY.top+LL+sOf(ts)]:[LY.cxE+LL+sOf(ts),LY.Yr];
   if(!FL)gTick.innerHTML=SCENES.filter(sc=>sc.ts>S0&&!ARCS.includes(sc.ts)).map(sc=>{const [x,y]=tickAt(sc.ts);return VERT?`<path d="M${f(x-8)} ${f(y)}H${f(x+8)}"/>`:`<path d="M${f(x)} ${f(y-8)}V${f(y+8)}"/>`}).join("");
@@ -414,7 +414,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   if(dir<0&&u.flat&&u.T>=u.TT&&!u.pre){u.pre=1;extra.open.disabled=true;u.flat.toWhole(()=>{if(us===u)usRun(-1)});return}
   extra.open.disabled=true;let last=performance.now();const tick=n=>{u.T=Math.max(0,Math.min(u.TT,u.T+dir*(n-last)));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
  // a turned phone or a resized window lays the tape out again for the new width
- let usW=0;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
+ let usW=0,usIW=innerWidth;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;if(us.flat&&(innerWidth===usIW||us.flat.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;usIW=innerWidth;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
  fade.forEach(e=>e.style.pointerEvents="none");fl.forEach(e=>e.style.pointerEvents="none");vw.forEach(e=>{if(e.dataset.k!=="s")return;e.addEventListener("click",()=>{if(!wound)return;const u=uq.find(x=>x.dataset.i===e.dataset.i),showQ=e.getAttribute("opacity")!=="0";e.setAttribute("opacity",showQ?"0":"1");u.setAttribute("opacity",showQ?"1":"0")})});
  frame(0);set(false);(window.__wind=window.__wind||{})[k]={hb:HB,us:()=>us,usBuild:()=>usBuild(),to:frame,END,plan,stop:()=>{cancelAnimationFrame(raf);btn.disabled=false;frame(0);set(false)},play:()=>{cancelAnimationFrame(raf);btn.disabled=false;wound=false;frame(0);btn.onclick()}}}
 // Merge: the two tapes part at the splice and each reel winds its own half home. Then, still turning, the Spoken reel is laid onto the Unspoken reel.

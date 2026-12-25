@@ -157,9 +157,9 @@ html.lights .rf .vr.on{background:#EAD2C6}  /* on the cream page white barely sh
 /* a phone holds the Reel still while it is unspooled: the page does not scroll, only the upright list does (CAS-23) */
 html.rf-lock,html.rf-lock body{overflow:hidden!important;overscroll-behavior:none}
 html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-action:none}
-.rf #rf-vert{overscroll-behavior:contain;touch-action:pan-y;padding-top:10px}
+.rf #rf-vert{overscroll-behavior:contain;touch-action:pan-y;padding-top:16px}
 /* the strip runs off the stage softly, never as a square end */
-.rf #rf-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.rf #rf-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 /* the film's line shows for the scene you are on only; neighbours keep their names */
 .rf .col.up .fd{opacity:var(--nb,1)}
 .rf .rf-h{font-size:calc(var(--rf-fs,25px)*var(--rf-fk,1))}
@@ -174,7 +174,11 @@ html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-actio
  html.rf-open #wire#wire span{display:none!important}
  html.rf-open #wire#wire button[aria-current="true"]{background:rgba(243,227,224,.14)!important;color:#F3E3E0!important}
  html.rf-open.lights #wire#wire button[aria-current="true"]{background:#F1E2DA!important;color:#2A0A10!important}
- html.rf-open #card#card .rvx.rvx .rvx-acts{position:fixed!important;left:auto!important;right:max(12px,env(safe-area-inset-right,0px))!important;bottom:var(--rf-wb,12px)!important;top:auto!important;z-index:50;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts{position:fixed!important;left:var(--rf-wl,auto)!important;right:max(12px,env(safe-area-inset-right,0px))!important;display:flex!important;bottom:var(--rf-wb,12px)!important;top:auto!important;z-index:50;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;transform:none!important}
  html.rf-open #card#card .rvx.rvx .rvx-acts>*:not(#open2){display:none!important}
- html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:none;height:52px;min-width:0;padding:0 22px;border-radius:99px;background:var(--pill)!important;color:var(--pill-tx)!important;font-size:15px;box-shadow:0 12px 22px -12px rgba(30,2,8,.6)!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:52px;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:var(--pill-tx)!important;font-size:15px;box-shadow:0 12px 22px -12px rgba(30,2,8,.6)!important}
 }
+/* laid words keep to the room under the tape: on a short phone a long line ends in an ellipsis instead of running into the Arc bar */
+.rf .col.dn .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--rf-ql,4);overflow:hidden}
+/* while an Overdub is typed the foot row steps away, as the keys do, so a keyboard cannot push it over the field */
+html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card#card .rvx.rvx .rvx-acts{visibility:hidden!important}
