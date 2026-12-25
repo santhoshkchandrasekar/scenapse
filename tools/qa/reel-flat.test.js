@@ -33,7 +33,12 @@ for(const [w,h,lights,big] of SIZES){
  ok(!!s&&s.on,tag+'Unspool lands on the sideways Reel');if(!s){await c.close();continue}
  ok(s.sw<=s.iw,tag+'nothing is wider than the screen ('+s.sw+' in '+s.iw+')');
  ok(s.keys&&s.apart,tag+'the five keys are whole, apart and uncovered');
- ok(s.st&&s.st.Zt===4&&s.st.scenes>=12&&s.st.arcs===3,tag+'it opens locked on the first scene, with every scene and three Arcs');
+ ok(s.st&&s.st.Zt===0&&s.st.scenes>=12&&s.st.arcs===3&&/The clapping game had you/.test(s.headTxt),tag+'it opens on the whole Reel under the Main View, with every scene and three Arcs');
+ // a phone tall enough keeps the top row and the cassette whole above the Reel: the page does not move
+ if(w<700&&h>=780){const t=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(),top=R(document.querySelector('.st-top')||document.querySelector('.sc-bar')),cas=R(document.querySelector('#c3d'));return{y:Math.round(scrollY),top:Math.round(top.top),cas:Math.round(cas.top),row:Math.round(top.bottom)}});
+  ok(t.y<=1&&t.top>=0&&t.cas>=t.row-2,tag+'the top row and the cassette stay whole on screen (page at '+t.y+', cassette at '+t.cas+')')}
+ // Play from the whole Reel goes in on the first scene
+ await pg.click('#rf-play');await pg.waitForTimeout(500);s=await look(pg);ok(s.st.Zt===4&&s.st.cur===0&&s.st.playing,tag+'Play from the whole Reel moves in on the first scene');await pg.click('#rf-play');await pg.waitForTimeout(200);
  ok(lights?s.ink==='#2A0A10':s.ink==='#F3E3E0',tag+'the ink follows the lights ('+s.ink+')');
  // out to the whole Reel: the headline is the Main View; one step in is the Arc level
  await pg.evaluate(()=>window.__wind.x.us().flat.zoom(0));await pg.waitForTimeout(500);s=await look(pg);
@@ -81,12 +86,31 @@ for(const [w,h,lights,big] of SIZES){
  const back=await pg.evaluate(()=>({rf:!!document.querySelector('.rf'),below:document.querySelector('#stage').classList.contains('rv-below'),key:document.querySelector('#open2').textContent.trim()}));
  ok(!back.rf&&!back.below&&back.key==='Unspool',tag+'Spool back winds it into the cassette again');
  await c.close()}
-// once with motion on: the Reel pays out, the Main View holds, then one slow move into the first scene; and back
+// once with motion on: the Reel pays out and waits whole under the Main View; Play moves in; an Arc held opens for a finger; a tap on the cassette spools it back; the second Unspool is quick
 if(!ONE){const [pg,c]=await open(384,832,false,false,true);
- await pg.click('#wind2');await pg.waitForTimeout(11500);await pg.click('#open2');await pg.waitForTimeout(5600);
- let s=await look(pg);ok(!!s&&s.on&&s.st.Zt<=4&&/The clapping game had you/.test(s.headTxt)||(!!s&&s.st.Zt===4),'motion: the tape pays out into the sideways Reel');
- await pg.waitForTimeout(4200);s=await look(pg);ok(s.st.Zt===4&&s.st.Z>3.95&&s.keys,'motion: then it moves into the first scene (zoom '+s.st.Z.toFixed(2)+')');
- await pg.click('#open2');await pg.waitForTimeout(9000);
- const back=await pg.evaluate(()=>({rf:!!document.querySelector('.rf'),key:document.querySelector('#open2').textContent.trim()}));
- ok(!back.rf&&back.key==='Unspool','motion: Spool back draws out to the whole Reel and winds it in');await c.close()}
+ const key=re=>pg.waitForFunction(src=>{const o=document.querySelector('#open2');return new RegExp(src).test(o.textContent.trim())&&!o.disabled},re,{timeout:20000}).then(()=>true).catch(()=>false);
+ await pg.click('#wind2');await pg.waitForFunction(()=>/Rewind/.test(document.querySelector('#wind2').textContent)&&!document.querySelector('#wind2').classList.contains('wnd-busy'),null,{timeout:30000});await key('^Unspool$');
+ let t0=Date.now();await pg.click('#open2');await key('Spool back');const first=Date.now()-t0;await pg.waitForTimeout(1800);
+ let s=await look(pg);ok(!!s&&s.on&&s.st.Zt===0&&s.st.Z<.05&&/The clapping game had you/.test(s.headTxt)&&s.keys,'motion: the tape pays out and the Reel waits whole under the Main View');
+ await pg.click('#rf-play');await pg.waitForTimeout(2300);s=await look(pg);ok(s.st.Zt===4&&s.st.Z>3.95&&s.st.cur===0,'motion: Play moves in on the first scene (zoom '+s.st.Z.toFixed(2)+')');await pg.click('#rf-play');
+ // hold the second Arc, drag along it
+ const cdp=await c.newCDPSession(pg),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+ const arc=await pg.evaluate(()=>{const r=document.querySelectorAll('#rf-segs button.arc')[1].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+ await touch('touchStart',arc[0],arc[1]);await pg.waitForTimeout(1100);
+ const held=await pg.evaluate(()=>{const k=document.querySelectorAll('#rf-segs button.arc')[1],l=document.querySelector('#rf-scrub');return{wide:Math.round(k.getBoundingClientRect().width),lab:l.classList.contains('on')?l.textContent:'',cur:window.__wind.x.us().flat.state().cur}});
+ const seen=new Set([held.cur]);for(let x=60;x<=330;x+=18){await touch('touchMove',x,arc[1]);await pg.waitForTimeout(60);seen.add(await pg.evaluate(()=>window.__wind.x.us().flat.state().cur))}
+ await touch('touchEnd',0,0);await pg.waitForTimeout(500);
+ const let_go=await pg.evaluate(()=>({wide:Math.round(document.querySelectorAll('#rf-segs button.arc')[1].getBoundingClientRect().width),lab:document.querySelector('#rf-scrub').classList.contains('on')}));
+ ok(held.wide>180&&!!held.lab&&seen.size>=3&&let_go.wide<held.wide&&!let_go.lab,'motion: an Arc held on the small Reel opens out, and a finger dragged along it moves scene to scene ('+held.wide+' px wide, '+seen.size+' scenes, "'+held.lab+'")');
+ // a tap on the cassette spools back at once
+ t0=Date.now();await pg.tap('#c3d');const home=await key('^Unspool$'),backMs=Date.now()-t0;
+ const back=await pg.evaluate(()=>({rf:!!document.querySelector('.rf'),key:document.querySelector('#open2').textContent.trim(),open:document.documentElement.classList.contains('rf-open')}));
+ ok(home&&!back.rf&&!back.open&&backMs<2500,'motion: a tap on the cassette spools the Reel back at once ('+backMs+' ms)');
+ await pg.waitForTimeout(500);t0=Date.now();await pg.click('#open2');await key('Spool back');const second=Date.now()-t0;
+ ok(second<first*.6&&second<2500,'motion: the second Unspool is quick ('+second+' ms after '+first+' ms)');
+ await pg.waitForTimeout(1500);s=await look(pg);const pos=await pg.evaluate(()=>({y:Math.round(scrollY),top:Math.round((document.querySelector('.st-top')||document.querySelector('.sc-bar')).getBoundingClientRect().top)}));
+ ok(!!s&&s.on&&s.keys&&pos.y<=1&&pos.top>=0,'motion: it lands the same the second time, with the top row on screen');
+ // a swipe down the page does the same
+ await touch('touchStart',190,200);for(let y=200;y<=360;y+=20)await touch('touchMove',190,y);await touch('touchEnd',0,0);
+ ok(await key('^Unspool$'),'motion: a swipe down the page spools it back');await c.close()}
 await b.close();srv.kill();console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0)})();

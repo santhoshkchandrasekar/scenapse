@@ -6,7 +6,7 @@ const HTML = `<div class="rf-in">
   <h1 class="rf-h" id="rf-head"><span></span></h1>
   <div id="rf-deck">
     <div id="rf-stage"><canvas id="rf-cv"></canvas><div id="rf-arcn"></div><div id="rf-arcv"></div></div>
-    <div class="segs" id="rf-segs" role="group" aria-label="Scenes on the Reel"></div>
+    <div class="segs" id="rf-segs" role="group" aria-label="Scenes on the Reel"></div><div id="rf-scrub" aria-hidden="true"></div>
     <div id="rf-vert" aria-label="The whole Reel, upright"><div class="vin" id="rf-vin"><canvas id="rf-vcv"></canvas></div></div>
   </div>
   <div class="keys">
@@ -133,19 +133,19 @@ window.ReelFlat = { mount(root, D) {
   function frame() {
     measure();
     const W = S.W, H = stage.clientHeight, x0 = X(0, 0), x1 = X(S1, ROWS.length - 1);
-    const SP = S.sp, bh = BAND + 22 * SP, RY = REEL_Y - 11 * SP, RYB = REEL_Y + 14 * SP;
+    const SP = S.sp, bh = BAND + 22 * SP, GR = S.phone ? 13 : 22, RY = REEL_Y - 11 * SP, RYB = REEL_Y + 14 * SP;
     // while a scene plays, the tape behind the head is lit and the tape ahead waits
     const cur = ROWS[S.cur], prog = S.p > 0 && S.p < 1 && LOCK > .5, tp = cur.a + S.p * (cur.b - cur.a), hq = SMP[clamp(Math.round(tp / S1 * N), 0, N)];
     const kick = prog ? Math.abs(hq.amp) : 0;
     ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.globalAlpha = 1; ctx.fillStyle = COL.band; rr(x0 - 14, REEL_Y - bh / 2, x1 - x0 + 28, bh, 12);
+    ctx.globalAlpha = S.small ? 1 - .5 * LOCK : 1; ctx.fillStyle = COL.band; rr(x0 - 14, REEL_Y - bh / 2, x1 - x0 + 28, bh, 12);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "destination-out";
     ARCS.forEach(a => { const x = X(a); ctx.beginPath(); ctx.moveTo(x + 3, REEL_Y - bh / 2 - 1); ctx.lineTo(x + 8, REEL_Y - bh / 2 - 1); ctx.lineTo(x - 3, REEL_Y + bh / 2 + 1); ctx.lineTo(x - 8, REEL_Y + bh / 2 + 1); ctx.fill(); });
     ctx.globalCompositeOperation = "source-over";
     { const AL = S.open ? 0 : sm(.35, 1, S.Z) * (1 - sm(1, 1.75, S.Z)), q = AR[arcAt(S.C)]; if (AL > .01) { const xa = X(q.a), xb = X(q.b); ctx.globalAlpha = AL; ctx.fillStyle = COL.raise; rr(xa - 2, REEL_Y - bh / 2 - 10, xb - xa + 4, bh + 20, 16); } }
     { // one frame, not one per scene: between two scenes its edges travel from the old stretch to the new, so it glides instead of one fading out as another fades in
       let sw = 0, fa = 0, fb = 0; ROWS.forEach((o, r) => { if (o.w < .001) return; sw += o.w; fa += o.w * X(o.a, r); fb += o.w * X(o.b, r); });
-      if (sw > 0 && LOCK > .01) { fa /= sw; fb /= sw; const wl = LOCK * Math.min(1, sw), h = bh + 44 * wl + 10 * kick; ctx.globalAlpha = wl; ctx.fillStyle = COL.raise; const xa = Math.max(6, fa - 10 * wl), xb = Math.min(W - 6, fb + 10 * wl); if (xb > xa) rr(xa, REEL_Y - h / 2, xb - xa, h, 16); }
+      if (sw > 0 && LOCK > .01) { fa /= sw; fb /= sw; const wl = LOCK * Math.min(1, sw), h = bh + 2 * GR * wl + 10 * kick; ctx.globalAlpha = wl; ctx.fillStyle = COL.raise; const xa = Math.max(6, fa - 10 * wl), xb = Math.min(W - 6, fb + 10 * wl); if (xb > xa) rr(xa, REEL_Y - h / 2, xb - xa, h, 16); }
     }
     ctx.globalAlpha = 1;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -188,22 +188,25 @@ window.ReelFlat = { mount(root, D) {
     const oU = sm(1.3, 2, S.Z), oQ = sm(1.3, 2, S.Z), oH = sm(1.3, 2, S.Z), oV = sm(3.3, 4, S.Z);
     ROWS.forEach((o, r) => {
       let wl = o.w * LOCK, xc = (X(o.m ? o.m.a : o.a, r) + X(o.m ? o.m.b : o.b, r)) / 2, xs = (X(o.a, r) + X(o.b, r)) / 2, x = xc + (xs - xc) * LOCK;
-      const dim = 1 - .62 * LOCK * (1 - o.w), base = o.m ? 1 : wl, lift = 22 * wl;
-      const up = Math.max(oU, oH) * base * dim, dn = o.m || S.saying === o ? oQ * (1 - LOCK * (1 - o.w)) : 0, vis = x > -160 && x < W + 160;
+      const sh = sm(.5, 1, o.w), dim = 1 - .62 * LOCK * (1 - o.w), base = o.m ? 1 : wl, lift = GR * wl;
+      const up = Math.max(oU, oH) * base * dim, dn = o.m || S.saying === o ? oQ * (1 - LOCK * (1 - sh)) : 0, vis = x > -160 && x < W + 160;
       o.up.style.visibility = vis && up > .01 ? "visible" : "hidden"; o.dn.style.visibility = (vis && dn > .01) || S.saying === o ? "visible" : "hidden";
       if (!vis) return;
       // a scene that is partly on screen keeps its words whole: they slide in from the edge instead of being cut by it
+      o.dn.style.width = (S.saying === o ? Math.min(W - 16, 440) : Math.min(300, W - 40)) + "px";
       const on = X(o.a, r) < W && X(o.b, r) > 0, hu = o.hu || (o.hu = o.up.offsetWidth / 2), hd = o.hd || (o.hd = o.dn.offsetWidth / 2), kx = (h, v) => on && 2 * h + 16 <= W ? Math.max(h + 8, Math.min(W - h - 8, v)) : v;
       const xd = kx(hd, x); x = kx(hu, x);
       o.up.style.transform = `translate(${x.toFixed(1)}px,${(REEL_Y - bh / 2 - 14 - lift).toFixed(1)}px) translate(-50%,-100%)`; o.up.style.setProperty("--nb", (1 - LOCK * (1 - o.w)).toFixed(2));
       o.dn.style.transform = `translate(${xd.toFixed(1)}px,${(REEL_Y + bh / 2 + 16 + lift).toFixed(1)}px) translateX(-50%)`;
       o.up.style.opacity = dim.toFixed(3); o.dn.style.opacity = dn.toFixed(3);
-      o.eU.style.opacity = (oU * base).toFixed(3); o.eH.style.opacity = (oU * base).toFixed(3); o.eV.style.opacity = (oV * o.w).toFixed(3);
-      o.dn.style.width = Math.min(300, W - 40) + "px"; o.dn.style.pointerEvents = dn > .4 ? "auto" : "none"; o.up.style.pointerEvents = up > .4 ? "auto" : "none";
+      o.eU.style.opacity = (oU * base).toFixed(3); o.eH.style.opacity = (oU * base).toFixed(3); o.eV.style.opacity = (oV * sh).toFixed(3); o._x = x; o._hu = hu; o._dim = dim;
+      o.dn.style.pointerEvents = dn > .4 ? "auto" : "none"; o.up.style.pointerEvents = up > .4 ? "auto" : "none";
       o.eB.style.opacity = (wl * SP).toFixed(3); o.eB.style.display = SP > .01 ? "" : "none";
       if (wl < .5) o.eM.classList.remove("show");
-      o.eD.style.height = (FDH * wl).toFixed(1) + "px"; o.eD.style.opacity = wl.toFixed(3); o.eD.style.marginBottom = (10 * wl).toFixed(1) + "px"; o.eH.style.marginBottom = (10 - 4 * wl).toFixed(1) + "px";
+      o.eD.style.height = (FDH * wl).toFixed(1) + "px"; o.eD.style.opacity = (sh * LOCK).toFixed(3); o.eD.style.marginBottom = (10 * wl).toFixed(1) + "px"; o.eH.style.marginBottom = (10 - 4 * wl).toFixed(1) + "px";
     });
+    if (LOCK > .01) { const c = ROWS[S.cur]; if (c._hu) ROWS.forEach(o => { if (o === c || o.up.style.visibility === "hidden" || !o._hu) return; if (Math.abs(o._x - c._x) < o._hu + c._hu + 10) o.up.style.opacity = (o._dim * (1 - LOCK * (1 - o.w))).toFixed(3); }); }
+    { const mk = (14 * (1 - LOCK)).toFixed(1); if (mk !== S.mk) { S.mk = mk; root.style.setProperty("--rf-mk", mk + "%"); } }       // locked in, the frame and the field reach the edges whole
   }
 
   // ---------- easing: everything moves toward its target a little each frame, so a change of mind mid-move stays smooth
@@ -212,21 +215,24 @@ window.ReelFlat = { mount(root, D) {
     const dt = Math.min(50, now - S.last); S.last = now; let moving = false;
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches, ease = (v, t, tau, eps) => { const d = t - v; if (Math.abs(d) < eps || still) return t; moving = true; return v + d * (1 - Math.exp(-dt / tau)); };
     if (S.open && (S.Zt !== 4 || S.drag || still)) S.open = null;
-    if (S.open) { const u = (now - S.open) / 2800; S.Z = 4 * ez3(u); S.C = S.Ct; moving = true; if (u >= 1) S.open = null; }      // the opening: one slow, even zoom from the whole Reel into the first scene
+    if (S.open) { const u = (now - S.open.t0) / S.open.d; S.Z = S.open.z0 + (4 - S.open.z0) * ez3(u); if (S.open.z0 < .5) S.C = S.Ct; moving = true; if (u >= 1) S.open = null; }      // Play from the whole Reel: one even zoom into the scene
     else S.Z = ease(S.Z, S.Zt, 260, .002);
     if (S.drag && S.Zt === 4) S.cur = rowAt(S.C);
-    if (!S.drag) S.C = ease(S.C, S.Ct, S.playing ? 420 : 240, .5);
-    ROWS.forEach((o, r) => { o.w = ease(o.w, r === S.cur ? 1 : 0, S.playing ? 400 : 220, .003); });
+    if (S.tr && (S.drag || still)) S.tr = null;
+    if (S.tr) { const u = clamp((now - S.tr.t0) / S.tr.d, 0, 1), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; S.C = S.tr.c0 + (S.Ct - S.tr.c0) * e; ROWS.forEach((o, r) => { o.w = S.tr.w0[r] + ((r === S.cur ? 1 : 0) - S.tr.w0[r]) * e; }); moving = true; if (u >= 1) S.tr = null; }       // scene to scene: the strip slides one stop, eased at both ends
+    else { if (!S.drag) S.C = ease(S.C, S.Ct, S.playing ? 420 : 240, .5);
+      ROWS.forEach((o, r) => { o.w = ease(o.w, r === S.cur ? 1 : 0, S.playing ? 400 : 220, .003); }); }
     S.sp = ease(S.sp, S.spT, 260, .003);
     if (S.playing) {
       moving = true; const o = ROWS[S.cur];
-      if ((o.m ? o.w > .9 && Math.abs(S.C - S.Ct) < 40 : o.w > .5) && S.Z > 3.9) { S.p = Math.max(.0001, S.p + dt / (o.m ? 5600 : 850)); feel(o.a + S.p * (o.b - o.a), now); }
+      if ((o.m ? o.w > .9 && Math.abs(S.C - S.Ct) < 40 : o.w > .5) && S.Z > 3.9) { S.p = Math.max(.0001, S.p + dt / (o.m ? 5600 : 2600)); feel(o.a + S.p * (o.b - o.a), now); }
       if (S.p >= 1) { if (S.cur >= ROWS.length - 1) finish(); else setCur(S.cur + 1); }
     }
-    frame(); S.raf = moving || S.drag ? requestAnimationFrame(step) : 0;
+    try { frame(); } catch (e) { if (window.console) console.error(e); }
+    S.raf = moving || S.drag ? requestAnimationFrame(step) : 0;
   }
   const mid = o => (o.a + o.b) / 2;
-  function setCur(j) { j = clamp(j, 0, ROWS.length - 1); if (S.fold && S.fold.has(arcAt(ROWS[j].a))) { S.fold = new Set(AR.map((q, i) => i).filter(i => i !== arcAt(ROWS[j].a))); if (S.flip) applyFold(); } if (j !== S.cur) S.p = 0; S.cur = j; S.Ct = mid(ROWS[S.cur]); if (S.saying && S.saying !== ROWS[S.cur]) { const s = S.saying; S.saying = null; fillSaid(s); } ui(); go(); }
+  function setCur(j) { j = clamp(j, 0, ROWS.length - 1); if (S.fold && S.fold.has(arcAt(ROWS[j].a))) { S.fold = new Set(AR.map((q, i) => i).filter(i => i !== arcAt(ROWS[j].a))); if (S.flip) applyFold(); } if (j !== S.cur) { S.p = 0; if (S.Z > 3.5 && S.Zt === 4 && !S.drag) S.tr = { t0: performance.now(), d: S.playing ? 640 : 460, c0: S.C, w0: ROWS.map(o => o.w) }; } S.cur = j; S.Ct = mid(ROWS[S.cur]); if (S.saying && S.saying !== ROWS[S.cur]) { const s = S.saying; S.saying = null; fillSaid(s); } ui(); go(); }
   function lockTo(j) { S.Zt = 4; setCur(j); if (S.pickDub) { dubOff(); if (canDub(ROWS[j])) openSay(ROWS[j]); } }
   // Overdub: on a scene it opens the field there; zoomed out it asks for a scene first
   const dubKey = $("dub"), hint = $("hint");
@@ -282,9 +288,10 @@ window.ReelFlat = { mount(root, D) {
   $("play").onclick = () => {
     if (S.playing) { stop(); return; }
     hideEnd(); shut();
-    let j = S.Zt === 4 ? S.cur : S.Zt === 1 && !S.flip ? rowAt(AR[arcAt(S.C)].a) : rowAt(S.C);
+    let j = S.Zt === 4 || S.Zt === 0 ? S.cur : S.Zt === 1 && !S.flip ? rowAt(AR[arcAt(S.C)].a) : rowAt(S.C);       // from the whole Reel, Play starts where you last were (the first scene at first)
     if (S.ended) { j = 0; S.ended = false; S.p = 0; }
     if (S.p >= 1) S.p = 0;
+    if (S.Z < 3 && !S.flip) S.open = { t0: performance.now(), z0: S.Z, d: 1300 };
     S.playing = true; S.vopen = true; lockTo(j);
   };
   const arcStep = d => { const i = clamp(arcAt(S.Ct) + d, 0, AR.length - 1); S.Ct = arcMid(i); S.cur = rowAt(AR[i].a); ui(); go(); };       // at the Arc level, back and forward step Arc by Arc
@@ -293,8 +300,19 @@ window.ReelFlat = { mount(root, D) {
   // the scene selector: the small Reel above the keys, and the list beside them
   const segs = $("segs"), sheet = $("sheet"), listKey = $("list");
   const ASEG = AR.map((q, i) => { const k = document.createElement("button"); k.type = "button"; k.className = "arc"; k.style.flex = (q.b - q.a) + " 0 0"; k.setAttribute("aria-label", "Arc " + (i + 1)); segs.appendChild(k);
-    k.onclick = () => { stop(); dubOff(); S.Zt = 1; S.Ct = arcMid(i); if (arcAt(ROWS[S.cur].a) !== i) S.cur = rowAt(q.a); ui(); go(); }; return k; });
-  function segDots() { ASEG.forEach(k => { k.innerHTML = ""; }); ROWS.forEach((o, j) => { if (!o.m) return; const i = arcAt(o.a), d = document.createElement("b"); d.style.left = ((mid(o) - AR[i].a) / (AR[i].b - AR[i].a) * 100).toFixed(2) + "%"; if (o.m.q) d.className = "said"; if (j === S.cur) d.classList.add("on"); ASEG[i].appendChild(d); }); }
+    k.addEventListener("pointerdown", e => { clearTimeout(holdA); hx0 = e.clientX; holdA = setTimeout(() => scrubOn(i, e.clientX), 300); });
+    k.onclick = () => { if (heldAt && performance.now() - heldAt < 500) return; stop(); dubOff(); S.Zt = 1; S.Ct = arcMid(i); if (arcAt(ROWS[S.cur].a) !== i) S.cur = rowAt(q.a); ui(); go(); }; return k; });
+  let holdA = 0, hx0 = 0, heldAt = 0; const scrubL = $("scrub");
+  function scrubOn(i, x) { stop(); dubOff(); if (S.flip) return; S.scrub = i; root.classList.add("scrubbing"); segs.classList.add("hold"); ASEG.forEach((b, n) => { b.classList.toggle("held", n === i); b.style.flex = n === i ? "1 1 0" : "0 0 14px"; }); segDots(); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} scrubTo(x, true); }
+  function scrubTo(x, first) { const i = S.scrub, k = ASEG[i], r = k.getBoundingClientRect(), q = AR[i]; let u = clamp((x - r.left) / Math.max(1, r.width), 0, .9999);
+    if (first) u = clamp((mid(ROWS[arcAt(ROWS[S.cur].a) === i ? S.cur : rowAt(q.a)]) - q.a) / (q.b - q.a), 0, .9999);       // it opens on the scene you are on, not under the finger
+    const j = rowAt(q.a + u * (q.b - q.a)); if (j !== S.cur || S.Zt !== 4) { if (!first) { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} } lockTo(j); }
+    const pr = segs.parentNode.getBoundingClientRect(); scrubL.textContent = ROWS[j].sc.n; scrubL.classList.add("on"); const hw = scrubL.offsetWidth / 2; scrubL.style.left = clamp(x - pr.left, hw + 8, pr.width - hw - 8) + "px"; scrubL.style.top = (segs.offsetTop - 30) + "px"; }
+  function scrubOff() { clearTimeout(holdA); if (S.scrub == null) return; S.scrub = null; heldAt = performance.now(); root.classList.remove("scrubbing"); segs.classList.remove("hold"); scrubL.classList.remove("on"); ASEG.forEach((b, n) => { b.classList.remove("held"); b.style.flex = (AR[n].b - AR[n].a) + " 0 0"; }); segDots(); }
+  addEventListener("pointermove", e => { if (S.scrub != null) { e.preventDefault(); scrubTo(e.clientX); } else if (holdA && Math.abs(e.clientX - hx0) > 12) { clearTimeout(holdA); holdA = 0; } }, { passive: false });
+  addEventListener("pointerup", scrubOff); addEventListener("pointercancel", scrubOff);
+  segs.addEventListener("contextmenu", e => e.preventDefault());
+  function segDots() { ASEG.forEach(k => { k.innerHTML = ""; }); if (S.scrub != null) { const i = S.scrub, q = AR[i]; ROWS.forEach(o => { if (o.a > q.a + 1 && o.a < q.b) { const t = document.createElement("u"); t.style.left = ((o.a - q.a) / (q.b - q.a) * 100).toFixed(2) + "%"; ASEG[i].appendChild(t); } }); } ROWS.forEach((o, j) => { if (!o.m) return; const i = arcAt(o.a), d = document.createElement("b"); d.style.left = ((mid(o) - AR[i].a) / (AR[i].b - AR[i].a) * 100).toFixed(2) + "%"; if (o.m.q) d.className = "said"; if (j === S.cur) d.classList.add("on"); ASEG[i].appendChild(d); }); }
   const shut = () => { sheet.classList.remove("open"); listKey.setAttribute("aria-expanded", "false"); };
   ROWS.forEach((o, j) => {
     o.seg = document.createElement("button");
@@ -395,14 +413,14 @@ window.ReelFlat = { mount(root, D) {
     ROWS.forEach(o => { o.hu = o.hd = 0; });
     let fdh = 20, nameH = 0; ROWS.forEach(o => { o.eD.style.height = "auto"; }); ROWS.forEach(o => { fdh = Math.max(fdh, o.eD.offsetHeight); nameH = Math.max(nameH, o.eH.offsetHeight); });       // the film's line at its real height (two lines, larger with the phone's text setting)
     FDH = fdh; const top = nameH + 6 + fdh + 10;
-    const ry = Math.max(128, Math.ceil(top) + 12 + 14 + 22 + (BAND + 22) / 2);
-    let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, at = live ? Math.max(topIn, headEl.getBoundingClientRect().top) : topIn, room = innerHeight - at - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 200)); }
+    S.phone = phone() && innerWidth <= 640; S.small = S.phone; const GR = S.phone ? 13 : 22, ry = Math.max(S.phone ? 100 : 128, Math.ceil(top) + (S.phone ? 4 : 12) + 14 + GR + (BAND + 2 * GR) / 2 - (S.phone ? 0 : 11));
+    let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, at = innerWidth <= 640 ? Math.max(topIn, headEl.getBoundingClientRect().top + scrollY) : live ? Math.max(topIn, headEl.getBoundingClientRect().top) : topIn, room = innerHeight - at - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 200)); }
     if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); }
     // laid words: whole lines only, by the line height as drawn (text zoom makes it taller than the CSS says)
     let qp = root.querySelector(".rf-qp");
     if (!qp) { qp = document.createElement("span"); qp.className = "quote rf-qp"; qp.textContent = "Ag"; qp.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0"; inner.appendChild(qp); }
     const qlh = qp.offsetHeight || 22;
-    root.style.setProperty("--rf-qh", (Math.max(1, Math.floor((low - 78) / qlh)) * qlh) + "px");
+    { const n = Math.max(1, Math.floor((low - BAND / 2 - 16 - GR - 8) / qlh)); root.style.setProperty("--rf-qh", (n * qlh) + "px"); root.style.setProperty("--rf-qn", n); }
     const h1 = headEl, box = h1.firstChild, keep = box.innerHTML; h1.style.minHeight = "0"; root.style.removeProperty("--rf-fk");
     box.innerHTML = MAINV; let wide = 0; box.querySelectorAll(".ml").forEach(e => { wide = Math.max(wide, e.scrollWidth); });
     const room = h1.clientWidth - parseFloat(getComputedStyle(h1).paddingLeft) - parseFloat(getComputedStyle(h1).paddingRight);
@@ -418,8 +436,11 @@ window.ReelFlat = { mount(root, D) {
     setTimeout(() => { dock(); size(); if (sizeCb) sizeCb(); }, 60); };
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
-  function size() { if (S.flip) setTimeout(vdraw, 0); fit(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
+  function size() { if (S.flip) setTimeout(vdraw, 0); fit(); if (S.flip) upH(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
   addEventListener("resize", () => { size(); dock(); if (S.flip) upH(); });
+  // a locked phone page has one place to be: anything that nudges it (a focus, a browser's own scroll) is put back
+  addEventListener("scroll", () => { if (S.home == null || !live || S.saying || !document.documentElement.classList.contains("rf-lock") || performance.now() - S.homeT < 900) return; if (Math.abs(scrollY - S.home) > 1) scrollTo(0, S.home); }, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && live) { size(); go(); } }, { signal: ac.signal });       // a phone may drop a hidden page's drawing
   if (window.ResizeObserver) new ResizeObserver(() => { if (stage.clientWidth !== S.W) size(); }).observe(stage);
   // the upright Reel takes the height the screen has left, so the View above and the keys below stay where they are
   function upH() { const top = deck.getBoundingClientRect().top + (document.scrollingElement ? document.scrollingElement.scrollTop : 0), below = (D.below ? D.below() : 24) + 74; const flat = stage.offsetHeight + 42; root.style.setProperty("--rf-up", (innerWidth <= 640 ? flat : Math.round(clamp(innerHeight - top - below, flat, 520))) + "px"); }
@@ -434,16 +455,20 @@ function dock() { root.style.setProperty("--rf-below", (D.below ? D.below() : 24
     lineY: () => stage.getBoundingClientRect().top - root.getBoundingClientRect().top + REEL_Y,       // where the tape's line sits, from the top of the Reel's box
     height: () => inner.offsetHeight + (D.pad ? D.pad() : 0),       // on a phone the box runs down behind what is docked, so nothing of the page shows under the keys
     onSize(cb) { sizeCb = cb; },
-    show(a) { root.style.opacity = a >= 1 ? "1" : a.toFixed(3); const was = live; live = a >= 1; root.classList.toggle("on", live); foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
+    show(a, ha) { if (ha == null) ha = a; root.style.opacity = Math.max(a, ha) > 0 ? "1" : "0"; root.style.setProperty("--rf-a", a >= 1 ? "1" : a.toFixed(3)); root.style.setProperty("--rf-ha", ha >= 1 ? "1" : ha.toFixed(3)); const was = live; live = a >= 1; root.classList.toggle("on", live); if (live && !was && !S.saying) { inner.style.transform = ""; headEl.classList.remove("sw"); headEl.firstChild.innerHTML = headNow; } foot(live); if (live && !was) size(); if (live) dock(); if (a > 0 && !S.W) size(); },
     // unspooled: the Main View holds a moment, then one slow, even move into the first scene
     // on a short screen the page moves up just enough for the keys to clear what is docked at the bottom
   // on a laptop the Spool back row comes into view too, as long as the View stays on screen
-  fitScreen() { dock(); const need = inner.getBoundingClientRect().bottom - (innerHeight - (D.below ? D.below() : 24)); const topIn = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sai-top")) || 0) + 6, sp = D.spool && D.spool.getBoundingClientRect(), by = phone() ? Math.min(need, headEl.getBoundingClientRect().top - topIn) : Math.min(Math.max(need, sp && sp.height ? sp.bottom + 16 - innerHeight : 0), headEl.getBoundingClientRect().top - 70); if (by > 1) scrollBy({ top: by, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); lock(true); setTimeout(() => { if (live) lock(true); }, 700); },
-  opened(now) { clearTimeout(holdT); if (now || matchMedia("(prefers-reduced-motion:reduce)").matches) { S.Z = 4; ROWS[0].w = 1; S.C = mid(ROWS[0]); lockTo(0); return; } holdT = setTimeout(() => { if (S.Zt === 0 && !S.flip && !S.playing) { S.open = performance.now(); lockTo(0); } }, 700); },
+  fitScreen() { dock(); const topIn = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sai-top")) || 0) + 6, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const put = () => { const need = inner.getBoundingClientRect().bottom - (innerHeight - (D.below ? D.below() : 24)), sp = D.spool && D.spool.getBoundingClientRect(), hy = headEl.getBoundingClientRect().top;
+      if (phone()) { const to = Math.max(0, Math.min(scrollY + need, scrollY + hy - topIn)); S.home = to; S.homeT = performance.now(); if (Math.abs(to - scrollY) > 1) { const was = document.documentElement.classList.contains("rf-lock"); if (was) lock(false); scrollTo({ top: to, behavior: still ? "auto" : "smooth" }); } }
+      else { const by = Math.min(Math.max(need, sp && sp.height ? sp.bottom + 16 - innerHeight : 0), hy - 70); if (by > 1) scrollBy({ top: by, behavior: still ? "auto" : "smooth" }); } };
+    put(); lock(true); [450, 1100].forEach(ms => setTimeout(() => { if (!live || S.saying) return; if (phone()) { size(); put(); } setTimeout(() => { if (live) lock(true); }, 400); }, ms)); },
+  opened() { clearTimeout(holdT); },
     // before it winds in: back out to the whole Reel
-    toWhole(cb) { lock(false); foot(false); clearTimeout(holdT); stop(); dubOff(); hideEnd(); unflip(); S.open = null; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); } S.Zt = 0; ui(); go(); const t0 = performance.now(), w = () => { if (S.Z < .04 || performance.now() - t0 > 2500) cb(); else requestAnimationFrame(w); }; w(); },
+    toWhole(cb, quick) { S.home = null; lock(false); foot(false); clearTimeout(holdT); stop(); dubOff(); hideEnd(); unflip(); S.open = null; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); } S.Zt = 0; ui(); go(); const t0 = performance.now(), w = () => { if (quick || S.Z < .04 || performance.now() - t0 > 2500) cb(); else requestAnimationFrame(w); }; w(); },
     back() { if (!live) return false; if (S.saying) { const o = S.saying; S.saying = null; fillSaid(o); ui(); go(); return true; } if (S.pickDub) { dubOff(); return true; } if (S.flip) { unflip(); return true; } return false; },
-    state: () => ({ cur: S.cur, Zt: S.Zt, Z: S.Z, flip: !!S.flip, playing: S.playing, scenes: ROWS.length, arcs: AR.length }),
+    state: () => ({ ry: REEL_Y, low: LOW, cur: S.cur, Zt: S.Zt, Z: S.Z, flip: !!S.flip, playing: S.playing, scenes: ROWS.length, arcs: AR.length }),
   zoom(z) { zoomTo(z); },
     restore(st) { if (!st) return; lock(true); S.Z = S.Zt = st.Zt; S.cur = clamp(st.cur, 0, ROWS.length - 1); ROWS.forEach((o, r) => o.w = r === S.cur ? 1 : 0); S.C = S.Ct = st.Zt === 1 ? arcMid(arcAt(mid(ROWS[S.cur]))) : mid(ROWS[S.cur]); ui(); size(); if (st.flip) flip(); },
     destroy() { lock(false); foot(false); clearTimeout(holdT); stop(); cancelAnimationFrame(S.raf); ac.abort(); root.classList.remove("rf", "on", "up"); root.innerHTML = ""; }

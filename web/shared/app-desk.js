@@ -78,7 +78,8 @@
 /* V3 desktop: an opened cassette sits on its own film's poster. Sharp when the file is big enough for this screen;
    when it is not, the same poster is softened just enough that it never shows pixels. */
 (function(){
-  if(!matchMedia("(min-width:641px)").matches) return;
+  /* phones (his word, Dec 24): the same poster sits behind the top of the Cassette page and fades out before the words */
+  var PH=!matchMedia("(min-width:641px)").matches;
   var D=document;
   /* the Rack's films (same files as cassette.html's FILMS, which is private to its script); Rock On!! has a large key art */
   var P={filmx:"img/p-conjuring.jpg",rockon:"img/poster.jpg",whiplash:"img/p-whiplash.jpg",lalaland:"img/p-lalaland.jpg",almost:"img/p-almost.jpg"};
@@ -88,14 +89,17 @@
   function paint(){
     if(!D.querySelector("main#cas")||D.documentElement.classList.contains("embed"))return;
     var f=film(),el=D.getElementById("ad-pbg");
-    if(!f||!f.p){if(el)el.remove();D.documentElement.classList.remove("ad-pbg");return}
-    if(!el){el=D.createElement("div");el.id="ad-pbg";el.setAttribute("aria-hidden","true");el.innerHTML='<i class="f"></i><i class="s"></i>';D.body.insertBefore(el,D.body.firstChild)}
+    if(!f||!f.p){if(el)el.remove();D.documentElement.classList.remove("ad-pbg","ph-pbg");return}
+    if(!el){el=D.createElement("div");el.id="ad-pbg";el.setAttribute("aria-hidden","true");el.innerHTML='<i class="f"></i><i class="s"></i>';var m=D.querySelector("main#cas");if(PH)m.insertBefore(el,m.firstChild);else D.body.insertBefore(el,D.body.firstChild)}
     if(el.dataset.p===f.p)return;el.dataset.p=f.p;
     var im=new Image();im.onload=function(){
-      var need=innerWidth*(devicePixelRatio||1),r=need/im.naturalWidth,b=Math.max(0,Math.min(8,(r-1.5)*2.5));
+      var need=innerWidth*(devicePixelRatio||1)*(PH?1.35:1),r=need/im.naturalWidth,b=Math.max(0,Math.min(PH?4.5:8,(r-1.5)*2.5));
       var fi=el.querySelector(".f");fi.style.backgroundImage='url("'+f.p+'")';fi.style.backgroundPosition=f.pos;
       fi.style.filter=b>0?"blur("+b.toFixed(1)+"px) saturate(1.08)":"none";fi.style.transform=b>0?"scale(1.06)":"none";
-      D.documentElement.classList.add("ad-pbg");requestAnimationFrame(function(){el.classList.add("on")})};
+      D.documentElement.classList.add(PH?"ph-pbg":"ad-pbg");requestAnimationFrame(function(){el.classList.add("on")})};
+    /* phones: a TMDB poster is asked for at 780 wide, so the backdrop is sharp; the stored size is the fallback */
+    var big=PH?f.p.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d{2,3}\//,"$1w780/"):f.p;
+    if(big!==f.p){var sm=f.p;f.p=big;im.onerror=function(){im.onerror=null;f.p=sm;im.src=sm}}
     im.src=f.p}
   function go(){paint();addEventListener("hashchange",paint);addEventListener("resize",function(){var el=D.getElementById("ad-pbg");if(el){el.dataset.p="";paint()}})}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
@@ -103,7 +107,8 @@
 
 /* V3 desktop: World's View cards take their colour from each film's poster, as on phones. */
 (function(){
-  if(!matchMedia("(min-width:641px)").matches) return;
+  /* phones (his word, Dec 24): the same poster sits behind the top of the Cassette page and fades out before the words */
+  var PH=!matchMedia("(min-width:641px)").matches;
   var D=document;
   function go(){var P=window.ScenapsePalette;if(!P||!P.spine)return;
     D.querySelectorAll("#h-wvl .h-wv-it").forEach(function(li){if(li.style.getPropertyValue("--ap-wv"))return;li.style.setProperty("--ap-wv",P.spine(li.dataset.id))})}
