@@ -397,7 +397,12 @@ window.ReelFlat = { mount(root, D) {
     FDH = fdh; const top = nameH + 6 + fdh + 10;
     const ry = Math.max(128, Math.ceil(top) + 12 + 14 + 22 + (BAND + 22) / 2);
     let low = 164; if (phone()) { const cs = getComputedStyle(document.documentElement), topIn = (parseFloat(cs.getPropertyValue("--sai-top")) || 0) + 6, keysH = inner.offsetHeight - deck.offsetHeight - headEl.offsetHeight, at = live ? Math.max(topIn, headEl.getBoundingClientRect().top) : topIn, room = innerHeight - at - (D.below ? D.below() : 24) - headEl.offsetHeight - keysH - ry - 42; low = Math.round(clamp(room, 92, 200)); }
-    if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); root.style.setProperty("--rf-ql", Math.max(1, Math.floor((low - 78) / 22))); }
+    if (ry !== REEL_Y || low !== LOW) { REEL_Y = ry; LOW = low; root.style.setProperty("--rf-sh", (ry + low) + "px"); root.style.setProperty("--rf-dh", (ry + low + 42) + "px"); }
+    // laid words: whole lines only, by the line height as drawn (text zoom makes it taller than the CSS says)
+    let qp = root.querySelector(".rf-qp");
+    if (!qp) { qp = document.createElement("span"); qp.className = "quote rf-qp"; qp.textContent = "Ag"; qp.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0"; inner.appendChild(qp); }
+    const qlh = qp.offsetHeight || 22;
+    root.style.setProperty("--rf-qh", (Math.max(1, Math.floor((low - 78) / qlh)) * qlh) + "px");
     const h1 = headEl, box = h1.firstChild, keep = box.innerHTML; h1.style.minHeight = "0"; root.style.removeProperty("--rf-fk");
     box.innerHTML = MAINV; let wide = 0; box.querySelectorAll(".ml").forEach(e => { wide = Math.max(wide, e.scrollWidth); });
     const room = h1.clientWidth - parseFloat(getComputedStyle(h1).paddingLeft) - parseFloat(getComputedStyle(h1).paddingRight);

@@ -180,7 +180,7 @@ html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-actio
  html.rf-open.lights #card#card .rvx.rvx .rvx-acts #open2{color:#2A0A10!important}
 }
 /* laid words keep to the room under the tape: on a short phone a long line ends in an ellipsis instead of running into the Arc bar */
-.rf .col.dn .quote{max-height:calc(var(--rf-ql,4)*1.3em);overflow:hidden}
+.rf .col.dn .quote{max-height:var(--rf-qh,88px);overflow:hidden}
 /* while an Overdub is typed the foot row steps away, as the keys do, so a keyboard cannot push it over the field */
 html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card#card .rvx.rvx .rvx-acts{visibility:hidden!important}
 /* the W I R E bar narrows to its letters on Unspool and widens again on Spool back, in one smooth move; its words fold away with it */
