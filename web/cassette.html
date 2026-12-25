@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 209">
+<meta name="scenapse-build" content="V3 seq 210">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -545,6 +545,10 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
 /* phones: nothing on the page slides under the status bar. The page scrolls, and its top row went up under the clock and the
    battery; a strip of the page's own ground, as tall as the status bar, stays there (the body's ground, so nothing shows at rest) */
 @media (max-width:640px){html:not(.embed) body::before{content:"";position:fixed;z-index:58;left:0;right:0;top:0;height:var(--sai-top,env(safe-area-inset-top,0px));background:inherit;pointer-events:none}}
+/* phones with a poster behind the page: at rest the strip is clear, so the poster runs up behind the clock; once the page moves it comes back as a frosted strip in the veil's colour, not the velvet (app-desk.js sets ph-scr) */
+@media (max-width:640px){html.ph-pbg:not(.embed) body::before{opacity:0;transition:opacity .18s ease}html.ph-pbg.ph-scr:not(.embed) body::before{opacity:1}
+ html.ph-pbg:not(.embed) body::before{background:rgba(19,1,2,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}:root.lights.ph-pbg:not(.embed) body::before{background:rgba(250,241,235,.82)}}
+@media (prefers-reduced-motion:reduce){html.ph-pbg body::before{transition:none}}
 /* phones: each W I R E key is as wide as its own word plus room either side, so the highlight always holds Introspect and Retrospect whole */
 @media (max-width:640px){
   #wire#wire{display:flex;gap:2px}

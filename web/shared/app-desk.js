@@ -101,7 +101,10 @@
     var big=PH?f.p.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d{2,3}\//,"$1w780/"):f.p;
     if(big!==f.p){var sm=f.p;f.p=big;im.onerror=function(){im.onerror=null;f.p=sm;im.src=sm}}
     im.src=f.p}
-  function go(){paint();addEventListener("hashchange",paint);addEventListener("resize",function(){var el=D.getElementById("ad-pbg");if(el){el.dataset.p="";paint()}})}
+  function go(){paint();
+    /* phones: the status bar strip is clear over the poster only while the page is at rest at its top */
+    if(PH){var scr=function(){D.documentElement.classList.toggle("ph-scr",(window.scrollY||D.documentElement.scrollTop||0)>2)};addEventListener("scroll",scr,{passive:true});scr()}
+    addEventListener("hashchange",paint);addEventListener("resize",function(){var el=D.getElementById("ad-pbg");if(el){el.dataset.p="";paint()}})}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
 })();
 
