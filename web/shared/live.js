@@ -104,6 +104,13 @@ function nice(t) {
  return s || o;
 }
 function yearOf(t) { var m = /[([]\s*(1[89]\d\d|20\d\d)\s*[)\]]\s*$/.exec(String(t || "").trim()); return m ? m[1] : ""; }
+/* which gadgets sent a recording for this Watch, read from its cassette: the phone, a watch, earbuds, and the
+   laptop when the extension kept the film's clock. null until the cassette has been read */
+function gadgets(cas) {
+ var rc = cas && cas.record; if (!rc) return null;
+ var u = rc.unspoken || {}, by = (rc.clock_quality && rc.clock_quality.by_source) || {}, has = function (a) { return !!(a && a.length); };
+ return { phone: has(u.phone), watch: has(u.watch), earbuds: has(u.earbuds), laptop: !!by.extension };
+}
 function record(w, rk, cas, sp, meName) {
  var yr = w && yearOf(w.title), hk = w && w.title ? nice0(w.title) : "";
  if (w && w.title) { var nt = nice(w.title); if (nt !== w.title) w = Object.assign({}, w, { title: nt }); }
@@ -117,7 +124,7 @@ function record(w, rk, cas, sp, meName) {
  var r = {
   id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || yr || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
   min: min, at: w.started_ms, date: day(w.started_ms), time: hour(w.started_ms), service: w.service || "", mode: w.mode === "theatre" ? "Theatre" : "Streaming",
-  place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false,
+  place: w.mode === "theatre" ? "Cinema" : (w.service || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false, gad: gadgets(cas),
   scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
   live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden },
   body: body && body.movement && body.movement.length ? bodyOf(body, min) : null
@@ -173,7 +180,7 @@ function pull() {
   /* a closed Watch's cassette doesn't change much: read it once, then again only for one that was still open */
   return Promise.all(ws.map(function (w) {
    var o = old[w.id];
-   if (o && !o.live.open && !w.open && o._sig === sig1(w)) return Promise.resolve(o);
+   if (o && o.gad !== undefined && !o.live.open && !w.open && o._sig === sig1(w)) return Promise.resolve(o);
    return Promise.all([w.open ? Promise.resolve(null) : api("/api/watches/" + w.id + "/cassette").catch(function () { return null; }),
     w.splice_id ? api("/api/splices/" + w.splice_id).catch(function () { return null; }) : Promise.resolve(null)])
     .then(function (x) { var r = record(w, rk[w.id], x[0], x[1], me && (me.name || "").split(" ")[0]); r._sig = sig1(w); return r; });
@@ -266,7 +273,7 @@ function cassette(FILMS) {
  list().forEach(function (r) {
   var f = FILMS[r.id]; if (!f) return;
   f.place = r.mode; f.placeS = r.service || (r.mode === "Theatre" ? "Cinema" : "");
-  f.dev = false;
+  f.dev = false; f.gad = r.gad || null;
   if (r.kind === "splice") { f.kind = "splice"; f.withN = r.with.slice(); f.who = [(r.me || "Y")[0]].concat(r.with.map(function (n) { return n[0]; })); f.splice = r.live.splice; f.liveWatch = r.live.watch; }
  });
  if (q && !r0) openWait(q[1]);

@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 189">
+<meta name="scenapse-build" content="V3 seq 190">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -153,7 +153,8 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 .stub em{font:italic 400 26px/1 var(--serif);padding:10px;text-wrap:balance}
 .perf{border-left:2px dashed var(--line);margin-block:2px}
 .tixr{display:grid;gap:16px;align-content:center;min-width:0}
-.tixh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* a sample says so under its card, outside it and close to it */
+.tix-smp{margin-top:6px;text-align:center;font:500 12px/1 var(--body);color:var(--mut)}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
 @media (min-height:1010px) and (min-width:1100px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fact{display:grid;gap:7px;align-content:start;min-width:0}
@@ -161,8 +162,9 @@ main{padding-top:var(--bar);min-height:100svh;background:radial-gradient(62% 520
 .fact dt svg{width:16px;height:16px;flex:none}
 .fact dd{display:grid;gap:3px;min-width:0}
 .fact b{font:700 17px/1.2 var(--display);letter-spacing:-.012em;overflow-wrap:anywhere}
-.fact small{font:400 14px/1.35 var(--body);color:var(--mut)}
-.fact .devs{display:flex;gap:10px;color:var(--un)}
+.fact small{font:400 14px/1.35 var(--body);color:var(--mut);white-space:nowrap}
+.fact dt .sc-i{margin:0;width:18px;height:18px;box-shadow:none}
+.fact .devs{display:flex;flex-wrap:wrap;gap:10px;color:var(--un)}
 .fact .devs svg{width:26px;height:26px}
 
 /* I: your words, pinned to their minutes */
@@ -246,9 +248,6 @@ svg.lit .r-mark:not(.on){opacity:.28}
 [data-focus="s"] svg .exR,[data-focus="s"] svg .exP,[data-focus="s"] svg .rx,[data-focus="s"] svg .tpR,[data-focus="s"] svg .tpL,[data-focus="s"] svg .spl{opacity:.3}
 /* the window: deep warm wine-brown with the lights off, smoked paper with the lights on; ReelMini follows the lights by itself, only its ground is set */
 [data-focus]{--rm-bg:var(--win-bg);color:var(--win-ink)}
-.line-u{display:grid;gap:6px;margin-top:16px;padding:12px 18px 13px;border-radius:20px;background:var(--card-bg,var(--well))}
-.line-u b{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--un)}
-.line-u p{font:600 16px/1.35 var(--body);color:var(--un);text-wrap:balance}
 .samp{display:flex;justify-content:center;padding:6px 0 2px}
 
 /* nothing to open */
@@ -279,12 +278,18 @@ svg.lit .r-mark:not(.on){opacity:.28}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  .tix{grid-template-columns:64px minmax(0,1fr);gap:16px 14px;padding:14px}
+  /* W on phones: the poster and the facts share the card in two columns with nothing left over. The poster stands
+     whole, never cut, beside When, Where and With; Recorded by closes the card on one line across both. Every
+     cassette wears this one arrangement. */
+  .tix{grid-template-columns:minmax(0,11fr) minmax(0,12fr);gap:14px 16px;padding:16px;align-items:start}
   .perf{display:none}
-  .tixr{display:contents}
-  .stub{grid-row:1;grid-column:1;align-self:start}
-  .tixh{grid-row:1;grid-column:2;align-self:center;align-content:center}
-  .facts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .tixr,.facts{display:contents}
+  .stub{grid-column:1;grid-row:1/span 3;align-self:start}
+  .fact dt svg{display:none}
+  .fact.spl dt svg{display:block}
+  .fact dt{white-space:nowrap}
+  .fact:nth-child(-n+3){grid-column:2}
+  .fact:nth-child(4){grid-column:1/-1;display:flex;align-items:center;gap:12px}
   .stub em{font-size:15px;padding:6px}
   .talk li{grid-template-columns:40px minmax(0,1fr);gap:0 8px}
   .talk time{font-size:11px}
@@ -610,15 +615,15 @@ var FILMS={
  filmx:{id:"filmx",t:"The Conjuring",sample:true,kind:"splice",poster:"img/p-conjuring.jpg",date:"Sat 29 Nov",time:"8:10 PM",place:"Riya's place",min:112,shell:"#7A1422",dur:"1 h 52 min",
   who:["S","M","R","A","K"],withN:["Meera","Riya","Arjun","Kabir"],dev:true},
  rockon:{id:"rockon",t:"Rock On!!",kind:"single",date:"25 Nov",time:"9:50 PM",place:"Streaming",placeS:"Netflix",shell:"#12343B",poster:"img/p-rockon.jpg",dur:"53 min 35 s",dev:true},
- whiplash:{id:"whiplash",t:"Whiplash",kind:"splice",date:"Fri 21 Nov",place:"Dorm, room 4B",min:107,shell:"#1D1916",poster:"img/p-whiplash.jpg",dur:"1 h 47 min",withN:["Dev","Tara"]},
- lalaland:{id:"lalaland",t:"La La Land",kind:"splice",date:"Sun 16 Nov",place:"Coolidge Corner",min:128,shell:"#20264A",poster:"img/p-lalaland.jpg",dur:"2 h 8 min",withN:["Zoe"]},
- almost:{id:"almost",t:"Almost Famous",kind:"single",date:"Sat 8 Nov",place:"Home",shell:"#6B3420",poster:"img/p-almost.jpg"},
- singstreet:{id:"singstreet",t:"Sing Street",kind:"splice",date:"Wed 12 Nov",place:"Home",min:106,shell:"#5E5226",poster:"img/p-sing.jpg",dur:"1 h 46 min",withN:["Rohan","Noor","Ike"]},
- llewyn:{id:"llewyn",t:"Inside Llewyn Davis",kind:"single",date:"Sun 2 Nov",place:"Home",shell:"#36423F",poster:"img/p-llewyn.jpg"}
+ whiplash:{id:"whiplash",t:"Whiplash",kind:"splice",date:"Fri 21 Nov",place:"Dorm, room 4B",min:107,shell:"#1D1916",poster:"img/p-whiplash.jpg",dur:"1 h 47 min",withN:["Dev","Tara"],dev:true},
+ lalaland:{id:"lalaland",t:"La La Land",kind:"splice",date:"Sun 16 Nov",place:"Coolidge Corner",min:128,shell:"#20264A",poster:"img/p-lalaland.jpg",dur:"2 h 8 min",withN:["Zoe"],dev:true},
+ almost:{id:"almost",t:"Almost Famous",kind:"single",date:"Sat 8 Nov",place:"Home",shell:"#6B3420",poster:"img/p-almost.jpg",dev:true},
+ singstreet:{id:"singstreet",t:"Sing Street",kind:"splice",date:"Wed 12 Nov",place:"Home",min:106,shell:"#5E5226",poster:"img/p-sing.jpg",dur:"1 h 46 min",withN:["Rohan","Noor","Ike"],dev:true},
+ llewyn:{id:"llewyn",t:"Inside Llewyn Davis",kind:"single",date:"Sun 2 Nov",place:"Home",shell:"#36423F",poster:"img/p-llewyn.jpg",dev:true}
 };
 /* a Watch recorded in the Room: its cassette opens here like any other */
 var WSX=window.ScenapseWatches;
-function watchFilm(w){return{id:w.id,t:w.t,kind:"single",date:w.date,time:w.time,place:w.mode||"Streaming",placeS:w.service,min:w.min,shell:w.c1,poster:w.p,dur:WSX.dur(w.watched||w.min)+" watched",dev:w.worn!==false,watch:true}}
+function watchFilm(w){return{id:w.id,t:w.t,kind:"single",date:w.date,time:w.time,place:w.mode||"Streaming",placeS:w.service,min:w.min,shell:w.c1,poster:w.p,dur:WSX.dur(w.watched||w.min)+" watched",dev:w.worn!==false,gad:w.gad||null,watch:true}}
 if(WSX)try{WSX.list().forEach(function(w){if(!FILMS[w.id])FILMS[w.id]=watchFilm(w)})}catch(e){}
 if(window.ScenapseLive)try{ScenapseLive.cassette(FILMS)}catch(e){}
 var intro=null;
@@ -651,24 +656,30 @@ var IC={
  with:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.2.1 3.7 1.6 4.2 4.3"/></svg>',
  rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
  phone:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 18.4h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ laptop:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="5.5" width="14" height="9.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 18.5h18.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ earbuds:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.6 12.6a3.3 3.3 0 1 1 3.3-3.3v9.2a1.6 1.6 0 0 1-3.3 0zM15.4 12.6a3.3 3.3 0 1 0-3.3-3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1)"/></svg>',
  watch:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.2 6.6l.6-3.6h4.4l.6 3.6M9.2 17.4l.6 3.6h4.4l.6-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.4" stroke="currentColor" stroke-width="1.5"/><path d="M12 10.2v2.1l1.5 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-function fact(ic,k,body){return'<div class="fact"><dt>'+IC[ic]+k+'</dt><dd>'+body+'</dd></div>'}
+function fact(ic,k,body,cls){return'<div class="fact'+(cls?" "+cls:"")+'"><dt>'+(IC[ic]||ic)+k+'</dt><dd>'+body+'</dd></div>'}
+/* viewers are letters, never names: a disc each, the viewer's own first; past five, four and a count */
+function discs(a,me){var all=a.join(", ");if(a.length>5)a=a.slice(0,4).concat("+"+(a.length-4));return'<span class="who" role="img" aria-label="'+esc(all)+'">'+a.map(function(x,i){return'<i'+(me&&!i?' class="me"':"")+'>'+esc(x)+"</i>"}).join("")+"</span>"}
 function renderW(f){
   var stub=f.poster?'<img src="'+esc(f.poster)+'" alt="Poster of '+esc(f.t)+'" decoding="async">':'<em>'+esc(f.t)+'</em>';
   var stubBg=f.poster?'':' style="background:'+f.shell+'"';
-  var when=fact("when","When","<b>"+esc(f.date)+"</b>"+(f.time||f.dur?"<small>"+esc([f.time,f.dur].filter(Boolean).join(" · "))+"</small>":""));
+  var when=fact("when","When","<b>"+esc(f.date)+"</b>"+(f.time?"<small>"+esc(f.time)+"</small>":"")+(f.dur?"<small>"+esc(f.dur)+"</small>":""));
   var where=fact("where","Where","<b>"+esc(f.place)+"</b>"+(f.placeS?"<small>"+esc(f.placeS)+"</small>":""));
-  var withB;
-  if(f.who)withB='<span class="who" aria-hidden="true">'+f.who.map(function(x,i){return'<i'+(i?"":' class="me"')+'>'+esc(x)+"</i>"}).join("")+'</span><small>'+esc(and(f.withN))+'</small>';
-  else if(f.withN)withB='<b>'+esc(and(f.withN))+'</b>';
+  var withB,spl=f.kind==="splice"&&window.ScenapseKit&&ScenapseKit.icon?ScenapseKit.icon("splice"):"";
+  if(f.who)withB=discs(f.who,true);
+  else if(f.withN)withB=discs(f.withN.map(function(n){return String(n).charAt(0).toUpperCase()}),false);
   else withB="<b>Just you</b>";
-  var recB=f.dev?'<span class="devs" aria-hidden="true">'+IC.phone+IC.watch+'</span><small>Phone and watch</small>':"";
-  var rows=when+where+fact("with","With",withB)+(f.dev?fact("rec","Recorded by",recB):"");
-  var kind=f.kind==="splice"?'<span class="sc-tag">Splice Watch'+info("Splice Watch",SPLICE_I)+'</span>':'<span class="sc-tag">Single Watch'+info("Single Watch",SINGLE_I)+'</span>';
-  var smp=f.sample?'<span class="sc-tag sc-smp">Sample'+info("Sample","A sample Watch of The Conjuring (2013). Movement, pulse and words are illustrative.")+'</span>':"";
-  var un=f.sample?'<div class="line-u"><b>Unspoken</b><p>Up and down the whole time Lorraine is in the cellar.</p></div>':"";
-  return'<div class="tix"><div class="stub"'+stubBg+'>'+stub+'</div><div class="perf"></div><div class="tixr"><div class="tixh">'+kind+smp+'</div><dl class="facts">'+rows+'</dl></div></div>'+un;
+  /* what recorded it: a real Watch says which gadgets sent a recording, a sample has a phone and a watch */
+  var g=f.gad||(f.dev?{phone:1,watch:1}:null),gl=[["phone","Phone"],["watch","Watch"],["earbuds","Earbuds"],["laptop","Laptop"]].filter(function(x){return g&&g[x[0]]});
+  var recB=gl.length?'<span class="devs" role="img" aria-label="'+esc(and(gl.map(function(x){return x[1]})))+'">'+gl.map(function(x){return IC[x[0]]}).join("")+'</span>':"";
+  /* the one i of the card stands by With: what kind of Watch this is */
+  var kn=f.kind==="splice"?"Splice Watch":"Single Watch",one=info(kn,f.kind==="splice"?SPLICE_I:SINGLE_I);
+  var rows=when+where+fact(spl||"with","With"+one,withB,spl?"spl":"")+(recB?fact("rec","Recorded by",recB):"");
+  var smp=f.sample?'<p class="tix-smp">Sample</p>':"";
+  return'<div class="tix"><div class="stub"'+stubBg+'>'+stub+'</div><div class="perf"></div><div class="tixr"><dl class="facts">'+rows+'</dl></div></div>'+smp;
 }
 function renderI(f){
   var M=112,pins=TALK.map(function(t,i){return'<button type="button" class="pin" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(t.at+", "+t.scene)+'" style="left:'+(t.m/M*100).toFixed(2)+'%"></button>'}).join("")+
