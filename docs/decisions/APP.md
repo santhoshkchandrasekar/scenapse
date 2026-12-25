@@ -205,6 +205,16 @@ His words: "after a watch time has been crossed, the white stip, it it didn't de
 - The ticket on phones (his words: "the poster part in the ticket (maximized) is very cut abrupt"): the band is taller, wears the film's wide picture when there is one, and melts into the paper instead of stopping on a line.
 - Test: `tools/qa/booked-strip.test.js`.
 
+### APP-52 · The ticket is the Watch's details, printed `TAKEN` · 2026-12-25 · Santhosh
+His words: "the gradient sucks in the ticket. give me better mockups"; on the whole-poster mockup, "I like 4. but the poster has to streatch the same left space as how the words fill the right - I need that symmetry", "move the google calendar to the same line as No reminder", "remove scenapse A watch from the top", "bold the values", and "these keys should be the same as how they are in the WATCH side of the cassette ... this ticket is basically the WATCH details printed". On invites: "do all of those" (the invite ticket and the QR page on the same layout, and a cassette for an invited film).
+- Phones: the poster, whole and never cropped, is the left half; the name and the keys are the right half at the same height. A name too long for its half in three lines runs across the top instead.
+- The keys are the Watch card's ([CAS-25](CAS.md)): When (date, then time), Where, With (viewer letters: the viewer's own on a Single; host, seats and open seats on a Splice). Values are bold. The "Scenapse · A Watch" line and the separate Watch key are gone, on laptops too.
+- The reminder and the calendar share one line when they fit.
+- The ticket number is the Watch's date and the booking's own number, which the server never reuses (his question; he kept it: "no let it be").
+- A Watch a viewer is asked to: on phones it has a cassette of its own on the shelf under a yellow strip, "A seat for you" and the countdown; the cassette's key says "See the seat" and both open the ticket with Take the seat and Not this time. The page behind a QR or link (`web/seat.html`) wears the same ticket.
+- Rejected, each shown to him: the picture fading into the paper ("the gradient sucks"), a punched edge, a framed wide picture, the name on a dimmed picture, the poster as the whole ticket, and the poster beside the name with space left over ("its empty").
+- Test: `tools/qa/booked-strip.test.js`, `tools/qa/ticket-title.test.js`.
+
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
 His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".
 - The line is a ticket: a red stub with the ticket mark, notches, the field ("I want to watch..."), and a Suggest stub with the CritAIque mark. No magnifier on the field: CritAIque's own mark is a magnifier, and a plain search bar reads as "search to stream".

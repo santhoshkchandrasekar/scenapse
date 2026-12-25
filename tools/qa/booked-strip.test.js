@@ -104,4 +104,21 @@ for(const [w,h] of [[1440,900],[1280,720],[1000,800],[760,900]]){const tok=await
  await o.pg.locator('.sw-tab').tap();await o.pg.waitForTimeout(900);
  const keys=await o.pg.evaluate(()=>({h:(document.querySelector('.sw-tkw h2')||{}).textContent,b:[].map.call(document.querySelectorAll('.sw-tkw button'),e=>e.textContent.trim()).filter(Boolean)}));
  ok(keys.h==='Digger'&&keys.b.includes('Pick a new time')&&keys.b.includes('Remove it')&&!keys.b.includes('Change it'),'its ticket offers Pick a new time and Remove it ('+keys.b.join(' | ')+')');await o.cx.close()}
+// the ticket is the Watch's details, printed (APP-52): two halves on phones, the Watch card's keys, and a seat kept for a viewer
+{const host=await viewer(null),gn='bs'+(++N),guest=(await J('/api/signup',{name:'M',watcher_name:gn+'.m',email:gn+'@x.io',password:'longenough'})).token;
+ const mk=async(title,mode,h)=>(await J('/api/plans',{title,at_ms:Date.now()+h*3600000,place:'Netflix',mode},host)).plan.id;
+ await mk('Digger','single',13);const sp=await mk('Sinners','splice',40);await J('/api/plans/'+sp+'/invite',{viewer_name:gn+'.m'},host);
+ const tk=pg=>pg.evaluate(()=>{const q=s=>document.querySelector('.sw-tkw '+s),r=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}},po=r(q('.sw-tkp')),co=r(q('.sw-tkm2')),st=q('.sw-stub'),rm=st.querySelector('.sw-rm'),cl=st.querySelector('.sw-cl'),h2=q('h2');
+  return {keys:[].map.call(document.querySelectorAll('.sw-tkw .sw-tkg>div>span:first-child'),e=>e.textContent).join(),vals:[].map.call(document.querySelectorAll('.sw-tkw .sw-tkg>div>b'),e=>+getComputedStyle(e).fontWeight),po,co,ratio:po.h/po.w,line:rm&&cl?Math.abs(r(rm).t+r(rm).h/2-r(cl).t-r(cl).h/2):-1,clr:cl?r(cl).r:0,tkr:r(q('.sw-tk')).r,discs:document.querySelectorAll('.sw-tkw .sw-tks b').length,top:!!q('.sw-tkr'),cut:h2.scrollWidth>h2.clientWidth+1,btn:[].map.call(document.querySelectorAll('.sw-tkw .sw-tkb button,.sw-tkw>button'),e=>e.textContent.trim())}});
+ for(const [w,h] of [[384,832],[360,780],[320,568]]){const tag=w+'x'+h+' ticket: ';
+  const o=await open(w,h,0,host);await o.pg.locator('.sw-tab').tap();await o.pg.waitForTimeout(900);let m=await tk(o.pg);
+  ok(m.keys==='When,Where,With'&&!m.top&&m.vals.length===3&&m.vals.every(v=>v>=700),tag+'the keys are the Watch card\'s (When, Where, With), the values bold, no line above the name');
+  ok(Math.abs(m.po.w-m.co.w)<1.5&&Math.abs(m.po.t-m.co.t)<1.5&&Math.abs(m.ratio-1.5)<.02&&Math.abs(m.po.b-m.co.b)<16&&!m.cut,tag+'the poster and the words are two equal halves at one height, the poster whole ('+Math.round(m.po.w)+'x'+Math.round(m.po.h)+' beside '+Math.round(m.co.w)+'x'+Math.round(m.co.h)+')');
+  ok(m.line>=0&&(m.line<3||w<360)&&m.clr<=m.tkr-10&&m.discs===1,tag+'the calendar shares the reminder\'s line, and With shows the viewer\'s own letter');
+  await o.cx.close()}
+ const g=await open(384,832,0,guest);let m=await read(g.pg);
+ const shelf=await g.pg.evaluate(()=>{const c=document.querySelector('.ap-shelf .sw-bk');return c&&{t:c.querySelector('.kt').textContent,key:c.querySelector('.kcta b').textContent,films:document.querySelectorAll('.ap-shelf .kas').length,seat:document.querySelector('.sw-tab').classList.contains('seat')}});
+ ok(shelf&&shelf.t==='Sinners'&&shelf.key==='See the seat'&&shelf.films===5&&shelf.seat&&/^A seat for youin /.test(m.words)&&m.tab.r<=369,'a seat kept for a viewer is a cassette of its own under a yellow strip ("'+m.words+'")');
+ await g.pg.locator('.ap-shelf .sw-bk').tap();await g.pg.waitForTimeout(900);m=await tk(g.pg);
+ ok(m.keys==='When,Where,With'&&m.discs===2&&m.btn.includes('Take the seat')&&m.btn.includes('Not this time')&&Math.abs(m.po.w-m.co.w)<1.5,'its cassette opens the same ticket, with Take the seat and Not this time');await g.cx.close()}
 await b.close();srv.kill();console.log(fail?fail+' FAILED':'ALL PASS');process.exit(fail?1:0)})();
