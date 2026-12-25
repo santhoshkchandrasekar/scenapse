@@ -186,6 +186,14 @@ His report from his phone: "I booked a watch..and the white strip up hides whats
 - The strip never shows on the House or the Booth on phones. Laptops keep the strip in the top bar with the film and its time, the time never cut. Test: `tools/qa/booked-strip.test.js`.
 - Rejected on the way: a row of its own under the bar, a strip as wide as the cassette, a tab joined to the cassette ("u shouldn't change the look of the cassette"), a pill reading "Your next booked Watch in", a heading with no strip, the film and time in the strip.
 
+### APP-49 · Every booked Watch has its cassette, and the strip opens the tickets `TAKEN` · 2026-12-25 · Santhosh
+His words: "When I book multiple watches, I dont see any of them in the line - I see only the first, limit should be 5. And for more than 2 the white pill should show multiple ticket icons, and pressing is should show all the tickets which I can swipe to see." Builds on [APP-48](#app-48--a-booked-watch-is-an-extra-cassette-under-a-coming-up-strip-taken--2026-12-24--santhosh).
+- Phones: each booked Watch is a cassette of its own in front of the shelf, soonest first, five at most. The shelf's films follow, none leaves, and the row of dots counts them all.
+- From two bookings the strip stacks its ticket marks, three at most. It stays while a booked cassette is in front and counts down to that one; "Take one for a spin" comes back only past the last booked cassette.
+- A tap on the strip opens the ticket of the cassette in front. With several tickets there is a dot for each under the ticket; a swipe, a dot or the arrow keys move to the next, in the order of their times. This replaces the "Also booked" list.
+- Five is how many show on the shelf, not a limit on booking (the coordinator's reading; his to change). The marks stack from two bookings, read from "more than 2" as the smaller number.
+- Laptops: the soonest booking alone is on the big cassette; the strip in the top bar opens the same tickets. Test: `tools/qa/booked-strip.test.js`.
+
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh
 His words: the line "looks like another sentence and not a function"; it "should be search bar but ... users might think this is where they can search and watch too"; "put the Suggest in the ticket itself ... make sure it doesnt take much space".
 - The line is a ticket: a red stub with the ticket mark, notches, the field ("I want to watch..."), and a Suggest stub with the CritAIque mark. No magnifier on the field: CritAIque's own mark is a magnifier, and a plain search bar reads as "search to stream".
