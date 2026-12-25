@@ -18,6 +18,9 @@ How the ranking works (booth_extras.suggest_next, the same bar as the pencil cal
      films ranks higher. Films already watched or booked are left out.
   3. One model call says which kinds each candidate's own TMDB description plainly names, quoting the words. Code
      refuses a claim whose words are not in the description, then ranks and writes every reason from the counts.
+  GET /api/shelf?t=..&y=..   {seen:[bool per t], films:[{tmdb_id, ref, title, year, poster, wide, genre}], source}
+      the Room's "Take one for a spin" shelf (APP-44): which of its films the viewer already has, and fresh ones. No model.
+
 Trending (this week, TMDB) needs no model. With no TMDB_TOKEN: Scenapse's own most Watched films in 30 days.
 """
 from __future__ import annotations
@@ -27,9 +30,9 @@ import threading
 import time
 import urllib.parse
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
-from fastapi import Depends
+from fastapi import Depends, Query
 
 import ai_store as S
 import ai_adapter as A
@@ -213,6 +216,63 @@ def trending(con, viewer_id: int) -> tuple[list, str]:
     return out, "scenapse"
 
 
+# ---------- the Room's shelf, "Take one for a spin" (APP-44): no model ----------
+SHELF_MAX = 8                    # fresh films sent for the shelf's four places
+
+
+def _history(con, viewer_id: int) -> dict:
+    """Seen before (history_api): title key -> the years it was brought with (0 = no year)."""
+    out: dict = {}
+    try:
+        for r in con.execute("select tkey, year from history where viewer_id=? and kind='film'", (viewer_id,)):
+            out.setdefault(r["tkey"], set()).add(int(r["year"] or 0))
+    except Exception:          # no history table yet
+        pass
+    return out
+
+
+def _in_history(hist: dict, title: str, year: Optional[int]) -> bool:
+    import history_api
+    ys = hist.get(history_api.tkey(title or ""))
+    if ys is None:
+        return False
+    return not year or 0 in ys or any(abs(y - int(year)) <= 1 for y in ys)      # a remake under the same name is another film
+
+
+def shelf(con, viewer_id: int, titles: list, years: list) -> dict:
+    """Which of the shelf's films this viewer already has (watched, booked or brought into Seen before), and fresh films
+    for their places: the most watched this week (TMDB), out now, less everything the viewer has. Never a model call."""
+    seen_n, seen_i, hist = _seen_norms(con, viewer_id), _seen_ids(con, viewer_id), _history(con, viewer_id)
+
+    def has(title, year, tmdb_id=None):
+        return (tmdb_id in seen_i) or (A.norm_title(title or "") in seen_n) or _in_history(hist, title, year)
+
+    years = list(years) + [0] * len(titles)
+    flags = [bool(has(t, years[i] or None)) for i, t in enumerate(titles)]
+    on_shelf = {A.norm_title(t) for t in titles}
+    today, out, have = datetime.now(timezone.utc).strftime("%Y-%m-%d"), [], set()
+    for page in (1, 2, 3):
+        d = _tmdb("trending", "trending/movie/week", {"page": page} if page > 1 else None)
+        if not d or not d.get("results"):
+            break
+        for r in d["results"]:
+            n, rel = A.norm_title(r.get("title") or ""), r.get("release_date") or ""
+            if r.get("adult") or not n or n in on_shelf or n in have or not (r.get("backdrop_path") or r.get("poster_path")):
+                continue
+            if not rel or rel > today or has(r.get("title"), _year(r), r["id"]):          # not out yet, or already theirs
+                continue
+            have.add(n)
+            f = _film(r)
+            out.append({"tmdb_id": f["tmdb_id"], "ref": f["ref"], "title": f["title"], "year": f["year"], "poster": f["poster"],
+                        "wide": (IMG + "w780" + r["backdrop_path"]) if r.get("backdrop_path") else None,
+                        "genre": next((GENRES[g] for g in (r.get("genre_ids") or []) if g in GENRES), None)})
+            if len(out) == SHELF_MAX:
+                break
+        if len(out) == SHELF_MAX:
+            break
+    return {"seen": flags, "films": out, "source": "trending" if out else None}
+
+
 # ---------- the job ----------
 
 def _key(rack: dict) -> str:
@@ -295,3 +355,10 @@ def register(app) -> None:
         core.limit(f"viewer:{me.viewer_id}:suggest", 30, 60)
         with core.db() as con:
             return suggest(con, me.viewer_id)
+
+    @app.get("/api/shelf")
+    def room_shelf(t: List[str] = Query(default=[]), y: List[int] = Query(default=[]), me: core.Me = Depends(core.scoped("plans"))):
+        """The Room's "Take one for a spin" shelf: which of its films (t, with years y) the viewer already has, and fresh ones."""
+        core.limit(f"viewer:{me.viewer_id}:shelf", 30, 60)
+        with core.db() as con:
+            return shelf(con, me.viewer_id, [str(x)[:160] for x in t[:8]], [int(x) for x in y[:8]])

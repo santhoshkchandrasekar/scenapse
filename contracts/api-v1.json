@@ -215,6 +215,13 @@
    "code": true
   }
  },
+ "GET /api/shelf": {
+  "params": {
+   "authorization": false,
+   "t": false,
+   "y": false
+  }
+ },
  "GET /api/splices/code/{code}": {
   "params": {
    "authorization": false,

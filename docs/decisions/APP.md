@@ -270,6 +270,14 @@ He asked for "a small label" on the row of cassettes that starts with Sinners, "
 - Replaces [APP-27](#app-27--the-three-small-cassettes-say-or-try-these-superseded-by-app-37--2026-12-22--santhosh): "Or try these" only made sense beside the big cassette on a laptop, and phones had no label at all.
 - Seq 167: the label is a small heading in the heading font, so it reads as one of the set ("Take one for a spin looks so different to any fonts in the page").
 
+### APP-44 · The shelf swaps out films the viewer has seen `TAKEN` · 2026-12-24 · Santhosh
+His words: "if a person has seen the films present in the Take a spin, they should be updated with new films". Until then the four cassettes (Sinners, Mad Max: Fury Road, Knives Out, Across the Spider-Verse) were written into the page and never changed.
+- Seen means a Watch of that film in the Rack, a Watch kept on the device, a booked Watch, or a film brought into Seen before. Only that cassette changes; the others keep their films and places, so the shelf never shuffles.
+- The fresh film is one of the most watched this week (the film catalogue's list, no AI): out now, with a picture, not one the viewer has. It stays in its place until the viewer has seen it too, then the next takes over. The device keeps the answer, so the next visit shows it at once.
+- A fresh cassette carries the film's kind, its picture and its catalogue number, so WIRE up starts exactly that film. Its scene map is read when it is first watched, as for any outside film ([AI-29](AI.md)); the four cassettes it replaces had no map either, so the shelf costs nothing new.
+- Nothing fresh to give (the catalogue did not answer): the cassette stays, never an empty place. Signed out and in a Sneak Peek the sample shelf is untouched. A booking on the big cassette is left alone.
+- Server `GET /api/shelf` (backend/suggest_api.py), page `web/shared/shelf.js`. Tests: `backend/tests/test_shelf.py`, `tools/qa/room-shelf.test.js`.
+
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."
 - One wide row, "Notifications", above the gadget tiles in Your things, with a red count; a red dot on the Room tab while anything is new (`web/shared/hub.js`).
