@@ -364,3 +364,10 @@ Ask your Rack ("What do you want to ask your Rack?": blush field, dark text, red
 ### APP-18 · CritAIque and CritAIsism `TAKEN` · 2026-12-05 · Santhosh
 The Critique key sends a cassette to the Booth; results get Save; saved criticism lives in the Room as CritAIsism. Symbol: a magnifying glass over one reel, tape outside the lens, dashes for words inside. The "AI" in both words is tinted ([VOC-13](VOC.md)).
 - Removed on desktop (2026-12-06): the CritAIsism wash and the AI ring.
+
+### APP-49 · A booked Watch in the way of a new one `OPEN` · 2026-12-25 · Santhosh
+His ask: "If I have already booked a movie for day X at 11:30 AM, the app shouldn't allow me to book another movie until the end time of the first one ... it should first tell me that I have another watch booked whose runtime clashes with this, and it should suggest the next time (with one hour break) or let me go ahead and book it". Built to that; the look and the reading below wait for his yes.
+- A Watch runs from its start to its start plus the film's length, two hours when the length is not known. Only Watches the viewer hosts or has taken a seat in count; an invitation not yet answered does not.
+- In BOOK, under the recap: "Clashes with", the Watch in the way with its poster and its start and end, and two keys. "Move to" takes the next free start, an hour after the Watch in the way ends, on a quarter hour, and past any other Watch it would run into. "Keep" books both. The Book key waits until one is picked.
+- Changing a booked Watch is checked the same way, never against itself. Now (WIRE up right away) is not checked.
+- The check is made in the browser from the viewer's booked Watches, read afresh when the window opens; the server still takes any time. Test: `tools/qa/watch-clash.test.js`.
