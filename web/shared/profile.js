@@ -115,8 +115,8 @@ css.textContent = [
  ".sc-me.pf-key{cursor:pointer}",
  ".sc-who.pf-key{cursor:pointer}",
  ".pf-chev,.pf-wl{display:none}",
- "@media (max-width:860px){.sc-who.pf-key .sc-wl{display:none}.sc-who.pf-key .pf-wl{display:block;margin-right:auto;font:600 15px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif)}.pf-wl b{display:block;margin-top:4px;font:500 13px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);color:#FFB08E}:root.lights .pf-wl b{color:#B5481F}}",
- "@media (max-width:860px){.sc-who.pf-key .pf-chev{display:inline-grid;place-items:center;order:3;opacity:.6;margin-left:-4px}.sc-who.pf-key .sc-wl{margin-right:auto}}",
+ "@media (max-width:640px){.sc-who.pf-key .sc-wl{display:none}.sc-who.pf-key .pf-wl{display:block;margin-right:auto;font:600 15px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif)}.pf-wl b{display:block;margin-top:4px;font:500 13px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);color:#FFB08E}:root.lights .pf-wl b{color:#B5481F}}",
+ "@media (max-width:640px){.sc-who.pf-key .pf-chev{display:inline-grid;place-items:center;order:3;opacity:.6;margin-left:-4px}.sc-who.pf-key .sc-wl{margin-right:auto}}",
  ".pf-webm{display:none}",
  "@media (max-width:860px){.sc-bar .sc-end .pf-webm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:4px 0 0;padding:8px 22px;border:0;border-radius:99px;background:#F3E3E0;color:#2A0A10;box-shadow:none;font:700 16px/1.15 var(--body,\"Instrument Sans\",system-ui,sans-serif);text-align:center;cursor:pointer}.sc-bar .sc-end .pf-webm svg{flex:none;margin:0}.sc-bar .sc-end .pf-webm:active{transform:scale(.98)}:root.lights .sc-bar .sc-end .pf-webm{background:#C8283E;color:#FFF4F1}}",
  "@media (prefers-reduced-motion:reduce){.pf-sh,.pf-sw input,.pf-sw input::after{transition:none}}"

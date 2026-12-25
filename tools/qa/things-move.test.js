@@ -1,4 +1,4 @@
-// Your things is not a part of the Room (APP-43). On three phones and two laptops, in both lights, signed in:
+// Your things is not a part of the Room (APP-43). On three phones, three tablet widths and two laptops, in both lights, signed in:
 // the Room holds no Your things; Ready to WIRE lists four gadgets with a Pair key on the ones that pair through the
 // phone, and the phone bar's face keeps three icons; the avatar wears the count of new notifications with nothing
 // round it; a phone's avatar sheet and a laptop's avatar menu open Notifications and Profile; reading the list clears
@@ -20,7 +20,7 @@ const srv=spawn('python3',['-m','uvicorn','app:app','--port',String(PORT)],{cwd:
 for(let i=0;i<60;i++){try{await fetch(B+'/api/health');break}catch(e){await new Promise(r=>setTimeout(r,300))}}
 const web=(await J('/api/signup',{name:'S',watcher_name:'tm.s',email:'tm@x.io',password:'longenough'})).token;
 const b=await pw.chromium.launch();
-for(const [w,h,phone] of [[320,568,1],[384,832,1],[480,1040,1],[1280,720,0],[1440,900,0]])for(const lights of [0,1]){const tag=w+'x'+h+(lights?'-on ':' ');
+for(const [w,h,phone] of [[320,568,1],[384,832,1],[480,1040,1],[700,900,0],[768,1024,0],[860,900,0],[1280,720,0],[1440,900,0]])for(const lights of [0,1]){const tag=w+'x'+h+(lights?'-on ':' ');
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!phone,isMobile:!!phone});let seen=false;
  await c.route('**/api/me/feed',r=>r.fulfill({json:seen?READ:FEED}));
  await c.route('**/api/me/feed/seen',r=>{seen=true;r.fulfill({json:READ})});

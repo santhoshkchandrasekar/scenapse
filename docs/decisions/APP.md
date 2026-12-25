@@ -124,7 +124,8 @@ His words: "we need to move 'Your things out of the Room' into either Ready to w
 - Replaces the tiles of [APP-10](#app-10--your-things-and-ready-to-wire-taken--2026-11-28-and-2026-12-06--santhosh) and, in [APP-31](#app-31--notifications-in-your-things-with-a-signal-taken--2026-12-22--santhosh), the row in Your things and the red dot on the Room tab. The list itself is unchanged.
 - Changed on the way: a smartwatch that is not paired read "Not paired"; it has the same Pair key as the earbuds. The phone sheet's row no longer repeats the viewer's name, which Profile shows.
 - Left alone: the Cassette page's own keys. Rejected: the gadget rows inside the avatar sheet (the sheet would hold two lists of devices).
-- `web/shared/hub.js`, `profile.js`, `appbar.js`, `live-setup.js`, `app-phone.js`. Test: `tools/qa/things-move.test.js` (three phones, two laptops, both lights).
+- Seq 193: between a phone and a laptop (641 to 860 wide) the bar is the laptop's bar, so the avatar gets the laptop's menu and count there. Seq 189 gave those widths the phone sheet's rows, which spilled into the bar as loose words and squeezed the avatar.
+- `web/shared/hub.js`, `profile.js`, `appbar.js`, `live-setup.js`, `app-phone.js`. Test: `tools/qa/things-move.test.js` (three phones, three tablet widths, two laptops, both lights).
 
 ## Room
 
