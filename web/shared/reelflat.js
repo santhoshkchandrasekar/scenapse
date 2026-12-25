@@ -76,7 +76,7 @@ window.ReelFlat = { mount(root, D) {
     if (o.m.q) return `<span class="quote">${MIC}“${esc(o.m.q)}”</span>`;
     return canDub(o) ? `<button type="button" class="ask">${MIC}${o.fail ? "Try again" : "Overdub"}</button>` : "";
   }
-  function fillSaid(o) { o.hd = 0; root.classList.toggle("rf-typing", !!S.saying); if (!S.saying) inner.style.transform = "";
+  function fillSaid(o) { o.hd = 0; { const was = root.classList.contains("rf-typing"); root.classList.toggle("rf-typing", !!S.saying); if (!S.saying) { inner.style.transform = ""; if (was) setTimeout(() => { if (!S.saying) { size(); dock(); if (sizeCb) sizeCb(); } }, 120); } }
     o.eQ.innerHTML = saidHTML(o);
     const ask = o.eQ.querySelector(".ask"), inp = o.eQ.querySelector("input");
     if (ask) ask.onclick = ev => { ev.stopPropagation(); stop(); const was = S.saying; S.saying = o; if (was) fillSaid(was); fillSaid(o); lockTo(ROWS.indexOf(o)); const i = $("sayit"); if (i) i.focus({ preventScroll: true }); };
@@ -391,6 +391,7 @@ window.ReelFlat = { mount(root, D) {
   // Text can be larger than the page asked for (a phone's text setting), so what the words need is measured, never assumed:
   // the tape sits low enough for the tallest scene block, the headline's box takes its tallest line set, and its lines are shrunk to fit.
   function fit() {
+    if (S.saying) return;       // a keyboard is up: nothing is measured against the shortened screen
     ROWS.forEach(o => { o.hu = o.hd = 0; });
     let fdh = 20, nameH = 0; ROWS.forEach(o => { o.eD.style.height = "auto"; }); ROWS.forEach(o => { fdh = Math.max(fdh, o.eD.offsetHeight); nameH = Math.max(nameH, o.eH.offsetHeight); });       // the film's line at its real height (two lines, larger with the phone's text setting)
     FDH = fdh; const top = nameH + 6 + fdh + 10;
@@ -406,7 +407,10 @@ window.ReelFlat = { mount(root, D) {
   }
   // a phone holds the Reel still: the page under it does not scroll while it is unspooled, only the upright list does
   // unspooled on a phone, the foot of the screen is one quiet row: W I R E as letters and Spool back beside it (CAS-23)
-  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); h.classList.toggle("rf-open", !!on && phone()); if (h.classList.contains("rf-open") === was) return; const w = document.getElementById("wire"); if (w && on) h.style.setProperty("--rf-wb", Math.max(0, innerHeight - w.getBoundingClientRect().bottom) + "px"); setTimeout(() => { if (w && on) h.style.setProperty("--rf-wl", Math.round(w.getBoundingClientRect().right + 8) + "px"); dock(); size(); if (sizeCb) sizeCb(); }, 60); };
+  const foot = on => { const h = document.documentElement, was = h.classList.contains("rf-open"); const to = !!on && phone(); if (to === was) return; const w = document.getElementById("wire"); if (w && on) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
+      h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
+    h.classList.toggle("rf-open", to);
+    setTimeout(() => { dock(); size(); if (sizeCb) sizeCb(); }, 60); };
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
   function size() { if (S.flip) setTimeout(vdraw, 0); fit(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }

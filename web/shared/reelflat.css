@@ -57,7 +57,7 @@ html.lights .rf .quote{font-weight:500}
 .rf .ask{display:inline-flex;align-items:center;gap:6px;padding:7px 13px 7px 10px;border-radius:999px;background:var(--band);font-size:13px;font-weight:600;color:var(--sp);white-space:nowrap}
 .rf .ask svg.ic{width:15px;height:15px}
 .rf .say{display:flex;gap:6px;justify-content:center}
-.rf .say input{width:190px;min-width:0;padding:8px 12px;border:0;border-radius:999px;background:var(--band);color:var(--fg);font:inherit;font-size:16px}
+.rf .say input{width:min(250px,60vw);min-width:0;padding:8px 12px;border:0;border-radius:999px;background:var(--band);color:var(--fg);font:inherit;font-size:16px}
 .rf .say input::placeholder{color:var(--mut)}
 .rf .say button{padding:8px 12px;border-radius:999px;background:var(--key);color:var(--keyfg);font-size:13px;font-weight:600;white-space:nowrap}
 .rf .view svg.vm{display:inline-block;width:23px;height:23px;vertical-align:-4px;margin-right:7px}
@@ -159,7 +159,7 @@ html.rf-lock,html.rf-lock body{overflow:hidden!important;overscroll-behavior:non
 html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-action:none}
 .rf #rf-vert{overscroll-behavior:contain;touch-action:pan-y;padding-top:16px}
 /* the strip runs off the stage softly, never as a square end */
-.rf #rf-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+.rf #rf-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 /* the film's line shows for the scene you are on only; neighbours keep their names */
 .rf .col.up .fd{opacity:var(--nb,1)}
 .rf .rf-h{font-size:calc(var(--rf-fs,25px)*var(--rf-fk,1))}
@@ -169,16 +169,25 @@ html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-actio
    and Spool back beside it on the same row in the bar's own quiet surface. Rewind (off here anyway) and Share return with the dock on Spool back. */
 @media (max-width:640px){
  html.rf-open .sc-bar .sc-more{display:none!important}
- html.rf-open #wire#wire{right:auto!important;width:auto;padding:4px;gap:0}
- html.rf-open #wire#wire button{min-height:44px;min-width:42px;padding:0 5px;border-radius:22px}
- html.rf-open #wire#wire span{display:none!important}
+ html.rf-open #wire#wire{right:var(--rf-wr,auto)!important;width:auto;padding:4px;gap:0;box-shadow:none!important}       /* no drop shadow here: it fell across Spool back beside it */
+ html.rf-open #wire#wire button{flex:1 1 0;min-height:44px;min-width:0;padding:0;border-radius:22px}
+ html.rf-open #wire#wire span{max-height:0;opacity:0}
  html.rf-open #wire#wire button[aria-current="true"]{background:rgba(243,227,224,.14)!important;color:#F3E3E0!important}
  html.rf-open.lights #wire#wire button[aria-current="true"]{background:#F1E2DA!important;color:#2A0A10!important}
  html.rf-open #card#card .rvx.rvx .rvx-acts{position:fixed!important;left:var(--rf-wl,auto)!important;right:max(12px,env(safe-area-inset-right,0px))!important;display:flex!important;bottom:var(--rf-wb,12px)!important;top:auto!important;z-index:50;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;transform:none!important}
  html.rf-open #card#card .rvx.rvx .rvx-acts>*:not(#open2){display:none!important}
- html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:52px;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:var(--pill-tx)!important;font-size:15px;box-shadow:0 12px 22px -12px rgba(30,2,8,.6)!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:var(--rf-wh,52px)!important;min-height:0!important;margin:0!important;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:#F3E3E0!important;font-size:15px;font-weight:700;box-shadow:none!important;animation:rf-foot .45s cubic-bezier(.3,.7,.2,1) both}
+ html.rf-open.lights #card#card .rvx.rvx .rvx-acts #open2{color:#2A0A10!important}
 }
 /* laid words keep to the room under the tape: on a short phone a long line ends in an ellipsis instead of running into the Arc bar */
-.rf .col.dn .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--rf-ql,4);overflow:hidden}
+.rf .col.dn .quote{max-height:calc(var(--rf-ql,4)*1.3em);overflow:hidden}
 /* while an Overdub is typed the foot row steps away, as the keys do, so a keyboard cannot push it over the field */
 html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card#card .rvx.rvx .rvx-acts{visibility:hidden!important}
+/* the W I R E bar narrows to its letters on Unspool and widens again on Spool back, in one smooth move; its words fold away with it */
+@media (max-width:640px){
+ #wire{transition:right .45s cubic-bezier(.3,.7,.2,1),padding .3s,gap .3s}
+ #wire button{transition:background-color .3s,color .3s,min-height .3s}
+ #wire span{max-height:14px;overflow:hidden;transition:max-height .3s,opacity .25s}
+}
+@keyframes rf-foot{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#wire,#wire button,#wire span{transition:none}html.rf-open #card#card .rvx.rvx .rvx-acts #open2{animation:none}}
