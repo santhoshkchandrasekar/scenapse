@@ -457,20 +457,32 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
   -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
 .sw-tab em{flex:none;font-style:normal;font-size:10.5px;letter-spacing:.12em;color:#8A1C2C}
 .sw-tab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sw-tab b{flex:none;font-weight:inherit;margin-left:-2px}
 .sw-tab.seat{background:#FFC94D}
 .sw-tab.due em{color:#fff;background:#C8283E;padding:3px 5px;border-radius:4px;margin-left:-3px}
 .sw-tab svg{flex:none;display:none}
 @media (max-width:1180px){.sw-tab{max-width:210px}}
-@media (max-width:900px){.sw-tab span{display:none}}
-/* phones: it hangs under the bar, like a ticket in a holder */
-html.ap .sw-tab{position:absolute;z-index:65;left:32px;right:32px;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 12px + var(--sw-wh,48px) - 1px);height:36px;max-width:none;margin:0;padding:1px 12px 0 14px;border-radius:0 0 14px 14px;font-size:13px!important;-webkit-mask:none;mask:none;text-align:left}
-html.ap .sw-tab span{display:block;flex:1}
-html.ap .sw-tab svg{display:block}
-html.ap.ap-wire-on .sw-tab,html.imm-ui .sw-tab{display:none}
-html.ap.sw-tabbed .sc-stage .nxh{margin-top:30px!important}
+@media (max-width:900px){.sw-tab span,.sw-tab b{display:none}}
+/* phones: the ticket sits in the place of the shelf's label and trades places with it as the shelf is swiped (plan.js slot, swap) */
+html.ap .sw-slot{position:relative;min-width:0}
+html.ap .sw-tab.sw-tab{position:absolute;left:0;top:11px;bottom:5px;display:flex;justify-content:center;width:max-content;max-width:100%;height:auto;margin:0;padding:.18em 9px 0 11px;gap:.5em;border-radius:999px;font-size:12px!important;-webkit-mask:none;mask:none;text-align:center}
+html.ap .sw-tab em{font-size:inherit}
+html.ap .sw-tab.sw-said em,html.ap .sw-tab.sw-said b:empty{display:none}html.ap .sw-tab.sw-said b{margin-left:0;color:#B21F35}:root.lights.ap .sw-tab.sw-said b{color:#FFB08E}
+html.ap .sw-tab span,html.ap .sw-tab b{display:block}
+html.ap .sw-tab svg{display:block;margin-top:-.18em}
+html.ap .sw-tab i{order:-1;display:block;flex:none;width:1.35em;height:1.35em;margin:-.18em -.1em 0 0;color:#C8283E}html.ap .sw-tab i svg{width:100%;height:100%;margin:0}
+:root.lights.ap .sw-tab:not(.seat) i{color:#FFB08E}
+.sw-tab i{display:none}
+:root.lights.ap .sw-tab:not(.seat){background:#7A1422;color:#FAF1EB}
+html.imm-ui .sw-tab{display:none}
 
 /* the What's next cassette, once a Watch is booked: its label line is the date, the seats sit under the name */
-#wireup.sw-booked .kk{color:#FFD23F}
+.kas.sw-booked .kk{color:#FFD23F}
+/* laptops: with a booking on the big cassette its own film heads the small ones, four in the place of three */
+.nx.sw-four{grid-template-columns:minmax(0,1fr) calc(var(--H) * 1.6) calc((var(--H) - 72px) / 4 * 1.6)}
+.nx.sw-four .nxs{grid-template-rows:16px repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.nx.sw-four{grid-template-columns:minmax(0,1fr)}.nx.sw-four .nxs{grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:700px){.nx.sw-four .nxs{grid-template-columns:none}}
 .sw-kseats{display:flex;margin-top:1.4cqw}
 .sw-kseats b{display:grid;place-items:center;width:4.6cqw;height:4.6cqw;min-width:24px;min-height:24px;margin-left:-1cqw;border-radius:50%;border:2px solid #F3E3E0;background:#2A0A10;color:#F3E3E0;font:700 max(11px,1.9cqw)/1 "Instrument Sans",system-ui,sans-serif}
 .sw-kseats b:first-child{margin-left:0;background:#FFC94D;color:#2A0A10;border-color:#2A0A10}
