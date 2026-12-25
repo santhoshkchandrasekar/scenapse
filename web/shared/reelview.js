@@ -413,18 +413,18 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     if(VERT){const bot=Math.max(cy+rc+10,pts[pts.length-1][1])+24/k0;cam=[vx,vy,vb0[2],Math.max(VH0,botA-vy,bot-vy)]}
     else{let mnx=1e9,mxx=-1e9,mxy=-1e9;pts.forEach(p=>{if(p[0]<mnx)mnx=p[0];if(p[0]>mxx)mxx=p[0];if(p[1]>mxy)mxy=p[1]});
      const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(kz,(Wpx-MG)/(2*Hc)),VW=Wpx/kk;us_kk=kk;const l0=yc1-197*kz,top=FY?LY.Yr-(l0+((LY.Yr-LY.vyf)*LY.kf-l0)*eb)/kk:vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
-   else if(FY&&T>0){const cx=250+(LY.cxA-250)*ea,cy=250+(LY.cyA-250)*ea;cam=[cx-(Wpx/2+xo0*(1-ea))/kz,cy-(yc0+(yc1-yc0)*ea)/kz,Wpx/kz,(yc1+207*kz+24)/kz]}
+   else if(FY){const cx=250+(LY.cxA-250)*ea,cy=250+(LY.cyA-250)*ea;cam=[cx-(Wpx/2+xo0*(1-ea))/kz,cy-(yc0+(yc1-yc0)*ea)/kz,Wpx/kz,(yc1+207*kz+24)/kz]}
    else{cam=VERT?[vx,vy,vb0[2],Math.max(VH0,250+(LY.cyA-250)*ea+207+24/k0-vy)]:[vx,vy,vb0[2],VH0+(botA-vy-VH0)*ea]}
-   if(FY)svg.style.overflow=T>0&&T<TT?"visible":"";
+   if(FY)svg.style.overflow=T<TT?"visible":"";
    if(cS>0)cam=VERT?[vx,vy,vb0[2],Math.max(cam[3],LY.VHf)]:[xc-Wpx/LY.kf/2,LY.vyf,Wpx/LY.kf,LY.VHf];
    svg.setAttribute("viewBox",cam.map(v=>v.toFixed(1)).join(" "));
-   const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(cl((a-(h.i?.2:0))/.8,0,1)),headLine(h,kk,cam[1],cam[0]+cam[2]/2)));
+   const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(FY?cl((a-.34-(h.i?.1:0))/.56,0,1):cl((a-(h.i?.2:0))/.8,0,1)),headLine(h,kk,cam[1],cam[0]+cam[2]/2)));
    if(FL){const tg=cS>0&&flatHead&&flatHead();heads.forEach(h=>{const tp=h.t.firstChild;if(tg&&tg[h.i])tp.setAttribute("textLength",(tg[h.i].w/kk).toFixed(2));else tp.removeAttribute("textLength")})}
    // 3 Settle
    if(FL){/* the flat Reel comes up under the same line, then the line lets go: no dip between them. The Main View is the Reel's own line, lifted off it and grown into the headline. */
     const x=ez(cS*2),y=ez(cS*2-1);g.style.opacity=(1-y).toFixed(3);heads.forEach(h=>h.t.style.opacity=(1-y).toFixed(3));rf.show(x,x);return}
    gTick.setAttribute("opacity",ez(cS*2).toFixed(2));ov.style.visibility=cS>0?"visible":"hidden";els.forEach((e,j)=>e.style.opacity=ez(cS*1.7-j/els.length*.7).toFixed(2));if(cS<=0&&open>=0){open=-1;card.classList.remove("on");card.innerHTML=""}};
-  const undo=()=>{if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
+  const undo=()=>{if(FY){svg.style.overflow="";svg.setAttribute("viewBox",vb0.join(" "))}if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
    ru.style.display="";exR.style.display="";if(exG)exG.style.display="";exPieces.forEach(e=>e.style.display="");bvT.style.display=""};
   return{T:0,raf:0,TT,draw,undo,vert:VERT,w:Wpx,layout,fit,flat:rf}},
  usRun=dir=>{if(dir>0&&!us)us=usBuild();const u=us;if(!u)return;cancelAnimationFrame(u.raf);
@@ -441,7 +441,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    const tick=n=>{const p=Math.min(1,Math.max(0,(n-t0)/D)),e=ez(dir>0?p:1-p);put(e);if(p<1){u.raf=requestAnimationFrame(tick);return}
     el.style.transform="";el.style.willChange="";if(dir<0){svg.style.opacity="0";u.T=0;u.draw(0)}else{el.style.opacity="1";u.draw(u.TT)}fin()};
    u.raf=requestAnimationFrame(tick);return}
-  extra.open.disabled=true;let last=performance.now();const tick=n=>{u.T=Math.max(0,Math.min(u.TT,u.T+dir*(n-last)*rate));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
+  extra.open.disabled=true;u.draw(u.T);let last=0;const tick=n=>{/* a slow frame never skips the move ahead: each frame advances by its own time, at most two frames' worth */if(!last){last=n;if(dir>0&&H&&H.go)H.go()}u.T=Math.max(0,Math.min(u.TT,u.T+dir*Math.min(34,n-last)*rate));last=n;u.draw(u.T);if(dir>0?u.T<u.TT:u.T>0)u.raf=requestAnimationFrame(tick);else fin()};u.raf=requestAnimationFrame(tick)};
  // a turned phone or a resized window lays the tape out again for the new width
  let usW=0,usIW=innerWidth;addEventListener("resize",()=>{clearTimeout(usW);usW=setTimeout(()=>{if(!us||us.T<us.TT||Math.abs(svg.parentNode.clientWidth-us.w)<24)return;if(us.flat&&(innerWidth===usIW||us.flat.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;usIW=innerWidth;const st=us.flat&&us.flat.state();usReset();frame(END);set(true);us=usBuild();us.T=us.TT;us.draw(us.T);us.fit();if(us.flat)us.flat.restore(st);extra.open.textContent="Spool back"},180)});
  fade.forEach(e=>e.style.pointerEvents="none");fl.forEach(e=>e.style.pointerEvents="none");vw.forEach(e=>{if(e.dataset.k!=="s")return;e.addEventListener("click",()=>{if(!wound)return;const u=uq.find(x=>x.dataset.i===e.dataset.i),showQ=e.getAttribute("opacity")!=="0";e.setAttribute("opacity",showQ?"0":"1");u.setAttribute("opacity",showQ?"1":"0")})});
@@ -547,7 +547,7 @@ window.SCReel={mount(o){
  let ghost=null;
  const placeBelow=(k,h,gap)=>{k=k||c3();h=h||parseFloat(stage.style.getPropertyValue("--c3h"))||(k?k.offsetHeight:0);gap=gap||parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;const pad=PH()?10:0;
   box.style.left=pad+"px";box.style.top=((k?k.offsetTop:0)+h+gap)+"px";box.style.width=(stage.clientWidth-2*pad)+"px"};
- const toBelow=()=>{const k=c3();/* a first-visit tip still on screen leaves at the press, not on its usual fade: nothing sits over the Reel as it flies */document.querySelectorAll(".sc-hint").forEach(n=>{n.style.transition="none";n.classList.remove("on")});{const cd=document.getElementById("card");if(cd)cd.classList.add("rv-seen")}stageH0=stage.offsetHeight;const h=k?k.offsetHeight:stageH0,gap=parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;
+ const toBelow=()=>{const k=c3(),kb=k&&PH()&&!RM()&&!W_.unDone&&window.ReelFlat&&k.animate?k.getBoundingClientRect():null;/* a first-visit tip still on screen leaves at the press, not on its usual fade: nothing sits over the Reel as it flies */document.querySelectorAll(".sc-hint").forEach(n=>{n.style.transition="opacity .16s";n.classList.remove("on")});{const cd=document.getElementById("card");if(cd)cd.classList.add("rv-seen")}stageH0=stage.offsetHeight;const h=k?k.offsetHeight:stageH0,gap=parseFloat(getComputedStyle(stage).getPropertyValue("--rv-gap"))||10;
   /* phones (his ask): the cassette turns upright, reels one over the other, and the tape runs on down the page from it */
   let hv=h;if(k&&PH()&&!document.documentElement.classList.contains("embed")){const flat=!!window.ReelFlat,w=k.offsetWidth,sc=flat?.5:Math.min(1,(innerWidth*.62)/h);hv=Math.round((flat?h:w)*sc);
    k.style.transition=RM()?"none":"transform .8s cubic-bezier(.2,.7,.2,1)";k.style.transformOrigin="50% 50%";k.style.transform="translateY("+((hv-h)/2).toFixed(1)+"px) "+(flat?"":"rotate(90deg) ")+"scale("+sc.toFixed(3)+")";stage.classList.add("rv-up");
@@ -564,6 +564,13 @@ window.SCReel={mount(o){
   if(!ghost&&window.ReelFlat){ghost=document.createElement("div");ghost.className="rvw-ghost bare";ghost.setAttribute("aria-hidden","true");const hub=x=>{let t="";for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);t+=`<path d="M${(x+20*c).toFixed(1)} ${(250+20*n).toFixed(1)}L${(x+30*c).toFixed(1)} ${(250+30*n).toFixed(1)}"/>`}return `<circle cx="${x}" cy="250" r="46"/><circle cx="${x}" cy="250" r="15"/>${t}`};
    ghost.innerHTML=`<svg viewBox="0 0 1060 500" fill="none" stroke="var(--rv-u,#FFB08E)" stroke-width="3" stroke-linecap="round">${hub(250)}${hub(810)}</svg>`;host.appendChild(ghost)}
   if(!ghost&&window.ReelMini&&!window.ReelFlat){ghost=document.createElement("div");ghost.className="rvw-ghost";ghost.setAttribute("aria-hidden","true");ghost.innerHTML=ReelMini.svg({film:(window.SCREEL_DATA&&SCREEL_DATA.id)||"filmx",frame:"full",focus:"both",theme:"dark",px:520});host.appendChild(ghost)}
+  /* one steady move from the press (his words: "why do I see a cut instead of a steady gradual jump"): the cassette is measured where it was and where it lands, and travels between the two on one clock */
+  if(kb&&kb.width>4){k.style.transition="none";const A=k.getBoundingClientRect(),tf=k.style.transform;k.style.transform="none";const L=k.getBoundingClientRect();k.style.transform=tf;
+   if(A.width>4){const ox=L.left+L.width/2,oy=L.top+L.height/2,sc=kb.width/A.width,tx=kb.left+kb.width/2-ox-sc*(A.left+A.width/2-ox),ty=kb.top+kb.height/2-oy-sc*(A.top+A.height/2-oy);
+    const an=k.animate([{translate:tx.toFixed(1)+"px "+ty.toFixed(1)+"px",scale:sc.toFixed(4)},{translate:"0px 0px",scale:"1"}],{duration:900,easing:"cubic-bezier(.45,0,.25,1)"});
+    /* it waits at its first frame until the Reel's own clock starts, so the two leave together even when the phone takes a moment to lay the Reel out */
+    an.pause();let went=0;W_.go=()=>{if(went)return;went=1;try{an.play()}catch(e){}};setTimeout(W_.go,500)}
+   setTimeout(()=>{if(stage.classList.contains("rv-up"))k.style.transition="transform .8s cubic-bezier(.2,.7,.2,1)"},1500)}
   requestAnimationFrame(fit)};
  box.addEventListener("animationend",e=>{if(e.target===box)box.classList.remove("rv-drop")});
  const unBelow=()=>{box.classList.remove("rv-drop","rv-lift");const k=c3();if(k){k.style.height="";k.style.bottom="";if(stage.classList.contains("rv-up")){k.style.transform="";setTimeout(()=>{k.style.transition="";k.style.transformOrigin=""},850);try{if(c&&c.setInteractive)c.setInteractive(state==="rest")}catch(e){}}}stage.classList.remove("rv-up");stage.style.removeProperty("--c3h");stage.classList.remove("rv-keep","rv-below");if(ghost){ghost.remove();ghost=null}};

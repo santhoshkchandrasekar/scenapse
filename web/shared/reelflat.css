@@ -216,5 +216,6 @@ html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card
    its title never rides the foot of the screen while the tape is out */
 @media (max-width:640px){
 #stage~#card .rvx>*:not(.rvx-acts){transition:opacity .4s .1s}
-#stage.rv-below~#card .rvx>*:not(.rvx-acts),#stage.rv-below~#card p.cred{opacity:0;visibility:hidden;transition:none;pointer-events:none}
+#stage.rv-below~#card .rvx>*:not(.rvx-acts),#stage.rv-below~#card p.cred{opacity:0;visibility:hidden;transition:opacity .22s ease-out,visibility 0s .22s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#stage.rv-below~#card .rvx>*:not(.rvx-acts),#stage.rv-below~#card p.cred{transition:none}}
 }
