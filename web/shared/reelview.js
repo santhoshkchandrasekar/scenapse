@@ -165,7 +165,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    fl[i0].setAttribute("opacity",(off*(1-on)).toFixed(2));if(S)S.setAttribute("opacity",(1-off).toFixed(2));const vOn=VIEWS&&!BIG?ez((t-w.t1-650)/650):0;if(U){U.setAttribute("opacity",(on*(1-vOn)*(1-qOut)).toFixed(2));U.style.pointerEvents="none"}if(VIEWS){const g1=gb.find(e=>+e.dataset.b===w.n),v1=vw.find(e=>+e.dataset.i===w.n);if(g1){const gv=ez((t-w.t1+120)/600);g1.setAttribute("opacity",(BIG?0:gv*(gm[w.n]??1)).toFixed(2));if(gc[w.n])gc[w.n].setAttribute("opacity",gv.toFixed(2))}if(v1){v1.setAttribute("opacity",vOn.toFixed(2));v1.style.cursor="pointer"}}(heal[w.n]||[]).forEach(e=>e.style.opacity=(off*.55).toFixed(2))});
   [exR,exP,spl].forEach(e=>e.setAttribute("opacity",(1-melt).toFixed(2)));if(BIG){spl.setAttribute("opacity",(1-BVPR).toFixed(2));if(exG)exG.setAttribute("opacity",BVPR.toFixed(2))}if(VIEWS&&!BIG)vw.forEach(e=>{if(e.dataset.k==="u")e.setAttribute("opacity",ez((t-HOLD-(thread?300:DUR*.6))/700).toFixed(2))});bigV(BVPR);if(BIG)hubL.setAttribute("opacity",(1-ez((t-HOLD)/1100)).toFixed(2));const z=ez((t-(BIG?SPIN+750:HOLD+100))/1100),open=thread?0:ez(t/1400),Zc=BIG?ZF+(Math.max(1.14,(RV+38)/250)-ZF)*z:Math.max(1,(RV+38)/250),PH=BIG&&matchMedia("(max-width:700px)").matches,W0=PH?1300/ZF:W,cx0=W/2,cx=cx0+(250-cx0)*z;fade.forEach(e=>e.setAttribute("opacity",(1-(e.tagName==="rect"?Math.max(z,open):z)).toFixed(2)));const VW=(W0+((PH?560:W)-W0)*z)*Zc;let vb=[cx-VW/2,250-250*Zc+(BIG?8*ee:0),VW,500*Zc];if(BIG&&!thread&&REST!=="off"){if(t<=0)restVB=restFrame(PH)||restVB;if(restVB){const R=restVB;let u;if(REST==="quick")u=open;else{const Rn=g.R1+30,fr=(a,b,c)=>Math.abs(c-b)<1e-6?0:(a-b)/(c-b);u=Math.max(0,Math.min(1,Math.max(fr(250-Rn,R[0],vb[0]),fr(250-Rn,R[1],vb[1]),fr(250+Rn,R[1]+R[3],vb[1]+vb[3]))));u+=(1-u)*z}if(u<1)vb=vb.map((v,i)=>R[i]+(v-R[i])*u)}}if(svg.dataset.slot==="1")vb=slotSafe(vb,g,z);svg.setAttribute("viewBox",vb.map(v=>v.toFixed(1)).join(" "))};
  if(BIG&&!thread&&window.ResizeObserver){let lw=0;new ResizeObserver(()=>{const w=svg.clientWidth;if(!w||Math.abs(w-lw)<1)return;lw=w;if(!wound&&!btn.disabled)frame(0)}).observe(svg.parentNode)}
- const set=on=>{wound=on;btn.textContent=on?"Rewind":"Wind up";if(BIG){extra.open.style.display=on?"":"none";if(!on)usReset()}cap.innerHTML=!on&&BIG?CRIT():CAPF(on?(BIG?`<span>Your Reelview · ${HB?HB.hint:"unspool it for a View of every scene"}</span>`:VIEWS?"<span>Your Reelview · tap a View to read your own words</span>":"<span>Your Reelview · body and words on one reel</span>"):`<span>Unspoken · what the body did</span><span>${capB}</span>`);if(HB)on?HB.wound():HB.rest()};
+ const set=on=>{wound=on;btn.textContent=on?"Rewind":"Wind up";if(BIG){extra.open.style.display=on?"":"none";/* the keys' styles follow this class, not the inline style: a rule that watches a style attribute made the browser restyle the whole page whenever any inline style changed, on every frame of every animation */if(extra.open.parentNode)extra.open.parentNode.classList.toggle("op-on",!!on);if(!on)usReset()}cap.innerHTML=!on&&BIG?CRIT():CAPF(on?(BIG?`<span>Your Reelview · ${HB?HB.hint:"unspool it for a View of every scene"}</span>`:VIEWS?"<span>Your Reelview · tap a View to read your own words</span>":"<span>Your Reelview · body and words on one reel</span>"):`<span>Unspoken · what the body did</span><span>${capB}</span>`);if(HB)on?HB.wound():HB.rest()};
  btn.onclick=()=>{cancelAnimationFrame(raf);if(wound){frame(0);set(false);return}if(matchMedia("(prefers-reduced-motion:reduce)").matches){frame(END);set(true);return}
   if(HB)HB.arm();btn.disabled=true;const H=window.__wind&&window.__wind[k];if(H)H.rate=H.done?12:1;let t=0,last=performance.now();const tick=n=>{t+=Math.max(0,n-last)*((H&&H.rate)||1);last=n;frame(Math.min(t,END));if(t<END)raf=requestAnimationFrame(tick);else{btn.disabled=false;if(H){H.rate=1;H.done=1}set(true)}};raf=requestAnimationFrame(tick)};
  // The poster's key art is also its play button: at rest, a click on the Reel winds it up (the button below does the same, and keeps the keyboard path)
@@ -325,7 +325,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     if(g2){const F=g2.fs/kk,y=top+g2.y/kk,x0=xc-Wpx/kk/2+g2.x/kk,len=g2.w/kk,out=[];for(let j=0;j<=HM;j++)out.push([x0-SL+(len+2*SL)*j/HM,y]);return{F,out}}
     const F=Fpx/kk,mf=measF(F),y=top+(HV&&h.i?y1px+Fpx*1.24:y1px)/kk,len=mf.L[h.i],x0=HV?xc-len/2:xc-mf.full/2+(h.i?mf.full-len:0),out=[];
    for(let j=0;j<=HM;j++)out.push([x0-SL+(len+2*SL)*j/HM,y]);return{F,out}},
-   setHead=(h,u,line)=>{let d="";for(let j=0;j<=HM;j++){const a=h.src[j],b=line.out[j];d+=(j?"L":"M")+(a[0]+(b[0]-a[0])*u).toFixed(2)+" "+(a[1]+(b[1]-a[1])*u).toFixed(2)}h.p.setAttribute("d",d);h.t.setAttribute("font-size",(27+(line.F-27)*u).toFixed(2))};
+   setHead=(h,u,line,ox,oy)=>{ox=ox||0;oy=oy||0;let d="";for(let j=0;j<=HM;j++){const a=h.src[j],b=line.out[j],ax=a[0]+ox,ay=a[1]+oy;d+=(j?"L":"M")+(ax+(b[0]-ax)*u).toFixed(2)+" "+(ay+(b[1]-ay)*u).toFixed(2)}h.p.setAttribute("d",d);h.t.setAttribute("font-size",(27+(line.F-27)*u).toFixed(2))};
   // ---------- the layout the tape lands in
   const vx=vb0[0],vy=vb0[1],xc=vx+vb0[2]/2,LY={};
   if(VERT){LY.Xr=vx+58/k0;LY.yT=vy+(headB+30)/k0;LY.cxA=xc;LY.cyA=LY.yT+197;LY.cxE=LY.Xr-50;LY.top=LY.yT+50}
@@ -390,13 +390,13 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
   layout();if(rf)rf.onSize(()=>{const h=LY.VHf;layout();if(Math.abs(h-LY.VHf)>.5)fit()});
   // ---------- the lead-in tape, wound in behind the View as it lifts
   const extArc=qe=>{if(qe<1e-3)return"";let p=`M${f(K.last[0])} ${f(K.last[1])}`;const n=Math.max(2,Math.ceil(qe/.05));for(let i=0;i<=n;i++){const q=qe*i/n,z=LP(q,TH,197+G2*q/TP);p+="L"+f(z[0])+" "+f(z[1])}return p},exPieces=exG?[...exG.children]:[];
-  const VH0=vb0[3],botA=LY.cyA+207+24/k0;let us_kk=0;
+  const VH0=vb0[3],botA=LY.cyA+207+24/k0;let us_kk=0,vbNow="";
   /* the flight out of the shell: the Reel keeps the size it has in the window all the way. It drops to just under the headline, and only then gives up its tape. */
   const Hh=window.__wind&&window.__wind[k],FY=FL&&Hh&&Hh.fly||null,kz=k0*(FY?FY.s:1),yc1=headB+34+207*kz,yc0=FY?FY.y:yc1,xo0=FY?FY.x:0;
-  const draw=T=>{const a=cl(T/TA,0,1),b=cl((T-TA)/TB,0,1),cS=cl((T-TA-TB)/TC,0,1),ea=io(a),eb=io(b);
+  const draw=T=>{const a=cl(T/TA,0,1),b=cl((T-TA)/TB,0,1),cS=cl((T-TA-TB)/TC,0,1),ea=io(a),eb=FL?.55*b*(1-b)*(1-b)+b*b*(3-2*b):io(b);
    bvT.style.display="none";
    // 1 Lift
-   if(b<=0){g.style.display="none";ru.style.display="";const rot=(rE0+DEL*ea)*180/Math.PI,cx=250+(LY.cxA-250)*ea,cy=250+(LY.cyA-250)*ea,tr=`translate(${f(cx-250)} ${f(cy-250)}) rotate(${rot.toFixed(2)} 250 250)`;
+   if(b<=0){g.style.display="none";ru.style.display="";const eP=FY?1:ea,rot=(rE0+DEL*ea)*180/Math.PI,cx=250+(LY.cxA-250)*eP,cy=250+(LY.cyA-250)*eP,tr=`translate(${f(cx-250)} ${f(cy-250)}) rotate(${rot.toFixed(2)} 250 250)`;
     ru.setAttribute("transform",tr);exR.setAttribute("transform",tr);if(exG)exG.setAttribute("transform",tr);exR.style.display="";if(exG)exG.style.display="";
     const qe=QS*(1-ez(a/.8));exR.setAttribute("d",extArc(qe));exPieces.forEach((e,i)=>e.style.display=QS*(i+1)/exPieces.length<=qe+1e-6?"":"none")}
    else{ru.style.display="none";exR.style.display="none";if(exG)exG.style.display="none";g.style.display=""}
@@ -405,7 +405,7 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
    if(b>0){const c=CUM-TOT*eb,[cx,cy,rc]=centre(c),kp=us_kk||kz,tb=ez(cl(b*2.2,0,1)),Wd=46/kp,
      /* one shape all the way (his words: "they all are 3 different shapes ... no weird transition"): as the tape straightens it takes the flat Reel's own swing and weight on screen, so the line that lands is the flat Reel */
      pf=FL?posAt(c,cx,cy,1+(-1.5/kp-1)*tb,Wd):posAt(c,cx,cy),pts=smp.map(pf);
-    if(FL)chunks.forEach(ch=>{const d=smp[ch.i0].s-c;ch.el.setAttribute("stroke-width",(ch.w*(d>0?1+(1/kp-1)*tb*ez(d/Wd):1)).toFixed(2))});
+    if(FL)chunks.forEach(ch=>{const d=smp[ch.i0].s-c;const v=(ch.w*(d>0?1+(1/kp-1)*tb*ez(d/Wd):1)).toFixed(1);if(v!==ch.sw)ch.el.setAttribute("stroke-width",ch.sw=v)});
     chunks.forEach(ch=>{let d="";for(let i=ch.i0;i<=ch.i1;i++)d+=(i>ch.i0?"L":"M")+f(pts[i][0])+" "+f(pts[i][1]);ch.el.setAttribute("d",d)});
     inks.forEach(o=>{const p0=pts[o.i-1],p1=pts[o.i];o.el.setAttribute("d",`M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}`)});
     {const p0=pts[0],p1=pts[2];arrow.setAttribute("transform",`translate(${f(p0[0])} ${f(p0[1])}) rotate(${(Math.atan2(p1[1]-p0[1],p1[0]-p0[0])*180/Math.PI).toFixed(1)})`)}
@@ -413,18 +413,19 @@ function wire(k,cross,btn,cap,capB,thread,extra){const svg=document.getElementBy
     if(VERT){const bot=Math.max(cy+rc+10,pts[pts.length-1][1])+24/k0;cam=[vx,vy,vb0[2],Math.max(VH0,botA-vy,bot-vy)]}
     else{let mnx=1e9,mxx=-1e9,mxy=-1e9;pts.forEach(p=>{if(p[0]<mnx)mnx=p[0];if(p[0]>mxx)mxx=p[0];if(p[1]>mxy)mxy=p[1]});
      const Hc=Math.max(xc-mnx,mxx-xc,1),kk=Math.min(kz,(Wpx-MG)/(2*Hc)),VW=Wpx/kk;us_kk=kk;const l0=yc1-197*kz,top=FY?LY.Yr-(l0+((LY.Yr-LY.vyf)*LY.kf-l0)*eb)/kk:vy+(LY.vyf-vy)*eb,botF=LY.vyf+LY.VHf,bot=Math.max(botA+(botF-botA)*eb,mxy+24/kk);cam=[xc-VW/2,top,VW,bot-top]}}
-   else if(FY){const cx=250+(LY.cxA-250)*ea,cy=250+(LY.cyA-250)*ea;cam=[cx-(Wpx/2+xo0*(1-ea))/kz,cy-(yc0+(yc1-yc0)*ea)/kz,Wpx/kz,(yc1+207*kz+24)/kz]}
+   else if(FY){/* the flight costs the phone almost nothing: the frame is set once where the Reel lands, and the whole picture is carried there from the window as one layer */
+    cam=[LY.cxA-Wpx/2/kz,LY.cyA-yc1/kz,Wpx/kz,(yc1+207*kz+24)/kz]}
    else{cam=VERT?[vx,vy,vb0[2],Math.max(VH0,250+(LY.cyA-250)*ea+207+24/k0-vy)]:[vx,vy,vb0[2],VH0+(botA-vy-VH0)*ea]}
-   if(FY)svg.style.overflow=T<TT?"visible":"";
+   if(FY){svg.style.overflow=T<TT?"visible":"";const fl=b<=0&&a<1;svg.style.transform=fl?"translate3d("+(xo0*(1-ea)).toFixed(2)+"px,"+((yc0-yc1)*(1-ea)).toFixed(2)+"px,0)":"";svg.style.willChange=fl?"transform":""}
    if(cS>0)cam=VERT?[vx,vy,vb0[2],Math.max(cam[3],LY.VHf)]:[xc-Wpx/LY.kf/2,LY.vyf,Wpx/LY.kf,LY.VHf];
-   svg.setAttribute("viewBox",cam.map(v=>v.toFixed(1)).join(" "));
-   const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(FY?cl((a-.34-(h.i?.1:0))/.56,0,1):cl((a-(h.i?.2:0))/.8,0,1)),headLine(h,kk,cam[1],cam[0]+cam[2]/2)));
+   {const vs=cam.map(v=>v.toFixed(1)).join(" ");if(vs!==vbNow)svg.setAttribute("viewBox",vbNow=vs)}
+   const kk=Wpx/cam[2];heads.forEach(h=>setHead(h,io(FY?cl((a-.34-(h.i?.1:0))/.56,0,1):cl((a-(h.i?.2:0))/.8,0,1)),headLine(h,kk,cam[1],cam[0]+cam[2]/2),FY?LY.cxA-250:0,FY?LY.cyA-250:0));
    if(FL){const tg=cS>0&&flatHead&&flatHead();heads.forEach(h=>{const tp=h.t.firstChild;if(tg&&tg[h.i])tp.setAttribute("textLength",(tg[h.i].w/kk).toFixed(2));else tp.removeAttribute("textLength")})}
    // 3 Settle
    if(FL){/* the flat Reel comes up under the same line, then the line lets go: no dip between them. The Main View is the Reel's own line, lifted off it and grown into the headline. */
     const x=ez(cS*2),y=ez(cS*2-1);g.style.opacity=(1-y).toFixed(3);heads.forEach(h=>h.t.style.opacity=(1-y).toFixed(3));rf.show(x,x);return}
    gTick.setAttribute("opacity",ez(cS*2).toFixed(2));ov.style.visibility=cS>0?"visible":"hidden";els.forEach((e,j)=>e.style.opacity=ez(cS*1.7-j/els.length*.7).toFixed(2));if(cS<=0&&open>=0){open=-1;card.classList.remove("on");card.innerHTML=""}};
-  const undo=()=>{if(FY){svg.style.overflow="";svg.setAttribute("viewBox",vb0.join(" "))}if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
+  const undo=()=>{if(FY){svg.style.overflow="";svg.style.transform="";svg.style.willChange="";svg.setAttribute("viewBox",vb0.join(" "))}if(rf){rf.destroy();rfEl.remove()}g.remove();heads.forEach(h=>{h.p.remove();h.t.remove()});ov.remove();host.style.position="";if(card.parentNode!==usHome)usHome.insertBefore(card,usNext);card.classList.remove("on");card.innerHTML="";card.removeAttribute("style");
    ru.style.display="";exR.style.display="";if(exG)exG.style.display="";exPieces.forEach(e=>e.style.display="");bvT.style.display=""};
   return{T:0,raf:0,TT,draw,undo,vert:VERT,w:Wpx,layout,fit,flat:rf}},
  usRun=dir=>{if(dir>0&&!us)us=usBuild();const u=us;if(!u)return;cancelAnimationFrame(u.raf);
