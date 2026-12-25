@@ -189,9 +189,9 @@ His report from his phone: "I booked a watch..and the white strip up hides whats
 ### APP-49 · Every booked Watch has its cassette, and the strip opens the tickets `TAKEN` · 2026-12-25 · Santhosh
 His words: "When I book multiple watches, I dont see any of them in the line - I see only the first, limit should be 5. And for more than 2 the white pill should show multiple ticket icons, and pressing is should show all the tickets which I can swipe to see." Builds on [APP-48](#app-48--a-booked-watch-is-an-extra-cassette-under-a-coming-up-strip-taken--2026-12-24--santhosh).
 - Phones: each booked Watch is a cassette of its own in front of the shelf, soonest first, five at most. The shelf's films follow, none leaves, and the row of dots counts them all.
-- From two bookings the strip stacks its ticket marks, three at most. It stays while a booked cassette is in front and counts down to that one; "Take one for a spin" comes back only past the last booked cassette.
+- The strip's ticket mark is filled. With several bookings there is a mark for each, five at most, and the filled one is the cassette in front: it moves along as the shelf is swiped (his words, Dec 25: "Can you fill the ticket for single. And for many, let's use the ticket fill as the indicator, like filled for first, and when scrolled to right fill the second"). The strip stays while a booked cassette is in front and counts down to that one; "Take one for a spin" comes back only past the last booked cassette.
 - A tap on the strip opens the ticket of the cassette in front. With several tickets there is a dot for each under the ticket; a swipe, a dot or the arrow keys move to the next, in the order of their times. This replaces the "Also booked" list.
-- Five is how many show on the shelf, not a limit on booking (the coordinator's reading; his to change). The marks stack from two bookings, read from "more than 2" as the smaller number.
+- Five is how many show on the shelf, not a limit on booking (the coordinator's reading; his to change).
 - Laptops: the soonest booking alone is on the big cassette; the strip in the top bar opens the same tickets. Test: `tools/qa/booked-strip.test.js`.
 
 ### APP-23 · "I want to watch" is a ticket, and Suggest lives in it `TAKEN` · 2026-12-20 · Santhosh

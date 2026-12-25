@@ -480,8 +480,13 @@ html.ap .sw-tab em{font-size:inherit}
 html.ap .sw-tab.sw-said em,html.ap .sw-tab.sw-said b:empty{display:none}html.ap .sw-tab.sw-said b{margin-left:0;color:#B21F35}:root.lights.ap .sw-tab.sw-said b{color:#FFB08E}
 html.ap .sw-tab span,html.ap .sw-tab b{display:block}
 html.ap .sw-tab svg{display:block;margin-top:-.18em}
-html.ap .sw-tab i{order:-1;display:flex;flex:none;height:1.35em;margin:-.18em -.1em 0 0;color:#C8283E}html.ap .sw-tab i svg{flex:none;width:1.35em;height:1.35em;margin:0;fill:#F3E3E0}html.ap .sw-tab i svg+svg{margin-left:-.78em}
-:root.lights.ap .sw-tab:not(.seat) i svg{fill:#7A1422}html.ap .sw-tab.seat i svg{fill:#FFC94D}
+html.ap .sw-tab i{order:-1;display:flex;flex:none;height:1.35em;margin:-.18em -.1em 0 0;color:#C8283E;--sw-pb:#F3E3E0}
+html.ap .sw-tab i svg{flex:none;width:1.35em;height:1.35em;margin:0;fill:none;transition:fill .18s}
+/* the filled mark is the booking in front; its tear line is drawn in the strip's own colour */
+html.ap .sw-tab i svg.on{fill:currentColor}html.ap .sw-tab i svg.on path+path{stroke:var(--sw-pb)}
+html.ap .sw-tab i.sw-many svg{width:1.2em;height:1.2em;margin-top:.075em}html.ap .sw-tab i.sw-many svg+svg{margin-left:.08em}
+:root.lights.ap .sw-tab:not(.seat) i{--sw-pb:#7A1422}html.ap .sw-tab.seat i{--sw-pb:#FFC94D}
+@media (prefers-reduced-motion:reduce){html.ap .sw-tab i svg{transition:none}}
 :root.lights.ap .sw-tab:not(.seat) i{color:#FFB08E}
 .sw-tab i{display:none}
 :root.lights.ap .sw-tab:not(.seat){background:#7A1422;color:#FAF1EB}

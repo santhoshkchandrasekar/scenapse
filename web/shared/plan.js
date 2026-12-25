@@ -113,7 +113,7 @@ function tab() {
  /* the film's name may shorten; the time is always whole */
  /* laptops: the film and its time, the time always whole. Phones: the pill stands over the booked film's own cassette, which
     says the film and the time, so it says only how long until it starts: a ticket mark, "Coming up in 13 hours", an arrow */
- if (phone && !seat) { var n = booked().length, mk = Math.min(3, Math.max(1, n)), ic = TAB.children[3]; if (ic.children.length !== mk) { ic.innerHTML = new Array(mk + 1).join(IC.stub); } FRONT = null; words(p); }
+ if (phone && !seat) { var n = booked().length, mk = Math.min(5, Math.max(1, n)), ic = TAB.children[3]; ic.classList.toggle("sw-many", mk > 1); if (ic.children.length !== mk) { ic.innerHTML = new Array(mk + 1).join(IC.stub); } FRONT = null; words(p); }
  else { TAB.children[1].textContent = p.title; TAB.children[2].textContent = "\u00b7 " + when(p.at_ms); }
  TAB.classList.toggle("sw-said", phone && !seat);
  TAB.setAttribute("aria-label", (seat ? p.host.viewer_name + " kept you a seat: " : due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms));
@@ -125,6 +125,8 @@ function words(p) {
  if (!TAB || !p || FRONT === p) return; FRONT = p;
  var due = p.due || p.at_ms <= now();
  TAB.classList.toggle("due", !!due);
+ /* one ticket mark for each booked Watch; the filled one is the cassette in front */
+ var at = booked().indexOf(p); [].forEach.call(TAB.children[3].children, function (m, j) { m.classList.toggle("on", j === Math.max(0, at)); });
  TAB.children[1].textContent = due ? "Starting now" : "Coming up"; TAB.children[2].textContent = due ? "" : until(p.at_ms);
  TAB.setAttribute("aria-label", (due ? "Starting now: " : "Your next Watch: ") + p.title + ", " + when(p.at_ms) + (booked().length > 1 ? ". " + booked().length + " tickets" : ""));
 }
