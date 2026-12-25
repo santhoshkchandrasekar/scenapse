@@ -19,18 +19,19 @@ main{box-sizing:border-box;width:min(430px,100%);min-height:100vh;min-height:100
 h1{margin:18px 0 0;font:600 26px/1.15 "Bagnard Sans",Georgia,serif;text-align:center;overflow-wrap:anywhere}
 .tk{box-sizing:border-box;width:100%;margin-top:22px;padding:18px;border-radius:24px;background:#F3E3E0;color:#2A0A10;display:flex;flex-direction:column;gap:18px}
 /* the same ticket as in the app: the poster whole on the left, the Watch's When, Where and With beside it at one height */
-.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
 .po{position:relative;width:100%;aspect-ratio:2/3;align-self:start;border-radius:8px;box-shadow:0 10px 22px -10px rgba(42,10,16,.6);overflow:hidden;background:#7A1422;color:#F3E3E0;display:grid;place-items:center;font:800 30px/1 "Big Shoulders Display","Bagnard Sans",sans-serif}
 .po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.film b{display:block;margin-top:-3px;font:800 29px/1.04 "Big Shoulders Display","Bagnard Sans",sans-serif;overflow-wrap:anywhere}
+.film b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em;margin-top:-3px;font:800 29px/1.04 "Big Shoulders Display","Bagnard Sans",sans-serif;overflow-wrap:anywhere}
 .film b.l{font-size:25px}
 .film small{display:block;margin-top:8px;font:400 12.5px/1 "Courier Prime",ui-monospace,monospace;color:#6E4A43}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
 .grid div>span:first-child{display:block;font:700 10px/1 "Courier Prime",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8A1C2C}
 .grid small{display:block;margin-top:5px;font:400 11px/1.25 "Courier Prime",ui-monospace,monospace;color:#6E4A43}
 .grid .avs{margin-top:5px}
-.grid b{display:block;margin-top:4px;font:700 15px/1.22 "Instrument Sans",sans-serif;overflow-wrap:anywhere}
+.grid b{display:block;margin-top:4px;font:700 min(15px,3.9vw)/1.22 "Instrument Sans",sans-serif;overflow-wrap:anywhere}
+.grid .wn{display:flex;flex-wrap:wrap;gap:0 .42em}.grid .wn em{font-style:normal;white-space:nowrap}
 .perf{height:2px;background:repeating-linear-gradient(90deg,rgba(42,10,16,.3) 0 6px,transparent 6px 11px)}
 .who{display:flex;align-items:center;gap:12px}
 .avs{display:flex}
@@ -65,7 +66,7 @@ button:disabled{opacity:.5;cursor:default}
   <p class="wait" id="wait" hidden><i aria-hidden="true"></i><span>This opens by itself</span></p>
   <div class="tk" id="tk" hidden>
     <div class="half"><span class="po" id="po" aria-hidden="true"></span><div class="col"><div class="film"><b id="title"></b><small id="meta"></small></div>
-      <div class="grid"><div><span>When</span><b id="date"></b><b id="time"></b></div><div><span>Where</span><b id="where"></b></div><div><span>With</span><span class="avs" id="avs" aria-hidden="true"></span><small id="seats"></small></div></div></div></div>
+      <div class="grid"><div><span>When</span><b class="wn"><em id="date"></em><em id="time"></em></b></div><div><span>Where</span><b id="where"></b></div><div><span>With</span><span class="avs" id="avs" aria-hidden="true"></span><small id="seats"></small></div></div></div></div>
     <div class="perf"></div>
     <div class="who"><div><b id="hosted"></b><small id="watch">Splice</small></div></div>
   </div>
@@ -96,7 +97,7 @@ function draw(t) {
   $("tk").hidden = false;
   var ti = $("title"); ti.textContent = t.title; ti.className = t.title.length > 14 ? "l" : "";
   $("meta").textContent = [t.year, run(t.runtime_s)].filter(Boolean).join(" \u00b7 ");
-  $("date").textContent = dateOf(t.at_ms); $("time").textContent = clock(t.at_ms);
+  $("date").textContent = dateOf(t.at_ms); $("time").textContent = clock(t.at_ms); setTimeout(function () { var d = $("date"), m = $("time"); if (m.offsetTop > d.offsetTop + 2) d.textContent = d.textContent.replace(/^\S+\s+/, ""); }, 0);
   $("where").textContent = t.place_kind === "theatre" ? (t.place || "Theatre") : "At home" + (t.place ? " \u00b7 " + t.place : "");
   var po = $("po"); po.textContent = (t.title.replace(/^(the|a|an)\s+/i, "").charAt(0) || "?").toUpperCase();
   if (t.poster && /^(https:\/\/image\.tmdb\.org\/|\/film-art\/)/.test(t.poster)) { var im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onload = function () { po.appendChild(im); }; im.src = t.poster; }

@@ -873,9 +873,8 @@ function tks(p, say) {
   return '<b class="' + s.state + '" title="' + esc(s.viewer_name) + '"' + (host && s.state !== "out" ? ' data-vn="' + esc(s.viewer_name) + '" role="button" tabindex="0" aria-label="' + esc(s.viewer_name) + (s.state === "in" ? ", in" : ", invited") + '. Open this seat"' : "") + ">" + esc(s.letter) + "</b>"; }).join("");
  if (host) {
   var held = p.seats.filter(function (s) { return s.state !== "out"; }), inN = held.filter(function (s) { return s.state === "in"; }).length, open = Math.max(0, 4 - held.length), parts = [];
-  for (var i = 0; i < open; i++) h += '<b class="open" aria-hidden="true"></b>';
-  if (inN) parts.push(inN + " in"); if (held.length - inN) parts.push((held.length - inN) + " invited"); if (open) parts.push(open + " open");
-  say = parts.join(" \u00b7 ");
+  /* one row: the letters say who is in (whole ring) and who is asked (dashed ring); the open seats are one dotted ring with their count */
+  return h + (open ? '<b class="open" role="img" aria-label="' + open + (open === 1 ? " seat" : " seats") + ' open" title="' + open + ' open">+' + open + "</b>" : "");
  }
  return h + "<span>" + esc(say || "") + "</span>";
 }
@@ -976,7 +975,7 @@ function ticket(p, from, o) {
  box.innerHTML =
   /* the ticket is the Watch's details, printed: the same three keys as the cassette's Watch card (When, Where, With) */
   '<div class="sw-tk"><div class="sw-tkp"></div><div class="sw-tkt"><div class="sw-tkm2"><h2></h2>' +
-  '<div class="sw-tkg"><div><span>When</span><b>' + esc(dateOf(p.at_ms)) + '</b><b>' + esc(clock(p.at_ms)) + '</b></div><div><span>Where</span><b class="sw-pl2"></b></div>' +
+  '<div class="sw-tkg"><div><span>When</span><b class="sw-wn"><em>' + esc(dateOf(p.at_ms)) + '</em><em>' + esc(clock(p.at_ms)) + '</em></b></div><div><span>Where</span><b class="sw-pl2"></b></div>' +
   '<div><span>With</span><div class="sw-tks">' + (p.mode === "splice" ? tks(p, seatsSay) : '<b class="h" title="' + esc(p.host.viewer_name) + '">' + esc(p.host.letter) + "</b>") + "</div></div></div></div>" +
   '<div class="sw-stub"></div></div><div class="sw-tkst"><span class="sw-adm">Admit ' + n + '</span><span class="sw-bars" aria-hidden="true">' + barcode(no + p.title) + '</span><span class="sw-no">No. ' + no + "</span></div>" +
   (o.fresh ? '<span class="sw-stamp" aria-hidden="true">Booked<br>' + esc(dateOf(p.at_ms).replace(/^\w+ /, "")) + "</span>" : "") + "</div>" +
@@ -1064,15 +1063,17 @@ function ticket(p, from, o) {
  var sc = scrim(close), key = trap(box, close);
  box.addEventListener("click", function (e) { if (e.target === box) close(); });
  D.body.appendChild(box); D.addEventListener("keydown", key, true); D.documentElement.style.overflow = "hidden";
- /* the film's name is always whole (APP-22): it steps down in size to hold in two lines, and a name too long for
-    that takes a third line before it goes smaller still. Nothing is shortened and nothing is hidden. */
+ /* the film's name holds in two lines (APP-52, his words: "make sure they don't run to three lines - let them be cut"):
+    it steps down in size first, and a name still too long is cut at a word, with dots. The whole name stays in the label. */
  (function () {
-  var r = D.createRange(), tries = [[1, 2], [.9, 2], [1, 3], [.9, 3], [.8, 3], [.7, 3], [.62, 9]], i;
+  var r = D.createRange(), tries = [1, .9, .8], i, full = h2.textContent, w = full.split(/\s+/);
   var lines = function () { r.selectNodeContents(h2); return r.getBoundingClientRect().height / (parseFloat(getComputedStyle(h2).lineHeight) || 1); };
-  var fit = function () { for (i = 0; i < tries.length; i++) { h2.style.setProperty("--ts", tries[i][0]); if (lines() < tries[i][1] + .5) break; } };
-  fit();
-  /* phones: a name too long for its half of the ticket in three lines runs across the top, above the poster and the details */
-  if (lines() > 3.5 && W.matchMedia && W.matchMedia("(max-width:760px)").matches) { tk.classList.add("sw-nmw"); fit(); }
+  for (i = 0; i < tries.length; i++) { h2.style.setProperty("--ts", tries[i]); if (lines() < 2.5) break; }
+  while (lines() >= 2.5 && w.length > 1) { w.pop(); h2.textContent = w.join(" ").replace(/[\s:,;.\-]+$/, "") + "\u2026"; h2.title = full; }
+  /* When is one line: the day's name goes first when the half is too narrow for it */
+  var wn = tk.querySelector(".sw-wn"), a = wn && wn.firstChild, b = wn && wn.lastChild;
+  var one = function () { if (a && b && a !== b && b.offsetTop > a.offsetTop + 2) { var short = a.textContent.replace(/^\S+\s+/, ""); if (short) a.textContent = short; } };
+  one(); if (D.fonts && D.fonts.ready) D.fonts.ready.then(one);
  })();
  var me1 = TKW = { box: box, scrim: sc, key: key };
  function land() {
