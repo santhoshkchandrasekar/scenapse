@@ -484,6 +484,13 @@ window.SCReel={mount(o){
  wire("x",true,btn,cap,"Spoken · what you said, turned round",false,{open:op,list:bl});
  const W_=window.__wind.x,engineClick=btn.onclick;
  let state="rest",active=true,stageH0=0;
+ /* a cassette that was wound, unspooled or rewound before stays quick on later visits (his word: "on the 2nd visits ... instant but yet smooth").
+    Kept per Watch on this device; the newest 80 Watches are remembered. */
+ {const K="scenapse-wound",id=String((window.SCREEL_DATA&&SCREEL_DATA.id)||(location.hash.slice(1).match(/^[a-z0-9]+/i)||["x"])[0]);let m={};
+  try{m=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(x){m={}}
+  const v=+m[id]||0;if(v&1)W_.done=1;if(v&2)W_.unDone=1;if(v&4)W_.rwDone=1;
+  setInterval(()=>{const n=(W_.done?1:0)|(W_.unDone?2:0)|(W_.rwDone?4:0);if(n===(+m[id]||0))return;delete m[id];m[id]=n;const ks=Object.keys(m);while(ks.length>80)delete m[ks.shift()];
+   try{localStorage.setItem(K,JSON.stringify(m))}catch(x){}},1200)}
  // one control that changes in place: Wind up, Winding up (reels turning, the button filling), Rewind with Unspool growing out of it
  const LD=()=>window.ScenapseLoader?ScenapseLoader.html(30,"","sm"):"";
  const busy=(label,ms,back)=>{btn.innerHTML=LD()+`<span class="wnd-l">${label}</span>`;btn.classList.add("wnd-busy");btn.classList.toggle("wnd-rev",!!back);btn.classList.remove("drain");if(ms)btn.style.setProperty("--wd",ms+"ms");btn.setAttribute("aria-busy","true")};
