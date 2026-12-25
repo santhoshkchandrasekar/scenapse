@@ -48,9 +48,13 @@ def cut(cues,runtime_s=None):
             else: blocks[i:i+2]=[b+blocks[i+1]]
         else: i+=1
     out=[];prev=0
-    for b in blocks:
+    for i,b in enumerate(blocks):
         if b[0]['a']-prev>=SILENT: out.append(dict(a=prev,b=b[0]['a'],cues=[]))
-        out.append(dict(a=b[0]['a'],b=b[-1]['b'],cues=b)); prev=b[-1]['b']
+        end=b[-1]['b']
+        if end-b[0]['a']<MIN:                 # a line or two alone between two silences: the scene still runs MIN seconds, never a blink
+            end=min(b[0]['a']+MIN,blocks[i+1][0]['a'] if i+1<len(blocks) else (runtime_s or b[0]['a']+MIN))
+            end=max(end,b[-1]['b'])
+        out.append(dict(a=b[0]['a'],b=end,cues=b)); prev=end
     if runtime_s and runtime_s-prev>=SILENT: out.append(dict(a=prev,b=runtime_s,cues=[]))
     return out
 READ="""You are the Film Reader. You get a film's title and a run of scenes cut from its subtitle file: for each, an id, its start and end on the film clock, and every line spoken in it. Name each scene and say what happens in it, from the dialogue alone.
@@ -149,6 +153,7 @@ def read_film(srt_text,title,runtime_min=None,check=True):
         scenes.append(dict(id=b['id'],t0=clock(b['a']),t1=clock(b['b']),secs=b['b']-b['a'],label=s.get('label') if b['cues'] else None,ref=s.get('ref') if b['cues'] else None,
                            film_side=s.get('film_side') if b['cues'] else None,source='dialogue' if b['cues'] else 'silence'))
     close_gaps(scenes,runtime_min*60 if runtime_min else None)
+    kept={s['id'] for s in scenes}; withheld=[w for w in withheld if w['id'] in kept]      # a run joined to the scene before it is no scene of its own
     try: why=add_arcs(scenes)
     except Exception as e:
         for s in scenes: s.pop('arc',None)
