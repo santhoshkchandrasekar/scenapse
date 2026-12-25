@@ -1,29 +1,42 @@
 /* Scenapse · the notification hub (Dec 22 2026, APP-31).
    Everything Scenapse told this viewer in the last 14 days, in one list: a seat kept for you (answered right here), a
    friend who took a seat or passed, a booked Watch about to start, an Introspect that is waiting, a REelVIEW or a
-   Splice that is ready. It lives in Your things on the Room, as one row with a red count; the Room tab carries a red
-   dot while something is new. The hub only lists: what may reach the phone as a notification is chosen on the
+   Splice that is ready. It opens from the avatar (APP-43): a red count on the avatar while something is new; on
+   phones a Notifications row in the avatar's sheet, on a laptop a two-row menu under the avatar (Notifications,
+   Profile). Until Dec 24 2026 it was a row in the Room's Your things with a dot on the Room tab. The hub only lists: what may reach the phone as a notification is chosen on the
    Notifications page (shared/notify.js), which the key at the top opens.
    Server: GET /api/me/feed, POST /api/me/feed/seen (backend/invite_api.py). Signed-in pages only. */
 (function () {
 "use strict";
 var W = window, D = document, LV = W.ScenapseLive;
 if (!LV || !LV.signed || !LV.api || !LV.ready || (W.ScenapsePeek && W.ScenapsePeek.on) || D.documentElement.classList.contains("embed") || W.top !== W || W.ScenapseHub) return;
-var S = { items: [], fresh: 0, skew: 0, open: false }, ROW = null, BOX = null, last = null;
+var S = { items: [], fresh: 0, skew: 0, open: false }, SROW = null, MENU = null, BOX = null, last = null;
 
 var CSS =
- ".hb-row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:76px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:18px;background:var(--lo-card-bg,var(--lo-raise,#260B0C));color:var(--a-fg,#F3E3E0);font-family:'Instrument Sans',system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
- ":root.lights .hb-row{background:#FFFFFF;color:#2A0A10}" +
- ".hb-row:focus-visible,div.hb :focus-visible{outline:2px solid #FFB08E;outline-offset:2px}" +
  ".hb-t em{display:block;margin-top:3px;font:600 12px/1.2 \"Instrument Sans\",sans-serif;font-style:normal;color:#FFB08E}:root.lights .hb-t em{color:#8A1E2B}" +
+ "div.hb :focus-visible,.hb-srow:focus-visible,.hb-menu :focus-visible{outline:2px solid #FFB08E;outline-offset:2px}" +
  "div.hb .hb-k:focus-visible{outline-offset:-4px}" +
- ".hb-ic{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(243,227,224,.1)}:root.lights .hb-ic{background:rgba(122,20,34,.08)}" +
- ".hb-n{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#C8283E;color:#fff;font:700 12px/20px 'Instrument Sans',sans-serif;text-align:center;font-style:normal}" +
- ".hb-row>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}" +
- ".hb-row b{font:600 16.5px/1.1 'Instrument Sans',sans-serif;letter-spacing:0;text-transform:none}" +
- ".hb-row small{font:400 13.5px/1.2 'Instrument Sans',sans-serif;opacity:.76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
- ".hb-row>svg{flex:none;opacity:.6}" +
- ".sc-tabs a.hb-dot{position:relative}.sc-tabs a.hb-dot::after{content:'';position:absolute;left:calc(50% + 7px);top:6px;width:9px;height:9px;border-radius:50%;background:#C8283E}" +
+ /* the count: one red disc. On the avatar it sits on the top right corner, with nothing round the avatar (APP-35, APP-43) */
+ ".hb-n{flex:none;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#C8283E;color:#fff;font:700 12px/20px 'Instrument Sans',sans-serif;text-align:center;font-style:normal;letter-spacing:0}" +
+ ".hb-n[hidden]{display:none!important}" +
+ ".hb-av{position:absolute;right:-2px;top:-2px;z-index:2;pointer-events:none}" +
+ "@media (min-width:861px){.sc-bar .sc-who.hb-host{display:grid;position:relative}.sc-who>.hb-av{right:-5px;top:-5px}}" +
+ "@media (max-width:860px){.sc-who>.hb-av{display:none}}" +
+ /* phones: the Notifications row in the avatar's sheet, in the sheet's own type */
+ ".hb-srow{display:none}" +
+ "@media (max-width:860px){.hb-srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0;min-height:48px;padding:14px 0 0;border:0;background:none;color:inherit;font:600 15px/1.2 var(--body,'Instrument Sans',system-ui,sans-serif);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}}" +
+ ".hb-srow>span{flex:1;min-width:0}.hb-srow small{display:block;margin-top:4px;font:500 13px/1.2 var(--body,'Instrument Sans',system-ui,sans-serif);color:#FFB08E}:root.lights .hb-srow small{color:#B5481F}" +
+ ".hb-srow>svg,.hb-menu button>svg{flex:none;opacity:.6}.hb-srow>svg[hidden],.hb-menu button>svg[hidden]{display:none}" +
+ /* a laptop: the two-row menu under the avatar, on the Ready to WIRE panel's surface */
+ ".hb-menu{position:fixed;z-index:120;width:340px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:6px;border-radius:22px;background:var(--card-bg,var(--lo-float,#321112));color:#F3E3E0;box-shadow:0 30px 60px -24px rgba(0,0,0,.7),0 0 0 1px var(--lo-float-ring);opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s cubic-bezier(.2,.7,.2,1)}" +
+ ".hb-menu.in{opacity:1;transform:none}" +
+ ":root.lights .hb-menu{background:#FFFDFB;color:#2A0A10;box-shadow:0 30px 60px -24px rgba(42,10,16,.45),0 0 0 1px rgba(42,10,16,.1)}" +
+ ".hb-menu button{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;margin:0;padding:10px 14px 10px 12px;border:0;border-radius:14px;background:rgba(243,227,224,.055);color:inherit;font-family:'Instrument Sans',system-ui,sans-serif;text-align:left;cursor:pointer}" +
+ ":root.lights .hb-menu button{background:#FAF1EB}" +
+ ".hb-menu i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#7A1422;color:#F3E3E0}" +
+ ".hb-menu span{flex:1;min-width:0}.hb-menu b{display:block;font:600 15px/1.25 'Instrument Sans',sans-serif}" +
+ ".hb-menu small{display:block;font:500 13px/1.3 'Instrument Sans',sans-serif;color:rgba(243,227,224,.6)}:root.lights .hb-menu small{color:#6E4A43}" +
+ "@media (prefers-reduced-motion:reduce){.hb-menu{transition:none}}" +
  ".hb-s{position:fixed;inset:0;z-index:930;background:rgba(8,3,4,.66);opacity:0;transition:opacity .2s}.hb-s.in{opacity:1}:root.lights .hb-s{background:rgba(42,10,16,.4)}" +
  "div.hb{--hb-ink:#F3E3E0;--hb-dim:rgba(243,227,224,.74);--hb-row:#260B0C;--hb-new:#321112;--hb-well:rgba(243,227,224,.12);--hb-peach:#FFB08E;position:fixed;z-index:931;top:0;right:0;bottom:0;width:min(440px,100%);box-sizing:border-box;display:flex;flex-direction:column;background:#130102;color:var(--hb-ink);font-family:'Instrument Sans',system-ui,sans-serif;transform:translateX(24px);opacity:0;transition:transform .26s cubic-bezier(.2,.7,.2,1),opacity .2s}" +
  "div.hb.in{transform:none;opacity:1}" +
@@ -55,6 +68,7 @@ var CSS =
 function sv(p, w) { return '<svg aria-hidden="true" width="' + (w || 22) + '" height="' + (w || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; }
 var IC = {
  bell: '<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+ me: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/>',
  go: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>',
  set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
@@ -90,22 +104,68 @@ function say(x) {
  return o;
 }
 
-/* ---------- the row in Your things, and the dot on the Room tab ---------- */
+/* ---------- the signal: a red count on the avatar, and the way in from it (APP-43) ----------
+   Phones: the avatar key carries the count and its sheet gets a Notifications row. A laptop: the avatar in the bar
+   carries the count and drops a two-row menu, Notifications and Profile. */
+function mark(e) { e.__ad = 1; [].forEach.call(e.getElementsByTagName("*"), function (x) { x.__ad = 1; }); return e; }
+function badge(host) {
+ if (!host) return null;
+ var n = host.querySelector(":scope > .hb-av");
+ if (!n) { n = el("em", "hb-n hb-av"); n.setAttribute("aria-hidden", "true"); n.__ad = 1; host.classList.add("hb-host"); host.appendChild(n); }
+ return n;
+}
+function sheetShut() { var m = D.querySelector(".sc-more"); if (m && D.documentElement.classList.contains("sc-more-on")) m.click(); }
 function signal() {
- var you = D.getElementById("you"), strip = you && you.querySelector(".pstrip");
- if (strip && !ROW) {
-  ROW = el("button", "hb-row", '<i class="hb-ic">' + sv(IC.bell) + '<em class="hb-n" hidden></em></i><span><b>Notifications</b><small></small></span>' + sv(IC.go, 18));
-  ROW.type = "button"; ROW.__ad = 1; [].forEach.call(ROW.getElementsByTagName("*"), function (e) { e.__ad = 1; });
-  ROW.addEventListener("click", function () { open(ROW); });
+ var t = S.fresh > 9 ? "9+" : String(S.fresh), end = D.querySelector("#appbar .sc-end"), who = end && end.querySelector(".sc-who");
+ [D.querySelector("#appbar .sc-more"), who].forEach(function (h) { var n = badge(h); if (n) { n.textContent = t; n.hidden = !S.fresh; } });
+ if (who && !SROW) {
+  SROW = mark(el("button", "hb-srow", '<span>Notifications<small></small></span><em class="hb-n" hidden></em>' + sv(IC.go, 18)));
+  SROW.type = "button";
+  SROW.addEventListener("click", function (e) { e.stopPropagation(); sheetShut(); open(SROW); });
  }
- if (ROW && strip && ROW.nextSibling !== strip) strip.parentNode.insertBefore(ROW, strip);
- if (ROW) {
-  var n = ROW.querySelector(".hb-n"), top = S.items.map(say).filter(Boolean)[0];
-  n.hidden = !S.fresh; n.textContent = S.fresh > 9 ? "9+" : String(S.fresh);
-  ROW.querySelector("small").textContent = top ? top.title + " \u00b7 " + (top.sub || "").split(" \u00b7 ")[0] : "Nothing new";
-  ROW.setAttribute("aria-label", "Notifications" + (S.fresh ? ", " + S.fresh + " new" : ""));
- }
- [].forEach.call(D.querySelectorAll('.sc-tabs a[data-k="room"]'), function (a) { a.classList.toggle("hb-dot", S.fresh > 0); });
+ if (SROW && who && SROW.nextSibling !== who) end.insertBefore(SROW, who);
+ [SROW, MENU && MENU.querySelector('[data-k="n"]')].forEach(function (r) {
+  if (!r) return;
+  var n = r.querySelector(".hb-n"), go = r.querySelector(":scope > svg");
+  n.hidden = !S.fresh; n.textContent = t; if (go) { if (S.fresh) go.setAttribute("hidden", ""); else go.removeAttribute("hidden"); }
+  r.querySelector("small").textContent = S.fresh ? S.fresh + " new" : "Nothing new";
+  r.setAttribute("aria-label", "Notifications" + (S.fresh ? ", " + S.fresh + " new" : ""));
+ });
+}
+/* the menu under the avatar (a laptop). shared/profile.js sends the avatar's press here */
+function menuShut(back) {
+ if (!MENU) return;
+ var m = MENU, from = m.__from; MENU = null; m.remove();
+ D.removeEventListener("click", menuOut, true); D.removeEventListener("keydown", menuKey, true); W.removeEventListener("resize", menuShut);
+ if (from) from.setAttribute("aria-expanded", "false");
+ if (back === true) try { from.focus({ preventScroll: true }); } catch (e) {}
+}
+function menuOut(e) { if (MENU && !MENU.contains(e.target) && !(MENU.__from && MENU.__from.contains(e.target))) menuShut(); }
+function menuKey(e) {
+ if (!MENU) return;
+ if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); menuShut(true); return; }
+ if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+ var b = [].slice.call(MENU.querySelectorAll("button")), i = b.indexOf(D.activeElement);
+ e.preventDefault(); b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus();
+}
+function menu(from) {
+ if (MENU) { menuShut(true); return; }
+ var m = mark(el("div", "hb-menu",
+  '<button type="button" role="menuitem" data-k="n"><i>' + sv(IC.bell, 20) + '</i><span><b>Notifications</b><small></small></span><em class="hb-n" hidden></em>' + sv(IC.go, 18) + "</button>" +
+  '<button type="button" role="menuitem" data-k="p"><i>' + sv(IC.me, 20) + "</i><span><b>Profile</b><small>Taste, where, seen before</small></span>" + sv(IC.go, 18) + "</button>"));
+ m.setAttribute("role", "menu"); m.setAttribute("aria-label", "You");
+ var r = from.getBoundingClientRect();
+ m.style.top = Math.round(r.bottom + 14) + "px"; m.style.right = Math.max(16, Math.round(W.innerWidth - r.right - 4)) + "px";
+ m.__from = from; from.setAttribute("aria-haspopup", "menu"); from.setAttribute("aria-expanded", "true");
+ D.body.appendChild(m); MENU = m; signal();
+ m.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  var k = b.getAttribute("data-k"); menuShut();
+  if (k === "n") open(from); else if (W.ScenapseProfile) W.ScenapseProfile.open();
+ });
+ D.addEventListener("click", menuOut, true); D.addEventListener("keydown", menuKey, true); W.addEventListener("resize", menuShut);
+ requestAnimationFrame(function () { m.classList.add("in"); });
+ setTimeout(function () { try { m.querySelector("button").focus({ preventScroll: true }); } catch (e) {} }, 40);
 }
 function load() {
  return LV.api("/api/me/feed").then(function (d) {
@@ -199,7 +259,7 @@ function close() {
 function go() {
  if (!D.getElementById("hb-css")) { var st = el("style"); st.id = "hb-css"; st.textContent = CSS; D.head.appendChild(st); }
  load();
- setTimeout(signal, 1500);                       /* the phone layer redraws Your things after load */
+ signal(); setTimeout(signal, 1500);             /* the phone layer finishes the bar a little after load */
  D.addEventListener("visibilitychange", function () { if (!D.hidden) load(); });
  setInterval(function () { if (!D.hidden) load(); }, 60000);
  if (/#notifications\b/.test(location.hash)) setTimeout(function () { open(null); }, 400);
@@ -207,5 +267,5 @@ function go() {
 var begun = false;
 function boot() { var f = function () { setTimeout(function () { LV.ready(function () { if (begun) return; begun = true; go(); }); }, 0); }; if (D.readyState === "complete") f(); else W.addEventListener("load", f); }
 boot();
-W.ScenapseHub = { open: open, close: close, refresh: load, fresh: function () { return S.fresh; } };
+W.ScenapseHub = { open: open, close: close, menu: menu, refresh: load, fresh: function () { return S.fresh; } };
 })();

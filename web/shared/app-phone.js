@@ -41,11 +41,12 @@
     if(D.querySelector(".ap-wire")||D.getElementById("c3d")||(window.ScenapsePeek&&ScenapsePeek.on))return;
     var rows=[].slice.call(pop.querySelectorAll(".sc-row"));
     /* in key order (ext, phone, watch), even when shared/live-setup.js has already pinned this device's row first */
-    if(rows.length&&rows.every(function(r){return r.getAttribute("data-k")}))rows=["ext","phone","watch"].map(function(k){return pop.querySelector('.sc-row[data-k="'+k+'"]')}).filter(Boolean);
+    if(rows.length&&rows.every(function(r){return r.getAttribute("data-k")}))rows=["ext","phone","watch","earbuds"].map(function(k){return pop.querySelector('.sc-row[data-k="'+k+'"]')}).filter(Boolean);
     var w=D.createElement("div");w.className="ap-wire";
-    var icons=rows.map(function(r){var s=r.querySelector("svg");return '<i class="ap-dev">'+(s?s.outerHTML:"")+'</i>'}).join("");
+    /* the bar's face keeps three icons (APP-35); the fourth gadget, earbuds, shows in the open list only (APP-43) */
+    var icons=rows.slice(0,3).map(function(r){var s=r.querySelector("svg");return '<i class="ap-dev">'+(s?s.outerHTML:"")+'</i>'}).join("");
     var lis=function(){return rows.map(function(r){var s=r.querySelector("svg"),n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
-      return '<li><i class="ap-ic">'+(s?s.outerHTML:"")+'</i><span class="ap-nm"><b>'+(n?n.textContent:"")+'</b><small>'+(m?m.textContent:"")+'</small></span><em>'+(st?st.textContent:"")+'</em></li>'}).join("")},list=lis();
+      return '<li><i class="ap-ic">'+(s?s.outerHTML:"")+'</i><span class="ap-nm"><b>'+(n?n.textContent:"")+'</b><small>'+(m?m.textContent:"")+'</small></span><em'+(st&&st.classList.contains("sc-pair")?' class="ap-pair" role="button" tabindex="0"':"")+'>'+(st?st.textContent:"")+'</em></li>'}).join("")},list=lis();
     w.innerHTML='<button type="button" class="ap-wh" aria-expanded="false" aria-controls="ap-wbody"><span class="ap-lt"></span><b class="ap-wt">Ready to WIRE</b><span class="ap-devs">'+icons+'</span><svg class="ap-cv" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="ap-wb" id="ap-wbody"><div><ul class="ap-wl">'+list+'</ul></div></div>';
     var sc=D.createElement("div");sc.className="ap-wscrim";
     var head=w.querySelector(".ap-wh"),title=w.querySelector(".ap-wt");
@@ -64,14 +65,19 @@
         sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){sy.textContent=t});else sy.textContent="On your laptop, open "+AD+"."})}
       else{var a=D.createElement("a");a.className="ap-wsend";a.textContent="Get the phone app";a.href=SRV+"/get";f.appendChild(a)}
       li.appendChild(f)}
+    function pairKey(e,on){if(!e)return;e.classList.toggle("ap-pair",on);if(on){e.setAttribute("role","button");e.setAttribute("tabindex","0")}else{e.removeAttribute("role");e.removeAttribute("tabindex")}}
+    /* Pair on an optional gadget: the bar's own row answers (shared/appbar.js), and its line is copied here */
+    function pairGo(e){var k=e.target.closest&&e.target.closest(".ap-pair");if(!k)return;if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}
+      e.stopPropagation();var li=k.closest("li"),r=rows[LI.indexOf(li)],st=r&&r.querySelector(".sc-pair");if(!st)return;st.click();var m=r.querySelector("small");txt(li.querySelector(".ap-nm small"),m?m.textContent:"")}
+    if(ul){ul.addEventListener("click",pairGo);ul.addEventListener("keydown",pairGo)}
     function sync(){var b2=src.querySelector("b"),live=src.classList.contains("wwlive");title.textContent=(live||own)&&b2?b2.textContent:"Ready to WIRE";w.classList.toggle("live",live);
       if(!own)return;var all=true;
       var waiting=false;
-      rows.forEach(function(r,i){var un=r.getAttribute("data-ok")==="?",ok=!un&&okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch"][i],need=!un&&k!=="watch"&&!ok,li=LI[i];if(need)all=false;if(un)waiting=true;
+      rows.forEach(function(r,i){var un=r.getAttribute("data-ok")==="?",ok=!un&&okOf(r),k=r.getAttribute("data-k")||["ext","phone","watch","earbuds"][i],need=!un&&k!=="watch"&&k!=="earbuds"&&!ok,li=LI[i];if(need)all=false;if(un)waiting=true;
         /* lit = connected to this account (filled disc); a green dot = it checked in within the last 90 s; ringed amber = missing */
         if(devs[i]){devs[i].classList.toggle("ap-on",ok);devs[i].classList.toggle("ap-live",ok&&r.getAttribute("data-live")==="1");devs[i].classList.toggle("ap-off",!ok&&!need&&!un);devs[i].classList.toggle("ap-need",need)}
         if(!li)return;var n=r.querySelector("b"),m=r.querySelector("small"),st=r.querySelector("em");
-        txt(li.querySelector(".ap-nm b"),n?n.textContent:"");txt(li.querySelector(".ap-nm small"),m?m.textContent:"");txt(li.querySelector("em"),st?st.textContent:"");
+        txt(li.querySelector(".ap-nm b"),n?n.textContent:"");txt(li.querySelector(".ap-nm small"),m?m.textContent:"");txt(li.querySelector("em"),st?st.textContent:"");pairKey(li.querySelector("em"),!!st&&st.classList.contains("sc-pair"));
         li.classList.toggle("ap-need",need);li.classList.toggle("ap-opt",!ok&&!need);/* the gadget this page runs on (shared/live-setup.js marks its row is-here): no fix is offered for the device in hand */var hr=r.classList.contains("is-here");li.classList.toggle("ap-here",hr);fix(li,k,need&&!hr)});
       pin();w.classList.toggle("ap-unset",!all&&!live);w.classList.toggle("ap-wait",waiting&&!live)}
     /* this device first, under its own heading, and the others under "Your other gadgets", as in the panel (Dec 19 2026) */
@@ -154,7 +160,7 @@
   if(!matchMedia("(max-width:640px)").matches) return;
   var D=document;
   function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
-  /* Room: one What's next shelf, Rack title with its count, the CritAIque card, Your Room as a gadgets row */
+  /* Room: one What's next shelf, Rack title with its count, the CritAIque card */
   function room(){
     var nx=D.querySelector(".nx"),big=D.getElementById("wireup");
     if(nx&&big&&!D.querySelector(".ap-shelf")){
@@ -174,19 +180,6 @@
     var ins=D.querySelector("#racksec .insight");
     if(ins){var cap=ins.querySelector(".ap-cap");if(cap&&!cap.querySelector(".ai"))cap.innerHTML='Crit<b class="ai">AI</b>que, from your '+(n3===1?"cassette":n3+" cassettes");
       if(!ins.querySelector(".ap-key"))ins.appendChild(el("span","ap-key",'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'));}
-    var you=D.getElementById("you");
-    if(you&&!you.querySelector(".ap-see")){
-      var h=you.querySelector("h2"),see=el("button","ap-see","See all");see.type="button";
-      var hd=el("div","ap-yhd");you.insertBefore(hd,h);hd.appendChild(h);hd.appendChild(see);
-      var ps=you.querySelector(".pstrip"),sh=el("div","ap-yt",'<i class="ap-hdl"></i><b>Your things</b><small>Signed in</small>');if(ps)ps.insertBefore(sh,ps.firstChild);
-      var sc=el("div","ap-yscrim");you.appendChild(sc);
-      var open=function(v){D.documentElement.classList.toggle("ap-you",v);if(v)you.querySelector(".pstrip").scrollTop=0};
-      see.addEventListener("click",function(){open(true)});sc.addEventListener("click",function(){open(false)});
-      sh.addEventListener("click",function(){open(false)});
-      D.addEventListener("keydown",function(e){if(e.code==="Escape")open(false)});
-      if(/#you\b/.test(location.hash))setTimeout(function(){open(true)},300);
-      window.__apYou=open;
-    }
   }
   /* Rack: the count is the filter. "2 Single · 1 Splice" on the Rack line drives the All / Single / Splice buttons (their row is hidden);
      a tap shows one kind, a second tap shows all. Shown only when the Rack holds both kinds; one kind is a plain count; the sample alone, nothing. */
@@ -216,13 +209,7 @@
     new MutationObserver(function(){clearTimeout(box._t);box._t=setTimeout(draw,30)}).observe(rack,{childList:true});
     new MutationObserver(draw).observe(seg,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});
   }
-  /* three dots: Signed in opens Your things (on the Room as a sheet, elsewhere it goes there) */
-  function who(t){
-    var w=D.querySelector(".sc-who");if(!w){if(t<30)setTimeout(function(){who(t+1)},150);return}
-    if(w.__ap)return;w.__ap=1;w.setAttribute("role","button");w.setAttribute("tabindex","0");w.style.cursor="pointer";
-    w.addEventListener("click",function(){if(window.ScenapseProfile)return;var m=D.querySelector(".sc-more");if(window.__apYou){if(m&&D.documentElement.classList.contains("sc-more-on"))m.click();window.__apYou(true)}else location.href="room.html#you"});
-  }
-  function go(){room();who(0)}
+  function go(){room()}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
 })();
 
@@ -286,7 +273,7 @@
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){setTimeout(go,50)});else setTimeout(go,50);
 })();
 
-/* PASS 6 (voice revised in PASS 9: no serif on phones; your own words in the app sans, AI lines in the display sans), and Your Room is now Your things. Phones only. */
+/* PASS 6 (voice revised in PASS 9: no serif on phones; your own words in the app sans, AI lines in the display sans). Phones only. */
 (function(){
   if(!matchMedia("(max-width:640px)").matches) return;
   var D=document;
@@ -302,8 +289,6 @@
     if(!acc.length)return;var css="";
     for(var j=0;j<acc.length;j+=40)css+=acc.slice(j,j+40).join(",")+"{font-family:'Bricolage Grotesque',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;letter-spacing:-.01em!important}\n";
     out.textContent+=css;if(!out.parentNode)D.body.appendChild(out);}
-  function you(){var y=D.getElementById("you");if(!y)return;var h=y.querySelector("h2");if(!h)return;
-    for(var n=h.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&/Your Room/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace("Your Room","Your things");}
   /* rules written with var() inside the font shorthand cannot be read back, so also sweep what is on screen */
   var busy=0,QSEL="q,blockquote,.b-evq,.cq,.bub q,.in-log q,.h-detail q,.rvx .sc q,.ap-crit blockquote";
   function sweep(){busy=0;var a=D.body.getElementsByTagName("*");for(var i=0;i<a.length;i++)one(a[i])}
@@ -319,9 +304,9 @@
       if(e.matches(QSEL)){if(/Serif|Bricolage/.test(f.split(",")[0])||c.fontStyle==="italic"){e.__apRs=1;e.style.setProperty("font-family","'Instrument Sans',system-ui,sans-serif","important");e.style.setProperty("font-style","normal","important");e.style.setProperty("font-weight","600","important");e.style.setProperty("letter-spacing","0","important")}}
       else if(/^"?(Instrument Serif|Source Serif 4)/.test(f)||(c.fontStyle==="italic"&&/^"?Bricolage/.test(f))){e.__apRs=1;e.style.setProperty("font-family","'Bricolage Grotesque',system-ui,sans-serif","important");e.style.setProperty("font-style","normal","important");if(parseFloat(c.fontWeight)<600)e.style.setProperty("font-weight","600","important");e.style.setProperty("letter-spacing","-.01em","important")}}
   function later(){if(!busy){busy=1;setTimeout(sweep,400)}}
-  function go(){build();you();sweep();new MutationObserver(added).observe(D.body,{childList:true,subtree:true});}
+  function go(){build();sweep();new MutationObserver(added).observe(D.body,{childList:true,subtree:true});}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
-  addEventListener("load",function(){build();you();later()});
+  addEventListener("load",function(){build();later()});
   new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var k=0;k<m[i].addedNodes.length;k++){var n=m[i].addedNodes[k];/* a style added later: only that sheet is read, not every sheet again */if(n.tagName==="STYLE"&&n!==out&&n.sheet)build(n.sheet)}}).observe(D.head,{childList:true});
 })();
 

@@ -1216,3 +1216,8 @@ html.ap.ap .pf-body>.pf-go,html.ap.ap .pf-out{margin-top:24px!important}
 html.ap.ap #pf-hx>.pf-go{margin-top:0!important}
 html.ap.ap .nt-h{margin:24px 0 8px!important}
 html.ap.ap .nt-foot{margin-top:24px!important}
+/* Pair: the state of an optional gadget that is missing is a quiet key (APP-43) */
+.ap-wl li em.ap-pair,:root.lights .ap-wl li em.ap-pair{justify-content:center;min-width:64px;height:40px;padding:0 16px;border-radius:20px;background:rgba(243,227,224,.16);color:#F3E3E0;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+:root.lights .ap-wl li em.ap-pair{background:rgba(122,20,34,.09);color:#2A0A10}
+.ap-wl li em.ap-pair::before{display:none}
+.ap-wl li em.ap-pair:focus-visible{outline:2px solid currentColor;outline-offset:2px}

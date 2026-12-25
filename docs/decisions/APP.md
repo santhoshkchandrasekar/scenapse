@@ -114,6 +114,18 @@ He picked "All headings at the card edge", then: "Should be for all the pages" a
 - Left alone: rows and fields inside one card, the laptop windows, and the account and legal pages (reading pages with their own 16 and 40).
 - Rules sit at the end of `web/shared/app-phone.css`. Test: `tools/qa/window-gap.test.js` (three phone sizes).
 
+### APP-43 · Your things leaves the Room `TAKEN` · 2026-12-24 · Santhosh
+His words: "we need to move 'Your things out of the Room' into either Ready to wire or the avatar or somewhere better", then "What about other things in the 'See all'?". He saw it as a mockup on a phone and a laptop: "Looks good, ship it".
+- The Room has no Your things, on phones and laptops, signed in or not. It ends at the Rack.
+- Gadgets live in Ready to WIRE: the extension, the phone app, the smartwatch and a fourth row, Earbuds. A gadget that pairs through the phone has a quiet "Pair" key, which says "Pairs through the phone app". The phone bar's face keeps its three icons ([APP-35](#app-35--the-three-dots-leave-the-tab-line-the-viewers-avatar-is-the-key-taken--2026-12-22--santhosh)).
+- The avatar is the way in to the rest. It wears a red count of new notifications on its top right corner, with nothing round the avatar. A phone's avatar sheet has two rows, Notifications ("2 new" or "Nothing new") and Profile ("Taste, where, seen before"); a laptop's avatar opens a small menu with the same two.
+- The notification list is one thing and the notification settings another: the list opens from the avatar, the settings stay in Profile as "Notification settings" ([APP-21](#app-21--notifications-one-page-one-switch-per-kind-taken--2026-12-19--santhosh)).
+- Profile opens on Taste, Where you watch and Seen before, ahead of the name. Seen before shows a count and a filled "Bring your films" key, then "See all".
+- Replaces the tiles of [APP-10](#app-10--your-things-and-ready-to-wire-taken--2026-11-28-and-2026-12-06--santhosh) and, in [APP-31](#app-31--notifications-in-your-things-with-a-signal-taken--2026-12-22--santhosh), the row in Your things and the red dot on the Room tab. The list itself is unchanged.
+- Changed on the way: a smartwatch that is not paired read "Not paired"; it has the same Pair key as the earbuds. The phone sheet's row no longer repeats the viewer's name, which Profile shows.
+- Left alone: the Cassette page's own keys. Rejected: the gadget rows inside the avatar sheet (the sheet would hold two lists of devices).
+- `web/shared/hub.js`, `profile.js`, `appbar.js`, `live-setup.js`, `app-phone.js`. Test: `tools/qa/things-move.test.js` (three phones, two laptops, both lights).
+
 ## Room
 
 ### APP-08 · The Room opens on the Rack `TAKEN` · 2026-11-28 · Santhosh
@@ -178,7 +190,7 @@ The Rack's insight line becomes its headline, with "From your N cassettes". The 
 - `OPEN` One-liner board above the Rack (yes on 2026-12-03): one sentence about the viewer's watching across cassettes, never labels, types or scores. Built state unconfirmed.
 
 ### APP-10 · Your things and Ready to WIRE `TAKEN` · 2026-11-28 and 2026-12-06 · Santhosh
-"Your Room" became "Your things" (it holds taste too): four equal tiles, Phone, Watch, Earbuds, Extension, each with a green On dot or Pair. Ready to WIRE (his idea) shows the status of extension, phone app and smartwatch with a cue to start on a named device ([UI-14](UI.md)).
+"Your Room" became "Your things" (it holds taste too): four equal tiles, Phone, Watch, Earbuds, Extension, each with a green On dot or Pair. Ready to WIRE (his idea) shows the status of extension, phone app and smartwatch with a cue to start on a named device ([UI-14](UI.md)). Since 2026-12-24 the tiles are gone from the Room: [APP-43](#app-43--your-things-leaves-the-room-taken--2026-12-24--santhosh).
 
 ### APP-11 · What's next cassettes `TAKEN` · 2026-12-06 · Santhosh
 Suggestions are cassettes with the poster filling the face, only the two hubs, flat. Lead suggestion: Sinners (2025). On desktop the cassette page background is the film poster, dimmed.
@@ -264,6 +276,7 @@ His words: "we need to have a Notification hub in Your things to show these noti
 - It opens a list, New then Earlier: a seat kept for you (answered in place, "Take the seat" or "Not this time"), who took or passed a seat of yours, a Watch that is due, an Introspect that waits, a REelVIEW or a Splice that is ready. The key in its corner opens the Notifications page ([APP-21](APP.md)).
 - It lists what happened whether or not a kind's switch is on: the switches decide what may tap you, the list is read only when opened ([CPT-10](CPT.md)). Fourteen days.
 - Opening it is what marks things seen. An invite left alone stays answerable until the film ends.
+- Since 2026-12-24 the way in is the avatar, which carries the count; the row in Your things and the dot on the Room tab are gone ([APP-43](#app-43--your-things-leaves-the-room-taken--2026-12-24--santhosh)).
 
 ### APP-29 · One route for WIRE up `TAKEN` · 2026-12-22 · Santhosh
 His words: pressing WIRE up on the cassettes under I want to watch "takes to different screens and different routes and behaves differently". "If Im starting a movie from the app or website, it should first detect the extension, and then detect if the movie is loaded in the browser, and then extension carries the tasks with the phone saying 'Follow the instructions on the extension', and everything else remain the same."
