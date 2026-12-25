@@ -97,6 +97,9 @@
       var fi=el.querySelector(".f");fi.style.backgroundImage='url("'+f.p+'")';fi.style.backgroundPosition=f.pos;
       fi.style.filter=b>0?"blur("+b.toFixed(1)+"px) saturate(1.08)":"none";fi.style.transform=b>0?"scale(1.06)":"none";
       D.documentElement.classList.add(PH?"ph-pbg":"ad-pbg");requestAnimationFrame(function(){el.classList.add("on")})};
+    /* phones: a TMDB poster is asked for at 780 wide, so the backdrop is sharp; the stored size is the fallback */
+    var big=PH?f.p.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d{2,3}\//,"$1w780/"):f.p;
+    if(big!==f.p){var sm=f.p;f.p=big;im.onerror=function(){im.onerror=null;f.p=sm;im.src=sm}}
     im.src=f.p}
   function go(){paint();addEventListener("hashchange",paint);addEventListener("resize",function(){var el=D.getElementById("ad-pbg");if(el){el.dataset.p="";paint()}})}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
