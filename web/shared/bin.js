@@ -93,6 +93,35 @@ function key(label) {
  b.setAttribute("aria-label", label); b.title = label; return b;
 }
 
+/* ---------- delete one cassette: asked from the Room's key and from the Cassette page's menu ----------
+   after(kind) runs in place of the page reload when given: kind is "deleted" or "hidden". */
+function cassette(r, after) {
+ var end = function (kind, stale) { return function () { if (after) { var l = L(), go = function () { after(kind); }; if (l && l.refresh && r.live) Promise.resolve(l.refresh()).then(go, go); else go(); } else if (stale) fresh(stale); else location.reload(); }; };
+ /* a sample Watch was never on the server: it is taken out of this browser's store, and nothing is asked of the server */
+ if (!r.live) return ask({
+  title: "Delete this cassette?",
+  text: r.t + (r.date ? ", watched " + r.date : "") + ". A sample Watch, kept on this device only. Its Reel and your Introspect go for good.",
+  no: "Keep it", yes: "Delete", doing: "Deleting", run: function () { W.ScenapseWatches.remove(r.id); if (own(r.id)) throw new Error("kept"); },
+  done: end("deleted")
+ });
+ var del = function () { return L().api("/api/watches/" + r.live.watch, { method: "DELETE" }); }, what = r.t + (r.date ? ", watched " + r.date : "") + ". ";
+ /* a cassette that is on a Splice can leave the Rack alone (nothing erased, the Splice untouched) or go everywhere */
+ if (r.kind === "splice" && r.live.splice) ask({
+  title: "Take this cassette out?",
+  text: what + "Remove from my Rack: it leaves your Rack only, and your Reel stays on the Splice. Delete everywhere: it is erased for good, you come off the Splice, and the others see that you left.",
+  no: "Keep it", yes: "Delete everywhere", doing: "Deleting", run: del,
+  alt: { yes: "Remove from my Rack", doing: "Removing", run: function () { return L().api("/api/watches/" + r.live.watch + "/hide", { json: {} }); },
+   done: end("hidden", function (l) { var x = l.rec(r.id); return !!(x && !x.live.hid); }) },
+  done: end("deleted", function (l) { return !!l.rec(r.id); })
+ });
+ else ask({
+  title: "Delete this cassette?",
+  text: what + "Its Reel, your Introspect and its REelVIEW go for good.",
+  no: "Keep it", yes: "Delete", doing: "Deleting", run: del,
+  done: end("deleted", function (l) { return !!l.rec(r.id); })
+ });
+}
+
 /* ---------- the Room: delete the cassette on the deck ---------- */
 function room(acts) {
  var open = D.getElementById("dkopen"), b = null;
@@ -107,29 +136,7 @@ function room(acts) {
    b.addEventListener("click", function (e) {
     e.preventDefault(); e.stopPropagation();
     var r = cur(); if (!r) return;
-    /* a sample Watch was never on the server: it is taken out of this browser's store, and nothing is asked of the server */
-    if (!r.live) return ask({
-     title: "Delete this cassette?",
-     text: r.t + (r.date ? ", watched " + r.date : "") + ". A sample Watch, kept on this device only. Its Reel and your Introspect go for good.",
-     no: "Keep it", yes: "Delete", doing: "Deleting", run: function () { W.ScenapseWatches.remove(r.id); if (own(r.id)) throw new Error("kept"); },
-     done: function () { location.reload(); }
-    });
-    var del = function () { return L().api("/api/watches/" + r.live.watch, { method: "DELETE" }); }, what = r.t + (r.date ? ", watched " + r.date : "") + ". ";
-    /* a cassette that is on a Splice can leave the Rack alone (nothing erased, the Splice untouched) or go everywhere */
-    if (r.kind === "splice" && r.live.splice) ask({
-     title: "Take this cassette out?",
-     text: what + "Remove from my Rack: it leaves your Rack only, and your Reel stays on the Splice. Delete everywhere: it is erased for good, you come off the Splice, and the others see that you left.",
-     no: "Keep it", yes: "Delete everywhere", doing: "Deleting", run: del,
-     alt: { yes: "Remove from my Rack", doing: "Removing", run: function () { return L().api("/api/watches/" + r.live.watch + "/hide", { json: {} }); },
-      done: function () { fresh(function (l) { var x = l.rec(r.id); return !!(x && !x.live.hid); }); } },
-     done: function () { fresh(function (l) { return !!l.rec(r.id); }); }
-    });
-    else ask({
-     title: "Delete this cassette?",
-     text: what + "Its Reel, your Introspect and its REelVIEW go for good.",
-     no: "Keep it", yes: "Delete", doing: "Deleting", run: del,
-     done: function () { fresh(function (l) { return !!l.rec(r.id); }); }
-    });
+    cassette(r);
    });
   }
   b.hidden = !r;
@@ -192,5 +199,8 @@ function start() {
  var go = function () { if (acts) room(acts); if (l.signed && ctl && D.getElementById("h-open")) house(ctl); };
  if (l.ready) l.ready(go); else go();
 }
+/* the Cassette page's menu: mine(id) is the Viewer's own closed cassette (or null), cassette(id, after) asks and deletes */
+function mine(id) { var r = rec(id); return r && r.live && !r.live.open ? r : own(id) || null; }
+W.ScenapseBin = { mine: mine, cassette: function (id, after) { var r = mine(id); if (r) cassette(r, after); return !!r; } };
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
 })(window);

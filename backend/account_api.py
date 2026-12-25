@@ -61,7 +61,7 @@ import base64
 
 HERE = Path(__file__).resolve().parent
 PAGES = HERE / "pages"
-POLICY_VERSION = "2026-12-22"            # change when privacy.html or terms.html change in substance: everyone is asked again
+POLICY_VERSION = "2026-12-24"            # change when privacy.html or terms.html change in substance: everyone is asked again
 RESET_MS = 30 * 60_000
 VERIFY_MS = 3 * 86400_000
 DAY_MS = 86400_000
