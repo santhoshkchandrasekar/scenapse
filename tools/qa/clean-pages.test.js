@@ -33,7 +33,7 @@ for(const [w,h,phone] of [[390,844,true],[1366,900,false]]){
  c=await ctx(w,h,phone,web);pg=await open(c,'/room.html');
  ok(await shown(pg,'.cp-shelf'),tag+'Room: the Rack is an empty shelf');
  ok(!(await shown(pg,'#rack .spine[data-id="filmx"]')),tag+'Room: the sample cassette is not shown');
- let t=await words(pg,'#racksec, #criticism, #ap-saved, #seenbefore');ok(!SAMPLE.test(t),tag+'Room: no sample words in the Rack, saved answers or Seen before'+(SAMPLE.test(t)?' (saw: '+t.match(SAMPLE)[0]+')':''));
+ let t=await words(pg,'#racksec, #criticism, #ap-saved');ok(!SAMPLE.test(t),tag+'Room: no sample words in the Rack or saved answers'+(SAMPLE.test(t)?' (saw: '+t.match(SAMPLE)[0]+')':''));
  await pg.click('.cp-shelf .cp-see');await pg.waitForTimeout(700);
  ok(await shown(pg,'#rack .spine[data-id="filmx"]'),tag+'Room: See a sample brings the sample cassette');
  ok(!(await shown(pg,'.cp-shelf')),tag+'Room: and the empty shelf steps aside');
@@ -130,7 +130,7 @@ for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
 {const img=sel=>{const e=document.querySelector(sel);return e?getComputedStyle(e).backgroundImage:'missing'};
  let c=await ctx(1366,900,false,web);let pg=await open(c,'/room.html');
  ok(/66, 16, 27/.test(await pg.evaluate(img,'.cp-slot')),'Lights Off: the blank Rack slot wears velvet into ember');
- ok(/66, 16, 27/.test(await pg.evaluate(img,'.pstrip')),'Lights Off: the Your Room card wears velvet into ember');await c.close();
+ await c.close();
  c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-samples','{"splices":1}');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
  pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(4200);
  const f=await pg.evaluate(()=>{const e=document.getElementById('h-screen');if(!e||!e.offsetParent)return null;const cs=getComputedStyle(e);return {i:cs.backgroundImage,c:cs.backgroundColor}});
@@ -138,7 +138,7 @@ for(const [w,h,z] of [[384,832,125],[360,640,125],[320,568,100],[412,892,100]]){
  c=await b.newContext({viewport:{width:1366,height:900}});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-lights','1');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
  pg=await c.newPage();await pg.goto(B+'/room.html');await pg.waitForTimeout(4200);
  const lo=await pg.evaluate(()=>document.documentElement.classList.contains('lights'));
- ok(lo&&!/66, 16, 27/.test(await pg.evaluate(img,'.pstrip'))&&!/66, 16, 27/.test(await pg.evaluate(img,'.cp-slot')),'Lights On: cards stay plain');await c.close();
+ ok(lo&&!/66, 16, 27/.test(await pg.evaluate(img,'.cp-slot')),'Lights On: cards stay plain');await c.close();
  // phones: the Splice tab row runs to the screen's own edge (it stopped 32 px short and cut the second tab square)
  c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true});await c.addInitScript(t=>{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-samples','{"splices":1}');localStorage.setItem('scenapse-seen',JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,reelview:1,wind:1}))},web);
  pg=await c.newPage();await pg.goto(B+'/house.html');await pg.waitForTimeout(3600);

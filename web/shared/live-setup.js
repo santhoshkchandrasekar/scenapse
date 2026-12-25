@@ -11,8 +11,8 @@
 "use strict";
 var D = W.document, L = W.ScenapseLive;
 if (!L || !L.ready || !L.api) return;
-var KEYS = ["ext", "phone", "watch"];
-var TXT = { ext: ["On the laptop you watch on", "Not added yet", "Connected", "Not connected"], phone: ["Signed in to this account", "Not signed in yet", "Connected", "Not connected"], watch: ["Adds pulse", "Optional, adds pulse", "Paired", "Not paired"] };
+var KEYS = ["ext", "phone", "watch", "earbuds"], OPT = { watch: 1, earbuds: 1 };   /* optional gadgets: missing is never a warning (APP-43) */
+var TXT = { ext: ["On the laptop you watch on", "Not added yet", "Connected", "Not connected"], phone: ["Signed in to this account", "Not signed in yet", "Connected", "Not connected"], watch: ["Adds pulse", "Optional, adds pulse", "Paired", "Pair"], earbuds: ["Paired through the phone", "Optional", "Paired", "Pair"] };
 var NEED = false;
 /* the gadget this page runs on (Santhosh, Dec 19 2026, "Pinned"): its row moves to the top under its own heading
    (This phone, This browser) and the others follow under "Your other gadgets". The phone apps say who they are
@@ -23,7 +23,7 @@ var EXT = "", ME = "", HERE = "", HEAD = { phone: "This phone", ext: "This brows
 function vn(v) { return v ? String(v.viewer_name || v.watcher_name || "").toLowerCase() : ""; }
 function rowsOf(pop) {
  var r = pop.querySelectorAll(".sc-row"), out = [], i, x;
- for (i = 0; i < r.length && i < 3; i++) if (!r[i].getAttribute("data-k")) r[i].setAttribute("data-k", KEYS[i]);
+ for (i = 0; i < r.length && i < KEYS.length; i++) if (!r[i].getAttribute("data-k")) r[i].setAttribute("data-k", KEYS[i]);
  for (i = 0; i < KEYS.length; i++) { x = pop.querySelector('.sc-row[data-k="' + KEYS[i] + '"]'); if (x) out.push(x); }
  return out;
 }
@@ -63,18 +63,23 @@ if (L.signed && !D.getElementById("ls-css")) {
   ":root.lights .sc-pop .sc-wsec2{border-top-color:#EBD9D3}";
  (D.head || D.documentElement).appendChild(css);
 }
+/* an optional gadget that is missing: its state is a Pair key (the bar answers the press, shared/appbar.js) */
+function pairKey(e, on) {
+ e.classList.toggle("sc-pair", on);
+ if (on) { e.setAttribute("role", "button"); e.setAttribute("tabindex", "0"); } else { e.removeAttribute("role"); e.removeAttribute("tabindex"); }
+}
 function draw(devs) {
  var pop = D.getElementById("sc-pop"); if (!pop) return;
  var rows = rowsOf(pop), on = {}, i;
- for (i = 0; i < rows.length && i < 3; i++) {
+ for (i = 0; i < rows.length; i++) {
   var k = rows[i].getAttribute("data-k"), d = devs && devs[k], ok = !!d && d.state === "ready", t = TXT[k], s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
   on[k] = ok;
   rows[i].setAttribute("data-ok", ok ? "1" : "0");
   /* checked in with the server in the last 90 s (the server's "online"): the phone strip adds a small green dot */
   if (ok && d.online) rows[i].setAttribute("data-live", "1"); else rows[i].removeAttribute("data-live");
-  rows[i].classList.toggle("lo-need", !ok && k !== "watch");
+  rows[i].classList.toggle("lo-need", !ok && !OPT[k]);
   if (s) s.textContent = ok && d.label ? d.label : t[ok ? 0 : 1];
-  if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ok || k !== "watch" ? "" : ".6"; }
+  if (e) { e.textContent = t[ok ? 2 : 3]; e.style.opacity = ""; pairKey(e, !ok && !!OPT[k]); }
  }
  mark(pop);
  var head, line;
@@ -127,11 +132,11 @@ function start() {
 function wait() {
  var pop = D.getElementById("sc-pop"); if (!pop) return;
  var rows = rowsOf(pop), i;
- for (i = 0; i < rows.length && i < 3; i++) {
+ for (i = 0; i < rows.length; i++) {
   var k = rows[i].getAttribute("data-k"), s = rows[i].querySelector("small"), e = rows[i].querySelector("em");
   rows[i].setAttribute("data-ok", "?"); rows[i].removeAttribute("data-live");
   rows[i].classList.remove("lo-need");
-  if (s) s.textContent = TXT[k][0]; if (e) { e.textContent = "Checking"; e.style.opacity = ".6"; }
+  if (s) s.textContent = TXT[k][0]; if (e) { e.textContent = "Checking"; e.style.opacity = ".6"; pairKey(e, false); }
  }
  mark(pop);
  var h = pop.querySelector("h3"), p = pop.querySelector("p"), b = D.querySelector(".sc-rdy b"), btn = D.querySelector(".sc-rdy");

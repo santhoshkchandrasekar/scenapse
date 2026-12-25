@@ -40,7 +40,8 @@ var WM='<span class="rwm" aria-hidden="true"><span class="rw-ink">sc</span><span
 var I={
  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9.5 6.8h.01"/></svg>',
  app:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
- watch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.7-4h4.6l.7 4M9 17.5l.7 4h4.6l.7-4M12 10v2.2l1.5 1"/></svg>'};
+ watch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.7-4h4.6l.7 4M9 17.5l.7 4h4.6l.7-4M12 10v2.2l1.5 1"/></svg>',
+ buds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4a3.5 3.5 0 0 0 0 7h1.5v8.5"/><path d="M16 4a3.5 3.5 0 0 1 0 7h-1.5v8.5"/></svg>'};
 var PROJ='<svg viewBox="0 0 60 30" aria-hidden="true"><defs><linearGradient id="sc-beamg" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="#F3E3E0" stop-opacity=".95"/><stop offset=".5" stop-color="#F3E3E0" stop-opacity=".38"/><stop offset=".92" stop-color="#F3E3E0" stop-opacity="0"/></linearGradient></defs><path class="beam" d="M27 17.5L0 7v21z" fill="url(#sc-beamg)"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="reel"><circle cx="37" cy="7" r="5"/><path d="M37 2v10M32 7h10" stroke-width="1.1"/></g><g class="reel"><circle cx="49.5" cy="7" r="5"/><path d="M49.5 2v10M44.5 7h10" stroke-width="1.1"/></g><rect x="32" y="13.5" width="22" height="11" rx="2.2"/><path d="M32 16.5l-5-2.2v8.6l5-2.2"/><path d="M37 24.5v3M49 24.5v3"/></g></svg>';
 
 /* tabs: each is its icon; the open one is its word (same slot on every page, so the bar never shifts) */
@@ -60,9 +61,11 @@ host.innerHTML=
  '<div class="sc-end">'+
    '<span class="sc-rdw"><button class="sc-rdy" type="button" aria-label="Ready to WIRE" aria-expanded="false" aria-controls="sc-pop">'+REELS+'<b>Ready to WIRE</b></button>'+
    '<div class="sc-pop" id="sc-pop" hidden><h3>Ready to WIRE</h3><p>Start any film on your <b>Windows laptop</b> and put your phone in your pocket.</p>'+
-     '<div class="sc-row">'+I.ext+'<span><b>Browser extension</b><small>Chrome on your Windows laptop</small></span><em>Connected</em></div>'+
-     '<div class="sc-row">'+I.app+'<span><b>Phone app</b><small>iPhone, signed in</small></span><em>Connected</em></div>'+
-     '<div class="sc-row">'+I.watch+'<span><b>Smartwatch</b><small>Optional, adds pulse</small></span><em>Paired</em></div>'+
+     '<div class="sc-row" data-k="ext">'+I.ext+'<span><b>Browser extension</b><small>Chrome on your Windows laptop</small></span><em>Connected</em></div>'+
+     '<div class="sc-row" data-k="phone">'+I.app+'<span><b>Phone app</b><small>iPhone, signed in</small></span><em>Connected</em></div>'+
+     '<div class="sc-row" data-k="watch">'+I.watch+'<span><b>Smartwatch</b><small>Optional, adds pulse</small></span><em>Paired</em></div>'+
+     /* the fourth gadget (APP-43): earbuds are optional, and an optional gadget that is missing carries a Pair key */
+     '<div class="sc-row" data-k="earbuds">'+I.buds+'<span><b>Earbuds</b><small>Optional</small></span><em class="sc-pair" role="button" tabindex="0">Pair</em></div>'+
    '</div></span>'+
    /* phones: the projector itself is the house lights control in the sheet, the same drawing and beam as the desktop bar */
    '<div class="sc-lseg"><span class="sc-lk">House lights<b class="sc-lst" aria-hidden="true">'+(isOn()?"On":"Off")+'</b></span><button class="sc-lights sc-lproj" type="button" role="switch" aria-checked="'+(isOn()?"true":"false")+'" aria-label="House lights">'+PROJ.replace(/sc-beamg/g,"sc-beamg2")+'</button></div>'+
@@ -92,6 +95,10 @@ addEventListener("pagehide",function(){setMore(false)});
 document.addEventListener("click",function(e){if(host.classList.contains("more")&&e.target.closest&&e.target.closest(".sc-rdy,.sc-tabs a"))setMore(false)},true);
 
 var rdy=host.querySelector(".sc-rdy"),pop=host.querySelector(".sc-pop"),rdw=host.querySelector(".sc-rdw"),ht;
+/* Pair on an optional gadget: watches and earbuds pair inside the phone app, so the row says so in place */
+function pairSay(e){var k=e.target.closest&&e.target.closest(".sc-pair");if(!k)return;if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}
+  e.stopPropagation();var r=k.closest(".sc-row"),sm=r&&r.querySelector("small");if(sm)sm.textContent="Pairs through the phone app"}
+if(pop){pop.addEventListener("click",pairSay);pop.addEventListener("keydown",pairSay)}
 function show(v){pop.hidden=!v;rdy.setAttribute("aria-expanded",v?"true":"false")}
 /* hover previews it; a click pins it open (a second click, Escape or a click outside closes it) */
 var pinned=false;

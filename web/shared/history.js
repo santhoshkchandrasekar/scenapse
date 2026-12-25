@@ -4,12 +4,12 @@
    (backend/history_api.py): title, year, a date, how often, their own rating and their own review.
    Signed out (the preview and a Sneak Peek) nothing is sent anywhere: the lines stay in this page and go with it.
 
-   The Room gets a shelf, "Seen before": blank spines under the Rack, newest first. A review a viewer wrote elsewhere is
-   the Spoken of that film, so its spine carries the Spoken mark. The whole list, the search and the sources open in a
-   sheet. A signed-in viewer who has brought nothing yet sees the sample shelf, marked Sample, until theirs fills it.
+   Profile holds the way in (shared/profile.js, "Seen before": how many films, Bring your films, See all). A review a
+   viewer wrote elsewhere is the Spoken of that film. The whole list, the search and the sources open in a sheet.
+   Until Dec 24 2026 the Room's Your things carried a Seen before row; it left with that section (APP-43).
 
    ScenapseHistory = { signed(), read(source, files, opt), save(source, items, step), forget(source), list(opt),
-                       say(source, stats, saved), open(opt), shelf(), NAMES }
+                       say(source, stats, saved), open(opt), NAMES }
    Server: GET / POST / DELETE /api/me/history. */
 (function (W) {
 "use strict";
@@ -456,14 +456,6 @@ var IC = {
 var FILM = 'var(--sc-film,"Big Shoulders Display","Instrument Sans",system-ui,sans-serif)', TXT = 'var(--sc-text,"Instrument Sans",system-ui,sans-serif)', HEAD = 'var(--sc-head,"Bagnard Sans","Instrument Sans",system-ui,sans-serif)';
 var CSS = [
  /* Seen before: one row of Your Room, its films open on a press */
- ".hx-row[hidden],.hx-films[hidden]{display:none!important}",
- ".hx-row .hx-rc{align-items:center}",
- ".hx-row .pl{align-self:start;line-height:44px}",
- ".hx-row .hx-films{grid-column:-2/-1}",
- ".hx-tog svg.hx-tc{width:14px;height:14px;transition:transform .2s}",
- ".hx-tog[aria-expanded=\"true\"] svg.hx-tc{transform:rotate(180deg)}",
- ".hx-fc .hx-ft{max-width:22ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
- "@media (prefers-reduced-motion:reduce){.hx-tog svg.hx-tc{transition:none}}",
  /* the sheet: a drawer on a desk, a bottom sheet in the hand */
  ".hx{position:fixed;inset:0;z-index:900;--hx-bg:var(--lo-float,#321112);--hx-fg:#F3E3E0;--hx-mu:rgba(243,227,224,.72);--hx-ln:rgba(243,227,224,.14);--hx-cd:rgba(243,227,224,.05);--hx-in:#0B0506;--hx-ir:rgba(243,227,224,.26);--hx-b:#F3E3E0;--hx-bf:#7A1422;--hx-sp:#F3E3E0;--hx-bad:#FF9C8A;font:400 15px/1.45 " + TXT + ";color:var(--hx-fg)}",
  ":root.lights .hx{--hx-bg:#FFFFFF;--hx-fg:#2A0A10;--hx-mu:#6E4A43;--hx-ln:rgba(42,10,16,.14);--hx-cd:#FFF9F5;--hx-in:#FFFFFF;--hx-ir:rgba(42,10,16,.24);--hx-b:#7A1422;--hx-bf:#FFFFFF;--hx-sp:#2A0A10;--hx-bad:#A3210F}",
@@ -726,60 +718,9 @@ function shut() {
  if (back && back.focus && D.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
 }
 
-/* ---------- the shelf in the Room ---------- */
-var sec = null;
-/* "27 films", or "27 films and series" when a source brought series too */
-function things(d) { var ser = (d.sources || []).some(function (s) { return s.series > 0; }); return num(d.all) + (ser ? " films and series" : d.all === 1 ? " film" : " films"); }
-var CHEV = '<svg class="hx-tc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
-function drawShelf(d) {
- if (!sec) return;
- var own = !d.sample, n = d.all, srcs = (d.sources || []).map(function (s) { return s.source; });
- var chips = sec.querySelector(".hx-rc"), films = sec.querySelector(".hx-films"), open_ = !films.hidden;
- var note = own ? "The films you saw before Scenapse, from " + names(srcs) + (d.local ? ". Kept in this page only." : ". What you wrote about them is their Spoken.")
-  : signed() ? "Sample films, so you can see how this reads. Bring your own from Letterboxd, IMDb or Netflix and they take this place."
-  : "The films you saw before Scenapse sit here, with what you said about them. Bring them from Letterboxd, IMDb or Netflix.";
- chips.innerHTML = '<button class="sc-chip chp hx-tog" type="button" aria-expanded="' + (open_ ? "true" : "false") + '" aria-controls="hx-films">' + IC.seen + '<span>' + esc(own ? things(d) : num(d.films.length) + " films") + '</span>' + CHEV + '</button>'
-  + (!own && signed() ? '<span class="sc-tag sc-smp hx-smp">Sample</span>' : "")
-  + '<button class="sc-chip chp add hx-add" type="button">+ ' + (own ? "Add a file" : "Bring your films") + '</button>'
-  + '<button type="button" class="sc-i" data-i-title="Seen before" aria-label="About Seen before" data-i="' + esc(note) + '"></button>';
- films.innerHTML = d.films.slice(0, 8).map(function (f, i) {
-  return '<button class="sc-chip chp hx-fc" type="button" data-i="' + i + '" aria-pressed="' + (f.review ? "true" : "false") + '"><span class="hx-ft">' + esc(f.title) + '</span>' + (f.year ? '<span class="st">' + esc(f.year) + '</span>' : "") + (f.review ? '<span class="dv">Spoken</span>' : "") + '</button>';
- }).join("") + (own && n > 8 ? '<button class="sc-chip chp add hx-more" type="button">All ' + num(n) + '</button>' : "");
- sec._films = d.films;
- sec._own = own;
- sec.hidden = false;
-}
-
-function refreshShelf() { if (!sec) return; list({ limit: 8 }).then(drawShelf, function () { if (!sec._films) sec.hidden = true; }); }
-function shelf() {
- if (sec || !D.body) return;
- var strip = D.querySelector("#you .pstrip");
- if (!strip) return;
- css();
- sec = D.createElement("div"); sec.className = "prow hx-row"; sec.id = "seenbefore"; sec.hidden = true;
- sec.innerHTML = '<span class="pl">Seen before</span><div class="chips hx-rc"></div><div class="chips hx-films" id="hx-films" hidden></div>';
- var rows = strip.querySelectorAll(".prow"), last = rows[rows.length - 1];
- if (last) strip.insertBefore(sec, last.nextSibling); else strip.appendChild(sec);
- sec.addEventListener("click", function (e) {
-  if (e.target.closest(".sc-i")) return;
-  var t = e.target.closest(".hx-tog"), f = e.target.closest(".hx-fc");
-  if (t) { var films = sec.querySelector(".hx-films"), on = films.hidden; films.hidden = !on; t.setAttribute("aria-expanded", on ? "true" : "false"); }
-  else if (f) { var m = (sec._films || [])[+f.getAttribute("data-i")]; open({ film: m ? { title: m.title, year: m.year } : null }); }
-  else if (e.target.closest(".hx-add")) open({ sources: true });
-  else if (e.target.closest(".hx-more")) open({});
- });
- listeners.push(refreshShelf);
- refreshShelf();
-}
-
 /* Escape closes the sheet wherever the focus went (a removed key leaves it on the page) */
 D.addEventListener("keydown", function (e) { if (e.key === "Escape" && !e.defaultPrevented && root && !root.hidden && root.classList.contains("in")) { e.preventDefault(); shut(); } });
-W.ScenapseHistory = { NAMES: NAMES, signed: signed, read: read, save: save, forget: forget, list: list, say: say, sayKept: sayKept, open: open, close: shut, shelf: shelf,
+W.ScenapseHistory = { NAMES: NAMES, signed: signed, read: read, save: save, forget: forget, list: list, say: say, sayKept: sayKept, open: open, close: shut,
  onChange: function (f) { listeners.push(f); } };
 
-/* the Room draws its shelf once the page is there (and once the live data has said who is signed in) */
-if (/(^|\/)room(\.html)?$/.test(location.pathname) || D.getElementById("racksec")) {
- var start = function () { var L = W.ScenapseLive; if (L && L.signed && L.ready) L.ready(shelf); else shelf(); };
- if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
-}
 })(window);

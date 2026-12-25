@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 188">
+<meta name="scenapse-build" content="V3 seq 189">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -1072,8 +1072,7 @@ body.sc-app.sc-app{background:var(--a-ground)}
   .dk-acts .sc-btn{height:48px;flex:1}.dk-acts .sc-btn.sm{height:48px;flex:none;padding:0 20px}
 }
 
-/* ---- Your Room: a profile strip ---- */
-.yousec{margin-top:clamp(40px,5vw,64px);margin-bottom:24px}
+/* ---- chips (the Seen before sheet and the Watch window use them; Your Room left the page, APP-43) ---- */
 html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
 .pstrip{padding:8px 24px 16px;border-radius:26px;background:var(--a-card,var(--a-surface))}
 .prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 18px;align-items:center;padding:12px 0}
@@ -1373,16 +1372,6 @@ html:not(.ad) .sc-hi{display:none!important}.sc-h .sc-hi{margin:0 6px 0 8px}
     <section class="rsec critsec" id="criticism">
       <h2 class="sc-h crh"><span class="crg" data-ic="ask"></span><span class="cw">Crit<b class="ai">AI</b>sism</span></h2>
       <div class="crow" id="crow"></div>
-    </section>
-
-    <section class="rsec yousec" id="you">
-      <h2 class="sc-h" data-ic="room">Your Room</h2>
-      <div class="pstrip sc-card">
-        <div class="prow"><span class="pl">Gadgets</span><div class="chips" id="c-gad"></div></div>
-        <div class="prow"><span class="pl">Taste</span><div class="chips" id="c-taste"></div></div>
-        <div class="prow"><span class="pl">Where</span><div class="chips" id="c-where"></div></div>
-        <p class="pline"><span>Rock On!!: still through 10 of its 24 scenes, busy from the contest on.</span><button class="sc-i" data-i-title="How you watch" data-i="What your body did, never who you are. From one recorded Watch, so read it lightly."></button></p>
-      </div>
     </section>
 
   </div>
@@ -2049,38 +2038,6 @@ if(wideMQ.matches&&FILMS.length)pick(0,true);else fold();
  addEventListener("scroll",hide,{passive:true});
 })();
 
-/* ---------- Your Room: a profile strip ---------- */
-const SV={
- phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
- watch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.7-4h4.6l.7 4M9 17.5l.7 4h4.6l.7-4M12 10v2.2l1.5 1"/></svg>',
- ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19M10 8.6l-1.8 1.7L10 12M14 8.6l1.8 1.7L14 12"/></svg>',
- buds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4a3.5 3.5 0 0 0 0 7h1.5v8.5"/><path d="M16 4a3.5 3.5 0 0 1 0 7h-1.5v8.5"/></svg>'};
-const gad=$("#c-gad");
-[["Phone","phone",true],["Smartwatch","watch",true],["Earbuds","buds",false],["Extension","ext",true,"Your laptop"]].forEach(([n,ic,on,dev])=>{
-  const b=document.createElement("button");b.type="button";b.className="sc-chip chp";b.setAttribute("aria-pressed",on);
-  const paint=()=>{const p=b.getAttribute("aria-pressed")==="true";b.innerHTML=`${SV[ic]}<span>${n}</span>${dev?`<span class="dv">${dev}</span>`:""}${p?"":'<span class="st">'+(dev?"Add":"Pair")+'</span>'}<span class="dot" aria-hidden="true"></span>`;b.setAttribute("aria-label",`${n}${dev?" on "+dev:""}, ${p?"on":"off. Turn on"}`)};
-  paint();
-  b.onclick=()=>{
-    if(b.classList.contains("pairing"))return;
-    if(b.getAttribute("aria-pressed")==="true"){b.setAttribute("aria-pressed","false");paint();return}
-    b.classList.add("pairing");b.innerHTML=`${SV[ic]}<span>${n}</span>${dev?`<span class="dv">${dev}</span>`:""}<span class="st">${dev?"Adding":"Pairing"}</span>${window.ScenapseLoader?ScenapseLoader.html(30):'<span class="dot" aria-hidden="true"></span>'}`;
-    setTimeout(()=>{b.classList.remove("pairing");b.setAttribute("aria-pressed","true");paint()},RM.matches?200:1100)};
-  gad.appendChild(b)});
-function tagRow(host,items,addLabel,toggle){
-  const add=document.createElement("button");add.type="button";add.className="sc-chip chp add";add.textContent="+ "+addLabel;
-  const mk=(t,on)=>{
-    if(toggle){const b=document.createElement("button");b.type="button";b.className="sc-chip chp"+(on?" on":"");b.setAttribute("aria-pressed",on);b.textContent=t;b.onclick=()=>{const v=!b.classList.contains("on");b.classList.toggle("on",v);b.setAttribute("aria-pressed",v)};return b}
-    const s=document.createElement("span");s.className="sc-chip chp tg";s.innerHTML=`<span>${esc(t)}</span><button type="button" aria-label="Remove ${esc(t)}">&times;</button>`;
-    s.querySelector("button").onclick=()=>{const nx=s.nextElementSibling;s.remove();const g=nx&&nx.querySelector?nx.querySelector("button")||nx:add;g.focus()};return s};
-  items.forEach(([t,on])=>host.appendChild(mk(t,on)));host.appendChild(add);
-  add.onclick=()=>{
-    const inp=document.createElement("input");inp.className="chp-in";inp.type="text";inp.maxLength=32;inp.placeholder=addLabel;inp.setAttribute("aria-label",addLabel);
-    host.replaceChild(inp,add);inp.focus();let done=false;
-    const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();host.replaceChild(add,inp);if(ok&&v)host.insertBefore(mk(v,true),add);add.focus()};
-    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){fin(false)}};
-    inp.onblur=()=>fin(true)}}
-tagRow($("#c-taste"),[["Musical drama"],["Abhishek Kapoor"],["Farhan Akhtar"],["Arjun Rampal"],["Purab Kohli"],["Luke Kenny"],["Prachi Desai"]],"Add");
-tagRow($("#c-where"),[["Netflix",true],["Theatre",false]],"Add",true);
 if(window.ScenapseKit&&ScenapseKit.info&&ScenapseKit.info.prep)try{ScenapseKit.info.prep()}catch(e){}
 
 

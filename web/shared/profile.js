@@ -114,7 +114,8 @@ css.textContent = [
  /* the way in: the bar's initial, and the name row of the three-dot sheet */
  ".sc-me.pf-key{cursor:pointer}",
  ".sc-who.pf-key{cursor:pointer}",
- ".pf-chev{display:none}",
+ ".pf-chev,.pf-wl{display:none}",
+ "@media (max-width:860px){.sc-who.pf-key .sc-wl{display:none}.sc-who.pf-key .pf-wl{display:block;margin-right:auto;font:600 15px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif)}.pf-wl b{display:block;margin-top:4px;font:500 13px/1.2 var(--body,\"Instrument Sans\",system-ui,sans-serif);color:#FFB08E}:root.lights .pf-wl b{color:#B5481F}}",
  "@media (max-width:860px){.sc-who.pf-key .pf-chev{display:inline-grid;place-items:center;order:3;opacity:.6;margin-left:-4px}.sc-who.pf-key .sc-wl{margin-right:auto}}",
  ".pf-webm{display:none}",
  "@media (max-width:860px){.sc-bar .sc-end .pf-webm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:4px 0 0;padding:8px 22px;border:0;border-radius:99px;background:#F3E3E0;color:#2A0A10;box-shadow:none;font:700 16px/1.15 var(--body,\"Instrument Sans\",system-ui,sans-serif);text-align:center;cursor:pointer}.sc-bar .sc-end .pf-webm svg{flex:none;margin:0}.sc-bar .sc-end .pf-webm:active{transform:scale(.98)}:root.lights .sc-bar .sc-end .pf-webm{background:#C8283E;color:#FFF4F1}}",
@@ -136,6 +137,16 @@ function build() {
    '<div class="pf-row"><label class="pf-btn q" for="pf-file">' + IC.cam + '<span id="pf-phl">Add a photo</span></label><input type="file" id="pf-file" accept="image/*" hidden>' +
    '<button class="pf-btn q" type="button" id="pf-rm" hidden>Remove photo</button></div>' +
    '<p class="pf-say" id="pf-phs" role="status" aria-live="polite"></p>' +
+
+   /* what used to sit in the Room's Your things comes first (APP-43): taste, where you watch, the films seen before */
+   '<p class="pf-h" role="heading" aria-level="3">Taste</p>' +
+   '<div class="pf-card"><div class="pf-chips" id="pf-taste"></div><p class="pf-sub">More genres</p><div class="pf-chips" id="pf-more"></div></div>' +
+   '<p class="pf-h" role="heading" aria-level="3">Where you watch</p>' +
+   '<div class="pf-card"><div class="pf-chips" id="pf-where"></div></div>' +
+   '<div id="pf-hx" hidden><p class="pf-h" role="heading" aria-level="3">Seen before</p>' +
+   '<div class="pf-card"><div class="pf-line"><span id="pf-hn">None yet</span></div>' +
+   '<div class="pf-row"><button class="pf-btn" type="button" id="pf-hist">Bring your films</button><button class="pf-btn q" type="button" id="pf-hall" hidden>See all</button></div></div></div>' +
+   '<button class="pf-go" type="button" id="pf-ntg" style="margin-top:28px"><span>Notification settings</span>' + IC.go + '</button>' +
 
    '<p class="pf-h" role="heading" aria-level="3">Name and ViewerName</p>' +
    '<form class="pf-card" id="pf-nf" novalidate>' +
@@ -162,15 +173,6 @@ function build() {
    '<ul class="pf-card pf-ins" id="pf-ins"></ul>' +
    '<p class="pf-say" id="pf-is" role="status" aria-live="polite"></p>' +
 
-   '<p class="pf-h" role="heading" aria-level="3">Taste</p>' +
-   '<div class="pf-card"><div class="pf-chips" id="pf-taste"></div><p class="pf-sub">More genres</p><div class="pf-chips" id="pf-more"></div></div>' +
-   '<p class="pf-h" role="heading" aria-level="3">Where you watch</p>' +
-   '<div class="pf-card"><div class="pf-chips" id="pf-where"></div></div>' +
-   '<div id="pf-hx" hidden><p class="pf-h" role="heading" aria-level="3">Seen before</p>' +
-   '<button class="pf-go" type="button" id="pf-hist" style="margin-top:0"><span id="pf-hn">The films you brought with you</span>' + IC.go + '</button></div>' +
-
-   '<button class="pf-go" type="button" id="pf-ntg" style="margin-top:28px"><span>Notifications</span>' + IC.go + '</button>' +
-
    '<p class="pf-h" role="heading" aria-level="3">Account</p>' +
    '<nav class="pf-card pf-links" aria-label="Account" id="pf-acc"></nav>' +
    (APP ? '<button class="pf-go" type="button" id="pf-web"><span>Open Scenapse on the web</span>' + IC.go + '</button><div class="pf-card" id="pf-webx" hidden style="margin-top:12px"></div>' : "") +
@@ -182,16 +184,21 @@ function build() {
  root.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) close(); });
  /* Seen before: the films brought from Letterboxd, IMDb or Netflix (shared/history.js, on the pages that load it) */
  (function () {
-  var HX = W.ScenapseHistory, box = root.querySelector("#pf-hx"), lab = root.querySelector("#pf-hn");
+  var HX = W.ScenapseHistory, box = root.querySelector("#pf-hx"), lab = root.querySelector("#pf-hn"), add = root.querySelector("#pf-hist"), all = root.querySelector("#pf-hall");
   if (!HX || !box) return;
   box.hidden = false;
+  /* how many films, one key to bring more, and the whole list once there is one (the Room's shelf held these until APP-43) */
   function count() {
    HX.list({ limit: 1, sample: false }).then(function (d) {
-    lab.textContent = d && d.all ? Number(d.all).toLocaleString("en-US") + (d.all === 1 ? " film" : " films") + " you brought with you" : "Bring the films you have already seen";
+    var n = (d && d.all) || 0, t = Number(n).toLocaleString("en-US");
+    lab.textContent = n ? t + (n === 1 ? " film" : " films") : "None yet";
+    add.textContent = n ? "Add a file" : "Bring your films";
+    all.hidden = !n; all.textContent = n === 1 ? "See it" : "See all " + t;
    }, function () {});
   }
   count(); if (HX.onChange) HX.onChange(count);
-  root.querySelector("#pf-hist").addEventListener("click", function () { close(); HX.open({ sources: true }); });
+  add.addEventListener("click", function () { close(); HX.open({ sources: true }); });
+  all.addEventListener("click", function () { close(); HX.open({}); });
  })();
  root.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { e.preventDefault(); close(); return; }
@@ -445,7 +452,6 @@ function crop(file) {
 function open() {
  build(); back = D.activeElement;
  var more = D.querySelector(".sc-more"); if (R.classList.contains("sc-more-on") && more) more.click();
- if (W.__apYou && R.classList.contains("ap-you")) W.__apYou(false);
  say("pf-phs", ""); say("pf-ns", ""); say("pf-es", ""); say("pf-is", "");
  if (W.scVersion) W.scVersion.ready(W.scVersion.fill);      /* the version line at the foot (shared/version.js) */
  fill(); root.hidden = false; void root.offsetWidth; root.classList.add("in");
@@ -467,8 +473,16 @@ function keys() {
  if (c) { c.classList.add("pf-key"); c.setAttribute("role", "button"); c.setAttribute("tabindex", "0"); c.setAttribute("aria-label", "Your profile"); }
  var l = who.querySelector(".sc-wl");
  if (l && !who.querySelector(".pf-chev")) { var ch = D.createElement("span"); ch.className = "pf-chev"; ch.setAttribute("aria-hidden", "true"); ch.innerHTML = IC.go; who.appendChild(ch); }
- who.addEventListener("click", function (e) { e.preventDefault(); e.stopImmediatePropagation(); open(); });
- who.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+ /* in the sheet (phones) the row says what it opens, now that Taste, Where you watch and Seen before live here (APP-43) */
+ if (l && !who.querySelector(".pf-wl")) { var wl = D.createElement("span"); wl.className = "pf-wl"; wl.innerHTML = "Profile<b>Taste, where, seen before</b>"; who.insertBefore(wl, l); }
+ /* a laptop: the avatar drops a two-row menu, Notifications and Profile (shared/hub.js, on the pages that load it).
+    The sheet's row, and any page without that menu, opens Profile itself */
+ function go() {
+  var H = W.ScenapseHub, more = D.querySelector(".sc-more"), sheet = !!more && W.getComputedStyle(more).display !== "none";
+  if (!sheet && H && H.menu) H.menu(c || who); else open();
+ }
+ who.addEventListener("click", function (e) { e.preventDefault(); e.stopImmediatePropagation(); go(); });
+ who.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 }
 /* apps: "Open Scenapse on the web" also sits in the three-dot sheet, above its links */
 function webRow() {

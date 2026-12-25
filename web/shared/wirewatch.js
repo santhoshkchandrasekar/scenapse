@@ -229,13 +229,14 @@ var el = null, S = null, raf = 0, lastFocus = null, N = {}, anim = null, fromEl 
 function isPh() { return PH.matches; }
 function $(q) { return el.querySelector(q); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-function profile() { /* the gadgets on Your Room: phone, watch, earbuds */
- var p = { watch: true, buds: false };
- [].forEach.call(D.querySelectorAll("#c-gad .chp"), function (b) {
-  var on = b.getAttribute("aria-pressed") === "true", t = b.textContent;
-  if (/watch/i.test(t)) p.watch = on; if (/buds/i.test(t)) p.buds = on;
- });
- return p;
+function profile() { /* the optional gadgets, as Ready to WIRE has them (the bar's panel; Your Room left the Room, APP-43) */
+ function on(k, def) {
+  var r = D.querySelector('#sc-pop .sc-row[data-k="' + k + '"]'), e = r && r.querySelector("em");
+  if (!r) return def;
+  if (r.hasAttribute("data-ok")) return r.getAttribute("data-ok") === "1";
+  return !!e && e.textContent.trim() === "Paired";
+ }
+ return { watch: on("watch", true), buds: on("earbuds", false) };
 }
 function stamp(d) {
  var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], h = d.getHours(), m = d.getMinutes();

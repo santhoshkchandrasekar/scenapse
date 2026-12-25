@@ -28,8 +28,10 @@ for(const [w,h,phone] of [[390,844,true],[1366,900,false]]){
  }
  // the Notifications panel still opens and still looks like a panel
  const pg=await open(w,h,phone,'/room.html');
- const row=await pg.$('.hb-row');ok(!!row,tag+'the Room has the Notifications row');
- if(row){await row.scrollIntoViewIfNeeded();await row.click();await pg.waitForTimeout(700);
+ // since APP-43 the way in is the avatar: its sheet on a phone, its menu on a laptop
+ await pg.click(phone?'#appbar .sc-more':'#appbar .sc-me');await pg.waitForTimeout(500);
+ const row=await pg.$(phone?'.hb-srow':'.hb-menu button');ok(!!row,tag+'the avatar has the Notifications row');
+ if(row){await row.click();await pg.waitForTimeout(700);
   const p=await pg.evaluate(()=>{const e=document.querySelector('div.hb');if(!e)return null;const s=getComputedStyle(e);return {op:+s.opacity,pos:s.position,inn:e.classList.contains('in')}});
   ok(!!p&&p.inn&&p.op===1&&p.pos==='fixed',tag+'the Notifications panel opens as a panel'+(p?' (opacity '+p.op+', '+p.pos+')':''))}
  await pg.context().close();
