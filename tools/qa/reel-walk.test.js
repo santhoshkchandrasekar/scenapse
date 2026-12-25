@@ -79,6 +79,8 @@ const ACT={
  wheel:async(pg,r)=>{await pg.mouse.move(W/2,H/2);await pg.mouse.wheel(0,r>.5?300:-300);return true},
  reload:async pg=>{await pg.reload();await pg.waitForTimeout(REAL?3200:1600);return true},
  rack:async pg=>{await pg.goto(B+'/room.html#rack');await pg.waitForTimeout(700);await pg.goto(URL);await pg.waitForTimeout(REAL?3200:1600);return true}};
+// a tab change that arrives at this very instant, wherever the key is on its way to (a tap would chase a moving key)
+const poke=async(pg,k)=>{await pg.evaluate(k=>{const e=document.querySelector('#wire button[data-k="'+k+'"]');if(e)e.click()},k.toLowerCase());pg.trail.push(k+'!')};
 const act=async(pg,k,r)=>{let ok=false;try{ok=await ACT[k](pg,r)}catch(e){if(!/closed|destroyed|navigat/i.test(e.message))throw e}if(ok)pg.trail.push(k);return ok};
 const home=async pg=>{if(!/cassette/.test(pg.url())||!(await snap(pg))){pg.trail.push('(left the page, opened it again)');await pg.goto(URL);await pg.waitForTimeout(REAL?3200:1600)}};
 // to a known resting state, from anywhere: another tab and back puts the Reel away
@@ -112,14 +114,14 @@ jobs.push(async()=>{const pg=await open();await act(pg,'wind');await settle(pg);
 // 3. the same, pressed in the middle of each move
 {const moves=[['rest','wind'],['wound','open'],['out','open'],['wound','wind']].concat(PHONE?[['rest','expand'],['full screen','down'],['full screen wound','open']]:[]);
  for(const [st,mv] of moves)jobs.push(async()=>{const pg=await open();for(const ms of QUICK?[120,600]:[0,120,500,1100])for(const k of QUICK?['W','open','wind','down']:['W','open','wind','expand','down','away']){if(!PHONE&&(k==='expand'||k==='down'))continue;
-  if(!await reach(pg,st))continue;await act(pg,mv);await pg.waitForTimeout(ms);await act(pg,k);if(k==='W'){await pg.waitForTimeout(Math.max(ms,450));/* W I R E widens again over a moment: a hand waits for the key to stop before it taps it */await act(pg,'R')}await rules(pg,'"'+k+'" '+ms+' ms into "'+mv+'" from "'+st+'"',k==='W'?{reel:'rest',side:'r'}:null)}
+  if(!await reach(pg,st))continue;await act(pg,mv);await pg.waitForTimeout(ms);if(k==='W')await poke(pg,k);else await act(pg,k);if(k==='W'){await pg.waitForTimeout(Math.max(ms,450));/* W I R E widens again over a moment: a hand waits for the key to stop before it taps it */await act(pg,'R')}await rules(pg,'"'+k+'" '+ms+' ms into "'+mv+'" from "'+st+'"',k==='W'?{reel:'rest',side:'r'}:null)}
   await pg.context().close();console.log('done: every action in the middle of "'+mv+'" from "'+st+'"')})}
 // 3b. a first visit (the long wind and Speed up) and reduced motion
 for(const o of [{first:true},{calm:true}])jobs.push(async()=>{const pg=await open(o),tg=o.first?'first visit: ':'reduced motion: ';
- await act(pg,'wind');await pg.waitForTimeout(600);if(o.first){await act(pg,'fast');await pg.waitForTimeout(300)}await act(pg,'W');await rules(pg,tg+'another tab while it winds',{reel:'rest',side:'w'});
- await act(pg,'R');await act(pg,'wind');await pg.waitForTimeout(400);if(o.first)await act(pg,'fast');await rules(pg,tg+'wound',{reel:'wound'});await act(pg,'open');await pg.waitForTimeout(300);await act(pg,'I');await rules(pg,tg+'another tab while it unspools',{reel:'rest',side:'i'});
- await act(pg,'R');await act(pg,'wind');await settle(pg);await act(pg,'open');await rules(pg,tg+'unspooled',{reel:'out'});await act(pg,'open');await pg.waitForTimeout(200);await act(pg,'E');await rules(pg,tg+'another tab while it spools back',{reel:'rest',side:'e'});
- await act(pg,'R');await act(pg,'wind');await settle(pg);await act(pg,'wind');await pg.waitForTimeout(200);await act(pg,'W');await act(pg,'R');await rules(pg,tg+'away and back while it rewinds',{reel:'rest',side:'r'});await pg.context().close()})
+ await act(pg,'wind');await pg.waitForTimeout(600);if(o.first){await act(pg,'fast');await pg.waitForTimeout(300)}await poke(pg,'W');await rules(pg,tg+'another tab while it winds',{reel:'rest',side:'w'});
+ await act(pg,'R');await act(pg,'wind');await pg.waitForTimeout(400);if(o.first)await act(pg,'fast');await rules(pg,tg+'wound',{reel:'wound'});await act(pg,'open');await pg.waitForTimeout(300);await poke(pg,'I');await rules(pg,tg+'another tab while it unspools',{reel:'rest',side:'i'});
+ await act(pg,'R');await act(pg,'wind');await settle(pg);await act(pg,'open');await rules(pg,tg+'unspooled',{reel:'out'});await act(pg,'open');await pg.waitForTimeout(200);await poke(pg,'E');await rules(pg,tg+'another tab while it spools back',{reel:'rest',side:'e'});
+ await act(pg,'R');await act(pg,'wind');await settle(pg);await act(pg,'wind');await pg.waitForTimeout(200);await poke(pg,'W');await pg.waitForTimeout(500);await act(pg,'R');await rules(pg,tg+'away and back while it rewinds',{reel:'rest',side:'r'});await pg.context().close()})
 // 3c. the sample frame on the landing page (the same cassette, its own W I R E keys on the stage)
 jobs.push(async()=>{const pg=await open({url:B+'/cassette.html#embed'}),ew=k=>tap(pg,'#ew button[data-k="'+k+'"]'),tidy=async(tag,rest)=>{const s=await settle(pg),bad=[];if(!s){fail++;console.log('FAIL sample frame: '+tag+': no cassette');return}
   if(s.wind.stuck||s.open.stuck)bad.push('a key is left busy');if(s.sw>s.iw)bad.push('wider than the frame');

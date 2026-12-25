@@ -455,7 +455,7 @@ window.ReelFlat = { footRow, mount(root, D) {
   const phone = () => !!(D.pinned ? D.pinned() : innerWidth < 700), seen = e => { if (!e) return true; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; },
     lock = on => document.documentElement.classList.toggle("rf-lock", !!on && phone() && seen(D.spool));       // never while the way back (Spool back) is off the screen
   function size() { if (S.flip) setTimeout(vdraw, 0); fit(); if (S.flip) upH(); S.W = stage.clientWidth; cv.width = Math.round(S.W * devicePixelRatio); cv.height = Math.round(stage.clientHeight * devicePixelRatio); colours(); frame(); }
-  addEventListener("resize", () => { size(); dock(); if (S.flip) upH(); });
+  addEventListener("resize", () => { foot(live); /* a window dragged from narrow to wide (or a turned tablet) lets go of the foot row, and takes it again the other way */ size(); dock(); if (S.flip) upH(); });
   // a locked phone page has one place to be: anything that nudges it (a focus, a browser's own scroll) is put back
   addEventListener("scroll", () => { if (S.home == null || !live || S.saying || !document.documentElement.classList.contains("rf-lock") || performance.now() - S.homeT < 900) return; if (Math.abs(scrollY - S.home) > 1) scrollTo(0, S.home); }, { passive: true });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && live) { size(); go(); } }, { signal: ac.signal });       // a phone may drop a hidden page's drawing
