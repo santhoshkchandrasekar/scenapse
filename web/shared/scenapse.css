@@ -199,6 +199,8 @@ html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--sb
 .sc-tabs a:not([aria-current="page"]) .sc-ti{color:#F3E3E0;opacity:.78;transition:opacity .2s}.sc-tabs a:not([aria-current="page"]):hover .sc-ti,.sc-tabs a:not([aria-current="page"]):focus-visible .sc-ti{opacity:1}
 .sc-tabs a[aria-current="page"]::after{content:none}
 @media (hover:hover){.sc-tabs a:not([aria-current="page"]):hover{background:rgba(243,227,224,.14);color:#FFF1EA}:root.lights .sc-tabs a:not([aria-current="page"]):hover{color:#FFF1EA}}
+/* TAP44 (UI-23): from 641 wide each tab is drawn 40 high and takes a 44 tap area */
+@media (min-width:641px){.sc-tabs a::before,.sc-tabs a+a::before{content:"";position:absolute;inset:-2px 0;width:auto;height:auto;margin:0;border-radius:0;background:none}}
 @media (max-width:640px){.sc-tabs{gap:0;padding:3px}.sc-tabs a{width:44px;height:44px;padding:0}.sc-tabs a .sc-ti{width:22px;height:22px}
  .sc-tabs a[aria-current="page"]{width:90px;gap:5px;padding:0 2px 0 0}.sc-tabs a[aria-current="page"] .sc-ti{width:15px;height:15px}.sc-tabs a[aria-current="page"]::after{content:none}}
 
