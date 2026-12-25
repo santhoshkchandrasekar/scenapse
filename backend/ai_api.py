@@ -64,7 +64,9 @@ class EndIntrospect(BaseModel):
 
 
 class Overdub(BaseModel):
-    line_id: str = Field(min_length=1, max_length=40)
+    line_id: Optional[str] = Field(default=None, min_length=1, max_length=40)
+    scene_id: Optional[str] = Field(default=None, min_length=1, max_length=40)      # any scene of the film, with or without a line
+    at_s: Optional[float] = Field(default=None, ge=0, le=6 * 3600)                  # a stretch the scene map does not cover
     words: str = Field(min_length=1, max_length=1000)
 
 
@@ -454,6 +456,7 @@ def reelview_state(con, w) -> dict:
     d = {"watch_id": w["id"], "status": None, "playback": None, "version": None, "ai": RUNNER.status()["why"]}
     if out:
         d.update(status="ready" if out["final"] else "partial", playback=S.jload(out["data"]), version=out["version"])
+        _add_scene_words(con, w, d["playback"])
         if job and job["status"] == "running" or (job and job["status"] == "queued" and (job["not_before_ms"] or 0) <= core.now_ms()):
             d["status"] = "updating"
         elif job and job["status"] == "queued":
@@ -480,6 +483,26 @@ def reelview_state(con, w) -> dict:
             and core.now_ms() - w["ended_ms"] < OWED_WINDOW_MS:
         d["later"] = True                           # kept: it is written when it can be, and the alert comes then
     return d
+
+
+def _add_scene_words(con, w, pb) -> None:
+    """Words the viewer laid on a scene or a stretch after the cassette was written: the latest per place, added to what is
+    served so they show without a new run. A look-up: no model is called."""
+    if not isinstance(pb, dict):
+        return
+    try:
+        rows = con.execute("select line_id, words from ai_overdubs where id in (select max(id) from ai_overdubs where watch_id=? "
+                           "and (line_id like 'scene:%' or line_id like 'at:%') group by line_id) order by id", (w["id"],)).fetchall()
+    except Exception:          # table not made yet
+        return
+    sp = pb.setdefault("spoken", [])
+    for r in rows:
+        kind, _, ref = r["line_id"].partition(":")
+        if kind == "scene":
+            if not any(x.get("scene_id") == ref and x.get("words") == r["words"] for x in sp):
+                sp.append({"scene_id": ref, "words": r["words"]})
+        elif not any(x.get("at_s") == int(ref) for x in sp):
+            sp.append({"scene_id": None, "at_s": int(ref), "words": r["words"]})
 
 
 # ---------- Introspect ----------
@@ -1409,6 +1432,22 @@ def register(app) -> None:
         """The viewer answers or corrects a guessed line. Their words are kept exactly and that place is written again."""
         with core.db() as con:
             w = core.own_watch(con, watch_id, me.viewer_id)
+            if not b.line_id:
+                # Words on a scene that carries no line, or on a stretch outside the map (CAS-23): kept exactly, shown at once.
+                # Nothing is written again for them now; they join the viewer's words the next time the cassette is written.
+                spans = _film_spans(con, w)
+                if b.scene_id is not None and b.scene_id in spans:
+                    key, scenes = f"scene:{b.scene_id}", [b.scene_id]
+                elif b.scene_id is None and b.at_s is not None:
+                    sid = next((k for k, (t0, t1) in spans.items() if t0 <= b.at_s < t1), None)
+                    key, scenes = (f"scene:{sid}", [sid]) if sid else (f"at:{int(b.at_s)}", [])
+                else:
+                    raise HTTPException(404, "No such scene.")
+                if con.execute("select count(*) from ai_overdubs where watch_id=?", (watch_id,)).fetchone()[0] >= 40:
+                    raise HTTPException(429, "That's a lot of Overdubs for one Watch. The latest ones stand.")
+                con.execute("insert into ai_overdubs(viewer_id, watch_id, line_id, words, scenes, created_ms) values(?,?,?,?,?,?)",
+                            (me.viewer_id, watch_id, key, " ".join(b.words.split()), S.jdump(scenes), core.now_ms()))
+                return {"ok": True, "queued": False, "why_not": "kept"}
             out = S.latest(con, me.viewer_id, "reelview", watch_id=watch_id)
             work = S.jload(out["work"], {}) if out else {}
             t = next((x for x in work.get("targets", []) if x["id"] == b.line_id), None)

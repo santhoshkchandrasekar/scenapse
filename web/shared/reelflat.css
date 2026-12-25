@@ -1,0 +1,193 @@
+/* Scenapse: the unspooled Reel, run sideways (CAS-23). Colour is meaning: peach is the body (the Unsaid), blush or ink is the
+   viewer's words (the Said). Surfaces part by tone only: no lines, no outlines, no glows. */
+.rf{--bg:#130102;--band:#260B0C;--raise:#321112;--fg:#F3E3E0;--mut:rgba(243,227,224,.62);--un:#FFB08E;--sp:#F3E3E0;--key:#C8283E;--keyfg:#F3E3E0;
+ --f-display:"Bricolage Grotesque",system-ui,sans-serif;--f-body:"Instrument Sans",system-ui,sans-serif;
+ position:absolute;left:0;top:0;width:100%;z-index:3;opacity:0;pointer-events:none;color:var(--fg);font:400 15px/1.4 var(--f-body);text-align:left;-webkit-font-smoothing:antialiased}
+.rf.on{pointer-events:auto}
+html.lights .rf{--bg:#FAF1EB;--band:#F1E2DA;--raise:#FFFFFF;--fg:#2A0A10;--mut:rgba(42,10,16,.64);--un:#B5481F;--sp:#2A0A10;--keyfg:#F7EDE9}
+.rf *{box-sizing:border-box}
+.rf-in{position:relative;padding-bottom:6px}
+.rf button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:inherit;box-shadow:none;min-width:0;letter-spacing:inherit;text-transform:none}
+.rf button:focus-visible,.rf input:focus-visible{outline:2px solid var(--un);outline-offset:3px;border-radius:999px}
+.rf svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rf .rf-h{margin:0 auto 8px;padding:0 16px;max-width:21em;text-align:center;font:700 clamp(25px,3.4vw,34px)/1.18 var(--f-display);letter-spacing:.005em;text-wrap:balance}
+.rf .rf-h{font-size:25px}
+.rf .rf-h{min-height:2.36em;display:flex;align-items:flex-end;justify-content:center;transition:opacity .2s}
+.rf .rf-h.sw{opacity:0}
+.rf .rf-h .fl{font-style:normal;color:var(--mut)}
+.rf .rf-h svg.vm.main{width:1.12em;height:1.12em;vertical-align:-.2em}
+/* the Arc level: one zoom step in from the whole Reel. The frame holds an Arc, and its scenes' Views are gathered under it. */
+.rf #rf-arcn{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;font-weight:600;letter-spacing:.1em;color:var(--fg);pointer-events:none;will-change:transform,opacity}
+.rf #rf-arcv{position:absolute;left:0;right:0;display:grid;gap:11px;justify-items:center;padding:0 16px;will-change:opacity}
+.rf .av{font:700 17px/1.2 var(--f-display);text-align:center;text-wrap:balance}
+.rf .av svg.vm,.rf .vav svg.vm{display:inline-block;width:19px;height:19px;vertical-align:-3px;margin-right:7px}
+.rf .an{font-size:14.5px;color:var(--mut)}
+.rf .vah{display:grid;grid-template-columns:96px 52px minmax(0,1fr);column-gap:8px;align-items:center;min-height:30px;margin-top:12px;padding:4px 10px 4px 0;border-radius:16px;cursor:pointer}
+.rf .vah:first-of-type{margin-top:0}
+.rf .vah .scene{grid-column:1;margin:0;padding-left:10px;text-align:right;color:var(--fg);white-space:nowrap}
+.rf .vah .scene svg{width:9px;height:9px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.rf .vah.shut .scene svg{transform:rotate(-90deg)}
+.rf .vav{grid-column:3;display:none;gap:8px;padding:8px 0 8px 4px;font:700 16px/1.2 var(--f-display)}
+.rf .vah.shut .vav{display:grid}
+.rf .vah:focus-visible{outline:2px solid var(--un);outline-offset:-2px}
+.rf .rf-h span{display:block}
+.rf .rf-h svg.vm{display:inline-block;width:.95em;height:.95em;vertical-align:-.14em;margin-right:.3em}
+.rf .col.dn .view{display:none}
+/* the Reel runs across. You move along it; it stays where it is. Five lanes, top to bottom: Scene, Unsaid, Reel, Said, View. */
+.rf #rf-stage{position:relative;height:var(--rf-sh,292px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.rf #rf-stage.drag{cursor:grabbing}
+.rf #rf-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.rf .col{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;text-align:center;will-change:transform,opacity}
+.rf .col.up{justify-content:flex-end}
+.rf .fd{display:block;overflow:hidden;max-width:300px;font-size:14.5px;line-height:1.35;color:var(--mut);text-wrap:balance}
+.rf .col.up:has(.meas.show) .fd{display:none}
+.rf .vr .fd{max-width:none;font-size:13.5px;margin-bottom:6px}
+.rf .scene{margin-bottom:6px;font-size:11.5px;font-weight:600;letter-spacing:.1em;line-height:1.35;text-transform:uppercase;color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rf .scene i{font-style:normal;color:var(--mut);margin-left:6px}
+.rf .un{display:inline-flex;align-items:center;gap:7px;color:var(--un)}
+.rf .word{font:500 17px/1.3 var(--f-body);white-space:nowrap}
+.rf .col.up .un{display:none}
+.rf .rfp{display:block;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--un)}
+.rf .meas{max-height:0;overflow:hidden;padding:0 9px;border-radius:999px;background:var(--raise);font-size:12px;font-weight:600;line-height:24px;color:var(--fg);white-space:nowrap;opacity:0;transition:opacity .3s,max-height .3s,margin .3s;pointer-events:none}
+.rf .meas.show{max-height:24px;margin-bottom:10px;opacity:1}
+.rf .col.up:has(.meas.show) .scene{display:none}  /* the proof takes the scene name's place while it shows */
+html.lights .rf .quote{font-weight:500}
+.rf .quote{display:block;font-size:17px;font-weight:420;line-height:1.3;color:var(--sp);text-wrap:balance}
+.rf .quote svg.ic{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+.rf .ask{display:inline-flex;align-items:center;gap:6px;padding:7px 13px 7px 10px;border-radius:999px;background:var(--band);font-size:13px;font-weight:600;color:var(--sp);white-space:nowrap}
+.rf .ask svg.ic{width:15px;height:15px}
+.rf .say{display:flex;gap:6px;justify-content:center}
+.rf .say input{width:min(250px,60vw);min-width:0;padding:8px 12px;border:0;border-radius:999px;background:var(--band);color:var(--fg);font:inherit;font-size:16px}
+.rf .say input::placeholder{color:var(--mut)}
+.rf .say button{padding:8px 12px;border-radius:999px;background:var(--key);color:var(--keyfg);font-size:13px;font-weight:600;white-space:nowrap}
+.rf .view svg.vm{display:inline-block;width:23px;height:23px;vertical-align:-4px;margin-right:7px}
+.rf .view{margin-top:16px;font:700 20px/1.2 var(--f-display);color:var(--fg);text-wrap:balance}
+/* the keys: back, play, forward, and the zoom */
+.rf .keys{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+.rf .k{width:46px;height:46px;border-radius:50%;background:var(--band);display:grid;place-items:center}
+.rf .k svg{width:18px;height:18px;fill:currentColor}
+.rf .k.main{width:62px;height:62px;background:var(--key);color:var(--keyfg)}
+.rf .k.main svg{width:22px;height:22px}
+.rf .k:disabled{opacity:.35;cursor:default}
+.rf .keys{position:relative;max-width:384px;margin-left:auto;margin-right:auto}
+.rf #rf-list{position:absolute;right:20px;top:50%;margin-top:-23px}
+.rf #rf-list svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.rf #rf-dub{position:absolute;left:20px;top:50%;margin-top:-23px}
+.rf #rf-dub svg{fill:none;width:20px;height:20px}
+.rf #rf-dub[aria-pressed=true]{background:var(--sp);color:var(--bg)}
+.rf #rf-hint{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:13.5px;font-weight:600;color:var(--sp);opacity:0;pointer-events:none;transition:opacity .25s}
+.rf #rf-hint.on{opacity:1}
+/* the whole Reel in small: where you are, and a tap takes you there */
+.rf .segs{display:flex;gap:3px;height:28px;align-items:center;margin:0 auto 14px;padding:0 20px;max-width:560px}
+.rf .segs button{height:6px;border-radius:3px;background:var(--fg);opacity:.2;transition:opacity .3s,height .3s,background .3s;position:relative}
+.rf .segs button::after{content:"";position:absolute;inset:-11px 0}
+.rf .segs button.said{opacity:.5}
+.rf .segs button.on{opacity:1;height:10px;background:color-mix(in srgb,var(--un) 32%,transparent)}
+.rf .segs button.on::before{content:"";position:absolute;inset:0;border-radius:3px;background:var(--un);transform-origin:left center;transform:scaleX(var(--p,1))}
+.rf .segs i{width:5px;flex:none}
+.rf .segs button.arc{height:6px;opacity:1;background:color-mix(in srgb,var(--fg) 20%,transparent)}
+.rf .segs button.arc.on{height:10px;background:color-mix(in srgb,var(--un) 30%,transparent)}
+.rf .segs button.arc.on::before{background:color-mix(in srgb,var(--un) 62%,transparent)}
+.rf .segs button.arc b{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--un);z-index:1;transition:transform .3s}
+.rf .segs button.arc b.said{background:var(--sp)}
+.rf .segs button.arc b.on{transform:scale(1.5)}
+/* the cassette the Reel comes out of, and goes back into */
+/* the flip: the Reel turns upright and every scene's words sit beside it. A tap on a scene turns it back, locked on that scene. */
+.rf #rf-deck{position:relative;overflow:hidden;height:var(--rf-dh,334px);transition:height .5s cubic-bezier(.3,.7,.2,1)}
+.rf #rf-deck.flip{height:520px}
+.rf #rf-prev svg,.rf #rf-next svg,.rf #rf-play svg{transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.rf.up #rf-prev svg,.rf.up #rf-next svg,.rf.up #rf-play[aria-label="Play"] svg{transform:rotate(90deg)}
+.rf #rf-stage,.rf .segs{transition:opacity .32s,transform .5s cubic-bezier(.3,.7,.2,1)}
+.rf #rf-deck.flip #rf-stage,.rf #rf-deck.flip .segs{opacity:0;pointer-events:none}
+.rf #rf-deck.flip #rf-stage{transform:rotate(90deg) scale(.7)}
+.rf #rf-vert{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:0 16px;opacity:0;pointer-events:none;transform:rotate(-90deg) scale(.7);transform-origin:50% 45%;transition:opacity .32s,transform .5s cubic-bezier(.3,.7,.2,1)}
+.rf #rf-vert::-webkit-scrollbar{display:none}
+.rf #rf-deck.flip #rf-vert{opacity:1;pointer-events:auto;transform:none}
+.rf #rf-vert{padding:0 8px}
+.rf .vin{position:relative;max-width:520px;margin:0 auto;padding:4px 0 20px}
+.rf .vin canvas{position:absolute;left:104px;top:0;width:52px;z-index:1;pointer-events:none}
+/* upright: scene names left of the Reel, Views right of it. The scene you are on sits in a frame with its stretch of the Reel; a tap opens it to show Unsaid and Said. */
+.rf .vr{display:grid;grid-template-columns:96px 52px minmax(0,1fr);column-gap:8px;align-items:center;min-height:40px;padding:9px 10px 9px 0;border-radius:16px;cursor:pointer;text-align:left;transition:background .3s}
+.rf .vr.on{background:var(--raise)}
+html.lights .rf .vr.on{background:#EAD2C6}  /* on the cream page white barely shows, so the frame steps down a tone instead of up */
+.rf .vr:focus-visible{outline:2px solid var(--un);outline-offset:-2px}
+.rf .vr .scene{grid-column:1;margin:0;padding-left:10px;text-align:right;white-space:normal;overflow-wrap:break-word;font-size:10.5px;letter-spacing:.04em;color:var(--mut);transition:color .3s}
+.rf .vr.on .scene,.rf .vr.mo .scene{color:var(--fg)}
+.rf .vb{grid-column:3;padding-left:4px}
+.rf .vd{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s cubic-bezier(.3,.7,.2,1),opacity .3s}
+.rf .vd>div{overflow:hidden;min-height:0}
+.rf .vr.open .vd{grid-template-rows:1fr;opacity:1}
+.rf .vr.mo .pad{padding-bottom:10px}
+.rf .vr .word{font-size:15.5px}
+.rf .vr .un svg.ic{width:18px;height:18px}
+.rf .vr .quote{margin-top:7px;font-size:15.5px}
+.rf .vr .quote svg.ic{width:16px;height:16px}
+.rf .vr .ask{margin-top:9px}
+.rf .vr .view{margin:0;font-size:18px}
+@media (prefers-reduced-motion:reduce){.rf .vd,.rf .vr{transition:none}}
+.rf #rf-list svg{transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.rf #rf-list[aria-pressed=true] svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.rf #rf-stage,.rf .segs,.rf #rf-vert,.rf #rf-list svg,.rf #rf-deck{transition:none}}
+.rf .sheet{position:absolute;left:10px;right:10px;bottom:118px;max-width:420px;margin:0 auto;padding:10px;border-radius:22px;background:var(--raise);box-shadow:0 18px 44px rgba(0,0,0,.4);display:grid;gap:2px;max-height:360px;overflow:auto;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
+.rf .sheet.open{opacity:1;transform:none;pointer-events:auto}
+.rf .sheet.end{display:block;text-align:center;padding:22px 18px 18px;bottom:150px;max-width:330px}
+.rf .sheet.end b{display:block;font:700 21px/1.2 var(--f-display);margin-bottom:16px}
+.rf .sheet.end .row{display:flex;gap:8px;justify-content:center}
+.rf .sheet.end button{display:inline-flex;gap:7px;padding:10px 16px;border-radius:999px;background:var(--band);font-size:14px}
+.rf .sheet.end button.main{background:var(--key);color:var(--keyfg)}
+.rf .sheet.end button.main svg.ic{color:inherit;width:16px;height:16px}
+/* on the cassette page: the headline lands where the Reel's own lifted View ends, so one fades into the other in place */
+.rf .rf-h{margin:0 auto;padding:calc(24px - .12em) 16px 0;max-width:none;min-height:calc(24px + 2.36em);font:700 var(--rf-fs,25px)/1.24 var(--f-display);letter-spacing:.2px;color:var(--fg);text-transform:none}
+@media (min-width:641px){.rf .rf-h{min-height:calc(24px + 1.12em)}}
+.rf #rf-deck.flip{height:var(--rf-up,520px)}
+.rf .k:disabled{opacity:.35;cursor:default}
+.rf .vah .scene svg{display:inline-block}
+/* the View above and the keys below stay put: on a screen too short to hold the whole Reel they ride the page's edges while the rest moves */
+.rf .rf-h{position:sticky;top:calc(var(--sai-top,env(safe-area-inset-top,0px)) + 6px);z-index:2}
+.rf .keys{position:sticky;bottom:var(--rf-below,24px);z-index:2}
+/* five keys in one row: Overdub and the flip sit at the ends, and the row closes up on a narrow phone */
+.rf .keys{gap:clamp(8px,3vw,18px);padding:0 min(20px,2vw)}
+.rf #rf-dub,.rf #rf-list{position:static;margin-top:0}
+.rf #rf-dub{margin-right:auto}
+.rf #rf-list{margin-left:auto}
+@media (max-width:350px){.rf .k{width:40px;height:40px}.rf .k.main{width:54px;height:54px}}
+/* the Main View keeps the lines it had on the wound Reel */
+.rf .rf-h .ml{display:block;white-space:nowrap}
+@media (min-width:641px){.rf .rf-h .ml{display:inline}}
+/* a phone holds the Reel still while it is unspooled: the page does not scroll, only the upright list does (CAS-23) */
+html.rf-lock,html.rf-lock body{overflow:hidden!important;overscroll-behavior:none}
+html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-action:none}
+.rf #rf-vert{overscroll-behavior:contain;touch-action:pan-y;padding-top:16px}
+/* the strip runs off the stage softly, never as a square end */
+.rf #rf-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+/* the film's line shows for the scene you are on only; neighbours keep their names */
+.rf .col.up .fd{opacity:var(--nb,1)}
+.rf .rf-h{font-size:calc(var(--rf-fs,25px)*var(--rf-fk,1))}
+/* typing an Overdub: the keys let go of the screen's foot, so a keyboard cannot push them over the field */
+.rf.rf-typing .keys{position:static}
+/* Unspooled on a phone, the foot of the screen steps back so the Reel's own keys lead: no three dots, W I R E as its four letters,
+   and Spool back beside it on the same row in the bar's own quiet surface. Rewind (off here anyway) and Share return with the dock on Spool back. */
+@media (max-width:640px){
+ html.rf-open .sc-bar .sc-more{display:none!important}
+ html.rf-open #wire#wire{right:var(--rf-wr,auto)!important;width:auto;padding:4px;gap:0;box-shadow:none!important}       /* no drop shadow here: it fell across Spool back beside it */
+ html.rf-open #wire#wire button{flex:1 1 0;min-height:44px;min-width:0;padding:0;border-radius:22px}
+ html.rf-open #wire#wire span{max-height:0;opacity:0}
+ html.rf-open #wire#wire button[aria-current="true"]{background:rgba(243,227,224,.14)!important;color:#F3E3E0!important}
+ html.rf-open.lights #wire#wire button[aria-current="true"]{background:#F1E2DA!important;color:#2A0A10!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts{position:fixed!important;left:var(--rf-wl,auto)!important;right:max(12px,env(safe-area-inset-right,0px))!important;display:flex!important;bottom:var(--rf-wb,12px)!important;top:auto!important;z-index:50;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts>*:not(#open2){display:none!important}
+ html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:var(--rf-wh,52px)!important;min-height:0!important;margin:0!important;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:#F3E3E0!important;font-size:15px;font-weight:700;box-shadow:none!important;animation:rf-foot .45s cubic-bezier(.3,.7,.2,1) both}
+ html.rf-open.lights #card#card .rvx.rvx .rvx-acts #open2{color:#2A0A10!important}
+}
+/* laid words keep to the room under the tape: on a short phone a long line ends in an ellipsis instead of running into the Arc bar */
+.rf .col.dn .quote{max-height:var(--rf-qh,88px);overflow:hidden}
+/* while an Overdub is typed the foot row steps away, as the keys do, so a keyboard cannot push it over the field */
+html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card#card .rvx.rvx .rvx-acts{visibility:hidden!important}
+/* the W I R E bar narrows to its letters on Unspool and widens again on Spool back, in one smooth move; its words fold away with it */
+@media (max-width:640px){
+ #wire{transition:right .45s cubic-bezier(.3,.7,.2,1),padding .3s,gap .3s}
+ #wire button{transition:background-color .3s,color .3s,min-height .3s}
+ #wire span{max-height:14px;overflow:hidden;transition:max-height .3s,opacity .25s}
+}
+@keyframes rf-foot{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#wire,#wire button,#wire span{transition:none}html.rf-open #card#card .rvx.rvx .rvx-acts #open2{animation:none}}
