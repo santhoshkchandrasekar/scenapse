@@ -24,12 +24,12 @@ const HTML = `<div class="rf-in">
 // The key that reads Unspool or Spool back makes ONE move between its place in the card and its place beside W I R E, in step with
 // W I R E narrowing or widening (his words: "they change places abruptly ... unspool moves twice"). The row is asked for at the
 // press on Unspool (window.__rfHold, set by the page) and let go once the Reel is back in the cassette.
-function footRow(to) {
+function footRow(to, from) {
   const h = document.documentElement, was = h.classList.contains("rf-open"); if (to === was) return false;
   const w = document.getElementById("wire");
   if (w && to) { const r = w.getBoundingClientRect(), wide = Math.min(216, innerWidth * .56);       // four letters, 52 each, in the bar's padding
     h.style.setProperty("--rf-wb", Math.max(0, innerHeight - r.bottom) + "px"); h.style.setProperty("--rf-wh", "52px"); h.style.setProperty("--rf-wr", Math.round(innerWidth - r.left - wide) + "px"); h.style.setProperty("--rf-wl", Math.round(r.left + wide + 8) + "px"); }
-  const key = document.getElementById("open2"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, r0 = key && key.offsetWidth ? key.getBoundingClientRect() : null;
+  const key = document.getElementById("open2"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, r0 = from || (key && key.offsetWidth ? key.getBoundingClientRect() : null);
   h.classList.toggle("rf-open", to);
   if (key && r0 && !calm && key.animate) { const r1 = key.getBoundingClientRect();
     if (r1.width && (Math.abs(r1.left - r0.left) > 2 || Math.abs(r1.top - r0.top) > 2)) key.animate([{ transform: "translate(" + (r0.left - r1.left) + "px," + (r0.top - r1.top) + "px)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,.7,.2,1)" }); }

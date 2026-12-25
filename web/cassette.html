@@ -526,6 +526,8 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
  /* the pill is the dock's own dark ground in both lights, so Rewind takes the dock's ink there and never goes dark on dark */
  html:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts #wind2{color:var(--pill-tx)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--pill-ring)!important}
  html:not(.embed) body:has(#stage.rv-below) #card .chap{animation:none!important;transform:none!important}
+ /* back from unspooled, the card does not replay its entrance: the key that returns from beside W I R E must be seen gliding up (cleared at the next letter) */
+ html:not(.embed) #card.rv-seen .chap{animation:none!important}
  html:not(.embed):not(.imm):not(.imm-ui) body:has(#stage.rv-below){padding-bottom:calc(var(--tabb,12px) + 150px)}
  /* an open View's card scrolls into view above Rewind, Spool back and the W I R E keys, never under them */
  html:not(.embed) body:has(#stage.rv-below) #bl2{scroll-margin-bottom:calc(var(--tabb,12px) + 150px)}
@@ -923,7 +925,7 @@ function watchBox(){
 }
 
 /* ---------- chapter swap ---------- */
-function show(k){Object.keys(secs).forEach(function(x){secs[x].hidden=x!==k})}
+function show(k){var cd=document.getElementById("card");if(cd)cd.classList.remove("rv-seen");Object.keys(secs).forEach(function(x){secs[x].hidden=x!==k})}
 var bare=false;
 function railCurrent(k){
   if(bare)k=null;
