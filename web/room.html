@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 202">
+<meta name="scenapse-build" content="V3 seq 204">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -852,9 +852,9 @@ html #rv .rvwin{background:none;box-shadow:none;padding:0;border-radius:0;margin
 #rv .cq small{font:400 10px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--p-mut)}
 #rv .acts .btn{padding:14px 30px;font:600 16px/1 var(--f-display);letter-spacing:.005em}
 /* the second action is drawn, not filled; once the Reel is wound, Unspool becomes the main action and Rewind steps back */
-#rv .acts .btn.ghost,#rv .acts:not(:has(#open2[style*="none"])) #wind2{background:none;color:var(--p-fg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p-fg) 32%,transparent)}
-#rv .acts .btn.ghost:hover,#rv .acts:not(:has(#open2[style*="none"])) #wind2:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p-fg) 62%,transparent)}
-#rv .acts:not(:has(#open2[style*="none"])) #open2{background:var(--btn);color:var(--btnfg);box-shadow:none}
+#rv .acts .btn.ghost,#rv .acts.op-on #wind2{background:none;color:var(--p-fg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p-fg) 32%,transparent)}
+#rv .acts .btn.ghost:hover,#rv .acts.op-on #wind2:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p-fg) 62%,transparent)}
+#rv .acts.op-on #open2{background:var(--btn);color:var(--btnfg);box-shadow:none}
 
 /* the billing block: tall condensed credits, the small words stacked between the names */
 #rv .rvbill{margin:clamp(56px,9vh,96px) auto 0;max-width:900px;text-align:center}

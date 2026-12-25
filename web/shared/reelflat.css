@@ -176,7 +176,7 @@ html.rf-lock .rf .rf-h,html.rf-lock .rf .keys,html.rf-lock .rf .segs{touch-actio
  html.rf-open.lights #wire#wire button[aria-current="true"]{background:#F1E2DA!important;color:#2A0A10!important}
  html.rf-open #card#card .rvx.rvx .rvx-acts{position:fixed!important;left:var(--rf-wl,auto)!important;right:max(12px,env(safe-area-inset-right,0px))!important;display:flex!important;bottom:var(--rf-wb,12px)!important;top:auto!important;z-index:50;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;transform:none!important}
  html.rf-open #card#card .rvx.rvx .rvx-acts>*:not(#open2){display:none!important}
- html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:var(--rf-wh,52px)!important;min-height:0!important;margin:0!important;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:#F3E3E0!important;font-size:15px;font-weight:700;box-shadow:none!important;animation:rf-foot .45s cubic-bezier(.3,.7,.2,1) both}
+ html.rf-open #card#card .rvx.rvx .rvx-acts #open2{flex:1 1 auto;width:100%;height:var(--rf-wh,52px)!important;min-height:0!important;margin:0!important;min-width:0;padding:0 12px;border-radius:99px;background:var(--pill)!important;color:#F3E3E0!important;font-size:15px;font-weight:700;box-shadow:none!important}       /* it arrives by one glide from its place in the card (footRow in reelflat.js) */
  html.rf-open.lights #card#card .rvx.rvx .rvx-acts #open2{color:#2A0A10!important}
 }
 /* laid words keep to the room under the tape: on a short phone a long line ends in an ellipsis instead of running into the Arc bar */
@@ -216,5 +216,6 @@ html.rf-open:has(.rf.rf-typing) #wire#wire,html.rf-open:has(.rf.rf-typing) #card
    its title never rides the foot of the screen while the tape is out */
 @media (max-width:640px){
 #stage~#card .rvx>*:not(.rvx-acts){transition:opacity .4s .1s}
-#stage.rv-below~#card .rvx>*:not(.rvx-acts){opacity:0;visibility:hidden;transition:none;pointer-events:none}
+#stage.rv-below~#card .rvx>*:not(.rvx-acts),#stage.rv-below~#card p.cred{opacity:0;visibility:hidden;transition:opacity .22s ease-out,visibility 0s .22s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#stage.rv-below~#card .rvx>*:not(.rvx-acts),#stage.rv-below~#card p.cred{transition:none}}
 }

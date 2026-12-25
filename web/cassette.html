@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 202">
+<meta name="scenapse-build" content="V3 seq 204">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -461,13 +461,13 @@ html.embed #stage.rv-in:not(.rv-below){border-radius:0}html.embed #stage.rv-in:n
 @keyframes rvlift{0%{transform:none;opacity:1}86%{opacity:1}100%{transform:translateY(calc(-1*var(--rvdy,160px))) scale(.34);opacity:0}}
 /* the cassette stays for Wind up and Unspool. On phones the unspooled Reel is drawn out below it. */
 .rvw-ghost{position:absolute;inset:0;opacity:.3;pointer-events:none}
-/* phones, full screen, R side: Wind up (or Rewind and Unspool) in one row with the down arrow, 16 px clear of the cassette above and W I R E below */
-#immk{display:none}
-html.immk-on #immk{display:flex;position:fixed;z-index:52;left:20px;right:84px;height:48px;gap:8px;justify-content:center}
-#immk .ik{flex:1 1 0;min-width:0;max-width:220px;height:48px;padding:0 14px;border:0;border-radius:99px;font:600 16px/1 "Instrument Sans",system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#immk .ik.main{background:var(--red-btn,#C8283E);color:#fff}
-#immk .ik.ghost{background:var(--pill);color:var(--pill-tx)}
-#immk .ik:active{transform:scale(.97)}
+/* phones, full screen, R side: the card's own key row is lifted into one row with the down arrow, 16 px clear of W I R E below and clear of the cassette above */
+html.immk-on #card{z-index:53}
+/* on a fresh open no letter is chosen yet and the Reel's section is still [hidden]: it is laid out (unseen) so its key row can rise */
+html.immk-on #chapters>.chap[data-face="b"][hidden]{display:block!important;position:absolute;left:0;right:0;top:0}
+html.immk-on #card .rvx-acts{position:fixed!important;visibility:visible;display:flex!important;flex-wrap:nowrap;gap:8px;justify-content:center;align-items:center;width:calc(100vw - 104px)!important;height:48px!important;bottom:auto!important;right:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html.immk-on #card .rvx-acts .rvx-btn{flex:1 1 0!important;min-width:0!important;height:48px!important;padding:0 12px!important;font-size:16px!important}
+html.immk-on #card .rvx-acts #fast2{flex:0 0 auto!important;padding:0 14px!important;font-size:15px!important}
 html.immk-on #dn{left:auto!important;right:20px!important;margin:0!important;bottom:auto!important}
 html.immk-on #stage{translate:0 -8px}
 @media (prefers-reduced-motion:no-preference){html.imm-ui #stage{transition:translate .3s ease}}
@@ -526,6 +526,8 @@ html.embed.emb-r body:not(:has(#stage.rv-below))>.rvx.rvx .rvx-acts .rvx-btn{fle
  /* the pill is the dock's own dark ground in both lights, so Rewind takes the dock's ink there and never goes dark on dark */
  html:not(.embed) body:has(#stage.rv-below) #card#card .rvx.rvx .rvx-acts #wind2{color:var(--pill-tx)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--pill-ring)!important}
  html:not(.embed) body:has(#stage.rv-below) #card .chap{animation:none!important;transform:none!important}
+ /* back from unspooled, the card does not replay its entrance: the key that returns from beside W I R E must be seen gliding up (cleared at the next letter) */
+ html:not(.embed) #card.rv-seen .chap{animation:none!important}
  html:not(.embed):not(.imm):not(.imm-ui) body:has(#stage.rv-below){padding-bottom:calc(var(--tabb,12px) + 150px)}
  /* an open View's card scrolls into view above Rewind, Spool back and the W I R E keys, never under them */
  html:not(.embed) body:has(#stage.rv-below) #bl2{scroll-margin-bottom:calc(var(--tabb,12px) + 150px)}
@@ -923,7 +925,7 @@ function watchBox(){
 }
 
 /* ---------- chapter swap ---------- */
-function show(k){Object.keys(secs).forEach(function(x){secs[x].hidden=x!==k})}
+function show(k){var cd=document.getElementById("card");if(cd)cd.classList.remove("rv-seen");Object.keys(secs).forEach(function(x){secs[x].hidden=x!==k})}
 var bare=false;
 function railCurrent(k){
   if(bare)k=null;
@@ -1113,27 +1115,38 @@ function toFace(){
   if(!c||bare||(cur!=="w"&&cur!=="e"))return;
   bare=true;railCurrent(null);setFocus("r");c.setLabel(labelFor(film,"r"));setSlot("r");at={face:"b"};c.turnTo("b",RM.matches?{ms:0}:{ms:DUR});
 }
-/* Full screen on phones, R side: the Reel's keys sit in one row between the cassette and W I R E (his ask, Dec 25).
-   Winding and unspooling are drawn in the details view, so a press first sets the cassette down there, then presses the real key. */
+/* Full screen on phones, R side: the Reel's own keys (one set: Wind up, Speed up, Rewind, Unspool) rise into a row between the
+   cassette and W I R E, and go back down into the card when the cassette is set down (his words, Dec 25: "one set of buttons
+   should go down when minimized and up when maximized"). They are the same elements, so their state is one.
+   Winding and rewinding happen where the cassette is. Unspool lays the tape on the page, so it sets the cassette down first. */
 (function(){
-  var row=document.createElement("div");row.id="immk";row.innerHTML='<button type="button" class="ik main" data-k="wind2"></button><button type="button" class="ik main" data-k="open2"></button>';
-  document.body.appendChild(row);
-  var bw=row.children[0],bo=row.children[1];
-  function real(k){return document.getElementById(k)}
+  function acts(){return document.querySelector("#card .rvx-acts")}
   function sync(){
-    var w=real("wind2"),o=real("open2"),on=isImm()&&root.classList.contains("imm-ui")&&cur==="r"&&!!w&&!root.classList.contains("embed")&&!document.querySelector("#card .rv-none");
-    root.classList.toggle("immk-on",!!on);if(!on)return;
-    var wound=/Rewind/.test(w.textContent);bw.textContent=wound?"Rewind":"Wind up";bw.className="ik "+(wound?"ghost":"main");
-    bo.textContent="Unspool";bo.style.display=wound&&o&&getComputedStyle(o).display!=="none"?"":"none";
-    var wr=document.getElementById("wire"),dn=document.getElementById("dn");if(!wr)return;
-    var top=Math.round(wr.getBoundingClientRect().top)-16-48;row.style.top=top+"px";if(dn)dn.style.top=top+"px";
+    var a=acts(),w=document.getElementById("wind2"),st=document.getElementById("stage");
+    var on=isImm()&&root.classList.contains("imm-ui")&&(cur==="r"||bare)&&!!a&&!!w&&!root.classList.contains("embed")&&!document.querySelector("#card .rv-none")&&!(st&&st.classList.contains("rv-below"));
+    root.classList.toggle("immk-on",!!on);
+    var dn=document.getElementById("dn"),fg=document.getElementById("fgd");
+    if(!on){if(a&&a.style.left){a.style.removeProperty("left");a.style.removeProperty("top")}if(dn&&dn.style.top)dn.style.top="";if(fg&&fg.style.getPropertyPriority("bottom")){fg.style.removeProperty("bottom");dispatchEvent(new Event("resize"))}return}
+    var wr=document.getElementById("wire");if(!wr)return;
+    var top=Math.round(wr.getBoundingClientRect().top)-16-48;if(dn)dn.style.top=top+"px";
+    /* the card's section can be a containing block of its own: place the row by where it lands, not by assumed zero */
+    var r=a.getBoundingClientRect(),l0=parseFloat(a.style.left)||0,t0=parseFloat(a.style.top)||0,dx=20-r.left,dy=top-r.top;
+    if(Math.abs(dx)>.5||Math.abs(dy)>.5){a.style.setProperty("left",(l0+dx)+"px","important");a.style.setProperty("top",(t0+dy)+"px","important")}
+    /* the turn hint sits just above the row, never on it */
+    if(fg)fg.style.setProperty("bottom",Math.round(root.clientHeight-top+8)+"px","important");
   }
-  setInterval(sync,300);addEventListener("resize",sync);
-  row.addEventListener("click",function(e){
-    var b=e.target.closest&&e.target.closest(".ik");if(!b)return;var k=b.getAttribute("data-k");
-    minimise();var n=0,t=setInterval(function(){n++;if((!isImm()&&!busy)||n>60){clearInterval(t);var r=real(k);if(r&&!r.disabled)setTimeout(function(){r.click()},120)}},50);
-  });
-  new MutationObserver(function(){if(!root.classList.contains("immk-on")){var dn=document.getElementById("dn");if(dn)dn.style.top=""}}).observe(root,{attributes:true,attributeFilter:["class"]});
+  setInterval(sync,250);addEventListener("resize",sync);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("click",function(e){
+    if(!root.classList.contains("immk-on")||!e.target.closest)return;
+    var w=e.target.closest("#wind2"),o=e.target.closest("#open2");
+    /* a fresh open shows side B before any letter is chosen: choose R first, so the Reel is the live one */
+    if((w||o)&&cur!=="r"){var rb=document.querySelector('#wire button[data-k="r"]');if(rb)rb.click()}
+    if(o&&!o.disabled&&e.isTrusted!==false&&!o.__down){
+      e.stopImmediatePropagation();e.preventDefault();minimise();
+      var n=0,t=setInterval(function(){n++;if((!isImm()&&!busy)||n>60){clearInterval(t);setTimeout(function(){o.__down=1;try{o.click()}finally{o.__down=0}},120)}},50);
+    }
+  },true);
   /* a wound cassette is framed on its window in the details view; in full screen it is shown whole, or it runs off the screen */
   var was=isImm();new MutationObserver(function(){var now=isImm();if(now===was)return;was=now;var st=document.getElementById("stage");
     if(!c||!c.turnTo||!st||!st.classList.contains("rv-in")||st.classList.contains("rv-below"))return;
