@@ -212,7 +212,9 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Laptops: pointing at a cassette puts it on the deck beside the Rack and it stays there; the deck holds the keys.
 - A sideways drag that starts on a cassette never changes the tab. On phones Share is the first row of the cassette's own menu ([CAS-24](CAS.md)).
 - The empty Rack is one blank cassette (blank head, "Your first cassette", an empty window) with "See a sample" as words by the heading. His words on the old one: "I also dont like the placeholder look. It uses rack symbol twice".
-- Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette). Test: `tools/qa/rack-cassette.test.js`.
+- A cassette answers the finger: it dips and shifts in tone the moment a touch lands, and lets go on a drag, a scroll, a hold or the lift. A finger may slip up to 12 px on a tap before it counts as a drag. His words from his phone, the evening it shipped: "No it opens but I dont feel the tap at all".
+- A sample shown in a signed-in Rack reads "Sample" alone on its second line on phones and tablets (the full line was cut), and the card under it is the same blank cassette, not a line of text with a second Rack symbol.
+- Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
 ## House
@@ -289,6 +291,15 @@ His words: "if a person has seen the films present in the Take a spin, they shou
 - A fresh cassette carries the film's kind, its picture and its catalogue number, so WIRE up starts exactly that film. Its scene map is read when it is first watched, as for any outside film ([AI-29](AI.md)); the four cassettes it replaces had no map either, so the shelf costs nothing new.
 - Nothing fresh to give (the catalogue did not answer): the cassette stays, never an empty place. Signed out and in a Sneak Peek the sample shelf is untouched. A booking on the big cassette is left alone.
 - Server `GET /api/shelf` (backend/suggest_api.py), page `web/shared/shelf.js`. Tests: `backend/tests/test_shelf.py`, `tools/qa/room-shelf.test.js`.
+
+### APP-46 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
+His words: "I dont see i anymore for rack, splices, and others..?", then "Yes make sure they dont overlap with the sample close button". One rule had hidden the heading i everywhere but the laptop. The words are the product's own (Rack, Splice, World's View, Mixtape), so a new viewer needs the i most on the phone.
+- Rack, Splices and World's View show their i right after the word, small and quiet; a tap opens the same words as on a laptop. Signed in, it also carries Show samples ([APP-38](#app-38--signed-in-pages-open-clean-samples-only-on-request)).
+- Mixtapes and Before you watch are a switch on phones, with their headings hidden: one i sits beside the switch and speaks for the part that is lit.
+- The i never crowds a neighbour: its tap area stops short of the Sample key, the Rack's count and the tabs. On a tight Booth row things give way in this order: tab icons, the count, the Sample key's cross, its word, and only then the i.
+- The House titles keep their 26 px; on a phone under 350 px wide World's View closes its gaps instead.
+- Rejected: an i inside a tab (a key inside a key), and shrinking the titles on narrow phones.
+- Files: `web/room.html`, `web/house.html`, `web/shared/app-phone.css`, `web/shared/app-split.css`, `web/shared/app-split.js` (`rowFit`, `ScenapseApxRow`), `web/shared/clean.js`. Test: `tools/qa/heading-i.test.js`.
 
 ### APP-31 · Notifications in Your things, with a signal `TAKEN` · 2026-12-22 · Santhosh
 His words: "we need to have a Notification hub in Your things to show these notifications and a signal."

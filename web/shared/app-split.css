@@ -63,6 +63,8 @@ html.ap.apx:not(.apx-w-splice) #h-insight{margin-top:6px!important}
 
 /* House: the two titles are one size */
 html.ap.apx #splices .sc-wrap>h1.sc-h,html.ap.apx #h-wv-t{font-size:26px!important;line-height:1.1!important;letter-spacing:-.02em!important}
+/* a narrow phone: World's View closes its gaps, so the title keeps its size and still holds its i and its Sample mark on one line */
+@media (max-width:350px){html.ap.apx #h-wv-t{gap:4px!important}html.ap.apx #h-wv-t .sc-hi{margin-left:0!important}}
 html.ap.apx #splices .sc-wrap>h1.sc-h .sc-ic,html.ap.apx #h-wv-t .sc-ic,html.ap.apx #splices .sc-wrap>h1.sc-h svg,html.ap.apx #h-wv-t svg{width:20px!important;height:20px!important}
 
 /* the Splice reel always shows whole */
@@ -260,7 +262,10 @@ html.ap.apx .apx-two #b-prog .b-pot{display:flex!important;flex-direction:column
 html.ap.apx .apx-two #b-prog .b-pom{margin-top:auto!important;padding-top:2px}
 /* the switch row on a narrow phone: first the two small pictures go, then the count */
 html.ap.apx.apx-t1 .apx-th .apx-tabs>button svg,html.ap.apx.apx-t1 .apx-th .apx-tabs>button .sc-ic,html.ap.apx.apx-t1 .apx-th .apx-tabs>button [data-ic]{display:none!important}
-html.ap.apx.apx-t1 .apx-th .apx-tabs>button{padding:0 12px}
+html.ap.apx.apx-t1 .apx-th .apx-tabs>button{padding:0 8px}html.ap.apx.apx-t1 .apx-th{gap:8px}
+html.ap.apx .apx-th .apx-i{flex:none;margin:0 auto 0 -2px!important;color:var(--a-fg)}
+html.ap.apx .apx-th .apx-i::after{inset:-12px -12px -12px -6px}
+html.ap.apx .apx-th .apx-i[hidden],html.ap.apx.apx-t3 .apx-th .apx-i{display:none!important}html.ap.apx.apx-t3 .apx-th{gap:5px}
 html.ap.apx.apx-t2 .apx-cnt{display:none}
 html.ap.apx.apx-t2 .apx-th .apx-tabs{max-width:100%}
 html.ap.apx.apx-t2 .apx-th .apx-tabs>button{min-width:0}
