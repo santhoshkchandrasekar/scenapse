@@ -170,7 +170,12 @@ main.hb{padding-bottom:0!important}
 /* TAP40: every control is at least 40px to the finger */
 .sc-seg button,#h-segu,#h-segw{min-height:40px!important}
 .sc-bar .sc-rdy{position:relative}
-.sc-bar .sc-rdy::after{content:"";position:absolute;inset:-3px -2px}
+.sc-bar .sc-rdy::after{content:"";position:absolute;inset:-5px -2px}
+/* TAP44 (UI-23): the 40 high controls keep their drawn 40 and take a 44 tap area, 2 above and 2 below. */
+.sc-seg button,.sc-chip,.sc-btn.sm{position:relative}
+.sc-seg button::after,.sc-chip::after,.sc-btn.sm::after{content:"";position:absolute;inset:-2px 0}
+/* the i keeps its own halo over a chip that now sits in the same layer, and a key inside a chip stays above the chip's extension */
+.sc-i,.sc-chip button{z-index:1}
 .sc-chip button{position:relative}
 .sc-chip button::after{content:"";position:absolute;inset:-4px}
 /* Splice tabs 641-1100: date and place wrap instead of cutting */
