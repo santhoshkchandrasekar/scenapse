@@ -962,6 +962,10 @@ html.ap .sc-smp,html.ap .samp{display:none!important}
 html.ap .ap-see{min-height:44px!important}
 html.ap .sc-i{position:relative}
 html.ap .sc-i::after{content:"";position:absolute;inset:-12px}
+/* the i beside a heading (Rack, Splices, World's View) is back on phones: close to its word, and its tap area stops short of
+   whatever follows it on the row (the Sample key, the Rack's count), so a thumb on one never lands on the other */
+html.ap .sc-h .sc-hi{margin:0 0 0 2px!important;color:var(--a-fg)}
+html.ap .sc-h .sc-hi::after{inset:-12px -8px -12px -12px}
 html.ap :is(#h-crit,#h-open,#b-go,#b-sv .sc-btn.ghost){position:relative}
 html.ap :is(#h-crit,#h-open,#b-go,#b-sv .sc-btn.ghost)::after{content:"";position:absolute;inset:-2px}
 /* contrast: the lit W I R E key and the Saved mark in lights on */

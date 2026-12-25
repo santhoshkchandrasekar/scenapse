@@ -218,8 +218,9 @@ function mount() {
  if (th && cnt) { var isCall = $("b-mixtapes") && getComputedStyle($("b-mixtapes")).display === "none"; cnt.classList.toggle("cp-c-mix", !isCall); cnt.classList.toggle("cp-c-call", !!isCall);
   var hb = th.querySelector(".cp-hide"), want = isCall ? "call" : "mix"; if (!hb) { hb = hide(want); th.appendChild(hb); } hb.setAttribute("data-k", want);
   /* a narrow phone or large text: the key gives up its cross, then its word, before it is ever cut */
-  hb.classList.remove("cp-t1", "cp-t2"); var lim = th.getBoundingClientRect().right + .5;
-  if (hb.getBoundingClientRect().right > lim) { hb.classList.add("cp-t1"); if (hb.getBoundingClientRect().right > lim) hb.classList.add("cp-t2"); } }
+  if (W.ScenapseApxRow) W.ScenapseApxRow();   /* shared/app-split.js fits the whole row, the i beside the switch included */
+  else { hb.classList.remove("cp-t1", "cp-t2"); var lim = th.getBoundingClientRect().right + .5;
+   if (hb.getBoundingClientRect().right > lim) { hb.classList.add("cp-t1"); if (hb.getBoundingClientRect().right > lim) hb.classList.add("cp-t2"); } } }
 }
 
 /* a question asked before the first Watch: no made-up answer. A short note under the box says what it needs. */
@@ -253,6 +254,7 @@ D.addEventListener("click", function (e) {
 
 /* the switch in the i: the part's own i, or the i on its Sample mark */
 function keyOf(btn) {
+ if (btn.classList.contains("apx-i")) return btn.getAttribute("data-k") || "";   /* phones: the i beside the Booth's two-part switch */
  if (btn.closest("#h-wv-t")) return "";
  if (btn.closest("#rackh")) return "rack"; if (btn.closest("#splices h1")) return "splices"; if (btn.closest("#b-ask-t") || btn.closest("#criticism")) return "ask";
  if (btn.closest("#b-mx-t")) return "mix"; if (btn.closest("#b-call-t")) return "call"; return "";

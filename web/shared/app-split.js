@@ -50,14 +50,19 @@
  if(booth&&st&&mx&&cl){
   var hero=el("div","apx-hero"),two=el("div","apx-two"),th=el("div","apx-th"),tabs=el("div","apx-tabs"),cnt=el("span","apx-cnt");
   booth.insertBefore(hero,st);hero.appendChild(st);booth.appendChild(two);
-  tabs.setAttribute("role","group");th.appendChild(tabs);th.appendChild(cnt);two.appendChild(th);two.appendChild(mx);two.appendChild(cl);
+  /* the i of the part that shows rides beside the switch: its heading is hidden here, and its words still need saying */
+  var tip=el("button","sc-i apx-i");tip.type="button";
+  tabs.setAttribute("role","group");th.appendChild(tabs);th.appendChild(tip);th.appendChild(cnt);two.appendChild(th);two.appendChild(mx);two.appendChild(cl);
+  var tipFor=function(i){var s=D.querySelector(i?"#b-call-t .sc-hi":"#b-mx-t .sc-hi");tip.hidden=!s;if(!s)return;
+   ["data-i","data-i-title","aria-label"].forEach(function(a){tip.setAttribute(a,s.getAttribute(a)||"")});tip.setAttribute("data-k",i?"call":"mix");
+   if(tip.getAttribute("aria-expanded")==="true")D.body.click()};
   /* the saved row is made by the phone layer a moment later: it belongs with CritAIque */
   var adopt=function(){var s=D.getElementById("ap-saved");if(s&&s.parentNode!==hero)hero.appendChild(s)};
   adopt();new MutationObserver(adopt).observe(booth,{childList:true,subtree:true});
   var secs=[mx,cl],lists=["#b-shelf>li","#b-prog>li"],words=[["tape","tapes"],["film","films"]],on=0;
   var count=function(){var n=[].filter.call(D.querySelectorAll(lists[on]),function(li){return !li.querySelector(".b-blank")}).length;   /* the New tape slot is not a tape */var t=n?n+" "+words[on][n===1?0:1]:"";if(cnt.textContent!==t)cnt.textContent=t};
   pick=function(i){on=i;secs.forEach(function(s,j){if(j===i)s.removeAttribute("data-off");else s.setAttribute("data-off","")});
-   [].forEach.call(tabs.children,function(x,j){x.setAttribute("aria-pressed",j===i?"true":"false")});count();kick()};
+   [].forEach.call(tabs.children,function(x,j){x.setAttribute("aria-pressed",j===i?"true":"false")});tipFor(i);count();kick()};
   [["b-mx-t"],["b-call-t"]].forEach(function(p,i){var h=D.getElementById(p[0]),bt=el("button"),c=el("span","sc-h");bt.type="button";
    c.innerHTML=h?h.innerHTML:"";[].forEach.call(c.querySelectorAll("button"),function(x){x.remove()});bt.appendChild(c);tabs.appendChild(bt);
    bt.addEventListener("click",function(){pick(i)})});
@@ -107,9 +112,17 @@
   var show=function(i){secs.forEach(function(s,j){if(j===i)s.removeAttribute("data-off");else s.setAttribute("data-off","")})};
   var need=function(i){show(i);var l=D.querySelector(i?"#b-prog":"#b-shelf"),m=0;if(!l)return 0;
    [].forEach.call(l.querySelectorAll("*"),function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.height>0&&r.bottom>m)m=r.bottom});return m};
-  var rowFit=function(){R.classList.remove("apx-t1","apx-t2");
-   var over=function(){var a=th.getBoundingClientRect(),b=tabs.getBoundingClientRect(),c=cnt.getBoundingClientRect();return b.right>a.right+.5||(c.width>0&&(c.right>a.right+.5||b.right+8>c.left))};
-   if(over()){R.classList.add("apx-t1");if(over())R.classList.add("apx-t2")}};
+  /* the row gives way in steps: tab icons, then the count, then the Sample key's cross and its word, then the i. The i keeps 12 px clear of whatever sits after it
+     (the count, or the Sample key from shared/clean.js), so its tap area never reaches a neighbour. */
+  var rowFit=function(){R.classList.remove("apx-t1","apx-t2","apx-t3");
+   var over=function(){var a=th.getBoundingClientRect(),b=tabs.getBoundingClientRect(),t=tip.getBoundingClientRect(),end=t.width>0?t.right+4:b.right,bad=end>a.right+.5;
+    [].forEach.call(th.children,function(x){if(x===tabs||x===tip)return;var c=x.getBoundingClientRect();if(c.width>0&&(c.right>a.right+.5||end+(x.tagName==="BUTTON"||!t.width?8:4)>c.left))bad=true});return bad};
+   var key=th.querySelector(".cp-hide");if(key)key.classList.remove("cp-t1","cp-t2");
+   var steps=[function(){R.classList.add("apx-t1")},function(){R.classList.add("apx-t2")}];
+   if(key)steps.push(function(){key.classList.add("cp-t1")},function(){key.classList.add("cp-t2")});
+   steps.push(function(){R.classList.add("apx-t3")});
+   for(var i=0;i<steps.length&&over();i++)steps[i]()};
+  W.ScenapseApxRow=rowFit;
   boothFit=function(){
    if(booth.hidden)return true;
    var ok=false,lim=0,n0=0,n1=0,lv;
@@ -159,7 +172,7 @@
   if(lamp&&lamp.offsetWidth)lim=Math.min(lim,lamp.getBoundingClientRect().left-4);   /* the projector sits at the end of the CritAIque row */
   if(t.getBoundingClientRect().right>lim+.5)h.classList.add("apx-nt")})}
  function off(){if(!ON)return;if(cur)shut();ON=false;
-  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-b1","apx-b2","apx-b3","apx-b4"].concat(HL,CL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
+  ["apx","apx-ddon","apx-p4","apx-t1","apx-t2","apx-t3","apx-b1","apx-b2","apx-b3","apx-b4"].concat(HL,CL).forEach(function(c){R.classList.remove(c)});R.style.removeProperty("--apx-air");kick()}
  /* a keyboard makes the screen short for a moment (Android): that is not a new phone, so nothing is measured while a field has the caret */
  function typing(){var a=D.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
  function fit(){clearTimeout(fitT);fitT=setTimeout(function(){
