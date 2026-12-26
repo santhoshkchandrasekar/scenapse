@@ -1,4 +1,4 @@
-// The controls drawn 40 high take a 44 tap area (UI-23, seq 209), and small labels are 13; Rack dates stay whole (seq 211).
+// The controls drawn 40 high take a 44 tap area (UI-23, seq 209), and small labels are 13; Rack dates stay whole (seq 211); the Tested figures' labels are 13 (seq 212).
 // Signed out with the sample data, on a phone (390 wide) and a touch tablet (840 wide), each named control is probed
 // outward from its centre: the finger must reach it across 44 up and down, and the control itself must be what
 // answers at its centre. That second check is the one that matters when a tap area is grown with an unseen
@@ -65,5 +65,11 @@ const TEXTS = [
   for (const [w, h] of [[320, 568], [360, 780], [390, 844]]) { const [c, p] = await open('room', w, h, '#rack');
     const r = await p.evaluate(() => [...document.querySelectorAll('#rack .rk-l2 small')].map(e => [e.scrollWidth > e.clientWidth + 1, /\d/.test(e.innerText)]));
     ok(r.length > 0 && r.every(x => !x[0] && x[1]), 'room at ' + w + ': every Rack date is whole (' + r.length + ' dates)'); await c.close(); }
+  // the landing's Tested figures: every label drawn at 13, none meeting another, none outside its figure (seq 212)
+  for (const [w, h] of [[320, 568], [390, 844], [840, 1100], [1200, 800]]) { const [c, p] = await open('index', w, h, '#tested .ft-row'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => [...document.querySelectorAll('#tested svg.ft-ch')].map(s => { const tx = [...s.querySelectorAll('text')], ts = tx.map(t => t.getBoundingClientRect()), sr = s.getBoundingClientRect(); let meet = 0;
+      for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const a = ts[i], b = ts[j]; if (a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5) meet++; }
+      return { n: tx.length, small: tx.filter(t => parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a < 12.9).length, meet, out: ts.filter(q => q.left < sr.left - 1 || q.right > sr.right + 1 || q.top < sr.top - 1 || q.bottom > sr.bottom + 1).length }; }));
+    ok(r.length === 4 && r.every(x => x.n > 0 && !x.small && !x.meet && !x.out), 'index at ' + w + ': the Tested figures\u2019 labels are 13, apart and inside (' + r.map(x => x.small + '/' + x.meet + '/' + x.out).join(' ') + ')'); await c.close(); }
   await b.close(); server.close(); console.log(fail ? fail + ' FAILED' : 'ALL PASS'); process.exit(fail ? 1 : 0);
 })();

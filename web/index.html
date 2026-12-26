@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="scenapse-build" content="V3 seq 211">
+<meta name="scenapse-build" content="V3 seq 212">
 <script>/* /signin and /signup open the landing with the ticket or the counter up: handed to the page as its own #signin and #join */try{var __pg=location.pathname.replace(/\/+$/,"");if(/^https?:$/.test(location.protocol)&&(__pg==="/signin"||__pg==="/signup"))history.replaceState(null,"","/"+location.search+(__pg==="/signup"?"#join":"#signin"))}catch(e){}</script>
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>/* calm landing: on iPhones the page scrolls plainly (no falling cassette, no travelling letters, no opening run). localStorage "scenapse-calm" 1 or 0 forces it either way. */
@@ -2403,3 +2403,34 @@ window.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.c
 })();
 </script>
 <script>/* on the live site the address says where you are: /signin while the ticket is open, /signup at the counter, / again when it closes */addEventListener("DOMContentLoaded",function(){var tk=document.getElementById("tk"),up=document.getElementById("tkUp");if(!tk||!up||!window.scenapseLive||!/^https?:$/.test(location.protocol)||location.hostname==="localhost"||!history.replaceState)return;function sync(){var p=location.pathname;if(p!=="/"&&p!=="/index.html"&&p!=="/signin"&&p!=="/signup")return;if(location.hash==="#setup")return;var w=tk.classList.contains("open")?(up.classList.contains("on")?"/signup":"/signin"):"/";if(p===w)return;try{history.replaceState(history.state,"",w+location.search+(w==="/"?location.hash:""))}catch(e){}}var mo=new MutationObserver(sync);mo.observe(tk,{attributes:true,attributeFilter:["class"]});mo.observe(up,{attributes:true,attributeFilter:["class"]});sync()});</script>
+<script>
+/* The Tested figures' labels are 13 on every screen (UI-23). The figures are drawn 320 wide and scale with their card,
+   so a label's size is set from the card's width; a label is kept inside the figure, stepped onto a second line where
+   two on one line would meet, and moved clear of a mark it would run into. Each run starts from the drawing as written. */
+(function(){var row=document.querySelector("#tested .ft-row");if(!row)return;var q=0,last="";
+ function keep(n,a){var k="data-o-"+a;if(!n.hasAttribute(k))n.setAttribute(k,n.getAttribute(a)||"");else n.setAttribute(a,n.getAttribute(k))}
+ function widths(){var s="";[].forEach.call(row.querySelectorAll("svg.ft-ch"),function(v){s+=Math.round(v.getBoundingClientRect().width)+","});return s}
+ function fit(){q=0;[].forEach.call(row.querySelectorAll("svg.ft-ch"),function(svg){
+  var W=svg.getBoundingClientRect().width;if(!W)return;
+  var k=W/320,fs=13/k,lh=17/k,gap=8/k,d=fs-11.5;
+  keep(svg,"viewBox");[].forEach.call(svg.querySelectorAll("line.k-tick"),function(n){keep(n,"y2")});
+  var all=[].slice.call(svg.querySelectorAll("text"));
+  all.forEach(function(t){keep(t,"x");keep(t,"y");keep(t,"text-anchor");t.style.fontSize=fs+"px"});
+  var stems=[].map.call(svg.querySelectorAll("line.k-stem"),function(n){return +n.getAttribute("x1")});
+  var by={};all.forEach(function(t){if(t.classList.contains("k-who"))return;var y=t.getAttribute("y");(by[y]=by[y]||[]).push(t)});
+  var push=0;Object.keys(by).map(Number).sort(function(a,b){return a-b}).forEach(function(y){var rows=[],max=0,below=y>60;
+   by[y].map(function(t){var b=t.getBBox();return {t:t,l:b.x,w:b.width,x:+t.getAttribute("x")}}).sort(function(a,b){return a.l-b.l}).forEach(function(o){
+    var l=Math.max(0,Math.min(320-o.w,o.l)),r=0;
+    if(!below)stems.forEach(function(sx){if(sx>l&&sx<l+o.w+gap)l=Math.max(0,sx-gap-o.w)});
+    while(rows[r]!==undefined&&rows[r]>l-gap)r++;rows[r]=l+o.w;max=Math.max(max,r);
+    o.t.setAttribute("text-anchor","start");o.t.setAttribute("x",l);o.t.setAttribute("y",y+(below?push+lh*r+d*.8:-d*.1));
+    if(r&&below)[].forEach.call(svg.querySelectorAll("line.k-tick"),function(n){if(Math.abs(n.getAttribute("x1")-o.x)<.01)n.setAttribute("y2",76+push+lh*r+2/k)})});
+   if(below)push+=lh*max+d*.8});
+  all.forEach(function(t){if(t.classList.contains("k-who")){t.setAttribute("x",0);t.setAttribute("y",+t.getAttribute("y")-3.6+fs*.34)}});
+  var vb=svg.getAttribute("viewBox").split(" "),top=0;all.forEach(function(t){top=Math.min(top,t.getBBox().y-1/k)});svg.setAttribute("viewBox","0 "+top+" 320 "+(+vb[3]+push-top+4/k))});
+  last=widths()}
+ function go(){if(!q)q=requestAnimationFrame(fit)}
+ if(window.ResizeObserver)new ResizeObserver(function(){if(widths()!==last)go()}).observe(row);
+ addEventListener("resize",go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();
+})();
+</script>
