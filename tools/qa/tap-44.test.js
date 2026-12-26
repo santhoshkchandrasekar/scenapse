@@ -1,4 +1,4 @@
-// The controls drawn 40 high take a 44 tap area (UI-23, seq 209), and four small labels are 13.
+// The controls drawn 40 high take a 44 tap area (UI-23, seq 209), and small labels are 13; Rack dates stay whole (seq 211).
 // Signed out with the sample data, on a phone (390 wide) and a touch tablet (840 wide), each named control is probed
 // outward from its centre: the finger must reach it across 44 up and down, and the control itself must be what
 // answers at its centre. That second check is the one that matters when a tap area is grown with an unseen
@@ -29,6 +29,8 @@ const TEXTS = [
   ['index', 1200, 800, '#gCard', 'Unspoken and Spoken in the sample card', '#gCard .g-two i'],
   ['cassette', 390, 844, null, '"Drag to turn it"', '#fgd span'],
   ['room', 1200, 800, '.kas.ksm', 'WIRE up on the small shelf cassettes', '.kas.ksm .kcta b'],
+  ['room', 844, 390, '.kas.ksm', 'film names on the small shelf cassettes, phone held sideways', '.kas.ksm .kt'],
+  ['cassette', 1200, 800, null, 'the zoom readout', '.sc-zoom .zr'],
 ];
 
 (async () => {
@@ -59,5 +61,9 @@ const TEXTS = [
   for (const [page, w, h, into, name, sel] of TEXTS) { const [c, p] = await open(page, w, h, into);
     const r = await p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width > 1).map(e => parseFloat(getComputedStyle(e).fontSize)), sel);
     ok(r.length > 0 && r.every(x => x >= 12.99), page + ' at ' + w + ': ' + name + ' is 13 or more (' + [...new Set(r.map(x => +x.toFixed(1)))].join(', ') + ')'); await c.close(); }
+  // a Rack date that does not fit drops its weekday and is never cut (seq 211)
+  for (const [w, h] of [[320, 568], [360, 780], [390, 844]]) { const [c, p] = await open('room', w, h, '#rack');
+    const r = await p.evaluate(() => [...document.querySelectorAll('#rack .rk-l2 small')].map(e => [e.scrollWidth > e.clientWidth + 1, /\d/.test(e.innerText)]));
+    ok(r.length > 0 && r.every(x => !x[0] && x[1]), 'room at ' + w + ': every Rack date is whole (' + r.length + ' dates)'); await c.close(); }
   await b.close(); server.close(); console.log(fail ? fail + ' FAILED' : 'ALL PASS'); process.exit(fail ? 1 : 0);
 })();

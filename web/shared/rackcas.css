@@ -11,6 +11,7 @@ body .rack>.spine.rk-drag,body .rack>.spine.rk-drag .rk-win{transition:none}
 body .rack>.spine strong{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px!important}
 .rack>.spine .rk-l2{display:flex;align-items:center;gap:8px;min-width:0}
 .rack>.spine .rk-l2 small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rack>.spine .rk-l2 small.rk-nowd .rk-wd{display:none}
 .rack>.spine .rk-l2 .spx{flex:none;margin:0!important;min-width:0!important;gap:0!important}
 .rack>.spine .rk-l2 .spx .ws b{width:20px!important;height:20px!important;font-size:9.500px!important;margin-left:-5px!important}
 .rack>.spine .rk-l2 .spx .ws b:first-child{margin-left:0!important}
