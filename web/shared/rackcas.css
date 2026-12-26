@@ -90,8 +90,8 @@ body .rack>.spine.rk-press{transform:scale(.972)!important;filter:brightness(1.2
 /* a sample in a signed-in Rack (shared/live-own.js): on phones and tablets its second line is the word Sample alone, and
    the card under it is a blank cassette, not a second Rack symbol */
 @media (max-width:1100px){
-  .rack>.spine[data-id="filmx"] .rk-l2 small{font-size:0!important}
-  .rack>.spine[data-id="filmx"] .rk-l2 small .lo-smp{font-size:13px}
+  html.lo-rks .rack>.spine[data-id="filmx"] .rk-l2 small{font-size:0!important}
+  html.lo-rks .rack>.spine[data-id="filmx"] .rk-l2 small .lo-smp{font-size:13px}
   #rack .lo-slot:not(.lo-next){position:relative;overflow:hidden;min-height:74px;padding:10px 10px 10px 66px;gap:12px;border-radius:8px;box-sizing:border-box}
   #rack .lo-slot:not(.lo-next)>span:first-child{position:absolute;left:0;top:0;bottom:0;width:54px;background:var(--lo-float,#321112)}
   #rack .lo-slot:not(.lo-next)>span:first-child svg,#rack .lo-slot .lo-w{display:none}
