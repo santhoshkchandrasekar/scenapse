@@ -1167,6 +1167,7 @@ html.ap-av .ap-dev svg{width:13px;height:13px}
 /* the line under Send it to my laptop keeps inside the panel: a long email address breaks, it is never cut */
 .ap-wire .ap-wfix,.ap-wire .ap-wsay{min-width:0;max-width:100%}
 .ap-wire .ap-wsay{overflow-wrap:anywhere}
+.ap-wire .ap-wsay>span{display:block}
 
 /* Ready to WIRE panel: a row too narrow for its name and its state side by side stacks them (app-phone.js marks it) */
 .ap-wl li.ap-stk{grid-template-columns:40px minmax(0,1fr);row-gap:4px}
