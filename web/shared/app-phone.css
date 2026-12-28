@@ -1162,7 +1162,11 @@ html.ap-av .ap-wh{padding:0 14px 0 16px!important;gap:8px!important}
 html.ap-av .ap-devs{gap:4px!important}
 html.ap-av .ap-dev{width:24px!important;height:24px!important}
 html.ap-av .ap-dev svg{width:13px;height:13px}
-.ap-wire.ap-tight:not(.on) .ap-devs{display:none}
+.ap-wire.ap-tight .ap-devs{display:none}
+.ap-wire.ap-tight2 .ap-wt{font-size:13px}
+/* the line under Send it to my laptop keeps inside the panel: a long email address breaks, it is never cut */
+.ap-wire .ap-wfix,.ap-wire .ap-wsay{min-width:0;max-width:100%}
+.ap-wire .ap-wsay{overflow-wrap:anywhere}
 
 /* Ready to WIRE panel: a row too narrow for its name and its state side by side stacks them (app-phone.js marks it) */
 .ap-wl li.ap-stk{grid-template-columns:40px minmax(0,1fr);row-gap:4px}
