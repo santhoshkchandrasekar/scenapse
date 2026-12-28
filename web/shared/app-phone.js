@@ -62,7 +62,8 @@
       if(f)return;f=D.createElement("div");f.className="ap-wfix";
       if(k==="ext"){f.innerHTML='<button type="button" class="ap-wsend">Send it to my laptop</button><p class="ap-wsay" role="status" aria-live="polite">Or open <b></b> on your laptop.</p>';
         f.querySelector("b").textContent=AD;var sb=f.querySelector(".ap-wsend"),sy=f.querySelector(".ap-wsay");
-        sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){sy.textContent=String(t).replace(/@/g,"\u200B@")/* a long address breaks before its @ and is never cut */});else sy.textContent="On your laptop, open "+AD+"."})}
+        sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){/* a long address breaks before its @ and is never cut; "Open it on your laptop." starts its own line, never beside the address (Santhosh, Dec 27) */
+          var m=/^(Sent to .+?\.) (Open it on your laptop\.)$/.exec(String(t));sy.textContent="";(m?[m[1],m[2]]:[String(t)]).forEach(function(x){var l=D.createElement("span");l.textContent=x.replace(/@/g,"\u200B@");sy.appendChild(l)})});else sy.textContent="On your laptop, open "+AD+"."})}
       else{var a=D.createElement("a");a.className="ap-wsend";a.textContent="Get the phone app";a.href=SRV+"/get";f.appendChild(a)}
       li.appendChild(f)}
     function pairKey(e,on){if(!e)return;e.classList.toggle("ap-pair",on);if(on){e.setAttribute("role","button");e.setAttribute("tabindex","0")}else{e.removeAttribute("role");e.removeAttribute("tabindex")}}

@@ -68,9 +68,10 @@ for(const [w,h] of [[384,832],[360,780],[412,915]]){const tag=w+'x'+h+' at 125%:
  await p.route('**/api/me/send-extension',q=>q.fulfill({json:{sent:true,to:'a.viewer.with.a.long.name@example-mail.com'}}));
  await p.locator('.ap-wsend').first().click();await p.waitForTimeout(600);
  r=await p.evaluate(()=>{const tx=e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect()},t=document.querySelector('.ap-wt'),y=document.querySelector('.ap-wsay'),w=document.querySelector('.ap-wire').getBoundingClientRect();
-  return {title:t.textContent,over:tx(t).width-t.getBoundingClientRect().width,size:parseFloat(getComputedStyle(t).fontSize),say:y.textContent.replace(/\u200B/g,''),right:Math.round(tx(y).right),edge:Math.round(w.right)}});
+  return {title:t.textContent,over:tx(t).width-t.getBoundingClientRect().width,size:parseFloat(getComputedStyle(t).fontSize),say:y.textContent.replace(/\u200B/g,''),rows:[...y.children].map(l=>{const q=tx(l);return [Math.round(q.top),Math.round(q.bottom)]}),right:Math.round(tx(y).right),edge:Math.round(w.right)}});
  ok(r.over<=.25&&r.size>=13,tag+'Ready to WIRE panel: "'+r.title+'" is whole while open, at '+r.size+' ('+r.over.toFixed(1)+' px over)');
  ok(/a\.viewer\.with\.a\.long\.name@example-mail\.com/.test(r.say)&&r.right<=r.edge-8,tag+'Ready to WIRE panel: the address is whole and inside the panel (ends '+r.right+' of '+r.edge+')');
+ ok(r.rows.length===2&&r.rows[1][0]>=r.rows[0][1]-2,tag+'Ready to WIRE panel: "Open it on your laptop." starts its own line under the address ('+JSON.stringify(r.rows)+')');
  await p.locator('.ap-wh').click();await p.waitForTimeout(500);
  r=await p.evaluate(()=>{const t=document.querySelector('.ap-wt'),g=document.createRange();g.selectNodeContents(t);return g.getBoundingClientRect().width-t.getBoundingClientRect().width});
  ok(r<=.25,tag+'Ready to WIRE bar: its words are whole once closed again ('+r.toFixed(1)+' px over)');await c.close();
