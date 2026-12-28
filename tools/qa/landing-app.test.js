@@ -26,10 +26,11 @@ const SIZES=[[320,568,24,0],[360,780,28,24],[384,832,36,48],[412,915,48,34]];
    await f.evaluate(()=>{const st=document.querySelector('header.stage').getBoundingClientRect();scrollTo({top:scrollY+st.bottom-innerHeight,behavior:'instant'})});await p.waitForTimeout(900);
    const back=await p.evaluate(()=>{const r=document.querySelector('#site .bk').getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}});
    const m=await f.evaluate(()=>{const R=document.documentElement,box=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width&&cs.display!=='none'&&cs.visibility!=='hidden'?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null};
-     return {sai:['top','bottom'].map(k=>R.style.getPropertyValue('--sai-'+k)).join('/'),inapp:R.classList.contains('inapp'),mark:box('#bar .mark'),sign:box('#bar .signin'),cue:box('.hero-cue'),get:box('.getapp:not(.away)'),wide:R.scrollWidth}});
+     return {sai:['top','bottom'].map(k=>R.style.getPropertyValue('--sai-'+k)).join('/'),inapp:R.classList.contains('inapp'),mark:box('#bar .mark'),sign:box('#bar .signin'),bar:box('#bar'),h1:box('.stage h1'),cue:box('.hero-cue'),get:box('.getapp:not(.away)'),wide:R.scrollWidth}});
    if(m.sai!==top+'px/'+bottom+'px')fails.push('the frame was handed '+(m.sai||'nothing')+', not '+top+'/'+bottom);
    if(!m.inapp)fails.push('the page does not know the app\'s Back key lies over it');
    for(const [n,e] of [['the logo',m.mark],['Sign in',m.sign]]){if(!e)fails.push(n+' is not showing');else if(e.t<top-.5)fails.push(n+' starts at '+Math.round(e.t)+', under the status bar ('+top+')')}
+   if(m.bar&&m.h1&&m.h1.t-m.bar.b<24)fails.push('the headline starts '+Math.round(m.h1.t-m.bar.b)+' under the bar: it needs the room it has on the website');
    const hit=(a,z)=>a&&z&&a.l<z.r&&a.r>z.l&&a.t<z.b&&a.b>z.t;
    if(!m.cue)fails.push('"Scroll to know more" is not showing');
    else{if(m.cue.b>h-bottom+.5)fails.push('"Scroll to know more" ends at '+Math.round(m.cue.b)+', under the phone\'s keys ('+(h-bottom)+')');if(hit(m.cue,back))fails.push('"Scroll to know more" touches the Back key');if(m.cue.r>w)fails.push('"Scroll to know more" runs off the screen')}

@@ -137,7 +137,7 @@ section[id]{scroll-margin-top:72px}
   .stage::after{background-position:68% center}
   .lit{background-position:68% center}
   .stage::before,.lights .stage::before{background:linear-gradient(180deg,rgba(0,0,0,.74) 0%,rgba(0,0,0,.6) 34%,rgba(0,0,0,0) 52%)}
-  .stage .copy{padding-top:92px}
+  .stage .copy{padding-top:calc(92px + var(--sai-top,env(safe-area-inset-top,0px)))}
 }
 
 /* the teaser: one Watch of Rock On in a glass pill. The line is the Unspoken; it ends by winding onto the cassette reel, one ring per Beat */
