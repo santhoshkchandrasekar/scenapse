@@ -100,6 +100,8 @@ ol.steps li>span::before{content:counter(st);position:absolute;left:0;top:-1px;w
 .pic .mn{align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 8px;border-radius:10px;background:#2a1215;color:#F3E3E0}
 .pic .mn img{width:20px;height:20px;border-radius:5px}
 .pic .arc{display:none}
+.top video{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;background:#120809;margin:0 0 clamp(24px,5vw,44px)}
+@media (min-width:860px){.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;align-items:end}}
 #extension{grid-column:1/-1}
 [data-b=edge] .pic .dev{justify-content:flex-start}
 [data-b=arc] .pic .arc{display:grid}[data-b=arc] .pic .std{display:none}
@@ -108,7 +110,7 @@ small{color:#b98a80;font-size:.82rem}
   @keyframes up{from{opacity:0;transform:translateY(10px)}}}
 </style></head><body><main>
 <a class="home" href="/" aria-label="Scenapse home">scen<b>apse</b></a>
-<h1>__TITLE__</h1><p class="sub">__SUB__</p><div class="grid">__CARDS__</div>
+<div class="top"><div><h1>__TITLE__</h1><p class="sub">__SUB__</p></div>__HERO__</div><div class="grid">__CARDS__</div>
 </main></body></html>"""
 
 
@@ -188,6 +190,11 @@ def _card_ios() -> str:
 <small>Apple Watch is not supported this way yet.</small></section>"""
 
 
+# The start of a Watch as the extension shows it: recorded from the real extension on a film page (tools/qa has the recipe).
+HERO = """<video id="xLoop" muted loop playsinline preload="metadata" poster="/img/get/wire-start.jpg" aria-label="Scenapse asks to WIRE up, counts you in, and the film rolls">
+<source src="/img/get/wire-start.webm" type="video/webm"><source src="/img/get/wire-start.mp4" type="video/mp4"></video>
+<script>(function(){var v=document.getElementById("xLoop");if(!matchMedia("(prefers-reduced-motion:reduce)").matches){v.autoplay=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.controls=true})();</script>"""
+
 CARDS = {"extension": _card_extension, "android": _card_android, "ios": _card_ios}
 TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
           "android": ("Scenapse for Android", "Straight from this site, no store needed."),
@@ -198,7 +205,7 @@ TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
 def _page(kinds: list, key: str) -> HTMLResponse:
     title, sub = TITLES[key]
     body = PAGE.replace("__TITLE__", html.escape(title)).replace("__SUB__", html.escape(sub)) \
-               .replace("__CARDS__", "".join(CARDS[k]() for k in kinds))
+               .replace("__CARDS__", "".join(CARDS[k]() for k in kinds)).replace("__HERO__", HERO if key == "extension" else "")
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
 
