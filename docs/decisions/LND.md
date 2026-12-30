@@ -89,4 +89,13 @@ Quirky scenes that say what Scenapse is and how to use it: iconic objects and pl
 
 ### LND-16 · How the closing films are built `RULE` · 2026-12-08
 They sit after the credits footer (Privacy and Terms stay reachable), isolated in their own shadow root. Sign in there opens the page's own ticket. The code is generated from the sample: never edit it by hand.
-- `OPEN` 36 px film keys need 44 px pads. Keeping the closing films out of the app bundles was recommended and never decided. Real-phone, WebKit and by-ear checks were never done.
+- `OPEN` 36 px film keys need 44 px pads. Real-phone, WebKit and by-ear checks were never done.
+- Keeping the closing films out of the app bundles: decided, [LND-17](#lnd-17--the-phone-apps-do-not-carry-the-closing-films-taken--2026-12-30--santhosh).
+
+### LND-17 · The phone apps do not carry the closing films `TAKEN` · 2026-12-30 · Santhosh
+The Android app was 34 MB and 19 MB of it was the closing films ("yes do it", then "make it the same for ios build too"). Both apps leave `img/closing` out: the install and the live-update bundle drop to about 11 MB of screens. Inside the apps the films come from the site when the landing page is opened, and every file that arrives is kept on the phone, so a film seen once plays again with no internet. This is how stores deliver heavy media too (Play Asset Delivery's on-demand packs, Apple's Background Assets): a small install, the media fetched later and kept.
+- With no internet and nothing kept, the section is left off and the page ends on its credits; it joins the page when the connection is back.
+- `RULE` `shared/closing.js` is not changed for this (LND-16). Each app's `tools/copy-web.js` removes the folder, writes `closing-films.js` (path, fingerprint, size) and swaps the page's script line for `web-app/app-closing.js`, which answers the page's requests for `img/closing/...`. The file is the same in `android/web-app` and `ios/web-app`: change both.
+- `RULE` The site must keep serving `img/closing` to other origins (the apps are not the site's origin). `tools/bundle_check.py` refuses a bundle that carries a film file.
+- Rejected: fetching all 19 MB quietly after install. Most signed-in viewers never reopen the landing page, and it would spend their mobile data on it.
+- `OPEN` Not seen on a real Android phone or an iPhone. Sound from a kept copy on iPhone is untested; if it fails the picture carries on without it.
