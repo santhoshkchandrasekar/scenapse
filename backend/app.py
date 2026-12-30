@@ -272,7 +272,7 @@ TOKEN_IDLE_MS = {"web": 30 * 86400_000, "ext": 30 * 86400_000, "phone": 30 * 864
 # What each kind of sign-in may do. The website (web) may do everything; the others only their job,
 # so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
 SCOPES = {
-    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts", "poster"},
+    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts", "poster", "sites"},
     "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions", "alerts", "notify", "poster"},
     "watch": {"signout", "ping", "time", "watch.current", "recordings"},
 }
@@ -1424,6 +1424,10 @@ start_api.register(app)
 # Notifications: one switch per kind, reminder times, "your Introspect is waiting" (notify_api.py, Dec 19 2026).
 import notify_api  # noqa: E402
 notify_api.register(app)
+
+# The streaming list follows the account: sites switched on or added in the extension (sites_api.py, Dec 30 2026).
+import sites_api  # noqa: E402
+sites_api.register(app)
 
 # Seats by code (one QR and link per booked Splice) and the notification hub (invite_api.py, Dec 22 2026).
 import invite_api  # noqa: E402

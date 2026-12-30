@@ -106,3 +106,10 @@ From the 2026-12-22 walk through every loose end. Friends know a viewer by their
 - These are changes in substance, so `POLICY_VERSION` is 2026-12-22 and each viewer is asked to agree once more. The server does not enforce consent yet (`SCENAPSE_REQUIRE_CONSENT` is off), so nothing stops recording meanwhile.
 - Rejected: fixing only the course words without a new version (the page would still leave facts out); dropping the university's name altogether (the disclaimer protects both sides while course testers are still here).
 - `OPEN` A company in place of the two names, a lawyer's read of the liability cap and the governing law, a cookie and storage notice, and a named contact for European and California requests ([LCH-07](LCH.md), [LCH-09](LCH.md)).
+
+### BE-21 · The extension's streaming list is kept on the account `OPEN` · 2026-12-30 · Santhosh
+For [EXT-20](EXT.md) ("yes", 18:43, to storing the list on the server). `sites_api.py`: one row per viewer in `ext_sites` with the ids switched on, the sites the viewer added (name, address patterns, and for one page its address), the minimum length, and a `rev` that rises with every change.
+- GET and POST `/api/me/sites`. A change names one site and whether it is on, so two browsers changing different sites never undo each other. The extension sign-in gained the `sites` scope; a phone or watch sign-in cannot read the list.
+- Only the shape the extension writes is stored: patterns must read `*://host/...`, unknown keys are dropped, 80 sites at most. The list is data, not leave to act: every browser asks its own permission.
+- The row has a `viewer_id`, so the export and the account delete take it with the rest. The privacy page lists it under "What we collect". The policy version was not raised; that re-asks every viewer and is his call.
+- Test: `backend/tests/test_sites.py`.

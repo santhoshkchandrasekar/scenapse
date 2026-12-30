@@ -105,7 +105,35 @@ function frameScope(hosts, site) {
   return out;
 }
 function siteHosts(site) { return (site.matches || []).concat(site.frames || []); }
+// A site that arrived from the viewer's account (EXT-20) is checked again before this browser uses it: only the
+// shape the extension itself writes, never every website, never a whole shared host. Anything else is dropped.
+function okPattern(p, pathFree) {
+  var m = /^\*:\/\/(\*\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*)(:\d+)?(\/[^\s"<>]*)$/i.exec(String(p || ""));
+  if (!m) return false;
+  if (!pathFree && m[4] !== "/*") return false;
+  if (m[1] && (m[2].indexOf(".") < 0 || sharedHost(m[2]))) return false;      // "*.com", "*.github.io"
+  return m[2].indexOf(".") > 0 || m[2] === "localhost";
+}
+function cleanSite(d) {
+  if (!d || typeof d.id !== "string" || !/^[cp]-[\w.\-:]{1,88}$/.test(d.id) || typeof d.name !== "string" || !d.name.trim()) return null;
+  var matches = (Array.isArray(d.matches) ? d.matches : []).filter(function (p) { return okPattern(p); }).slice(0, 8);
+  if (!matches.length || matches.length !== (d.matches || []).length) return null;
+  var out = { id: d.id, name: d.name.trim().slice(0, 120), matches: matches };
+  var pg = d.page;
+  if (d.id.charAt(0) === "p") {
+    if (!pg || typeof pg.host !== "string" || typeof pg.path !== "string" || pg.path.charAt(0) !== "/" || !hostMatches(pg.host, matches)) return null;
+    out.page = { host: pg.host.toLowerCase(), path: pg.path, q: (Array.isArray(pg.q) ? pg.q : []).filter(function (kv) { return Array.isArray(kv) && kv.length === 2; }).map(function (kv) { return [String(kv[0]), String(kv[1])]; }) };
+    if (typeof pg.hash === "string" && /^#!?\/.+/.test(pg.hash)) out.page.hash = pg.hash;
+    // the page's registrations must stay on its own hosts and on its own path
+    out.scripts = (Array.isArray(d.scripts) ? d.scripts : []).filter(function (p) {
+      return okPattern(p, true) && p.indexOf("*.") < 0 && out.page.path !== "/" && matches.some(function (m) { return p === m.slice(0, -2) + out.page.path + "*"; });
+    });
+  }
+  var frames = (Array.isArray(d.frames) ? d.frames : []).filter(function (p) { return okPattern(p); }).slice(0, 8);
+  if (frames.length) out.frames = frames;
+  return out;
+}
 // May the film script act for this site, with the tab on this address? A whole site: always. One page: only there.
 function siteCovers(site, tabUrl) { return !site.page || pageMatches(tabUrl, site.page); }
-if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.frameScope = frameScope; self.pageLabel = pageLabel; self.shortLink = shortLink; self.hashRoute = hashRoute; self.siteHosts = siteHosts; self.bareHost = bareHost; }
+if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.frameScope = frameScope; self.cleanSite = cleanSite; self.pageLabel = pageLabel; self.shortLink = shortLink; self.hashRoute = hashRoute; self.siteHosts = siteHosts; self.bareHost = bareHost; }
 if (typeof self !== "undefined") { self.SITES = SITES; self.SHARED_HOSTS = SHARED_HOSTS; self.sharedHost = sharedHost; self.siteScope = siteScope; self.hostMatches = hostMatches; }

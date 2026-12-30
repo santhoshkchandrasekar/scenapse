@@ -237,14 +237,17 @@ async function drawDetail() {
 }
 
 // ---------- streaming list ----------
-var tabUrl = null, tabId = null, tabDo = null, ALL = [], ON = [], fresh = null;
+var sitesSeen = false, tabUrl = null, tabId = null, tabDo = null, ALL = [], ON = [], fresh = null;
 async function sites() {
-  var r = await bg("sites");
+  var r = await bg("sites", { fresh: !sitesSeen }); sitesSeen = true;
+  r.waiting = r.waiting || []; r.account = r.account || [];
+  // sites that are on in the account and not yet in this browser stand in the list, off, one tap away
+  r.custom = r.custom.concat(r.account);
   // sites the viewer added come first, newest on top, so a new one shows right under the field it was pasted in
   var all = r.custom.slice().reverse().filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }).concat(r.sites);
   ALL = all; ON = r.on;
   $("nStream").textContent = r.on.length || "";
-  var sub = function (s, on) { return !on ? "Off" : s.page ? "Only " + pageLabel(s.page) : "Asks when a film starts"; };
+  var sub = function (s, on) { return !on ? (r.waiting.indexOf(s.id) >= 0 ? "On your account. Tap to switch on" : "Off") : s.page ? "Only " + pageLabel(s.page) : "Asks when a film starts"; };
   $("sites").innerHTML = all.map(function (s) {
     var on = r.on.indexOf(s.id) >= 0;
     return "<li" + (s.id === fresh ? ' class="new"' : "") + '><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + esc(sub(s, on)) + '</small></span><i class="sw"></i></button></li>';
@@ -254,9 +257,10 @@ async function sites() {
     b.onclick = function () {
       var s = all.find(function (x) { return x.id === b.dataset.id; }), on = b.getAttribute("aria-checked") !== "true";
       // Chrome asks for the site permission here, while the click still counts as the viewer's own action
-      var ask = on ? chrome.permissions.request({ origins: s.matches }) : Promise.resolve(true);
+      var ask = on ? chrome.permissions.request({ origins: s.matches.concat(s.frames || []) }) : Promise.resolve(true);
       ask.then(function (ok) {
         if (!ok) return;
+        r.waiting = r.waiting.filter(function (x) { return x !== s.id; });
         b.setAttribute("aria-checked", on); b.querySelector("small").textContent = sub(s, on);
         r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); ON = r.on; $("nStream").textContent = r.on.length || "";
         return bg("setSite", { id: s.id, on: on, custom: r.custom.find(function (c) { return c.id === s.id; }) });

@@ -141,6 +141,11 @@
    "authorization": false
   }
  },
+ "GET /api/me/sites": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/ops/ai": {
   "params": {
    "authorization": false,
@@ -570,6 +575,11 @@
   }
  },
  "POST /api/me/signins/signout": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/me/sites": {
   "params": {
    "authorization": false
   }
