@@ -248,11 +248,13 @@
   }
   // The Watch this tab was following is over (ended elsewhere, replaced, or past carrying on after a long sleep).
   // The chip goes, nothing more is sent for it, and the film may be offered again like any film.
-  function over(id) {
+  // stands: the viewer ended it themselves on another device (the hold on their phone). That end stands like Stop
+  // here does: the film plays on unasked in this tab (EXT-21). Without it the card would pause the film to ask again.
+  function over(id, stands) {
     if (S.phase !== "live" || (id && S.watchId && id !== S.watchId)) return;
     clearTimeout(creditsT); ccBuf = []; sigBuf = [];
     S.phase = "idle"; S.watchId = null; S.wireOff = false;
-    if (S.key) delete S.declined[S.key];
+    if (S.key) { if (stands) S.declined[S.key] = 1; else delete S.declined[S.key]; }
     close();
   }
   var sigBuf = [], sigT = null;
@@ -801,7 +803,7 @@
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
     if (m && m.scenapseStart) preset(m.scenapseStart);
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
-    if (m && m.scenapseOver) over(m.scenapseOver);
+    if (m && m.scenapseOver) over(m.scenapseOver, !!m.stands);
     if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
 

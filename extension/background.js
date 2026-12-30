@@ -104,11 +104,16 @@ function flush() {
 }
 // The Watch this browser was following is over for good: forget it and tell its tab, so the chip never claims
 // to be WIREing a Watch that takes nothing more. The film page may then ask again.
-async function watchOver(id) {
+// by: who ended it, "viewer" (the hold on their phone) or "server". After a viewer's end the film is not asked about
+// again in that tab, as after Stop here (EXT-21). When the caller does not know, the server is asked once.
+async function watchOver(id, by) {
   var s = await sess(); if (!s.live || s.live.id !== id) return;
   var tab = s.live.tab;
   await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
-  if (tab) chrome.tabs.sendMessage(tab, { scenapseOver: id }).catch(function () {});
+  if (!by) {
+    try { var d = await api("/api/devices/ping", { body: { recording: false, watch_id: id, version: "ext " + extVersion() } }); by = d.held_watch && d.held_watch.id === id && d.held_watch.ended_by; } catch (e) {}
+  }
+  if (tab) chrome.tabs.sendMessage(tab, { scenapseOver: id, stands: by === "viewer" }).catch(function () {});
 }
 
 // ---------- the live Watch ----------
@@ -137,7 +142,7 @@ async function status(force) {
     // it says so, and the next film event opens it again: keep following. Anything else is the end.
     var h = d.held_watch;
     if (h && h.id === s.live.id && h.resumable) { if (!s.live.asleep) { s.live.asleep = true; await setSess({ live: s.live }); badge(); } }
-    else { await watchOver(s.live.id); s.live = null; }
+    else { await watchOver(s.live.id, (h && h.id === s.live.id && h.ended_by) || "server"); s.live = null; }
   } else if (s.live && s.live.asleep) { s.live.asleep = false; await setSess({ live: s.live }); badge(); }
   // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
   if (d.wire_start) startHeard(d.wire_start); else if ((await sess()).start) await setSess({ start: null });

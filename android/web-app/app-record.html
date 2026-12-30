@@ -505,6 +505,7 @@ details.more>.card{margin-top:8px}
   async function poll() {
     if (!S.token || document.hidden) return;
     try {
+      if (S.endDue) await sendEnd();
       var d = await api("/api/devices/ping", { method: "POST" });
       var was = cur; cur = d.current_watch && d.current_watch.open ? d.current_watch : null;
       if (cur) { S.last = { id: cur.id, title: cur.title, poster: cur.poster || null, splice: cur.splice ? cur.splice.id : null, armed: !!cur.armed }; save(); }
@@ -993,8 +994,23 @@ details.more>.card{margin-top:8px}
       paint(Object.assign({}, s, { on: true }));
     } catch (er) { $("aNote").textContent = er.message || String(er); }
   };
+  // The hold ends the Watch itself, not only this phone's recording (BE-22): the server writes the same end the
+  // laptop's Stop does, so the laptop takes its WIREd mark off by itself. The recorder stops whatever the signal
+  // is like; an end that could not be sent is kept (S.endDue) and sent again by poll() until the server has it.
+  // In a Splice the server ends only this viewer's own Watch, unless they are the host.
+  async function sendEnd() {
+    var id = S.endDue; if (!id || !S.token) return;
+    try { await api("/api/watches/" + id + "/end", { method: "POST" }); }
+    catch (er) { if (!er.status || er.status >= 500 || er.status === 429) return; }   // no signal: keep it. Another answer is final
+    if (S.endDue === id) { S.endDue = null; save(); }
+  }
+  function endHeld() {
+    var id = cur ? cur.id : S.last && S.last.id;
+    if (id) { S.endDue = id; save(); sendEnd(); }
+    if (R) R.stop();
+  }
   var hT = null, hold = $("hold");
-  function hs(e) { e.preventDefault(); hold.classList.add("down"); hold.querySelector("span").textContent = "Keep holding"; hT = setTimeout(function () { R && R.stop(); }, 2000); }
+  function hs(e) { e.preventDefault(); hold.classList.add("down"); hold.querySelector("span").textContent = "Keep holding"; hT = setTimeout(endHeld, 2000); }
   function he() { clearTimeout(hT); hold.classList.remove("down"); hold.querySelector("span").textContent = "Press and hold to end the Watch"; }
   hold.addEventListener("touchstart", hs, { passive: false }); hold.addEventListener("touchend", he); hold.addEventListener("touchcancel", he);
   hold.addEventListener("mousedown", hs); hold.addEventListener("mouseup", he); hold.addEventListener("mouseleave", he);

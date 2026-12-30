@@ -77,6 +77,13 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+### EXT-21 · A Watch ended on the phone stands on the laptop `TAKEN` · 2026-12-30 · Santhosh
+Part of [BE-22](BE.md). Extension 0.3.30.
+- The laptop hears the phone's end on its next film event (within 15 s while the film plays) or its ping (within 30 s paused). The WIREd mark goes by itself and the film plays on.
+- The film is not asked about again in that tab, as after Stop here. Before, any Watch that was over cleared that memory ([EXT-17](EXT.md)), so the card would have paused the film to ask at the moment the viewer had just said stop. After a reload or in a new tab the film is asked about as usual.
+- A Watch the server ended (replaced, or past carrying on) is offered again as before. An older server without `ended_by` gets the old behaviour.
+- Test: `tools/qa/ext-phone-end.test.js`, a real Chromium and a local server, film playing and film paused.
+
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
 Part of [BE-17](BE.md). Extension 0.3.26.
 - Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.

@@ -734,6 +734,12 @@
    "watch_id": true
   }
  },
+ "POST /api/watches/{watch_id}/end": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
  "POST /api/watches/{watch_id}/events": {
   "params": {
    "authorization": false,

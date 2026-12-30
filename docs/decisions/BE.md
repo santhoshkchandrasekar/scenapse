@@ -73,6 +73,17 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - Rejected: a ping alone opening the Watch again (a paused film in a tab left open overnight would never end); keeping every quiet Watch open longer (the Introspect would wait on a film nobody is watching); a second Watch for the rest of the film (two half cassettes for one viewing).
 - `OPEN` Tried in a real Chromium stopped mid-film (`tools/qa/ext-sleep.test.js`), not yet with a real lid on a real laptop.
 
+### BE-22 · The hold on the phone ends the Watch everywhere `TAKEN` · 2026-12-30 · Santhosh
+He asked whether a WIREd film can be stopped from the apps. "Press and hold to end the Watch" stopped only the phone's own recording: the Watch stayed open on the server and the laptop stayed WIREd. His word: "yes do it".
+- `POST /api/watches/{id}/end` (`app.py`, scope `watch.end` for phone, watch and extension sign-ins). It writes the same `end` the laptop's Stop writes, device `phone`, at the film second the clock vouches for (a paused film: where it sits). No new table or timer.
+- Only the caller's own Watch. A Splice friend's hold ends theirs and leaves the host's film and the other friends running; the host's hold ends it for everyone, as Stop on the host's laptop does.
+- Asked twice, it answers `already` (a retry on bad signal is never an error). The recording's last chunks still land: they carry the Watch's number.
+- Whether the cassette is finished or unfinished is read from where that end sits in the film, by the same rule as a laptop Stop ([BE-21](BE.md)). No special case for the phone.
+- The ping's `held_watch` gains `ended_by` (`viewer` or `server`) so the laptop knows the end stands ([EXT-21](EXT.md)).
+- The Android screen sends it from its page (`android/web-app/app-record.html`), so installed apps get it with the screens, no new app. An end that could not be sent is kept and sent again. The iPhone's hold is native (`Recorder.endWatch`) and arrives with its next build.
+- Not done: End on the Apple Watch and Wear OS apps still stops only the wrist's recording.
+- Rejected: letting the phone send film clock events (`watch.events`): a leaked phone sign-in could then rewrite a film's clock. Guessing the end from the phone going quiet: a phone that ran out of battery would end the film.
+
 ### BE-20 · A cassette's facts can be corrected, the recording never `TAKEN` · 2026-12-24 · Santhosh
 Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, streaming or theatre, the place, and who was there. `backend/details_api.py`: `PUT` and `DELETE /api/watches/{id}/details`, table `watch_details`, website sign-in only, the viewer's own ended Watch.
 - The Watch keeps its own start time, mode and service: the Reel is lined up against that clock and a Splice against that Watch. What the viewer says is kept beside it and shown in its place on the ticket and in the Rack (`details` on `GET /api/watches`); "As recorded" removes it.
