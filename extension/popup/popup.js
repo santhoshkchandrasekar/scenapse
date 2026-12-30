@@ -244,7 +244,7 @@ async function sites() {
   var all = r.custom.slice().reverse().filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }).concat(r.sites);
   ALL = all; ON = r.on;
   $("nStream").textContent = r.on.length || "";
-  var sub = function (s, on) { return !on ? "Off" : s.page ? "Only " + s.page.path + (s.page.q || []).map(function (kv, i) { return (i ? "&" : "?") + kv[0] + "=" + kv[1]; }).join("") : "Asks when a film starts"; };
+  var sub = function (s, on) { return !on ? "Off" : s.page ? "Only " + pageLabel(s.page) : "Asks when a film starts"; };
   $("sites").innerHTML = all.map(function (s) {
     var on = r.on.indexOf(s.id) >= 0;
     return "<li" + (s.id === fresh ? ' class="new"' : "") + '><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + esc(sub(s, on)) + '</small></span><i class="sw"></i></button></li>';
@@ -328,6 +328,7 @@ function addLink(raw, player) {
   var u = parseLink(raw);
   if (!u) { addSay("Paste a link, like example.com/film"); return; }
   try { if (bareHost(new URL(server).hostname) === bareHost(u.hostname)) { addSay("That is Scenapse itself"); return; } } catch (e) {}
+  if (shortLink(u)) { addSay("Short link. Open it, then add it from its tab"); return; }
   var whole = wholeOf(u), pg = pageOf(u);
   if (ON.indexOf(whole.id) >= 0) { addSay(whole.name + " is already on"); return; }
   if (player && whole.custom) whole.custom.frames = frameScope([player], whole);
@@ -338,7 +339,7 @@ function addLink(raw, player) {
   if (ON.indexOf(one.id) >= 0) { addSay("That page is already on"); return; }
   $("pickT").textContent = "Add " + whole.name;
   $("addSite").hidden = true;
-  $("pickOneT").textContent = "Asks only on " + sc.page.path;
+  $("pickOneT").textContent = "Asks only on " + pageLabel(sc.page);
   $("pickAll").onclick = function () { addNow(whole); };
   $("pickOne").onclick = function () { addNow(one); };
   $("addPick").hidden = false;

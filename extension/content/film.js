@@ -144,10 +144,10 @@
   }
   // A site added as one page (EXT-19): the tab's address can change without a reload. Each time it does, the worker is
   // asked again whether this is still (or now) a page to ask on; until it answers, nothing is offered.
-  var PAGED = false, PAGE_AT = location.pathname + location.search, pageOk = true;
+  var PAGED = false, PAGE_AT = location.pathname + location.search + location.hash, pageOk = true;
   function onPage() {
     if (!PAGED || window.top !== window) return true;
-    var k = location.pathname + location.search;
+    var k = location.pathname + location.search + location.hash;
     if (k !== PAGE_AT) {
       PAGE_AT = k; pageOk = false;
       bg("siteFor", { url: location.href }).then(function (r) { if (S.phase !== "live") SITE = r && r.site || null; if (r && r.site) SIGNED = r.signedIn; pageOk = true; });

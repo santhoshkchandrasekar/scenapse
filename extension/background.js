@@ -534,7 +534,9 @@ async function syncScripts() {
     if (c.sites.indexOf(s.id) < 0) continue;
     if (!(await chrome.permissions.contains({ origins: s.matches }))) continue;   // permission taken away in Chrome settings
     // a site added as one page gets the script on that address only (s.scripts), never on the rest of the site
-    want.push({ id: "film-" + s.id, matches: s.page && s.scripts ? s.scripts : s.matches, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+    // (a page told apart only by what follows "?" or "#" has none: the tab watcher below puts the script in)
+    var pats = s.page && s.scripts ? s.scripts : s.matches;
+    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
     // its player frame's host: the script loads there and stays asleep unless the tab is on this site or page (siteFor)
     if (s.frames && s.frames.length && await chrome.permissions.contains({ origins: s.frames }))
       want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });

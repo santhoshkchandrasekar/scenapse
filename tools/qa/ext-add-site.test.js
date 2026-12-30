@@ -17,6 +17,12 @@ ok(sx.pageMatches('https://video.example/watch?t=5&v=abc123',yt.page)&&!sx.pageM
 const one=sx.pageScope(P('https://example.com/film/the-conjuring'));
 ok(!sx.pageMatches('https://example.com/film/the-conjuring-2',one.page)&&!sx.pageMatches('https://example.com/',one.page)&&sx.pageMatches('https://www.example.com/film/the-conjuring/#t',one.page),'the next film on the same site is not that page');
 ok(one.scripts.join()==='*://example.com/film/the-conjuring*,*://www.example.com/film/the-conjuring*'&&one.matches.every(m=>!/\*\./.test(m)),'the film script is registered for that address, never "*.site"');
+const tk=sx.pageScope(P('https://example.com/film/9?token=abc&session=1&autoplay=1'));
+ok(tk.page.q.length===0&&sx.pageMatches('https://example.com/film/9?token=zzz',tk.page)&&pg('https://example.com/?session=1')===null,'words after "?" that change each visit (a session token) are not part of the page');
+const hs=sx.pageScope(P('https://example.com/#/film/9'));
+ok(hs.page.hash==='#/film/9'&&pg('https://example.com/#reviews')===null&&sx.pageMatches('https://www.example.com/#/film/9?x=1',hs.page)&&!sx.pageMatches('https://example.com/#/film/10',hs.page)&&!sx.pageMatches('https://example.com/',hs.page),'a film kept after "#" is one page; a jump mark like #reviews is not');
+ok(hs.scripts.length===0&&sx.pageScope(P('https://example.com/?v=abc')).scripts.length===0&&hs.id!==sx.pageScope(P('https://example.com/#/film/10')).id,'a page told apart only after "?" or "#" is never registered for the whole site');
+ok(P('https://youtu.be/dQw4w9WgXcQ?t=4').href==='https://www.youtube.com/watch?v=dQw4w9WgXcQ'&&sx.shortLink(P('https://bit.ly/3abc'))&&!sx.shortLink(P('https://example.com/x')),'youtu.be is read as its YouTube film; other short links are told apart');
 const gh=sx.pageScope(P('https://someone.github.io/cinema/film.html'));
 ok(gh.matches.join()==='*://someone.github.io/*','on shared hosting a page stays on its own host');
 
@@ -55,6 +61,10 @@ const nf=sx.pageScope(P('https://www.netflix.com/watch/80100172'));
 await send({sc:'setSite',id:nf.id,on:true,custom:{name:'Netflix',matches:nf.matches,page:nf.page,scripts:nf.scripts}});
 r=await at('https://www.netflix.com/watch/80100172');
 ok(r&&r.idRe&&r.name==='Netflix'&&r.page&&!(await at('https://www.netflix.com/watch/1')),'one page of a listed service still reads its title the service\'s way, and only there');
+// a page kept after "#": no registration, the worker answers on that route only
+reg=[];await send({sc:'setSite',id:hs.id,on:true,custom:cust(hs)});
+ok(!reg.some(x=>x.id==='film-'+hs.id)&&!!(await at('https://example.com/#/film/9'))&&!(await at('https://example.com/#/film/10'))&&!(await at('https://example.com/')),'a "#" page: nothing registered, the worker answers on that route and no other');
+await send({sc:'setSite',id:hs.id,on:false});
 // a player in a frame from another host
 const fp=sx.pageScope(P('https://example.org/watch/7')),fr=sx.frameScope(['embed.vidhost.net'],fp);
 ok(fr.join()==='*://*.vidhost.net/*'&&sx.frameScope(['www.example.org'],{matches:['*://*.example.org/*']}).length===0&&sx.frameScope(['a.github.io'],fp).join()==='*://a.github.io/*','the player frame\'s host is its own site (one host on shared hosting), never the page\'s own');
@@ -98,6 +108,11 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  ok(s.length===3&&s[2].id==='c-film-example.com'&&!s[2].custom.page,L+': Every film on the site adds the site');
  await p.fill('#addQ','film-example.com/film/whiplash');await p.press('#addQ','Enter');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>document.getElementById('addMsg').textContent==='film-example.com is already on')&&(await sets(p)).length===3,L+': a link to a site already on says so');
+ await p.fill('#addQ','https://bit.ly/3abc');await p.press('#addQ','Enter');await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>document.getElementById('addMsg').textContent==='Short link. Open it, then add it from its tab'&&document.getElementById('addPick').hidden),L+': a short link says what to do and adds nothing');
+ let w2=await whole(p);ok(!w2.cut.length,L+': that line is whole');
+ await p.fill('#addQ','other-example.com/#/film/9');await p.press('#addQ','Enter');await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>!document.getElementById('addPick').hidden&&document.getElementById('pickOneT').textContent==='Asks only on /#/film/9'),L+': a link with the film after "#" asks, "Asks only on /#/film/9"');
  await p.fill('#addQ','netflix.com/watch/80100172');await p.press('#addQ','Enter');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>document.getElementById('addMsg').textContent==='Netflix is already on'),L+': a link to a listed service that is on says so');
  await p.fill('#addQ','https://www.hulu.com/watch/abc');await p.press('#addQ','Enter');await p.waitForTimeout(150);await p.click('#pickAll');await p.waitForTimeout(250);s=await sets(p);
@@ -155,6 +170,10 @@ try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{chann
  ok(n0===0&&n1===1,'no reload: nothing on the site\'s other page, the card once its address becomes the added page ('+n0+', '+n1+')');await sp.close();
  sp=await cx.newPage();await sp.goto(F+'/app/film/9');await sp.evaluate(()=>{history.pushState({},'','/app/film/10')});await sp.waitForTimeout(600);await sp.evaluate(()=>document.getElementById('v').play());await sp.waitForTimeout(3500);
  ok(await sp.evaluate(()=>document.querySelectorAll('scenapse-wire').length)===0,'no reload: moved on to the next film before playing, nothing is asked');await sp.close();
+ // a site that keeps the film after "#"
+ await add(F+'/#/film/9');
+ const h1=await card('/#/film/9'),h2=await card('/#/film/10'),h3=await card('/');
+ ok(h1===1&&h2===0&&h3===0,'a film kept after "#": the card on that route, nothing on the next film or the front door ('+[h1,h2,h3]+')');
  // the player in a frame from another host
  await add(F+'/frame/one',['*://localhost/*']);
  const framed=async u=>{const p=await cx.newPage();await p.goto(F+u);await p.waitForTimeout(1500);const f=p.frames().find(x=>/\/player/.test(x.url()));await f.evaluate(()=>document.getElementById('v').play());await p.waitForTimeout(3500);const n=await f.evaluate(()=>document.querySelectorAll('scenapse-wire').length);await p.close();return n};
