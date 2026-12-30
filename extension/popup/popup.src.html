@@ -87,8 +87,20 @@
 
         <div id="pStream" class="pane" hidden>
           <p class="cap">Scenapse asks to WIRE up only on the sites you switch on.</p>
-          <ul class="wl sites" id="sites"></ul>
+          <!-- Add a site (EXT-19): paste a link. A link to one page asks: every film on that site, or just this page. -->
+          <form class="addf" id="addForm" autocomplete="off">
+            <i class="ic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>
+            <input id="addQ" type="text" maxlength="600" spellcheck="false" placeholder="Paste a link to add a site" aria-label="Add a site: paste a link">
+            <button class="ago" type="submit" aria-label="Add this site" title="Add this site"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          </form>
           <button class="link" id="addSite" hidden></button>
+          <p class="amsg" id="addMsg" role="status" hidden></p>
+          <div class="pick" id="addPick" hidden>
+            <b class="pkh" id="pickT"></b>
+            <button class="opt" id="pickAll"><span><b>Every film on this site</b><small>Asks whenever a film starts there</small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+            <button class="opt" id="pickOne"><span><b>Just this page</b><small id="pickOneT"></small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
+          </div>
+          <ul class="wl sites" id="sites"></ul>
           <label class="minrow"><span>Ask for videos longer than</span>
             <select id="min"><option value="1">1 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="40">40 min</option></select>
           </label>

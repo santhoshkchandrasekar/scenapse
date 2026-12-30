@@ -142,10 +142,13 @@
     for (var i = 0; i < els.length; i++) if (els[i].shadowRoot) allVideos(els[i].shadowRoot, out);
     return out;
   }
+  // A site added as one page (EXT-19): once the tab has moved to another address without a reload, nothing is offered.
+  var PAGE0 = location.pathname + location.search;
+  function onPage() { return !(SITE && SITE.page) || window.top !== window || location.pathname + location.search === PAGE0; }
   // a new film may be offered while idle, or while the last one's "It's on your Rack" card is still up
   // (the next episode rolls on by itself); the film that just ended is never offered again
   function canOffer(v) {
-    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)];
+    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && SITE && onPage() && isFilm(v) && !S.declined[keyOf(v)];
   }
 
   on("play", function (v) {

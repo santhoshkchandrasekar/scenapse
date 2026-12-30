@@ -237,15 +237,19 @@ async function drawDetail() {
 }
 
 // ---------- streaming list ----------
-var tabHost = null;
+var tabUrl = null, ALL = [], ON = [], fresh = null;
 async function sites() {
   var r = await bg("sites");
-  var all = r.sites.concat(r.custom.filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }));
+  // sites the viewer added come first, newest on top, so a new one shows right under the field it was pasted in
+  var all = r.custom.slice().reverse().filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }).concat(r.sites);
+  ALL = all; ON = r.on;
   $("nStream").textContent = r.on.length || "";
+  var sub = function (s, on) { return !on ? "Off" : s.page ? "Only " + s.page.path + (s.page.q || []).map(function (kv, i) { return (i ? "&" : "?") + kv[0] + "=" + kv[1]; }).join("") : "Asks when a film starts"; };
   $("sites").innerHTML = all.map(function (s) {
     var on = r.on.indexOf(s.id) >= 0;
-    return '<li><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + (on ? "Asks when a film starts" : "Off") + '</small></span><i class="sw"></i></button></li>';
+    return "<li" + (s.id === fresh ? ' class="new"' : "") + '><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + esc(sub(s, on)) + '</small></span><i class="sw"></i></button></li>';
   }).join("");
+  fresh = null;
   $("sites").querySelectorAll(".row").forEach(function (b) {
     b.onclick = function () {
       var s = all.find(function (x) { return x.id === b.dataset.id; }), on = b.getAttribute("aria-checked") !== "true";
@@ -253,31 +257,65 @@ async function sites() {
       var ask = on ? chrome.permissions.request({ origins: s.matches }) : Promise.resolve(true);
       ask.then(function (ok) {
         if (!ok) return;
-        b.setAttribute("aria-checked", on); b.querySelector("small").textContent = on ? "Asks when a film starts" : "Off";
-        r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); $("nStream").textContent = r.on.length || "";
+        b.setAttribute("aria-checked", on); b.querySelector("small").textContent = sub(s, on);
+        r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); ON = r.on; $("nStream").textContent = r.on.length || "";
         return bg("setSite", { id: s.id, on: on, custom: r.custom.find(function (c) { return c.id === s.id; }) });
       });
     };
   });
-  // the current tab's site, when it is not in the list
+  // the current tab's site, when it is not in the list: one press puts its link through the same steps
   try {
     var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     var u = t && t.url && new URL(t.url);
+    $("addSite").hidden = true;
     if (u && /^https?:$/.test(u.protocol)) {
-      var known = all.some(function (s) { return hostMatches(u.hostname, s.matches); });
+      var known = all.some(function (s) { return hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
       var mine = new URL(server).hostname === u.hostname;
-      if (!known && !mine) { tabHost = u.hostname; $("addSite").hidden = false; $("addSite").textContent = "Add " + tabHost.replace(/^www\./, "") + " to the list"; }
+      tabUrl = null;
+      if (!known && !mine) { tabUrl = u.href; $("addSite").hidden = false; $("addSite").textContent = "Add " + u.hostname.replace(/^www\./, "") + ", open in this tab"; }
     }
   } catch (e) {}
 }
-$("addSite").onclick = function () {
-  // the whole site (its player may be on a sibling host), but only this host on shared hosting (github.io, vercel.app ...)
-  var sc = siteScope(tabHost), matches = sc.matches, dom = sc.dom, id = "c-" + dom;
-  chrome.permissions.request({ origins: matches }).then(function (ok) {
+
+// ---------- add a site by its link (EXT-19) ----------
+// A link to a site's front door adds the site. A link to one page asks first: every film on that site, or just this page.
+function addSay(t) { $("addMsg").textContent = t || ""; $("addMsg").hidden = !t; }
+function addClear() { addSay(""); $("addPick").hidden = true; $("addSite").hidden = !tabUrl; }
+// the whole site a link belongs to: a service already on the list, or the site's own domain (one host on shared hosting)
+function wholeOf(u) {
+  var k = ALL.find(function (s) { return !s.page && hostMatches(u.hostname, s.matches); });
+  if (k) return { id: k.id, name: k.name, matches: k.matches, custom: SITES.some(function (s) { return s.id === k.id; }) ? undefined : { name: k.name, matches: k.matches } };
+  var sc = siteScope(u.hostname);
+  return { id: "c-" + sc.dom, name: sc.dom, matches: sc.matches, custom: { name: sc.dom, matches: sc.matches } };
+}
+function addNow(e) {
+  // Chrome asks for the site permission here, inside the viewer's own press
+  chrome.permissions.request({ origins: e.matches }).then(function (ok) {
     if (!ok) return;
-    bg("setSite", { id: id, on: true, custom: { name: dom, matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });
+    bg("setSite", { id: e.id, on: true, custom: e.custom }).then(function () { $("addQ").value = ""; addClear(); fresh = e.id; sites(); });
   });
-};
+}
+function addLink(raw) {
+  addClear();
+  var u = parseLink(raw);
+  if (!u) { addSay("Paste a link, like example.com/film"); return; }
+  try { if (bareHost(new URL(server).hostname) === bareHost(u.hostname)) { addSay("That is Scenapse itself"); return; } } catch (e) {}
+  var whole = wholeOf(u), pg = pageOf(u);
+  if (ON.indexOf(whole.id) >= 0) { addSay(whole.name + " is already on"); return; }
+  if (!pg) { addNow(whole); return; }
+  var sc = pageScope(u), one = { id: sc.id, name: whole.custom ? sc.dom : whole.name, matches: sc.matches };
+  one.custom = { name: one.name, matches: sc.matches, page: sc.page, scripts: sc.scripts };
+  if (ON.indexOf(one.id) >= 0) { addSay("That page is already on"); return; }
+  $("pickT").textContent = "Add " + whole.name;
+  $("addSite").hidden = true;
+  $("pickOneT").textContent = "Asks only on " + sc.page.path;
+  $("pickAll").onclick = function () { addNow(whole); };
+  $("pickOne").onclick = function () { addNow(one); };
+  $("addPick").hidden = false;
+}
+$("addForm").onsubmit = function (e) { e.preventDefault(); addLink($("addQ").value); };
+$("addQ").oninput = addClear;
+$("addSite").onclick = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); addLink(tabUrl); };
 $("min").onchange = function () { bg("setMin", { minMinutes: +$("min").value }); };
 
 // ---------- tabs ----------

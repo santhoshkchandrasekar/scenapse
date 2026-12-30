@@ -45,4 +45,42 @@ function hostMatches(hostname, patterns) {
     return host.indexOf("*.") === 0 ? (hostname === host.slice(2) || hostname.endsWith(host.slice(1))) : hostname === host;
   });
 }
+// ---------- a site added by a pasted link (EXT-19) ----------
+// What the viewer typed or pasted, as an address. "example.com/film/9" counts; a sentence does not.
+function parseLink(s) {
+  s = String(s || "").trim(); if (!s || /\s/.test(s)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+  var u; try { u = new URL(s); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
+  if (u.hostname !== "localhost" && !/^[^.]+(\.[^.]+)+$/.test(u.hostname)) return null;
+  return u;
+}
+function bareHost(h) { return String(h || "").toLowerCase().replace(/^www\./, ""); }
+// The one page a link points at, or null when the link is a site's front door. Tracking and start-time
+// parameters are not part of which page it is.
+var LINK_NOISE = /^(utm_\w+|fbclid|gclid|si|t|ref|feature)$/i;
+function pageOf(u) {
+  var path = u.pathname.replace(/\/+$/, ""), q = [];
+  u.searchParams.forEach(function (v, k) { if (!LINK_NOISE.test(k)) q.push([k, v]); });
+  if (!path && !q.length) return null;
+  return { host: bareHost(u.hostname), path: path || "/", q: q };
+}
+// Is this address that page? The same host and path, and every parameter the link carried.
+function pageMatches(url, page) {
+  var u; try { u = new URL(url); } catch (e) { return false; }
+  if (!page || bareHost(u.hostname) !== page.host || (u.pathname.replace(/\/+$/, "") || "/") !== page.path) return false;
+  return (page.q || []).every(function (kv) { return u.searchParams.getAll(kv[0]).indexOf(kv[1]) >= 0; });
+}
+// What "Just this page" switches on: the film script is registered for that one address, nothing else on the site.
+function pageScope(u) {
+  var pg = pageOf(u), name = pg.host + pg.path + "?" + pg.q.map(function (kv) { return kv.join("="); }).join("&"), h = 5381;
+  for (var i = 0; i < name.length; i++) h = ((h << 5) + h + name.charCodeAt(i)) >>> 0;
+  var own = u.hostname.toLowerCase(), hosts = pg.host.split(".").length === 2 ? [pg.host, "www." + pg.host] : [own];
+  if (hosts.indexOf(own) < 0) hosts.push(own);
+  return { id: "p-" + h.toString(36), dom: pg.host, page: pg, matches: hosts.map(function (x) { return "*://" + x + "/*"; }),
+    scripts: hosts.map(function (x) { return "*://" + x + pg.path + "*"; }) };
+}
+// May the film script act for this site, with the tab on this address? A whole site: always. One page: only there.
+function siteCovers(site, tabUrl) { return !site.page || pageMatches(tabUrl, site.page); }
+if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.bareHost = bareHost; }
 if (typeof self !== "undefined") { self.SITES = SITES; self.SHARED_HOSTS = SHARED_HOSTS; self.sharedHost = sharedHost; self.siteScope = siteScope; self.hostMatches = hostMatches; }

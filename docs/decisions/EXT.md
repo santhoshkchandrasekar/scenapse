@@ -82,3 +82,13 @@ Part of [BE-17](BE.md). Extension 0.3.26.
 - Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.
 - A refused film event (409) now means the Watch is over for good: the worker forgets it and tells the film tab, the chip goes, and the film may be offered again. The chip never sits on a Watch that takes nothing more.
 - An older server without `held_watch` gets the old behaviour.
+
+### EXT-19 · Add a site by its link: every film there, or just this page `OPEN` · 2026-12-30 · Santhosh
+His words: "there should be add a site for the streaming list in the Extension where users can add a link and it will detect it in the future - if it detects its for a particular movie or page it should ask if it should detect other movies started in the site 'x' or just this." Extension 0.3.28. Built, waiting for his yes on the look.
+- Streaming opens on a field, "Paste a link to add a site", above the list. A link to a site's front door adds the whole site. A link to one page asks with two options: "Every film on this site" or "Just this page".
+- Just this page registers the film script for that one address (and its www twin), so the rest of the site never loads it ([EXT-01](EXT.md)). The worker answers only while the tab is on that page; tracking and start-time words in a link do not count. Its row reads "Only /path".
+- The line for the open tab's site ("Add <site>, open in this tab") puts that tab's link through the same steps. Before, it always switched on the whole site.
+- Every film on a site that already has single pages replaces them. Switching one page off keeps the site permission while another page of that site is on.
+- Sites the viewer added stand first in the list, newest on top. Shared hosting still gets one host only. Chrome's permission question still comes from the viewer's own press.
+- Limit: a page added alone is picked up when it is opened or reloaded, not when a site swaps films without a reload, and not when its player sits in a frame from another host. "Every film on this site" covers both.
+- Test: `tools/qa/ext-add-site.test.js`.
