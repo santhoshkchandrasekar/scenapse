@@ -6,7 +6,7 @@
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
 <meta name="theme-color" content="#120809">
-<meta name="scenapse-build" content="V3 seq 215">
+<meta name="scenapse-build" content="V3 seq 216">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>
 /* before first paint: the house lights (same key every page uses), the embed flag, and the view transition that brings this page in */
@@ -113,6 +113,16 @@ html.embed .cm-k,.cm-k[hidden]{display:none}
 #c3d{position:absolute;inset:0;opacity:0;transition:opacity .28s ease}
 #c3d.ready{opacity:1}
 #c3d:focus-visible{outline-offset:-4px}
+/* laptops, the cassette at rest: the canvas reaches past the stage (the cassette keeps its size, see o.pad), so a cassette turned on its
+   corner or stood on end is not cut by the canvas edge. Wound up or unspooled the canvas is the stage's own box again. */
+@media (min-width:641px){
+  html:not(.embed):not(.imm) #stage:not(.rv-in):not(.rv-out):not(.rv-below):not(.rv-up) #c3d{inset:-46% -14%}
+  html:not(.embed):not(.imm) #stage:not(.rv-in):not(.rv-out):not(.rv-below):not(.rv-up) #c3d:focus-visible{outline:none}
+  /* the canvas is under the top row and the card, like it is under W I R E: a corner that turns that far passes behind them, and their keys stay theirs */
+  html:not(.embed):not(.imm) .st-top{position:relative;z-index:3}
+  html:not(.embed):not(.imm) #stage:not(.rv-in):not(.rv-out):not(.rv-below):not(.rv-up)~#card{z-index:3}
+  html:not(.embed):not(.imm) #stage:not(.rv-in):not(.rv-out):not(.rv-below):not(.rv-up):has(#c3d:focus-visible){outline:2px solid var(--focus);outline-offset:-4px;border-radius:8px}
+}
 #stage.rv-out:not(.rv-keep) #c3d{visibility:hidden}
 /* zoom (initZoom): the zoom keys sit under the stage's right corner, level with the W I R E keys, laptops only; off full screen the
    stage is the frame a zoomed cassette is seen through (the script clips the canvas to it, so the keys outside it stay whole) */
@@ -860,6 +870,15 @@ function makeCassette(f,face,k0){
   var EP=Element.prototype,GB=EP.getBoundingClientRect;
   EP.getBoundingClientRect=function(){if(this.className==="s3d-root"){var w=this.offsetWidth,h=this.offsetHeight;return{x:0,y:0,left:0,top:0,right:w,bottom:h,width:w,height:h}}return GB.call(this)};
   try{c=Scenapse3D.cassette(host,o)}finally{EP.getBoundingClientRect=GB}
+  /* on a laptop the canvas changes size as the cassette leaves rest or comes back to it (see the CSS by #c3d). A turn asked for in that
+     same moment would be worked out for the size the engine still holds, so it waits the frame or two until the engine has the new one. */
+  if(!emb&&c&&c.turnTo&&c._state){(function(me,t0,l){
+    var same=function(){return Math.abs(host.offsetWidth-l.w)<2&&Math.abs(host.offsetHeight-l.h)<2};
+    me.turnTo=function(a,b){
+      if(same())return t0(a,b);
+      return new Promise(function(res){var n=0;(function w(){if(me!==c)return res();if(++n>12||same())return res(t0(a,b));requestAnimationFrame(w)})()});
+    };
+  })(c,c.turnTo,c._state)}
   rootFix();
   setSlot(k0||"w",true);
   /* dragging: the Reel is in the window the moment side B comes round (his ask), not after the turn has settled.
@@ -1243,9 +1262,34 @@ function initZoom(){
   function at(n,cx,cy,anim){var q=cx==null?[0,0]:loc(cx,cy),px=(q[0]-tx)/z,py=(q[1]-ty)/z;z=Math.max(1,Math.min(MAX,n));tx=q[0]-z*px;ty=q[1]-z*py;paint(anim)}
   function reset(anim){if(z===1&&ZF===1&&!tm)return;z=1;tx=ty=0;paint(anim);if(!anim){clearTimeout(tm);commit()}}
   window.__zoom={get z(){return z},get drawn(){return ZF},at:at,reset:reset};
+  /* at rest on a laptop the canvas is larger than the stage (see the CSS by #c3d): a press out there, past the stage's own box, is a press on the page, not on the cassette */
+  var wide=function(){return !PHQ.matches&&!isImm()&&!emb0&&!/\brv-(in|out|below|up)\b|\bzm\b/.test(st.className)},emb0=root.classList.contains("embed"),wide0=wide();
+  /* the engine draws the new size a frame or two after the box changes; until it does, each canvas keeps the size it was drawn for,
+     about the same middle, so the picture is never squeezed into the new box. It lets go the moment the engine sets the canvas's new width. */
+  var hs=[host.offsetWidth,host.offsetHeight];
+  if(window.ResizeObserver)new ResizeObserver(function(){hs=[host.offsetWidth,host.offsetHeight]}).observe(host);
+  function keep(){
+    var ow=hs[0],oh=hs[1],nw=host.offsetWidth,nh=host.offsetHeight;if(!ow||!oh||(Math.abs(nw-ow)<1&&Math.abs(nh-oh)<1)||emb0||PHQ.matches)return;
+    [].forEach.call(host.querySelectorAll("canvas"),function(cv){
+      var d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,"width"),done=false,
+          free=function(){if(done)return;done=true;try{delete cv.width}catch(e){}cv.style.removeProperty("width");cv.style.removeProperty("height");cv.style.translate=""};
+      if(cv.__keep)cv.__keep();cv.__keep=free;
+      cv.style.setProperty("width",ow+"px","important");cv.style.setProperty("height",oh+"px","important");cv.style.translate=((nw-ow)/2).toFixed(1)+"px "+((nh-oh)/2).toFixed(1)+"px";
+      try{Object.defineProperty(cv,"width",{configurable:true,get:function(){return d.get.call(cv)},set:function(v){free();d.set.call(cv,v)}})}catch(e){free()}
+      setTimeout(free,900);
+    });
+  }
+  ["pointerdown","mousedown","click","dblclick","wheel","contextmenu"].forEach(function(t){
+    window.addEventListener(t,function(e){
+      if(!e.isTrusted||!wide()||!(e.target&&e.target.closest&&e.target.closest("#c3d")))return;
+      var r=st.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+      e.stopImmediatePropagation();
+    },{capture:true,passive:true});
+  });
   /* whatever changes the cassette's place or state puts the whole cassette back */
   var lit=function(){return(D.querySelector('#wire [aria-current="true"],#ew [aria-current="true"]')||{dataset:{}}).dataset.k||""};key0=lit();
   new MutationObserver(function(){var k=lit(),i=isImm();
+    var w=wide();if(w!==wide0){wide0=w;paintSoon=true;keep()}   /* the canvas changes size with the stage's state */
     if(st.classList.contains("rv-in")||st.classList.contains("rv-out")||i!==imm0)reset(false);else if(k!==key0)reset(true);imm0=i;key0=k;
     if(ui)ui.hidden=off()}).observe(D.documentElement,{attributes:true,subtree:true,attributeFilter:["class","aria-current"]});
   addEventListener("resize",function(){reset(false)});
