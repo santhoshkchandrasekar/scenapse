@@ -113,7 +113,7 @@ def test_extension_steps_cover_every_browser_it_runs_in():
     for name, adr in (("Chrome", "chrome://extensions"), ("Edge", "edge://extensions"),
                       ("Brave", "brave://extensions"), ("Arc", "arc://extensions")):
         assert f">{name}</button>" in r.text and adr in r.text
-    assert r.text.count("<li>") == 4                 # the page's own line says four steps
+    assert r.text.count("<li>") + r.text.count("<li ") == 4      # the page's own line says four steps
     connect = (HERE / "pages" / "connect.html").read_text(encoding="utf-8")
     assert "chrome://" not in connect and 'href="/get/extension"' in connect   # one place holds the steps
     assert "/img/get/wire-start.webm" in r.text and "wire-start" not in make().get("/get/android").text   # the moving picture is the extension's own

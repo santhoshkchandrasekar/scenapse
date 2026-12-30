@@ -72,45 +72,24 @@ code{font:400 .9em "Courier Prime",ui-monospace,monospace;background:#2a1215;pad
 .soon{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #5c2a30;color:#E9B3A6;align-self:flex-start}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{min-height:44px;padding:0 14px;min-width:64px;border:0;border-radius:999px;background:#2a1215;color:#E9B3A6;font:600 .9rem/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.pick button{min-height:44px;padding:0 14px;min-width:60px;border:0;border-radius:999px;background:#2a1215;color:#E9B3A6;font:600 .95rem/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 .pick button[aria-checked=true]{background:#F3E3E0;color:#120809}
-.pick button:focus-visible,.pic .ad:focus-visible{outline:2px solid #FFB08E;outline-offset:3px}
-ol.steps{list-style:none;padding:0;counter-reset:st;gap:14px 12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-ol.steps li{counter-increment:st;display:flex;flex-direction:column;gap:10px;min-width:0}
-ol.steps li>span{display:block;padding-left:34px;position:relative;min-height:24px}
-ol.steps li>span::before{content:counter(st);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:#C8283E;color:#fff;
-  font:700 .82rem/24px "Instrument Sans",system-ui,sans-serif;text-align:center}
-.pic{height:132px;border-radius:14px;background:#120809;padding:12px 10px;display:flex;flex-direction:column;gap:10px;justify-content:center;overflow:hidden;font-size:.82rem;color:#E9B3A6}
-.pic svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pic .ln{display:flex;align-items:center;gap:8px;min-width:0}
-.pic .chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:9px;background:#2a1215;color:#F3E3E0;white-space:nowrap;min-width:0}
-.pic .chip.hot{background:#C8283E;color:#fff}
-.pic .chip.dim{color:#b98a80}
-.pic .ad{flex:1;display:flex;align-items:center;min-height:44px;margin:-7px 0;padding:7px 0;border:0;background:none;cursor:pointer;min-width:0}
-.pic .ad b{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;height:30px;padding:0 10px 0 12px;border-radius:999px;background:#2a1215;
-  color:#F3E3E0;font:400 .82rem/1 "Courier Prime",ui-monospace,monospace;min-width:0}
-.pic .ad span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pic .ad i{display:flex;color:#FFB08E}.pic .ad i svg{width:16px;height:16px}
-.pic .tg{width:34px;height:20px;border-radius:999px;background:#C8283E;position:relative;flex:none}
-.pic .tg::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
-.pic .dev{justify-content:flex-end}
-.pic .sp{flex:1}
-.pic .tk{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#C8283E;color:#fff;flex:none}
-.pic .chip .tk{width:24px;height:24px;border-radius:7px;margin-right:-6px}.pic .chip .tk svg{width:16px;height:16px}
-.pic .mn{align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 8px;border-radius:10px;background:#2a1215;color:#F3E3E0}
-.pic .mn img{width:20px;height:20px;border-radius:5px}
-.pic .arc{display:none}
-.top video{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;background:#120809;margin:0 0 clamp(24px,5vw,44px)}
-@media (min-width:860px){.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;align-items:end}}
-#extension{grid-column:1/-1}
-[data-b=edge] .pic .dev{justify-content:flex-start}
-[data-b=arc] .pic .arc{display:grid}[data-b=arc] .pic .std{display:none}
+.pick button:focus-visible,.cp:focus-visible{outline:2px solid #FFB08E;outline-offset:3px}
+.cp{border:0;background:none;color:#FFB08E;font:600 .9rem/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;min-height:44px;margin:-12px 0;padding:0 6px}
 small{color:#b98a80;font-size:.82rem}
+.duo{display:grid;gap:28px}
+.duo section{background:none;border-radius:0;padding:0;gap:18px;animation:none}
+.duo .pick button{padding:0 18px}
+.duo small{font-size:.9rem}
+.duo ol{font-size:1.05rem;gap:14px;line-height:1.45}
+.duo video{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;background:#120809}
+@media (min-width:860px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1.150fr);gap:56px;align-items:start}}
+@media (max-width:859px){.duo video{order:-1}}
 @media (prefers-reduced-motion:no-preference){section{animation:up .5s both}section:nth-child(2){animation-delay:.06s}section:nth-child(3){animation-delay:.12s}
   @keyframes up{from{opacity:0;transform:translateY(10px)}}}
 </style></head><body><main>
 <a class="home" href="/" aria-label="Scenapse home">scen<b>apse</b></a>
-<div class="top"><div><h1>__TITLE__</h1><p class="sub">__SUB__</p></div>__HERO__</div><div class="grid">__CARDS__</div>
+<h1>__TITLE__</h1><p class="sub">__SUB__</p>__CARDS__
 </main></body></html>"""
 
 
@@ -120,44 +99,26 @@ BROWSERS = {  # the extensions page's address, where its Developer mode switch s
     "brave": ("Brave", "brave://extensions", "top right", "Press the puzzle key in the toolbar, then Scenapse, and sign in."),
     "arc": ("Arc", "arc://extensions", "top right", "Press the sliders key in the address bar, then Scenapse, and sign in."),
 }
-_I = {"zip": '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 12h2M10 15h2"/></svg>',
-      "dir": '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-      "go": '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
-      "cp": '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-      "ok": '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.500 19 7.500"/></svg>',
-      "puz": '<svg viewBox="0 0 24 24"><path d="M9 5a2 2 0 1 1 4 0v1h4v4h1a2 2 0 1 1 0 4h-1v5H5v-5h1a2 2 0 1 0 0-4H5V6h4z"/></svg>',
-      "sld": '<svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>'}
-
-
-def _card_extension() -> str:
+def _card_extension(alone: bool = False) -> str:
     keys = "".join(f'<button type="button" role="radio" aria-checked="{"true" if k == "chrome" else "false"}" data-b-pick="{k}">{v[0]}</button>'
                    for k, v in BROWSERS.items())
     _, adr, pos, last = BROWSERS["chrome"]
     table = json.dumps({k: v[1:] for k, v in BROWSERS.items()})
-    return f"""<section id="extension" data-b="chrome"><h2>Browser extension</h2>
-<p>Keeps your Watch in step with the film on your laptop.</p>
-<div class="pick" role="radiogroup" aria-label="Your browser">{keys}</div>
+    head = "" if alone else "<h2>Browser extension</h2>\n<p>Keeps your Watch in step with the film on your laptop.</p>\n"
+    return f"""<section id="extension">{head}<div class="pick" role="radiogroup" aria-label="Your browser">{keys}</div>
 <div class="row"><a class="btn" href="/download/extension.zip" download>Download the extension</a></div>
-<ol class="steps">
-<li><div class="pic" aria-hidden="true"><div class="ln"><span class="chip dim">{_I["zip"]}.zip</span>{_I["go"]}</div><div class="ln"><span class="chip">{_I["dir"]}<span>scenapse-extension</span></span></div></div>
-<span>Unzip the file. You get a folder named <code>scenapse-extension</code>.</span></li>
-<li><div class="pic"><div class="ln"><button type="button" class="ad" id="xCopy" aria-label="Copy the address"><b><span id="xAd">{adr}</span><i id="xCp">{_I["cp"]}</i></b></button></div>
-<div class="ln dev" aria-hidden="true">Developer mode<span class="tg"></span></div></div>
-<span>Open <code id="xAdr">{adr}</code> and switch on Developer mode, <span id="xPos">{pos}</span>.</span></li>
-<li><div class="pic" aria-hidden="true"><div class="ln"><span class="chip hot">Load unpacked</span><span class="chip dim">Pack</span></div>
-<div class="ln"><span class="chip">{_I["dir"]}<span>scenapse-extension</span></span></div></div>
-<span>Press Load unpacked and pick that folder.</span></li>
-<li><div class="pic" aria-hidden="true"><div class="ln"><span class="chip dim sp">your film<span class="sp"></span><span class="tk arc">{_I["sld"]}</span></span><span class="tk std">{_I["puz"]}</span></div>
-<div class="mn"><img src="/icons/favicon-32.png" alt="">Scenapse</div></div>
-<span id="xLast">{last}</span></li></ol>
+<ol><li>Unzip the file. You get a folder named <code>scenapse-extension</code>.</li>
+<li>Open <code id="xAdr">{adr}</code><button type="button" class="cp" id="xCopy">Copy</button> and switch on Developer mode, <span id="xPos">{pos}</span>.</li>
+<li>Press Load unpacked and pick that folder.</li>
+<li id="xLast">{last}</li></ol>
 <small>Installed this way it does not update by itself. Come back here for a newer one.</small>
 <script>(function(){{var B={table},S=document.getElementById("extension"),picked=false,
 $=function(i){{return document.getElementById(i)}};
-function set(k){{if(!B[k])return;S.setAttribute("data-b",k);$("xAd").textContent=$("xAdr").textContent=B[k][0];$("xPos").textContent=B[k][1];$("xLast").textContent=B[k][2];
+function set(k){{if(!B[k])return;$("xAdr").textContent=B[k][0];$("xPos").textContent=B[k][1];$("xLast").textContent=B[k][2];
  [].forEach.call(S.querySelectorAll(".pick button"),function(b){{b.setAttribute("aria-checked",b.getAttribute("data-b-pick")===k?"true":"false")}})}}
 S.querySelector(".pick").addEventListener("click",function(e){{var b=e.target.closest("button");if(b){{picked=true;set(b.getAttribute("data-b-pick"))}}}});
-$("xCopy").addEventListener("click",function(){{var t=$("xAd").textContent,c=$("xCp"),was=c.innerHTML;function ok(){{c.innerHTML={json.dumps(_I["ok"])};setTimeout(function(){{c.innerHTML=was}},1600)}}
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){{}})}});
+$("xCopy").addEventListener("click",function(){{var c=this;function ok(){{c.textContent="Copied";setTimeout(function(){{c.textContent="Copy"}},1600)}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText($("xAdr").textContent).then(ok,function(){{}})}});
 function arc(){{try{{return !!getComputedStyle(document.documentElement).getPropertyValue("--arc-palette-title")}}catch(e){{return false}}}}
 function guess(){{if(picked)return;var u=navigator.userAgent;if(arc())set("arc");else if(navigator.brave)set("brave");else if(/ Edg\//.test(u))set("edge")}}
 guess();setTimeout(guess,1200)}})();</script></section>"""
@@ -205,7 +166,8 @@ TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
 def _page(kinds: list, key: str) -> HTMLResponse:
     title, sub = TITLES[key]
     body = PAGE.replace("__TITLE__", html.escape(title)).replace("__SUB__", html.escape(sub)) \
-               .replace("__CARDS__", "".join(CARDS[k]() for k in kinds)).replace("__HERO__", HERO if key == "extension" else "")
+               .replace("__CARDS__", '<div class="duo">' + _card_extension(True) + HERO + "</div>" if key == "extension"
+                        else '<div class="grid">' + "".join(CARDS[k]() for k in kinds) + "</div>")
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
 
