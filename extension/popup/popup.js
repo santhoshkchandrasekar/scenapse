@@ -237,7 +237,7 @@ async function drawDetail() {
 }
 
 // ---------- streaming list ----------
-var tabUrl = null, ALL = [], ON = [], fresh = null;
+var tabUrl = null, tabId = null, tabDo = null, ALL = [], ON = [], fresh = null;
 async function sites() {
   var r = await bg("sites");
   // sites the viewer added come first, newest on top, so a new one shows right under the field it was pasted in
@@ -267,14 +267,41 @@ async function sites() {
   try {
     var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     var u = t && t.url && new URL(t.url);
-    $("addSite").hidden = true;
+    tabUrl = null; tabId = t && t.id; tabDo = null; $("addSite").hidden = true;
     if (u && /^https?:$/.test(u.protocol)) {
-      var known = all.some(function (s) { return hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
       var mine = new URL(server).hostname === u.hostname;
-      tabUrl = null;
-      if (!known && !mine) { tabUrl = u.href; $("addSite").hidden = false; $("addSite").textContent = "Add " + u.hostname.replace(/^www\./, "") + ", open in this tab"; }
+      var here = all.find(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
+      var known = here || all.some(function (s) { return hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
+      if (!known && !mine) {
+        tabUrl = u.href; $("addSite").textContent = "Add " + u.hostname.replace(/^www\./, "") + ", open in this tab"; $("addSite").hidden = false;
+        tabDo = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); playerOf(tabId).then(function (h) { addLink(tabUrl, h); }); };
+      } else if (here && r.custom.some(function (c) { return c.id === here.id; })) {
+        // a site the viewer added, whose player on this page sits in a frame from a host not allowed yet: one press allows it
+        var h = await playerOf(tabId), fr = h ? frameScope([h], here) : [];
+        fr = fr.filter(function (m) { return (here.frames || []).indexOf(m) < 0; });
+        if (fr.length && !all.some(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(h, s.matches); })) {
+          tabUrl = u.href; $("addSite").textContent = "Allow this page's player, " + h.replace(/^www\./, ""); $("addSite").hidden = false;
+          tabDo = function () {
+            chrome.permissions.request({ origins: fr }).then(function (ok) {
+              if (ok) bg("setSite", { id: here.id, on: true, custom: { name: here.name, matches: here.matches, page: here.page, scripts: here.scripts, frames: fr } }).then(sites);
+            });
+          };
+        }
+      }
     }
   } catch (e) {}
+}
+// The host of the player frame on the open tab, when the page holds no film of its own. Opening the popup lets the
+// extension look at that one tab; it reads the largest frame's address and nothing else.
+function playerOf(id) {
+  if (id == null || !chrome.scripting || !chrome.scripting.executeScript) return Promise.resolve("");
+  return chrome.scripting.executeScript({ target: { tabId: id }, func: function () {
+    var film = [].some.call(document.querySelectorAll("video"), function (v) { return v.offsetWidth >= 200 && isFinite(v.duration) && v.duration >= 60; });
+    if (film) return "";
+    var big = [].filter.call(document.querySelectorAll("iframe[src]"), function (f) { return f.offsetWidth >= 300 && f.offsetHeight >= 160; })
+      .sort(function (x, y) { return y.offsetWidth * y.offsetHeight - x.offsetWidth * x.offsetHeight; })[0];
+    try { var fu = new URL(big.src, location.href); return /^https?:$/.test(fu.protocol) && fu.hostname !== location.hostname ? fu.hostname : ""; } catch (e) { return ""; }
+  } }).then(function (x) { return x && x[0] && x[0].result || ""; }, function () { return ""; });
 }
 
 // ---------- add a site by its link (EXT-19) ----------
@@ -290,21 +317,24 @@ function wholeOf(u) {
 }
 function addNow(e) {
   // Chrome asks for the site permission here, inside the viewer's own press
-  chrome.permissions.request({ origins: e.matches }).then(function (ok) {
+  chrome.permissions.request({ origins: e.matches.concat(e.custom && e.custom.frames || []) }).then(function (ok) {
     if (!ok) return;
     bg("setSite", { id: e.id, on: true, custom: e.custom }).then(function () { $("addQ").value = ""; addClear(); fresh = e.id; sites(); });
   });
 }
-function addLink(raw) {
+// player: the host of the page's player frame, known only when the link is the open tab's (playerOf)
+function addLink(raw, player) {
   addClear();
   var u = parseLink(raw);
   if (!u) { addSay("Paste a link, like example.com/film"); return; }
   try { if (bareHost(new URL(server).hostname) === bareHost(u.hostname)) { addSay("That is Scenapse itself"); return; } } catch (e) {}
   var whole = wholeOf(u), pg = pageOf(u);
   if (ON.indexOf(whole.id) >= 0) { addSay(whole.name + " is already on"); return; }
+  if (player && whole.custom) whole.custom.frames = frameScope([player], whole);
   if (!pg) { addNow(whole); return; }
   var sc = pageScope(u), one = { id: sc.id, name: whole.custom ? sc.dom : whole.name, matches: sc.matches };
   one.custom = { name: one.name, matches: sc.matches, page: sc.page, scripts: sc.scripts };
+  if (player) one.custom.frames = frameScope([player], one);
   if (ON.indexOf(one.id) >= 0) { addSay("That page is already on"); return; }
   $("pickT").textContent = "Add " + whole.name;
   $("addSite").hidden = true;
@@ -315,7 +345,7 @@ function addLink(raw) {
 }
 $("addForm").onsubmit = function (e) { e.preventDefault(); addLink($("addQ").value); };
 $("addQ").oninput = addClear;
-$("addSite").onclick = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); addLink(tabUrl); };
+$("addSite").onclick = function () { if (tabDo) tabDo(); };
 $("min").onchange = function () { bg("setMin", { minMinutes: +$("min").value }); };
 
 // ---------- tabs ----------

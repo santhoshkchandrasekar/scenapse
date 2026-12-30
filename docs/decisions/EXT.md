@@ -90,5 +90,7 @@ His words: "there should be add a site for the streaming list in the Extension w
 - The line for the open tab's site ("Add <site>, open in this tab") puts that tab's link through the same steps. Before, it always switched on the whole site.
 - Every film on a site that already has single pages replaces them. Switching one page off keeps the site permission while another page of that site is on.
 - Sites the viewer added stand first in the list, newest on top. Shared hosting still gets one host only. Chrome's permission question still comes from the viewer's own press.
-- Limit: a page added alone is picked up when it is opened or reloaded, not when a site swaps films without a reload, and not when its player sits in a frame from another host. "Every film on this site" covers both.
+- A site that changes films without a reload ("oh how to solve this?", 18:15): the worker watches the address of tabs on allowed sites and puts the film script in when it becomes the added page; the script asks again on every address change and sleeps once the tab has left the page.
+- A player in a frame from another host: added from the open tab, the popup reads the largest frame's host on that page and Chrome's one question covers the page and that host. Added by a pasted link, the popup offers "Allow this page's player, <host>" the first time the page is open. The frame's script wakes only while the tab is on the added site or page.
+- Still not covered: a player nested two frames deep, and a frame player the viewer never opens the popup on.
 - Test: `tools/qa/ext-add-site.test.js`.

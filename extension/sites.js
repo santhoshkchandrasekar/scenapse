@@ -80,7 +80,18 @@ function pageScope(u) {
   return { id: "p-" + h.toString(36), dom: pg.host, page: pg, matches: hosts.map(function (x) { return "*://" + x + "/*"; }),
     scripts: hosts.map(function (x) { return "*://" + x + pg.path + "*"; }) };
 }
+// A site's player may sit in a frame from another host (EXT-19). Those hosts are kept on the entry as "frames":
+// the film script may wake there, but only while the tab itself is on the entry's site or page.
+function frameScope(hosts, site) {
+  var out = [];
+  (hosts || []).forEach(function (h) {
+    h = String(h || "").toLowerCase(); if (!h || hostMatches(h, site.matches)) return;
+    siteScope(h).matches.forEach(function (m) { if (out.indexOf(m) < 0) out.push(m); });
+  });
+  return out;
+}
+function siteHosts(site) { return (site.matches || []).concat(site.frames || []); }
 // May the film script act for this site, with the tab on this address? A whole site: always. One page: only there.
 function siteCovers(site, tabUrl) { return !site.page || pageMatches(tabUrl, site.page); }
-if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.bareHost = bareHost; }
+if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.frameScope = frameScope; self.siteHosts = siteHosts; self.bareHost = bareHost; }
 if (typeof self !== "undefined") { self.SITES = SITES; self.SHARED_HOSTS = SHARED_HOSTS; self.sharedHost = sharedHost; self.siteScope = siteScope; self.hostMatches = hostMatches; }

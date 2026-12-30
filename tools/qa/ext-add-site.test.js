@@ -55,6 +55,15 @@ const nf=sx.pageScope(P('https://www.netflix.com/watch/80100172'));
 await send({sc:'setSite',id:nf.id,on:true,custom:{name:'Netflix',matches:nf.matches,page:nf.page,scripts:nf.scripts}});
 r=await at('https://www.netflix.com/watch/80100172');
 ok(r&&r.idRe&&r.name==='Netflix'&&r.page&&!(await at('https://www.netflix.com/watch/1')),'one page of a listed service still reads its title the service\'s way, and only there');
+// a player in a frame from another host
+const fp=sx.pageScope(P('https://example.org/watch/7')),fr=sx.frameScope(['embed.vidhost.net'],fp);
+ok(fr.join()==='*://*.vidhost.net/*'&&sx.frameScope(['www.example.org'],{matches:['*://*.example.org/*']}).length===0&&sx.frameScope(['a.github.io'],fp).join()==='*://a.github.io/*','the player frame\'s host is its own site (one host on shared hosting), never the page\'s own');
+reg=[];await send({sc:'setSite',id:fp.id,on:true,custom:Object.assign(cust(fp),{frames:fr})});
+const inFrame=(frame,tab)=>send({sc:'siteFor',url:frame},{url:frame,tab:{id:4,url:tab},frameId:2}).then(r=>r&&r.site);
+ok(reg.some(x=>x.id==='film-'+fp.id+'-frames'&&x.matches.join()===fr.join()),'the player\'s host is registered beside the page');
+ok(!!(await inFrame('https://embed.vidhost.net/e/7','https://example.org/watch/7')),'the player frame answers while the tab is on the added page');
+ok(!(await inFrame('https://embed.vidhost.net/e/8','https://example.org/watch/8'))&&!(await inFrame('https://embed.vidhost.net/e/7','https://blog.example.net/post'))&&!(await at('https://embed.vidhost.net/e/7')),'the same player on another page of the site, on another website, or opened by itself stays asleep');
+removed=[];await send({sc:'setSite',id:fp.id,on:false});ok(removed.indexOf('*://*.vidhost.net/*')>=0&&removed.indexOf('*://example.org/*')>=0&&!reg.some(x=>/frames$/.test(x.id)&&x.id.indexOf(fp.id)>=0),'switched off, the player host\'s permission goes with the page\'s');
 r=await send({sc:'setSite',id:nf.id,on:true,custom:cust(nf)},{url:'https://evil.example/x',tab:{id:5}});ok(r&&r.error,'a web page cannot add a site');
 
 // ---- 3. the popup ----
@@ -101,15 +110,30 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  await p.click('#addSite');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>!document.getElementById('addPick').hidden&&/^Add example\.com$/.test(document.getElementById('pickT').textContent)&&document.getElementById('addSite').hidden),L+': pressing it on a film page asks the same question');
  w=await whole(p);ok(!w.cut.length&&w.docH<=600,L+': with a long site name the options stay whole, popup '+w.docH+' px');await shot(p,'tab-'+lights);
+ await p.close();
+ // the open tab's player sits in a frame from another host: one question from Chrome covers both
+ p=await popup({lights,tab:'https://www.film-example.com/watch/7',player:'embed.vidhost.net'});await p.click('#addSite');await p.waitForTimeout(200);await p.click('#pickOne');await p.waitForTimeout(250);
+ s=await sets(p);a=await p.evaluate(()=>window.__asked);
+ ok(s.length===1&&s[0].custom.frames.join()==='*://*.vidhost.net/*'&&a.length===1&&a[0].indexOf('*://*.vidhost.net/*')>=0&&a[0].length===3,L+': added from the open tab, the page\'s player host is asked for in the same question');await p.close();
+ // a page added by a pasted link, opened later: the popup offers to allow its player
+ const pe={id:'p-x',name:'film-example.com',matches:['*://film-example.com/*','*://www.film-example.com/*'],scripts:['*://film-example.com/watch/7*'],page:{host:'film-example.com',path:'/watch/7',q:[]}};
+ p=await popup({lights,tab:'https://www.film-example.com/watch/7',player:'embed.vidhost.net',custom:[pe],on:['p-x']});
+ v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow this page's player, embed.vidhost.net",L+': "'+v.t+'"');
+ w=await whole(p);ok(!w.cut.length&&w.docH<=600,L+': that line is whole');await shot(p,'player-'+lights);
+ await p.click('#addSite');await p.waitForTimeout(300);s=await sets(p);a=await p.evaluate(()=>window.__asked);
+ ok(s.length===1&&s[0].id==='p-x'&&s[0].custom.frames.join()==='*://*.vidhost.net/*'&&a[0].join()==='*://*.vidhost.net/*'&&await p.evaluate(()=>document.getElementById('addSite').hidden),L+': one press allows it and the line goes');
  await p.close()}
 await b.close();srv.close();
 // ---- 4. the real extension in a real Chromium: a page added alone gets the film card, its neighbours get nothing ----
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sc-add-')),ext=path.join(tmp,'ext');fs.cpSync(EXT,ext,{recursive:true});
 // leave to run on the local film site (on a real site the viewer grants that in the popup)
-const mf=JSON.parse(fs.readFileSync(path.join(ext,'manifest.json'),'utf8'));mf.host_permissions.push('*://127.0.0.1/*');fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(mf));
+const mf=JSON.parse(fs.readFileSync(path.join(ext,'manifest.json'),'utf8'));mf.host_permissions.push('*://127.0.0.1/*','*://localhost/*');fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(mf));
 const film=fs.readFileSync(path.join(__dirname,'fixtures','film-5min.webm'));
 const site=await new Promise(res=>{const s=http.createServer((q,r)=>{if(q.url.indexOf('/film.webm')===0){r.writeHead(200,{'Content-Type':'video/webm','Content-Length':film.length});return r.end(film)}
- r.writeHead(200,{'Content-Type':'text/html'});r.end('<!doctype html><title>The Conjuring</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" autoplay playsinline style="width:640px;height:360px"></video></body>')});s.listen(0,'127.0.0.1',()=>res(s))});
+ r.writeHead(200,{'Content-Type':'text/html'});
+ if(q.url.indexOf('/frame/')===0)return r.end('<!doctype html><title>Framed</title><body style="margin:0;background:#111"><iframe allow="autoplay" src="http://localhost:'+s.address().port+'/player" style="width:640px;height:360px;border:0"></iframe></body>');
+ if(q.url.indexOf('/app')===0)return r.end('<!doctype html><title>One page site</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" playsinline style="width:640px;height:360px"></video></body>');
+ r.end('<!doctype html><title>The Conjuring</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" autoplay playsinline style="width:640px;height:360px"></video></body>')});s.listen(0,'127.0.0.1',()=>res(s))});
 const F='http://127.0.0.1:'+site.address().port;let cx=null;
 try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{channel:'chromium',headless:true,args:['--disable-extensions-except='+ext,'--load-extension='+ext,'--autoplay-policy=no-user-gesture-required']});
  const sw=cx.serviceWorkers()[0]||await cx.waitForEvent('serviceworker',{timeout:15000}),id=new URL(sw.url()).host;
@@ -121,6 +145,21 @@ try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{chann
  const a1=await card('/film/the-conjuring'),a2=await card('/film/sinners'),a3=await card('/'),a4=await card('/film/the-conjuring?utm_source=mail');
  ok(a1===1&&a4===1,'on the added page a playing film gets the WIRE up card (also when the link carries tracking words)');
  ok(a2===0&&a3===0,'another film on the same site, and its front door, are left alone');
+ // a site that changes films without a reload: arrive at the added page by the site's own navigation
+ const add=(u,frames)=>own.evaluate(o=>{const sc=pageScope(parseLink(o.u));return new Promise(r=>chrome.runtime.sendMessage({sc:'setSite',id:sc.id,on:true,custom:{name:sc.dom,matches:sc.matches,page:sc.page,scripts:sc.scripts,frames:o.frames}},r))},{u,frames});
+ await add(F+'/app/film/9');
+ let sp=await cx.newPage();await sp.goto(F+'/app');await sp.evaluate(()=>document.getElementById('v').play());await sp.waitForTimeout(3000);
+ const n0=await sp.evaluate(()=>document.querySelectorAll('scenapse-wire').length);
+ await sp.evaluate(()=>{history.pushState({},'','/app/film/9')});await sp.waitForTimeout(4000);
+ const n1=await sp.evaluate(()=>document.querySelectorAll('scenapse-wire').length);
+ ok(n0===0&&n1===1,'no reload: nothing on the site\'s other page, the card once its address becomes the added page ('+n0+', '+n1+')');await sp.close();
+ sp=await cx.newPage();await sp.goto(F+'/app/film/9');await sp.evaluate(()=>{history.pushState({},'','/app/film/10')});await sp.waitForTimeout(600);await sp.evaluate(()=>document.getElementById('v').play());await sp.waitForTimeout(3500);
+ ok(await sp.evaluate(()=>document.querySelectorAll('scenapse-wire').length)===0,'no reload: moved on to the next film before playing, nothing is asked');await sp.close();
+ // the player in a frame from another host
+ await add(F+'/frame/one',['*://localhost/*']);
+ const framed=async u=>{const p=await cx.newPage();await p.goto(F+u);await p.waitForTimeout(1500);const f=p.frames().find(x=>/\/player/.test(x.url()));await f.evaluate(()=>document.getElementById('v').play());await p.waitForTimeout(3500);const n=await f.evaluate(()=>document.querySelectorAll('scenapse-wire').length);await p.close();return n};
+ const f1=await framed('/frame/one'),f2=await framed('/frame/two');
+ ok(f1===1,'a player in a frame from another host gets the card on the added page');ok(f2===0,'the same player on the site\'s next page is left alone');
 }catch(e){ok(false,'the real Chromium part ran',String(e&&e.message||e))}
 try{if(cx)await cx.close()}catch(e){}site.close();try{fs.rmSync(tmp,{recursive:true,force:true})}catch(e){}
 console.log(fail?'\n'+fail+' check(s) failed':'\nall pass');process.exit(fail?1:0)})();

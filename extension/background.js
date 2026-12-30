@@ -423,7 +423,12 @@ var handlers = {
     var topUrl = sender && sender.tab && sender.tab.url ? sender.tab.url : m.url;
     on = on.filter(function (s) { return siteCovers(s, topUrl); });
     var hit = here && top ? on.find(function (s) { return hostMatches(here, s.matches) && hostMatches(top, s.matches); }) : null;
-    if (!hit && here && top && sender && sender.frameId) hit = on.find(function (s) { return hostMatches(top, s.matches); }) && on.find(function (s) { return hostMatches(here, s.matches); }) || null;
+    if (!hit && here && top && sender && sender.frameId) {
+      // a player in a frame: the tab must be on a switched-on site; the frame's host is that site's own player host
+      // (kept on the entry as "frames"), or another switched-on site
+      var tops = on.filter(function (s) { return hostMatches(top, s.matches); });
+      hit = tops.find(function (s) { return hostMatches(here, s.frames || []); }) || (tops.length && on.find(function (s) { return hostMatches(here, s.matches); })) || null;
+    }
     // one page of a service on the list still reads its title and id the way that service needs
     if (hit && hit.page) { var base = SITES.find(function (s) { return hostMatches(top, s.matches); }); if (base) hit = Object.assign({}, base, { id: hit.id, page: hit.page }); }
     return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
@@ -489,7 +494,10 @@ async function applySite(id, on, custom) {
   if (!def && custom) {
     def = { id: id, name: custom.name, matches: custom.matches };
     if (custom.page) { def.page = custom.page; def.scripts = custom.scripts; }
-    if (on && !cust.some(function (x) { return x.id === id; })) cust.push(def);
+    var had = cust.find(function (x) { return x.id === id; });
+    if (on && !had) cust.push(def); else if (had) def = had;
+    // the host of this site's player frame, allowed by the viewer in the popup (also later, for a site already on)
+    if (on && custom.frames && custom.frames.length) def.frames = (def.frames || []).concat(custom.frames.filter(function (f) { return (def.frames || []).indexOf(f) < 0; }));
   }
   if (!def) def = cust.find(function (x) { return x.id === id; });
   if (!def) throw new Error("Unknown site.");
@@ -511,9 +519,9 @@ async function applySite(id, on, custom) {
   } else {
     // give back only what no other switched-on entry still needs (two pages of one site share its permission)
     var kept = SITES.concat(cust).filter(function (s) { return list.indexOf(s.id) >= 0; });
-    var free = def.matches.filter(function (p) {
+    var free = siteHosts(def).filter(function (p) {
       var h = p.split("://")[1].split("/")[0].replace(/^\*\./, "");
-      return !kept.some(function (s) { return hostMatches(h, s.matches); });
+      return !kept.some(function (s) { return hostMatches(h, siteHosts(s)); });
     });
     if (free.length) { try { await chrome.permissions.remove({ origins: free }); } catch (e) {} }
   }
@@ -527,11 +535,26 @@ async function syncScripts() {
     if (!(await chrome.permissions.contains({ origins: s.matches }))) continue;   // permission taken away in Chrome settings
     // a site added as one page gets the script on that address only (s.scripts), never on the rest of the site
     want.push({ id: "film-" + s.id, matches: s.page && s.scripts ? s.scripts : s.matches, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+    // its player frame's host: the script loads there and stays asleep unless the tab is on this site or page (siteFor)
+    if (s.frames && s.frames.length && await chrome.permissions.contains({ origins: s.frames }))
+      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
   }
   var have = (await chrome.scripting.getRegisteredContentScripts()).map(function (x) { return x.id; }).filter(function (x) { return x.indexOf("film-") === 0; });
   if (have.length) await chrome.scripting.unregisterContentScripts({ ids: have });
   if (want.length) await chrome.scripting.registerContentScripts(want);
 }
+
+// A site added as one page (EXT-19): some sites change films without loading a new page, so the registration above
+// never fires when the viewer arrives at that page from elsewhere on the site. The tab's address is watched instead
+// (Chrome shows it only for sites the viewer allowed), and the film script is put in when it becomes that page.
+// The script refuses to load twice, so a normal page load is not doubled.
+if (chrome.tabs.onUpdated) chrome.tabs.onUpdated.addListener(async function (tabId, ch, tab) {
+  if (!(ch.url || ch.status === "complete") || !tab || !tab.url || !/^https?:/.test(tab.url)) return;
+  var c = await cfg();
+  var hit = c.custom.some(function (s) { return s.page && c.sites.indexOf(s.id) >= 0 && pageMatches(tab.url, s.page); });
+  if (!hit) return;
+  try { await chrome.scripting.executeScript({ target: { tabId: tabId, allFrames: true }, files: ["content/film.js"] }); } catch (e) {}
+});
 
 // ---------- keep checked in; retry the outbox ----------
 chrome.alarms.create("tick", { periodInMinutes: 0.5 });
