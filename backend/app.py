@@ -436,6 +436,14 @@ class WatchStart(BaseModel):
     duration_s: Optional[float] = None
     media_s: Optional[float] = None
     wall_ms: Optional[int] = None
+    continue_id: Optional[int] = None      # carry on this unfinished Watch of the viewer's (BE-21) instead of opening a new one
+
+
+class WatchLeft(BaseModel):
+    """The film a device has in front of it: is there a Watch of it the viewer left unfinished?"""
+    title: str = Field(default="", max_length=300)
+    film_ref: Optional[str] = Field(default=None, max_length=80)
+    duration_s: Optional[float] = None
 
 
 class WatchEvent(BaseModel):
@@ -709,6 +717,9 @@ def watch_json(con, w, full=False) -> dict:
     if det:
         d["details"] = clean({"shown_ms": det["shown_ms"], "mode": det["mode"], "place": det["place"],
                               "company": json.loads(det["company"]) if det["company"] else None})
+    left = left_at(con, w)        # the film was left unfinished and this Watch can carry on (BE-21): where it stopped
+    if left:
+        d["left_s"] = left["left_s"]
     if full:
         d["events"] = [clean(dict(e)) for e in con.execute(
             f"select {EVENT_COLS}, seq, v, offset_ms, rtt_ms from events where watch_id=? order by wall_ms, id", (w["id"],))]
@@ -820,6 +831,14 @@ def start_watch(b: WatchStart, me: Me = Depends(scoped("watch.start"))):
     t = b.wall_ms if b.wall_ms is not None else now_ms()
     with db() as con:
         sweep(con, me.viewer_id)
+        if b.continue_id is not None:
+            # the viewer said Continue: the Watch they left carries on under its own number, whatever day it is (BE-21)
+            w = own_watch(con, b.continue_id, me.viewer_id)
+            if w["ended_ms"] is not None:
+                if not left_at(con, w):
+                    raise HTTPException(409, "This Watch can no longer be continued.")
+                continue_watch(con, w, t)
+            return current_watch(con, me.viewer_id)
         # a reload or a second tab of the same film rejoins its open Watch (active in the last 15 minutes)
         for w in con.execute("select * from watches where viewer_id=? and ended_ms is null", (me.viewer_id,)).fetchall():
             if w["title"].strip().lower() == b.title.strip().lower() and now_ms() - last_activity(con, w) < REJOIN_MS:
@@ -929,6 +948,111 @@ def reopen_watch(con, w):
     return w
 
 
+# ---------- a film left unfinished: the next sitting carries the same Watch on, whatever day it is (BE-21) ----------
+# The 8 hours above are for a Watch that opens again by itself. Days later nothing opens by itself: the viewer is
+# asked "Continue WIREing?" on the film, and their yes is the evidence.
+CONTINUE_MS = 30 * 86400_000    # from the Watch's end: after a month the film is a rewatch, not the rest of a sitting
+LEFT_MIN_S = 180                # under three minutes in, there is nothing to carry on from
+LEFT_DONE = 0.92                # past this share of the running time only the credits were left (when no scene map says where they start)
+LEFT_HOOKS: list = []           # (con, watch_row, dict) -> adds fields to the answer (ai_api: the Recap line)
+CREDITS_HOOKS: list = []        # (con, watch_row) -> the second the end credits start, when the film's scene map tells (ai_api)
+
+
+def credits_at(con, w) -> float:
+    """The second of this Watch's film from which only the end credits are left. Leaving after it is a finished film:
+    people close the browser before the credits end. The film's scene map says where its last scene ends; without one
+    it is 92% of the running time. Never before 85%, whatever a map says."""
+    dur = w["duration_s"]
+    for h in CREDITS_HOOKS:
+        try:
+            at = h(con, w)
+        except Exception:
+            at = None
+        if at and 0.85 * dur <= at < dur:
+            return float(at)
+    return LEFT_DONE * dur
+
+
+def _norm(t: str) -> str:
+    t = re.sub(r"\(\d{4}\)", " ", (t or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def left_at(con, w) -> Optional[dict]:
+    """Where the viewer left this Watch's film, when it may still be carried on: it ended before the film did, nothing
+    has been made from its end (REOPEN_VETO: its Introspect begun, a REelVIEW asked for), it is in the Rack, and it is
+    not part of a Splice (a Splice is one room on one evening). None for every other Watch."""
+    if w["ended_ms"] is None or now_ms() - w["ended_ms"] > CONTINUE_MS or not w["duration_s"]:
+        return None
+    if "clock_watch_id" in w.keys() and w["clock_watch_id"]:
+        return None
+    try:
+        if con.execute("select 1 from splices where host_watch_id=? union select 1 from splice_members where watch_id=?",
+                       (w["id"], w["id"])).fetchone():
+            return None
+    except sqlite3.OperationalError:               # no Splice tables
+        pass
+    if con.execute("select 1 from watch_hidden where watch_id=?", (w["id"],)).fetchone():
+        return None
+    # where the film stood last is where they left; how far it ever got says whether the film was seen through (someone who
+    # saw the ending and went back for a scene has finished it)
+    pos, far = None, None
+    for e in con.execute("select media_s, from_s from events where watch_id=? and media_s is not null order by wall_ms desc, id desc", (w["id"],)):
+        if pos is None:
+            pos = e["media_s"]
+        far = max(far or 0, e["media_s"], e["from_s"] or 0)
+    if pos is None or far < LEFT_MIN_S or far >= credits_at(con, w):
+        return None
+    if not all(h(con, w) is not False for h in REOPEN_VETO):
+        return None
+    return {"id": w["id"], "title": w["title"], "left_s": round(pos, 1), "duration_s": w["duration_s"], "ended_ms": w["ended_ms"]}
+
+
+def find_left(con, viewer_id: int, title: str, film_ref: Optional[str], duration_s: Optional[float]) -> Optional[dict]:
+    """The viewer's latest unfinished Watch of this film: the same film entry, or the same name with a running time
+    that can be this film's (a remake shares the name, never the length)."""
+    key = _norm(title)
+    for w in con.execute("select * from watches where viewer_id=? and ended_ms is not null and ended_ms>=? order by ended_ms desc limit 40",
+                         (viewer_id, now_ms() - CONTINUE_MS)).fetchall():
+        same = bool(film_ref and w["film_ref"] and film_ref == w["film_ref"]) or bool(key and key == _norm(w["title"]))
+        if not same:
+            continue
+        if duration_s and w["duration_s"] and abs(duration_s - w["duration_s"]) > max(120, 0.05 * w["duration_s"]):
+            continue
+        d = left_at(con, w)
+        if d:
+            for h in LEFT_HOOKS:
+                try:
+                    h(con, w, d)
+                except Exception:
+                    log.exception("left hook failed for watch %s", w["id"])
+            return d
+    return None
+
+
+def continue_watch(con, w, at: int):
+    """Open an unfinished Watch again for its next sitting. Its end is taken back whoever wrote it (the server after 20
+    quiet minutes, or the viewer's Stop), and in its place the film stands still from that moment: the day in between is
+    a pause, never film played. Any other Watch left open closes first; the phone taps twice again."""
+    for o in con.execute("select * from watches where viewer_id=? and ended_ms is null and id!=?", (w["viewer_id"], w["id"])).fetchall():
+        close_watch(con, o, min(at, last_activity(con, o)))
+    end = con.execute("select id, media_s, wall_ms from events where watch_id=? and kind='end' order by wall_ms desc, id desc limit 1", (w["id"],)).fetchone()
+    con.execute("delete from events where watch_id=? and kind='end'", (w["id"],))
+    evs = [dict(e) for e in con.execute(f"select {EVENT_COLS} from events where watch_id=? order by wall_ms, id", (w["id"],))]
+    if clock_running(evs):
+        stop_ms = min(at - 1, max((end["wall_ms"] if end else w["ended_ms"]), evs[-1]["wall_ms"]))
+        pos = end["media_s"] if end and end["media_s"] is not None else media_at(evs, stop_ms)
+        con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
+                    (w["id"], "pause", pos, stop_ms, "server", "server"))
+    con.execute("update watches set ended_ms=null where id=?", (w["id"],))
+    try:
+        con.execute("delete from arms where watch_id=?", (w["id"],))
+    except sqlite3.OperationalError:               # no Splice tables
+        pass
+    log.info("watch %s carried on after %s h", w["id"], round((at - w["ended_ms"]) / 3600_000, 1))
+    return con.execute("select * from watches where id=?", (w["id"],)).fetchone()
+
+
 ASLEEP_GAP_MS = 60_000      # the extension says where the film is every 15 s while it plays: four missed in a row
 ASLEEP_LAG_MS = 45_000      # and the film is this far behind where it would be had it played through
 
@@ -971,6 +1095,15 @@ def own_watch(con, watch_id: int, viewer_id: int):
     if not w:
         raise HTTPException(404, "No such Watch.")
     return w
+
+
+@app.post("/api/watches/left")
+def watch_left(b: WatchLeft, me: Me = Depends(scoped("watch.start"))):
+    """Asked by the extension when a film starts playing: did this viewer leave a Watch of it unfinished? Answers where
+    they left it (and a Recap line when the film has a scene map), or nothing."""
+    with db() as con:
+        sweep(con, me.viewer_id)       # a browser that was killed mid-film never said goodbye: its Watch closes here
+        return {"left": find_left(con, me.viewer_id, b.title, b.film_ref, b.duration_s)}
 
 
 @app.post("/api/watches/{watch_id}/events")

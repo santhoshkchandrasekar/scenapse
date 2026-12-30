@@ -383,7 +383,13 @@
     var sc = box.querySelector(".sheet"); var keep = sc ? sc.scrollTop : 0;
     if (S.phase === "ask" || S.phase === "w") {
       var open = S.phase === "w";
-      html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
+      var lf = !S.consent && S.left;        // this film was left unfinished: its Watch carries on (EXT-20)
+      html = lf ? '<div class="sheet">' + bar(false) + '<div class="bd">' +
+        hero(f, "Continue WIREing?", filmName(f), "Left at " + esc(runtime(lf.left_s)) + ", " + esc(ago(lf.ended_ms))) +
+        (lf.recap ? '<p class="recap"><b>Recap</b>' + esc(lf.recap) + "</p>" : "") +
+        '<div class="acts">' + cta("yes", "Continue") + '<button class="ghost" data-a="no">Not now</button></div>' +
+        '<button class="see" data-a="fresh">Start a new Watch</button></div></div>'
+      : '<div class="sheet">' + bar(false) + '<div class="bd">' +
         hero(f, "You wanna WIRE up?", filmName(f), where(f)) +
         (S.consent
           ? '<div class="card st"><div class="sh"><span class="cdot"></span><b>Finish setting up on Scenapse</b></div><p class="cs">A couple of choices on your account come first. Then WIRE up here.</p></div>' +
@@ -531,6 +537,7 @@
     if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
     else if (a === "no") decline();
     else if (a === "yes") arm();
+    else if (a === "fresh") { S.left = null; S.fresh = true; arm(); }
     else if (a === "next") { S.wait++; render(); }
     else if (a === "solo") setMode(false);
     else if (a === "splice") setMode(true);
@@ -622,11 +629,11 @@
   }
   function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
-    S.preset = null; hold(v); S.phase = "ask"; render(); seenSay();
+    S.preset = null; S.left = null; S.fresh = false; hold(v); S.phase = "ask"; render(); seenSay(); leftSay();
     bg("film", S.ask).then(function (f) {
       // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
       if (f && f.status === "waiting_for_name" && !S.film) { S.film = { key: "", status: "ready", title: "", questions: f.questions || [], trivia: [], steps: [] }; if (S.phase !== "idle") render(); }
-      if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); }
+      if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); leftSay(); }
       // the page shows only the site's name, but the server knows this id's name from an earlier Watch
       if (f && f.title && f.named_from === "service_id") realName(f.title);
     });
@@ -639,6 +646,24 @@
     if (!S.ask || (S.phase !== "ask" && S.phase !== "w")) return;
     bg("filmSeen", { title: generic(S.ask.title) ? "" : S.ask.title, service: S.ask.service || "" }).then(function (r) { if (r && r.start) preset(r.start); });
   }
+  // A film left unfinished (EXT-20). Ask the server whether this viewer has a Watch of this film that stopped before
+  // the film did. If so the card asks "Continue WIREing?" with where they left and a Recap line, and yes opens that
+  // same Watch again. Asked when the card opens and again once the film is known by its entry or its real name.
+  function leftSay() {
+    if (!S.ask || S.left || S.fresh || (S.phase !== "ask" && S.phase !== "w")) return;
+    var k = S.key, t = generic(S.ask.title) ? ((S.film && S.film.title) || "") : S.ask.title, ref = (S.film && S.film.ref) || null;
+    if (!t && !ref) return;
+    bg("left", { title: t, film_ref: ref, duration_s: S.ask.duration_s }).then(function (r) {
+      if (k !== S.key || S.fresh || S.left || !(r && r.left && r.left.id) || (S.phase !== "ask" && S.phase !== "w")) return;
+      S.left = r.left; render();
+    });
+  }
+  function ago(ms) {
+    var d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (days <= 0) return "today"; if (days === 1) return "yesterday";
+    if (days < 7) return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()];
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + " " + d.getDate();
+  }
   function preset(st) {
     if (!st || S.preset || (S.phase !== "ask" && S.phase !== "w") || S.consent) return;
     S.preset = { how: st.how === "splice" ? "splice" : "single" };
@@ -650,7 +675,12 @@
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
     var m = info(S.v); if (generic(m.title) && S.ask && !generic(S.ask.title)) m.title = S.ask.title;   // controls hid again: keep the name we saw
     m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
+    if (S.left) m.continue_id = S.left.id;
     bg("arm", m).then(function (r) {
+      if (r.error && m.continue_id && r.status === 409 && r.code !== "busy_elsewhere") {
+        // it can no longer be carried on (its Introspect was begun on another screen): ask the usual question
+        stopPolls(); S.left = null; S.fresh = true; S.phase = "ask"; render(); return;
+      }
       if (r.error) {
         stopPolls();
         // the needed consent is not in yet: say so on the card, start nothing
@@ -857,6 +887,8 @@
     ".go .cta{width:100%;margin-top:16px}",
     ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);transition:background .18s}",
     ".ghost:hover{background:#3F1317}",
+    ".recap{margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--card);font:500 14px/1.4 var(--s);text-wrap:pretty}",
+    ".recap b{display:block;margin-bottom:4px;font:600 13px/1.3 var(--s);color:var(--mut)}",
     ".see{display:flex;align-items:center;justify-content:center;width:100%;height:40px;margin-top:8px;font:600 14px/1 var(--s);color:var(--link);text-align:center}",
     /* the Watch explainer: a full-width tonal disclosure, its list opens inside it */
     ".more{margin-top:16px;border-radius:16px;background:var(--card)}",

@@ -1286,8 +1286,46 @@ def _on_reopened(con, w, was: int) -> None:
         con.execute("delete from ai_jobs where splice_id=? and kind='splice_lines' and status='queued' and tries=0", (sid,))
 
 
+def _recap(con, w, d: dict) -> None:
+    """core.LEFT_HOOKS: one line on the scene the viewer left the film in, for "Continue WIREing?". It is the map's own
+    sentence for a scene they were already in, so it can give away nothing they have not seen: a scene they were under
+    20 seconds into is passed over for the one before it. No map, no line."""
+    film = A.film_for(con, w)
+    at = d["left_s"]
+    seen = [s for s in (film or {}).get("scenes") or []
+            if s.get("t0") and A.secs(s["t0"]) <= at - 20 and s.get("source") != "silence" and (s.get("film_side") or "").strip()]
+    if not seen:
+        return
+    sc = max(seen, key=lambda s: A.secs(s["t0"]))
+    line = " ".join(str(sc["film_side"]).split())
+    if line:
+        d["recap"] = line if len(line) <= 110 else line[:107].rsplit(" ", 1)[0] + "..."
+        d["scene"] = sc.get("label") or ""
+
+
+def _credits(con, w) -> Optional[float]:
+    """core.CREDITS_HOOKS: where the end credits start, from the film's scene map: the start of a wordless stretch that
+    runs to the end of the film, or the end of the last scene when the map stops short of the end. None when the map is
+    for a cut of another length, or when words are spoken right up to the end (a scene after the credits): then the
+    caller's share of the running time stands."""
+    film = A.film_for(con, w)
+    sc, rt, dur = (film or {}).get("scenes") or [], (film or {}).get("runtime_s"), w["duration_s"]
+    if not sc or not rt or not dur or abs(rt - dur) > max(90, 0.03 * dur):
+        return None
+    last = sc[-1]
+    if last.get("source") == "silence" and A.secs(last["t1"]) >= rt - 60:
+        return A.secs(last["t0"])
+    if A.secs(last["t1"]) < rt - 60:
+        return A.secs(last["t1"])
+    return None
+
+
 def register(app) -> None:
     S.init()
+    if _recap not in core.LEFT_HOOKS:
+        core.LEFT_HOOKS.append(_recap)
+    if _credits not in core.CREDITS_HOOKS:
+        core.CREDITS_HOOKS.append(_credits)
     if _may_reopen not in core.REOPEN_VETO:
         core.REOPEN_VETO.append(_may_reopen)
     if _on_reopened not in core.REOPENED_HOOKS:
