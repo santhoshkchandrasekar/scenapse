@@ -79,7 +79,7 @@ His words: "there should be a I want to watch option in the extension too right?
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
 ### EXT-23 · WIRE up is a pill on the film, and the film is never stopped to ask `TAKEN` · 2026-12-30 · Santhosh
-"How do we make the extension pop before a watch less disturbing, like is there a way we can make it appear on the video screen ... as a small nudge?" The card that paused the film and sat over it ([EXT-02](#ext-02--hold-the-film-and-ask-dont-auto-start-taken--2026-12-06--santhosh)) is replaced by a small velvet pill, shaped over ten passes of a clickable mockup the same evening. Extension 0.3.31.
+"How do we make the extension pop before a watch less disturbing, like is there a way we can make it appear on the video screen ... as a small nudge?" The card that paused the film and sat over it ([EXT-02](#ext-02--hold-the-film-and-ask-dont-auto-start-taken--2026-12-06--santhosh)) is replaced by a small velvet pill, shaped over ten passes of a clickable mockup the same evening. Extension 0.3.33.
 - The pill (the cassette mark and "WIRE up?") sits on the film's own top right corner, wherever the player is on the page, from the moment the page has a film: before play is pressed. Nothing is held. Play plays.
 - Pointed at (a tap on a touch screen) it widens: a Yes / No switch, the Splice key, and a diagonal arrow that opens the whole card in the same corner. The card's cross folds it back into the pill.
 - Left unanswered for 8 s of film it shrinks to the mark and steps away until the pointer moves.
@@ -96,7 +96,8 @@ His words: "there should be a I want to watch option in the extension too right?
 - Continue goes on as WIRE up does (pocket the phone, tap twice, the leader), into the Watch that was left. Start a new Watch opens another and leaves the old one as it was.
 - The question is asked again when the film is known by its entry or its real name (Netflix names its page late). A press of WIRE up or Continue made on the website waits for that answer first, so it can never open a second Watch for a film that has one waiting.
 - Continue on a Rack cassette ([APP-53](APP.md)) opens the film's own page, kept on the server, not the service's search.
-- An older server answers nothing and the card asks the usual question. Extension 0.3.29.
+- "It should just resume": when the site starts the film from the top instead of where it was left, Yes moves it to the minute the Watch stopped at. Only that case (the film is in its first two minutes and the place is over 90 s ahead): a film the site or the viewer already put somewhere is left alone. Netflix is never moved, its player breaks when a page sets the film's position; a film that cannot be moved there is left alone. Not tried on the real services.
+- An older server answers nothing and the card asks the usual question. Extension 0.3.31.
 - `OPEN` The film is held while the corner card is up. The WIRE up pill ([EXT-23](#ext-23--wire-up-is-a-pill-on-the-film-and-the-film-is-never-stopped-to-ask-taken--2026-12-30--santhosh)) shares its corner and never holds the film; this question may follow it and ask over a playing film.
 
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh

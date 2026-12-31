@@ -197,6 +197,7 @@ def init_db() -> None:
                                  ("watches", "screen", "text not null default 'browser'"),
                                  ("watches", "identified_by", "text not null default 'extension'"),
                                  ("watches", "film_ref", "text"), ("events", "from_s", "real"), ("events", "rate", "real"),
+                                 ("watches", "back_ms", "integer"),           # "Changed my mind": the Introspect begun on an unfinished film no longer ends Continue (APP-53)
                                  ("watches", "continued_ms", "integer"),      # when an unfinished Watch was last carried on (BE-23)
                                  ("events", "source", "text not null default 'extension'"), ("events", "confidence", "real"),
                                  # v0.3: idempotent ingest. seq per device (per stream for chunks), schema v, device clock
@@ -721,6 +722,8 @@ def watch_json(con, w, full=False) -> dict:
     left = left_at(con, w)        # the film was left unfinished and this Watch can carry on (BE-23): where it stopped
     if left:
         d["left_s"] = left["left_s"]
+    elif w["ended_ms"] is not None and w["duration_s"] and not w["back_ms"] and left_at(con, {**dict(w), "back_ms": 1}):
+        d["undo"] = True          # only its begun Introspect stands between this Watch and Continue: there is a way back
     if full:
         d["events"] = [clean(dict(e)) for e in con.execute(
             f"select {EVENT_COLS}, seq, v, offset_ms, rtt_ms from events where watch_id=? order by wall_ms, id", (w["id"],))]
@@ -979,6 +982,23 @@ def _norm(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", t).strip()
 
 
+def _replaced(con, w) -> bool:
+    """A later Watch of the same film that got past its first minutes takes this one's place: a film has one unfinished
+    Watch, the latest, so two halves can never both ask to be carried on. The same film is the same film entry (another
+    cut counts), or the same name with a running time that can be this film's (a remake does not count)."""
+    key = _norm(w["title"])
+    for o in con.execute("select id, title, film_ref, duration_s from watches where viewer_id=? and id<>? and started_ms>=?",
+                         (w["viewer_id"], w["id"], w["ended_ms"])).fetchall():
+        same = bool(w["film_ref"] and o["film_ref"] == w["film_ref"]) or bool(
+            key and key == _norm(o["title"]) and o["duration_s"] and abs(o["duration_s"] - w["duration_s"]) <= max(120, 0.05 * w["duration_s"]))
+        if not same:
+            continue
+        far = con.execute("select max(max(media_s, coalesce(from_s, 0))) from events where watch_id=? and media_s is not null", (o["id"],)).fetchone()[0]
+        if (far or 0) >= LEFT_MIN_S:
+            return True
+    return False
+
+
 def left_at(con, w) -> Optional[dict]:
     """Where the viewer left this Watch's film, when it may still be carried on: it ended before the film did, nothing
     has been made from its end (REOPEN_VETO: its Introspect begun, a REelVIEW asked for), it is in the Rack, and it is
@@ -1003,6 +1023,8 @@ def left_at(con, w) -> Optional[dict]:
             pos = e["media_s"]
         far = max(far or 0, e["media_s"], e["from_s"] or 0)
     if pos is None or far < LEFT_MIN_S or far >= credits_at(con, w):
+        return None
+    if _replaced(con, w):
         return None
     if not all(h(con, w) is not False for h in REOPEN_VETO):
         return None

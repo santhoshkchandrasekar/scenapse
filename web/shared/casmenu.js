@@ -13,6 +13,7 @@
 var D = document, R = D.documentElement;
 function svg(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; }
 var IC = {
+ back: svg('<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H14a5.500 5.500 0 0 1 0 11h-2"/>'),
  share: svg('<path d="M12 15V3.800M7.800 7.600 12 3.500l4.200 4.100"/><path d="M6.500 11.500H5.800a1.800 1.800 0 0 0-1.800 1.800v5.400a1.800 1.800 0 0 0 1.800 1.800h12.400a1.800 1.800 0 0 0 1.800-1.800v-5.400a1.800 1.800 0 0 0-1.800-1.800h-.700"/>'),
  again: svg('<path d="M3 7.500A1.500 1.500 0 0 1 4.500 6h15A1.500 1.500 0 0 1 21 7.500V10a2 2 0 0 0 0 4v2.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 16.500V14a2 2 0 0 0 0-4Z"/><path d="M15 6v12" stroke-dasharray="2 2.200"/>'),
  edit: svg('<path d="M4 20h4.200L19.300 8.900a2 2 0 0 0 0-2.800l-1.400-1.400a2 2 0 0 0-2.800 0L4 15.800V20z"/><path d="m13.500 6.300 4.200 4.200"/>'),
@@ -75,6 +76,8 @@ function rows(f) {
  var r = mine(f.id), out = [];
  if (f.canShare && W.ScenapseShare) out.push({ k: "share", t: "Share", i: IC.share });
  if (signed()) out.push({ k: "again", t: "Watch it again", i: IC.again });
+ /* "It didn't work for me" was pressed on an unfinished film and its Introspect begun: the way back to Continue (APP-53) */
+ if (r && r.live && r.live.undo && signed()) out.push({ k: "back", t: "Changed my mind", i: IC.back });
  if (r && r.live && signed()) out.push({ k: "edit", t: "Edit details", i: IC.edit });
  if (W.scBug) out.push({ k: "wrong", t: "Something\u2019s wrong", i: IC.wrong });
  if (r) out.push({ k: "del", t: "Delete cassette", i: IC.del });
@@ -132,6 +135,7 @@ function act(k, f, key) {
  if (k === "share") W.ScenapseShare.open({ id: f.id, title: f.title, kind: f.kind });
  else if (k === "wrong") W.scBug.open({ from: ["Cassette", f.title, SIDE[f.side] || "", f.side === "r" ? minute() : ""].filter(Boolean).join(" \u00b7 ") });
  else if (k === "del") W.ScenapseBin.cassette(f.id, function () { location.href = f.back || "room.html#rack"; });
+ else if (k === "back") { var rb = mine(f.id); if (rb && rb.live) L().api("/api/watches/" + rb.live.watch + "/introspect/back", { method: "POST" }).then(function () { location.href = "room.html#rack"; }, function () {}); }
  else if (k === "again") again(f, key);
  else if (k === "edit") edit(f, key);
 }

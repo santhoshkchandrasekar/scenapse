@@ -757,6 +757,12 @@
    "watch_id": true
   }
  },
+ "POST /api/watches/{watch_id}/introspect/back": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
  "POST /api/watches/{watch_id}/introspect/end": {
   "params": {
    "authorization": false,
