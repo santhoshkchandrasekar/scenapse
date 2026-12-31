@@ -173,6 +173,8 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
 .site .bk svg{width:14px;height:14px}
 /* Create account: the website's own Ticket counter, served by the Scenapse server, fills the screen */
 .site.ctr .bk{display:none}
+/* the landing page brings the viewer back with its own Sign in key: the floating Back key steps aside */
+.site.clr .bk{display:none}
 .site.ctr iframe{opacity:0;transition:opacity .35s}
 .site.ctr.rdy iframe{opacity:1}
 .site .wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:10px;color:var(--muted);font:500 15px/1 var(--text)}
@@ -524,7 +526,7 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
   var site = $("site"), frame = null;
   function what() {
     if (!frame) {
-      site.classList.remove("ctr", "rdy");
+      site.classList.remove("ctr", "rdy", "clr");
       frame = D.createElement("iframe"); frame.title = "What is Scenapse"; frame.src = "landing.html";
       // If the website's own Sign in is used in there, come back to the app's ticket instead of wandering off.
       frame.addEventListener("load", function () {
@@ -546,9 +548,11 @@ body.leave .wel{opacity:0;transition:opacity .45s .55s}
     site.classList.add("open"); site.setAttribute("aria-hidden", "false");
     if (history.state !== "site") history.pushState("site", "");
   }
+  // The landing page asks for these: own() once its Sign in key is wired to signin(), which closes the page and opens the app's ticket.
+  window.__scSite = { own: function () { site.classList.add("clr"); }, signin: function () { shut(true); open("pIn"); } };
   function shut(fromPop) {
     if (!site.classList.contains("open")) return;
-    site.classList.remove("open", "ctr", "rdy"); site.setAttribute("aria-hidden", "true");
+    site.classList.remove("open", "ctr", "rdy", "clr"); site.setAttribute("aria-hidden", "true");
     if (frame) { frame.remove(); frame = null; }                // frees the landing page's memory; it reopens from its start
     clearTimeout(ctrT); clearInterval(pingT); ctrSrv = "";
     if (!fromPop && history.state === "site") history.back();
