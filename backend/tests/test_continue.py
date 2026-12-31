@@ -1,3 +1,4 @@
+import json
 """A film left unfinished carries on in the same Watch days later (BE-23).  Run:  python -m pytest tests
 
 Before this, the rest of a film watched another day became a second Watch: one film, two half cassettes. Now the
@@ -234,3 +235,112 @@ def test_no_credits_rolled_alert_for_a_film_left_unfinished():
     with backend.db() as con:
         vid = con.execute("select viewer_id from watches where id=?", (w["id"],)).fetchone()[0]
         assert [a["watch_id"] for a in notify_api.introspect_waiting(con, vid)] == [w["id"]]
+
+
+def test_a_scene_after_the_credits_does_not_keep_the_film_open(monkeypatch):
+    # 100 minute film: words to 1:28:20, credits to 1:35:00, one more scene of a minute, then wordless to the end
+    import ai_adapter as A
+    sc = [{"id": "a", "t0": "0:00:00", "t1": "1:20:00", "film_side": "It begins.", "source": "dialogue"},
+          {"id": "b", "t0": "1:20:00", "t1": "1:28:20", "film_side": "It ends.", "source": "dialogue"},
+          {"id": "c", "t0": "1:28:20", "t1": "1:35:00", "film_side": None, "source": "silence"},
+          {"id": "d", "t0": "1:35:00", "t1": "1:36:00", "film_side": "One more thing.", "source": "dialogue"},
+          {"id": "e", "t0": "1:36:00", "t1": "1:40:00", "film_side": None, "source": "silence"}]
+    monkeypatch.setattr(A, "film_for", lambda con, w: {"title": "Stinger", "runtime_s": 6000, "scenes": sc})
+    web, ext, phone, w, t0 = half_watched(played_min=90, title="Stinger", dur=6000)      # 1:30:00, in the credits
+    assert left(ext, "Stinger", 6000) is None
+    web, ext, phone, w, t0 = half_watched(played_min=87, title="Stinger", dur=6000)      # 1:27:00, in the last scene
+    assert left(ext, "Stinger", 6000)["id"] == w["id"]
+
+
+def test_a_long_quiet_scene_with_the_ending_still_to_come_is_not_the_credits(monkeypatch):
+    import ai_adapter as A
+    sc = [{"id": "a", "t0": "0:00:00", "t1": "1:26:00", "film_side": "It begins.", "source": "dialogue"},
+          {"id": "b", "t0": "1:26:00", "t1": "1:29:00", "film_side": None, "source": "silence"},
+          {"id": "c", "t0": "1:29:00", "t1": "1:36:00", "film_side": "The ending.", "source": "dialogue"},
+          {"id": "d", "t0": "1:36:00", "t1": "1:40:00", "film_side": None, "source": "silence"}]
+    monkeypatch.setattr(A, "film_for", lambda con, w: {"title": "Quiet", "runtime_s": 6000, "scenes": sc})
+    web, ext, phone, w, t0 = half_watched(played_min=87, title="Quiet", dur=6000)        # in the quiet scene
+    assert left(ext, "Quiet", 6000)["id"] == w["id"]
+
+
+def test_the_same_film_left_unfinished_twice_has_one_unfinished_watch_the_latest():
+    web, ext, phone, w, t0 = half_watched(days_ago=3)
+    t = backend.now_ms() - DAY
+    n = start(ext, t)
+    assert n["id"] != w["id"]
+    ev(ext, n["id"], "play", 0, t + 1)
+    for s in range(60, 601, 60):
+        ev(ext, n["id"], "sync", s, t + s * 1000)
+    assert ev(ext, n["id"], "end", 600, t + 601000).status_code == 200
+    assert left(ext)["id"] == n["id"] and left(ext)["left_s"] == 600
+    by = {i["id"]: i for i in c.get("/api/rack", headers=H(ext)).json()["items"]}
+    assert by[n["id"]]["status"] == "unfinished" and by[w["id"]]["status"] == "introspect"     # the older half is a cassette of its own
+    r = c.post("/api/watches", json={"title": "The Conjuring", "media_s": 0, "wall_ms": backend.now_ms(), "duration_s": 6720, "continue_id": w["id"]}, headers=H(ext))
+    assert r.status_code == 409
+
+
+def test_a_new_watch_stopped_in_its_first_minutes_does_not_take_the_old_ones_place():
+    web, ext, phone, w, t0 = half_watched(days_ago=3)
+    t = backend.now_ms() - DAY
+    n = start(ext, t)
+    ev(ext, n["id"], "play", 0, t + 1)
+    ev(ext, n["id"], "sync", 60, t + 60000)
+    assert ev(ext, n["id"], "end", 60, t + 61000).status_code == 200
+    assert left(ext)["id"] == w["id"]
+
+
+def test_the_same_film_on_another_service_is_the_same_film():
+    # another service: another address and a running time a little off (its own logos), the same name
+    web, ext, phone, w, t0 = half_watched()
+    r = c.post("/api/watches/left", json={"title": "the conjuring (2013)", "duration_s": 6720 + 75}, headers=H(ext))
+    assert r.json()["left"] and r.json()["left"]["id"] == w["id"]
+
+
+def test_another_cut_of_the_film_is_a_watch_of_its_own():
+    # a cut 20 minutes longer: minute 47 is not the same place in it, so nothing is carried over
+    web, ext, phone, w, t0 = half_watched()
+    assert left(ext, "The Conjuring", 6720 + 1200) is None
+    assert left(ext)["id"] == w["id"]                    # back on the cut it was left in, it is still there
+
+
+def test_a_film_seen_through_and_started_again_gets_the_usual_question():
+    web, ext, phone, w, t0 = half_watched(played_min=106, days_ago=2)
+    assert left(ext) is None
+    n = start(ext, backend.now_ms())
+    assert n["id"] != w["id"]
+
+
+def test_changed_my_mind_brings_continue_back_and_keeps_the_answers():
+    web, ext, phone, w, t0 = half_watched()
+    wid = w["id"]
+    assert "undo" not in full(web, wid)
+    assert c.post(f"/api/watches/{wid}/introspect/next", headers=H(web)).status_code == 200      # "It didn't work for me", begun
+    assert c.post(f"/api/watches/{wid}/introspect/answer", json={"n": 1, "answer": "It lost me in the cellar."}, headers=H(web)).status_code == 200
+    d = full(web, wid)
+    assert left(ext) is None and "left_s" not in d and d["undo"] is True
+    r = c.post(f"/api/watches/{wid}/introspect/back", headers=H(web))
+    assert r.status_code == 200 and r.json()["left_s"] == 47 * 60
+    d = full(web, wid)
+    assert left(ext)["id"] == wid and d["left_s"] == 47 * 60 and "undo" not in d
+    turns = c.get(f"/api/watches/{wid}/introspect", headers=H(web)).json()
+    assert "It lost me in the cellar." in json.dumps(turns)
+    c.get(f"/api/watches/{wid}/introspect", headers=H(web))                                     # looking at it again changes nothing
+    assert left(ext)["id"] == wid
+    n = len(turns.get("turns") or []) or 1
+    assert c.post(f"/api/watches/{wid}/introspect/answer", json={"n": n if n > 1 else 2, "answer": "No, it really lost me."}, headers=H(web)).status_code in (200, 409)
+
+
+def test_no_way_back_once_the_introspect_was_finished():
+    web, ext, phone, w, t0 = half_watched()
+    wid = w["id"]
+    c.post(f"/api/watches/{wid}/introspect/next", headers=H(web))
+    assert c.post(f"/api/watches/{wid}/introspect/end", json={"skipped": True}, headers=H(web)).status_code == 200
+    assert "undo" not in full(web, wid)
+    assert c.post(f"/api/watches/{wid}/introspect/back", headers=H(web)).status_code == 409
+
+
+def test_no_way_back_on_a_film_that_was_seen_through():
+    web, ext, phone, w, t0 = half_watched(played_min=106)
+    c.post(f"/api/watches/{w['id']}/introspect/next", headers=H(web))
+    assert "undo" not in full(web, w["id"])
+    assert c.post(f"/api/watches/{w['id']}/introspect/back", headers=H(web)).status_code == 409

@@ -96,6 +96,26 @@ const J = async (p, body, tok) => { const r = await fetch(A + p, { method: body 
       await p.hover('#rack .spine[data-id="lw' + done.id + '"]'); await p.waitForTimeout(700);
       ok(await p.evaluate(() => document.getElementById("dkopen").textContent) === "Introspect", "laptop: the finished film's key is Introspect as before");
       await c.close(); }
+    // "It didn't work for me" was pressed and the Introspect begun: the cassette's own menu holds the way back
+    { await J("/api/watches/" + half.id + "/introspect/next", {}, web);
+      ok((await J("/api/rack", null, ext)).d.items[0].status === "introspect" && (await J("/api/watches/" + half.id, null, web)).d.undo === true, "once its Introspect is begun the film is no longer offered Continue, and the server says there is a way back");
+      const { c, p } = await open(384, 832, "", true);
+      await p.goto(A + "/cassette.html#lw" + half.id); await p.waitForTimeout(2500);
+      await p.evaluate(() => { const k = document.querySelector("#cm button, #cm"); k.click(); }); await p.waitForTimeout(600);
+      const rows = await p.evaluate(() => [].map.call(document.querySelectorAll("#cm-pop button"), x => ({ t: x.innerText.trim(), h: x.getBoundingClientRect().height, f: parseFloat(getComputedStyle(x.querySelector("span")).fontSize), in: x.getBoundingClientRect().right <= innerWidth })));
+      const row = rows.find(x => x.t === "Changed my mind");
+      ok(!!row && row.h >= 44 && row.f >= 13 && row.in, "the cassette's menu has Changed my mind, a full size row (" + rows.map(x => x.t).join(" | ") + ")");
+      await shot(p, "menu-changed-my-mind.png");
+      await p.evaluate(() => [].find.call(document.querySelectorAll("#cm-pop button"), x => x.dataset.k === "back").click());
+      await p.waitForFunction(() => /room(\.html)?$/.test(location.pathname), null, { timeout: 15000 }); await p.waitForFunction(() => document.querySelectorAll("#rack .spine[data-id^=lw]").length >= 2, null, { timeout: 20000 });
+      const st = (await J("/api/rack", null, ext)).d.items[0];
+      ok(st.status === "unfinished" && st.left_s === 2820, "pressing it goes back to the Rack and the film is unfinished at 47 min again");
+      ok(await p.waitForFunction(id => !!document.querySelector('#rack .spine[data-id="lw' + id + '"][data-left]'), half.id, { timeout: 15000 }).then(() => true, () => false), "its cassette offers Continue again");
+      await p.waitForTimeout(1500);
+      await p.goto(A + "/cassette.html#lw" + half.id); await p.waitForTimeout(2500);
+      await p.evaluate(() => { const k = document.querySelector("#cm button, #cm"); k.click(); }); await p.waitForTimeout(600);
+      ok(await p.evaluate(() => ![].some.call(document.querySelectorAll("#cm-pop button"), x => x.dataset.k === "back")), "and the row is gone from the menu");
+      await c.close(); }
   } catch (e) { ok(false, "test run", String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   try { if (b) await b.close(); } catch (e) {}
   be.kill(); try { fs.rmSync(data, { recursive: true, force: true }); } catch (e) {}

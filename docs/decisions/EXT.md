@@ -82,7 +82,8 @@ His words: "there should be a I want to watch option in the extension too right?
 - Continue goes on as WIRE up does (pocket the phone, tap twice, the leader), into the Watch that was left. Start a new Watch opens another and leaves the old one as it was.
 - The question is asked again when the film is known by its entry or its real name (Netflix names its page late). A press of WIRE up or Continue made on the website waits for that answer first, so it can never open a second Watch for a film that has one waiting.
 - Continue on a Rack cassette ([APP-53](APP.md)) opens the film's own page, kept on the server, not the service's search.
-- An older server answers nothing and the card asks the usual question. Extension 0.3.29.
+- "It should just resume": when the site starts the film from the top instead of where it was left, Yes moves it to the minute the Watch stopped at. Only that case (the film is in its first two minutes and the place is over 90 s ahead): a film the site or the viewer already put somewhere is left alone. Netflix is never moved, its player breaks when a page sets the film's position; a film that cannot be moved there is left alone. Not tried on the real services.
+- An older server answers nothing and the card asks the usual question. Extension 0.3.31.
 - `OPEN` The film is held while the corner card is up. If the quiet WIRE up pill is built, the two share one corner and one shape, and this question may then ask over a playing film.
 
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh

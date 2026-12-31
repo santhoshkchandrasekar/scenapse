@@ -1258,7 +1258,9 @@ def _may_reopen(con, w) -> Optional[bool]:
     """core.REOPEN_VETO: a Watch the server closed for silence may open again when its film carries on (a laptop that
     slept), but not once anything was made from its end: the viewer began its Introspect, a REelVIEW was asked for, or
     a Splice it hosts has its lines. Then it stays the Watch people already answered about."""
-    if con.execute("select 1 from ai_introspect where watch_id=?", (w["id"],)).fetchone():
+    intro = con.execute("select status from ai_introspect where watch_id=?", (w["id"],)).fetchone()
+    # "Changed my mind" (back_ms): an Introspect that was begun and not finished no longer holds the Watch shut
+    if intro and not (intro["status"] == "open" and "back_ms" in w.keys() and w["back_ms"]):
         return False
     if con.execute("select 1 from ai_jobs where watch_id=? and kind in ('reelview','introspect') and status!='cancelled'", (w["id"],)).fetchone() \
             or con.execute("select 1 from ai_outputs where watch_id=? and slot='reelview'", (w["id"],)).fetchone():
@@ -1313,6 +1315,15 @@ def _credits(con, w) -> Optional[float]:
     sc, rt, dur = (film or {}).get("scenes") or [], (film or {}).get("runtime_s"), w["duration_s"]
     if not sc or not rt or not dur or abs(rt - dur) > max(90, 0.03 * dur):
         return None
+    # A scene after the credits: the credits are the long wordless stretch late in the film with only a little left
+    # behind it (five minutes of scenes at most). Leaving in it is a finished film, the scene behind it or not.
+    for i, s in enumerate(sc):
+        t0, t1 = A.secs(s["t0"]), A.secs(s["t1"])
+        if s.get("source") != "silence" or t0 < 0.85 * rt or (t1 - t0 < 90 and not s.get("credits")):
+            continue
+        rest = sum(A.secs(x["t1"]) - A.secs(x["t0"]) for x in sc[i + 1:] if x.get("source") != "silence")
+        if rest <= 300:
+            return t0
     last = sc[-1]
     if last.get("source") == "silence" and A.secs(last["t1"]) >= rt - 60:
         return A.secs(last["t0"])
@@ -1414,6 +1425,20 @@ def register(app) -> None:
             _unstick_introspect(con, w)
             return _intro_json(con, w)
 
+    @app.post("/api/watches/{watch_id}/introspect/back")
+    def introspect_back(watch_id: int, me: core.Me = Depends(core.scoped("ai"))):
+        """"Changed my mind" on a film that was left unfinished: the Introspect that was begun is set aside with its
+        answers kept, and the Watch can be carried on again. Only while nothing was made from it (no REelVIEW)."""
+        with core.db() as con:
+            w = core.own_watch(con, watch_id, me.viewer_id)
+            if core.left_at(con, w):
+                return {"ok": True, "left_s": core.left_at(con, w)["left_s"]}
+            left = core.left_at(con, {**dict(w), "back_ms": 1})
+            if not left:
+                raise HTTPException(409, "This Watch can no longer be continued.")
+            con.execute("update watches set back_ms=? where id=?", (core.now_ms(), watch_id))
+            return {"ok": True, "left_s": left["left_s"]}
+
     @app.post("/api/watches/{watch_id}/introspect/answer")
     def introspect_answer(watch_id: int, b: Answer, me: core.Me = Depends(core.scoped("ai"))):
         """Store the viewer's words for question n (exactly as given), then ask the next question."""
@@ -1421,6 +1446,7 @@ def register(app) -> None:
         declined = b.declined or not text
         with core.db() as con:
             w = core.own_watch(con, watch_id, me.viewer_id)
+            con.execute("update watches set back_ms=null where id=? and back_ms is not null", (watch_id,))   # answering again: it didn't work after all
             t = con.execute("select * from ai_turns where watch_id=? and n=?", (watch_id, b.n)).fetchone()
             if not t:
                 raise HTTPException(404, "No such question.")

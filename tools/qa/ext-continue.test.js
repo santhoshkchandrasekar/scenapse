@@ -146,12 +146,15 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     await page.close();
 
     // ---- stopped by the viewer, back again: asked again ----
-    page = await ctx.newPage(); await page.goto(F + "/film.html?t=220");
+    // this time the site starts the film from the top: Continue itself puts it back where it was left
+    page = await ctx.newPage(); await page.goto(F + "/film.html");
     ok(await until(async () => (await card(page, ".cnh")) === "Continue WIREing?"), "after the viewer's own Stop, the film is asked about again");
     ok(/^Left at 4 min, today$/.test(await card(page, ".cnl")), "left today this time (" + await card(page, ".cnl") + ")");
     await press(page, "yes");
     await until(async () => await card(page, '[data-a="force"]')); await press(page, "force");
     ok(await until(async () => await page.evaluate(() => !document.getElementById("v").paused), 60), "Continue again: the film rolls");
+    const back = await page.evaluate(() => document.getElementById("v").currentTime);
+    ok(back > LEFT + 5 && back < LEFT + 45, "a film the site started from the top is put back where it was left (" + back.toFixed(0) + " s)");
     await wait(20000);
     const at = await page.evaluate(() => document.getElementById("v").currentTime);
 

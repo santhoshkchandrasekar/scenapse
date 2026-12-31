@@ -690,6 +690,20 @@
   }
   setInterval(seenSay, 20000);
   function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+  // "It should just resume" (EXT-22). Sites put a film back where it was left by themselves; when one starts it from the
+  // top instead, Continue moves it to the minute the Watch stopped at. Only that case: a film already past its first two
+  // minutes was put there by the site or by the viewer and is left alone. Netflix is never moved: its player breaks when
+  // a page sets the film's position. A film that cannot be moved there (not loaded that far, a live stream) is left alone.
+  function backTo(v, at) {
+    try {
+      if (!v || !(at > 0) || (SITE && SITE.id === "netflix")) return false;
+      if (v.currentTime > 120 || at - v.currentTime < 90 || !(v.duration > at + 5)) return false;
+      var sk = v.seekable, can = false;
+      for (var i = 0; sk && i < sk.length; i++) if (sk.start(i) <= at && at <= sk.end(i)) can = true;
+      if (!can) return false;
+      v.currentTime = at; return true;
+    } catch (e) { return false; }
+  }
   function arm() {
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
     var m = info(S.v); if (generic(m.title) && S.ask && !generic(S.ask.title)) m.title = S.ask.title;   // controls hid again: keep the name we saw
@@ -706,6 +720,7 @@
         S.consent = r.code === "consent_needed"; S.phase = "ask"; render(); return;
       }
       S.watchId = r.watch.id;
+      if (m.continue_id && S.left) backTo(S.v, S.left.left_s);
       if (S.preset && S.preset.how === "splice") setMode(true);
       // the name showed up while the Watch was being opened
       if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
