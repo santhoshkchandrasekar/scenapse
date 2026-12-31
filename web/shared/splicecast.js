@@ -34,13 +34,14 @@ var CSS = [
 ".sco-sw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#F3E3E0;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}",
 ".sco-sw[aria-checked=true] i{background:#7A1422}.sco-sw[aria-checked=true] i::after{transform:translateX(16px)}",
 ".sco-couch{position:relative;flex:none;height:var(--ch,156px);margin-top:16px}.sco-couch svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}",
-".sco-seats{position:absolute;left:9.1%;right:8.5%;top:21.8%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}",
-".sco-seat{display:flex;flex-direction:column;align-items:center}",
+".sco-seats{position:absolute;left:9.1%;right:8.5%;top:0;height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}",
+".sco-seat{position:relative;display:flex;flex-direction:column;align-items:center}.sco-seat b{margin-top:calc(var(--ch,156px)*.218)}",
+".sco-cu{position:absolute;left:0;right:0;top:calc(var(--ch,156px)*.615);height:calc(var(--ch,156px)*.193);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}",
 ".sco-seat b{width:var(--ds,52px);height:var(--ds,52px);border-radius:50%;display:grid;place-items:center;font:700 22px/1 var(--display,'Bagnard Sans',sans-serif);background:#260B0C;color:#F3E3E0;transition:background .25s,color .25s,transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}",
 ".sco-seat.turn b{background:#FFB08E;color:#2A0A10;transform:translateY(-6px) scale(1.1)}.sco-seat.sco-tk b{background:#F3E3E0;color:#2A0A10;animation:scop 1.1s ease-in-out infinite}.sco-seat.away b{opacity:.45}",
-".sco-seat small{margin-top:12px;height:16px;font-size:13px;line-height:16px;font-weight:600;color:#F3E3E0;white-space:nowrap}",
-".sco-seat u{margin-top:8px;display:flex;gap:4px;text-decoration:none}.sco-seat u i{width:6px;height:6px;border-radius:50%;background:#7A1422;transition:background .3s}.sco-seat u i.on{background:#F3E3E0}",
-".sco.tight .sco-seat small{margin-top:4px}.sco.tight .sco-seat u{margin-top:4px}",
+".sco-seat small{height:16px;font-size:13px;line-height:16px;font-weight:600;color:#F3E3E0;white-space:nowrap}",
+".sco-seat u{display:flex;gap:4px;text-decoration:none}.sco-seat u i{width:6px;height:6px;border-radius:50%;background:#7A1422;transition:background .3s}.sco-seat u i.on{background:#F3E3E0}",
+".sco.tight .sco-cu{gap:1px}.sco.tight .sco-seat small{height:14px;line-height:14px}",
 ".sco-mid{flex:1;min-height:0;margin:8px -16px 0;position:relative;z-index:5;display:flex;flex-direction:column;justify-content:center}",
 ".sco-track{display:flex;gap:8px;padding-left:var(--bl,56px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}.sco-track.snap{transition:none}",
 ".sco-q{flex:0 0 var(--bw,272px);width:var(--bw,272px);height:var(--bh,122px);min-width:0;box-sizing:border-box;touch-action:none;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;padding:8px 16px;border-radius:8px;background:var(--cd);color:var(--fg);position:relative;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}",
@@ -328,7 +329,7 @@ function mount(o, sid, solo) {
  function fit(node, text) { node.textContent = text; node.classList.remove("sm"); var box = node.tagName === "SPAN" && node.parentNode.classList.contains("sco-q") ? node : node; if (box.scrollHeight > box.clientHeight + 1) node.classList.add("sm"); }
  function seats() {
   var ms = members(), w = waiting(), key = ms.map(function (m) { return m.viewer_id; }).join(",");
-  if (el.couch.dataset.k !== key) { el.couch.dataset.k = key; el.couch.innerHTML = couchSVG(Math.max(2, Math.min(6, ms.length))) + '<div class="sco-seats">' + ms.map(function (m) { return '<div class="sco-seat" data-v="' + m.viewer_id + '"><b>' + esc(letter(m.name)) + '</b><small></small><u role="img"><i></i><i></i><i></i></u></div>'; }).join("") + "</div>"; }
+  if (el.couch.dataset.k !== key) { el.couch.dataset.k = key; el.couch.innerHTML = couchSVG(Math.max(2, Math.min(6, ms.length))) + '<div class="sco-seats">' + ms.map(function (m) { return '<div class="sco-seat" data-v="' + m.viewer_id + '"><b>' + esc(letter(m.name)) + '</b><span class="sco-cu"><small></small><u role="img"><i></i><i></i><i></i></u></span></div>'; }).join("") + "</div>"; }
   ms.forEach(function (m) {
    var s = el.couch.querySelector('[data-v="' + m.viewer_id + '"]'); if (!s) return;
    var away = !m.here && !m.you, talk = (m.you && (S.phase === "listening" || S.phase === "asking")) || (w && w.answerer.viewer_id === m.viewer_id && !away), turn = !S.chat && S.c.turn === m.viewer_id && !away;
