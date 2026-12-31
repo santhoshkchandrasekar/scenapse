@@ -51,7 +51,7 @@ function roomDraw() {
  if (ln && has(ln.stat) && it) {
   /* the card the Room already has: number, what it counts, and the line */
   it.dataset.stat = String(ln.stat); it.dataset.unit = has(ln.unit) ? String(ln.unit) : ""; it.dataset.line = String(ln.line); it.textContent = String(ln.line);
-  ins.hidden = false; return true;
+  ins.__line = ln; ins.hidden = false; try { D.dispatchEvent(new CustomEvent("scenapse-insight")); } catch (e) {} return true;
  }
  ins.hidden = true;
  var p = null;

@@ -189,7 +189,10 @@ the Rack, the latest one, or null if the title matched none: then show the card 
 ## Room and House
 
 - `GET /api/rack/line` -> `{status: too_few | queued | ready | withheld | off, watches, line: {line, stat, unit,
-  evidence} | null}`. With one Watch, use that Watch's `playback.rack_line`.
+  evidence, count, missed, key} | null}`. With one Watch, use that Watch's `playback.rack_line`. For the Room's card: each
+  evidence card carries `watch_id`; `count` is `{n, of, what}` or null; `missed` lists the Watch ids counted where it did
+  not happen; `key` is the words of the line to light, or null. All four are checked by the server and may be absent on
+  lines stored before seq 217.
 - `GET /api/splices/{id}/lines` (members only) -> `{status: recording | no_scenes | building | ready | partial | off,
   version, lines: {headline: line, syncs: [{at, line}], asyncs: [{at, line}], splicecast: [{for, about, question}]}}`.
   Written per member: "You" is the caller. In `splicecast`, `for` asks the question and `about` is who it is meant for.
