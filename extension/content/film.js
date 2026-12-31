@@ -83,7 +83,16 @@
       return m ? m[1] : "";
     } catch (e) { return ""; }
   }
-  function isAd() { return !!document.querySelector(".ad-showing, .ad-interrupting"); }
+  // An ad is on: YouTube's own class, or the service's ad marks (its ad timer, on screen with words in it). A mark that
+  // stays up for more than six minutes is not an ad break and is no longer believed, so a film is never locked out.
+  var adMark = 0;
+  function isAd() {
+    if (document.querySelector(".ad-showing, .ad-interrupting")) return true;
+    var m = SITE && SITE.ad, on = !!(m && m.some(function (sel) { var n = null; try { n = document.querySelector(sel); } catch (e) {} return !!(n && n.getClientRects().length && /\S/.test(n.textContent || "")); }));
+    if (!on) { adMark = 0; return false; }
+    if (!adMark) adMark = Date.now();
+    return Date.now() - adMark < 360000;
+  }
   // A muted video on a site without film ids is a preview (a trailer rolling silently on a front page), unless it is
   // as long as a film: 20 minutes or more, and not a loop.
   function preview(v) { return v.muted && !serviceId() && (v.loop || !(v.duration >= 1200)); }
@@ -162,7 +171,7 @@
   // A player may restart the film by itself, or carry on in another <video> than the one that was asked about
   // (an ad slot handing over to the film). While the card is up, whichever film is running is stopped and kept.
   function holdAll() {
-    if (!S.hold) return;
+    if (!S.hold || isAd()) return;                             // an ad is never stopped
     if (S.v && !S.v.paused) S.v.pause();
     allVideos().forEach(function (x) { if (x !== S.v && x !== leadVid && !x.paused && isFilm(x) && !preview(x)) { x.pause(); S.v = x; } });
   }
@@ -240,7 +249,13 @@
     }, true);
   });
   function sawStart(v, late) { var r = SEEN.get(v), src = v.currentSrc || v.src || ""; if (!r || r.src !== src) SEEN.set(v, { src: src, at: late ? 0 : Date.now(), t: v.currentTime }); }
-  function fresh(v) { var r = SEEN.get(v); return !!r && r.src === (v.currentSrc || v.src || "") && Date.now() - r.at < 15000; }
+  function fresh(v) { var r = SEEN.get(v); return (!!r && r.src === (v.currentSrc || v.src || "") && Date.now() - r.at < 15000) || (!!adLast && Date.now() - adLast < 3000); }
+  // The film that follows an ad starts by itself too: the ad plays, the film waits for the pill.
+  var adLast = 0;
+  function adTick(v) {
+    if (isAd()) { adLast = Date.now(); return; }
+    if (adLast && Date.now() - adLast < 3000 && P.flow && v === S.v && S.phase === "ask" && !S.hold && !P.held && !v.paused) { adLast = 0; P.held = true; P.from = v.currentTime; hold(v); paintPill(); }
+  }
   allVideos().forEach(function (v) { if (!v.paused) sawStart(v, performance.now() > 10000); });
   on("play", function (v) { sawStart(v); });
   on("play", function (v) {
@@ -261,7 +276,7 @@
     }
     if (P.flow && v === S.v && (S.phase === "ask" || S.phase === "w" || S.phase === "setup")) {
       if (P.from === null) P.from = v.currentTime;
-      if (S.phase === "ask" && !P.small) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 8000);
+      if (S.phase === "ask" && !P.small) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 2000);
       if (S.phase === "setup") later(unwired, 600);
     }
     if (canOffer(v) && !returning && !preview(v)) offer(v);
@@ -315,6 +330,7 @@
   on("durationchange", peek);
   on("playing", look);
   on("timeupdate", function (v) {
+    adTick(v);
     look(v);
     if (v !== S.v) return;
     if (S.phase === "live" && !v.seeking) {
@@ -707,6 +723,16 @@
     n.classList.toggle("small", (P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash));
     n.classList.toggle("away", S.phase === "ask" && P.small && playing && Date.now() - P.moved > 3000);
     n.classList.toggle("open", P.open);
+    var held = !!S.hold && P.flow && (S.phase === "ask" || S.phase === "setup");
+    n.classList.toggle("held", held);
+    var box = n.parentNode, d = box.querySelector(".dm");
+    if (!d) { d = document.createElement("div"); d.className = "dm"; box.insertBefore(d, box.firstChild); }
+    d.classList.toggle("on", held);
+    if (held && S.v && S.v.isConnected) {
+      var q = S.v.getBoundingClientRect();
+      d.style.left = Math.max(0, q.left) + "px"; d.style.top = Math.max(0, q.top) + "px";
+      d.style.width = Math.max(0, Math.min(innerWidth, q.right) - Math.max(0, q.left)) + "px"; d.style.height = Math.max(0, Math.min(innerHeight, q.bottom) - Math.max(0, q.top)) + "px";
+    }
   }
   // the pill and what opens from it sit on the film's own top right corner, wherever the player is on the page
   function place() {
@@ -714,17 +740,47 @@
     var t = 12, r = 16, an = S.phase === "allow" ? P.frame : S.v;
     if (an && an.isConnected) {
       var q = an.getBoundingClientRect();
-      if (q.width >= 200 && q.bottom > 80 && q.top < innerHeight - 80) { t = Math.max(12, Math.round(q.top) + 12); r = Math.max(16, Math.round(innerWidth - q.right) + 12); }
+      if (q.width >= 200 && q.bottom > 80 && q.top < innerHeight - 80) { t = Math.max(12, Math.round(q.top) + 12 + ((SITE && SITE.dy) || 0)); r = Math.max(16, Math.round(innerWidth - q.right) + 12); }
     }
     box.style.setProperty("--ct", t + "px"); box.style.setProperty("--cr", r + "px");
+  }
+  // The way back (EXT-27). In an app window (Prime Video installed as an app) there is no Scenapse icon to press, so a
+  // pill that was closed leaves its cassette mark on the film's corner. It is not there while he watches: it shows when
+  // the pointer moves and one press brings "WIRE up?" back. It goes with its film.
+  var G = null;
+  function ghost(v, key) {
+    ghostOff(); if (!v || !v.isConnected || !MARK || !P.flow) return;
+    var el = document.createElement("scenapse-back"), sr = el.attachShadow({ mode: "closed" });
+    sr.innerHTML = "<style>button{all:initial;position:fixed;z-index:2147483646;display:grid;place-items:center;width:36px;height:24px;border-radius:3px;background:#7A1422;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}" +
+      "button.on,button:focus-visible{opacity:1;pointer-events:auto}button::before{content:'';position:absolute;inset:-12px}svg{display:block;width:36px;height:24px}</style><button aria-label=\"WIRE up this film\" title=\"WIRE up?\">" + MARK + "</button>";
+    var b = sr.querySelector("button");
+    b.addEventListener("click", function (e) {
+      e.stopPropagation(); var g = G; ghostOff();
+      if (!g || S.phase !== "idle" || !g.v.isConnected) return;
+      delete S.declined[g.key]; noTitle = ""; askNow(g.v);
+    });
+    G = { v: v, key: key, el: el, b: b, moved: 0 };
+    ghostPaint();
+  }
+  function ghostOff() { if (G) G.el.remove(); G = null; }
+  function ghostPaint() {
+    if (!G) return;
+    if (S.phase !== "idle" || !G.v.isConnected || keyOf(G.v) !== G.key) { ghostOff(); return; }
+    var parent = document.fullscreenElement && document.fullscreenElement.tagName !== "VIDEO" ? document.fullscreenElement : (topLayer(G.v) || document.documentElement);
+    if (G.el.parentNode !== parent) parent.appendChild(G.el);
+    var q = G.v.getBoundingClientRect(), t = 12, r = 16;
+    if (q.width >= 200 && q.bottom > 80 && q.top < innerHeight - 80) { t = Math.max(12, Math.round(q.top) + 12 + ((SITE && SITE.dy) || 0)); r = Math.max(16, Math.round(innerWidth - q.right) + 12); }
+    G.b.style.top = (t + 10) + "px"; G.b.style.right = r + "px";
+    G.b.classList.toggle("on", Date.now() - G.moved < 3000);
   }
   // A page added alone (EXT-19) can be left without a reload: a pill nobody answered goes with the page it was for.
   function strayed() { return S.phase === "ask" && P.flow && PAGED && onPage() && !SITE; }
   setInterval(function () {
     if (strayed()) { pillStop(); P.on = false; S.phase = "idle"; release(true); close(); return; }
     if (root && S.phase !== "idle") { place(); paintPill(); }
+    ghostPaint();
   }, 500);
-  document.addEventListener("mousemove", function () { if (S.phase === "ask" && P.small) { var was = Date.now() - P.moved > 3000; P.moved = Date.now(); if (was) paintPill(); } }, { capture: true, passive: true });
+  document.addEventListener("mousemove", function () { if (G) { var gw = Date.now() - G.moved > 3000; G.moved = Date.now(); if (gw) ghostPaint(); } if (S.phase === "ask" && P.small) { var was = Date.now() - P.moved > 3000; P.moved = Date.now(); if (was) paintPill(); } }, { capture: true, passive: true });
   // Said yes, but the film is rolling and the phone was never tapped: the pill speaks up, states the fact once,
   // then is only the mark with a badge on its corner. Never while a Splice is gathering.
   function unwired() {
@@ -740,7 +796,7 @@
   function goodbye(text) {
     pillStop(); P.on = true; P.bye = text; P.open = false; S.phase = "bye"; render();
     later(function () { var n = root && root.querySelector(".ng"); if (n) n.classList.add("bye"); }, 2600);
-    later(function () { if (S.phase === "bye") { S.phase = "idle"; close(); } }, 3200);
+    later(function () { if (S.phase === "bye") { S.phase = "idle"; close(); ghost(S.v, S.key); } }, 3200);
   }
   // friends coming in and tapping are said on the pill for a moment, by name
   function flashes(was, g) {
@@ -831,7 +887,7 @@
     else if (a === "cancel") {
       bg("cancel"); stopPolls(); S.declined[S.key] = 1;
       if (P.flow && P.nagged) { release(true); goodbye("So close, yet so far. Bye."); }
-      else { pillStop(); S.phase = "idle"; release(true); close(); }
+      else { pillStop(); S.phase = "idle"; release(true); close(); ghost(S.v, S.key); }
     }
     else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
     else if (a === "later") { close(); S.phase = "idle"; }
@@ -929,11 +985,12 @@
     });
   }
   function askNow(v) {
+    ghostOff();
     S.poster = false;
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
     S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; S.phase = "ask";
     pillStop(); P.on = true; P.flow = true; P.held = !!S.hold; P.from = S.hold && SEEN.get(v) ? SEEN.get(v).t : v.paused ? null : v.currentTime; P.small = false; P.open = false; P.nag = ""; P.nagged = false; P.quiet = false; P.bye = ""; P.flash = ""; P.wantSplice = false; P.moved = Date.now();
-    if (!v.paused) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 8000);
+    if (!v.paused) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 2000);
     S.leftWait = true; var wk = S.key; setTimeout(function () { if (S.leftWait && wk === S.key) { S.leftWait = false; if (S.phase === "ask" || S.phase === "w") render(); } }, 700);
     render(); seenSay(); leftSay();
     bg("film", S.ask).then(function (f) {
@@ -1355,10 +1412,14 @@
     ".yn button:first-child,.yn button:hover{background:var(--fg);color:#2A0A10}.yn:hover button:first-child:not(:hover){background:none;color:var(--fg)}",
     ".ng .ex{position:relative;margin:0;color:var(--fg)}.ng .ex:hover{background:rgba(255,236,230,.14)}.ng .ex[data-a=psplice] svg{width:20px;height:20px}",
     ".ng .xb{position:relative;flex:none;margin:0;color:var(--fg);overflow:hidden;transition:width .45s var(--e),opacity .3s}.ng>.ex{overflow:hidden;transition:width .45s var(--e),opacity .3s}",
-    ".ng.small:not(:hover):not(.open){padding-right:10px}.ng.small:not(:hover):not(.open) b{max-width:0;opacity:0;padding:0}",
+    ".ng.small:not(:hover):not(.open){height:24px;padding:0;margin-top:10px;border-radius:3px}.ng.small:not(:hover):not(.open) b{max-width:0;opacity:0;padding:0}",
     ".ng.small:not(:hover):not(.open) .xb,.ng.small:not(:hover):not(.open)>.ex{width:0;opacity:0}",
-    ".ng.small.away:not(:hover):not(.open){opacity:0;pointer-events:none}",
+    ".ng.small.away:not(:hover):not(.open){opacity:.5}",
     ".ng.bye{opacity:0;pointer-events:none}",
+    ".ng{transform-origin:top right;transition:opacity .5s,transform .35s var(--e),height .3s var(--e),padding .3s var(--e),margin .3s var(--e),border-radius .3s var(--e)}",
+    ".ng.held{transform:scale(1.25);animation:held 1.8s ease-in-out infinite}@keyframes held{0%,100%{box-shadow:0 0 0 0 rgba(200,40,62,0)}50%{box-shadow:0 0 26px 8px rgba(200,40,62,.65)}}",
+    "@media (prefers-reduced-motion:reduce){.ng.held{animation:none;box-shadow:0 0 18px 4px rgba(200,40,62,.5)}}",
+    ".dm{position:fixed;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}.dm.on{opacity:.45}",
     ".ng .al{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fg);color:var(--velvet);font:800 14px/1 var(--d);font-style:normal;transform:scale(0);transition:transform .35s var(--e)}",
     ".ng.small:not(:hover):not(.open) .al{transform:scale(1)}",
     /* who is in the Splice: a row each, the letter, the name, tapped or not */

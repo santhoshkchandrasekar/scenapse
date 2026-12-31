@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ["extension/**", "tools/extension-smoke.js", "tools/qa/**", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
   pull_request:
-    paths: ["extension/**", "tools/qa/ext-sleep.test.js", "tools/qa/ext-continue.test.js", "tools/qa/ext-phone-end.test.js", "tools/qa/ext-pill.test.js", "tools/qa/ext-poster.test.js", "tools/qa/ext-early.test.js", "tools/qa/app-splice-list.test.js", "backend/app.py", "backend/splice_api.py"]
+    paths: ["extension/**", "tools/qa/ext-sleep.test.js", "tools/qa/ext-continue.test.js", "tools/qa/ext-phone-end.test.js", "tools/qa/ext-pill.test.js", "tools/qa/ext-poster.test.js", "tools/qa/ext-early.test.js", "tools/qa/ext-ad.test.js", "tools/qa/app-splice-list.test.js", "backend/app.py", "backend/splice_api.py"]
   workflow_dispatch:
 jobs:
   pack:
@@ -50,6 +50,8 @@ jobs:
         run: node tools/qa/ext-poster.test.js
       - name: The pill comes before the film, and a film that starts by itself waits for it
         run: node tools/qa/ext-early.test.js
+      - name: After an ad the film waits for the pill, and a closed pill comes back from the film's corner
+        run: node tools/qa/ext-ad.test.js
       - name: Regression tests from the QA sweep (reported, not yet blocking until the popup and Stop fixes land)
         continue-on-error: true
         run: |

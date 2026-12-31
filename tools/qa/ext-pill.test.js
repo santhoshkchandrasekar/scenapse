@@ -88,9 +88,9 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     v = await vid(page);
     ok(!v.paused && v.t > 1.5, "play is pressed and the film plays: nothing holds it (" + v.t.toFixed(1) + " s in)");
     ok((await current()) === null, "and no Watch is open");
-    // unanswered for 8 s: only the mark, and gone while the pointer is still
-    await wait(9500); p = await pillBox(page);
-    ok(p.small && p.words < 2 && p.op === 0, "left unanswered it shrinks to the mark and steps away (" + JSON.stringify({ small: p.small, words: p.words, op: p.op }) + ")");
+    // the film plays: only the mark, and dimmed while the pointer is still
+    await wait(4500); p = await pillBox(page);
+    ok(p.small && p.words < 2 && p.op > 0.4 && p.op < 0.6, "once the film plays it shrinks to the mark and dims (" + JSON.stringify({ small: p.small, words: p.words, op: p.op }) + ")");
     await page.mouse.move(320, 500); await wait(900); p = await pillBox(page);
     ok(p.op > 0.9, "the pointer moves and it is back");
     // No: a line, then gone
