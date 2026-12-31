@@ -126,12 +126,13 @@ check(sp["code"] in S.get(B + sp["join_path"], timeout=30).text, "join page show
 dev_w = call("POST", "/api/splices/join", d_ph, json={"code": sp["code"], "consent": True})["current_watch"]
 tara_w = call("POST", "/api/splices/join", t_ph, json={"code": sp["code"], "consent": True})["current_watch"]
 check(dev_w["splice"]["id"] == sp["id"] and tara_w["splice"]["id"] == sp["id"], "both friends joined")
-call("POST", f"/api/watches/{host['id']}/arm", s_ph, json={})
+# In a Splice the host's double tap is the go (BE-24): friends tap in any order, nothing starts until the host taps.
 call("POST", f"/api/watches/{dev_w['id']}/arm", d_ph, json={"how": "knock"})
-g = call("GET", f"/api/watches/{host['id']}/go", s_ext)
-check(g["release"] is False and g["total"] == 3, "film waits for the last friend")
 call("POST", f"/api/watches/{tara_w['id']}/arm", t_ph, json={})
-check(call("GET", f"/api/watches/{host['id']}/go", s_ext)["release"] is True, "all tapped, film released")
+g = call("GET", f"/api/watches/{host['id']}/go", s_ext)
+check(g["release"] is False and g["total"] == 3 and g["host_go"] is True, "every friend tapped, film waits for the host")
+call("POST", f"/api/watches/{host['id']}/arm", s_ph, json={})
+check(call("GET", f"/api/watches/{host['id']}/go", s_ext)["release"] is True, "the host tapped, film released")
 call("POST", f"/api/watches/{host['id']}/events", s_ext, json={"kind": "pause", "media_s": 300, "wall_ms": t0 + 300_000})
 call("POST", f"/api/watches/{host['id']}/events", s_ext, json={"kind": "play", "media_s": 300, "wall_ms": t0 + 300_000})
 cur = call("GET", "/api/watches/current", d_ph)["current_watch"]
