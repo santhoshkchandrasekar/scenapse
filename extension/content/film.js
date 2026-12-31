@@ -249,12 +249,16 @@
     }, true);
   });
   function sawStart(v, late) { var r = SEEN.get(v), src = v.currentSrc || v.src || ""; if (!r || r.src !== src) SEEN.set(v, { src: src, at: late ? 0 : Date.now(), t: v.currentTime }); }
-  function fresh(v) { var r = SEEN.get(v); return (!!r && r.src === (v.currentSrc || v.src || "") && Date.now() - r.at < 15000) || (!!adLast && Date.now() - adLast < 3000); }
+  function fresh(v) { var r = SEEN.get(v); return (!!r && r.src === (v.currentSrc || v.src || "") && Date.now() - r.at < 15000) || (!!adLast && Date.now() - adLast < 3000 && !ran(v)); }
   // The film that follows an ad starts by itself too: the ad plays, the film waits for the pill.
-  var adLast = 0;
+  // Only the film's start waits. An ad break in the middle of a film he is watching ends and the film goes on: RAN
+  // keeps how long each video has played outside ads, and past three seconds it is a film under way.
+  var adLast = 0, RAN = new WeakMap();
+  function ran(v) { var r = RAN.get(v); return !!r && r.ms > 3000; }
   function adTick(v) {
-    if (isAd()) { adLast = Date.now(); return; }
-    if (adLast && Date.now() - adLast < 3000 && P.flow && v === S.v && S.phase === "ask" && !S.hold && !P.held && !v.paused) { adLast = 0; P.held = true; P.from = v.currentTime; hold(v); paintPill(); }
+    if (isAd()) { adLast = Date.now(); var a = RAN.get(v); if (a) a.at = 0; return; }
+    if (!v.paused) { var r = RAN.get(v) || { ms: 0, at: 0 }, now = Date.now(); if (r.at) r.ms += Math.min(500, now - r.at); r.at = now; RAN.set(v, r); }
+    if (adLast && Date.now() - adLast < 3000 && !ran(v) && P.flow && v === S.v && S.phase === "ask" && !S.hold && !P.held && !v.paused) { adLast = 0; P.held = true; P.from = v.currentTime; hold(v); paintPill(); }
   }
   allVideos().forEach(function (v) { if (!v.paused) sawStart(v, performance.now() > 10000); });
   on("play", function (v) { sawStart(v); });

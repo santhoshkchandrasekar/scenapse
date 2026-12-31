@@ -46,6 +46,9 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     if (q.url.indexOf("/two/") === 0) return s.end(head("Local Films") + box(vtag("ad", "autoplay") + timer) +
       "<script>setTimeout(function(){var a=document.getElementById('ad'),v=document.createElement('video');v.id='v';v.src='/film.webm';v.playsInline=true;v.style.cssText='width:100%;height:100%;display:block';" +
       "window.adEnd=performance.now();window.adT=0;document.getElementById('adt').remove();a.replaceWith(v);v.play()}," + AD_MS + ")</script></body>");
+    // an ad break in the middle: the film runs 6 s, the ad timer shows for 3 s, the film goes on
+    if (q.url.indexOf("/mid/") === 0) return s.end(head("Local Films") + box(vtag("v", "")) +
+      "<script>window.brk=function(){var d=document.createElement('div');d.id='adt';d.className='atvwebplayersdk-ad-timer-text';d.textContent='Ad 0:03';d.style.cssText='position:absolute;left:24px;bottom:24px;color:#fff';document.getElementById('player').appendChild(d);setTimeout(function(){d.remove();window.brkEnd=1},3000)}</script></body>");
     s.end(head("Local Films") + box(vtag("v", "")) + "</body>");
   }).listen(FILM_PORT, "127.0.0.1");
   const srv = spawn("python3", ["-m", "uvicorn", "app:app", "--port", String(PORT)], { cwd: path.join(ROOT, "backend"), env: Object.assign({}, process.env, { SCENAPSE_DATA: path.join(tmp, "data") }), stdio: "ignore" });
@@ -121,6 +124,14 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     if (SHOTS) await shot(p, "back-2-pill-again");
     await p.close();
     p = await afterAd("ad in its own video", "/two/fury", "ad"); await p.close();
+    // an ad break in the middle of a film he is watching, pill never answered: the film is not stopped after it
+    p = await ctx.newPage(); await p.goto(F + "/mid/fury", { waitUntil: "commit" });
+    await until(async () => { const x = await pill(p); return x && x.text === "WIRE up?"; }, 60);
+    await p.mouse.click(512, 300); await p.evaluate(() => document.getElementById("v").play()); await wait(6000);
+    await p.evaluate(() => window.brk()); await until(() => p.evaluate(() => window.brkEnd === 1), 50); await wait(1800);
+    const mv = await vid(p), mp = await pill(p);
+    ok(!mv.paused && mv.t > 9 && mp && !mp.held && !mp.dim, "an ad break in the middle of the film: the film goes on after it, nothing is stopped or dimmed (" + mv.t.toFixed(1) + " s, " + (mv.paused ? "still" : "running") + ")");
+    await p.close();
   } catch (e) { ok(false, "the test ran through", String(e && e.stack || e)); }
   await done();
 })();
