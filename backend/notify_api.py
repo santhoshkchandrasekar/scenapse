@@ -135,6 +135,8 @@ def introspect_waiting(con, viewer_id: int) -> list:
         i = con.execute("select status from ai_introspect where watch_id=?", (w["id"],)).fetchone()
         if i and i["status"] != "open":
             continue
+        if core.left_at(con, con.execute("select * from watches where id=?", (w["id"],)).fetchone()):
+            continue                                # the film was left unfinished (BE-23): no credits rolled, nothing to ask yet
         if con.execute("select 1 from ai_turns where watch_id=? and (answer is not null or declined=1) limit 1", (w["id"],)).fetchone():
             continue
         con.execute("insert or ignore into notify_sent(viewer_id, kind, watch_id, created_ms) values(?,?,?,?)", (viewer_id, "introspect_waiting", w["id"], now))

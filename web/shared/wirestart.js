@@ -4,6 +4,8 @@
    The press is kept on the server (POST /api/wire/start) with the choices already made (Just me or Splice, the
    service), so the extension starts with them and asks nothing twice.
      ScenapseStart.open({ title, how: "single"|"splice", service, film_ref, theatre })  -> true when it took the press
+     continue_id (a Watch's number): Continue on an unfinished cassette (BE-23). The extension then opens the film's own
+     page, where the Watch was left, and its card carries that Watch on.
    Signed out (the samples) it answers false and the caller keeps its sample. */
 (function () {
 "use strict";
@@ -127,7 +129,7 @@ function act(e) {
  if (a === "open") { S.self = false; api("/api/wire/start/open", {}).then(function (v) { take(v); say("ext-start"); }, function () {}); }
  else if (a === "place") {
   S.service = (S.places || [])[+b.getAttribute("data-i")] || ""; if (!S.service) return; S.self = false;
-  api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null })
+  api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null, continue_id: S.continue_id || null })
    .then(function () { return api("/api/wire/start/open", {}); }).then(function (v) { take(v); say("ext-start"); }, function () { draw(); });
  }
  else if (a === "self") { S.self = true; draw(); }
@@ -157,7 +159,7 @@ function places() {
  }).then(null, function () {});
 }
 function press() {
- api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null }).then(function (v) { take(v); say("ext-start"); try { ((W.top || W).scenapseWired || W.scenapseWired || function () {})(); } catch (e) {} }, function () { draw(); });
+ api("/api/wire/start", { title: S.title, how: S.how, service: S.service, film_ref: S.film_ref || null, plan_id: S.plan_id || null, continue_id: S.continue_id || null }).then(function (v) { take(v); say("ext-start"); try { ((W.top || W).scenapseWired || W.scenapseWired || function () {})(); } catch (e) {} }, function () { draw(); });
 }
 function fit() {
  if (!el) return; var vv = W.visualViewport, w = vv && vv.width, full = D.documentElement.clientWidth;
@@ -168,7 +170,7 @@ function open(o) {
  var L = LV(); if (!L || !L.signed || !o || !o.title) return false;
  if (o.theatre && inApp()) { try { (W.top || W).location.href = "app-record.html"; } catch (x) { location.href = "app-record.html"; } return true; }   /* a cinema has no browser: the phone records by itself */
  mk(); stop(); lastFocus = D.activeElement;
- S = { title: String(o.title), how: o.how === "splice" ? "splice" : "single", service: String(o.service || ""), film_ref: o.film_ref || null, plan_id: +o.plan_id || null, nophone: false, places: OPENS.slice(), theatre: !!o.theatre, at: Date.now(), v: null, view: o.theatre ? "tv" : "", self: false, done: false, skip: "" };
+ S = { title: String(o.title), how: o.how === "splice" ? "splice" : "single", service: String(o.service || ""), film_ref: o.film_ref || null, plan_id: +o.plan_id || null, continue_id: +o.continue_id || null, nophone: false, places: OPENS.slice(), theatre: !!o.theatre, at: Date.now(), v: null, view: o.theatre ? "tv" : "", self: false, done: false, skip: "" };
  el.querySelector(".wst-h").textContent = S.title; el.querySelector(".wst-body").__h = ""; el.hidden = false; D.documentElement.style.overflow = "hidden"; fit();
  draw(); try { var c = el.querySelector(".wst-card"); c.tabIndex = -1; c.style.outline = "none"; c.focus({ preventScroll: true }); } catch (e) {}
  if (S.theatre) return true;

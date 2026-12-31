@@ -9,7 +9,7 @@ importScripts("qrcode.js");      // QR Code Generator, Kazuhiko Arase, MIT: the 
 // Scenapse is hosted: site and server share one address. Both stay settable for local development.
 var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
-var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, lights: false, consent: null };
+var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, unsent: [], lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
 var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
@@ -234,7 +234,9 @@ async function startPull(fromSite) {
       if (seen && v.film && v.film.match) v = await tellSeen(seen, { opened: true }) || v;      // already open: nothing to open
       else {
         var id = siteOf(v.start.service), u = id && FIND[id];
-        if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
+        // Continue on an unfinished cassette: the film's own page, where the Watch was left (EXT-22)
+        if (/^https:\/\//.test(v.start.url || "")) { await chrome.tabs.create({ url: v.start.url, active: true }); v = await tellSeen(seen, { opened: true }) || v; }
+        else if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
         else { await chrome.tabs.create({ url: u + encodeURIComponent(v.start.title), active: true }); v = await tellSeen(seen, { opened: true }) || v; }
       }
     }
@@ -295,7 +297,7 @@ var handlers = {
   },
   signout: async function () {
     try { await api("/api/signout", { method: "POST" }); } catch (e) {}
-    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null, unsent: [] }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
     return { ok: true };
   },
   rack: function () { return api("/api/rack?limit=9"); },
@@ -332,11 +334,34 @@ var handlers = {
       return { data: "data:" + b.type + ";base64," + btoa(bin) };
     } catch (e) { return {}; }
   },
+  // a Watch of this film the viewer left unfinished (EXT-22); an older server has no such route and answers nothing
+  left: async function (m) {
+    try { return await api("/api/watches/left", { body: { title: String(m.title || "").slice(0, 300), film_ref: m.film_ref || null, duration_s: m.duration_s || null } }); }
+    catch (e) { return {}; }
+  },
   filmPoll: function (m) { return api("/api/films/" + encodeURIComponent(m.key)); },
   // The double tap: who in this Watch (or Splice) has armed their phone, and whether the film may roll.
   go: async function () {
     var s = await sess(); if (!s.live) return { error: "No Watch" };
     try { return await api("/api/watches/" + s.live.id + "/go"); } catch (e) { return { error: e.message, status: e.status }; }
+  },
+  // Full screen on the phone's double tap (EXT-23). The tap is not a click in the film's tab, so the page cannot ask
+  // for full screen itself: the browser window is put in full screen instead, and put back as it was afterwards.
+  fullscreen: async function (m, sender) {
+    try {
+      var id = sender && sender.tab && sender.tab.windowId; if (id == null) return { ok: false };
+      var w = await chrome.windows.get(id), s = await sess();
+      if (m.ask) return { ok: true, state: w.state };
+      if (m.on) {
+        if (w.state === "fullscreen") return { ok: true, state: w.state, was: true };
+        await setSess({ fsWas: { id: id, state: w.state } });
+        await chrome.windows.update(id, { state: "fullscreen" });
+        return { ok: true, state: "fullscreen" };
+      }
+      if (s.fsWas && s.fsWas.id === id && w.state === "fullscreen") await chrome.windows.update(id, { state: s.fsWas.state === "minimized" ? "normal" : s.fsWas.state });
+      await setSess({ fsWas: null });
+      return { ok: true };
+    } catch (e) { return { ok: false }; }
   },
   arm: async function (m, sender) {
     // Yes, WIRE up: open the Watch now (the film is held), so the phone can see it and start.
@@ -347,7 +372,8 @@ var handlers = {
     if (cs && cs.complete === false && !(await checkConsent())) throw consentErr();
     var w;
     try { w = await api("/api/watches", { body: { title: m.title, url: m.url, service: m.service, duration_s: m.duration_s, media_s: m.media_s,
-      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null } }); }
+      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null,
+      continue_id: m.continue_id || undefined } }); }
     catch (e) { if (e.code === "consent_needed") { await chrome.storage.local.set({ consent: { complete: false, at: Date.now() } }); statusCache = { at: 0, d: null }; } throw e; }
     await api("/api/watches/" + w.id + "/events", { body: await stamp({ kind: "pause", media_s: m.media_s, wall_ms: await serverNow(m.wall_ms) + 1, source: "extension" }) });
     var live = { id: w.id, tab: sender.tab && sender.tab.id, title: m.title, key: m.key, service: m.service, playing: false, armed: true };
@@ -463,7 +489,8 @@ var handlers = {
     if (m && m.fresh) { try { await Promise.race([pullSites(), new Promise(function (r) { setTimeout(r, 2500); })]); } catch (e) {} }
     var c = await cfg(), a = c.acct || { on: [], custom: [] };
     // on in the account, not yet in this browser: shown in the list, one tap (Chrome's own question) switches each on
-    var waiting = a.on.filter(function (id) { return c.sites.indexOf(id) < 0; });
+    // (a site switched off here while offline is not offered back before that change has been sent)
+    var waiting = a.on.filter(function (id) { return c.sites.indexOf(id) < 0 && !(c.unsent || []).some(function (x) { return x.id === id && !x.on; }); });
     return { sites: SITES, on: c.sites, custom: c.custom, minMinutes: c.minMinutes, waiting: waiting,
       account: a.custom.filter(function (x) { return waiting.indexOf(x.id) >= 0 && !c.custom.some(function (y) { return y.id === x.id; }); }) };
   },
@@ -593,11 +620,26 @@ async function pushSites(before) {
   c.sites.forEach(function (id) { var d = defOf(c, id); if (d && (before.indexOf(id) < 0 || d.frames)) set.push({ id: id, on: true, custom: asCustom(d) }); });
   before.forEach(function (id) { if (c.sites.indexOf(id) < 0) set.push({ id: id, on: false }); });
   if (!set.length) return;
-  try { await keepAcct(await api("/api/me/sites", { body: { set: set } })); } catch (e) {}      // an older server has no list: this browser keeps its own
+  await sendSites(set);
+}
+// One change per site goes to the account. With no connection it waits in "unsent" (the newest word per site) and
+// goes first the next time the account is looked at, so a switch-off made offline is not undone by the account.
+// A server that has no list (404) or refuses the change is not asked again.
+async function sendSites(set) {
+  var c = await cfg(), all = (c.unsent || []).filter(function (x) { return !set.some(function (y) { return y.id === x.id; }); }).concat(set);
+  try {
+    var d = await api("/api/me/sites", { body: { set: all } });
+    await chrome.storage.local.set({ unsent: [] });
+    await keepAcct(d); return d;
+  } catch (e) {
+    await chrome.storage.local.set({ unsent: e && e.status ? [] : all.slice(-80) });
+    return null;
+  }
 }
 async function pullSites() {
   var c = await cfg(); if (!c.token) return;
   lastPull = Date.now();
+  if ((c.unsent || []).length && !(await sendSites([]))) { if (((await cfg()).unsent || []).length) return; }     // still offline: nothing is taken from the account yet
   var d; try { d = await api("/api/me/sites"); } catch (e) { return; }
   if (!d || !Array.isArray(d.on)) return;
   var known = c.acct ? c.acct.on : null, up = [], i;
@@ -608,7 +650,7 @@ async function pullSites() {
     if (known && known.indexOf(id) >= 0) { try { await applySite(id, false); } catch (e) {} }
     else { var def = defOf(c, id); if (def) up.push({ id: id, on: true, custom: asCustom(def) }); }
   }
-  if (up.length) { try { d = await api("/api/me/sites", { body: { set: up } }); } catch (e) {} }
+  if (up.length) { d = (await sendSites(up)) || d; }
   var a = await keepAcct(d); if (!a) return;
   c = await cfg();
   for (i = 0; i < a.on.length; i++) {

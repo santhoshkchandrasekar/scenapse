@@ -275,6 +275,16 @@ His words on the card as it stood: "It reads lot of words now. Users need someth
 - `OPEN` A line for a Rack too small to read across ("one more Watch") was mocked and is not built. The agents' new fields are unproven on the live model.
 - Files: `web/shared/insight.js`, `insight.css`. Tests: `tools/qa/insight-card.test.js`, part 6 of `backend/tests_ai/test_caps.py`.
 
+### APP-53 · An unfinished film in the Rack: Continue, or "It didn't work for me" `TAKEN` · 2026-12-30 · Santhosh
+A film left before its end ([BE-23](BE.md)) sits in the Rack as a cassette with its Reel as far as it got and no Introspect mark. He chose the two keys and their words: Continue, and "It didn't work for me" for a film he will not finish ("why even I'm done when we have the delete button", so no third way to say goodbye). "Make sure they don't crowd the cassette, both in apps and desktop."
+- Phones and the apps: the keys live in the space behind the cassette (a drag to the left, [APP-45](APP.md)), in place of CritAIque: Continue as the one filled key, "It didn't work for me" as words on three lines, Delete. The cassette's face carries neither.
+- Laptops: the deck's main key reads Continue, and the line above it says "Left at 47 min" beside "It didn't work for me".
+- Continue opens the WIRE up window for that Watch; the extension opens the film's page where it was left and its card carries the Watch on ([EXT-22](EXT.md)). On a phone the window says where to open it, as for any WIRE up.
+- "It didn't work for me" opens the Introspect for the part that was seen. Once it has begun, the cassette is a cassette like any other and Continue is gone. "Is there an Undo button?" (his question): the cassette's own menu gets the row "Changed my mind" (the coordinator's words, his yes pending), which brings Continue back and keeps the answers already given, until the Introspect is finished.
+- Rejected: an "I'm done with this one" key (Delete exists); keys on the cassette's face (crowded).
+- `OPEN` Opening the Introspect side of an unfinished cassette by hand also begins it, which ends Continue. The first Introspect question for a film given up on is the usual one.
+- Test: `tools/qa/rack-continue.test.js`.
+
 ## House
 
 ### APP-13 · House = Splices + World `TAKEN` · 2026-12-04 and 2026-12-05 · Santhosh

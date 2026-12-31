@@ -106,15 +106,24 @@ def test_splice_end_to_end():
     assert dev_w["last_event"]["kind"] == "start"                       # host clock copied on join
     tara_w = c.post("/api/splices/join", json={"code": sp["code"], "consent": True}, headers=H(t_ph)).json()["current_watch"]
 
-    # the film waits for everyone
-    c.post(f"/api/watches/{host['id']}/arm", json={}, headers=H(s_ph))
+    # the film waits for the host's tap, whoever else has tapped (BE-24): a friend's tap only says "ready"
     c.post(f"/api/watches/{dev_w['id']}/arm", json={"how": "button"}, headers=H(d_ph))
     g = c.get(f"/api/watches/{host['id']}/go", headers=H(s_ext)).json()
-    assert g["release"] is False and [p["name"] for p in g["waiting"]] == ["Tara"] and g["total"] == 3
-    assert c.post(f"/api/splices/{sp['id']}/skip", json={"viewer_id": g["waiting"][0]["viewer_id"]}, headers=H(s_ph)).status_code == 409
+    assert g["release"] is False and g["host_go"] is True and g["host_armed"] is False and g["total"] == 3
+    assert [p["name"] for p in g["armed"]] == ["Dev"] and [p["name"] for p in g["waiting"]] == ["Santhosh", "Tara"]
+    assert [p["host"] for p in g["waiting"]] == [True, False] and g["waiting"][0]["you"] is True
+    assert c.post(f"/api/splices/{sp['id']}/skip", json={"viewer_id": g["waiting"][1]["viewer_id"]}, headers=H(s_ph)).status_code == 409
     assert c.post(f"/api/splices/{sp['id']}/skip", json={"viewer_id": 1}, headers=H(d_ph)).status_code == 403   # not the host
+    # every phone is given the same list: Dev's own Watch answers with the same people in the same states
+    gd = c.get(f"/api/watches/{dev_w['id']}/go", headers=H(d_ph)).json()
+    assert [p["name"] for p in gd["armed"]] == ["Dev"] and [p["name"] for p in gd["waiting"]] == ["Santhosh", "Tara"]
+    assert gd["armed"][0]["you"] is True and gd["release"] is False
+    # the host taps last and the film starts, with Tara still to tap; her later tap still counts
+    g = c.post(f"/api/watches/{host['id']}/arm", json={}, headers=H(s_ph)).json()
+    assert g["release"] is True and g["host_armed"] is True and [p["name"] for p in g["waiting"]] == ["Tara"]
     c.post(f"/api/watches/{tara_w['id']}/arm", json={}, headers=H(t_ph))
-    assert c.get(f"/api/watches/{host['id']}/go", headers=H(s_ext)).json()["release"] is True
+    g = c.get(f"/api/watches/{host['id']}/go", headers=H(s_ext)).json()
+    assert g["release"] is True and not g["waiting"] and len(g["armed"]) == 3
 
     # the host's clock reaches every friend
     assert c.post(f"/api/watches/{host['id']}/events", json={"kind": "pause", "media_s": 300, "wall_ms": t0 + 300_000}, headers=H(s_ext)).status_code == 200
@@ -193,17 +202,14 @@ def test_splice_end_to_end():
     assert c.post(f"/api/splices/{sp['id']}/leave", json={}, headers=H(s_ph)).json()["ok"]
 
 
-def test_skip_after_wait(monkeypatch):
-    monkeypatch.setattr(splice_api, "SKIP_AFTER_MS", 0)
+def test_host_tap_is_the_go():
     ext, ph = person("Hana Host", "hana.h")
     _, f_ph = person("Fin Friend", "fin.f")
     w = c.post("/api/watches", json={"title": "Whiplash", "media_s": 0}, headers=H(ext)).json()
     sp = c.post("/api/splices", json={"watch_id": w["id"]}, headers=H(ph)).json()
     fw = c.post("/api/splices/join", json={"code": sp["code"], "consent": True}, headers=H(f_ph)).json()["current_watch"]
-    c.post(f"/api/watches/{w['id']}/arm", json={}, headers=H(ph))
-    g = c.get(f"/api/watches/{w['id']}/go", headers=H(ext)).json()
-    assert g["can_skip"] and not g["release"]
-    g = c.post(f"/api/splices/{sp['id']}/skip", json={"viewer_id": g["waiting"][0]["viewer_id"]}, headers=H(ph)).json()
-    assert g["release"] and g["skipped"][0]["name"] == "Fin"
+    g = c.post(f"/api/watches/{w['id']}/arm", json={}, headers=H(ph)).json()
+    assert g["release"] and not g["can_skip"] and g["waiting"][0]["name"] == "Fin"
+    assert c.post(f"/api/splices/{sp['id']}/skip", json={"viewer_id": g["waiting"][0]["viewer_id"]}, headers=H(ph)).status_code == 409
     # the late friend can still tap and record from that minute
     assert c.post(f"/api/watches/{fw['id']}/arm", json={}, headers=H(f_ph)).status_code == 200

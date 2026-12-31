@@ -74,6 +74,8 @@ def clean_custom(site_id: str, c) -> Optional[dict]:
         page = {"host": pg["host"][:200].lower(), "path": pg["path"][:400], "q": q}
         if isinstance(pg.get("hash"), str) and re.match(r"^#!?/.{1,300}$", pg["hash"]):
             page["hash"] = pg["hash"]
+        if pg.get("prefix") is True and page["path"] != "/":      # a show: every episode under this path
+            page = {"host": page["host"], "path": page["path"], "q": [], "prefix": True}
         out["page"] = page
         out["scripts"] = _patterns(c.get("scripts"))
     frames = _patterns(c.get("frames"))

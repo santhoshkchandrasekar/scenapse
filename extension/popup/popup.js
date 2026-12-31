@@ -247,7 +247,7 @@ async function sites() {
   var all = r.custom.slice().reverse().filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }).concat(r.sites);
   ALL = all; ON = r.on;
   $("nStream").textContent = r.on.length || "";
-  var sub = function (s, on) { return !on ? (r.waiting.indexOf(s.id) >= 0 ? "On your account. Tap to switch on" : "Off") : s.page ? "Only " + pageLabel(s.page) : "Asks when a film starts"; };
+  var sub = function (s, on) { return !on ? (r.waiting.indexOf(s.id) >= 0 ? "On your account. Tap to switch on" : "Off") : s.page ? (s.page.prefix ? "Every episode under " + s.page.path : "Only " + pageLabel(s.page)) : "Asks when a film starts"; };
   $("sites").innerHTML = all.map(function (s) {
     var on = r.on.indexOf(s.id) >= 0;
     return "<li" + (s.id === fresh ? ' class="new"' : "") + '><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + esc(sub(s, on)) + '</small></span><i class="sw"></i></button></li>';
@@ -278,9 +278,10 @@ async function sites() {
       var known = here || all.some(function (s) { return hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
       if (!known && !mine) {
         tabUrl = u.href; $("addSite").textContent = "Add " + u.hostname.replace(/^www\./, "") + ", open in this tab"; $("addSite").hidden = false;
-        tabDo = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); playerOf(tabId).then(function (h) { addLink(tabUrl, h); }); };
+        tabDo = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); playerKnown = []; playerOf(tabId).then(function (h) { addLink(tabUrl, h); }); };
       } else if (here && r.custom.some(function (c) { return c.id === here.id; })) {
         // a site the viewer added, whose player on this page sits in a frame from a host not allowed yet: one press allows it
+        playerKnown = siteHosts(here);
         var h = await playerOf(tabId), fr = h ? frameScope([h], here) : [];
         fr = fr.filter(function (m) { return (here.frames || []).indexOf(m) < 0; });
         if (fr.length && !all.some(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(h, s.matches); })) {
@@ -299,14 +300,38 @@ async function sites() {
 // extension look at that one tab; it reads the largest frame's address and nothing else.
 function playerOf(id) {
   if (id == null || !chrome.scripting || !chrome.scripting.executeScript) return Promise.resolve("");
-  return chrome.scripting.executeScript({ target: { tabId: id }, func: function () {
+  // every frame this browser may look at is asked: the page, and a player frame allowed earlier. So a player that
+  // sits a frame deeper is found on the next look, one level at a time.
+  return chrome.scripting.executeScript({ target: { tabId: id, allFrames: true }, func: function () {
     var film = [].some.call(document.querySelectorAll("video"), function (v) { return v.offsetWidth >= 200 && isFinite(v.duration) && v.duration >= 60; });
-    if (film) return "";
-    var big = [].filter.call(document.querySelectorAll("iframe[src]"), function (f) { return f.offsetWidth >= 300 && f.offsetHeight >= 160; })
-      .sort(function (x, y) { return y.offsetWidth * y.offsetHeight - x.offsetWidth * x.offsetHeight; })[0];
-    try { var fu = new URL(big.src, location.href); return /^https?:$/.test(fu.protocol) && fu.hostname !== location.hostname ? fu.hostname : ""; } catch (e) { return ""; }
-  } }).then(function (x) { return x && x[0] && x[0].result || ""; }, function () { return ""; });
+    if (film) return { film: true };
+    // which frame is the player: one that asks for what players ask for, or is named like one, before the largest;
+    // never one that is named or hosted like an advert
+    var AD = /(^|[^a-z])(ads?|adserver|advert\w*|banner|sponsor\w*|doubleclick|googlesyndication|adservice|adnxs|taboola|outbrain|criteo|pubmatic|rubicon|amazon-adsystem|popunder|promo)([^a-z]|$)/i;
+    var best = null;
+    [].forEach.call(document.querySelectorAll("iframe[src]"), function (f) {
+      if (f.offsetWidth < 300 || f.offsetHeight < 160) return;
+      var fu; try { fu = new URL(f.src, location.href); } catch (e) { return; }
+      if (!/^https?:$/.test(fu.protocol) || fu.hostname === location.hostname) return;
+      var words = [fu.hostname, fu.pathname, f.id, f.className, f.name, f.title].join(" ");
+      if (AD.test(words)) return;
+      var allow = (f.getAttribute("allow") || "") + (f.hasAttribute("allowfullscreen") ? " fullscreen" : "");
+      var score = (/fullscreen/.test(allow) ? 2 : 0) + (/autoplay|encrypted-media|picture-in-picture/.test(allow) ? 2 : 0) + (/player|embed|video|stream|watch|movie|film/i.test(words) ? 2 : 0);
+      var c = { host: fu.hostname, score: score, area: f.offsetWidth * f.offsetHeight };
+      if (!best || c.score > best.score || (c.score === best.score && c.area > best.area)) best = c;
+    });
+    return best ? { host: best.host, score: best.score, area: best.area } : {};
+  } }).then(function (x) {
+    var rs = (x || []).map(function (y) { return y && y.result || {}; });
+    if (rs.some(function (y) { return y.film; })) return "";
+    // the deepest frame's candidate comes last in Chrome's answer: a player host not yet allowed is found there
+    var cands = rs.filter(function (y) { return y.host; }), known = playerKnown || [];
+    var open = cands.filter(function (y) { return !hostMatches(y.host, known); });
+    var pick = (open.length ? open : cands).sort(function (p, q) { return q.score - p.score || q.area - p.area; })[0];
+    return pick ? pick.host : "";
+  }, function () { return ""; });
 }
+var playerKnown = [];
 
 // ---------- add a site by its link (EXT-19) ----------
 // A link to a site's front door adds the site. A link to one page asks first: every film on that site, or just this page.
@@ -344,6 +369,17 @@ function addLink(raw, player) {
   $("pickT").textContent = "Add " + whole.name;
   $("addSite").hidden = true;
   $("pickOneT").textContent = "Asks only on " + pageLabel(sc.page);
+  // a link to one episode: the show it belongs to is offered too, every episode under its path
+  var sh = showOf(u), show = null;
+  if (sh) {
+    var ss = pageScope(u, sh);
+    show = { id: ss.id, name: one.name, matches: ss.matches, custom: { name: one.name, matches: ss.matches, page: ss.page, scripts: ss.scripts } };
+    if (player) show.custom.frames = frameScope([player], show);
+    if (ON.indexOf(show.id) >= 0) { addSay("That show is already on"); return; }
+    $("pickShowT").textContent = "Asks on every episode under " + sh.path;
+    $("pickShow").onclick = function () { addNow(show); };
+  }
+  $("pickShow").hidden = !show;
   $("pickAll").onclick = function () { addNow(whole); };
   $("pickOne").onclick = function () { addNow(one); };
   $("addPick").hidden = false;

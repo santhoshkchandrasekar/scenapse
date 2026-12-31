@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--v2head--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120809"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png?v=6"><meta property="og:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scenapse.fly.dev/icons/og-cassette.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scenapse">
 <title>Scenapse</title>
-<meta name="scenapse-build" content="V3 seq 221">
+<meta name="scenapse-build" content="V3 seq 222">
 <script src="shared/guard.js"></script><script src="shared/bugreport.js"></script>
 <script>try{if(localStorage.getItem("scenapse-lights")==="1")document.documentElement.classList.add("lights")}catch(e){}</script>
 <link rel="stylesheet" href="shared/app-phone.css" media="(max-width:640px)">
@@ -1858,14 +1858,15 @@ const bgs=[...deck.querySelectorAll(".dk-bg")],layers=[$("#dkrm0"),$("#dkrm1")],
 let li=0;
 /* Watches recorded here join the Rack, newest first */
 const WSX=window.ScenapseWatches;
-const asFilm=w=>({id:w.id,t:w.t,y:w.y,c1:w.c1,ac:w.ac,p:w.p,real:true,need:w.need,w:"Single Watch · "+w.date+", "+w.time});
+const leftMin=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min"};
+const asFilm=w=>({id:w.id,t:w.t,y:w.y,c1:w.c1,ac:w.ac,p:w.p,real:true,need:w.need,left:w.left||0,w:"Single Watch · "+w.date+", "+w.time});
 if(WSX)WSX.list().slice().reverse().forEach(w=>{if(!FILMS.some(f=>f.id===w.id)){FILMS.unshift(asFilm(w));META[w.id]=[w.date,w.time]}});
 if(window.ScenapseLive)ScenapseLive.room(FILMS,SPL,META);
 const rowHTML=(f,k)=>{
   const sp=SPL[f.id],m=META[f.id],others=sp?sp.people.filter(p=>p!=="You"):[];
-  return `<button type="button" class="spine${sp?" spliced":""}${f.p?"":" rk-nop"}" style="--c1:${f.c1};--ac:${window.ScenapsePalette?ScenapsePalette.of(f.id)[2]:f.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(f.id):""}" data-film="${k}" data-id="${f.id}" data-kind="${sp?"splice":"single"}" aria-label="${esc(f.t)}, ${sp?"Splice Watch with "+esc(and(others)):"Single Watch"}">
+  return `<button type="button" class="spine${sp?" spliced":""}${f.p?"":" rk-nop"}" style="--c1:${f.c1};--ac:${window.ScenapsePalette?ScenapsePalette.of(f.id)[2]:f.ac}${window.ScenapsePalette?";--sh-spine:"+ScenapsePalette.spine(f.id):""}" data-film="${k}" data-id="${f.id}" data-kind="${sp?"splice":"single"}"${f.left?` data-left="${Math.round(f.left)}"`:""} aria-label="${esc(f.t)}, ${sp?"Splice Watch with "+esc(and(others)):"Single Watch"}${f.left?", left at "+leftMin(f.left):""}">
    <span class="rk-po" aria-hidden="true"${f.p?` style="background-image:url(${f.p})"`:""}></span><span class="st"><strong>${esc(f.t)}</strong><span class="rk-l2">${sp?`<span class="spx" aria-hidden="true"><span class="ws">${sp.people.map(p=>`<b>${p==="You"?((/^lw\d+$/.test(f.id)&&window.__youA)||"S"):esc(p[0])}</b>`).join("")}</span></span>`:""}<small><span class="kw">${sp?"Splice":"Single"} Watch · </span>${esc(m[0]).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /,'<span class="rk-wd">$1 </span>')}</small></span></span>
-   ${f.need?`<span class="todo">Introspect</span>`:""}<span class="rk-win" aria-hidden="true"></span></button>`};
+   ${f.need&&!f.left?`<span class="todo">Introspect</span>`:""}<span class="rk-win" aria-hidden="true"></span></button>`};
 rack.insertAdjacentHTML("beforeend",FILMS.map(rowHTML).join(""));
 const rows=$$(".rack .spine");
 /* a signed-in viewer's own Rack, still empty: one quiet card in its place (shared/live-own.js words it), and nothing to preview */
@@ -1896,12 +1897,16 @@ function render(k){
   window.__dkFilm={id:f.id,title:f.t,kind:kind};if(window.ScenapseShare)ScenapseShare.button($("#rdeck .dk-acts"),()=>window.__dkFilm,"in-row");
   {const rv=$("#rdeck .dk-rv");let nd=rv.querySelector(".rv-need");if(!nd){nd=document.createElement("span");nd.className="rv-need";rv.insertBefore(nd,rv.firstChild)}
    const tg=rv.querySelector(":scope>.rv-tag"),sk=$("#rdeck .dk-acts>.sc-shk");nd.hidden=!f.need;if(tg)tg.hidden=!!f.need;if(sk)sk.hidden=!!f.need;
-   if(f.need)nd.innerHTML='Complete <a class="rv-in" href="cassette.html#'+f.id+'-introspect" data-from="room" aria-label="Introspect '+f.t.replace(/"/g,"&quot;")+'">Introspect</a> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span>'}
+   if(f.left)nd.innerHTML='Left at '+leftMin(f.left)+' <a class="rv-in" href="cassette.html#'+f.id+'-introspect" data-from="room">It didn\'t work for me</a>';
+   else if(f.need)nd.innerHTML='Complete <a class="rv-in" href="cassette.html#'+f.id+'-introspect" data-from="room" aria-label="Introspect '+f.t.replace(/"/g,"&quot;")+'">Introspect</a> to have the <span class="rv-tag" aria-label="REelVIEW">RE<i>el</i>VIEW</span>'}
   const dt=$("#dkt");dt.style.setProperty("--tl",f.t.length);dt.title=f.t;if(window.dkFit)dkFit();
   $("#dkm").textContent=m[0]+" · "+m[1];
   const tt=$("#dkm");tt.classList.remove("sw");if(!first&&!RM.matches){void tt.offsetWidth;tt.classList.add("sw")}
-  const o2=$("#dkopen");o2.href="cassette.html#"+f.id+(f.need?"-introspect":"");o2.textContent=f.need?"Introspect":"Open";o2.setAttribute("aria-label",(f.need?"Introspect ":"Open ")+f.t);
-  $("#dkcas .dk-mk").innerHTML=f.need?"A<i></i>Introspect":"B<i></i>Retrospect";
+  const o2=$("#dkopen");o2.href="cassette.html#"+f.id+(f.need?"-introspect":"");o2.textContent=f.left?"Continue":f.need?"Introspect":"Open";o2.setAttribute("aria-label",(f.left?"Continue ":f.need?"Introspect ":"Open ")+f.t);
+  /* a film left unfinished (APP-53): the deck's key carries its Watch on */
+  if(f.left){o2.href="#";o2.dataset.cont=f.id}else delete o2.dataset.cont;
+  if(!o2.__cont){o2.__cont=1;o2.addEventListener("click",e=>{const id=o2.dataset.cont;if(id&&window.ScenapseRack&&ScenapseRack.cont){e.preventDefault();e.stopImmediatePropagation();ScenapseRack.cont(id)}},true)}
+  $("#dkcas .dk-mk").innerHTML=f.left?"W<i></i>Watch":f.need?"A<i></i>Introspect":"B<i></i>Retrospect";
   const cr=$("#dkcr");cr.innerHTML=ScenapseKit.icon("ask")+'<span class="cw">Crit<b class="ai">AI</b>que</span>';cr.href="house.html#critique-"+f.id;cr.setAttribute("aria-label","Critique "+f.t);
   const s=$("#dksp");s.hidden=!sp;if(sp){s.innerHTML=ScenapseKit.icon("splice")+"Splice";s.href="house.html#splice-"+f.id;s.setAttribute("aria-label","Splice, "+f.t)}
 }
@@ -1944,10 +1949,10 @@ const bind=r=>{
   r.addEventListener("focus",()=>{if(wideMQ.matches&&r.matches(":focus-visible")){sel=k;render(k);mark()}});
   r.addEventListener("click",()=>{
     if(window.ScenapseRack&&ScenapseRack.eat(r))return;
-    window.scOpen(k,FILMS[k].need?"introspect":"")});
+    window.scOpen(k,FILMS[k].need&&!FILMS[k].left?"introspect":"")});
   r.addEventListener("keydown",e=>{
     if(e.target!==r)return;
-    if(e.key==="Enter"&&!e.repeat){e.preventDefault();window.scOpen(k,FILMS[k].need?"introspect":"")}
+    if(e.key==="Enter"&&!e.repeat){e.preventDefault();window.scOpen(k,FILMS[k].need&&!FILMS[k].left?"introspect":"")}
     else if(e.key==="ArrowDown"||e.key==="ArrowUp"){const v=$$(".rack .spine").filter(x=>!x.hidden),i=v.indexOf(r)+(e.key==="ArrowDown"?1:-1);if(v[i]){e.preventDefault();v[i].focus()}}
   });
 };
@@ -1960,7 +1965,7 @@ window.scRack={add(w){
     rack.prepend(r);rows[k]=r;bind(r);
     document.querySelectorAll("#rslot .sc-seg button").forEach(b=>{const f=b.dataset.f,i=b.querySelector("i");if(i&&(f==="all"||f==="single"))i.textContent=+i.textContent+1});
     const all=document.querySelector('#rslot .sc-seg button[data-f="all"]');if(all&&all.getAttribute("aria-pressed")!=="true")all.click();
-  }else{FILMS[k].need=w.need;META[w.id]=[w.date,w.time]}
+  }else{FILMS[k].need=w.need;FILMS[k].left=w.left||0;META[w.id]=[w.date,w.time]}
   view=-1;pick(k,true);return rows[k]},pick:(k)=>pick(k,true)};
 rack.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&wideMQ.matches&&sel!=null)render(sel)});
 rack.addEventListener("focusout",e=>{if(wideMQ.matches&&!rack.contains(e.relatedTarget)&&sel!=null)render(sel)});
