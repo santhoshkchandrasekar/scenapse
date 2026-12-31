@@ -6,7 +6,7 @@
 // cc: where the service draws its subtitles (unchecked on real sites). Players with HTML5 text tracks need none.
 var SITES = [
   { id: "netflix", name: "Netflix", matches: ["*://*.netflix.com/*"], idRe: "/watch/(\\d+)", title: ["[data-uia='video-title'] h4", "[data-uia='video-title']"], cc: [".player-timedtext"],
-    ad: ["[data-uia='ads-info-container']"] },
+    ad: ["[data-uia='ads-info-container']"], norewind: true },   // its player breaks when a page sets the film's position
   { id: "prime", name: "Prime Video", matches: ["*://*.primevideo.com/*", "*://*.amazon.com/*", "*://*.amazon.in/*", "*://*.amazon.co.uk/*"], idRe: "/(?:detail|dp)/([A-Z0-9]+)", title: [".atvwebplayersdk-title-text"], cc: [".atvwebplayersdk-captions-text"],
     // its ad timer ("Ad 0:23"), and room for the player's own keys in the top right corner
     ad: ["[class*='atvwebplayersdk-ad-timer']", "[class*='atvwebplayersdk-adtimeindicator']"], dy: 60 },

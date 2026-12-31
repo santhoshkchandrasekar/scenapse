@@ -742,6 +742,9 @@
       '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button></span></div>";
     var sp = !!S.splice || S.splicing, playing = S.v && !S.v.paused;
     var line = P.flash || (sp ? spliceLine() : (P.nag && playing && !(w && w.at === 3) ? P.nag : w.h));
+    if (needBack()) return '<div class="ng" tabindex="0">' + mk + '<b class="sw">' + (P.why ? "Netflix won\u2019t let Scenapse rewind it" : "Play it from the beginning") + "</b>" +
+      '<button class="wy" data-a="why" aria-expanded="' + (P.why ? "true" : "false") + '">' + (P.why ? "Got it" : "Why?") + "</button>" +
+      '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button></div>";
     return '<div class="ng" tabindex="0">' + mk + '<i class="al">!</i>' + (sp && !P.flash ? dots() : "") + '<b class="sw">' + esc(line) + "</b>" +
       '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button>" +
       '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button></div>";
@@ -749,7 +752,7 @@
   function paintPill() {
     var n = root && root.querySelector(".ng"); if (!n) return;
     var playing = S.v && !S.v.paused;
-    var sm = (P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash), b = n.querySelector("b");
+    var sm = ((P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash)) && !needBack(), b = n.querySelector("b");
     // the words close from their real width, so the shrink is one even move from its first moment
     if (b && !sm && !n.classList.contains("small")) { var bw = b.scrollWidth; if (bw > 22) b.style.maxWidth = (bw + 1) + "px"; }   // scrollWidth: the words' whole width, whatever clips them now
     if (sm && !n.classList.contains("small")) P.smallAt = Date.now();
@@ -906,6 +909,7 @@
       });
     }
     else if (a === "noallow") { NO_FRAME[P.host] = 1; allowEnd(); }
+    else if (a === "why") { P.why = !P.why; render(); }
     else if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
     else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; if (S.poster) { noTitle = title(); S.poster = false; } release(true); goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
     else if (a === "card") { P.on = false; P.open = false; render(); }
@@ -1081,7 +1085,7 @@
   // a page sets the film's position. A film that cannot be moved there (not loaded that far, a live stream) is left alone.
   function backTo(v, at) {
     try {
-      if (!v || !(at > 0) || (SITE && SITE.id === "netflix")) return false;
+      if (!v || !(at > 0) || noRew()) return false;
       if (v.currentTime > 120 || at - v.currentTime < 90 || !(v.duration > at + 5)) return false;
       var sk = v.seekable, can = false;
       for (var i = 0; sk && i < sk.length; i++) if (sk.start(i) <= at && at <= sk.end(i)) can = true;
@@ -1144,7 +1148,23 @@
     var v = S.v; if (!v || !P.flow) return;
     var ran = P.from === null ? 0 : v.currentTime - P.from;
     hold(v);
-    if (ran > 1 && ran < 1800 && !(SITE && SITE.id === "netflix")) { try { v.currentTime = P.from; } catch (e) {} }
+    if (ran > 1 && ran < 1800 && !noRew()) { try { v.currentTime = P.from; } catch (e) {} }
+  }
+  // A player that cannot be wound back from outside (Netflix, `norewind` in sites.js): the Watch takes the film from
+  // its beginning all the same (EXT-28). A film that already ran is asked back by the viewer's own hand: the pill
+  // says so from Yes on, and a double tap that comes while the film is past its start stops the film and waits. The
+  // Watch starts when the film is back where it began; nothing that played before is part of it.
+  function noRew() { return !!(SITE && SITE.norewind); }
+  function ranOn() { var v = S.v; return v && P.flow && P.from !== null ? v.currentTime - P.from : 0; }
+  function needBack() { return noRew() && S.phase === "setup" && (P.back || ranOn() > 3); }
+  var backT = null;
+  function backWait(tapped) {
+    P.back = true; P.why = false; P.quiet = false; P.open = false; render();
+    clearInterval(backT);
+    backT = setInterval(function () {
+      if (S.phase !== "setup" || !P.back) { clearInterval(backT); P.back = false; return; }
+      if (ranOn() <= 3) { clearInterval(backT); P.back = false; P.why = false; start(tapped); }
+    }, 300);
   }
   // Full screen on the phone's double tap (EXT-23). A page may only ask for full screen from a click in it, and the
   // tap is on the phone: so the background puts the browser window in full screen, and the player is made to fill it.
@@ -1183,7 +1203,9 @@
   // the viewer left full screen with the browser's own key: the player goes back to its place
   window.addEventListener("resize", function () { if (P.filled) bg("fullscreen", { ask: true }).then(function (r) { if (r && r.ok && r.state !== "fullscreen") unfill(true); }); });
   function start(tapped) {
-    stopPolls(); pillStop(); rewind(); if (tapped === true && P.flow) fill();
+    stopPolls(); pillStop(); rewind();
+    if (noRew() && P.flow && ranOn() > 3) { backWait(tapped); return; }     // held; it starts once the film is back at its beginning
+    if (tapped === true && P.flow) fill();
     var now = Date.now(), pre = [];
     S.shown.forEach(function (f) { pre.push({ kind: "trivia", prompt: f, wall_ms: now }); });
     var many = S.go && S.go.total > 2;
@@ -1437,8 +1459,9 @@
     ".fresh .ng{animation:incn .5s var(--e) both}",
     ".ng::before{content:'';position:absolute;inset:-14px}",
     ".ng .mk{position:relative;display:block;flex:none;width:36px;height:24px}.ng .mk svg{width:36px;height:24px;stroke-width:initial}",
-    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:380px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .7s var(--s),opacity .5s,padding .7s var(--s)}",
+    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:380px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .7s var(--z),opacity .5s,padding .7s var(--z)}",
     ".ng b.sw{animation:fadein .35s both}",
+    ".ng .wy{all:unset;flex:none;height:28px;padding:0 12px;margin-right:4px;border-radius:999px;background:rgba(255,236,230,.16);color:var(--fg);font:600 13px/28px var(--s);cursor:pointer}.ng .wy:hover,.ng .wy:focus-visible{background:rgba(255,236,230,.28)}",
     ".ng .ot{position:relative;display:flex;align-items:center;gap:6px;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s var(--e),opacity .3s}",
     ".ng:hover .ot,.ng.open .ot,.ng:focus-within .ot{max-width:270px;opacity:1}",
     ".yn{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(19,1,2,.35)}",
@@ -1450,7 +1473,7 @@
     ".ng.small:not(:hover):not(.open) .xb,.ng.small:not(:hover):not(.open)>.ex{width:0;opacity:0}",
     ".ng.small.away:not(:hover):not(.open){opacity:.5}",
     ".ng.bye{opacity:0;pointer-events:none}",
-    ".ng{transform-origin:top right;transition:opacity .8s,transform .35s var(--e),height .7s var(--s),padding .7s var(--s),margin .7s var(--s),border-radius .7s var(--s);--s:cubic-bezier(.4,0,.2,1)}",
+    ".ng{transform-origin:top right;transition:opacity .8s,transform .35s var(--e),height .7s var(--z),padding .7s var(--z),margin .7s var(--z),border-radius .7s var(--z);--z:cubic-bezier(.4,0,.2,1)}",
     ".ng.held{transform:scale(1.25)}.ng.held::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:held 1.8s ease-in-out infinite}@keyframes held{0%,100%{box-shadow:0 0 0 0 rgba(200,40,62,0)}50%{box-shadow:0 0 26px 8px rgba(200,40,62,.65)}}",
     "@media (prefers-reduced-motion:reduce){.ng.held::after{animation:none;box-shadow:0 0 18px 4px rgba(200,40,62,.5)}}",
     ".dm{position:fixed;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}.dm.on{opacity:.45}",
