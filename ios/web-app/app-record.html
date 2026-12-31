@@ -73,6 +73,8 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
 .film .k{font:400 14px var(--body);color:var(--muted);margin:0 0 4px}
 .film h1{margin:0;font-size:clamp(22px,7.2vw,30px);overflow-wrap:break-word}
 .tapline{font:600 20px/1.3 var(--display);margin:0 0 8px}
+.fromline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;font:600 17px var(--body);color:var(--fg,inherit)}
+.fromline button{background:var(--raise,rgba(128,128,128,.18));border:0;border-radius:999px;min-height:44px;padding:0 16px;color:inherit;font:600 15px var(--body)}
 .tapsub{color:var(--muted);margin:0 0 16px;font-size:15px}
 .listen{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;margin:0 0 24px;min-height:24px;cursor:pointer}
 .listen .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
@@ -277,6 +279,7 @@ details.more>.card{margin-top:8px}
   <div class="tapart" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="rp r1" cx="60" cy="60" r="20"/><circle class="rp r2" cx="60" cy="60" r="20"/><rect x="42" y="24" width="36" height="72" rx="8"/><circle class="tp" cx="60" cy="60" r="5"/></svg></div>
   <p class="tapline">Pocket it. Tap twice.</p>
   <p class="tapsub" id="dSub">The film starts on your laptop. Keep Scenapse open.</p>
+  <p class="fromline" id="dFrom" hidden><span id="dFromT">Play the film from the beginning</span><button type="button" id="dWhy" aria-expanded="false">Why?</button></p>
   <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening</span></p>
   <p class="count" id="dCount" hidden></p>
   <div id="dPeople" hidden></div>
@@ -734,6 +737,8 @@ details.more>.card{margin-top:8px}
     var sp = cur.splice, friend = sp && !sp.you_are_host;
     if (friend) $("dKick").textContent = "Spliced with " + first(sp.host.name); else $("dKick").innerHTML = (sp ? "Splice " : "") + '<b class="ww">W</b>atch' + (sp ? "" : " detected");
     $("dSub").textContent = (friend ? "The film starts on " + first(sp.host.name) + "'s screen." : cur.screen ? "The film starts in " + cur.screen + "." : "The film starts on your laptop.") + " Keep Scenapse open.";
+    // a film that has to be played from its beginning (Netflix): one line, the reason only when asked (EXT-28)
+    $("dFrom").hidden = !cur.from_start || friend;
     $("dSplice").hidden = true;                    // the Splice opens on the laptop card now (extension 0.3.23)
     $("dSplice").textContent = sp ? "Show the Splice code" : "Splice Watch";
     var armed = !!cur.armed || (rec && rec.armed);
@@ -771,6 +776,8 @@ details.more>.card{margin-top:8px}
   $("dListen").onclick = function () {
     if (R && cur && rec && rec.on && !rec.knockWaiting && !rec.armed) R.armKnock({ windowMs: 120000, watchId: cur.id }).catch(function () {});
   };
+  $("dWhy").onclick = function () { var on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", on ? "true" : "false");
+    this.textContent = on ? "Got it" : "Why?"; $("dFromT").textContent = on ? "Netflix won\u2019t let Scenapse rewind it" : "Play the film from the beginning"; };
   $("dNot").onclick = async function () {
     if (cur) { S.dismissed = (S.dismissed || []).concat(cur.id).slice(-20); save(); }
     if (R) { try { await R.disarmKnock(); var st = await R.status(); if (st.on && !st.armed) await R.stop(); } catch (e) {} }

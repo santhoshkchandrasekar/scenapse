@@ -264,3 +264,6 @@ html.live .want{display:none}
 html.lights .wbody,html.lights .wgo{background:#7A1422}
 html.lights .wbody input,html.lights .wbody input::placeholder,html.lights .wgo{color:#F3E3E0}
 html.lights .wbody input::placeholder{opacity:.75}
+
+.nowfrom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;font-weight:600;font-size:14px}
+.nowfrom button{border:0;border-radius:999px;min-height:28px;padding:0 12px;background:rgba(128,128,128,.2);color:inherit;font:600 13px inherit;font-family:inherit;cursor:pointer}

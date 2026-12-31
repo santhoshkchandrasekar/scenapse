@@ -385,11 +385,15 @@ def _reopened(con, hw, was: int) -> None:
         con.execute("update watches set ended_ms=null where id=?", (f["id"],))
 
 
+NO_REWIND = {"netflix"}      # the same services as `norewind` in extension/sites.js
+
 def _current(con, w, d: dict) -> None:
     a = con.execute("select armed_ms from arms where watch_id=?", (w["id"],)).fetchone()
     d["armed"] = bool(a)
     d["needs_arm"] = not a          # the phone shows "Watch detected" until it is armed
     d["go"] = _go(con, w["id"], w["viewer_id"])
+    # a player that cannot be wound back from outside: the viewer plays the film from its beginning himself (EXT-28)
+    d["from_start"] = (w["service"] or "").strip().lower() in NO_REWIND
     # where the film plays, in the words that browser signed in with ("Chrome on Windows"), so the phone can name it
     owner = w["viewer_id"]
     if w["clock_watch_id"]:

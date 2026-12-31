@@ -17,7 +17,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
   const mf = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8")); mf.host_permissions.push("*://127.0.0.1/*");
   fs.writeFileSync(path.join(ext, "manifest.json"), JSON.stringify(mf));
   const fj = path.join(ext, "content", "film.js"); let src = fs.readFileSync(fj, "utf8");
-  const sites = fs.readFileSync(path.join(ext, "sites.js"), "utf8"), marks = /ad: (\[.*\]), dy: (\d+)/.exec(sites), nf = /ad: (\["\[data-uia[^\n]*\]) \}/.exec(sites);
+  const sites = fs.readFileSync(path.join(ext, "sites.js"), "utf8"), marks = /ad: (\[.*\]), dy: (\d+)/.exec(sites), nf = /ad: (\["\[data-uia[^\n]*?'\]"\])/.exec(sites);
   if (!marks || !nf) { console.log("FAIL Prime has its ad marks in sites.js"); process.exit(1); }
   const swap = (a, b, n) => { if (src.split(a).length - 1 !== n) { console.log("FAIL film.js has " + a); process.exit(1); } src = src.split(a).join(b); };
   swap('attachShadow({ mode: "closed" })', 'attachShadow({ mode: "open" })', 2);
