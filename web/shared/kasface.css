@@ -1,0 +1,89 @@
+/* Scenapse · the face of a shelf cassette (APP-56, 2026-12-30).
+   His words: "I want the actual cassette side but the rectangle space in the middle with reel holders should have the
+   poster too - only the reel holders shouldn't."
+
+   The What's next cassettes are drawn as the cassette opened from the Rack: a shell with four corner screws, a raised
+   panel holding the label row (the film's name on the left, its kind or its booked time on the right), one large window
+   with the two hubs at the Reel's own places, a marks row under the window, and the foot with the WIRE up key.
+   The poster is printed on all of it. Only the two hubs are solid.
+
+   Words stay readable on any poster: shared/kasface.js reads the pixels under the two rows of words and sets the shade
+   behind them (--sa, --sc) and the ink (--tx, --kx) for that poster. Until it has, the values below hold.
+   Sizes follow the cassette's own width (cqw), never under 13.
+   The poster itself is laid on .kin by the page (room.html), because a picture named in --img is looked up from the
+   file whose rule uses it. */
+.kas{position:relative;display:block;width:100%;aspect-ratio:1.6;container-type:inline-size;padding:0;border:0;background:none;color:#F3E3E0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.2,.9,.2,1);
+  --sd:color-mix(in srgb,var(--c1,#2A0D07) 78%,#000);--sa:.55;--sc:14 6 8;--fh:max(11.4cqw,22px);--lr:11.6cqw}
+.kas:hover,.kas:focus-visible{transform:translateY(-1.4cqw)}
+/* the small cassettes under "Take one for a spin" stay where they are when pointed at: a rising one covered the label
+   above it (his words, 2026-12-30: "on hover the cassettes go up and the first one hides the take one for a spin").
+   Their hubs turn and the key grows, which says the same thing */
+.nxs .kas:hover,.nxs .kas:focus-visible{transform:none}
+.kas .kin{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;box-shadow:0 3cqw 5cqw -4cqw rgba(0,0,0,.6)}
+:root.lights .kas .kin{box-shadow:0 3cqw 5cqw -3.4cqw rgba(74,11,20,.45)}
+.kas .kin::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .9cqw var(--sd),inset 0 1.3cqw 0 -.3cqw rgba(255,255,255,.12);pointer-events:none}
+.kas .scr{position:absolute;z-index:3;width:2.5cqw;height:2.5cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4347,#1a0c0f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.18)}
+.kas .scr::before,.kas .scr::after{content:"";position:absolute;inset:43% 18%;background:rgba(0,0,0,.62);transform:rotate(38deg)}
+.kas .scr::before{transform:rotate(128deg)}
+.kas .s1{left:3cqw;top:3.4cqw}.kas .s2{right:3cqw;top:3.4cqw}.kas .s3{left:3cqw;bottom:3.2cqw}.kas .s4{right:3cqw;bottom:3.2cqw}
+/* the raised panel: the shell around it takes a breath of the shell colour, the panel keeps the poster clean */
+.kas .klab{position:absolute;left:8.4cqw;right:8.4cqw;top:2.4cqw;bottom:calc(var(--fh) + .8cqw);border-radius:1.8cqw;overflow:hidden;display:block;padding:0;height:auto;background:none;
+  box-shadow:0 0 0 100cqw color-mix(in srgb,var(--sd) 34%,transparent),inset 0 .5cqw .9cqw -.2cqw rgba(0,0,0,.55),inset 0 -.25cqw 0 rgba(255,255,255,.12)}
+/* the shade behind the two rows of words: only as strong as this poster needs, in the poster's own tone */
+.kas .klab::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--lr) + 3.8cqw);background:linear-gradient(180deg,rgb(var(--sc)/var(--sa)) 0,rgb(var(--sc)/var(--sa)) 78%,rgb(var(--sc)/0) 100%)}
+.kas .klab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8cqw;background:linear-gradient(0deg,rgb(var(--sc)/var(--sa)) 0,rgb(var(--sc)/var(--sa)) 70%,rgb(var(--sc)/0) 100%)}
+/* the label row. --lr is its height: shared/kasface.js raises it when the phone's larger text makes the two line mark
+   taller than the row, and the window gives up that much */
+.kas .ktxt{position:absolute;z-index:1;left:2.8cqw;right:2.8cqw;top:.6cqw;height:var(--lr);display:flex;align-items:center;justify-content:space-between;gap:2.4cqw;color:var(--tx,#F3E3E0)}
+.kas .klab .kt{flex:0 1 auto;min-width:0;align-self:center;max-width:none;font:800 max(13px,calc(7.4cqw * var(--fs,1)))/1.1 var(--f-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;color:inherit}
+/* a name too long for one line even at its smallest step takes two (shared/kasface.js sets k2l), and only then an ellipsis */
+.kas.k2l .klab .kt{white-space:normal;line-height:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;font-size:max(13px,calc(5.4cqw * var(--fs,1)))}
+html .kas.k1 .klab .kk{display:none}
+html .kas .klab .kk{flex:none;text-align:right;font:600 max(13px,3.3cqw)/1.12 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:pre;text-shadow:none;color:var(--kx,var(--ac,#FFB08E))}
+/* the window: large, a step down, glass, the poster running through it */
+.kas .kwin{position:absolute;left:2.6cqw;right:2.6cqw;top:calc(var(--lr) + 1cqw);width:auto;height:calc(39cqw - var(--lr));padding:0;display:block;overflow:visible;border-radius:2.6cqw;
+  background:linear-gradient(180deg,rgba(8,3,5,.2),rgba(8,3,5,.05) 40%,rgba(8,3,5,.1));
+  box-shadow:inset 0 .8cqw 1.2cqw -.2cqw rgba(0,0,0,.7),inset 0 0 0 .45cqw var(--sd),inset 0 -.75cqw 0 -.3cqw rgba(255,255,255,.16)}
+/* the two hubs, the only solid parts: the Rack cassette's own hub (ReelMini.geo.hubPath), at the Reel's places */
+.kas .khub{position:absolute;top:50%;width:9cqw;height:9cqw;margin:-4.5cqw 0 0 -4.5cqw;overflow:visible;filter:drop-shadow(0 .4cqw .5cqw rgba(0,0,0,.45))}
+.kas .khub.hl{left:23.6%}.kas .khub.hr{left:76.4%}
+.kas .khub g{transform-origin:250px 250px;animation:reel 5s linear infinite paused}
+.kas:hover .khub g,.kas:focus-visible .khub g{animation-play-state:running}
+/* the marks row under the window: who and where on a booked cassette, the maker's mark otherwise */
+.kas .kmk{position:absolute;z-index:1;left:3cqw;right:3cqw;top:41cqw;height:6cqw;display:flex;align-items:center;justify-content:space-between;gap:2cqw;color:var(--tx,#F3E3E0);font:600 max(13px,2.9cqw)/1 "Instrument Sans",system-ui,sans-serif}
+.kas .kml{display:flex;align-items:center;gap:1.6cqw;min-width:0;white-space:nowrap}
+.kas .kml .ksrc{display:flex;align-items:center;gap:1.2cqw;min-width:0}
+.kas .kml .ksrc b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.kas .kml .ksrc .sw-pt{width:1.6em;height:1.6em;border-radius:.4em;font-size:.72em}
+.kas .kml .ksrc .sw-pt svg{width:1em;height:1em}
+.kas .kml .sw-kseats{margin:0;flex:none}
+.kas .kmk .recdot{flex:none;gap:.5em;font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+.kas .kmk .recdot i{width:.62em;height:.62em;flex:none}
+.kas:not(.kbig) .kmk .recdot i,.kas.ap-k2 .kmk .recdot i,html.ap .kas .kmk .recdot i{animation:none;box-shadow:none}
+.kas .kmk .recdot em{font-style:normal}
+/* the foot: moulded shell over the poster, with the guide holes and the WIRE up key */
+.kas .kfoot{position:absolute;z-index:2;left:17cqw;right:17cqw;bottom:0;height:var(--fh);display:flex;align-items:center;justify-content:center;gap:2.6cqw;clip-path:polygon(4.5% 0,95.5% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) .5cqw),color-mix(in srgb,var(--sd) 70%,transparent)}
+.kas .hole{flex:none;width:2cqw;height:2cqw;border-radius:50%;background:rgba(0,0,0,.7);box-shadow:inset 0 .2cqw .3cqw rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14)}
+.kas .kcta{position:relative;display:inline-flex;align-items:center;gap:1.6cqw;margin:0 1.4cqw;padding:1.5cqw 4cqw 1.5cqw 2cqw;border-radius:99px;background:#C8283E;color:#FFF4F1;font:800 max(13px,4.1cqw)/1 var(--f-display);white-space:nowrap;box-shadow:none;transition:transform .25s cubic-bezier(.2,.9,.2,1)}
+.kas .kcta i{width:1.5em;height:1.5em;border-radius:50%;background:#FFF4F1;color:#C8283E;display:grid;place-items:center;font-style:normal;font-size:.62em;padding-left:.12em}
+.kas .kcta b{font-weight:800}
+.kas:hover .kcta{transform:scale(1.07)}
+
+/* a wide cassette (the laptop's big one): the same parts, finer */
+@container (min-width:520px){
+ .kas .kin{border-radius:2.4cqw}
+ .kas .klab .kt{font-size:max(13px,calc(6.6cqw * var(--fs,1)))}
+ .kas.k2l .klab .kt{font-size:max(13px,calc(4.6cqw * var(--fs,1)))}
+ html .kas .klab .kk{font-size:max(13px,1.9cqw)}
+ .kas .kmk{font-size:max(13px,1.6cqw)}
+ .kas .kcta{font-size:max(13px,3cqw);gap:1.3cqw;padding:1.3cqw 3.6cqw 1.3cqw 1.7cqw}
+}
+/* a cassette too narrow for its marks at 13: the words go, then the row and the kind, and the name has the label to itself */
+@container (max-width:299px){.kas .kmk .recdot em{display:none}}
+@container (max-width:229px){
+ .kas .kmk,html .kas .klab .kk{display:none}
+ .kas .klab::after{display:none}
+ .kas .kcta{padding:.9cqw 3.4cqw .9cqw 1.8cqw}
+}
+@media (prefers-reduced-motion:reduce){.kas,.kas .kcta{transition:none}.kas .khub g{animation:none}}

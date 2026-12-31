@@ -523,14 +523,14 @@ html.ap .sw-tab i.sw-many svg{width:1.2em;height:1.2em;margin-top:.075em}html.ap
 :root.lights.ap .sw-tab:not(.seat){background:#7A1422;color:#FAF1EB}
 html.imm-ui .sw-tab{display:none}
 
-/* the What's next cassette, once a Watch is booked: its label line is the date, the seats sit under the name */
+/* the What's next cassette, once a Watch is booked: its mark is the date, the seats and the place sit in the marks row (shared/kasface.css) */
 .kas.sw-booked .kk{color:#FFD23F}
 /* laptops: with a booking on the big cassette its own film heads the small ones, four in the place of three */
 .nx.sw-four{grid-template-columns:minmax(0,1fr) calc(var(--H) * 1.6) calc((var(--H) - 72px) / 4 * 1.6)}
 .nx.sw-four .nxs{grid-template-rows:16px repeat(4,minmax(0,1fr))}
 @media (max-width:1100px){.nx.sw-four{grid-template-columns:minmax(0,1fr)}.nx.sw-four .nxs{grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:700px){.nx.sw-four .nxs{grid-template-columns:none}}
-.sw-kseats{display:flex;margin-top:1.4cqw}
+.sw-kseats{display:flex}
 .sw-kseats b{display:grid;place-items:center;width:4.6cqw;height:4.6cqw;min-width:24px;min-height:24px;margin-left:-1cqw;border-radius:50%;border:2px solid #F3E3E0;background:#2A0A10;color:#F3E3E0;font:700 max(11px,1.9cqw)/1 "Instrument Sans",system-ui,sans-serif}
 .sw-kseats b:first-child{margin-left:0;background:#FFC94D;color:#2A0A10;border-color:#2A0A10}
 
