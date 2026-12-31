@@ -125,4 +125,19 @@ with core.db() as con:
     other = S.enqueue(con, "splice_lines", ids[1], {"fn": "splice_lines"}, splice_id=77, once={"splice_id": 77, "viewer_id": ids[1]})
 print("    eight callers, jobs:", n, "| all were handed the same job:", len(set(got)) == 1)
 assert n == 1 and len(got) == 8 and len(set(got)) == 1 and other not in got, "one job per member and Splice, and another member still gets their own"
+print("6. the Room card's count, missed films and key words are checked before they are stored")
+rk = {"splices": [{"id": "w11", "film": "a"}, {"id": "w12", "film": "b"}, {"id": "w13", "film": "c"}, {"id": "w14", "film": "d"}],
+      "films": {"a": {"title": "Paper Lanterns"}, "b": {"title": "Night Ferry"}, "c": {"title": "Glass Harbor"}, "d": {"title": "Low Tide"}}}
+sh = {"line": "Songs hold you longer than anything else.", "stat": "3", "unit": "films", "key": "Songs",
+      "evidence": [{"film": "Paper Lanterns"}, {"film": "Night Ferry"}, {"film": "Glass Harbor"}],
+      "count": {"n": "3", "of": 4, "what": "films"}, "missed": ["Low Tide", "Night Ferry", "Not On The Rack", 5]}
+ai_api._rack_card(sh, rk)
+assert [e["watch_id"] for e in sh["evidence"]] == [11, 12, 13] and sh["count"] == {"n": 3, "of": 4, "what": "films"}, sh
+assert sh["missed"] == [14] and sh["key"] == "Songs", "a missed film must be on the Rack and not among the evidence"
+bad = {"line": "Songs hold you.", "evidence": [], "count": {"n": 5, "of": 4, "what": "<b>films"}, "missed": ["Low Tide"], "key": "Dances"}
+ai_api._rack_card(bad, rk)
+assert bad["count"] is None and bad["missed"] == [] and bad["key"] is None, "a count that does not add up, and words not in the line, are dropped"
+odd = {"line": "x", "count": {"n": 2, "of": 3, "what": "<i>scenes</i> 9"}, "missed": None, "key": 4}
+ai_api._rack_card(odd, rk)
+assert odd["count"] is None and odd["missed"] == [] and odd["key"] is None, "the counted thing is one or two plain words, or there is no count"
 print("ALL OK")
