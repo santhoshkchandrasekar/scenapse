@@ -527,7 +527,14 @@
     else { w.h = "Pocket your phone, tap it twice"; w.hint = S.splice && !many ? "Friends scan the code. You tap last." : "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
     if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. The film waits for everyone.";
     // the host's own tap starts a Splice: friends tap first, the host last
-    if (g && g.host_go && !rolling && w.steps && hasPhone) w.hint = trackLine(g) + ".";
+    if (g && g.host_go && !rolling && w.steps && hasPhone) {
+      w.hint = trackLine(g) + ".";
+      // the host is asked for the tap only when it is the host's turn: until then the friends are (his tracker, EXT-23)
+      var tk = trackParts(g);
+      if (tk.host && tk.host.p.you && !tk.host.on && !tk.ready && w.h === "Pocket your phone, tap it twice") w.h = "Friends tap first";
+    }
+    // the Splice was just opened and the server has not answered yet: the same headline, no flash of the other one
+    else if (S.splice && !g && w.steps && w.h === "Pocket your phone, tap it twice") w.h = "Friends tap first";
     return w;
   }
   // Who is watching: Just me, unless the viewer says Splice. Splice puts the code on this card, where

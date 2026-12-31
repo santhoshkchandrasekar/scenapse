@@ -41,7 +41,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     for (let i = 0; i < 80; i++) { try { await fetch(B + "/api/health"); break; } catch (e) { await wait(300); } }
     const mk = async (name, vn) => { const web = (await J("/api/signup", { name, viewer_name: vn, email: vn + "@x.io", password: "longenough" })).d.token;
       const tok = async d => (await J("/api/signin", { who: vn, password: "longenough", device: d, label: d })).d.token; return { web, ext: await tok("ext"), phone: await tok("phone") }; };
-    const host = await mk("Santhosh", "host.h"), asha = await mk("Asha", "asha.a");
+    const host = await mk("S", "host.h"), asha = await mk("A", "friend.a");
     // the host's phone is set up and in reach the whole time
     await J("/api/devices/ping", {}, host.phone); beat = setInterval(() => { J("/api/devices/ping", {}, host.phone).catch(() => {}); }, 4000);
 
@@ -50,7 +50,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 15000 });
     const own = await ctx.newPage(); await own.goto("chrome-extension://" + new URL(sw.url()).host + "/popup/popup.html");
     const X = (fn, arg) => own.evaluate(fn, arg);
-    await X(o => chrome.storage.local.set({ server: o.B, token: o.t, who: "host.h", name: "Santhosh", minMinutes: 1, consent: { complete: true, at: Date.now() } }), { B, t: host.ext });
+    await X(o => chrome.storage.local.set({ server: o.B, token: o.t, who: "host.h", name: "S", minMinutes: 1, consent: { complete: true, at: Date.now() } }), { B, t: host.ext });
     await X(() => new Promise(r => chrome.runtime.sendMessage({ sc: "setSite", id: "local", on: true, custom: { name: "Local", matches: ["*://127.0.0.1/*"] } }, r)));
     const Q = (page, fn, arg) => page.evaluate(new Function("a", "var h=document.querySelector('scenapse-wire'),r=h&&h.shadowRoot;if(!r)return null;return (" + fn.toString() + ")(r,a)"), arg);
     const text = (page, sel) => Q(page, (r, s) => { const n = r.querySelector(s); return n ? n.textContent.trim() : null; }, sel);
@@ -168,17 +168,19 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     v = await vid(page);
     ok(sheet.r <= v.r - 8 && sheet.t >= v.t0 + 8, "the card opens where the pill was");
     ok(await until(async () => /You tap last/.test(await text(page, ".hint") || "")), "it tells the host: " + await text(page, ".hint"));
+    ok(await until(async () => (await text(page, ".h")) === "Friends tap first", 16), "and its headline asks the friends first: " + await text(page, ".h"));
     const w2 = await current();
     const joined = (await J("/api/splices/join", { code, consent: true }, asha.phone)).d;
     ok(joined && joined.current_watch, "a friend scans the code and is in");
     const rows = () => Q(page, r => [].map.call(r.querySelectorAll(".trk .tb"), b => b.querySelector("small").textContent + " > " + [].map.call(b.querySelectorAll(".tp"), n => n.querySelector("b").textContent + (n.classList.contains("on") ? " tapped" : " waiting")).join(", ")).join(" | "));
-    ok(await until(async () => (await rows()) === "Friends, any order > Asha waiting | Host, last > You waiting", 30), "the card tracks who is in, friends first, the host last: " + await rows());
+    ok(await until(async () => (await rows()) === "Friends, any order > A waiting | Host, last > You waiting", 30), "the card tracks who is in, friends first, the host last: " + await rows());
     ok((await text(page, ".hint")) === "0 of 1 tapped. You tap last.", "and says where things stand: " + await text(page, ".hint"));
     await shot(page, "splice-card.png");
     let g = (await J("/api/watches/" + joined.current_watch.id + "/arm", {}, asha.phone)).d;
     ok(g.release === false && g.host_go === true, "the friend taps: that says ready, the film does not start");
-    ok(await until(async () => (await rows()) === "Friends, any order > Asha tapped | Host, last > You waiting", 30), "and the tracker shows it: " + await rows());
+    ok(await until(async () => (await rows()) === "Friends, any order > A tapped | Host, last > You waiting", 30), "and the tracker shows it: " + await rows());
     ok((await Q(page, r => r.querySelector(".trk").classList.contains("rdy") && !!r.querySelector(".tp.on u svg"))) && (await text(page, ".hint")) === "Everyone\u2019s in. Your double tap starts the film.", "every friend has tapped: the host's turn is lit, " + await text(page, ".hint"));
+    ok((await text(page, ".h")) === "Pocket your phone, tap it twice", "now the headline asks the host: " + await text(page, ".h"));
     const beds = await Q(page, r => { const q = n => n.getBoundingClientRect(), b = [].map.call(r.querySelectorAll(".trk .tb"), q), d = q(r.querySelector(".tg .tp i")), n = q(r.querySelector(".tg .tp b"));
       return { h: b.map(x => Math.round(x.height)), inside: d.top >= b[1].top && n.bottom <= b[1].bottom && d.left >= b[1].left && d.right <= b[1].right }; });
     ok(beds.h[0] === beds.h[1] && beds.h[1] >= 96 && beds.inside, "the friends' box and the host's box are one height and the host sits inside his (" + beds.h.join(" and ") + ")", JSON.stringify(beds));

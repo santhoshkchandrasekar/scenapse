@@ -740,6 +740,9 @@ details.more>.card{margin-top:8px}
     var ln = goLine(cur.go);
     $("dCount").hidden = !ln; $("dCount").textContent = ln;
     watchers($("dPeople"), cur.go);
+    // the host is asked for the tap only when it is the host's turn, as on the laptop card
+    var tk = cur.go && cur.go.host_go ? trackParts(cur.go) : null, tl = document.querySelector("#vDetect .tapline");
+    if (tl) tl.textContent = tk && tk.host && tk.host.p.you && !tk.host.on && !tk.ready ? "Friends tap first." : "Pocket it. Tap twice.";
     var L = $("dListen");
     if (armed) { L.classList.add("off"); $("dListenT").textContent = native ? "Tapped. Recording." : cur.go && cur.go.host_go && friend ? "You're in. The film starts on " + first(sp.host.name) + "'s tap." : "You're in. The film starts when everyone is."; }
     else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app."; }

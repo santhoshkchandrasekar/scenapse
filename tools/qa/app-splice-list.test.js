@@ -25,7 +25,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
     for (let i = 0; i < 80; i++) { try { await fetch(B + "/api/health"); break; } catch (e) { await wait(300); } }
     const mk = async (name, vn) => { await J("/api/signup", { name, viewer_name: vn, email: vn + "@x.io", password: "longenough" });
       const tok = async d => (await J("/api/signin", { who: vn, password: "longenough", device: d, label: d })).d.token; return { vn, ext: await tok("ext"), phone: await tok("phone") }; };
-    const host = await mk("Santhosh", "host.s"), asha = await mk("Asha", "asha.a"), dev = await mk("Dev", "dev.d");
+    const host = await mk("S", "host.s"), asha = await mk("A", "friend.a"), dev = await mk("D", "friend.d");
     const w = (await J("/api/watches", { title: "Sinners", media_s: 0 }, host.ext)).d;
     const sp = (await J("/api/splices", { watch_id: w.id }, host.phone)).d;
     const aw = (await J("/api/splices/join", { code: sp.code, consent: true }, asha.phone)).d.current_watch;
@@ -47,13 +47,14 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
       return { bad, low, w: q.width, sx: document.documentElement.scrollWidth <= innerWidth }; });
     for (const dir of ["android", "ios"]) {
       const H = await phone(host, dir);
-      ok(await until(async () => (await rows(H)) === "Friends, any order > Asha tapped, Dev waiting | Host, last > You waiting", 60), dir + ", host's phone shows the tracker: " + await rows(H));
+      ok(await until(async () => (await rows(H)) === "Friends, any order > A tapped, D waiting | Host, last > You waiting", 60), dir + ", host's phone shows the tracker: " + await rows(H));
       ok((await H.textContent("#dCount")) === "1 of 2 tapped. You tap last", "and tells the host: " + await H.textContent("#dCount"));
+      ok((await H.textContent("#vDetect .tapline")) === "Friends tap first.", "its headline asks the friends first");
       let m = await whole(H); ok(!m.bad && m.low >= 13 && m.sx, "the list is whole on a 384 wide phone, no text under 13 (smallest " + m.low + ")");
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await H.screenshot({ path: path.join(SHOTS, "phone-" + dir + "-host.png") }); }
       const F = await phone(dev, dir);                // a friend who has not tapped yet (a tapped phone is in a pocket, on its recording screen)
-      ok(await until(async () => (await rows(F)) === "Friends, any order > Asha tapped, You waiting | Host, last > Santhosh waiting", 60), dir + ", a friend's phone shows the same tracker: " + await rows(F));
-      ok((await F.textContent("#dCount")) === "1 of 2 tapped. Santhosh taps last", "and says whose tap starts the film: " + await F.textContent("#dCount"));
+      ok(await until(async () => (await rows(F)) === "Friends, any order > A tapped, You waiting | Host, last > S waiting", 60), dir + ", a friend's phone shows the same tracker: " + await rows(F));
+      ok((await F.textContent("#dCount")) === "1 of 2 tapped. S taps last", "and says whose tap starts the film: " + await F.textContent("#dCount"));
       // the phone's text set larger (Android goes up to 125%)
       await F.evaluate(() => { document.documentElement.style.fontSize = "125%"; document.body.style.zoom = "1.25"; }); await wait(300);
       m = await whole(F); ok(!m.bad && m.sx, "still whole with the text at 125%");
