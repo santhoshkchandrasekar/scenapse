@@ -272,9 +272,9 @@ TOKEN_IDLE_MS = {"web": 30 * 86400_000, "ext": 30 * 86400_000, "phone": 30 * 864
 # What each kind of sign-in may do. The website (web) may do everything; the others only their job,
 # so a leaked extension or phone token cannot read cassettes, the profile or the outbox.
 SCOPES = {
-    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "signals", "prewatch", "films", "rack", "alerts", "poster"},
-    "phone": {"signout", "ping", "time", "watch.current", "recordings", "skip", "reactions", "alerts", "notify", "poster"},
-    "watch": {"signout", "ping", "time", "watch.current", "recordings"},
+    "ext": {"signout", "ping", "time", "watch.current", "watch.start", "watch.events", "watch.end", "signals", "prewatch", "films", "rack", "alerts", "poster", "sites"},
+    "phone": {"signout", "ping", "time", "watch.current", "watch.end", "recordings", "skip", "reactions", "alerts", "notify", "poster"},
+    "watch": {"signout", "ping", "time", "watch.current", "watch.end", "recordings"},
 }
 
 
@@ -674,7 +674,8 @@ def ping(b: Optional[PingState] = Body(default=None), me: Me = Depends(scoped("p
             # the device still holds a Watch that is not the open one: say whether it can carry on (a laptop that slept)
             held = con.execute("select * from watches where id=? and viewer_id=?", (b.watch_id, me.viewer_id)).fetchone()
             if held:
-                out["held_watch"] = {"id": held["id"], "open": held["ended_ms"] is None, "resumable": can_reopen(con, held)}
+                out["held_watch"] = {"id": held["id"], "open": held["ended_ms"] is None, "resumable": can_reopen(con, held),
+                                     "ended_by": ended_by(con, held)}
         for hook in PING_HOOKS:
             try:
                 hook(con, me, out)
@@ -1005,6 +1006,41 @@ def add_event(watch_id: int, b: WatchEvent, me: Me = Depends(scoped("watch.event
             h(con, watch_id, {"kind": b.kind, "media_s": b.media_s, "wall_ms": t, "from_s": b.from_s, "rate": b.rate,
                               "source": b.source, "confidence": b.confidence})
         return {"ok": True, "reopened": True} if reopened else {"ok": True}
+
+
+def ended_by(con, w) -> Optional[str]:
+    """Who ended a Watch: "viewer" (Stop on the laptop, the hold on the phone, the film's own last frame) or "server"
+    (closed for silence, replaced, a Splice the host ended). None while it is open. A device that still follows the
+    Watch reads this on its ping: after a viewer's end the film is not asked about again (EXT-21)."""
+    if w["ended_ms"] is None:
+        return None
+    end = con.execute("select device, source from events where watch_id=? and kind='end' order by wall_ms desc, id desc limit 1", (w["id"],)).fetchone()
+    return "viewer" if end and end["device"] != "server" and end["source"] != "server" else "server"
+
+
+@app.post("/api/watches/{watch_id}/end")
+def end_watch(watch_id: int, me: Me = Depends(scoped("watch.end"))):
+    """The viewer ends their Watch from a device that does not carry the film clock: the hold on the phone's recording
+    screen (BE-22). The same end the laptop's Stop writes, at the film second the clock vouches for, so the extension
+    hears it on its next film event or ping and takes its mark off. It ends only the caller's own Watch: a Splice
+    friend's hold leaves the host's film and the other friends running; the host's ends it for everyone, as Stop on
+    the host's laptop does. Asking again for a Watch already over is answered, never an error (a retry on bad signal)."""
+    t = now_ms()
+    with db() as con:
+        w = own_watch(con, watch_id, me.viewer_id)
+        if w["ended_ms"] is not None:
+            return {"ok": True, "already": True, "ended_ms": w["ended_ms"]}
+        evs = [dict(e) for e in con.execute(f"select {EVENT_COLS} from events where watch_id=? and wall_ms<=? order by wall_ms, id", (watch_id, t))]
+        pos = media_at(evs, t) if evs else None
+        if pos is None:                       # paused, or never started: the film sits where it last was
+            pos = next((e["media_s"] for e in reversed(evs) if e.get("media_s") is not None), None)
+        con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
+                    (watch_id, "end", pos, t, me.device, "manual"))
+        con.execute("update watches set ended_ms=? where id=?", (t, watch_id))
+        for h in EVENT_HOOKS:
+            h(con, watch_id, {"kind": "end", "media_s": pos, "wall_ms": t, "from_s": None, "rate": None,
+                              "source": "manual", "confidence": None})
+        return {"ok": True, "ended_ms": t}
 
 
 @app.post("/api/watches/{watch_id}/reactions")
@@ -1424,6 +1460,10 @@ start_api.register(app)
 # Notifications: one switch per kind, reminder times, "your Introspect is waiting" (notify_api.py, Dec 19 2026).
 import notify_api  # noqa: E402
 notify_api.register(app)
+
+# The streaming list follows the account: sites switched on or added in the extension (sites_api.py, Dec 30 2026).
+import sites_api  # noqa: E402
+sites_api.register(app)
 
 # Seats by code (one QR and link per booked Splice) and the notification hub (invite_api.py, Dec 22 2026).
 import invite_api  # noqa: E402
