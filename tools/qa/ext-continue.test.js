@@ -82,9 +82,9 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
 
     // ---- another film: the usual question ----
     let page = await ctx.newPage(); await page.goto(F + "/other.html");
-    ok(await until(async () => (await card(page, ".h")) === "You wanna WIRE up?"), "another film gets the usual question");
+    ok(await until(async () => (await card(page, ".ng b")) === "WIRE up?"), "another film gets the usual question, on the pill (EXT-23)");
     await wait(1500);
-    ok((await card(page, ".h")) === "You wanna WIRE up?" && !(await card(page, ".recap")), "and it stays the usual question, with no Recap");
+    ok((await card(page, ".ng b")) === "WIRE up?" && !(await card(page, ".recap")) && !(await card(page, ".cnh")), "and it stays the usual question, with no Recap");
     await page.close();
 
     // ---- today: the same film plays again ----

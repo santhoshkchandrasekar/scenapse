@@ -85,6 +85,11 @@ html.lights{--chip:#F1DAD6;--qr-bg:#FFFFFF}
 .code{font:700 48px/1 var(--display);letter-spacing:.24em;text-align:center;color:var(--accent);margin:0 0 4px;padding-left:.24em}
 .codesub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 24px}
 .people{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 8px}
+.wl{display:grid;gap:4px;margin:12px 0 8px;text-align:left}
+.wr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:8px 0}
+.wr i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px var(--display);font-style:normal;color:#F3E3E0;background:#7A1422}
+.wr span{display:grid;gap:2px;min-width:0}.wr b{font:600 16px/1.25 var(--body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr small{font:400 14px/1.3 var(--body);color:var(--muted)}
+.wr em{font:600 14px/1 var(--body);font-style:normal;color:var(--ok);white-space:nowrap}
 .pp{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;font-size:13px;color:var(--muted);text-align:center}
 .pp i{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--display);font-style:normal;color:var(--ink);background:var(--chip);border:1px solid var(--line)}
 .pp i b{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#8A7A7C;border:2px solid var(--house)}
@@ -263,6 +268,7 @@ details.more>.card{margin-top:8px}
   <p class="tapsub" id="dSub">The film starts on your laptop. Keep Scenapse open.</p>
   <p class="listen" id="dListen"><span class="dot"></span><span id="dListenT">Listening</span></p>
   <p class="count" id="dCount" hidden></p>
+  <div class="wl" id="dPeople" hidden></div>
   <button class="btn ghost" id="dSplice" hidden>Splice Watch</button>
   <button class="link" id="dNow">Start without tapping</button>
   <button class="link" id="dNot">Not this time</button>
@@ -672,7 +678,29 @@ details.more>.card{margin-top:8px}
     var n = g.armed.length, w = g.waiting.slice().sort(function (a, b) { return (b.you ? 1 : 0) - (a.you ? 1 : 0); })
       .map(function (p) { return p.you ? "you" : first(p.name); });
     var who = w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0];
+    // a Splice starts on the host's tap (BE-24): the same count the laptop's pill shows
+    if (g.host_go) {
+      var h = g.armed.concat(g.waiting).filter(function (p) { return p.host; })[0];
+      return g.total + " in, " + n + " tapped" + (g.host_armed ? "" : h && h.you ? ". You tap last" : h ? ". Starts on " + first(h.name) + "'s tap" : "");
+    }
     return n + " of " + g.total + " tapped" + (w.length ? ". Waiting for " + who : "");
+  }
+  // Who is in this Splice and who has tapped: the list the laptop card shows, from the same answer, so the host
+  // and every friend read one thing.
+  function watchers(el, g) {
+    var on = !!(g && g.host_go && g.total > 1); el.hidden = !on; el.textContent = ""; if (!on) return;
+    var rows = g.armed.map(function (p) { return [p, true]; }).concat(g.waiting.map(function (p) { return [p, false]; }));
+    rows.sort(function (a, b) { return (b[0].host ? 1 : 0) - (a[0].host ? 1 : 0); });
+    rows.forEach(function (r) {
+      var p = r[0], d = document.createElement("div"); d.className = "wr";
+      var i = document.createElement("i"); i.textContent = first(p.name).charAt(0).toUpperCase();
+      var sp = document.createElement("span"), b = document.createElement("b"); b.textContent = p.you ? "You" : first(p.name); sp.appendChild(b);
+      var note = r[1] ? (p.host ? "Host" : "") : (p.host ? "Host, taps last" : "Not tapped yet");
+      if (note) { var sm = document.createElement("small"); sm.textContent = note; sp.appendChild(sm); }
+      d.appendChild(i); d.appendChild(sp);
+      if (r[1]) { var em = document.createElement("em"); em.textContent = "Tapped"; d.appendChild(em); }
+      el.appendChild(d);
+    });
   }
   function paintDetect() {
     if (!cur) return;
@@ -686,8 +714,9 @@ details.more>.card{margin-top:8px}
     var armed = !!cur.armed || (rec && rec.armed);
     var ln = goLine(cur.go);
     $("dCount").hidden = !ln; $("dCount").textContent = ln;
+    watchers($("dPeople"), cur.go);
     var L = $("dListen");
-    if (armed) { L.classList.add("off"); $("dListenT").textContent = native ? "Tapped. Recording." : "You're in. The film starts when everyone is."; }
+    if (armed) { L.classList.add("off"); $("dListenT").textContent = native ? "Tapped. Recording." : cur.go && cur.go.host_go && friend ? "You're in. The film starts on " + first(sp.host.name) + "'s tap." : "You're in. The film starts when everyone is."; }
     else if (!native) { L.classList.add("off"); $("dListenT").textContent = "The double tap needs the Scenapse app."; }
     else if (rec && rec.knockWaiting) { L.classList.remove("off"); $("dListenT").textContent = "Listening"; }
     else { L.classList.add("off"); $("dListenT").textContent = "Stopped listening. Tap here to listen again."; }

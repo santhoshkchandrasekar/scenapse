@@ -10,6 +10,7 @@ Status words: `TAKEN` decided and in force · `RULE` standing constraint · `REJ
 
 ### EXT-02 · Hold the film and ask, don't auto-start `TAKEN` · 2026-12-06 · Santhosh
 On a monitored site a film-length video is held and the viewer is asked "You wanna WIRE up?" (yes, no, expand). Yes arms the Watch; the checklist ticks itself from device pings; then the film starts. While it is held, a finder reads the catalogue, subtitles and script and shows trivia.
+- Replaced on 2026-12-30 by the pill ([EXT-23](#ext-23--wire-up-is-a-pill-on-the-film-and-the-film-is-never-stopped-to-ask-taken--2026-12-30--santhosh)): the film is asked about, never held. Still true: nothing starts by itself.
 
 ### EXT-03 · Sign-in happens on the website `TAKEN` · 2026-12-06
 Install opens a welcome; Create account and Sign in run on the site, which hands the extension a one-time code. Rack previews link to the site.
@@ -77,13 +78,26 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+### EXT-23 · WIRE up is a pill on the film, and the film is never stopped to ask `TAKEN` · 2026-12-30 · Santhosh
+"How do we make the extension pop before a watch less disturbing, like is there a way we can make it appear on the video screen ... as a small nudge?" The card that paused the film and sat over it ([EXT-02](#ext-02--hold-the-film-and-ask-dont-auto-start-taken--2026-12-06--santhosh)) is replaced by a small velvet pill, shaped over ten passes of a clickable mockup the same evening. Extension 0.3.31.
+- The pill (the cassette mark and "WIRE up?") sits on the film's own top right corner, wherever the player is on the page, from the moment the page has a film: before play is pressed. Nothing is held. Play plays.
+- Pointed at (a tap on a touch screen) it widens: a Yes / No switch, the Splice key, and a diagonal arrow that opens the whole card in the same corner. The card's cross folds it back into the pill.
+- Left unanswered for 8 s of film it shrinks to the mark and steps away until the pointer moves.
+- No closes it with a line from a film ("I'll be back.", "Tomorrow is another day.", "I'll be right here.", "So long, partner."), then it is gone for this film in this tab.
+- Yes opens the Watch and the pill reads "Pocket your phone, tap it twice". If the film is then played with no tap it speaks up once: "Ah... excuse me", "You're starting without me", "You haven't WIREd yet", and after that it is only the mark with a badge on its corner, which stays; pointing at it brings back the words and the cross. The cross then says "So close, yet so far. Bye." and the Watch is called off.
+- The phone's double tap: the film goes back to where play was pressed, the 3, 2, 1 leader counts in, and the pill becomes the WIREd chip in the same corner. Not on Netflix, whose player breaks when its clock is set from outside: there the film carries on from where it is.
+- "Double tapping automatically make the video into full screen and starts the watch." A page may only ask for full screen from a click in it, and the tap is on the phone. So the background puts the browser window in full screen (`chrome.windows.update`, no new permission) and the film script makes the player fill it, unless it already does (Netflix, Prime Video, Disney+). Esc, the browser's own full screen key or the end of the Watch put the player back. `OPEN` The fill is proven on a test page only: each real site's player needs a look.
+- Splice: the Splice key opens the card with the code. The card lists everyone in the Splice with "Tapped" or "Not tapped yet" and tells the host "You tap last. Your double tap starts the film." ([BE-24](BE.md)). Folded, the pill keeps the count ("2 in, 1 tapped. You tap last") and says a friend's name for a moment when they join or tap. The phones draw the same list from the same answer.
+- "Continue WIREing?" ([EXT-22](#ext-22--continue-wireing-on-a-film-that-was-left-unfinished-taken--2026-12-30--santhosh)) and an unfinished account keep their own cards; the Continue card still holds the film.
+- `OPEN` A tap on the phone before Yes does nothing: there is no Watch for it to join yet. A film that starts by itself has no "before play": the pill comes with its first frames.
+
 ### EXT-22 · "Continue WIREing?" on a film that was left unfinished `TAKEN` · 2026-12-30 · Santhosh
 "It should ask 'Continue WIREing?' with a small hint on the scene I left off, like Recap: ....." When a film starts playing and the server knows an unfinished Watch of it ([BE-23](BE.md)), the card asks that in place of "You wanna WIRE up?". His second pass the same day: "at the top right corner ... in a simple and short way, and remove not now, just have a cross", and "just a recap which on hover expands and shows the previous scene, never the current scene". So it is a small card in the film's top right corner (344 wide): the poster, "Continue WIREing?", "Left at 47 min, yesterday", Yes, the word Recap, an arrow and a cross. Pointing at Recap (or pressing it) unfolds one line on the scene before the one the film stopped in. The cross is the no. The arrow opens the whole card in the same corner, with Continue and a quiet "Start a new Watch". There is no "Not now".
 - Continue goes on as WIRE up does (pocket the phone, tap twice, the leader), into the Watch that was left. Start a new Watch opens another and leaves the old one as it was.
 - The question is asked again when the film is known by its entry or its real name (Netflix names its page late). A press of WIRE up or Continue made on the website waits for that answer first, so it can never open a second Watch for a film that has one waiting.
 - Continue on a Rack cassette ([APP-53](APP.md)) opens the film's own page, kept on the server, not the service's search.
 - An older server answers nothing and the card asks the usual question. Extension 0.3.29.
-- `OPEN` The film is held while the corner card is up. If the quiet WIRE up pill is built, the two share one corner and one shape, and this question may then ask over a playing film.
+- `OPEN` The film is held while the corner card is up. The WIRE up pill ([EXT-23](#ext-23--wire-up-is-a-pill-on-the-film-and-the-film-is-never-stopped-to-ask-taken--2026-12-30--santhosh)) shares its corner and never holds the film; this question may follow it and ask over a playing film.
 
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
 Part of [BE-17](BE.md). Extension 0.3.26.

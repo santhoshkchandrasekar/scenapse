@@ -80,6 +80,13 @@ Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, str
 - The row goes with the Watch and with the account (both clear every table that names the Watch or the viewer).
 - His yes, 24 Dec: the Privacy page names these details in "What we collect" (Cassette details), so the policy version is 2026-12-24 and everyone is asked to agree again.
 
+### BE-24 · In a Splice the host's double tap is the go `TAKEN` · 2026-12-30 · Santhosh
+"How does Scenapse know what everyone has tapped without knowing how many are gonna watch?" It did not. `_go` released the film when at least one person had tapped and nobody who had JOINED was still to tap, so a host who tapped while a friend was still scanning the code started without them. His call: "let the Host know that they have to tap last".
+- `_go` in `splice_api.py`: alone, the viewer's own tap releases the film, as before. In a Splice only the host's tap does. A friend's tap says ready and never starts the film; a friend who taps after the start still records from that minute.
+- The answer names the host (`host` on each person) and carries `host_go` and `host_armed`, so the laptop card, the pill and every phone draw one list of who is in and who has tapped ([EXT-23](EXT.md)). "The splice counters and checklist should basically be in sync across apps and the host's extension."
+- "Start without someone" (`/skip`) has nothing left to do: `can_skip` is always false and the route answers 409 to the host. Kept so older apps get an answer.
+- Older extensions and apps read `release`, `armed`, `waiting` and `total` as before and simply start on the host's tap.
+
 ### BE-23 · A film left unfinished carries on in the same Watch, whatever day it is `TAKEN` · 2026-12-30 · Santhosh
 "When I come back to the movie in a gap of a day, it should just resume." Before this the rest of a film watched another day became a second Watch: one film, two half cassettes ([BE-17](BE.md) covers only the same sitting, 8 hours).
 - `left_at` in `app.py` says whether a closed Watch is unfinished and where it stopped: the film's last known position, at least three minutes in, with the furthest point it ever reached still before the end credits. Closed by the server, by Stop WIREing or by a browser that died makes no difference; nothing keys on who wrote the end.
