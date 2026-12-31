@@ -11,10 +11,8 @@ needs no change.
 You need: the Mac, Xcode 16 or later (Xcode 26 or 27 is fine), an iPhone XS or later on iOS 17+,
 and optionally an Apple Watch Series 4 or later on watchOS 10+, paired with that iPhone.
 
-0. **Unzip both files into the same folder.** `ios-app.zip` is the project; `ios-app-films.zip` holds the
-   pictures for the landing page's films section (Scenapse/www/img/closing, 18 MB, split off because one
-   zip would be too big to copy). Unzip ios-app.zip, then unzip ios-app-films.zip in the same place and let
-   it merge into the existing Scenapse folder. Without it the app still works; that one section has no pictures.
+0. **Unzip `ios-app.zip`.** It is the whole project. The landing page's closing films are no longer inside the app
+   (since 2026-12-30 they come from the site), so there is no second zip.
 1. **Open the project.** Double-click `Scenapse.xcodeproj`. Wait for Xcode to finish indexing.
 2. **Sign in to Xcode.** Xcode > Settings > Accounts > + > Apple Account. Any Apple Account works
    (see "Which account" below).

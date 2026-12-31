@@ -21,7 +21,6 @@ Everything waiting on a decision, a check or a ship word, as of 2026-12-22. When
 | Three turns per Reel vs honest to scale | [CAS-07](decisions/CAS.md) |
 | Unspooled Splice reel as a "clean score" | [CAS-13](decisions/CAS.md) |
 | SpliceReel colour | [APP-15](decisions/APP.md) |
-| Closing films kept out of the app bundles | [LND-16](decisions/LND.md) |
 | Removing the iOS live-update test marker (after the real-device check) | [REC](decisions/REC.md) |
 | Deleting old merged `sync-round-*` branches and `site-download-buttons` | Repository housekeeping |
 

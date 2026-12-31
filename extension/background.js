@@ -9,7 +9,7 @@ importScripts("qrcode.js");      // QR Code Generator, Kazuhiko Arase, MIT: the 
 // Scenapse is hosted: site and server share one address. Both stay settable for local development.
 var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
-var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], lights: false, consent: null };
+var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
 var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
@@ -32,7 +32,7 @@ async function api(path, opt) {
 }
 
 async function droppedOut() {
-  await chrome.storage.local.set({ token: "", who: "", name: "", consent: null }); await setSess({ live: null });
+  await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null }); await setSess({ live: null });
   statusCache = { at: 0, d: null }; alertCount = 0; badge();
   chrome.runtime.sendMessage({ scenapseSignedOut: true }).catch(function () {});
 }
@@ -104,11 +104,16 @@ function flush() {
 }
 // The Watch this browser was following is over for good: forget it and tell its tab, so the chip never claims
 // to be WIREing a Watch that takes nothing more. The film page may then ask again.
-async function watchOver(id) {
+// by: who ended it, "viewer" (the hold on their phone) or "server". After a viewer's end the film is not asked about
+// again in that tab, as after Stop here (EXT-21). When the caller does not know, the server is asked once.
+async function watchOver(id, by) {
   var s = await sess(); if (!s.live || s.live.id !== id) return;
   var tab = s.live.tab;
   await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
-  if (tab) chrome.tabs.sendMessage(tab, { scenapseOver: id }).catch(function () {});
+  if (!by) {
+    try { var d = await api("/api/devices/ping", { body: { recording: false, watch_id: id, version: "ext " + extVersion() } }); by = d.held_watch && d.held_watch.id === id && d.held_watch.ended_by; } catch (e) {}
+  }
+  if (tab) chrome.tabs.sendMessage(tab, { scenapseOver: id, stands: by === "viewer" }).catch(function () {});
 }
 
 // ---------- the live Watch ----------
@@ -137,7 +142,7 @@ async function status(force) {
     // it says so, and the next film event opens it again: keep following. Anything else is the end.
     var h = d.held_watch;
     if (h && h.id === s.live.id && h.resumable) { if (!s.live.asleep) { s.live.asleep = true; await setSess({ live: s.live }); badge(); } }
-    else { await watchOver(s.live.id); s.live = null; }
+    else { await watchOver(s.live.id, (h && h.id === s.live.id && h.ended_by) || "server"); s.live = null; }
   } else if (s.live && s.live.asleep) { s.live.asleep = false; await setSess({ live: s.live }); badge(); }
   // Rack alerts (a REelVIEW or a Splice is ready). The website clears them when the viewer opens the cassette.
   if (d.wire_start) startHeard(d.wire_start); else if ((await sess()).start) await setSess({ start: null });
@@ -276,7 +281,8 @@ var handlers = {
     var d = await api("/api/ext/claim", { body: { code: m.code, label: label(), install: await installId() }, noAuth: true });
     // ViewerName (V3's name for it); older servers still send watcher_name
     var viewerName = d.viewer.viewer_name || d.viewer.watcher_name || "";
-    await chrome.storage.local.set({ token: d.token, who: viewerName, name: d.viewer.name });
+    await chrome.storage.local.set({ token: d.token, who: viewerName, name: d.viewer.name, acct: null });
+    pullSites().catch(function () {});
     statusCache = { at: 0, d: null }; badge(); syncClock(); flush();
     await checkConsent();
     chrome.runtime.sendMessage({ scenapseSignedIn: true }).catch(function () {});
@@ -291,7 +297,7 @@ var handlers = {
   },
   signout: async function () {
     try { await api("/api/signout", { method: "POST" }); } catch (e) {}
-    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
     return { ok: true };
   },
   rack: function () { return api("/api/rack?limit=9"); },
@@ -445,8 +451,18 @@ var handlers = {
     var here = null, top = null;
     try { here = new URL(m.url).hostname; } catch (e) {}
     try { top = new URL(sender && sender.tab && sender.tab.url ? sender.tab.url : m.url).hostname; } catch (e) {}
+    // a site added as one page (EXT-19) counts only while the tab is on that page
+    var topUrl = sender && sender.tab && sender.tab.url ? sender.tab.url : m.url;
+    on = on.filter(function (s) { return siteCovers(s, topUrl); });
     var hit = here && top ? on.find(function (s) { return hostMatches(here, s.matches) && hostMatches(top, s.matches); }) : null;
-    if (!hit && here && top && sender && sender.frameId) hit = on.find(function (s) { return hostMatches(top, s.matches); }) && on.find(function (s) { return hostMatches(here, s.matches); }) || null;
+    if (!hit && here && top && sender && sender.frameId) {
+      // a player in a frame: the tab must be on a switched-on site; the frame's host is that site's own player host
+      // (kept on the entry as "frames"), or another switched-on site
+      var tops = on.filter(function (s) { return hostMatches(top, s.matches); });
+      hit = tops.find(function (s) { return hostMatches(here, s.frames || []); }) || (tops.length && on.find(function (s) { return hostMatches(here, s.matches); })) || null;
+    }
+    // one page of a service on the list still reads its title and id the way that service needs
+    if (hit && hit.page) { var base = SITES.find(function (s) { return hostMatches(top, s.matches); }); if (base) hit = Object.assign({}, base, { id: hit.id, page: hit.page }); }
     return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
   },
 
@@ -468,9 +484,27 @@ var handlers = {
   },
 
   // streaming list
-  sites: async function () { var c = await cfg(); return { sites: SITES, on: c.sites, custom: c.custom, minMinutes: c.minMinutes }; },
-  setSite: async function (m) { await applySite(m.id, m.on, m.custom); return handlers.sites(); },
-  setMin: async function (m) { await chrome.storage.local.set({ minMinutes: Math.max(1, Math.min(60, +m.minMinutes || 10)) }); return { ok: true }; }
+  sites: async function (m) {
+    // the list follows the account (EXT-20): look once when the popup opens, never keep it waiting on a slow line
+    if (m && m.fresh) { try { await Promise.race([pullSites(), new Promise(function (r) { setTimeout(r, 2500); })]); } catch (e) {} }
+    var c = await cfg(), a = c.acct || { on: [], custom: [] };
+    // on in the account, not yet in this browser: shown in the list, one tap (Chrome's own question) switches each on
+    var waiting = a.on.filter(function (id) { return c.sites.indexOf(id) < 0; });
+    return { sites: SITES, on: c.sites, custom: c.custom, minMinutes: c.minMinutes, waiting: waiting,
+      account: a.custom.filter(function (x) { return waiting.indexOf(x.id) >= 0 && !c.custom.some(function (y) { return y.id === x.id; }); }) };
+  },
+  setSite: async function (m) {
+    var before = (await cfg()).sites.slice();
+    await applySite(m.id, m.on, m.custom);
+    await pushSites(before);
+    return handlers.sites();
+  },
+  setMin: async function (m) {
+    var n = Math.max(1, Math.min(60, +m.minMinutes || 10));
+    await chrome.storage.local.set({ minMinutes: n });
+    try { await keepAcct(await api("/api/me/sites", { body: { set: [], min_minutes: n } })); } catch (e) {}
+    return { ok: true };
+  }
 };
 
 // Handlers that read and write the live Watch or the outbox run one at a time, in arrival order,
@@ -507,20 +541,39 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
 async function applySite(id, on, custom) {
   var c = await cfg(), list = c.sites.slice(), cust = c.custom.slice();
   var def = SITES.find(function (s) { return s.id === id; });
-  if (!def && custom) { def = { id: id, name: custom.name, matches: custom.matches }; if (on && !cust.some(function (x) { return x.id === id; })) cust.push(def); }
+  if (!def && custom) {
+    def = { id: id, name: custom.name, matches: custom.matches };
+    if (custom.page) { def.page = custom.page; def.scripts = custom.scripts; }
+    var had = cust.find(function (x) { return x.id === id; });
+    if (on && !had) cust.push(def); else if (had) def = had;
+    // the host of this site's player frame, allowed by the viewer in the popup (also later, for a site already on)
+    if (on && custom.frames && custom.frames.length) def.frames = (def.frames || []).concat(custom.frames.filter(function (f) { return (def.frames || []).indexOf(f) < 0; }));
+  }
   if (!def) def = cust.find(function (x) { return x.id === id; });
   if (!def) throw new Error("Unknown site.");
   if (on && list.indexOf(id) < 0) list.push(id);
   if (!on) { list = list.filter(function (x) { return x !== id; }); if (!SITES.some(function (s) { return s.id === id; })) cust = cust.filter(function (x) { return x.id !== id; }); }
+  // the whole site switched on: its single pages added earlier are covered now, so they leave the list
+  if (on && !def.page) {
+    var gone = cust.filter(function (x) { return x.page && hostMatches(x.page.host, def.matches); }).map(function (x) { return x.id; });
+    cust = cust.filter(function (x) { return gone.indexOf(x.id) < 0; }); list = list.filter(function (x) { return gone.indexOf(x) < 0; });
+  }
   await chrome.storage.local.set({ sites: list, custom: cust });
   await syncScripts();
   if (on) {
     var tabs = await chrome.tabs.query({ url: def.matches });
     for (var i = 0; i < tabs.length; i++) {
+      if (!siteCovers(def, tabs[i].url)) continue;
       try { await chrome.scripting.executeScript({ target: { tabId: tabs[i].id, allFrames: true }, files: ["content/film.js"] }); } catch (e) {}
     }
   } else {
-    try { await chrome.permissions.remove({ origins: def.matches }); } catch (e) {}
+    // give back only what no other switched-on entry still needs (two pages of one site share its permission)
+    var kept = SITES.concat(cust).filter(function (s) { return list.indexOf(s.id) >= 0; });
+    var free = siteHosts(def).filter(function (p) {
+      var h = p.split("://")[1].split("/")[0].replace(/^\*\./, "");
+      return !kept.some(function (s) { return hostMatches(h, siteHosts(s)); });
+    });
+    if (free.length) { try { await chrome.permissions.remove({ origins: free }); } catch (e) {} }
   }
 }
 async function syncScripts() {
@@ -530,12 +583,81 @@ async function syncScripts() {
     var s = all[i];
     if (c.sites.indexOf(s.id) < 0) continue;
     if (!(await chrome.permissions.contains({ origins: s.matches }))) continue;   // permission taken away in Chrome settings
-    want.push({ id: "film-" + s.id, matches: s.matches, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+    // a site added as one page gets the script on that address only (s.scripts), never on the rest of the site
+    // (a page told apart only by what follows "?" or "#" has none: the tab watcher below puts the script in)
+    var pats = s.page && s.scripts ? s.scripts : s.matches;
+    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+    // its player frame's host: the script loads there and stays asleep unless the tab is on this site or page (siteFor)
+    if (s.frames && s.frames.length && await chrome.permissions.contains({ origins: s.frames }))
+      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
   }
   var have = (await chrome.scripting.getRegisteredContentScripts()).map(function (x) { return x.id; }).filter(function (x) { return x.indexOf("film-") === 0; });
   if (have.length) await chrome.scripting.unregisterContentScripts({ ids: have });
   if (want.length) await chrome.scripting.registerContentScripts(want);
 }
+
+// ---------- the list follows the account (EXT-20) ----------
+// The server keeps which sites are switched on and the sites the viewer added. A change here is sent one site at a
+// time; another browser picks it up. The Chrome permission stays with each browser: a site that is on in the account
+// is switched on here by itself only when this browser was already allowed it, otherwise it waits for one tap.
+var lastPull = 0;
+async function keepAcct(d) {
+  if (!d || !Array.isArray(d.on)) return null;
+  var a = { rev: d.rev || 0, on: d.on.filter(function (x) { return typeof x === "string"; }),
+    custom: (d.custom || []).map(cleanSite).filter(Boolean), min: d.min_minutes || null };
+  // an id that is neither on the built-in list nor a site that passed the check is not kept
+  a.on = a.on.filter(function (id) { return SITES.some(function (s) { return s.id === id; }) || a.custom.some(function (x) { return x.id === id; }); });
+  await chrome.storage.local.set({ acct: a });
+  return a;
+}
+function defOf(c, id) { return SITES.find(function (s) { return s.id === id; }) || c.custom.find(function (x) { return x.id === id; }); }
+function asCustom(def) { return SITES.some(function (s) { return s.id === def.id; }) ? undefined : { name: def.name, matches: def.matches, page: def.page, scripts: def.scripts, frames: def.frames }; }
+// after a change made in this browser: tell the account what went on and what went off
+async function pushSites(before) {
+  var c = await cfg(); if (!c.token) return;
+  var set = [];
+  c.sites.forEach(function (id) { var d = defOf(c, id); if (d && (before.indexOf(id) < 0 || d.frames)) set.push({ id: id, on: true, custom: asCustom(d) }); });
+  before.forEach(function (id) { if (c.sites.indexOf(id) < 0) set.push({ id: id, on: false }); });
+  if (!set.length) return;
+  try { await keepAcct(await api("/api/me/sites", { body: { set: set } })); } catch (e) {}      // an older server has no list: this browser keeps its own
+}
+async function pullSites() {
+  var c = await cfg(); if (!c.token) return;
+  lastPull = Date.now();
+  var d; try { d = await api("/api/me/sites"); } catch (e) { return; }
+  if (!d || !Array.isArray(d.on)) return;
+  var known = c.acct ? c.acct.on : null, up = [], i;
+  for (i = 0; i < c.sites.length; i++) {
+    var id = c.sites[i];
+    if (d.on.indexOf(id) >= 0) continue;
+    // on here, not in the account: switched off in another browser (the account knew it), or not sent yet
+    if (known && known.indexOf(id) >= 0) { try { await applySite(id, false); } catch (e) {} }
+    else { var def = defOf(c, id); if (def) up.push({ id: id, on: true, custom: asCustom(def) }); }
+  }
+  if (up.length) { try { d = await api("/api/me/sites", { body: { set: up } }); } catch (e) {} }
+  var a = await keepAcct(d); if (!a) return;
+  c = await cfg();
+  for (i = 0; i < a.on.length; i++) {
+    if (c.sites.indexOf(a.on[i]) >= 0) continue;
+    var s = SITES.find(function (x) { return x.id === a.on[i]; }) || a.custom.find(function (x) { return x.id === a.on[i]; });
+    if (!s) continue;
+    var ok = false; try { ok = await chrome.permissions.contains({ origins: s.matches }); } catch (e) {}
+    if (ok) { try { await applySite(s.id, true, asCustom(s)); } catch (e) {} }
+  }
+  if (a.min && a.min !== c.minMinutes) await chrome.storage.local.set({ minMinutes: a.min });
+}
+
+// A site added as one page (EXT-19): some sites change films without loading a new page, so the registration above
+// never fires when the viewer arrives at that page from elsewhere on the site. The tab's address is watched instead
+// (Chrome shows it only for sites the viewer allowed), and the film script is put in when it becomes that page.
+// The script refuses to load twice, so a normal page load is not doubled.
+if (chrome.tabs.onUpdated) chrome.tabs.onUpdated.addListener(async function (tabId, ch, tab) {
+  if (!(ch.url || ch.status === "complete") || !tab || !tab.url || !/^https?:/.test(tab.url)) return;
+  var c = await cfg();
+  var hit = c.custom.some(function (s) { return s.page && c.sites.indexOf(s.id) >= 0 && pageMatches(tab.url, s.page); });
+  if (!hit) return;
+  try { await chrome.scripting.executeScript({ target: { tabId: tabId, allFrames: true }, files: ["content/film.js"] }); } catch (e) {}
+});
 
 // ---------- keep checked in; retry the outbox ----------
 chrome.alarms.create("tick", { periodInMinutes: 0.5 });
@@ -543,6 +665,7 @@ chrome.alarms.onAlarm.addListener(async function (a) {
   if (a.name !== "tick") return;
   var c = await cfg(); if (!c.token) return;
   try { await status(true); } catch (e) {}
+  if (Date.now() - lastPull > 5 * 60 * 1000) pullSites().catch(function () {});     // what another browser changed
   flush();
   var s = await sess(); if (s.live && Date.now() - s.offsetAt > 10 * 60 * 1000) syncClock();
 });
@@ -558,7 +681,7 @@ async function narrowSites() {
   await chrome.storage.local.set({ custom: c.custom.filter(function (x) { return ids.indexOf(x.id) < 0; }), sites: c.sites.filter(function (x) { return ids.indexOf(x) < 0; }) });
   for (var i = 0; i < bad.length; i++) { try { await chrome.permissions.remove({ origins: bad[i].matches }); } catch (e) {} }
 }
-chrome.runtime.onStartup.addListener(function () { badge(); narrowSites().then(syncScripts, syncScripts); });
+chrome.runtime.onStartup.addListener(function () { badge(); narrowSites().then(syncScripts, syncScripts).then(pullSites).catch(function () {}); });
 chrome.runtime.onInstalled.addListener(function (d) {
   badge(); narrowSites().then(syncScripts, syncScripts);
   // first run: ask "sign in or create an account" in a tab, the same screen the toolbar button shows
