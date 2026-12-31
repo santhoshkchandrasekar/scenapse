@@ -16,7 +16,7 @@ The backend (Backend folder) must be running; the extension talks to http://loca
      cassette on the website. Previews only: the extension can't read any review.
    - **Streaming**: the list of sites Scenapse may watch (Netflix, Prime Video, Disney+, Max, Hulu, Apple TV+,
      YouTube, JioHotstar, MUBI, Crunchyroll, Peacock, Paramount+, Plex), each an opt-in switch, plus
-     *Add this site* for the current tab, and the minimum video length.
+     a field to add a site by pasting its link (the whole site, or just the page the link points at), the list following the account to another browser (one tap per site there), and the minimum video length.
 3. **On a switched-on site, when a film starts:** the film is held (paused) and a card drops in at the top:
    *You wanna WIRE up?* with **Yes**, **No** and **Expand**. Expand shows the W of WIRE: what the Watch is, what
    records, what is never read, what happens after.

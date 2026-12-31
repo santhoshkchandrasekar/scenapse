@@ -142,10 +142,22 @@
     for (var i = 0; i < els.length; i++) if (els[i].shadowRoot) allVideos(els[i].shadowRoot, out);
     return out;
   }
+  // A site added as one page (EXT-19): the tab's address can change without a reload. Each time it does, the worker is
+  // asked again whether this is still (or now) a page to ask on; until it answers, nothing is offered.
+  var PAGED = false, PAGE_AT = location.pathname + location.search + location.hash, pageOk = true;
+  function onPage() {
+    if (!PAGED || window.top !== window) return true;
+    var k = location.pathname + location.search + location.hash;
+    if (k !== PAGE_AT) {
+      PAGE_AT = k; pageOk = false;
+      bg("siteFor", { url: location.href }).then(function (r) { if (S.phase !== "live") SITE = r && r.site || null; if (r && r.site) SIGNED = r.signedIn; pageOk = true; });
+    }
+    return pageOk;
+  }
   // a new film may be offered while idle, or while the last one's "It's on your Rack" card is still up
   // (the next episode rolls on by itself); the film that just ended is never offered again
   function canOffer(v) {
-    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)];
+    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && onPage() && SITE && isFilm(v) && !S.declined[keyOf(v)];
   }
 
   on("play", function (v) {
@@ -185,6 +197,7 @@
   // element, or swap films without a new "play". So while idle, a playing film is also caught here.
   var lastLook = 0;
   function look(v) {
+    if (!onPage()) return;
     if ((S.phase !== "idle" && S.phase !== "ended") || !SIGNED || !SITE || returning || v.paused || preview(v) || Date.now() - lastLook < 1000) return;
     lastLook = Date.now();
     if (canOffer(v)) offer(v);
@@ -771,7 +784,7 @@
   // ---------- start ----------
   bg("siteFor", { url: location.href }).then(function (r) {
     if (!r || !r.site) return;
-    SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
+    SITE = r.site; PAGED = !!SITE.page; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
     // Came back to a film whose Watch is still open: carry on, no question asked.
     returning = true;
     hookShadows();
