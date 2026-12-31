@@ -178,8 +178,15 @@ def _member(con, splice_id: int, viewer_id: int):
 
 
 def _go(con, watch_id: int, viewer_id: int) -> dict:
-    """Who has double tapped, who is still to tap, and whether the film may start."""
+    """Who has double tapped, who is still to tap, and whether the film may start.
+
+    Alone, the viewer's own tap starts the film. In a Splice the host's tap is the go (BE-24): nobody says how
+    many are coming, so "everyone has tapped" could only mean everyone who had joined so far, and a host who
+    tapped while a friend was still scanning the code started without them. The host taps last, when the room
+    is in; a friend's tap says "ready" and never starts the film. A friend who taps after the start still
+    records from that minute."""
     s = _splice_of_watch(con, watch_id)
+    host_id = s["host_viewer_id"] if s else None
     if s:
         rows = [(m["viewer_id"], m["watch_id"], m["skipped_ms"]) for m in _members(con, s)]
     else:
@@ -188,7 +195,7 @@ def _go(con, watch_id: int, viewer_id: int) -> dict:
     armed, waiting, skipped, first = [], [], [], None
     for vid, wid, sk in rows:
         a = con.execute("select armed_ms, how from arms where watch_id=?", (wid,)).fetchone()
-        p = {"viewer_id": vid, "name": _name(con, vid), "you": vid == viewer_id}
+        p = {"viewer_id": vid, "name": _name(con, vid), "you": vid == viewer_id, "host": bool(s) and vid == host_id}
         if a:
             armed.append(dict(p, armed_ms=a["armed_ms"], how=a["how"]))
             first = a["armed_ms"] if first is None else min(first, a["armed_ms"])
@@ -196,11 +203,12 @@ def _go(con, watch_id: int, viewer_id: int) -> dict:
             skipped.append(p)
         else:
             waiting.append(p)
-    t = core.now_ms()
-    return {"release": bool(armed) and not waiting, "armed": armed, "waiting": waiting, "skipped": skipped,
+    host_in = any(p["host"] for p in armed)
+    return {"release": host_in if s else bool(armed), "armed": armed, "waiting": waiting, "skipped": skipped,
             "total": len(rows), "first_armed_ms": first,
-            "can_skip": bool(s) and first is not None and bool(waiting) and t - first >= SKIP_AFTER_MS,
-            "skip_after_ms": SKIP_AFTER_MS}
+            "host_go": bool(s), "host_armed": host_in,
+            # the host's own tap starts the film, so there is nobody to start without
+            "can_skip": False, "skip_after_ms": SKIP_AFTER_MS}
 
 
 def _splice_json(con, s, viewer_id: int) -> dict:
@@ -698,13 +706,14 @@ a{{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:99px;bac
 
     @app.post("/api/splices/{splice_id}/skip")
     def skip(splice_id: int, b: SkipMember, me: core.Me = Depends(core.scoped("splice"))):
-        """Start without someone: only the host, only 30 s after the first tap."""
+        """Start without someone. Kept for apps that still ask: since the host's tap is the go (BE-24) there is
+        nobody to start without, so this now always answers 409 to the host."""
         with core.db() as con:
             s = con.execute("select * from splices where id=?", (splice_id,)).fetchone()
             if not s or s["host_viewer_id"] != me.viewer_id:
                 raise HTTPException(403, "Only the host can start without someone.")
             if not _go(con, s["host_watch_id"], me.viewer_id)["can_skip"]:
-                raise HTTPException(409, "Give everyone 30 seconds to tap first.")
+                raise HTTPException(409, "Your own double tap starts the film.")
             con.execute("update splice_members set skipped_ms=? where splice_id=? and viewer_id=? and left_ms is null",
                         (core.now_ms(), splice_id, b.viewer_id))
             return _go(con, s["host_watch_id"], me.viewer_id)
