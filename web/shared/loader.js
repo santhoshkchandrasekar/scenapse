@@ -43,7 +43,7 @@
     room: [[".nxh h2", "t"], ["#wireup", "b"], [".ap-shelf .kas:not(#wireup)", "b"], [".nextgrid .ksm", "b"], ["#rackh", "t"], ["#rcrq", "p"], ["#rslot button", "p"], ["#racksec .insight", "c"], ["#rack .spine", "b"], ["#rdeck", "c"]],
     house: [["#house h1.sc-h", "t"], [".h-spine", "b"], ["#h-screen", "c"], ["#h-title", "t"], [".h-id .h-sub,.h-id p", "t"], [".h-ctl > *", "p"], ["#h-wind button", "p"], ["#h-insight", "t"]],
     booth: [["#b-ask-t", "t"], ["#b-src", "p"], ["#b-obj", "c"], ["#b-form", "p"], ["#b-qs li", "p"], ["#b-ans", "c"], ["#b-ans .ap-ev,#b-ans .ad-ev", "t"], ["#b-ans .b-evc,#b-ans .b-ev", "b"]],
-    cassette: [[".st-top .back", "t"], [".st-top h1.ttl", "t"], ["#crit", "p"], ["#c3d", "b"], ["#wire", "p"], ["#card", "c"]]
+    cassette: [[".st-top .back", "t"], [".st-top h1.ttl", "t"], ["#crit", "p"], ["#stage", "b"], ["#wire", "p"], ["#card", "c"]]
   };
   var bare = /(^|-)embed$|filmx-sample/.test(location.hash.slice(1));
   var skPage = "";
