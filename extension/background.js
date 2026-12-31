@@ -443,6 +443,17 @@ var handlers = {
   // a player in its own frame reads the tab's address and title (the film's id and name are there)
   top: async function (m, sender) { return topOf(sender) || {}; },
 
+  // The film script found the page's player in a frame from another address. When that address is not allowed
+  // yet, this tab's icon gets a mark; the popup's "Allow this page's player" takes it off.
+  playerFrame: async function (m, sender) {
+    var tab = sender && sender.tab; if (!tab || !tab.url || sender.frameId) return { ok: false };
+    var c = await cfg(), site = SITES.concat(c.custom).find(function (s) { return c.sites.indexOf(s.id) >= 0 && siteCovers(s, tab.url) && hostMatches(new URL(tab.url).hostname, s.matches); });
+    if (!site) return { ok: false };
+    var fr = frameScope([String(m.host || "")], site).filter(function (p) { return (site.frames || []).indexOf(p) < 0; });
+    if (!fr.length || await chrome.permissions.contains({ origins: fr })) return { ok: true, allowed: true };
+    try { chrome.action.setBadgeText({ tabId: tab.id, text: "!" }); chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: "#B5481F" }); } catch (e) {}
+    return { ok: true, allowed: false };
+  },
   siteFor: async function (m, sender) {
     // The film script only wakes up when the TAB is on a switched-on streaming site. A script in a frame
     // (a YouTube embed on a blog, a player on a sibling host) stays asleep unless the page around it is one
@@ -565,6 +576,7 @@ async function applySite(id, on, custom) {
     var tabs = await chrome.tabs.query({ url: def.matches });
     for (var i = 0; i < tabs.length; i++) {
       if (!siteCovers(def, tabs[i].url)) continue;
+      try { chrome.action.setBadgeText({ tabId: tabs[i].id, text: null }); } catch (e) { try { chrome.action.setBadgeText({ tabId: tabs[i].id, text: "" }); } catch (e2) {} }
       try { await chrome.scripting.executeScript({ target: { tabId: tabs[i].id, allFrames: true }, files: ["content/film.js"] }); } catch (e) {}
     }
   } else {

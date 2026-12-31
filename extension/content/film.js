@@ -84,7 +84,53 @@
     } catch (e) { return ""; }
   }
   function isAd() { return !!document.querySelector(".ad-showing, .ad-interrupting"); }
-  function preview(v) { return v.muted && !serviceId(); }
+  // A muted video on a site without film ids is a preview (a trailer rolling silently on a front page), unless it is
+  // as long as a film: 20 minutes or more, and not a loop.
+  function preview(v) { return v.muted && !serviceId() && (v.loop || !(v.duration >= 1200)); }
+  // A film page whose player has not loaded the film yet (a poster with a play key, 0:00 / 0:00). On a site the viewer
+  // added, the pill is there all the same: one large player with no length yet, on a page that is not the front door
+  // and has a name of its own. The length is checked when the film loads (settle).
+  var noTitle = "", FRAME_SAID = {};
+  function added() { return !!(SITE && /^[cp]-/.test(SITE.id || "")); }
+  function bare(v) { return !(isFinite(v.duration) && v.duration > 0); }
+  function posterOf() {
+    if (!added() || S.phase !== "idle" || !SIGNED || returning || document.hidden || !onPage()) return null;
+    if (window.top === window && !PAGED && location.pathname.replace(/\/+$/, "") === "" && !location.hash) return null;
+    var t = title(); if (generic(t) || t === noTitle) return null;
+    var vs = allVideos().filter(function (x) { return x !== leadVid && x.offsetWidth >= 200; });
+    if (vs.some(function (x) { return !bare(x); })) return null;          // a loaded video is judged by its length, as before
+    var big = vs.filter(function (x) { return x.paused && x.offsetWidth >= 480 && x.offsetHeight >= 270 && x.offsetWidth * x.offsetHeight >= innerWidth * innerHeight * 0.25; });
+    return big.length === 1 && !S.declined[keyOf(big[0])] ? big[0] : null;
+  }
+  // The film loaded after the pill was up: the pill, and a Yes already given, go over to the real video.
+  // A short clip instead of a film (a trailer page): an unanswered pill leaves quietly.
+  function settle(x) {
+    if (!S.poster || x === leadVid || bare(x) || !S.ask) return;
+    if (S.phase !== "ask" && S.phase !== "w" && S.phase !== "setup" && S.phase !== "live") return;
+    if (x !== S.v && S.v && S.v.isConnected && !bare(S.v)) return;
+    if (isFilm(x)) {
+      S.poster = false; S.v = x; S.ask.duration_s = Math.round(x.duration);
+      if (S.phase === "live") { lastT = x.currentTime; lastSync = Date.now(); ev(x.paused ? "pause" : "play"); render(); return; }
+      S.key = keyOf(x);
+      if (S.phase === "ask" || S.phase === "w") bg("film", S.ask).then(function (f) { if (f && f.key && S.phase !== "idle" && S.phase !== "live") { S.film = f; render(); } });
+      render();
+    } else if (!isAd() && (S.phase === "ask" || S.phase === "w") && x.duration < MIN_S && x.offsetWidth >= 200) {
+      noTitle = title(); S.poster = false; pillStop(); P.on = false; S.phase = "idle"; release(true); close();
+    }
+  }
+  // The player sits in a frame from another address that is not allowed yet: nothing can be read there, so the
+  // Scenapse icon gets a mark and the popup offers "Allow this page's player".
+  function frameSay() {
+    if (window.top !== window || !added() || !SIGNED || S.phase !== "idle" || !onPage()) return;
+    if (allVideos().some(function (x) { return x.offsetWidth >= 200; })) return;
+    var big = [].filter.call(document.querySelectorAll("iframe[src]"), function (f) {
+      return f.offsetWidth >= 480 && f.offsetHeight >= 270 && !/\b(ad|ads|advert|banner|sponsor)\b/i.test((f.id || "") + " " + (f.className || "") + " " + (f.name || ""));
+    }).sort(function (a, b) { return b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight; })[0];
+    if (!big) return;
+    var h = ""; try { var u = new URL(big.src, location.href); if (/^https?:$/.test(u.protocol) && u.hostname !== location.hostname) h = u.hostname; } catch (e) {}
+    if (!h || FRAME_SAID[h]) return;
+    FRAME_SAID[h] = 1; bg("playerFrame", { host: h });
+  }
   function isFilm(v) { var d = v.duration; return isFinite(d) && d >= MIN_S && !isAd() && v.offsetWidth >= 200; }
   function info(v) {
     return { title: title(), url: location.href.split("#")[0], service: SITE ? SITE.name : location.hostname, service_id: serviceId(),
@@ -164,7 +210,7 @@
   // a new film may be offered while idle, or while the last one's "It's on your Rack" card is still up
   // (the next episode rolls on by itself); the film that just ended is never offered again
   function canOffer(v) {
-    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && onPage() && SITE && isFilm(v) && !S.declined[keyOf(v)];
+    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && onPage() && SITE && isFilm(v) && !S.declined[keyOf(v)] && !(noTitle && noTitle === title());
   }
 
   on("play", function (v) {
@@ -188,6 +234,9 @@
     lastPeek = Date.now();
     if (canOffer(v)) offer(v);
   }
+  on("loadedmetadata", settle);
+  on("durationchange", settle);
+  on("playing", settle);
   on("loadedmetadata", peek);
   on("canplay", peek);
   on("playing", function (v) {
@@ -717,7 +766,7 @@
     var a = e.currentTarget.getAttribute("data-a");
     e.stopPropagation();
     if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
-    else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
+    else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; if (S.poster) { noTitle = title(); S.poster = false; } goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
     else if (a === "card") { P.on = false; P.open = false; render(); }
     else if (a === "fold") { P.on = true; P.open = false; if (S.phase === "w") S.phase = "ask"; render(); }
     else if (a === "psplice") { P.on = false; P.open = false; S.splicing = true; P.wantSplice = true; arm(); }
@@ -817,7 +866,16 @@
       if (S.phase === "idle" || S.phase === "ended") { if (S.phase === "ended") close(); askNow(v); }
     });
   }
+  function offerPoster(v) {
+    if (asking) return; asking = true;
+    bg("busy").then(function (b) {
+      asking = false;
+      if (b && b.busy) { noTitle = title(); return; }
+      if (S.phase === "idle" && posterOf() === v) { askNow(v); S.poster = true; }
+    });
+  }
   function askNow(v) {
+    S.poster = false;
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
     S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; S.phase = "ask";
     pillStop(); P.on = true; P.flow = true; P.from = v.paused ? null : v.currentTime; P.small = false; P.open = false; P.nag = ""; P.nagged = false; P.quiet = false; P.bye = ""; P.flash = ""; P.wantSplice = false; P.moved = Date.now();
@@ -869,7 +927,7 @@
     arm();
   }
   setInterval(seenSay, 20000);
-  function decline() { pillStop(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+  function decline() { pillStop(); S.declined[S.key] = 1; if (S.poster) { noTitle = title(); S.poster = false; } S.phase = "idle"; release(true); close(); }
   // "It should just resume" (EXT-22). Sites put a film back where it was left by themselves; when one starts it from the
   // top instead, Continue moves it to the minute the Watch stopped at. Only that case: a film already past its first two
   // minutes was put there by the site or by the viewer and is left alone. Netflix is never moved: its player breaks when
@@ -1086,7 +1144,11 @@
     // a film that is on the page and not playing yet: the pill is there before play (looked for when the browser is idle)
     setInterval(function () {
       if (S.phase !== "idle" || !SIGNED || returning || document.hidden) return;
-      idle(function () { var v = allVideos().find(function (x) { return isFilm(x) && !preview(x) && canOffer(x); }); if (v && S.phase === "idle" && !returning) offer(v); });
+      idle(function () {
+        var v = allVideos().find(function (x) { return isFilm(x) && !preview(x) && canOffer(x); }); if (v && S.phase === "idle" && !returning) { offer(v); return; }
+        var p = posterOf(); if (p) { offerPoster(p); return; }
+        frameSay();
+      });
     }, 2000);
     var v0 = allVideos().find(function (v) { return isFilm(v) && !preview(v); });
     if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle" && !returning && !S.declined[keyOf(v0)]) offer(v0); }, 1200);   // a fast "Not now" stands

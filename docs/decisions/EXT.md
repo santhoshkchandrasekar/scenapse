@@ -78,6 +78,16 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+### EXT-24 · The pill is there when the film's page is, before the film has loaded `OPEN` · 2026-12-30 · Santhosh
+On a site he had added, in Brave, nothing asked. His pictures showed two things: a film playing muted, and a poster screen reading 0:00 / 0:00 with play not pressed. His words: "but shouldn't the button be there just when the page loads with the movie?" Extension 0.3.34. Built, waiting for his word.
+- On a site the viewer added, a page with one large player that has no length yet gets the pill ([EXT-23](EXT.md)). The page must not be the site's front door and must have a name of its own; a small player, or a page with a loaded video, is judged by the old rules.
+- The film that loads takes over the pill and a Yes already given: one Watch, asked once. A No before play stands for the film that loads. A clip shorter than "Ask for videos longer than" makes an unanswered pill leave.
+- A muted video on a site without film ids was always taken for a preview. Now only when it is a loop or shorter than 20 minutes: a muted film is a film.
+- A player in a frame from an address not allowed yet cannot be read. The Scenapse icon gets a "!" on that tab and the popup offers "Allow this page's player" ([EXT-19](EXT.md)); allowing takes the mark off.
+- Rejected: checking the page's name against the catalogue before showing the pill. That lookup starts the film's reading on the server for any name, so every page of an added site would cost a reading. The page's shape decides instead.
+- Not covered: a player that creates its video only when play is pressed gets the pill at play. Not tried on a real film site.
+- Test: `tools/qa/ext-poster.test.js` (real Chromium, local server; the muted two hour film is five minutes stated as two hours through MediaSource).
+
 ### EXT-23 · WIRE up is a pill on the film, and the film is never stopped to ask `TAKEN` · 2026-12-30 · Santhosh
 "How do we make the extension pop before a watch less disturbing, like is there a way we can make it appear on the video screen ... as a small nudge?" The card that paused the film and sat over it ([EXT-02](#ext-02--hold-the-film-and-ask-dont-auto-start-taken--2026-12-06--santhosh)) is replaced by a small velvet pill, shaped over ten passes of a clickable mockup the same evening. Extension 0.3.33.
 - The pill (the cassette mark and "WIRE up?") sits on the film's own top right corner, wherever the player is on the page, from the moment the page has a film: before play is pressed. Nothing is held. Play plays.
