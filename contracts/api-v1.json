@@ -141,6 +141,11 @@
    "authorization": false
   }
  },
+ "GET /api/me/sites": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/ops/ai": {
   "params": {
    "authorization": false,
@@ -246,6 +251,12 @@
    "splice_id": true
   }
  },
+ "GET /api/splices/{splice_id}/cast": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
  "GET /api/splices/{splice_id}/left": {
   "params": {
    "authorization": false,
@@ -325,6 +336,11 @@
   "params": {
    "authorization": false,
    "watch_id": true
+  }
+ },
+ "GET /api/watchlist": {
+  "params": {
+   "authorization": false
   }
  },
  "GET /api/wire/start": {
@@ -574,6 +590,11 @@
    "authorization": false
   }
  },
+ "POST /api/me/sites": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/me/taste": {
   "params": {
    "authorization": false
@@ -711,6 +732,13 @@
    "splice_id": true
   }
  },
+ "POST /api/splices/{splice_id}/turns/{turn_id}/answer": {
+  "params": {
+   "authorization": false,
+   "splice_id": true,
+   "turn_id": true
+  }
+ },
  "POST /api/splices/{splice_id}/undo": {
   "params": {
    "authorization": false,
@@ -722,6 +750,11 @@
    "authorization": false
   }
  },
+ "POST /api/watches/left": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/watches/{watch_id}/arm": {
   "params": {
    "authorization": false,
@@ -729,6 +762,12 @@
   }
  },
  "POST /api/watches/{watch_id}/captions": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/end": {
   "params": {
    "authorization": false,
    "watch_id": true
@@ -747,6 +786,12 @@
   }
  },
  "POST /api/watches/{watch_id}/introspect/answer": {
+  "params": {
+   "authorization": false,
+   "watch_id": true
+  }
+ },
+ "POST /api/watches/{watch_id}/introspect/back": {
   "params": {
    "authorization": false,
    "watch_id": true
@@ -798,6 +843,17 @@
   "params": {
    "authorization": false,
    "watch_id": true
+  }
+ },
+ "POST /api/watchlist": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/watchlist/{film_id}/remove": {
+  "params": {
+   "authorization": false,
+   "film_id": true
   }
  },
  "POST /api/web/claim": {

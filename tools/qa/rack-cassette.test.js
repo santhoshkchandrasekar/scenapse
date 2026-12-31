@@ -27,6 +27,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
     if(!po||po.getBoundingClientRect().width<40||!/url\(/.test(getComputedStyle(po).backgroundImage))o.push(n+': no poster');
     if(innerWidth>350&&b.top<innerHeight&&(!wn||!wn.querySelector('svg')||wn.getBoundingClientRect().width<90))o.push(n+': no Reel in its window');
     if(b.right>innerWidth||b.left<0)o.push(n+': runs off the screen');
+    const l2=r.querySelector('.rk-l2 small');if(!l2||!l2.textContent.trim()||l2.getBoundingClientRect().width<20||parseFloat(getComputedStyle(l2).fontSize)<8)o.push(n+': no words on its second line');
     if(!r.hasAttribute('data-noswipe'))o.push(n+': a drag on it would change the tab')});
    if(document.documentElement.scrollWidth>innerWidth+1)o.push('the page is wider than the screen');
    if(document.querySelector('#rack>.rdeck')&&getComputedStyle(document.querySelector('#rack>.rdeck')).display!=='none')o.push('the preview is under a cassette');return o});

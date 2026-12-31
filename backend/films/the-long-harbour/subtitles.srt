@@ -1,0 +1,4655 @@
+1
+00:01:00,000 --> 00:01:03,000
+Line 1, we keep talking.
+
+2
+00:01:04,000 --> 00:01:07,000
+Line 2, we keep talking.
+
+3
+00:01:08,000 --> 00:01:11,000
+Line 3, we keep talking.
+
+4
+00:01:12,000 --> 00:01:15,000
+Line 4, we keep talking.
+
+5
+00:01:16,000 --> 00:01:19,000
+Line 5, we keep talking.
+
+6
+00:01:20,000 --> 00:01:23,000
+Line 6, we keep talking.
+
+7
+00:01:24,000 --> 00:01:27,000
+Line 7, we keep talking.
+
+8
+00:01:28,000 --> 00:01:31,000
+Line 8, we keep talking.
+
+9
+00:01:32,000 --> 00:01:35,000
+Line 9, we keep talking.
+
+10
+00:01:36,000 --> 00:01:39,000
+Line 10, we keep talking.
+
+11
+00:01:40,000 --> 00:01:43,000
+Line 11, we keep talking.
+
+12
+00:01:44,000 --> 00:01:47,000
+Line 12, we keep talking.
+
+13
+00:01:48,000 --> 00:01:51,000
+Line 13, we keep talking.
+
+14
+00:01:52,000 --> 00:01:55,000
+Line 14, we keep talking.
+
+15
+00:01:56,000 --> 00:01:59,000
+Line 15, we keep talking.
+
+16
+00:02:00,000 --> 00:02:03,000
+Line 16, we keep talking.
+
+17
+00:02:04,000 --> 00:02:07,000
+Line 17, we keep talking.
+
+18
+00:02:08,000 --> 00:02:11,000
+Line 18, we keep talking.
+
+19
+00:02:12,000 --> 00:02:15,000
+Line 19, we keep talking.
+
+20
+00:02:16,000 --> 00:02:19,000
+Line 20, we keep talking.
+
+21
+00:02:20,000 --> 00:02:23,000
+Line 21, we keep talking.
+
+22
+00:02:24,000 --> 00:02:27,000
+Line 22, we keep talking.
+
+23
+00:02:28,000 --> 00:02:31,000
+Line 23, we keep talking.
+
+24
+00:02:32,000 --> 00:02:35,000
+Line 24, we keep talking.
+
+25
+00:02:36,000 --> 00:02:39,000
+Line 25, we keep talking.
+
+26
+00:02:40,000 --> 00:02:43,000
+Line 26, we keep talking.
+
+27
+00:02:44,000 --> 00:02:47,000
+Line 27, we keep talking.
+
+28
+00:02:48,000 --> 00:02:51,000
+Line 28, we keep talking.
+
+29
+00:02:52,000 --> 00:02:55,000
+Line 29, we keep talking.
+
+30
+00:02:56,000 --> 00:02:59,000
+Line 30, we keep talking.
+
+31
+00:03:00,000 --> 00:03:03,000
+Line 31, we keep talking.
+
+32
+00:03:04,000 --> 00:03:07,000
+Line 32, we keep talking.
+
+33
+00:03:08,000 --> 00:03:11,000
+Line 33, we keep talking.
+
+34
+00:03:12,000 --> 00:03:15,000
+Line 34, we keep talking.
+
+35
+00:03:16,000 --> 00:03:19,000
+Line 35, we keep talking.
+
+36
+00:03:20,000 --> 00:03:23,000
+Line 36, we keep talking.
+
+37
+00:03:24,000 --> 00:03:27,000
+Line 37, we keep talking.
+
+38
+00:03:28,000 --> 00:03:31,000
+Line 38, we keep talking.
+
+39
+00:03:32,000 --> 00:03:35,000
+Line 39, we keep talking.
+
+40
+00:03:36,000 --> 00:03:39,000
+Line 40, we keep talking.
+
+41
+00:03:40,000 --> 00:03:43,000
+Line 41, we keep talking.
+
+42
+00:03:44,000 --> 00:03:47,000
+Line 42, we keep talking.
+
+43
+00:03:48,000 --> 00:03:51,000
+Line 43, we keep talking.
+
+44
+00:03:52,000 --> 00:03:55,000
+Line 44, we keep talking.
+
+45
+00:03:56,000 --> 00:03:59,000
+Line 45, we keep talking.
+
+46
+00:04:00,000 --> 00:04:03,000
+Line 46, we keep talking.
+
+47
+00:04:04,000 --> 00:04:07,000
+Line 47, we keep talking.
+
+48
+00:04:08,000 --> 00:04:11,000
+Line 48, we keep talking.
+
+49
+00:04:12,000 --> 00:04:15,000
+Line 49, we keep talking.
+
+50
+00:04:16,000 --> 00:04:19,000
+Line 50, we keep talking.
+
+51
+00:04:20,000 --> 00:04:23,000
+Line 51, we keep talking.
+
+52
+00:04:24,000 --> 00:04:27,000
+Line 52, we keep talking.
+
+53
+00:04:28,000 --> 00:04:31,000
+Line 53, we keep talking.
+
+54
+00:04:32,000 --> 00:04:35,000
+Line 54, we keep talking.
+
+55
+00:04:36,000 --> 00:04:39,000
+Line 55, we keep talking.
+
+56
+00:04:40,000 --> 00:04:43,000
+Line 56, we keep talking.
+
+57
+00:04:44,000 --> 00:04:47,000
+Line 57, we keep talking.
+
+58
+00:04:48,000 --> 00:04:51,000
+Line 58, we keep talking.
+
+59
+00:04:52,000 --> 00:04:55,000
+Line 59, we keep talking.
+
+60
+00:04:56,000 --> 00:04:59,000
+Line 60, we keep talking.
+
+61
+00:05:00,000 --> 00:05:03,000
+Line 61, we keep talking.
+
+62
+00:05:04,000 --> 00:05:07,000
+Line 62, we keep talking.
+
+63
+00:05:08,000 --> 00:05:11,000
+Line 63, we keep talking.
+
+64
+00:05:12,000 --> 00:05:15,000
+Line 64, we keep talking.
+
+65
+00:05:16,000 --> 00:05:19,000
+Line 65, we keep talking.
+
+66
+00:05:20,000 --> 00:05:23,000
+Line 66, we keep talking.
+
+67
+00:05:24,000 --> 00:05:27,000
+Line 67, we keep talking.
+
+68
+00:05:28,000 --> 00:05:31,000
+Line 68, we keep talking.
+
+69
+00:05:32,000 --> 00:05:35,000
+Line 69, we keep talking.
+
+70
+00:05:36,000 --> 00:05:39,000
+Line 70, we keep talking.
+
+71
+00:05:40,000 --> 00:05:43,000
+Line 71, we keep talking.
+
+72
+00:05:44,000 --> 00:05:47,000
+Line 72, we keep talking.
+
+73
+00:05:48,000 --> 00:05:51,000
+Line 73, we keep talking.
+
+74
+00:05:52,000 --> 00:05:55,000
+Line 74, we keep talking.
+
+75
+00:05:56,000 --> 00:05:59,000
+Line 75, we keep talking.
+
+76
+00:06:00,000 --> 00:06:03,000
+Line 76, we keep talking.
+
+77
+00:06:04,000 --> 00:06:07,000
+Line 77, we keep talking.
+
+78
+00:06:08,000 --> 00:06:11,000
+Line 78, we keep talking.
+
+79
+00:06:12,000 --> 00:06:15,000
+Line 79, we keep talking.
+
+80
+00:06:16,000 --> 00:06:19,000
+Line 80, we keep talking.
+
+81
+00:06:20,000 --> 00:06:23,000
+Line 81, we keep talking.
+
+82
+00:06:24,000 --> 00:06:27,000
+Line 82, we keep talking.
+
+83
+00:06:28,000 --> 00:06:31,000
+Line 83, we keep talking.
+
+84
+00:06:32,000 --> 00:06:35,000
+Line 84, we keep talking.
+
+85
+00:06:36,000 --> 00:06:39,000
+Line 85, we keep talking.
+
+86
+00:06:40,000 --> 00:06:43,000
+Line 86, we keep talking.
+
+87
+00:06:44,000 --> 00:06:47,000
+Line 87, we keep talking.
+
+88
+00:06:48,000 --> 00:06:51,000
+Line 88, we keep talking.
+
+89
+00:06:52,000 --> 00:06:55,000
+Line 89, we keep talking.
+
+90
+00:06:56,000 --> 00:06:59,000
+Line 90, we keep talking.
+
+91
+00:07:00,000 --> 00:07:03,000
+Line 91, we keep talking.
+
+92
+00:07:04,000 --> 00:07:07,000
+Line 92, we keep talking.
+
+93
+00:07:08,000 --> 00:07:11,000
+Line 93, we keep talking.
+
+94
+00:07:12,000 --> 00:07:15,000
+Line 94, we keep talking.
+
+95
+00:07:16,000 --> 00:07:19,000
+Line 95, we keep talking.
+
+96
+00:07:20,000 --> 00:07:23,000
+Line 96, we keep talking.
+
+97
+00:07:24,000 --> 00:07:27,000
+Line 97, we keep talking.
+
+98
+00:07:28,000 --> 00:07:31,000
+Line 98, we keep talking.
+
+99
+00:07:32,000 --> 00:07:35,000
+Line 99, we keep talking.
+
+100
+00:07:36,000 --> 00:07:39,000
+Line 100, we keep talking.
+
+101
+00:07:40,000 --> 00:07:43,000
+Line 101, we keep talking.
+
+102
+00:07:44,000 --> 00:07:47,000
+Line 102, we keep talking.
+
+103
+00:07:48,000 --> 00:07:51,000
+Line 103, we keep talking.
+
+104
+00:07:52,000 --> 00:07:55,000
+Line 104, we keep talking.
+
+105
+00:07:56,000 --> 00:07:59,000
+Line 105, we keep talking.
+
+106
+00:08:00,000 --> 00:08:03,000
+Line 106, we keep talking.
+
+107
+00:08:04,000 --> 00:08:07,000
+Line 107, we keep talking.
+
+108
+00:08:08,000 --> 00:08:11,000
+Line 108, we keep talking.
+
+109
+00:08:12,000 --> 00:08:15,000
+Line 109, we keep talking.
+
+110
+00:08:16,000 --> 00:08:19,000
+Line 110, we keep talking.
+
+111
+00:08:40,000 --> 00:08:43,000
+Line 111, we keep talking.
+
+112
+00:08:44,000 --> 00:08:47,000
+Line 112, we keep talking.
+
+113
+00:08:48,000 --> 00:08:51,000
+Line 113, we keep talking.
+
+114
+00:08:52,000 --> 00:08:55,000
+Line 114, we keep talking.
+
+115
+00:08:56,000 --> 00:08:59,000
+Line 115, we keep talking.
+
+116
+00:09:00,000 --> 00:09:03,000
+Line 116, we keep talking.
+
+117
+00:09:04,000 --> 00:09:07,000
+Line 117, we keep talking.
+
+118
+00:09:08,000 --> 00:09:11,000
+Line 118, we keep talking.
+
+119
+00:09:12,000 --> 00:09:15,000
+Line 119, we keep talking.
+
+120
+00:09:16,000 --> 00:09:19,000
+Line 120, we keep talking.
+
+121
+00:09:20,000 --> 00:09:23,000
+Line 121, we keep talking.
+
+122
+00:09:24,000 --> 00:09:27,000
+Line 122, we keep talking.
+
+123
+00:09:28,000 --> 00:09:31,000
+Line 123, we keep talking.
+
+124
+00:09:32,000 --> 00:09:35,000
+Line 124, we keep talking.
+
+125
+00:09:36,000 --> 00:09:39,000
+Line 125, we keep talking.
+
+126
+00:09:40,000 --> 00:09:43,000
+Line 126, we keep talking.
+
+127
+00:09:44,000 --> 00:09:47,000
+Line 127, we keep talking.
+
+128
+00:09:48,000 --> 00:09:51,000
+Line 128, we keep talking.
+
+129
+00:09:52,000 --> 00:09:55,000
+Line 129, we keep talking.
+
+130
+00:09:56,000 --> 00:09:59,000
+Line 130, we keep talking.
+
+131
+00:10:00,000 --> 00:10:03,000
+Line 131, we keep talking.
+
+132
+00:10:04,000 --> 00:10:07,000
+Line 132, we keep talking.
+
+133
+00:10:08,000 --> 00:10:11,000
+Line 133, we keep talking.
+
+134
+00:10:12,000 --> 00:10:15,000
+Line 134, we keep talking.
+
+135
+00:10:16,000 --> 00:10:19,000
+Line 135, we keep talking.
+
+136
+00:10:20,000 --> 00:10:23,000
+Line 136, we keep talking.
+
+137
+00:10:24,000 --> 00:10:27,000
+Line 137, we keep talking.
+
+138
+00:10:28,000 --> 00:10:31,000
+Line 138, we keep talking.
+
+139
+00:10:32,000 --> 00:10:35,000
+Line 139, we keep talking.
+
+140
+00:10:36,000 --> 00:10:39,000
+Line 140, we keep talking.
+
+141
+00:10:40,000 --> 00:10:43,000
+Line 141, we keep talking.
+
+142
+00:10:44,000 --> 00:10:47,000
+Line 142, we keep talking.
+
+143
+00:10:48,000 --> 00:10:51,000
+Line 143, we keep talking.
+
+144
+00:10:52,000 --> 00:10:55,000
+Line 144, we keep talking.
+
+145
+00:10:56,000 --> 00:10:59,000
+Line 145, we keep talking.
+
+146
+00:11:00,000 --> 00:11:03,000
+Line 146, we keep talking.
+
+147
+00:11:04,000 --> 00:11:07,000
+Line 147, we keep talking.
+
+148
+00:11:08,000 --> 00:11:11,000
+Line 148, we keep talking.
+
+149
+00:11:12,000 --> 00:11:15,000
+Line 149, we keep talking.
+
+150
+00:11:16,000 --> 00:11:19,000
+Line 150, we keep talking.
+
+151
+00:11:20,000 --> 00:11:23,000
+Line 151, we keep talking.
+
+152
+00:11:24,000 --> 00:11:27,000
+Line 152, we keep talking.
+
+153
+00:11:28,000 --> 00:11:31,000
+Line 153, we keep talking.
+
+154
+00:11:32,000 --> 00:11:35,000
+Line 154, we keep talking.
+
+155
+00:11:36,000 --> 00:11:39,000
+Line 155, we keep talking.
+
+156
+00:11:40,000 --> 00:11:43,000
+Line 156, we keep talking.
+
+157
+00:11:44,000 --> 00:11:47,000
+Line 157, we keep talking.
+
+158
+00:11:48,000 --> 00:11:51,000
+Line 158, we keep talking.
+
+159
+00:11:52,000 --> 00:11:55,000
+Line 159, we keep talking.
+
+160
+00:11:56,000 --> 00:11:59,000
+Line 160, we keep talking.
+
+161
+00:12:00,000 --> 00:12:03,000
+Line 161, we keep talking.
+
+162
+00:12:04,000 --> 00:12:07,000
+Line 162, we keep talking.
+
+163
+00:12:08,000 --> 00:12:11,000
+Line 163, we keep talking.
+
+164
+00:12:12,000 --> 00:12:15,000
+Line 164, we keep talking.
+
+165
+00:12:16,000 --> 00:12:19,000
+Line 165, we keep talking.
+
+166
+00:12:20,000 --> 00:12:23,000
+Line 166, we keep talking.
+
+167
+00:12:24,000 --> 00:12:27,000
+Line 167, we keep talking.
+
+168
+00:12:28,000 --> 00:12:31,000
+Line 168, we keep talking.
+
+169
+00:12:32,000 --> 00:12:35,000
+Line 169, we keep talking.
+
+170
+00:12:36,000 --> 00:12:39,000
+Line 170, we keep talking.
+
+171
+00:12:40,000 --> 00:12:43,000
+Line 171, we keep talking.
+
+172
+00:12:44,000 --> 00:12:47,000
+Line 172, we keep talking.
+
+173
+00:12:48,000 --> 00:12:51,000
+Line 173, we keep talking.
+
+174
+00:12:52,000 --> 00:12:55,000
+Line 174, we keep talking.
+
+175
+00:12:56,000 --> 00:12:59,000
+Line 175, we keep talking.
+
+176
+00:13:00,000 --> 00:13:03,000
+Line 176, we keep talking.
+
+177
+00:13:04,000 --> 00:13:07,000
+Line 177, we keep talking.
+
+178
+00:13:08,000 --> 00:13:11,000
+Line 178, we keep talking.
+
+179
+00:13:12,000 --> 00:13:15,000
+Line 179, we keep talking.
+
+180
+00:13:16,000 --> 00:13:19,000
+Line 180, we keep talking.
+
+181
+00:13:20,000 --> 00:13:23,000
+Line 181, we keep talking.
+
+182
+00:13:24,000 --> 00:13:27,000
+Line 182, we keep talking.
+
+183
+00:13:28,000 --> 00:13:31,000
+Line 183, we keep talking.
+
+184
+00:13:32,000 --> 00:13:35,000
+Line 184, we keep talking.
+
+185
+00:13:36,000 --> 00:13:39,000
+Line 185, we keep talking.
+
+186
+00:13:40,000 --> 00:13:43,000
+Line 186, we keep talking.
+
+187
+00:13:44,000 --> 00:13:47,000
+Line 187, we keep talking.
+
+188
+00:13:48,000 --> 00:13:51,000
+Line 188, we keep talking.
+
+189
+00:13:52,000 --> 00:13:55,000
+Line 189, we keep talking.
+
+190
+00:13:56,000 --> 00:13:59,000
+Line 190, we keep talking.
+
+191
+00:14:00,000 --> 00:14:03,000
+Line 191, we keep talking.
+
+192
+00:14:04,000 --> 00:14:07,000
+Line 192, we keep talking.
+
+193
+00:14:08,000 --> 00:14:11,000
+Line 193, we keep talking.
+
+194
+00:14:12,000 --> 00:14:15,000
+Line 194, we keep talking.
+
+195
+00:14:16,000 --> 00:14:19,000
+Line 195, we keep talking.
+
+196
+00:14:20,000 --> 00:14:23,000
+Line 196, we keep talking.
+
+197
+00:14:24,000 --> 00:14:27,000
+Line 197, we keep talking.
+
+198
+00:14:28,000 --> 00:14:31,000
+Line 198, we keep talking.
+
+199
+00:14:32,000 --> 00:14:35,000
+Line 199, we keep talking.
+
+200
+00:14:36,000 --> 00:14:39,000
+Line 200, we keep talking.
+
+201
+00:14:40,000 --> 00:14:43,000
+Line 201, we keep talking.
+
+202
+00:14:44,000 --> 00:14:47,000
+Line 202, we keep talking.
+
+203
+00:14:48,000 --> 00:14:51,000
+Line 203, we keep talking.
+
+204
+00:14:52,000 --> 00:14:55,000
+Line 204, we keep talking.
+
+205
+00:14:56,000 --> 00:14:59,000
+Line 205, we keep talking.
+
+206
+00:15:00,000 --> 00:15:03,000
+Line 206, we keep talking.
+
+207
+00:15:04,000 --> 00:15:07,000
+Line 207, we keep talking.
+
+208
+00:15:08,000 --> 00:15:11,000
+Line 208, we keep talking.
+
+209
+00:15:12,000 --> 00:15:15,000
+Line 209, we keep talking.
+
+210
+00:15:16,000 --> 00:15:19,000
+Line 210, we keep talking.
+
+211
+00:15:20,000 --> 00:15:23,000
+Line 211, we keep talking.
+
+212
+00:15:24,000 --> 00:15:27,000
+Line 212, we keep talking.
+
+213
+00:15:28,000 --> 00:15:31,000
+Line 213, we keep talking.
+
+214
+00:15:32,000 --> 00:15:35,000
+Line 214, we keep talking.
+
+215
+00:15:36,000 --> 00:15:39,000
+Line 215, we keep talking.
+
+216
+00:15:40,000 --> 00:15:43,000
+Line 216, we keep talking.
+
+217
+00:15:44,000 --> 00:15:47,000
+Line 217, we keep talking.
+
+218
+00:15:48,000 --> 00:15:51,000
+Line 218, we keep talking.
+
+219
+00:15:52,000 --> 00:15:55,000
+Line 219, we keep talking.
+
+220
+00:15:56,000 --> 00:15:59,000
+Line 220, we keep talking.
+
+221
+00:16:00,000 --> 00:16:03,000
+Line 221, we keep talking.
+
+222
+00:16:04,000 --> 00:16:07,000
+Line 222, we keep talking.
+
+223
+00:16:08,000 --> 00:16:11,000
+Line 223, we keep talking.
+
+224
+00:16:12,000 --> 00:16:15,000
+Line 224, we keep talking.
+
+225
+00:16:16,000 --> 00:16:19,000
+Line 225, we keep talking.
+
+226
+00:16:20,000 --> 00:16:23,000
+Line 226, we keep talking.
+
+227
+00:16:24,000 --> 00:16:27,000
+Line 227, we keep talking.
+
+228
+00:16:28,000 --> 00:16:31,000
+Line 228, we keep talking.
+
+229
+00:16:32,000 --> 00:16:35,000
+Line 229, we keep talking.
+
+230
+00:16:36,000 --> 00:16:39,000
+Line 230, we keep talking.
+
+231
+00:16:40,000 --> 00:16:43,000
+Line 231, we keep talking.
+
+232
+00:16:44,000 --> 00:16:47,000
+Line 232, we keep talking.
+
+233
+00:16:48,000 --> 00:16:51,000
+Line 233, we keep talking.
+
+234
+00:16:52,000 --> 00:16:55,000
+Line 234, we keep talking.
+
+235
+00:16:56,000 --> 00:16:59,000
+Line 235, we keep talking.
+
+236
+00:17:00,000 --> 00:17:03,000
+Line 236, we keep talking.
+
+237
+00:17:04,000 --> 00:17:07,000
+Line 237, we keep talking.
+
+238
+00:17:08,000 --> 00:17:11,000
+Line 238, we keep talking.
+
+239
+00:17:12,000 --> 00:17:15,000
+Line 239, we keep talking.
+
+240
+00:17:16,000 --> 00:17:19,000
+Line 240, we keep talking.
+
+241
+00:17:20,000 --> 00:17:23,000
+Line 241, we keep talking.
+
+242
+00:17:24,000 --> 00:17:27,000
+Line 242, we keep talking.
+
+243
+00:17:28,000 --> 00:17:31,000
+Line 243, we keep talking.
+
+244
+00:17:32,000 --> 00:17:35,000
+Line 244, we keep talking.
+
+245
+00:17:36,000 --> 00:17:39,000
+Line 245, we keep talking.
+
+246
+00:17:40,000 --> 00:17:43,000
+Line 246, we keep talking.
+
+247
+00:17:44,000 --> 00:17:47,000
+Line 247, we keep talking.
+
+248
+00:17:48,000 --> 00:17:51,000
+Line 248, we keep talking.
+
+249
+00:17:52,000 --> 00:17:55,000
+Line 249, we keep talking.
+
+250
+00:17:56,000 --> 00:17:59,000
+Line 250, we keep talking.
+
+251
+00:18:00,000 --> 00:18:03,000
+Line 251, we keep talking.
+
+252
+00:18:04,000 --> 00:18:07,000
+Line 252, we keep talking.
+
+253
+00:18:08,000 --> 00:18:11,000
+Line 253, we keep talking.
+
+254
+00:18:12,000 --> 00:18:15,000
+Line 254, we keep talking.
+
+255
+00:18:16,000 --> 00:18:19,000
+Line 255, we keep talking.
+
+256
+00:18:20,000 --> 00:18:23,000
+Line 256, we keep talking.
+
+257
+00:18:24,000 --> 00:18:27,000
+Line 257, we keep talking.
+
+258
+00:18:28,000 --> 00:18:31,000
+Line 258, we keep talking.
+
+259
+00:18:32,000 --> 00:18:35,000
+Line 259, we keep talking.
+
+260
+00:18:36,000 --> 00:18:39,000
+Line 260, we keep talking.
+
+261
+00:18:40,000 --> 00:18:43,000
+Line 261, we keep talking.
+
+262
+00:18:44,000 --> 00:18:47,000
+Line 262, we keep talking.
+
+263
+00:18:48,000 --> 00:18:51,000
+Line 263, we keep talking.
+
+264
+00:18:52,000 --> 00:18:55,000
+Line 264, we keep talking.
+
+265
+00:18:56,000 --> 00:18:59,000
+Line 265, we keep talking.
+
+266
+00:19:00,000 --> 00:19:03,000
+Line 266, we keep talking.
+
+267
+00:19:04,000 --> 00:19:07,000
+Line 267, we keep talking.
+
+268
+00:19:08,000 --> 00:19:11,000
+Line 268, we keep talking.
+
+269
+00:19:12,000 --> 00:19:15,000
+Line 269, we keep talking.
+
+270
+00:19:16,000 --> 00:19:19,000
+Line 270, we keep talking.
+
+271
+00:19:20,000 --> 00:19:23,000
+Line 271, we keep talking.
+
+272
+00:19:24,000 --> 00:19:27,000
+Line 272, we keep talking.
+
+273
+00:19:28,000 --> 00:19:31,000
+Line 273, we keep talking.
+
+274
+00:19:32,000 --> 00:19:35,000
+Line 274, we keep talking.
+
+275
+00:19:36,000 --> 00:19:39,000
+Line 275, we keep talking.
+
+276
+00:19:40,000 --> 00:19:43,000
+Line 276, we keep talking.
+
+277
+00:19:44,000 --> 00:19:47,000
+Line 277, we keep talking.
+
+278
+00:19:48,000 --> 00:19:51,000
+Line 278, we keep talking.
+
+279
+00:19:52,000 --> 00:19:55,000
+Line 279, we keep talking.
+
+280
+00:19:56,000 --> 00:19:59,000
+Line 280, we keep talking.
+
+281
+00:20:30,000 --> 00:20:33,000
+Line 281, we keep talking.
+
+282
+00:20:34,000 --> 00:20:37,000
+Line 282, we keep talking.
+
+283
+00:20:38,000 --> 00:20:41,000
+Line 283, we keep talking.
+
+284
+00:20:42,000 --> 00:20:45,000
+Line 284, we keep talking.
+
+285
+00:20:46,000 --> 00:20:49,000
+Line 285, we keep talking.
+
+286
+00:20:50,000 --> 00:20:53,000
+Line 286, we keep talking.
+
+287
+00:20:54,000 --> 00:20:57,000
+Line 287, we keep talking.
+
+288
+00:20:58,000 --> 00:21:01,000
+Line 288, we keep talking.
+
+289
+00:21:02,000 --> 00:21:05,000
+Line 289, we keep talking.
+
+290
+00:21:06,000 --> 00:21:09,000
+Line 290, we keep talking.
+
+291
+00:21:10,000 --> 00:21:13,000
+Line 291, we keep talking.
+
+292
+00:21:14,000 --> 00:21:17,000
+Line 292, we keep talking.
+
+293
+00:21:18,000 --> 00:21:21,000
+Line 293, we keep talking.
+
+294
+00:21:22,000 --> 00:21:25,000
+Line 294, we keep talking.
+
+295
+00:21:26,000 --> 00:21:29,000
+Line 295, we keep talking.
+
+296
+00:21:30,000 --> 00:21:33,000
+Line 296, we keep talking.
+
+297
+00:21:34,000 --> 00:21:37,000
+Line 297, we keep talking.
+
+298
+00:21:38,000 --> 00:21:41,000
+Line 298, we keep talking.
+
+299
+00:21:42,000 --> 00:21:45,000
+Line 299, we keep talking.
+
+300
+00:21:46,000 --> 00:21:49,000
+Line 300, we keep talking.
+
+301
+00:21:50,000 --> 00:21:53,000
+Line 301, we keep talking.
+
+302
+00:21:54,000 --> 00:21:57,000
+Line 302, we keep talking.
+
+303
+00:21:58,000 --> 00:22:01,000
+Line 303, we keep talking.
+
+304
+00:22:02,000 --> 00:22:05,000
+Line 304, we keep talking.
+
+305
+00:22:06,000 --> 00:22:09,000
+Line 305, we keep talking.
+
+306
+00:22:10,000 --> 00:22:13,000
+Line 306, we keep talking.
+
+307
+00:22:14,000 --> 00:22:17,000
+Line 307, we keep talking.
+
+308
+00:22:18,000 --> 00:22:21,000
+Line 308, we keep talking.
+
+309
+00:22:22,000 --> 00:22:25,000
+Line 309, we keep talking.
+
+310
+00:22:26,000 --> 00:22:29,000
+Line 310, we keep talking.
+
+311
+00:22:30,000 --> 00:22:33,000
+Line 311, we keep talking.
+
+312
+00:22:34,000 --> 00:22:37,000
+Line 312, we keep talking.
+
+313
+00:22:38,000 --> 00:22:41,000
+Line 313, we keep talking.
+
+314
+00:22:42,000 --> 00:22:45,000
+Line 314, we keep talking.
+
+315
+00:22:46,000 --> 00:22:49,000
+Line 315, we keep talking.
+
+316
+00:22:50,000 --> 00:22:53,000
+Line 316, we keep talking.
+
+317
+00:22:54,000 --> 00:22:57,000
+Line 317, we keep talking.
+
+318
+00:22:58,000 --> 00:23:01,000
+Line 318, we keep talking.
+
+319
+00:23:02,000 --> 00:23:05,000
+Line 319, we keep talking.
+
+320
+00:23:06,000 --> 00:23:09,000
+Line 320, we keep talking.
+
+321
+00:23:10,000 --> 00:23:13,000
+Line 321, we keep talking.
+
+322
+00:23:14,000 --> 00:23:17,000
+Line 322, we keep talking.
+
+323
+00:23:18,000 --> 00:23:21,000
+Line 323, we keep talking.
+
+324
+00:23:22,000 --> 00:23:25,000
+Line 324, we keep talking.
+
+325
+00:23:26,000 --> 00:23:29,000
+Line 325, we keep talking.
+
+326
+00:23:30,000 --> 00:23:33,000
+Line 326, we keep talking.
+
+327
+00:23:34,000 --> 00:23:37,000
+Line 327, we keep talking.
+
+328
+00:23:38,000 --> 00:23:41,000
+Line 328, we keep talking.
+
+329
+00:23:42,000 --> 00:23:45,000
+Line 329, we keep talking.
+
+330
+00:23:46,000 --> 00:23:49,000
+Line 330, we keep talking.
+
+331
+00:23:50,000 --> 00:23:53,000
+Line 331, we keep talking.
+
+332
+00:23:54,000 --> 00:23:57,000
+Line 332, we keep talking.
+
+333
+00:23:58,000 --> 00:24:01,000
+Line 333, we keep talking.
+
+334
+00:24:02,000 --> 00:24:05,000
+Line 334, we keep talking.
+
+335
+00:24:06,000 --> 00:24:09,000
+Line 335, we keep talking.
+
+336
+00:24:10,000 --> 00:24:13,000
+Line 336, we keep talking.
+
+337
+00:24:14,000 --> 00:24:17,000
+Line 337, we keep talking.
+
+338
+00:24:18,000 --> 00:24:21,000
+Line 338, we keep talking.
+
+339
+00:24:22,000 --> 00:24:25,000
+Line 339, we keep talking.
+
+340
+00:24:26,000 --> 00:24:29,000
+Line 340, we keep talking.
+
+341
+00:24:30,000 --> 00:24:33,000
+Line 341, we keep talking.
+
+342
+00:24:34,000 --> 00:24:37,000
+Line 342, we keep talking.
+
+343
+00:24:38,000 --> 00:24:41,000
+Line 343, we keep talking.
+
+344
+00:24:42,000 --> 00:24:45,000
+Line 344, we keep talking.
+
+345
+00:24:46,000 --> 00:24:49,000
+Line 345, we keep talking.
+
+346
+00:24:50,000 --> 00:24:53,000
+Line 346, we keep talking.
+
+347
+00:24:54,000 --> 00:24:57,000
+Line 347, we keep talking.
+
+348
+00:24:58,000 --> 00:25:01,000
+Line 348, we keep talking.
+
+349
+00:25:02,000 --> 00:25:05,000
+Line 349, we keep talking.
+
+350
+00:25:06,000 --> 00:25:09,000
+Line 350, we keep talking.
+
+351
+00:25:10,000 --> 00:25:13,000
+Line 351, we keep talking.
+
+352
+00:25:14,000 --> 00:25:17,000
+Line 352, we keep talking.
+
+353
+00:25:18,000 --> 00:25:21,000
+Line 353, we keep talking.
+
+354
+00:25:22,000 --> 00:25:25,000
+Line 354, we keep talking.
+
+355
+00:25:26,000 --> 00:25:29,000
+Line 355, we keep talking.
+
+356
+00:25:30,000 --> 00:25:33,000
+Line 356, we keep talking.
+
+357
+00:25:34,000 --> 00:25:37,000
+Line 357, we keep talking.
+
+358
+00:25:38,000 --> 00:25:41,000
+Line 358, we keep talking.
+
+359
+00:25:42,000 --> 00:25:45,000
+Line 359, we keep talking.
+
+360
+00:25:46,000 --> 00:25:49,000
+Line 360, we keep talking.
+
+361
+00:25:50,000 --> 00:25:53,000
+Line 361, we keep talking.
+
+362
+00:25:54,000 --> 00:25:57,000
+Line 362, we keep talking.
+
+363
+00:25:58,000 --> 00:26:01,000
+Line 363, we keep talking.
+
+364
+00:26:02,000 --> 00:26:05,000
+Line 364, we keep talking.
+
+365
+00:26:06,000 --> 00:26:09,000
+Line 365, we keep talking.
+
+366
+00:26:10,000 --> 00:26:13,000
+Line 366, we keep talking.
+
+367
+00:26:14,000 --> 00:26:17,000
+Line 367, we keep talking.
+
+368
+00:26:18,000 --> 00:26:21,000
+Line 368, we keep talking.
+
+369
+00:26:22,000 --> 00:26:25,000
+Line 369, we keep talking.
+
+370
+00:26:26,000 --> 00:26:29,000
+Line 370, we keep talking.
+
+371
+00:26:30,000 --> 00:26:33,000
+Line 371, we keep talking.
+
+372
+00:26:34,000 --> 00:26:37,000
+Line 372, we keep talking.
+
+373
+00:26:38,000 --> 00:26:41,000
+Line 373, we keep talking.
+
+374
+00:26:42,000 --> 00:26:45,000
+Line 374, we keep talking.
+
+375
+00:26:46,000 --> 00:26:49,000
+Line 375, we keep talking.
+
+376
+00:26:50,000 --> 00:26:53,000
+Line 376, we keep talking.
+
+377
+00:26:54,000 --> 00:26:57,000
+Line 377, we keep talking.
+
+378
+00:26:58,000 --> 00:27:01,000
+Line 378, we keep talking.
+
+379
+00:27:02,000 --> 00:27:05,000
+Line 379, we keep talking.
+
+380
+00:27:06,000 --> 00:27:09,000
+Line 380, we keep talking.
+
+381
+00:27:10,000 --> 00:27:13,000
+Line 381, we keep talking.
+
+382
+00:27:14,000 --> 00:27:17,000
+Line 382, we keep talking.
+
+383
+00:27:18,000 --> 00:27:21,000
+Line 383, we keep talking.
+
+384
+00:27:22,000 --> 00:27:25,000
+Line 384, we keep talking.
+
+385
+00:27:26,000 --> 00:27:29,000
+Line 385, we keep talking.
+
+386
+00:27:30,000 --> 00:27:33,000
+Line 386, we keep talking.
+
+387
+00:27:34,000 --> 00:27:37,000
+Line 387, we keep talking.
+
+388
+00:27:38,000 --> 00:27:41,000
+Line 388, we keep talking.
+
+389
+00:27:42,000 --> 00:27:45,000
+Line 389, we keep talking.
+
+390
+00:27:46,000 --> 00:27:49,000
+Line 390, we keep talking.
+
+391
+00:27:50,000 --> 00:27:53,000
+Line 391, we keep talking.
+
+392
+00:27:54,000 --> 00:27:57,000
+Line 392, we keep talking.
+
+393
+00:27:58,000 --> 00:28:01,000
+Line 393, we keep talking.
+
+394
+00:28:02,000 --> 00:28:05,000
+Line 394, we keep talking.
+
+395
+00:28:06,000 --> 00:28:09,000
+Line 395, we keep talking.
+
+396
+00:28:10,000 --> 00:28:13,000
+Line 396, we keep talking.
+
+397
+00:28:14,000 --> 00:28:17,000
+Line 397, we keep talking.
+
+398
+00:28:18,000 --> 00:28:21,000
+Line 398, we keep talking.
+
+399
+00:28:22,000 --> 00:28:25,000
+Line 399, we keep talking.
+
+400
+00:28:26,000 --> 00:28:29,000
+Line 400, we keep talking.
+
+401
+00:28:30,000 --> 00:28:33,000
+Line 401, we keep talking.
+
+402
+00:28:34,000 --> 00:28:37,000
+Line 402, we keep talking.
+
+403
+00:28:38,000 --> 00:28:41,000
+Line 403, we keep talking.
+
+404
+00:28:42,000 --> 00:28:45,000
+Line 404, we keep talking.
+
+405
+00:28:46,000 --> 00:28:49,000
+Line 405, we keep talking.
+
+406
+00:28:50,000 --> 00:28:53,000
+Line 406, we keep talking.
+
+407
+00:28:54,000 --> 00:28:57,000
+Line 407, we keep talking.
+
+408
+00:28:58,000 --> 00:29:01,000
+Line 408, we keep talking.
+
+409
+00:29:02,000 --> 00:29:05,000
+Line 409, we keep talking.
+
+410
+00:29:06,000 --> 00:29:09,000
+Line 410, we keep talking.
+
+411
+00:29:10,000 --> 00:29:13,000
+Line 411, we keep talking.
+
+412
+00:29:14,000 --> 00:29:17,000
+Line 412, we keep talking.
+
+413
+00:29:18,000 --> 00:29:21,000
+Line 413, we keep talking.
+
+414
+00:29:22,000 --> 00:29:25,000
+Line 414, we keep talking.
+
+415
+00:29:26,000 --> 00:29:29,000
+Line 415, we keep talking.
+
+416
+00:29:30,000 --> 00:29:33,000
+Line 416, we keep talking.
+
+417
+00:29:34,000 --> 00:29:37,000
+Line 417, we keep talking.
+
+418
+00:29:38,000 --> 00:29:41,000
+Line 418, we keep talking.
+
+419
+00:29:42,000 --> 00:29:45,000
+Line 419, we keep talking.
+
+420
+00:29:46,000 --> 00:29:49,000
+Line 420, we keep talking.
+
+421
+00:29:50,000 --> 00:29:53,000
+Line 421, we keep talking.
+
+422
+00:29:54,000 --> 00:29:57,000
+Line 422, we keep talking.
+
+423
+00:29:58,000 --> 00:30:01,000
+Line 423, we keep talking.
+
+424
+00:30:02,000 --> 00:30:05,000
+Line 424, we keep talking.
+
+425
+00:30:06,000 --> 00:30:09,000
+Line 425, we keep talking.
+
+426
+00:30:10,000 --> 00:30:13,000
+Line 426, we keep talking.
+
+427
+00:30:14,000 --> 00:30:17,000
+Line 427, we keep talking.
+
+428
+00:30:18,000 --> 00:30:21,000
+Line 428, we keep talking.
+
+429
+00:30:22,000 --> 00:30:25,000
+Line 429, we keep talking.
+
+430
+00:30:26,000 --> 00:30:29,000
+Line 430, we keep talking.
+
+431
+00:30:30,000 --> 00:30:33,000
+Line 431, we keep talking.
+
+432
+00:30:34,000 --> 00:30:37,000
+Line 432, we keep talking.
+
+433
+00:30:38,000 --> 00:30:41,000
+Line 433, we keep talking.
+
+434
+00:30:42,000 --> 00:30:45,000
+Line 434, we keep talking.
+
+435
+00:30:46,000 --> 00:30:49,000
+Line 435, we keep talking.
+
+436
+00:30:50,000 --> 00:30:53,000
+Line 436, we keep talking.
+
+437
+00:30:54,000 --> 00:30:57,000
+Line 437, we keep talking.
+
+438
+00:30:58,000 --> 00:31:01,000
+Line 438, we keep talking.
+
+439
+00:31:02,000 --> 00:31:05,000
+Line 439, we keep talking.
+
+440
+00:31:06,000 --> 00:31:09,000
+Line 440, we keep talking.
+
+441
+00:31:10,000 --> 00:31:13,000
+Line 441, we keep talking.
+
+442
+00:31:14,000 --> 00:31:17,000
+Line 442, we keep talking.
+
+443
+00:31:18,000 --> 00:31:21,000
+Line 443, we keep talking.
+
+444
+00:31:22,000 --> 00:31:25,000
+Line 444, we keep talking.
+
+445
+00:31:26,000 --> 00:31:29,000
+Line 445, we keep talking.
+
+446
+00:31:30,000 --> 00:31:33,000
+Line 446, we keep talking.
+
+447
+00:31:34,000 --> 00:31:37,000
+Line 447, we keep talking.
+
+448
+00:31:38,000 --> 00:31:41,000
+Line 448, we keep talking.
+
+449
+00:31:42,000 --> 00:31:45,000
+Line 449, we keep talking.
+
+450
+00:31:46,000 --> 00:31:49,000
+Line 450, we keep talking.
+
+451
+00:31:50,000 --> 00:31:53,000
+Line 451, we keep talking.
+
+452
+00:31:54,000 --> 00:31:57,000
+Line 452, we keep talking.
+
+453
+00:31:58,000 --> 00:32:01,000
+Line 453, we keep talking.
+
+454
+00:32:02,000 --> 00:32:05,000
+Line 454, we keep talking.
+
+455
+00:32:06,000 --> 00:32:09,000
+Line 455, we keep talking.
+
+456
+00:32:10,000 --> 00:32:13,000
+Line 456, we keep talking.
+
+457
+00:32:14,000 --> 00:32:17,000
+Line 457, we keep talking.
+
+458
+00:32:18,000 --> 00:32:21,000
+Line 458, we keep talking.
+
+459
+00:32:22,000 --> 00:32:25,000
+Line 459, we keep talking.
+
+460
+00:32:26,000 --> 00:32:29,000
+Line 460, we keep talking.
+
+461
+00:32:30,000 --> 00:32:33,000
+Line 461, we keep talking.
+
+462
+00:32:34,000 --> 00:32:37,000
+Line 462, we keep talking.
+
+463
+00:32:38,000 --> 00:32:41,000
+Line 463, we keep talking.
+
+464
+00:32:42,000 --> 00:32:45,000
+Line 464, we keep talking.
+
+465
+00:32:46,000 --> 00:32:49,000
+Line 465, we keep talking.
+
+466
+00:32:50,000 --> 00:32:53,000
+Line 466, we keep talking.
+
+467
+00:32:54,000 --> 00:32:57,000
+Line 467, we keep talking.
+
+468
+00:32:58,000 --> 00:33:01,000
+Line 468, we keep talking.
+
+469
+00:33:02,000 --> 00:33:05,000
+Line 469, we keep talking.
+
+470
+00:33:06,000 --> 00:33:09,000
+Line 470, we keep talking.
+
+471
+00:33:10,000 --> 00:33:13,000
+Line 471, we keep talking.
+
+472
+00:33:14,000 --> 00:33:17,000
+Line 472, we keep talking.
+
+473
+00:33:18,000 --> 00:33:21,000
+Line 473, we keep talking.
+
+474
+00:33:22,000 --> 00:33:25,000
+Line 474, we keep talking.
+
+475
+00:33:26,000 --> 00:33:29,000
+Line 475, we keep talking.
+
+476
+00:33:30,000 --> 00:33:33,000
+Line 476, we keep talking.
+
+477
+00:33:34,000 --> 00:33:37,000
+Line 477, we keep talking.
+
+478
+00:33:38,000 --> 00:33:41,000
+Line 478, we keep talking.
+
+479
+00:33:42,000 --> 00:33:45,000
+Line 479, we keep talking.
+
+480
+00:33:46,000 --> 00:33:49,000
+Line 480, we keep talking.
+
+481
+00:33:50,000 --> 00:33:53,000
+Line 481, we keep talking.
+
+482
+00:33:54,000 --> 00:33:57,000
+Line 482, we keep talking.
+
+483
+00:33:58,000 --> 00:34:01,000
+Line 483, we keep talking.
+
+484
+00:34:02,000 --> 00:34:05,000
+Line 484, we keep talking.
+
+485
+00:34:06,000 --> 00:34:09,000
+Line 485, we keep talking.
+
+486
+00:34:10,000 --> 00:34:13,000
+Line 486, we keep talking.
+
+487
+00:34:14,000 --> 00:34:17,000
+Line 487, we keep talking.
+
+488
+00:34:18,000 --> 00:34:21,000
+Line 488, we keep talking.
+
+489
+00:34:22,000 --> 00:34:25,000
+Line 489, we keep talking.
+
+490
+00:34:26,000 --> 00:34:29,000
+Line 490, we keep talking.
+
+491
+00:34:30,000 --> 00:34:33,000
+Line 491, we keep talking.
+
+492
+00:34:34,000 --> 00:34:37,000
+Line 492, we keep talking.
+
+493
+00:34:38,000 --> 00:34:41,000
+Line 493, we keep talking.
+
+494
+00:34:42,000 --> 00:34:45,000
+Line 494, we keep talking.
+
+495
+00:34:46,000 --> 00:34:49,000
+Line 495, we keep talking.
+
+496
+00:34:50,000 --> 00:34:53,000
+Line 496, we keep talking.
+
+497
+00:34:54,000 --> 00:34:57,000
+Line 497, we keep talking.
+
+498
+00:34:58,000 --> 00:35:01,000
+Line 498, we keep talking.
+
+499
+00:35:02,000 --> 00:35:05,000
+Line 499, we keep talking.
+
+500
+00:35:06,000 --> 00:35:09,000
+Line 500, we keep talking.
+
+501
+00:35:10,000 --> 00:35:13,000
+Line 501, we keep talking.
+
+502
+00:35:14,000 --> 00:35:17,000
+Line 502, we keep talking.
+
+503
+00:35:18,000 --> 00:35:21,000
+Line 503, we keep talking.
+
+504
+00:35:22,000 --> 00:35:25,000
+Line 504, we keep talking.
+
+505
+00:35:26,000 --> 00:35:29,000
+Line 505, we keep talking.
+
+506
+00:35:30,000 --> 00:35:33,000
+Line 506, we keep talking.
+
+507
+00:35:34,000 --> 00:35:37,000
+Line 507, we keep talking.
+
+508
+00:35:38,000 --> 00:35:41,000
+Line 508, we keep talking.
+
+509
+00:35:42,000 --> 00:35:45,000
+Line 509, we keep talking.
+
+510
+00:35:46,000 --> 00:35:49,000
+Line 510, we keep talking.
+
+511
+00:35:50,000 --> 00:35:53,000
+Line 511, we keep talking.
+
+512
+00:35:54,000 --> 00:35:57,000
+Line 512, we keep talking.
+
+513
+00:35:58,000 --> 00:36:01,000
+Line 513, we keep talking.
+
+514
+00:36:02,000 --> 00:36:05,000
+Line 514, we keep talking.
+
+515
+00:36:06,000 --> 00:36:09,000
+Line 515, we keep talking.
+
+516
+00:36:10,000 --> 00:36:13,000
+Line 516, we keep talking.
+
+517
+00:36:14,000 --> 00:36:17,000
+Line 517, we keep talking.
+
+518
+00:36:18,000 --> 00:36:21,000
+Line 518, we keep talking.
+
+519
+00:36:22,000 --> 00:36:25,000
+Line 519, we keep talking.
+
+520
+00:36:26,000 --> 00:36:29,000
+Line 520, we keep talking.
+
+521
+00:36:30,000 --> 00:36:33,000
+Line 521, we keep talking.
+
+522
+00:36:34,000 --> 00:36:37,000
+Line 522, we keep talking.
+
+523
+00:36:38,000 --> 00:36:41,000
+Line 523, we keep talking.
+
+524
+00:36:42,000 --> 00:36:45,000
+Line 524, we keep talking.
+
+525
+00:36:46,000 --> 00:36:49,000
+Line 525, we keep talking.
+
+526
+00:36:50,000 --> 00:36:53,000
+Line 526, we keep talking.
+
+527
+00:36:54,000 --> 00:36:57,000
+Line 527, we keep talking.
+
+528
+00:36:58,000 --> 00:37:01,000
+Line 528, we keep talking.
+
+529
+00:37:02,000 --> 00:37:05,000
+Line 529, we keep talking.
+
+530
+00:37:06,000 --> 00:37:09,000
+Line 530, we keep talking.
+
+531
+00:37:10,000 --> 00:37:13,000
+Line 531, we keep talking.
+
+532
+00:37:14,000 --> 00:37:17,000
+Line 532, we keep talking.
+
+533
+00:37:18,000 --> 00:37:21,000
+Line 533, we keep talking.
+
+534
+00:37:22,000 --> 00:37:25,000
+Line 534, we keep talking.
+
+535
+00:37:26,000 --> 00:37:29,000
+Line 535, we keep talking.
+
+536
+00:37:30,000 --> 00:37:33,000
+Line 536, we keep talking.
+
+537
+00:37:34,000 --> 00:37:37,000
+Line 537, we keep talking.
+
+538
+00:37:38,000 --> 00:37:41,000
+Line 538, we keep talking.
+
+539
+00:37:42,000 --> 00:37:45,000
+Line 539, we keep talking.
+
+540
+00:37:46,000 --> 00:37:49,000
+Line 540, we keep talking.
+
+541
+00:37:50,000 --> 00:37:53,000
+Line 541, we keep talking.
+
+542
+00:37:54,000 --> 00:37:57,000
+Line 542, we keep talking.
+
+543
+00:37:58,000 --> 00:38:01,000
+Line 543, we keep talking.
+
+544
+00:38:02,000 --> 00:38:05,000
+Line 544, we keep talking.
+
+545
+00:38:06,000 --> 00:38:09,000
+Line 545, we keep talking.
+
+546
+00:38:10,000 --> 00:38:13,000
+Line 546, we keep talking.
+
+547
+00:38:14,000 --> 00:38:17,000
+Line 547, we keep talking.
+
+548
+00:38:18,000 --> 00:38:21,000
+Line 548, we keep talking.
+
+549
+00:38:22,000 --> 00:38:25,000
+Line 549, we keep talking.
+
+550
+00:38:26,000 --> 00:38:29,000
+Line 550, we keep talking.
+
+551
+00:38:30,000 --> 00:38:33,000
+Line 551, we keep talking.
+
+552
+00:38:34,000 --> 00:38:37,000
+Line 552, we keep talking.
+
+553
+00:38:38,000 --> 00:38:41,000
+Line 553, we keep talking.
+
+554
+00:38:42,000 --> 00:38:45,000
+Line 554, we keep talking.
+
+555
+00:38:46,000 --> 00:38:49,000
+Line 555, we keep talking.
+
+556
+00:38:50,000 --> 00:38:53,000
+Line 556, we keep talking.
+
+557
+00:38:54,000 --> 00:38:57,000
+Line 557, we keep talking.
+
+558
+00:38:58,000 --> 00:39:01,000
+Line 558, we keep talking.
+
+559
+00:39:02,000 --> 00:39:05,000
+Line 559, we keep talking.
+
+560
+00:39:06,000 --> 00:39:09,000
+Line 560, we keep talking.
+
+561
+00:39:10,000 --> 00:39:13,000
+Line 561, we keep talking.
+
+562
+00:39:14,000 --> 00:39:17,000
+Line 562, we keep talking.
+
+563
+00:39:18,000 --> 00:39:21,000
+Line 563, we keep talking.
+
+564
+00:39:22,000 --> 00:39:25,000
+Line 564, we keep talking.
+
+565
+00:39:26,000 --> 00:39:29,000
+Line 565, we keep talking.
+
+566
+00:39:30,000 --> 00:39:33,000
+Line 566, we keep talking.
+
+567
+00:39:34,000 --> 00:39:37,000
+Line 567, we keep talking.
+
+568
+00:39:38,000 --> 00:39:41,000
+Line 568, we keep talking.
+
+569
+00:39:42,000 --> 00:39:45,000
+Line 569, we keep talking.
+
+570
+00:39:46,000 --> 00:39:49,000
+Line 570, we keep talking.
+
+571
+00:39:50,000 --> 00:39:53,000
+Line 571, we keep talking.
+
+572
+00:39:54,000 --> 00:39:57,000
+Line 572, we keep talking.
+
+573
+00:43:20,000 --> 00:43:23,000
+Line 573, we keep talking.
+
+574
+00:43:24,000 --> 00:43:27,000
+Line 574, we keep talking.
+
+575
+00:43:28,000 --> 00:43:31,000
+Line 575, we keep talking.
+
+576
+00:43:32,000 --> 00:43:35,000
+Line 576, we keep talking.
+
+577
+00:43:36,000 --> 00:43:39,000
+Line 577, we keep talking.
+
+578
+00:43:40,000 --> 00:43:43,000
+Line 578, we keep talking.
+
+579
+00:43:44,000 --> 00:43:47,000
+Line 579, we keep talking.
+
+580
+00:43:48,000 --> 00:43:51,000
+Line 580, we keep talking.
+
+581
+00:43:52,000 --> 00:43:55,000
+Line 581, we keep talking.
+
+582
+00:43:56,000 --> 00:43:59,000
+Line 582, we keep talking.
+
+583
+00:44:00,000 --> 00:44:03,000
+Line 583, we keep talking.
+
+584
+00:44:04,000 --> 00:44:07,000
+Line 584, we keep talking.
+
+585
+00:44:08,000 --> 00:44:11,000
+Line 585, we keep talking.
+
+586
+00:44:12,000 --> 00:44:15,000
+Line 586, we keep talking.
+
+587
+00:44:16,000 --> 00:44:19,000
+Line 587, we keep talking.
+
+588
+00:44:20,000 --> 00:44:23,000
+Line 588, we keep talking.
+
+589
+00:44:24,000 --> 00:44:27,000
+Line 589, we keep talking.
+
+590
+00:44:28,000 --> 00:44:31,000
+Line 590, we keep talking.
+
+591
+00:44:32,000 --> 00:44:35,000
+Line 591, we keep talking.
+
+592
+00:44:36,000 --> 00:44:39,000
+Line 592, we keep talking.
+
+593
+00:44:40,000 --> 00:44:43,000
+Line 593, we keep talking.
+
+594
+00:44:44,000 --> 00:44:47,000
+Line 594, we keep talking.
+
+595
+00:44:48,000 --> 00:44:51,000
+Line 595, we keep talking.
+
+596
+00:44:52,000 --> 00:44:55,000
+Line 596, we keep talking.
+
+597
+00:44:56,000 --> 00:44:59,000
+Line 597, we keep talking.
+
+598
+00:45:00,000 --> 00:45:03,000
+Line 598, we keep talking.
+
+599
+00:45:04,000 --> 00:45:07,000
+Line 599, we keep talking.
+
+600
+00:45:08,000 --> 00:45:11,000
+Line 600, we keep talking.
+
+601
+00:45:12,000 --> 00:45:15,000
+Line 601, we keep talking.
+
+602
+00:45:16,000 --> 00:45:19,000
+Line 602, we keep talking.
+
+603
+00:45:20,000 --> 00:45:23,000
+Line 603, we keep talking.
+
+604
+00:45:24,000 --> 00:45:27,000
+Line 604, we keep talking.
+
+605
+00:45:28,000 --> 00:45:31,000
+Line 605, we keep talking.
+
+606
+00:45:32,000 --> 00:45:35,000
+Line 606, we keep talking.
+
+607
+00:45:36,000 --> 00:45:39,000
+Line 607, we keep talking.
+
+608
+00:45:40,000 --> 00:45:43,000
+Line 608, we keep talking.
+
+609
+00:45:44,000 --> 00:45:47,000
+Line 609, we keep talking.
+
+610
+00:45:48,000 --> 00:45:51,000
+Line 610, we keep talking.
+
+611
+00:45:52,000 --> 00:45:55,000
+Line 611, we keep talking.
+
+612
+00:45:56,000 --> 00:45:59,000
+Line 612, we keep talking.
+
+613
+00:46:00,000 --> 00:46:03,000
+Line 613, we keep talking.
+
+614
+00:46:04,000 --> 00:46:07,000
+Line 614, we keep talking.
+
+615
+00:46:08,000 --> 00:46:11,000
+Line 615, we keep talking.
+
+616
+00:46:12,000 --> 00:46:15,000
+Line 616, we keep talking.
+
+617
+00:46:16,000 --> 00:46:19,000
+Line 617, we keep talking.
+
+618
+00:46:20,000 --> 00:46:23,000
+Line 618, we keep talking.
+
+619
+00:46:24,000 --> 00:46:27,000
+Line 619, we keep talking.
+
+620
+00:46:28,000 --> 00:46:31,000
+Line 620, we keep talking.
+
+621
+00:46:32,000 --> 00:46:35,000
+Line 621, we keep talking.
+
+622
+00:46:36,000 --> 00:46:39,000
+Line 622, we keep talking.
+
+623
+00:46:40,000 --> 00:46:43,000
+Line 623, we keep talking.
+
+624
+00:46:44,000 --> 00:46:47,000
+Line 624, we keep talking.
+
+625
+00:46:48,000 --> 00:46:51,000
+Line 625, we keep talking.
+
+626
+00:46:52,000 --> 00:46:55,000
+Line 626, we keep talking.
+
+627
+00:46:56,000 --> 00:46:59,000
+Line 627, we keep talking.
+
+628
+00:47:00,000 --> 00:47:03,000
+Line 628, we keep talking.
+
+629
+00:47:04,000 --> 00:47:07,000
+Line 629, we keep talking.
+
+630
+00:47:08,000 --> 00:47:11,000
+Line 630, we keep talking.
+
+631
+00:47:12,000 --> 00:47:15,000
+Line 631, we keep talking.
+
+632
+00:47:16,000 --> 00:47:19,000
+Line 632, we keep talking.
+
+633
+00:47:20,000 --> 00:47:23,000
+Line 633, we keep talking.
+
+634
+00:47:24,000 --> 00:47:27,000
+Line 634, we keep talking.
+
+635
+00:47:28,000 --> 00:47:31,000
+Line 635, we keep talking.
+
+636
+00:47:32,000 --> 00:47:35,000
+Line 636, we keep talking.
+
+637
+00:47:36,000 --> 00:47:39,000
+Line 637, we keep talking.
+
+638
+00:47:40,000 --> 00:47:43,000
+Line 638, we keep talking.
+
+639
+00:47:44,000 --> 00:47:47,000
+Line 639, we keep talking.
+
+640
+00:47:48,000 --> 00:47:51,000
+Line 640, we keep talking.
+
+641
+00:47:52,000 --> 00:47:55,000
+Line 641, we keep talking.
+
+642
+00:47:56,000 --> 00:47:59,000
+Line 642, we keep talking.
+
+643
+00:48:00,000 --> 00:48:03,000
+Line 643, we keep talking.
+
+644
+00:48:04,000 --> 00:48:07,000
+Line 644, we keep talking.
+
+645
+00:48:08,000 --> 00:48:11,000
+Line 645, we keep talking.
+
+646
+00:48:12,000 --> 00:48:15,000
+Line 646, we keep talking.
+
+647
+00:48:16,000 --> 00:48:19,000
+Line 647, we keep talking.
+
+648
+00:48:20,000 --> 00:48:23,000
+Line 648, we keep talking.
+
+649
+00:48:24,000 --> 00:48:27,000
+Line 649, we keep talking.
+
+650
+00:48:28,000 --> 00:48:31,000
+Line 650, we keep talking.
+
+651
+00:48:32,000 --> 00:48:35,000
+Line 651, we keep talking.
+
+652
+00:48:36,000 --> 00:48:39,000
+Line 652, we keep talking.
+
+653
+00:48:40,000 --> 00:48:43,000
+Line 653, we keep talking.
+
+654
+00:48:44,000 --> 00:48:47,000
+Line 654, we keep talking.
+
+655
+00:48:48,000 --> 00:48:51,000
+Line 655, we keep talking.
+
+656
+00:48:52,000 --> 00:48:55,000
+Line 656, we keep talking.
+
+657
+00:48:56,000 --> 00:48:59,000
+Line 657, we keep talking.
+
+658
+00:49:00,000 --> 00:49:03,000
+Line 658, we keep talking.
+
+659
+00:49:04,000 --> 00:49:07,000
+Line 659, we keep talking.
+
+660
+00:49:08,000 --> 00:49:11,000
+Line 660, we keep talking.
+
+661
+00:49:12,000 --> 00:49:15,000
+Line 661, we keep talking.
+
+662
+00:49:16,000 --> 00:49:19,000
+Line 662, we keep talking.
+
+663
+00:49:20,000 --> 00:49:23,000
+Line 663, we keep talking.
+
+664
+00:49:24,000 --> 00:49:27,000
+Line 664, we keep talking.
+
+665
+00:49:28,000 --> 00:49:31,000
+Line 665, we keep talking.
+
+666
+00:49:32,000 --> 00:49:35,000
+Line 666, we keep talking.
+
+667
+00:49:36,000 --> 00:49:39,000
+Line 667, we keep talking.
+
+668
+00:49:40,000 --> 00:49:43,000
+Line 668, we keep talking.
+
+669
+00:49:44,000 --> 00:49:47,000
+Line 669, we keep talking.
+
+670
+00:49:48,000 --> 00:49:51,000
+Line 670, we keep talking.
+
+671
+00:49:52,000 --> 00:49:55,000
+Line 671, we keep talking.
+
+672
+00:49:56,000 --> 00:49:59,000
+Line 672, we keep talking.
+
+673
+00:50:00,000 --> 00:50:03,000
+Line 673, we keep talking.
+
+674
+00:50:04,000 --> 00:50:07,000
+Line 674, we keep talking.
+
+675
+00:50:08,000 --> 00:50:11,000
+Line 675, we keep talking.
+
+676
+00:50:12,000 --> 00:50:15,000
+Line 676, we keep talking.
+
+677
+00:50:16,000 --> 00:50:19,000
+Line 677, we keep talking.
+
+678
+00:50:20,000 --> 00:50:23,000
+Line 678, we keep talking.
+
+679
+00:50:24,000 --> 00:50:27,000
+Line 679, we keep talking.
+
+680
+00:50:28,000 --> 00:50:31,000
+Line 680, we keep talking.
+
+681
+00:50:32,000 --> 00:50:35,000
+Line 681, we keep talking.
+
+682
+00:50:36,000 --> 00:50:39,000
+Line 682, we keep talking.
+
+683
+00:50:40,000 --> 00:50:43,000
+Line 683, we keep talking.
+
+684
+00:50:44,000 --> 00:50:47,000
+Line 684, we keep talking.
+
+685
+00:50:48,000 --> 00:50:51,000
+Line 685, we keep talking.
+
+686
+00:50:52,000 --> 00:50:55,000
+Line 686, we keep talking.
+
+687
+00:50:56,000 --> 00:50:59,000
+Line 687, we keep talking.
+
+688
+00:51:00,000 --> 00:51:03,000
+Line 688, we keep talking.
+
+689
+00:51:04,000 --> 00:51:07,000
+Line 689, we keep talking.
+
+690
+00:51:08,000 --> 00:51:11,000
+Line 690, we keep talking.
+
+691
+00:51:12,000 --> 00:51:15,000
+Line 691, we keep talking.
+
+692
+00:51:16,000 --> 00:51:19,000
+Line 692, we keep talking.
+
+693
+00:51:20,000 --> 00:51:23,000
+Line 693, we keep talking.
+
+694
+00:51:24,000 --> 00:51:27,000
+Line 694, we keep talking.
+
+695
+00:51:28,000 --> 00:51:31,000
+Line 695, we keep talking.
+
+696
+00:51:32,000 --> 00:51:35,000
+Line 696, we keep talking.
+
+697
+00:51:36,000 --> 00:51:39,000
+Line 697, we keep talking.
+
+698
+00:51:40,000 --> 00:51:43,000
+Line 698, we keep talking.
+
+699
+00:51:44,000 --> 00:51:47,000
+Line 699, we keep talking.
+
+700
+00:51:48,000 --> 00:51:51,000
+Line 700, we keep talking.
+
+701
+00:51:52,000 --> 00:51:55,000
+Line 701, we keep talking.
+
+702
+00:51:56,000 --> 00:51:59,000
+Line 702, we keep talking.
+
+703
+00:52:00,000 --> 00:52:03,000
+Line 703, we keep talking.
+
+704
+00:52:04,000 --> 00:52:07,000
+Line 704, we keep talking.
+
+705
+00:52:08,000 --> 00:52:11,000
+Line 705, we keep talking.
+
+706
+00:52:12,000 --> 00:52:15,000
+Line 706, we keep talking.
+
+707
+00:52:16,000 --> 00:52:19,000
+Line 707, we keep talking.
+
+708
+00:52:20,000 --> 00:52:23,000
+Line 708, we keep talking.
+
+709
+00:52:24,000 --> 00:52:27,000
+Line 709, we keep talking.
+
+710
+00:52:28,000 --> 00:52:31,000
+Line 710, we keep talking.
+
+711
+00:52:32,000 --> 00:52:35,000
+Line 711, we keep talking.
+
+712
+00:52:36,000 --> 00:52:39,000
+Line 712, we keep talking.
+
+713
+00:52:40,000 --> 00:52:43,000
+Line 713, we keep talking.
+
+714
+00:52:44,000 --> 00:52:47,000
+Line 714, we keep talking.
+
+715
+00:52:48,000 --> 00:52:51,000
+Line 715, we keep talking.
+
+716
+00:52:52,000 --> 00:52:55,000
+Line 716, we keep talking.
+
+717
+00:52:56,000 --> 00:52:59,000
+Line 717, we keep talking.
+
+718
+00:53:00,000 --> 00:53:03,000
+Line 718, we keep talking.
+
+719
+00:53:04,000 --> 00:53:07,000
+Line 719, we keep talking.
+
+720
+00:53:08,000 --> 00:53:11,000
+Line 720, we keep talking.
+
+721
+00:53:12,000 --> 00:53:15,000
+Line 721, we keep talking.
+
+722
+00:53:16,000 --> 00:53:19,000
+Line 722, we keep talking.
+
+723
+00:53:20,000 --> 00:53:23,000
+Line 723, we keep talking.
+
+724
+00:53:24,000 --> 00:53:27,000
+Line 724, we keep talking.
+
+725
+00:53:28,000 --> 00:53:31,000
+Line 725, we keep talking.
+
+726
+00:53:32,000 --> 00:53:35,000
+Line 726, we keep talking.
+
+727
+00:53:36,000 --> 00:53:39,000
+Line 727, we keep talking.
+
+728
+00:53:40,000 --> 00:53:43,000
+Line 728, we keep talking.
+
+729
+00:53:44,000 --> 00:53:47,000
+Line 729, we keep talking.
+
+730
+00:53:48,000 --> 00:53:51,000
+Line 730, we keep talking.
+
+731
+00:53:52,000 --> 00:53:55,000
+Line 731, we keep talking.
+
+732
+00:53:56,000 --> 00:53:59,000
+Line 732, we keep talking.
+
+733
+00:54:00,000 --> 00:54:03,000
+Line 733, we keep talking.
+
+734
+00:54:04,000 --> 00:54:07,000
+Line 734, we keep talking.
+
+735
+00:54:08,000 --> 00:54:11,000
+Line 735, we keep talking.
+
+736
+00:54:12,000 --> 00:54:15,000
+Line 736, we keep talking.
+
+737
+00:54:16,000 --> 00:54:19,000
+Line 737, we keep talking.
+
+738
+00:54:20,000 --> 00:54:23,000
+Line 738, we keep talking.
+
+739
+00:54:24,000 --> 00:54:27,000
+Line 739, we keep talking.
+
+740
+00:54:28,000 --> 00:54:31,000
+Line 740, we keep talking.
+
+741
+00:54:32,000 --> 00:54:35,000
+Line 741, we keep talking.
+
+742
+00:54:36,000 --> 00:54:39,000
+Line 742, we keep talking.
+
+743
+00:54:40,000 --> 00:54:43,000
+Line 743, we keep talking.
+
+744
+00:54:44,000 --> 00:54:47,000
+Line 744, we keep talking.
+
+745
+00:54:48,000 --> 00:54:51,000
+Line 745, we keep talking.
+
+746
+00:54:52,000 --> 00:54:55,000
+Line 746, we keep talking.
+
+747
+00:54:56,000 --> 00:54:59,000
+Line 747, we keep talking.
+
+748
+00:55:00,000 --> 00:55:03,000
+Line 748, we keep talking.
+
+749
+00:55:04,000 --> 00:55:07,000
+Line 749, we keep talking.
+
+750
+00:55:08,000 --> 00:55:11,000
+Line 750, we keep talking.
+
+751
+00:55:12,000 --> 00:55:15,000
+Line 751, we keep talking.
+
+752
+00:55:16,000 --> 00:55:19,000
+Line 752, we keep talking.
+
+753
+00:55:20,000 --> 00:55:23,000
+Line 753, we keep talking.
+
+754
+00:55:24,000 --> 00:55:27,000
+Line 754, we keep talking.
+
+755
+00:55:28,000 --> 00:55:31,000
+Line 755, we keep talking.
+
+756
+00:55:32,000 --> 00:55:35,000
+Line 756, we keep talking.
+
+757
+00:55:36,000 --> 00:55:39,000
+Line 757, we keep talking.
+
+758
+00:55:40,000 --> 00:55:43,000
+Line 758, we keep talking.
+
+759
+00:55:44,000 --> 00:55:47,000
+Line 759, we keep talking.
+
+760
+00:55:48,000 --> 00:55:51,000
+Line 760, we keep talking.
+
+761
+00:55:52,000 --> 00:55:55,000
+Line 761, we keep talking.
+
+762
+00:55:56,000 --> 00:55:59,000
+Line 762, we keep talking.
+
+763
+00:56:00,000 --> 00:56:03,000
+Line 763, we keep talking.
+
+764
+00:56:04,000 --> 00:56:07,000
+Line 764, we keep talking.
+
+765
+00:56:08,000 --> 00:56:11,000
+Line 765, we keep talking.
+
+766
+00:56:12,000 --> 00:56:15,000
+Line 766, we keep talking.
+
+767
+00:56:16,000 --> 00:56:19,000
+Line 767, we keep talking.
+
+768
+00:56:20,000 --> 00:56:23,000
+Line 768, we keep talking.
+
+769
+00:56:24,000 --> 00:56:27,000
+Line 769, we keep talking.
+
+770
+00:56:28,000 --> 00:56:31,000
+Line 770, we keep talking.
+
+771
+00:56:32,000 --> 00:56:35,000
+Line 771, we keep talking.
+
+772
+00:56:36,000 --> 00:56:39,000
+Line 772, we keep talking.
+
+773
+00:56:40,000 --> 00:56:43,000
+Line 773, we keep talking.
+
+774
+00:56:44,000 --> 00:56:47,000
+Line 774, we keep talking.
+
+775
+00:56:48,000 --> 00:56:51,000
+Line 775, we keep talking.
+
+776
+00:56:52,000 --> 00:56:55,000
+Line 776, we keep talking.
+
+777
+00:56:56,000 --> 00:56:59,000
+Line 777, we keep talking.
+
+778
+00:57:00,000 --> 00:57:03,000
+Line 778, we keep talking.
+
+779
+00:57:04,000 --> 00:57:07,000
+Line 779, we keep talking.
+
+780
+00:57:08,000 --> 00:57:11,000
+Line 780, we keep talking.
+
+781
+00:57:12,000 --> 00:57:15,000
+Line 781, we keep talking.
+
+782
+00:57:16,000 --> 00:57:19,000
+Line 782, we keep talking.
+
+783
+00:57:20,000 --> 00:57:23,000
+Line 783, we keep talking.
+
+784
+00:57:24,000 --> 00:57:27,000
+Line 784, we keep talking.
+
+785
+00:57:28,000 --> 00:57:31,000
+Line 785, we keep talking.
+
+786
+00:57:32,000 --> 00:57:35,000
+Line 786, we keep talking.
+
+787
+00:57:36,000 --> 00:57:39,000
+Line 787, we keep talking.
+
+788
+00:57:40,000 --> 00:57:43,000
+Line 788, we keep talking.
+
+789
+00:57:44,000 --> 00:57:47,000
+Line 789, we keep talking.
+
+790
+00:57:48,000 --> 00:57:51,000
+Line 790, we keep talking.
+
+791
+00:57:52,000 --> 00:57:55,000
+Line 791, we keep talking.
+
+792
+00:57:56,000 --> 00:57:59,000
+Line 792, we keep talking.
+
+793
+00:58:00,000 --> 00:58:03,000
+Line 793, we keep talking.
+
+794
+00:58:04,000 --> 00:58:07,000
+Line 794, we keep talking.
+
+795
+00:58:08,000 --> 00:58:11,000
+Line 795, we keep talking.
+
+796
+00:58:12,000 --> 00:58:15,000
+Line 796, we keep talking.
+
+797
+00:58:16,000 --> 00:58:19,000
+Line 797, we keep talking.
+
+798
+00:58:20,000 --> 00:58:23,000
+Line 798, we keep talking.
+
+799
+00:58:24,000 --> 00:58:27,000
+Line 799, we keep talking.
+
+800
+00:58:28,000 --> 00:58:31,000
+Line 800, we keep talking.
+
+801
+00:58:32,000 --> 00:58:35,000
+Line 801, we keep talking.
+
+802
+00:58:36,000 --> 00:58:39,000
+Line 802, we keep talking.
+
+803
+00:58:40,000 --> 00:58:43,000
+Line 803, we keep talking.
+
+804
+00:58:44,000 --> 00:58:47,000
+Line 804, we keep talking.
+
+805
+00:58:48,000 --> 00:58:51,000
+Line 805, we keep talking.
+
+806
+00:58:52,000 --> 00:58:55,000
+Line 806, we keep talking.
+
+807
+00:58:56,000 --> 00:58:59,000
+Line 807, we keep talking.
+
+808
+00:59:00,000 --> 00:59:03,000
+Line 808, we keep talking.
+
+809
+00:59:04,000 --> 00:59:07,000
+Line 809, we keep talking.
+
+810
+00:59:08,000 --> 00:59:11,000
+Line 810, we keep talking.
+
+811
+00:59:12,000 --> 00:59:15,000
+Line 811, we keep talking.
+
+812
+00:59:16,000 --> 00:59:19,000
+Line 812, we keep talking.
+
+813
+00:59:20,000 --> 00:59:23,000
+Line 813, we keep talking.
+
+814
+00:59:24,000 --> 00:59:27,000
+Line 814, we keep talking.
+
+815
+00:59:28,000 --> 00:59:31,000
+Line 815, we keep talking.
+
+816
+00:59:32,000 --> 00:59:35,000
+Line 816, we keep talking.
+
+817
+00:59:36,000 --> 00:59:39,000
+Line 817, we keep talking.
+
+818
+00:59:40,000 --> 00:59:43,000
+Line 818, we keep talking.
+
+819
+00:59:44,000 --> 00:59:47,000
+Line 819, we keep talking.
+
+820
+00:59:48,000 --> 00:59:51,000
+Line 820, we keep talking.
+
+821
+00:59:52,000 --> 00:59:55,000
+Line 821, we keep talking.
+
+822
+00:59:56,000 --> 00:59:59,000
+Line 822, we keep talking.
+
+823
+01:00:00,000 --> 01:00:03,000
+Line 823, we keep talking.
+
+824
+01:00:04,000 --> 01:00:07,000
+Line 824, we keep talking.
+
+825
+01:00:08,000 --> 01:00:11,000
+Line 825, we keep talking.
+
+826
+01:00:12,000 --> 01:00:15,000
+Line 826, we keep talking.
+
+827
+01:00:16,000 --> 01:00:19,000
+Line 827, we keep talking.
+
+828
+01:00:20,000 --> 01:00:23,000
+Line 828, we keep talking.
+
+829
+01:00:24,000 --> 01:00:27,000
+Line 829, we keep talking.
+
+830
+01:00:28,000 --> 01:00:31,000
+Line 830, we keep talking.
+
+831
+01:00:32,000 --> 01:00:35,000
+Line 831, we keep talking.
+
+832
+01:00:36,000 --> 01:00:39,000
+Line 832, we keep talking.
+
+833
+01:00:40,000 --> 01:00:43,000
+Line 833, we keep talking.
+
+834
+01:00:44,000 --> 01:00:47,000
+Line 834, we keep talking.
+
+835
+01:00:48,000 --> 01:00:51,000
+Line 835, we keep talking.
+
+836
+01:00:52,000 --> 01:00:55,000
+Line 836, we keep talking.
+
+837
+01:00:56,000 --> 01:00:59,000
+Line 837, we keep talking.
+
+838
+01:01:00,000 --> 01:01:03,000
+Line 838, we keep talking.
+
+839
+01:01:04,000 --> 01:01:07,000
+Line 839, we keep talking.
+
+840
+01:01:08,000 --> 01:01:11,000
+Line 840, we keep talking.
+
+841
+01:01:12,000 --> 01:01:15,000
+Line 841, we keep talking.
+
+842
+01:01:16,000 --> 01:01:19,000
+Line 842, we keep talking.
+
+843
+01:01:20,000 --> 01:01:23,000
+Line 843, we keep talking.
+
+844
+01:01:24,000 --> 01:01:27,000
+Line 844, we keep talking.
+
+845
+01:01:28,000 --> 01:01:31,000
+Line 845, we keep talking.
+
+846
+01:01:32,000 --> 01:01:35,000
+Line 846, we keep talking.
+
+847
+01:01:36,000 --> 01:01:39,000
+Line 847, we keep talking.
+
+848
+01:01:40,000 --> 01:01:43,000
+Line 848, we keep talking.
+
+849
+01:01:44,000 --> 01:01:47,000
+Line 849, we keep talking.
+
+850
+01:01:48,000 --> 01:01:51,000
+Line 850, we keep talking.
+
+851
+01:01:52,000 --> 01:01:55,000
+Line 851, we keep talking.
+
+852
+01:01:56,000 --> 01:01:59,000
+Line 852, we keep talking.
+
+853
+01:02:00,000 --> 01:02:03,000
+Line 853, we keep talking.
+
+854
+01:02:04,000 --> 01:02:07,000
+Line 854, we keep talking.
+
+855
+01:02:08,000 --> 01:02:11,000
+Line 855, we keep talking.
+
+856
+01:02:12,000 --> 01:02:15,000
+Line 856, we keep talking.
+
+857
+01:02:16,000 --> 01:02:19,000
+Line 857, we keep talking.
+
+858
+01:02:20,000 --> 01:02:23,000
+Line 858, we keep talking.
+
+859
+01:02:24,000 --> 01:02:27,000
+Line 859, we keep talking.
+
+860
+01:02:28,000 --> 01:02:31,000
+Line 860, we keep talking.
+
+861
+01:02:32,000 --> 01:02:35,000
+Line 861, we keep talking.
+
+862
+01:02:36,000 --> 01:02:39,000
+Line 862, we keep talking.
+
+863
+01:02:40,000 --> 01:02:43,000
+Line 863, we keep talking.
+
+864
+01:02:44,000 --> 01:02:47,000
+Line 864, we keep talking.
+
+865
+01:02:48,000 --> 01:02:51,000
+Line 865, we keep talking.
+
+866
+01:02:52,000 --> 01:02:55,000
+Line 866, we keep talking.
+
+867
+01:02:56,000 --> 01:02:59,000
+Line 867, we keep talking.
+
+868
+01:03:00,000 --> 01:03:03,000
+Line 868, we keep talking.
+
+869
+01:03:04,000 --> 01:03:07,000
+Line 869, we keep talking.
+
+870
+01:03:08,000 --> 01:03:11,000
+Line 870, we keep talking.
+
+871
+01:03:12,000 --> 01:03:15,000
+Line 871, we keep talking.
+
+872
+01:03:16,000 --> 01:03:19,000
+Line 872, we keep talking.
+
+873
+01:03:20,000 --> 01:03:23,000
+Line 873, we keep talking.
+
+874
+01:03:24,000 --> 01:03:27,000
+Line 874, we keep talking.
+
+875
+01:03:28,000 --> 01:03:31,000
+Line 875, we keep talking.
+
+876
+01:03:32,000 --> 01:03:35,000
+Line 876, we keep talking.
+
+877
+01:03:36,000 --> 01:03:39,000
+Line 877, we keep talking.
+
+878
+01:03:40,000 --> 01:03:43,000
+Line 878, we keep talking.
+
+879
+01:03:44,000 --> 01:03:47,000
+Line 879, we keep talking.
+
+880
+01:03:48,000 --> 01:03:51,000
+Line 880, we keep talking.
+
+881
+01:03:52,000 --> 01:03:55,000
+Line 881, we keep talking.
+
+882
+01:03:56,000 --> 01:03:59,000
+Line 882, we keep talking.
+
+883
+01:04:00,000 --> 01:04:03,000
+Line 883, we keep talking.
+
+884
+01:04:04,000 --> 01:04:07,000
+Line 884, we keep talking.
+
+885
+01:04:08,000 --> 01:04:11,000
+Line 885, we keep talking.
+
+886
+01:04:12,000 --> 01:04:15,000
+Line 886, we keep talking.
+
+887
+01:04:16,000 --> 01:04:19,000
+Line 887, we keep talking.
+
+888
+01:04:20,000 --> 01:04:23,000
+Line 888, we keep talking.
+
+889
+01:04:24,000 --> 01:04:27,000
+Line 889, we keep talking.
+
+890
+01:04:28,000 --> 01:04:31,000
+Line 890, we keep talking.
+
+891
+01:04:32,000 --> 01:04:35,000
+Line 891, we keep talking.
+
+892
+01:04:36,000 --> 01:04:39,000
+Line 892, we keep talking.
+
+893
+01:04:40,000 --> 01:04:43,000
+Line 893, we keep talking.
+
+894
+01:04:44,000 --> 01:04:47,000
+Line 894, we keep talking.
+
+895
+01:04:48,000 --> 01:04:51,000
+Line 895, we keep talking.
+
+896
+01:04:52,000 --> 01:04:55,000
+Line 896, we keep talking.
+
+897
+01:04:56,000 --> 01:04:59,000
+Line 897, we keep talking.
+
+898
+01:05:30,000 --> 01:05:33,000
+Line 898, we keep talking.
+
+899
+01:05:34,000 --> 01:05:37,000
+Line 899, we keep talking.
+
+900
+01:05:38,000 --> 01:05:41,000
+Line 900, we keep talking.
+
+901
+01:05:42,000 --> 01:05:45,000
+Line 901, we keep talking.
+
+902
+01:05:46,000 --> 01:05:49,000
+Line 902, we keep talking.
+
+903
+01:05:50,000 --> 01:05:53,000
+Line 903, we keep talking.
+
+904
+01:05:54,000 --> 01:05:57,000
+Line 904, we keep talking.
+
+905
+01:05:58,000 --> 01:06:01,000
+Line 905, we keep talking.
+
+906
+01:06:02,000 --> 01:06:05,000
+Line 906, we keep talking.
+
+907
+01:06:06,000 --> 01:06:09,000
+Line 907, we keep talking.
+
+908
+01:06:10,000 --> 01:06:13,000
+Line 908, we keep talking.
+
+909
+01:06:14,000 --> 01:06:17,000
+Line 909, we keep talking.
+
+910
+01:06:18,000 --> 01:06:21,000
+Line 910, we keep talking.
+
+911
+01:06:22,000 --> 01:06:25,000
+Line 911, we keep talking.
+
+912
+01:06:26,000 --> 01:06:29,000
+Line 912, we keep talking.
+
+913
+01:06:30,000 --> 01:06:33,000
+Line 913, we keep talking.
+
+914
+01:06:34,000 --> 01:06:37,000
+Line 914, we keep talking.
+
+915
+01:06:38,000 --> 01:06:41,000
+Line 915, we keep talking.
+
+916
+01:06:42,000 --> 01:06:45,000
+Line 916, we keep talking.
+
+917
+01:06:46,000 --> 01:06:49,000
+Line 917, we keep talking.
+
+918
+01:06:50,000 --> 01:06:53,000
+Line 918, we keep talking.
+
+919
+01:06:54,000 --> 01:06:57,000
+Line 919, we keep talking.
+
+920
+01:06:58,000 --> 01:07:01,000
+Line 920, we keep talking.
+
+921
+01:07:02,000 --> 01:07:05,000
+Line 921, we keep talking.
+
+922
+01:07:06,000 --> 01:07:09,000
+Line 922, we keep talking.
+
+923
+01:07:10,000 --> 01:07:13,000
+Line 923, we keep talking.
+
+924
+01:07:14,000 --> 01:07:17,000
+Line 924, we keep talking.
+
+925
+01:07:18,000 --> 01:07:21,000
+Line 925, we keep talking.
+
+926
+01:07:22,000 --> 01:07:25,000
+Line 926, we keep talking.
+
+927
+01:07:26,000 --> 01:07:29,000
+Line 927, we keep talking.
+
+928
+01:07:30,000 --> 01:07:33,000
+Line 928, we keep talking.
+
+929
+01:07:34,000 --> 01:07:37,000
+Line 929, we keep talking.
+
+930
+01:07:38,000 --> 01:07:41,000
+Line 930, we keep talking.
+
+931
+01:07:42,000 --> 01:07:45,000
+Line 931, we keep talking.
+
+932
+01:07:46,000 --> 01:07:49,000
+Line 932, we keep talking.
+
+933
+01:07:50,000 --> 01:07:53,000
+Line 933, we keep talking.
+
+934
+01:07:54,000 --> 01:07:57,000
+Line 934, we keep talking.
+
+935
+01:07:58,000 --> 01:08:01,000
+Line 935, we keep talking.
+
+936
+01:08:02,000 --> 01:08:05,000
+Line 936, we keep talking.
+
+937
+01:08:06,000 --> 01:08:09,000
+Line 937, we keep talking.
+
+938
+01:08:10,000 --> 01:08:13,000
+Line 938, we keep talking.
+
+939
+01:08:14,000 --> 01:08:17,000
+Line 939, we keep talking.
+
+940
+01:08:18,000 --> 01:08:21,000
+Line 940, we keep talking.
+
+941
+01:08:22,000 --> 01:08:25,000
+Line 941, we keep talking.
+
+942
+01:08:26,000 --> 01:08:29,000
+Line 942, we keep talking.
+
+943
+01:08:30,000 --> 01:08:33,000
+Line 943, we keep talking.
+
+944
+01:08:34,000 --> 01:08:37,000
+Line 944, we keep talking.
+
+945
+01:08:38,000 --> 01:08:41,000
+Line 945, we keep talking.
+
+946
+01:08:42,000 --> 01:08:45,000
+Line 946, we keep talking.
+
+947
+01:08:46,000 --> 01:08:49,000
+Line 947, we keep talking.
+
+948
+01:08:50,000 --> 01:08:53,000
+Line 948, we keep talking.
+
+949
+01:08:54,000 --> 01:08:57,000
+Line 949, we keep talking.
+
+950
+01:08:58,000 --> 01:09:01,000
+Line 950, we keep talking.
+
+951
+01:09:02,000 --> 01:09:05,000
+Line 951, we keep talking.
+
+952
+01:09:06,000 --> 01:09:09,000
+Line 952, we keep talking.
+
+953
+01:09:10,000 --> 01:09:13,000
+Line 953, we keep talking.
+
+954
+01:09:14,000 --> 01:09:17,000
+Line 954, we keep talking.
+
+955
+01:09:18,000 --> 01:09:21,000
+Line 955, we keep talking.
+
+956
+01:09:22,000 --> 01:09:25,000
+Line 956, we keep talking.
+
+957
+01:09:26,000 --> 01:09:29,000
+Line 957, we keep talking.
+
+958
+01:09:30,000 --> 01:09:33,000
+Line 958, we keep talking.
+
+959
+01:09:34,000 --> 01:09:37,000
+Line 959, we keep talking.
+
+960
+01:09:38,000 --> 01:09:41,000
+Line 960, we keep talking.
+
+961
+01:09:42,000 --> 01:09:45,000
+Line 961, we keep talking.
+
+962
+01:09:46,000 --> 01:09:49,000
+Line 962, we keep talking.
+
+963
+01:09:50,000 --> 01:09:53,000
+Line 963, we keep talking.
+
+964
+01:09:54,000 --> 01:09:57,000
+Line 964, we keep talking.
+
+965
+01:09:58,000 --> 01:10:01,000
+Line 965, we keep talking.
+
+966
+01:10:02,000 --> 01:10:05,000
+Line 966, we keep talking.
+
+967
+01:10:06,000 --> 01:10:09,000
+Line 967, we keep talking.
+
+968
+01:10:10,000 --> 01:10:13,000
+Line 968, we keep talking.
+
+969
+01:10:14,000 --> 01:10:17,000
+Line 969, we keep talking.
+
+970
+01:10:18,000 --> 01:10:21,000
+Line 970, we keep talking.
+
+971
+01:10:22,000 --> 01:10:25,000
+Line 971, we keep talking.
+
+972
+01:10:26,000 --> 01:10:29,000
+Line 972, we keep talking.
+
+973
+01:10:30,000 --> 01:10:33,000
+Line 973, we keep talking.
+
+974
+01:10:34,000 --> 01:10:37,000
+Line 974, we keep talking.
+
+975
+01:10:38,000 --> 01:10:41,000
+Line 975, we keep talking.
+
+976
+01:10:42,000 --> 01:10:45,000
+Line 976, we keep talking.
+
+977
+01:10:46,000 --> 01:10:49,000
+Line 977, we keep talking.
+
+978
+01:10:50,000 --> 01:10:53,000
+Line 978, we keep talking.
+
+979
+01:10:54,000 --> 01:10:57,000
+Line 979, we keep talking.
+
+980
+01:10:58,000 --> 01:11:01,000
+Line 980, we keep talking.
+
+981
+01:11:02,000 --> 01:11:05,000
+Line 981, we keep talking.
+
+982
+01:11:06,000 --> 01:11:09,000
+Line 982, we keep talking.
+
+983
+01:11:10,000 --> 01:11:13,000
+Line 983, we keep talking.
+
+984
+01:11:14,000 --> 01:11:17,000
+Line 984, we keep talking.
+
+985
+01:11:18,000 --> 01:11:21,000
+Line 985, we keep talking.
+
+986
+01:11:22,000 --> 01:11:25,000
+Line 986, we keep talking.
+
+987
+01:11:26,000 --> 01:11:29,000
+Line 987, we keep talking.
+
+988
+01:11:30,000 --> 01:11:33,000
+Line 988, we keep talking.
+
+989
+01:11:34,000 --> 01:11:37,000
+Line 989, we keep talking.
+
+990
+01:11:38,000 --> 01:11:41,000
+Line 990, we keep talking.
+
+991
+01:11:42,000 --> 01:11:45,000
+Line 991, we keep talking.
+
+992
+01:11:46,000 --> 01:11:49,000
+Line 992, we keep talking.
+
+993
+01:11:50,000 --> 01:11:53,000
+Line 993, we keep talking.
+
+994
+01:11:54,000 --> 01:11:57,000
+Line 994, we keep talking.
+
+995
+01:11:58,000 --> 01:12:01,000
+Line 995, we keep talking.
+
+996
+01:12:02,000 --> 01:12:05,000
+Line 996, we keep talking.
+
+997
+01:12:06,000 --> 01:12:09,000
+Line 997, we keep talking.
+
+998
+01:12:10,000 --> 01:12:13,000
+Line 998, we keep talking.
+
+999
+01:12:14,000 --> 01:12:17,000
+Line 999, we keep talking.
+
+1000
+01:12:18,000 --> 01:12:21,000
+Line 1000, we keep talking.
+
+1001
+01:12:22,000 --> 01:12:25,000
+Line 1001, we keep talking.
+
+1002
+01:12:26,000 --> 01:12:29,000
+Line 1002, we keep talking.
+
+1003
+01:12:30,000 --> 01:12:33,000
+Line 1003, we keep talking.
+
+1004
+01:12:34,000 --> 01:12:37,000
+Line 1004, we keep talking.
+
+1005
+01:12:38,000 --> 01:12:41,000
+Line 1005, we keep talking.
+
+1006
+01:12:42,000 --> 01:12:45,000
+Line 1006, we keep talking.
+
+1007
+01:12:46,000 --> 01:12:49,000
+Line 1007, we keep talking.
+
+1008
+01:12:50,000 --> 01:12:53,000
+Line 1008, we keep talking.
+
+1009
+01:12:54,000 --> 01:12:57,000
+Line 1009, we keep talking.
+
+1010
+01:12:58,000 --> 01:13:01,000
+Line 1010, we keep talking.
+
+1011
+01:13:02,000 --> 01:13:05,000
+Line 1011, we keep talking.
+
+1012
+01:13:06,000 --> 01:13:09,000
+Line 1012, we keep talking.
+
+1013
+01:13:10,000 --> 01:13:13,000
+Line 1013, we keep talking.
+
+1014
+01:13:14,000 --> 01:13:17,000
+Line 1014, we keep talking.
+
+1015
+01:13:18,000 --> 01:13:21,000
+Line 1015, we keep talking.
+
+1016
+01:13:22,000 --> 01:13:25,000
+Line 1016, we keep talking.
+
+1017
+01:13:26,000 --> 01:13:29,000
+Line 1017, we keep talking.
+
+1018
+01:13:30,000 --> 01:13:33,000
+Line 1018, we keep talking.
+
+1019
+01:13:34,000 --> 01:13:37,000
+Line 1019, we keep talking.
+
+1020
+01:13:38,000 --> 01:13:41,000
+Line 1020, we keep talking.
+
+1021
+01:13:42,000 --> 01:13:45,000
+Line 1021, we keep talking.
+
+1022
+01:13:46,000 --> 01:13:49,000
+Line 1022, we keep talking.
+
+1023
+01:13:50,000 --> 01:13:53,000
+Line 1023, we keep talking.
+
+1024
+01:13:54,000 --> 01:13:57,000
+Line 1024, we keep talking.
+
+1025
+01:13:58,000 --> 01:14:01,000
+Line 1025, we keep talking.
+
+1026
+01:14:02,000 --> 01:14:05,000
+Line 1026, we keep talking.
+
+1027
+01:14:06,000 --> 01:14:09,000
+Line 1027, we keep talking.
+
+1028
+01:14:10,000 --> 01:14:13,000
+Line 1028, we keep talking.
+
+1029
+01:14:14,000 --> 01:14:17,000
+Line 1029, we keep talking.
+
+1030
+01:14:18,000 --> 01:14:21,000
+Line 1030, we keep talking.
+
+1031
+01:14:22,000 --> 01:14:25,000
+Line 1031, we keep talking.
+
+1032
+01:14:26,000 --> 01:14:29,000
+Line 1032, we keep talking.
+
+1033
+01:14:30,000 --> 01:14:33,000
+Line 1033, we keep talking.
+
+1034
+01:14:34,000 --> 01:14:37,000
+Line 1034, we keep talking.
+
+1035
+01:14:38,000 --> 01:14:41,000
+Line 1035, we keep talking.
+
+1036
+01:14:42,000 --> 01:14:45,000
+Line 1036, we keep talking.
+
+1037
+01:14:46,000 --> 01:14:49,000
+Line 1037, we keep talking.
+
+1038
+01:14:50,000 --> 01:14:53,000
+Line 1038, we keep talking.
+
+1039
+01:14:54,000 --> 01:14:57,000
+Line 1039, we keep talking.
+
+1040
+01:14:58,000 --> 01:15:01,000
+Line 1040, we keep talking.
+
+1041
+01:15:02,000 --> 01:15:05,000
+Line 1041, we keep talking.
+
+1042
+01:15:06,000 --> 01:15:09,000
+Line 1042, we keep talking.
+
+1043
+01:15:10,000 --> 01:15:13,000
+Line 1043, we keep talking.
+
+1044
+01:15:14,000 --> 01:15:17,000
+Line 1044, we keep talking.
+
+1045
+01:15:18,000 --> 01:15:21,000
+Line 1045, we keep talking.
+
+1046
+01:15:22,000 --> 01:15:25,000
+Line 1046, we keep talking.
+
+1047
+01:15:26,000 --> 01:15:29,000
+Line 1047, we keep talking.
+
+1048
+01:15:30,000 --> 01:15:33,000
+Line 1048, we keep talking.
+
+1049
+01:15:34,000 --> 01:15:37,000
+Line 1049, we keep talking.
+
+1050
+01:15:38,000 --> 01:15:41,000
+Line 1050, we keep talking.
+
+1051
+01:15:42,000 --> 01:15:45,000
+Line 1051, we keep talking.
+
+1052
+01:15:46,000 --> 01:15:49,000
+Line 1052, we keep talking.
+
+1053
+01:15:50,000 --> 01:15:53,000
+Line 1053, we keep talking.
+
+1054
+01:15:54,000 --> 01:15:57,000
+Line 1054, we keep talking.
+
+1055
+01:15:58,000 --> 01:16:01,000
+Line 1055, we keep talking.
+
+1056
+01:16:02,000 --> 01:16:05,000
+Line 1056, we keep talking.
+
+1057
+01:16:06,000 --> 01:16:09,000
+Line 1057, we keep talking.
+
+1058
+01:16:10,000 --> 01:16:13,000
+Line 1058, we keep talking.
+
+1059
+01:16:14,000 --> 01:16:17,000
+Line 1059, we keep talking.
+
+1060
+01:16:18,000 --> 01:16:21,000
+Line 1060, we keep talking.
+
+1061
+01:16:22,000 --> 01:16:25,000
+Line 1061, we keep talking.
+
+1062
+01:16:26,000 --> 01:16:29,000
+Line 1062, we keep talking.
+
+1063
+01:16:30,000 --> 01:16:33,000
+Line 1063, we keep talking.
+
+1064
+01:16:34,000 --> 01:16:37,000
+Line 1064, we keep talking.
+
+1065
+01:16:38,000 --> 01:16:41,000
+Line 1065, we keep talking.
+
+1066
+01:16:42,000 --> 01:16:45,000
+Line 1066, we keep talking.
+
+1067
+01:16:46,000 --> 01:16:49,000
+Line 1067, we keep talking.
+
+1068
+01:16:50,000 --> 01:16:53,000
+Line 1068, we keep talking.
+
+1069
+01:16:54,000 --> 01:16:57,000
+Line 1069, we keep talking.
+
+1070
+01:16:58,000 --> 01:17:01,000
+Line 1070, we keep talking.
+
+1071
+01:17:02,000 --> 01:17:05,000
+Line 1071, we keep talking.
+
+1072
+01:17:06,000 --> 01:17:09,000
+Line 1072, we keep talking.
+
+1073
+01:17:10,000 --> 01:17:13,000
+Line 1073, we keep talking.
+
+1074
+01:17:14,000 --> 01:17:17,000
+Line 1074, we keep talking.
+
+1075
+01:17:18,000 --> 01:17:21,000
+Line 1075, we keep talking.
+
+1076
+01:17:22,000 --> 01:17:25,000
+Line 1076, we keep talking.
+
+1077
+01:17:26,000 --> 01:17:29,000
+Line 1077, we keep talking.
+
+1078
+01:17:30,000 --> 01:17:33,000
+Line 1078, we keep talking.
+
+1079
+01:17:34,000 --> 01:17:37,000
+Line 1079, we keep talking.
+
+1080
+01:17:38,000 --> 01:17:41,000
+Line 1080, we keep talking.
+
+1081
+01:17:42,000 --> 01:17:45,000
+Line 1081, we keep talking.
+
+1082
+01:17:46,000 --> 01:17:49,000
+Line 1082, we keep talking.
+
+1083
+01:17:50,000 --> 01:17:53,000
+Line 1083, we keep talking.
+
+1084
+01:17:54,000 --> 01:17:57,000
+Line 1084, we keep talking.
+
+1085
+01:17:58,000 --> 01:18:01,000
+Line 1085, we keep talking.
+
+1086
+01:18:02,000 --> 01:18:05,000
+Line 1086, we keep talking.
+
+1087
+01:18:06,000 --> 01:18:09,000
+Line 1087, we keep talking.
+
+1088
+01:18:10,000 --> 01:18:13,000
+Line 1088, we keep talking.
+
+1089
+01:18:14,000 --> 01:18:17,000
+Line 1089, we keep talking.
+
+1090
+01:18:18,000 --> 01:18:21,000
+Line 1090, we keep talking.
+
+1091
+01:18:22,000 --> 01:18:25,000
+Line 1091, we keep talking.
+
+1092
+01:18:26,000 --> 01:18:29,000
+Line 1092, we keep talking.
+
+1093
+01:18:30,000 --> 01:18:33,000
+Line 1093, we keep talking.
+
+1094
+01:18:34,000 --> 01:18:37,000
+Line 1094, we keep talking.
+
+1095
+01:18:38,000 --> 01:18:41,000
+Line 1095, we keep talking.
+
+1096
+01:18:42,000 --> 01:18:45,000
+Line 1096, we keep talking.
+
+1097
+01:18:46,000 --> 01:18:49,000
+Line 1097, we keep talking.
+
+1098
+01:18:50,000 --> 01:18:53,000
+Line 1098, we keep talking.
+
+1099
+01:18:54,000 --> 01:18:57,000
+Line 1099, we keep talking.
+
+1100
+01:18:58,000 --> 01:19:01,000
+Line 1100, we keep talking.
+
+1101
+01:19:02,000 --> 01:19:05,000
+Line 1101, we keep talking.
+
+1102
+01:19:06,000 --> 01:19:09,000
+Line 1102, we keep talking.
+
+1103
+01:19:10,000 --> 01:19:13,000
+Line 1103, we keep talking.
+
+1104
+01:19:14,000 --> 01:19:17,000
+Line 1104, we keep talking.
+
+1105
+01:19:18,000 --> 01:19:21,000
+Line 1105, we keep talking.
+
+1106
+01:19:22,000 --> 01:19:25,000
+Line 1106, we keep talking.
+
+1107
+01:19:26,000 --> 01:19:29,000
+Line 1107, we keep talking.
+
+1108
+01:19:30,000 --> 01:19:33,000
+Line 1108, we keep talking.
+
+1109
+01:19:34,000 --> 01:19:37,000
+Line 1109, we keep talking.
+
+1110
+01:19:38,000 --> 01:19:41,000
+Line 1110, we keep talking.
+
+1111
+01:19:42,000 --> 01:19:45,000
+Line 1111, we keep talking.
+
+1112
+01:19:46,000 --> 01:19:49,000
+Line 1112, we keep talking.
+
+1113
+01:19:50,000 --> 01:19:53,000
+Line 1113, we keep talking.
+
+1114
+01:19:54,000 --> 01:19:57,000
+Line 1114, we keep talking.
+
+1115
+01:19:58,000 --> 01:20:01,000
+Line 1115, we keep talking.
+
+1116
+01:20:02,000 --> 01:20:05,000
+Line 1116, we keep talking.
+
+1117
+01:20:06,000 --> 01:20:09,000
+Line 1117, we keep talking.
+
+1118
+01:20:10,000 --> 01:20:13,000
+Line 1118, we keep talking.
+
+1119
+01:20:14,000 --> 01:20:17,000
+Line 1119, we keep talking.
+
+1120
+01:20:18,000 --> 01:20:21,000
+Line 1120, we keep talking.
+
+1121
+01:20:22,000 --> 01:20:25,000
+Line 1121, we keep talking.
+
+1122
+01:20:26,000 --> 01:20:29,000
+Line 1122, we keep talking.
+
+1123
+01:20:30,000 --> 01:20:33,000
+Line 1123, we keep talking.
+
+1124
+01:20:34,000 --> 01:20:37,000
+Line 1124, we keep talking.
+
+1125
+01:20:38,000 --> 01:20:41,000
+Line 1125, we keep talking.
+
+1126
+01:20:42,000 --> 01:20:45,000
+Line 1126, we keep talking.
+
+1127
+01:20:46,000 --> 01:20:49,000
+Line 1127, we keep talking.
+
+1128
+01:20:50,000 --> 01:20:53,000
+Line 1128, we keep talking.
+
+1129
+01:20:54,000 --> 01:20:57,000
+Line 1129, we keep talking.
+
+1130
+01:20:58,000 --> 01:21:01,000
+Line 1130, we keep talking.
+
+1131
+01:21:02,000 --> 01:21:05,000
+Line 1131, we keep talking.
+
+1132
+01:21:06,000 --> 01:21:09,000
+Line 1132, we keep talking.
+
+1133
+01:21:10,000 --> 01:21:13,000
+Line 1133, we keep talking.
+
+1134
+01:21:14,000 --> 01:21:17,000
+Line 1134, we keep talking.
+
+1135
+01:21:18,000 --> 01:21:21,000
+Line 1135, we keep talking.
+
+1136
+01:21:22,000 --> 01:21:25,000
+Line 1136, we keep talking.
+
+1137
+01:21:26,000 --> 01:21:29,000
+Line 1137, we keep talking.
+
+1138
+01:21:30,000 --> 01:21:33,000
+Line 1138, we keep talking.
+
+1139
+01:21:34,000 --> 01:21:37,000
+Line 1139, we keep talking.
+
+1140
+01:21:38,000 --> 01:21:41,000
+Line 1140, we keep talking.
+
+1141
+01:21:42,000 --> 01:21:45,000
+Line 1141, we keep talking.
+
+1142
+01:21:46,000 --> 01:21:49,000
+Line 1142, we keep talking.
+
+1143
+01:21:50,000 --> 01:21:53,000
+Line 1143, we keep talking.
+
+1144
+01:21:54,000 --> 01:21:57,000
+Line 1144, we keep talking.
+
+1145
+01:21:58,000 --> 01:22:01,000
+Line 1145, we keep talking.
+
+1146
+01:22:02,000 --> 01:22:05,000
+Line 1146, we keep talking.
+
+1147
+01:22:06,000 --> 01:22:09,000
+Line 1147, we keep talking.
+
+1148
+01:22:10,000 --> 01:22:13,000
+Line 1148, we keep talking.
+
+1149
+01:22:14,000 --> 01:22:17,000
+Line 1149, we keep talking.
+
+1150
+01:22:18,000 --> 01:22:21,000
+Line 1150, we keep talking.
+
+1151
+01:22:22,000 --> 01:22:25,000
+Line 1151, we keep talking.
+
+1152
+01:22:26,000 --> 01:22:29,000
+Line 1152, we keep talking.
+
+1153
+01:22:30,000 --> 01:22:33,000
+Line 1153, we keep talking.
+
+1154
+01:22:34,000 --> 01:22:37,000
+Line 1154, we keep talking.
+
+1155
+01:22:38,000 --> 01:22:41,000
+Line 1155, we keep talking.
+
+1156
+01:22:42,000 --> 01:22:45,000
+Line 1156, we keep talking.
+
+1157
+01:22:46,000 --> 01:22:49,000
+Line 1157, we keep talking.
+
+1158
+01:22:50,000 --> 01:22:53,000
+Line 1158, we keep talking.
+
+1159
+01:22:54,000 --> 01:22:57,000
+Line 1159, we keep talking.
+
+1160
+01:22:58,000 --> 01:23:01,000
+Line 1160, we keep talking.
+
+1161
+01:23:02,000 --> 01:23:05,000
+Line 1161, we keep talking.
+
+1162
+01:23:06,000 --> 01:23:09,000
+Line 1162, we keep talking.
+
+1163
+01:23:10,000 --> 01:23:13,000
+Line 1163, we keep talking.
+
+1164
+01:23:14,000 --> 01:23:17,000
+Line 1164, we keep talking.

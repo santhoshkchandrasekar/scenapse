@@ -3,7 +3,7 @@
 // CSS cannot see that setting, which is how these slipped through: this test is the larger-text setup for good.
 // Checks, signed in on three Android sizes at 125% text: the Room's question is whole on one line and stops before
 // the lamp; every link of the avatar sheet is inside the sheet; no name in the Ready to WIRE panel breaks word by
-// word and each state stays in its row; the Cassette page's cassette starts under the Back line; in Before you watch
+// word and each state stays in its row, its title is whole while open and a long email address stays inside it; the Cassette page's cassette starts under the Back line; in Before you watch
 // no film name is shortened and the Runs lines are level; no page is wider than the screen; in the ticket's window the
 // film name keeps its tails, the month is on one line and every date sits in the middle of its cell under its weekday;
 // full screen, the cassette's canvas is larger than its box so a turning cassette is not cut by a rectangle, and the
@@ -63,7 +63,18 @@ for(const [w,h] of [[384,832],[360,780],[412,915]]){const tag=w+'x'+h+' at 125%:
  r=await p.evaluate(()=>{const o=[];document.querySelectorAll('.ap-wl li').forEach(li=>{const b=li.querySelector('.ap-nm b'),e=li.querySelector('em');if(!b)return;const lh=parseFloat(getComputedStyle(b).lineHeight)||20,q=li.getBoundingClientRect();
    if(b.getBoundingClientRect().height>lh*2.5)o.push(b.textContent+' breaks over '+Math.round(b.getBoundingClientRect().height/lh)+' lines');
    if(e&&e.getBoundingClientRect().width>0){const x=e.getBoundingClientRect();if(x.left<q.left-1||x.right>q.right+1)o.push(b.textContent+': its state leaves the row')}});return o});
- ok(!r.length,tag+'Ready to WIRE panel: names and states whole'+(r.length?' ('+r.join('; ')+')':''));await c.close();
+ ok(!r.length,tag+'Ready to WIRE panel: names and states whole'+(r.length?' ('+r.join('; ')+')':''));
+ // the panel's title is whole while it is open, and the line under Send it to my laptop keeps a long address inside the panel
+ await p.route('**/api/me/send-extension',q=>q.fulfill({json:{sent:true,to:'a.viewer.with.a.long.name@example-mail.com'}}));
+ await p.locator('.ap-wsend').first().click();await p.waitForTimeout(600);
+ r=await p.evaluate(()=>{const tx=e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect()},t=document.querySelector('.ap-wt'),y=document.querySelector('.ap-wsay'),w=document.querySelector('.ap-wire').getBoundingClientRect();
+  return {title:t.textContent,over:tx(t).width-t.getBoundingClientRect().width,size:parseFloat(getComputedStyle(t).fontSize),say:y.textContent.replace(/\u200B/g,''),rows:[...y.children].map(l=>{const q=tx(l);return [Math.round(q.top),Math.round(q.bottom)]}),right:Math.round(tx(y).right),edge:Math.round(w.right)}});
+ ok(r.over<=.25&&r.size>=13,tag+'Ready to WIRE panel: "'+r.title+'" is whole while open, at '+r.size+' ('+r.over.toFixed(1)+' px over)');
+ ok(/a\.viewer\.with\.a\.long\.name@example-mail\.com/.test(r.say)&&r.right<=r.edge-8,tag+'Ready to WIRE panel: the address is whole and inside the panel (ends '+r.right+' of '+r.edge+')');
+ ok(r.rows.length===2&&r.rows[1][0]>=r.rows[0][1]-2,tag+'Ready to WIRE panel: "Open it on your laptop." starts its own line under the address ('+JSON.stringify(r.rows)+')');
+ await p.locator('.ap-wh').click();await p.waitForTimeout(500);
+ r=await p.evaluate(()=>{const t=document.querySelector('.ap-wt'),g=document.createRange();g.selectNodeContents(t);return g.getBoundingClientRect().width-t.getBoundingClientRect().width});
+ ok(r<=.25,tag+'Ready to WIRE bar: its words are whole once closed again ('+r.toFixed(1)+' px over)');await c.close();
  // the Cassette page
  [c,p]=await open(w,h,'/cassette.html',true);
  r=await p.evaluate(()=>{const a=document.querySelector('#back span').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return [Math.round(a.bottom),Math.round(s.top)]});

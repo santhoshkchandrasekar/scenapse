@@ -29,7 +29,8 @@ const inside=(a,s)=>a.l>=s.l-1.5&&a.t>=s.t-1.5&&a.r<=s.r+1.5&&a.b<=s.b+1.5;
  ok(a.z===1&&a.ui&&a.ui.t>=S.b&&a.ui.r<=S.r+1,'laptop: the zoom keys sit under the stage, clear of the cassette');
  await p.mouse.dblclick(bx,by);await p.waitForTimeout(900);a=await info(p);
  ok(Math.abs(a.z-2)<.01,'laptop: a double click on the cassette goes to 2x ('+a.z+')');
- ok(a.drawn===a.z&&a.cw>=cw0*1.9,'laptop: the cassette is drawn again at the new size, not stretched (canvas '+cw0+' to '+a.cw+' px)');
+ /* at rest the canvas already reaches past the stage (cassette-turn.test.js), so the size is held against the stage's width */
+ ok(a.drawn===a.z&&a.cw>=a.sw*1.9,'laptop: the cassette is drawn again at the new size, not stretched (stage '+a.sw+', canvas '+a.cw+' px)');
  ok(inside(a.vis,a.stage),'laptop: zoomed, nothing of the cassette shows outside the stage');
  ok(a.pct==='200%','laptop: the keys say 200% ('+a.pct+')');
  await p.mouse.move(bx+200,by+200);await p.keyboard.down('Control');for(let i=0;i<12;i++)await p.mouse.wheel(0,-20);await p.keyboard.up('Control');await p.waitForTimeout(600);a=await info(p);

@@ -73,12 +73,54 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - Rejected: a ping alone opening the Watch again (a paused film in a tab left open overnight would never end); keeping every quiet Watch open longer (the Introspect would wait on a film nobody is watching); a second Watch for the rest of the film (two half cassettes for one viewing).
 - `OPEN` Tried in a real Chromium stopped mid-film (`tools/qa/ext-sleep.test.js`), not yet with a real lid on a real laptop.
 
+### BE-22 · The hold on the phone ends the Watch everywhere `TAKEN` · 2026-12-30 · Santhosh
+He asked whether a WIREd film can be stopped from the apps. "Press and hold to end the Watch" stopped only the phone's own recording: the Watch stayed open on the server and the laptop stayed WIREd. His word: "yes do it".
+- `POST /api/watches/{id}/end` (`app.py`, scope `watch.end` for phone, watch and extension sign-ins). It writes the same `end` the laptop's Stop writes, device `phone`, at the film second the clock vouches for (a paused film: where it sits). No new table or timer.
+- Only the caller's own Watch. A Splice friend's hold ends theirs and leaves the host's film and the other friends running; the host's hold ends it for everyone, as Stop on the host's laptop does.
+- Asked twice, it answers `already` (a retry on bad signal is never an error). The recording's last chunks still land: they carry the Watch's number.
+- Whether the cassette is finished or unfinished is read from where that end sits in the film, by the same rule as a laptop Stop. No special case for the phone.
+- The ping's `held_watch` gains `ended_by` (`viewer` or `server`) so the laptop knows the end stands ([EXT-21](EXT.md)).
+- The Android screen sends it from its page (`android/web-app/app-record.html`), so installed apps get it with the screens, no new app. An end that could not be sent is kept and sent again. The iPhone's hold is native (`Recorder.endWatch`) and arrives with its next build.
+- Not done: End on the Apple Watch and Wear OS apps still stops only the wrist's recording.
+- Rejected: letting the phone send film clock events (`watch.events`): a leaked phone sign-in could then rewrite a film's clock. Guessing the end from the phone going quiet: a phone that ran out of battery would end the film.
+
 ### BE-20 · A cassette's facts can be corrected, the recording never `TAKEN` · 2026-12-24 · Santhosh
 Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, streaming or theatre, the place, and who was there. `backend/details_api.py`: `PUT` and `DELETE /api/watches/{id}/details`, table `watch_details`, website sign-in only, the viewer's own ended Watch.
 - The Watch keeps its own start time, mode and service: the Reel is lined up against that clock and a Splice against that Watch. What the viewer says is kept beside it and shown in its place on the ticket and in the Rack (`details` on `GET /api/watches`); "As recorded" removes it.
 - Who was there is the viewer's own note, read by nobody else and never drawn on a shared picture. A Watch on a Splice takes no names: its seats say who was there.
 - The row goes with the Watch and with the account (both clear every table that names the Watch or the viewer).
 - His yes, 24 Dec: the Privacy page names these details in "What we collect" (Cassette details), so the policy version is 2026-12-24 and everyone is asked to agree again.
+
+### BE-25 · A SpliceCast question waits for its answerer `OPEN` · 2026-12-30 · Santhosh
+For the couch ([APP-55](APP.md)). Additive: the first SpliceCast's whole turn (question and answer in one call) still works for older apps.
+- `POST /api/splices/{id}/turns` with no `answer_text` asks a question that waits; only the viewer whose turn it is may (409 otherwise). With `chat: true` it is a ChitChat line. `POST /api/splices/{id}/turns/{turn_id}/answer` is for the answerer alone, once.
+- `GET /api/splices/{id}/cast` is the couch in one read: members with who is here and answers given, whose turn, my unasked questions, questions waiting on me, questions I am waiting on, and every line said. Reading it marks the viewer as here (`sc_seen`); here means read within 20 seconds.
+- The turn is worked out, not stored: the seat after the last asker among those here, moving on each minute nobody asks.
+- Only answered words count as spoken: a waiting question never reaches the agents or the cassette. ChitChat lines count as their speaker's words.
+- Carry over needs no new route: the page calls `POST /api/watches/{id}/introspect/end`, which closes the Introspect so the REelVIEW can start. Before this a Splice cassette's Retrospect side asked for an Introspect for ever.
+- Tests: `backend/tests/test_cast.py`.
+
+### BE-24 · In a Splice the host's double tap is the go `TAKEN` · 2026-12-30 · Santhosh
+"How does Scenapse know what everyone has tapped without knowing how many are gonna watch?" It did not. `_go` released the film when at least one person had tapped and nobody who had JOINED was still to tap, so a host who tapped while a friend was still scanning the code started without them. His call: "let the Host know that they have to tap last".
+- `_go` in `splice_api.py`: alone, the viewer's own tap releases the film, as before. In a Splice only the host's tap does. A friend's tap says ready and never starts the film; a friend who taps after the start still records from that minute.
+- The answer names the host (`host` on each person) and carries `host_go` and `host_armed`, so the laptop card, the pill and every phone draw one list of who is in and who has tapped ([EXT-23](EXT.md)). "The splice counters and checklist should basically be in sync across apps and the host's extension."
+- "Start without someone" (`/skip`) has nothing left to do: `can_skip` is always false and the route answers 409 to the host. Kept so older apps get an answer.
+- Older extensions and apps read `release`, `armed`, `waiting` and `total` as before and simply start on the host's tap.
+
+### BE-23 · A film left unfinished carries on in the same Watch, whatever day it is `TAKEN` · 2026-12-30 · Santhosh
+"When I come back to the movie in a gap of a day, it should just resume." Before this the rest of a film watched another day became a second Watch: one film, two half cassettes ([BE-17](BE.md) covers only the same sitting, 8 hours).
+- `left_at` in `app.py` says whether a closed Watch is unfinished and where it stopped: the film's last known position, at least three minutes in, with the furthest point it ever reached still before the end credits. Closed by the server, by Stop WIREing or by a browser that died makes no difference; nothing keys on who wrote the end.
+- "Unfinished only counts where they stopped in a scene, not in the end credits. People usually close the browser before the credits" (his words). The credits start where the film's scene map says its last scene ends (`ai_api._credits`: a wordless stretch that runs to the end, or the end of the last scene); with no map, or a map of another cut, at 92% of the running time; never before 85%. Someone who saw the ending and went back for a scene has finished.
+- `POST /api/watches/left` (scope `watch.start`) answers the viewer's latest unfinished Watch of a film, by film entry or by name with a matching length, with a `recap` line when the film has a scene map. It sweeps first, so a browser killed mid-film is closed at its last sign of life (the film clock arrives every 15 s) and remembered.
+- The Recap is the map's own sentence for the scene BEFORE the one the viewer stopped in (`ai_api._recap`: the latest scene that had ended by then), "never the current scene": that one is still to be watched to its end. No model is called. No map, or no scene ended yet, no line.
+- Continue is the start route with `continue_id` (`continue_watch`): the Watch's end is taken back whoever wrote it, a server `pause` stands in its place when the film was running, any other open Watch closes, the phone's double tap is asked for again, and `watches.continued_ms` is set. The day in between is a pause, never film played. The Watch keeps its number.
+- It stays as it is once anything was made from its end (`REOPEN_VETO`: Introspect begun, REelVIEW asked for), after 30 days, and for every Watch on a Splice (a Splice is one room on one evening).
+- `/api/rack` says `status: "unfinished"` with `left_s`; a Watch's JSON carries `left_s`. No "your Introspect is waiting" alert for an unfinished film (`notify_api`). A press of Continue on the site (`/api/wire/start` with `continue_id`) keeps the Watch's own address, read on the server from the viewer's own Watch, so the extension opens the film's page and not a search.
+- One unfinished Watch per film, the latest: a later Watch of the same film that got past its first three minutes takes the older one's place, and the older half is a cassette of its own (Introspect, no Continue). The same film is the same film entry, or the same name with a running time within two minutes or 5% (another service, its own logos). Another cut of another length is a Watch of its own: minute 47 is not the same place in it.
+- A scene after the credits: the credits are the long wordless stretch late in the film (from 85%, 90 s or more) with at most five minutes of scenes behind it. Leaving in it is a finished film.
+- "Changed my mind" (`POST /api/watches/{id}/introspect/back`, `watches.back_ms`): an Introspect begun on an unfinished film and not finished is set aside, its answers kept, and the Watch can be carried on again. A new answer takes that back. No way back once the Introspect was finished (a REelVIEW is made from it). The Watch says `undo` when the way back exists.
+- Rejected: opening the Watch again by itself days later (nothing is evidence but the viewer's yes); a Recap written by a model (cost, and a risk of telling what comes next); a second Watch joined to the first afterwards (two recordings to stitch, two numbers).
+- `OPEN` The 30 days and the 92% are picks, his to change. A scene after the credits is not known to a map that ends in words; then the 92% stands. Splices are left out. Tests: `backend/tests/test_continue.py`, `tools/qa/ext-continue.test.js`.
 
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
@@ -106,3 +148,17 @@ From the 2026-12-22 walk through every loose end. Friends know a viewer by their
 - These are changes in substance, so `POLICY_VERSION` is 2026-12-22 and each viewer is asked to agree once more. The server does not enforce consent yet (`SCENAPSE_REQUIRE_CONSENT` is off), so nothing stops recording meanwhile.
 - Rejected: fixing only the course words without a new version (the page would still leave facts out); dropping the university's name altogether (the disclaimer protects both sides while course testers are still here).
 - `OPEN` A company in place of the two names, a lawyer's read of the liability cap and the governing law, a cookie and storage notice, and a named contact for European and California requests ([LCH-07](LCH.md), [LCH-09](LCH.md)).
+
+### BE-21 · The extension's streaming list is kept on the account `OPEN` · 2026-12-30 · Santhosh
+For [EXT-20](EXT.md) ("yes", 18:43, to storing the list on the server). `sites_api.py`: one row per viewer in `ext_sites` with the ids switched on, the sites the viewer added (name, address patterns, and for one page its address), the minimum length, and a `rev` that rises with every change.
+- GET and POST `/api/me/sites`. A change names one site and whether it is on, so two browsers changing different sites never undo each other. The extension sign-in gained the `sites` scope; a phone or watch sign-in cannot read the list.
+- Only the shape the extension writes is stored: patterns must read `*://host/...`, unknown keys are dropped, 80 sites at most. The list is data, not leave to act: every browser asks its own permission.
+- The row has a `viewer_id`, so the export and the account delete take it with the rest. The privacy page lists it under "What we collect". The policy version was not raised; that re-asks every viewer. Asked whether to raise it, his answer on 30 Dec, 18:54: "nah".
+- Test: `backend/tests/test_sites.py`.
+
+### BE-26 · A viewer's Watchlist `TAKEN` · 2026-12-31 · Santhosh
+For [APP-57](APP.md). Additive: table `watch_list` and one column, `watch_plans.listed_ms`.
+- `GET /api/watchlist` gives `{films}` newest first; `POST /api/watchlist` adds a film (one line per film, by its reference or its name; 409 at a hundred); `POST /api/watchlist/{id}/remove` takes one off. All in the `plans` scope.
+- Reading the list first tidies it: a Watch the viewer hosted that is four hours past its time, not cancelled and with no Watch made from it is put on the list once (`listed_ms`), and a listed film that has since been watched or booked is taken off. Bookings already past when this shipped are marked and never moved, so every list starts empty.
+- Booking a film takes it off the list at once (a hook in `plan_api.NEW_HOOKS`). Erasing an account removes its list with everything else that carries the viewer's id.
+- Code `backend/watchlist_api.py`. Test: `backend/tests/test_watchlist.py`.

@@ -635,8 +635,6 @@ html.ap .ap-empty{margin:0;opacity:.6;font:500 15px/1.4 "Instrument Sans",system
 html.ap.ap-mix #b-decks.ap-sheet,html.ap.ap-call #b-callbox.ap-sheet{padding-top:32px!important;background-image:linear-gradient(rgba(243,227,224,.25),rgba(243,227,224,.25))!important;background-size:36px 5px!important;background-position:50% 8px!important;background-repeat:no-repeat!important}
 :root.lights.ap-mix #b-decks.ap-sheet,:root.lights.ap-call #b-callbox.ap-sheet{background-image:linear-gradient(rgba(42,10,16,.2),rgba(42,10,16,.2))!important}
 html.ap-mix .sc-bar::after,html.ap-call .sc-bar::after,html.ap-you .sc-bar::after,html.ap-mix .sc-bar::before,html.ap-call .sc-bar::before,html.ap-you .sc-bar::before{display:none!important}
-html.ap .ap-shelf .kas .kt{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1!important;text-wrap:balance}
-html.ap .ap-shelf .kas.ap-k2 .kt{font-size:7.4cqw!important}
 :root.lights #h-rack .h-spine:not([aria-pressed="true"]){color:#2A0A10!important;background:rgba(122,20,34,.09)!important}
 :root.lights #h-rack .h-spine:not([aria-pressed="true"]) strong{color:#2A0A10!important}
 :root.lights #h-rack .h-spine:not([aria-pressed="true"]) small{color:rgba(42,10,16,.62)!important}
@@ -691,9 +689,7 @@ html.ap #h-wvl .h-wv-ps{width:80px!important;aspect-ratio:auto!important;height:
 .ap-cv{opacity:.8}
 
 /* What's next: every cassette the same, no blank-cassette or ready-to-record line */
-html.ap .ap-shelf .kas .kt{font-size:7.4cqw!important}
-html.ap .ap-shelf .kas .recdot{display:none!important}
-html.ap .ap-shelf .kas .kcta{animation:none!important;box-shadow:none!important}
+/* the cassette's face is drawn in shared/kasface.css, one drawing for every size */
 
 /* Booth: suggestions on one sideways row */
 html.ap #b-qs{flex-wrap:nowrap!important;overflow-x:auto!important;margin:8px calc(-1 * var(--ap-m)) 0!important;padding:0 var(--ap-m)!important;scroll-padding-inline:var(--ap-m);scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1162,7 +1158,12 @@ html.ap-av .ap-wh{padding:0 14px 0 16px!important;gap:8px!important}
 html.ap-av .ap-devs{gap:4px!important}
 html.ap-av .ap-dev{width:24px!important;height:24px!important}
 html.ap-av .ap-dev svg{width:13px;height:13px}
-.ap-wire.ap-tight:not(.on) .ap-devs{display:none}
+.ap-wire.ap-tight .ap-devs{display:none}
+.ap-wire.ap-tight2 .ap-wt{font-size:13px}
+/* the line under Send it to my laptop keeps inside the panel: a long email address breaks, it is never cut */
+.ap-wire .ap-wfix,.ap-wire .ap-wsay{min-width:0;max-width:100%}
+.ap-wire .ap-wsay{overflow-wrap:anywhere}
+.ap-wire .ap-wsay>span{display:block}
 
 /* Ready to WIRE panel: a row too narrow for its name and its state side by side stacks them (app-phone.js marks it) */
 .ap-wl li.ap-stk{grid-template-columns:40px minmax(0,1fr);row-gap:4px}

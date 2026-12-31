@@ -86,7 +86,7 @@ async function status() {
     row(IC.watch, "Smartwatch", "Optional, adds pulse", wOn ? "" : "no", wOn ? "Paired" : w.state === "skipped" ? "Skipped" : "Not paired") +
     row(IC.buds, "Earbuds", "Optional, for a single Watch", eOn ? "" : "no", eOn ? "Paired" : "Not paired");
   alerts(s.alerts || []);
-  setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
+  setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, from_start: wa.from_start, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
 }
 // ---------- Rack alerts: "Your REelVIEW is ready" / "Your Splice is ready" ----------
 var alertKey = "";
@@ -123,6 +123,7 @@ function setLive(x) {
   var sp = x.splice && x.splice.members ? "Splice of " + x.splice.members.length : "";
   var tap = wait ? (g.total > 1 ? (g.armed || []).length + " of " + g.total + " phones ready" : "pocket your phone and tap it twice") : "";
   $("nowSub").textContent = [x.service, sp, tap || (x.duration ? tc(x.duration) + " long" : ""), !wait && x.phone ? "phone recording" : ""].filter(Boolean).join(" · ");
+  $("nowFrom").hidden = !(wait && x.from_start);       // Netflix: the film is his to play from its beginning (EXT-28)
   $("pTx").textContent = x.off ? "Resume WIREing" : "Pause WIREing";
   $("pIc").innerHTML = x.off ? '<path d="M5 3.5l7 4.5-7 4.5z"/>' : '<path d="M5.5 3.5v9M10.5 3.5v9"/>';
   clockBase = { s: +x.s || 0, at: Date.now(), playing: x.playing };
@@ -237,47 +238,157 @@ async function drawDetail() {
 }
 
 // ---------- streaming list ----------
-var tabHost = null;
+var sitesSeen = false, tabUrl = null, tabId = null, tabDo = null, ALL = [], ON = [], fresh = null;
 async function sites() {
-  var r = await bg("sites");
-  var all = r.sites.concat(r.custom.filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }));
+  var r = await bg("sites", { fresh: !sitesSeen }); sitesSeen = true;
+  r.waiting = r.waiting || []; r.account = r.account || [];
+  // sites that are on in the account and not yet in this browser stand in the list, off, one tap away
+  r.custom = r.custom.concat(r.account);
+  // sites the viewer added come first, newest on top, so a new one shows right under the field it was pasted in
+  var all = r.custom.slice().reverse().filter(function (c) { return !r.sites.some(function (s) { return s.id === c.id; }); }).concat(r.sites);
+  ALL = all; ON = r.on;
   $("nStream").textContent = r.on.length || "";
+  var sub = function (s, on) { return !on ? (r.waiting.indexOf(s.id) >= 0 ? "On your account. Tap to switch on" : "Off") : s.page ? (s.page.prefix ? "Every episode under " + s.page.path : "Only " + pageLabel(s.page)) : "Asks when a film starts"; };
   $("sites").innerHTML = all.map(function (s) {
     var on = r.on.indexOf(s.id) >= 0;
-    return '<li><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + (on ? "Asks when a film starts" : "Off") + '</small></span><i class="sw"></i></button></li>';
+    return "<li" + (s.id === fresh ? ' class="new"' : "") + '><button class="row" role="switch" aria-checked="' + on + '" data-id="' + esc(s.id) + '"><i class="ic">' + esc(s.name.replace(/^the /i, "").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(s.name) + "</b><small>" + esc(sub(s, on)) + '</small></span><i class="sw"></i></button></li>';
   }).join("");
+  fresh = null;
   $("sites").querySelectorAll(".row").forEach(function (b) {
     b.onclick = function () {
       var s = all.find(function (x) { return x.id === b.dataset.id; }), on = b.getAttribute("aria-checked") !== "true";
       // Chrome asks for the site permission here, while the click still counts as the viewer's own action
-      var ask = on ? chrome.permissions.request({ origins: s.matches }) : Promise.resolve(true);
+      var ask = on ? chrome.permissions.request({ origins: s.matches.concat(s.frames || []) }) : Promise.resolve(true);
       ask.then(function (ok) {
         if (!ok) return;
-        b.setAttribute("aria-checked", on); b.querySelector("small").textContent = on ? "Asks when a film starts" : "Off";
-        r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); $("nStream").textContent = r.on.length || "";
+        r.waiting = r.waiting.filter(function (x) { return x !== s.id; });
+        b.setAttribute("aria-checked", on); b.querySelector("small").textContent = sub(s, on);
+        r.on = on ? r.on.concat(s.id) : r.on.filter(function (x) { return x !== s.id; }); ON = r.on; $("nStream").textContent = r.on.length || "";
         return bg("setSite", { id: s.id, on: on, custom: r.custom.find(function (c) { return c.id === s.id; }) });
       });
     };
   });
-  // the current tab's site, when it is not in the list
+  // the current tab's site, when it is not in the list: one press puts its link through the same steps
   try {
     var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     var u = t && t.url && new URL(t.url);
+    tabUrl = null; tabId = t && t.id; tabDo = null; $("addSite").hidden = true; $("addSite").className = "link";
     if (u && /^https?:$/.test(u.protocol)) {
-      var known = all.some(function (s) { return hostMatches(u.hostname, s.matches); });
       var mine = new URL(server).hostname === u.hostname;
-      if (!known && !mine) { tabHost = u.hostname; $("addSite").hidden = false; $("addSite").textContent = "Add " + tabHost.replace(/^www\./, "") + " to the list"; }
+      var here = all.find(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
+      var known = here || all.some(function (s) { return hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
+      if (!known && !mine) {
+        tabUrl = u.href; $("addSite").textContent = "Add " + u.hostname.replace(/^www\./, "") + ", open in this tab"; $("addSite").hidden = false;
+        tabDo = function () { $("addQ").value = tabUrl.replace(/^https?:\/\//, ""); playerKnown = []; playerOf(tabId).then(function (h) { addLink(tabUrl, h); }); };
+      } else if (here && r.custom.some(function (c) { return c.id === here.id; })) {
+        // a site the viewer added, whose player on this page sits in a frame from a host not allowed yet: one press allows it
+        playerKnown = siteHosts(here);
+        var h = await playerOf(tabId), fr = h ? frameScope([h], here) : [];
+        fr = fr.filter(function (m) { return (here.frames || []).indexOf(m) < 0; });
+        if (fr.length && !all.some(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(h, s.matches); })) {
+          tabUrl = u.href; $("addSite").textContent = "Allow the player, " + h.replace(/^www\./, ""); $("addSite").hidden = false; $("addSite").className = "btn need";
+          var row = $("sites").querySelector('.row[data-id="' + here.id + '"] small'); if (row) { row.textContent = "Needs one more OK for its player"; row.className = "warn"; }
+          tabDo = function () {
+            chrome.permissions.request({ origins: fr }).then(function (ok) {
+              if (ok) bg("setSite", { id: here.id, on: true, custom: { name: here.name, matches: here.matches, page: here.page, scripts: here.scripts, frames: fr } }).then(sites);
+            });
+          };
+        }
+      }
     }
   } catch (e) {}
 }
-$("addSite").onclick = function () {
-  // the whole site (its player may be on a sibling host), but only this host on shared hosting (github.io, vercel.app ...)
-  var sc = siteScope(tabHost), matches = sc.matches, dom = sc.dom, id = "c-" + dom;
-  chrome.permissions.request({ origins: matches }).then(function (ok) {
+// The host of the player frame on the open tab, when the page holds no film of its own. Opening the popup lets the
+// extension look at that one tab; it reads the largest frame's address and nothing else.
+function playerOf(id) {
+  if (id == null || !chrome.scripting || !chrome.scripting.executeScript) return Promise.resolve("");
+  // every frame this browser may look at is asked: the page, and a player frame allowed earlier. So a player that
+  // sits a frame deeper is found on the next look, one level at a time.
+  return chrome.scripting.executeScript({ target: { tabId: id, allFrames: true }, func: function () {
+    var film = [].some.call(document.querySelectorAll("video"), function (v) { return v.offsetWidth >= 200 && isFinite(v.duration) && v.duration >= 60; });
+    if (film) return { film: true };
+    // which frame is the player: one that asks for what players ask for, or is named like one, before the largest;
+    // never one that is named or hosted like an advert
+    var AD = /(^|[^a-z])(ads?|adserver|advert\w*|banner|sponsor\w*|doubleclick|googlesyndication|adservice|adnxs|taboola|outbrain|criteo|pubmatic|rubicon|amazon-adsystem|popunder|promo)([^a-z]|$)/i;
+    var best = null;
+    [].forEach.call(document.querySelectorAll("iframe[src]"), function (f) {
+      if (f.offsetWidth < 300 || f.offsetHeight < 160) return;
+      var fu; try { fu = new URL(f.src, location.href); } catch (e) { return; }
+      if (!/^https?:$/.test(fu.protocol) || fu.hostname === location.hostname) return;
+      var words = [fu.hostname, fu.pathname, f.id, f.className, f.name, f.title].join(" ");
+      if (AD.test(words)) return;
+      var allow = (f.getAttribute("allow") || "") + (f.hasAttribute("allowfullscreen") ? " fullscreen" : "");
+      var score = (/fullscreen/.test(allow) ? 2 : 0) + (/autoplay|encrypted-media|picture-in-picture/.test(allow) ? 2 : 0) + (/player|embed|video|stream|watch|movie|film/i.test(words) ? 2 : 0);
+      var c = { host: fu.hostname, score: score, area: f.offsetWidth * f.offsetHeight };
+      if (!best || c.score > best.score || (c.score === best.score && c.area > best.area)) best = c;
+    });
+    return best ? { host: best.host, score: best.score, area: best.area } : {};
+  } }).then(function (x) {
+    var rs = (x || []).map(function (y) { return y && y.result || {}; });
+    if (rs.some(function (y) { return y.film; })) return "";
+    // the deepest frame's candidate comes last in Chrome's answer: a player host not yet allowed is found there
+    var cands = rs.filter(function (y) { return y.host; }), known = playerKnown || [];
+    var open = cands.filter(function (y) { return !hostMatches(y.host, known); });
+    var pick = (open.length ? open : cands).sort(function (p, q) { return q.score - p.score || q.area - p.area; })[0];
+    return pick ? pick.host : "";
+  }, function () { return ""; });
+}
+var playerKnown = [];
+
+// ---------- add a site by its link (EXT-19) ----------
+// A link to a site's front door adds the site. A link to one page asks first: every film on that site, or just this page.
+function addSay(t) { $("addMsg").textContent = t || ""; $("addMsg").hidden = !t; }
+function addClear() { addSay(""); $("addPick").hidden = true; $("addSite").hidden = !tabUrl; }
+// the whole site a link belongs to: a service already on the list, or the site's own domain (one host on shared hosting)
+function wholeOf(u) {
+  var k = ALL.find(function (s) { return !s.page && hostMatches(u.hostname, s.matches); });
+  if (k) return { id: k.id, name: k.name, matches: k.matches, custom: SITES.some(function (s) { return s.id === k.id; }) ? undefined : { name: k.name, matches: k.matches } };
+  var sc = siteScope(u.hostname);
+  return { id: "c-" + sc.dom, name: sc.dom, matches: sc.matches, custom: { name: sc.dom, matches: sc.matches } };
+}
+function addNow(e) {
+  // Chrome asks for the site permission here, inside the viewer's own press
+  chrome.permissions.request({ origins: e.matches.concat(e.custom && e.custom.frames || []) }).then(function (ok) {
     if (!ok) return;
-    bg("setSite", { id: id, on: true, custom: { name: dom, matches: matches } }).then(function () { $("addSite").hidden = true; sites(); });
+    bg("setSite", { id: e.id, on: true, custom: e.custom }).then(function () { $("addQ").value = ""; addClear(); fresh = e.id; sites(); });
   });
-};
+}
+// player: the host of the page's player frame, known only when the link is the open tab's (playerOf)
+function addLink(raw, player) {
+  addClear();
+  var u = parseLink(raw);
+  if (!u) { addSay("Paste a link, like example.com/film"); return; }
+  try { if (bareHost(new URL(server).hostname) === bareHost(u.hostname)) { addSay("That is Scenapse itself"); return; } } catch (e) {}
+  if (shortLink(u)) { addSay("Short link. Open it, then add it from its tab"); return; }
+  var whole = wholeOf(u), pg = pageOf(u);
+  if (ON.indexOf(whole.id) >= 0) { addSay(whole.name + " is already on"); return; }
+  if (player && whole.custom) whole.custom.frames = frameScope([player], whole);
+  if (!pg) { addNow(whole); return; }
+  var sc = pageScope(u), one = { id: sc.id, name: whole.custom ? sc.dom : whole.name, matches: sc.matches };
+  one.custom = { name: one.name, matches: sc.matches, page: sc.page, scripts: sc.scripts };
+  if (player) one.custom.frames = frameScope([player], one);
+  if (ON.indexOf(one.id) >= 0) { addSay("That page is already on"); return; }
+  $("pickT").textContent = "Add " + whole.name;
+  $("addSite").hidden = true;
+  $("pickOneT").textContent = "Asks only on " + pageLabel(sc.page);
+  // a link to one episode: the show it belongs to is offered too, every episode under its path
+  var sh = showOf(u), show = null;
+  if (sh) {
+    var ss = pageScope(u, sh);
+    show = { id: ss.id, name: one.name, matches: ss.matches, custom: { name: one.name, matches: ss.matches, page: ss.page, scripts: ss.scripts } };
+    if (player) show.custom.frames = frameScope([player], show);
+    if (ON.indexOf(show.id) >= 0) { addSay("That show is already on"); return; }
+    $("pickShowT").textContent = "Asks on every episode under " + sh.path;
+    $("pickShow").onclick = function () { addNow(show); };
+  }
+  $("pickShow").hidden = !show;
+  $("pickAll").onclick = function () { addNow(whole); };
+  $("pickOne").onclick = function () { addNow(one); };
+  $("addPick").hidden = false;
+}
+$("addForm").onsubmit = function (e) { e.preventDefault(); addLink($("addQ").value); };
+$("addQ").oninput = addClear;
+$("addSite").onclick = function () { if (tabDo) tabDo(); };
 $("min").onchange = function () { bg("setMin", { minMinutes: +$("min").value }); };
 
 // ---------- tabs ----------
@@ -299,3 +410,9 @@ chrome.runtime.onMessage.addListener(function (m) { if (m && m.scenapseSignedOut
 
 paint();
 setInterval(function () { if (!$("vIn").hidden) status(); }, 4000);
+
+// "Play it from the beginning": the reason only when asked
+document.getElementById("nowWhy").addEventListener("click", function () {
+  var on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", on ? "true" : "false");
+  this.textContent = on ? "Got it" : "Why?"; document.getElementById("nowFromT").textContent = on ? "Netflix won\u2019t let Scenapse rewind it" : "Play it from the beginning";
+});

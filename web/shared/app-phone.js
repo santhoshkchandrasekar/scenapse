@@ -49,7 +49,7 @@
       return '<li><i class="ap-ic">'+(s?s.outerHTML:"")+'</i><span class="ap-nm"><b>'+(n?n.textContent:"")+'</b><small>'+(m?m.textContent:"")+'</small></span><em'+(st&&st.classList.contains("sc-pair")?' class="ap-pair" role="button" tabindex="0"':"")+'>'+(st?st.textContent:"")+'</em></li>'}).join("")},list=lis();
     w.innerHTML='<button type="button" class="ap-wh" aria-expanded="false" aria-controls="ap-wbody"><span class="ap-lt"></span><b class="ap-wt">Ready to WIRE</b><span class="ap-devs">'+icons+'</span><svg class="ap-cv" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="ap-wb" id="ap-wbody"><div><ul class="ap-wl">'+list+'</ul></div></div>';
     var sc=D.createElement("div");sc.className="ap-wscrim";
-    var head=w.querySelector(".ap-wh"),title=w.querySelector(".ap-wt");
+    var head=w.querySelector(".ap-wh"),title=w.querySelector(".ap-wt"),fit;
     /* a signed-in viewer: the title and the three rows are the viewer's own (shared/live-setup.js writes them into the bar's panel) */
     var LV=window.ScenapseLive,own=!!(LV&&LV.signed),ul=w.querySelector(".ap-wl"),devs=w.querySelectorAll(".ap-dev"),LI=ul?[].slice.call(ul.children):[],H1,H2;
     /* signed in: Ready to WIRE is where a missing gadget is said (Santhosh, Dec 8): the light turns into an amber
@@ -62,7 +62,8 @@
       if(f)return;f=D.createElement("div");f.className="ap-wfix";
       if(k==="ext"){f.innerHTML='<button type="button" class="ap-wsend">Send it to my laptop</button><p class="ap-wsay" role="status" aria-live="polite">Or open <b></b> on your laptop.</p>';
         f.querySelector("b").textContent=AD;var sb=f.querySelector(".ap-wsend"),sy=f.querySelector(".ap-wsay");
-        sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){sy.textContent=t});else sy.textContent="On your laptop, open "+AD+"."})}
+        sb.addEventListener("click",function(e){e.stopPropagation();var O=window.ScenapseOwn;if(O&&O.sendLaptop)O.sendLaptop(sb,function(t){/* a long address breaks before its @ and is never cut; "Open it on your laptop." starts its own line, never beside the address (Santhosh, Dec 27) */
+          var m=/^(Sent to .+?\.) (Open it on your laptop\.)$/.exec(String(t));sy.textContent="";(m?[m[1],m[2]]:[String(t)]).forEach(function(x){var l=D.createElement("span");l.textContent=x.replace(/@/g,"\u200B@");sy.appendChild(l)})});else sy.textContent="On your laptop, open "+AD+"."})}
       else{var a=D.createElement("a");a.className="ap-wsend";a.textContent="Get the phone app";a.href=SRV+"/get";f.appendChild(a)}
       li.appendChild(f)}
     function pairKey(e,on){if(!e)return;e.classList.toggle("ap-pair",on);if(on){e.setAttribute("role","button");e.setAttribute("tabindex","0")}else{e.removeAttribute("role");e.removeAttribute("tabindex")}}
@@ -94,15 +95,18 @@
        state under the name, so no name breaks word by word in a sliver of a column. Measured each time the panel opens. */
     function roomy(){var ul=w.querySelector(".ap-wl");if(!ul)return;[].forEach.call(ul.children,function(li){var b=li.querySelector(".ap-nm b");if(!b)return;li.classList.remove("ap-stk");
       var lh=parseFloat(getComputedStyle(b).lineHeight)||20;if(b.getBoundingClientRect().height>lh*1.5)li.classList.add("ap-stk")})}
-    function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false");if(on){roomy();requestAnimationFrame(roomy)}}
+    function set(on){w.classList.toggle("on",on);D.documentElement.classList.toggle("ap-wire-on",on);head.setAttribute("aria-expanded",on?"true":"false");if(fit)fit();if(on){roomy();requestAnimationFrame(roomy)}}
     head.addEventListener("click",function(){set(!w.classList.contains("on"))});
     sc.addEventListener("click",function(){set(false)});
     D.addEventListener("keydown",function(e){if(e.code==="Escape")set(false)});
     bar.appendChild(sc);bar.appendChild(w);
     /* the three dots leave the tab line (APP-35): with this bar up, the key is the viewer's own avatar at its end,
        and the same sheet drops from it. The letter follows the one live-own writes into the sheet */
-    /* a status too long for the bar beside the avatar is never cut: the three small gadget icons step aside for it */
-    var fit=function(){if(w.classList.contains("on"))return;w.classList.remove("ap-tight");if(title.clientWidth&&title.scrollWidth>title.clientWidth+1)w.classList.add("ap-tight")};
+    /* a status too long for the bar beside the avatar is never cut, open or closed: the three small gadget icons step
+       aside for it, and one still too long (larger text on a narrow phone) is set at 13. Measured on the words themselves */
+    fit=function(){w.classList.remove("ap-tight","ap-tight2");if(!title.clientWidth)return;var g=D.createRange();g.selectNodeContents(title);
+      var cut=function(){return g.getBoundingClientRect().width>title.getBoundingClientRect().width+.25};
+      if(cut()){w.classList.add("ap-tight");if(cut())w.classList.add("ap-tight2")}};
     new MutationObserver(fit).observe(title,{childList:true,characterData:true,subtree:true});
     if(window.ResizeObserver)new ResizeObserver(fit).observe(w);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(fit);fit();
     var more=bar.querySelector(".sc-more"),me=bar.querySelector(".sc-me");

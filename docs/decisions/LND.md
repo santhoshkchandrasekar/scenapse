@@ -89,4 +89,24 @@ Quirky scenes that say what Scenapse is and how to use it: iconic objects and pl
 
 ### LND-16 · How the closing films are built `RULE` · 2026-12-08
 They sit after the credits footer (Privacy and Terms stay reachable), isolated in their own shadow root. Sign in there opens the page's own ticket. The code is generated from the sample: never edit it by hand.
-- `OPEN` 36 px film keys need 44 px pads. Keeping the closing films out of the app bundles was recommended and never decided. Real-phone, WebKit and by-ear checks were never done.
+- `OPEN` 36 px film keys need 44 px pads. Real-phone, WebKit and by-ear checks were never done.
+- Keeping the closing films out of the app bundles: decided, [LND-17](#lnd-17--the-phone-apps-do-not-carry-the-closing-films-taken--2026-12-30--santhosh).
+
+### LND-17 · The phone apps do not carry the closing films `TAKEN` · 2026-12-30 · Santhosh
+The Android app was 34 MB and 19 MB of it was the closing films ("yes do it", then "make it the same for ios build too"). Both apps leave `img/closing` out: the install and the live-update bundle drop to about 11 MB of screens. Inside the apps the films come from the site when the landing page is opened, and every file that arrives is kept on the phone, so a film seen once plays again with no internet. This is how stores deliver heavy media too (Play Asset Delivery's on-demand packs, Apple's Background Assets): a small install, the media fetched later and kept.
+- With no internet and nothing kept, the section is left off and the page ends on its credits; it joins the page when the connection is back.
+- `RULE` `shared/closing.js` is not changed for this (LND-16). Each app's `tools/copy-web.js` removes the folder, writes `closing-films.js` (path, fingerprint, size) and swaps the page's script line for `web-app/app-closing.js`, which answers the page's requests for `img/closing/...`. The file is the same in `android/web-app` and `ios/web-app`: change both.
+- `RULE` The site must keep serving `img/closing` to other origins (the apps are not the site's origin). `tools/bundle_check.py` refuses a bundle that carries a film file.
+- Rejected: fetching all 19 MB quietly after install. Most signed-in viewers never reopen the landing page, and it would spend their mobile data on it.
+- `OPEN` Not seen on a real Android phone or an iPhone. Sound from a kept copy on iPhone is untested; if it fails the picture carries on without it.
+
+### LND-18 · On phones the landing page clears the screen `TAKEN` · 2026-12-30 · Santhosh
+On his phone the page "feels outdated too and cramped on mobile, like all the sections". Measured at 384 x 832 with 125% text, the page's own controls took 29% of the screen (bar and section links on top, Back to sign in and Download floating below), and How it works set its words in a 218 px column inside an outlined box. He picked "Clear the screen" from three directions, then "build it".
+- Phones (860 px and under): the section links row is gone, the bar is the only thing on top. No box has a line round it; boxes are told apart by tone ([BRD-18](BRD.md), [BRD-20](BRD.md)). How it works has no box: each step is its letter and name, the words at the page's full width at 17, then its picture on a `#260B0C` tile. What it reads is three rows on the page itself. Sections sit 72 apart.
+- Inside the apps: no Download key and no "How do I get it?" (the viewer has the app). The app's floating Back to sign in steps aside, and Sign in on the page's bar closes the page and opens the app's own ticket; the phone's Back still closes it.
+- Each step's name stands on the same floor (baseline) as its letter, his word 2026-12-30: "Make the watch and other labels sit on the same floor as W and Initials." The older phone rule lined up their tops.
+- `RULE` The page says when it can bring the viewer back (`__scSite.own()` in `app-welcome.html`); only then does the app hide its Back key. Change both apps' `app-welcome.html` together.
+- The words, the laptop page and the closing films ([LND-14](#lnd-14--the-last-beat-is-a-strip-of-film-scenes-taken--2026-12-08--santhosh)) are unchanged.
+- Rejected: "One screen per idea" (every section one swiped screen, far fewer words; it rewrites the laptop page too) and "Tidy only" (spacing and sizes, the boxes and the crowded edges stay).
+- `OPEN` The closing films are about 11 of the page's 25 phone screens; he has not said whether they stay that long. Not seen on a real phone.
+- Test: `tools/qa/landing-app.test.js`.

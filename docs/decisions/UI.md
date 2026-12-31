@@ -59,6 +59,11 @@ Phone: no top header. The wordmark sits centred at the top and scrolls away; a f
 Room = filled lamp. House = a wide curved screen with four heads. Booth = two-reel projector with a filled body. Inactive icons solid blush at 78%.
 - Rejected: the old House icon (read as Home) and the old Booth icon.
 
+### UI-30 · Rack and Mixtapes icons `TAKEN` · 2026-12-30 21:42 · Santhosh
+Rack = one cassette with another behind it. Mixtapes = a reel whose tape is cut into pieces, the end running off: scenes cut from across the cassettes. His words: "Rack icon can be better", then "I like C, maybe for Mixtapes we need a better one", then "1 then". Both are drawn in `web/shared/kit.js`, on the family's 24 grid with the 1.6 stroke. Seq 223.
+- Why: the old Rack icon, two slabs between lines, read as a menu key. With the Rack a cassette, a cassette for Mixtapes would be the same sign twice, and it sat right above the drawn mixtape cassettes.
+- Rejected for the Rack: a pile of cases, a pile with the top one askew, a shelf, standing spines (read as books). Rejected for Mixtapes: a strip with two cuts (read as a battery), a cassette with a label in pieces (too close to the Rack's), three blocks on a thread.
+
 ### UI-12 · Instant tabs, clean swipes `TAKEN` · 2026-12-06, swipe rewritten 2026-12-08 · Santhosh
 Tabs stay alive "like Insta/Spotify": the other tab preloads in a hidden same-origin frame and sleeps while hidden. A clear sideways swipe changes the tab at once with a 180 ms fade.
 - Rejected: finger-following swipe (it broke on Android and iOS). Never bring it back without his ask.

@@ -7,7 +7,10 @@
    - The first time a Rack with a cassette is seen on a device, the top cassette leans out once (localStorage
      "scenapse-rk-hint").
    - A sideways drag that starts on a cassette is the cassette's (data-noswipe, shared/swipe.js): it never changes the tab.
-   ScenapseRack = { eat(row), out(row), shut() } */
+   - A film left unfinished (data-left, APP-53): its keys are Continue, "It didn't work for me" and Delete. Continue opens
+     the WIRE up window for that Watch (cont), so the film's page opens where it was left and the same cassette carries
+     on. "It didn't work for me" opens the Introspect for the part that was seen, after which it is a cassette like any.
+   ScenapseRack = { eat(row), out(row), shut(), cont(id) } */
 (function () {
 "use strict";
 var W = window, D = document, rack = D.getElementById("rack");
@@ -34,7 +37,19 @@ new MutationObserver(function () { rows().forEach(dress); if (cur && (!rack.cont
 /* ---------- the keys behind a cassette ---------- */
 var tray = D.createElement("div"); tray.className = "rk-tray"; tray.setAttribute("role", "group"); rack.appendChild(tray);
 var cur = null, TW = 0, ate = 0, SLIP = 12;
+var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.4 4.9a.8.8 0 0 0-1.2.7z"/></svg>';
+function cont(id) {
+ var w = W.ScenapseWatches && W.ScenapseWatches.get(id), lv = (w && w.live) || {};
+ if (w && W.ScenapseStart && W.ScenapseStart.open({ title: w.t, how: "single", service: lv.service || "", film_ref: lv.ref || null, continue_id: lv.watch })) return;
+ nav("cassette.html#" + id);
+}
 function keys(r) {
+ if (r.getAttribute("data-left")) {
+  var n = esc(name(r));
+  return '<button type="button" class="rk-key go" data-a="go" aria-label="Continue ' + n + '">' + PLAY + "<span>Continue</span></button>" +
+   '<button type="button" class="rk-key nw" data-a="nw" aria-label="It didn\'t work for me, ' + n + '"><span>It didn\'t<br>work<br>for me</span></button>' +
+   (mine(r) ? '<button type="button" class="rk-key del" data-a="del" aria-label="Delete ' + n + '">' + BIN + "<span>Delete</span></button>" : "");
+ }
  var t = esc(name(r)), h = '<button type="button" class="rk-key cq" data-a="cq" aria-label="CritAIque ' + t + '">' + ic("ask") + "<span>Crit<b>AI</b>que</span></button>";
  if (r.getAttribute("data-kind") === "splice") h += '<button type="button" class="rk-key sp" data-a="sp" aria-label="Splice, ' + t + '">' + ic("splice") + "<span>Splice</span></button>";
  if (mine(r)) h += '<button type="button" class="rk-key del" data-a="del" aria-label="Delete ' + t + '">' + BIN + "<span>Delete</span></button>";
@@ -64,7 +79,9 @@ function out(r) {
 tray.addEventListener("click", function (e) {
  var b = e.target.closest && e.target.closest(".rk-key"), r = cur; if (!b || !r) return;
  var id = r.getAttribute("data-id"), a = b.getAttribute("data-a");
- if (a === "cq") nav("house.html#critique-" + id);
+ if (a === "go") { shut(); cont(id); }
+ else if (a === "nw") nav("cassette.html#" + id + "-introspect");
+ else if (a === "cq") nav("house.html#critique-" + id);
  else if (a === "sp") nav("house.html#splice-" + id);
  else if (a === "del" && W.ScenapseBin) { shut(); W.ScenapseBin.cassette(id); }
 });
@@ -143,5 +160,5 @@ var seen = W.IntersectionObserver ? new IntersectionObserver(function (es) { if 
 function watch() { var r = rows()[0]; if (seen && r) seen.observe(r); }
 if (D.readyState === "complete") watch(); else W.addEventListener("load", watch);
 
-W.ScenapseRack = { eat: eat, out: out, shut: shut };
+W.ScenapseRack = { eat: eat, out: out, shut: shut, cont: cont };
 })();
