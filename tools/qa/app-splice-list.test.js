@@ -24,7 +24,10 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   try {
     for (let i = 0; i < 80; i++) { try { await fetch(B + "/api/health"); break; } catch (e) { await wait(300); } }
     const mk = async (name, vn) => { await J("/api/signup", { name, viewer_name: vn, email: vn + "@x.io", password: "longenough" });
-      const tok = async d => (await J("/api/signin", { who: vn, password: "longenough", device: d, label: d })).d.token; return { vn, ext: await tok("ext"), phone: await tok("phone") }; };
+      const tok = async d => (await J("/api/signin", { who: vn, password: "longenough", device: d, label: d })).d.token; const p = await tok("phone"), L = (await J("/api/legal")).d, g = {}; L.consents.forEach(k => { g[k.id] = true; });
+      // the viewer has given consent, as every real viewer has by now: otherwise the page may ask first, depending on which answer lands first
+      const c = (await J("/api/me/consent", { grants: g, version: L.version, surface: "android" }, p)).d; if (!c || !c.complete) throw new Error("the test viewer's consent was not taken");
+      return { vn, ext: await tok("ext"), phone: p }; };
     const host = await mk("S", "host.s"), asha = await mk("A", "friend.a"), dev = await mk("D", "friend.d");
     const w = (await J("/api/watches", { title: "Sinners", media_s: 0 }, host.ext)).d;
     const sp = (await J("/api/splices", { watch_id: w.id }, host.phone)).d;
