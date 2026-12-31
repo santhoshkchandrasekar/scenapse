@@ -1,4 +1,4 @@
-// SpliceCast as the Couch (APP-54, BE-24): the I side of a Splice cassette.
+// SpliceCast as the Couch (APP-55, BE-25): the I side of a Splice cassette.
 // Against a real local server with a three-person Splice whose film has ended, two of them on phones (384 x 832):
 //   - the couch opens over the page with a seat each; the one away is marked; nothing runs off the screen
 //   - a question block is exactly the cassette's window; only the viewer whose turn it is can pull one down

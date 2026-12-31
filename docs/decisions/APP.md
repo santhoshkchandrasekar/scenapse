@@ -385,7 +385,7 @@ Until seq 151 the card (tabs, the Reel, the window) was drawn for the samples on
 - `OPEN` World's View for a real film waits for the World itself (200 shared Watches).
 - Tests: `tools/qa/app-split.test.js` hands the deck four Splices in the shapes the live files give (ready, one Sync and a person who left, being built, no scene map) and measures the small view and the window on every phone size.
 
-### APP-54 · SpliceCast is a couch `OPEN` · 2026-12-30 · Santhosh
+### APP-55 · SpliceCast is a couch `OPEN` · 2026-12-30 · Santhosh
 His design (26 Dec): when a Splice Watch ends everyone is "seated" on one couch and "their cassette (phones) are the mics". His "build it", 30 Dec; the look on a real phone and the readings marked below wait for his yes. Replaces the card deck of the first SpliceCast.
 - The I side of a Splice cassette opens the couch over the page (`web/shared/splicecast.js`): a seat each with the viewer's letter, whose turn it is, who is away, and three pips for answers given.
 - Each viewer holds question blocks about the others, never about themselves. A block is exactly the size of the cassette's window. On your turn you pull one down into your cassette and hold the cassette to ask; the one it is for holds their own cassette to answer, or taps it to type. Swipe down sends, swipe up puts a block back or starts the words again. No keys: one quiet line under the cassette names the next gesture until it has been done once.
@@ -397,7 +397,7 @@ His design (26 Dec): when a Splice Watch ends everyone is "seated" on one couch 
 - Done shows the viewer's own words and two ways on: "Use these as my Introspect" (the REelVIEW starts) or "Introspect on my own". With nothing said: "Nothing to carry over", and the couch or a solo Introspect.
 - Built as assumed, his yes pending: turns bind Questions only and skip anyone away; a turn nobody uses passes after a minute; the words land on the Reel once the sent waves have run; a SpliceReel does not wait for two answers each.
 - Not built: choosing voice or text on joining, the host choosing which phones record, correcting a transcript later, a laptop layout of its own (the phone layout sits centred in a column).
-- Server: [BE-24](BE.md). Test: `tools/qa/splicecast-couch.test.js`.
+- Server: [BE-25](BE.md). Test: `tools/qa/splicecast-couch.test.js`.
 
 ## Booth
 
