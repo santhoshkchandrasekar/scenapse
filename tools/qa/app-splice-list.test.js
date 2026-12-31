@@ -53,7 +53,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
       let m = await whole(H); ok(!m.bad && m.low >= 13 && m.sx, "the list is whole on a 384 wide phone, no text under 13 (smallest " + m.low + ")");
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await H.screenshot({ path: path.join(SHOTS, "phone-" + dir + "-host.png") }); }
       const F = await phone(dev, dir);                // a friend who has not tapped yet (a tapped phone is in a pocket, on its recording screen)
-      ok(await until(async () => (await rows(F)) === "Friends, any order > A tapped, You waiting | Host, last > S waiting", 60), dir + ", a friend's phone shows the same tracker: " + await rows(F));
+      ok(await until(async () => (await rows(F)) === "Friends, any order > A tapped, You waiting | Host, last > S waiting", 60), dir + ", a friend's phone shows the same tracker: " + await rows(F) + " (" + await F.evaluate(() => location.pathname + " showing " + [].map.call(document.querySelectorAll("[id^=v]:not([hidden])"), n => n.id).join(",") + " " + (document.getElementById("dCount") || {}).textContent) + ")");
       ok((await F.textContent("#dCount")) === "1 of 2 tapped. S taps last", "and says whose tap starts the film: " + await F.textContent("#dCount"));
       // the phone's text set larger (Android goes up to 125%)
       await F.evaluate(() => { document.documentElement.style.fontSize = "125%"; document.body.style.zoom = "1.25"; }); await wait(300);
