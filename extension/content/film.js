@@ -142,10 +142,22 @@
     for (var i = 0; i < els.length; i++) if (els[i].shadowRoot) allVideos(els[i].shadowRoot, out);
     return out;
   }
+  // A site added as one page (EXT-19): the tab's address can change without a reload. Each time it does, the worker is
+  // asked again whether this is still (or now) a page to ask on; until it answers, nothing is offered.
+  var PAGED = false, PAGE_AT = location.pathname + location.search + location.hash, pageOk = true;
+  function onPage() {
+    if (!PAGED || window.top !== window) return true;
+    var k = location.pathname + location.search + location.hash;
+    if (k !== PAGE_AT) {
+      PAGE_AT = k; pageOk = false;
+      bg("siteFor", { url: location.href }).then(function (r) { if (S.phase !== "live") SITE = r && r.site || null; if (r && r.site) SIGNED = r.signedIn; pageOk = true; });
+    }
+    return pageOk;
+  }
   // a new film may be offered while idle, or while the last one's "It's on your Rack" card is still up
   // (the next episode rolls on by itself); the film that just ended is never offered again
   function canOffer(v) {
-    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && SITE && isFilm(v) && !S.declined[keyOf(v)];
+    return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && onPage() && SITE && isFilm(v) && !S.declined[keyOf(v)];
   }
 
   on("play", function (v) {
@@ -185,6 +197,7 @@
   // element, or swap films without a new "play". So while idle, a playing film is also caught here.
   var lastLook = 0;
   function look(v) {
+    if (!onPage()) return;
     if ((S.phase !== "idle" && S.phase !== "ended") || !SIGNED || !SITE || returning || v.paused || preview(v) || Date.now() - lastLook < 1000) return;
     lastLook = Date.now();
     if (canOffer(v)) offer(v);
@@ -248,11 +261,13 @@
   }
   // The Watch this tab was following is over (ended elsewhere, replaced, or past carrying on after a long sleep).
   // The chip goes, nothing more is sent for it, and the film may be offered again like any film.
-  function over(id) {
+  // stands: the viewer ended it themselves on another device (the hold on their phone). That end stands like Stop
+  // here does: the film plays on unasked in this tab (EXT-21). Without it the card would pause the film to ask again.
+  function over(id, stands) {
     if (S.phase !== "live" || (id && S.watchId && id !== S.watchId)) return;
     clearTimeout(creditsT); ccBuf = []; sigBuf = [];
     S.phase = "idle"; S.watchId = null; S.wireOff = false;
-    if (S.key) delete S.declined[S.key];
+    if (S.key) { if (stands) S.declined[S.key] = 1; else delete S.declined[S.key]; }
     close();
   }
   var sigBuf = [], sigT = null;
@@ -833,7 +848,7 @@
   // ---------- start ----------
   bg("siteFor", { url: location.href }).then(function (r) {
     if (!r || !r.site) return;
-    SITE = r.site; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
+    SITE = r.site; PAGED = !!SITE.page; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
     // Came back to a film whose Watch is still open: carry on, no question asked.
     returning = true;
     hookShadows();
@@ -865,7 +880,7 @@
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
     if (m && m.scenapseStart) preset(m.scenapseStart);
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
-    if (m && m.scenapseOver) over(m.scenapseOver);
+    if (m && m.scenapseOver) over(m.scenapseOver, !!m.stands);
     if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
 

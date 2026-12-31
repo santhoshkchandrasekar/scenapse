@@ -375,6 +375,33 @@ final class Recorder {
 
     func stop() { q.async { self.finish("stopped") } }
 
+    /// The hold on the recording screen: end the Watch itself, then this phone's recording (BE-22).
+    /// POST /api/watches/{id}/end writes the same end the laptop's Stop does, so the laptop takes its WIREd mark
+    /// off by itself; in a Splice the server ends only this viewer's own Watch, unless they are the host.
+    /// The recording stops whatever the signal is like. An end that did not get through is tried again for
+    /// about two minutes; the server answers a repeat without complaint.
+    func endWatch() {
+        q.async {
+            let wid = self.currentWatchId
+            if wid > 0, !self.server.isEmpty { self.postEnd(watchId: wid, server: self.server, token: self.token, tries: 6) }
+            self.finish("stopped")
+        }
+    }
+
+    private func postEnd(watchId: Int64, server: String, token: String, tries: Int) {
+        guard tries > 0, let url = URL(string: server + "/api/watches/\(watchId)/end") else { return }
+        var r = URLRequest(url: url)
+        r.httpMethod = "POST"
+        r.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        r.timeoutInterval = 15
+        pingSession.dataTask(with: r) { [weak self] _, resp, _ in
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 0 || code >= 500 || code == 429 {      // no signal or a busy server: any other answer is final
+                self?.q.asyncAfter(deadline: .now() + 20) { self?.postEnd(watchId: watchId, server: server, token: token, tries: tries - 1) }
+            }
+        }.resume()
+    }
+
     /// The double tap state, shown by the page and used to decide when the black screen comes up.
     func setKnock(waiting: Bool? = nil, armed: Bool? = nil, session: Bool? = nil) {
         q.async {

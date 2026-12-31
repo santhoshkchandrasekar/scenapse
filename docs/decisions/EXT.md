@@ -77,6 +77,7 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+
 ### EXT-22 · "Continue WIREing?" on a film that was left unfinished `TAKEN` · 2026-12-30 · Santhosh
 "It should ask 'Continue WIREing?' with a small hint on the scene I left off, like Recap: ....." When a film starts playing and the server knows an unfinished Watch of it ([BE-23](BE.md)), the card asks that in place of "You wanna WIRE up?". His second pass the same day: "at the top right corner ... in a simple and short way, and remove not now, just have a cross", and "just a recap which on hover expands and shows the previous scene, never the current scene". So it is a small card in the film's top right corner (344 wide): the poster, "Continue WIREing?", "Left at 47 min, yesterday", Yes, the word Recap, an arrow and a cross. Pointing at Recap (or pressing it) unfolds one line on the scene before the one the film stopped in. The cross is the no. The arrow opens the whole card in the same corner, with Continue and a quiet "Start a new Watch". There is no "Not now".
 - Continue goes on as WIRE up does (pocket the phone, tap twice, the leader), into the Watch that was left. Start a new Watch opens another and leaves the old one as it was.
@@ -85,9 +86,39 @@ His words: "there should be a I want to watch option in the extension too right?
 - "It should just resume": when the site starts the film from the top instead of where it was left, Yes moves it to the minute the Watch stopped at. Only that case (the film is in its first two minutes and the place is over 90 s ahead): a film the site or the viewer already put somewhere is left alone. Netflix is never moved, its player breaks when a page sets the film's position; a film that cannot be moved there is left alone. Not tried on the real services.
 - An older server answers nothing and the card asks the usual question. Extension 0.3.31.
 - `OPEN` The film is held while the corner card is up. If the quiet WIRE up pill is built, the two share one corner and one shape, and this question may then ask over a playing film.
+### EXT-21 · A Watch ended on the phone stands on the laptop `TAKEN` · 2026-12-30 · Santhosh
+Part of [BE-22](BE.md). Extension 0.3.30.
+- The laptop hears the phone's end on its next film event (within 15 s while the film plays) or its ping (within 30 s paused). The WIREd mark goes by itself and the film plays on.
+- The film is not asked about again in that tab, as after Stop here. Before, any Watch that was over cleared that memory ([EXT-17](EXT.md)), so the card would have paused the film to ask at the moment the viewer had just said stop. After a reload or in a new tab the film is asked about as usual.
+- A Watch the server ended (replaced, or past carrying on) is offered again as before. An older server without `ended_by` gets the old behaviour.
+- Test: `tools/qa/ext-phone-end.test.js`, a real Chromium and a local server, film playing and film paused.
 
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
 Part of [BE-17](BE.md). Extension 0.3.26.
 - Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.
 - A refused film event (409) now means the Watch is over for good: the worker forgets it and tells the film tab, the chip goes, and the film may be offered again. The chip never sits on a Watch that takes nothing more.
 - An older server without `held_watch` gets the old behaviour.
+
+### EXT-19 · Add a site by its link: every film there, or just this page `OPEN` · 2026-12-30 · Santhosh
+His words: "there should be add a site for the streaming list in the Extension where users can add a link and it will detect it in the future - if it detects its for a particular movie or page it should ask if it should detect other movies started in the site 'x' or just this." Extension 0.3.28. Built, waiting for his yes on the look.
+- Streaming opens on a field, "Paste a link to add a site", above the list. A link to a site's front door adds the whole site. A link to one page asks with two options: "Every film on this site" or "Just this page".
+- Just this page registers the film script for that one address (and its www twin), so the rest of the site never loads it ([EXT-01](EXT.md)). The worker answers only while the tab is on that page; tracking and start-time words in a link do not count. Its row reads "Only /path".
+- The line for the open tab's site ("Add <site>, open in this tab") puts that tab's link through the same steps. Before, it always switched on the whole site.
+- Every film on a site that already has single pages replaces them. Switching one page off keeps the site permission while another page of that site is on.
+- Sites the viewer added stand first in the list, newest on top. Shared hosting still gets one host only. Chrome's permission question still comes from the viewer's own press.
+- A site that changes films without a reload ("oh how to solve this?", 18:15): the worker watches the address of tabs on allowed sites and puts the film script in when it becomes the added page; the script asks again on every address change and sleeps once the tab has left the page.
+- A player in a frame from another host: added from the open tab, the popup reads the largest frame's host on that page and Chrome's one question covers the page and that host. Added by a pasted link, the popup offers "Allow this page's player, <host>" the first time the page is open. The frame's script wakes only while the tab is on the added site or page.
+- Edge cases closed after "any edge cases we missed?" (18:34): of the words after "?" only those that name a film count (v, id, episode and the like), so a session token never breaks the match; a film kept after "#" (`/#/film/9`) is one page; such pages, and pages at the site's root, get no registration and are put in by the tab watcher, so the script never loads on the rest of the site; a short link says "Short link. Open it, then add it from its tab", and youtu.be is read as its YouTube film.
+- Still not covered: a player nested two frames deep, and a frame player the viewer never opens the popup on.
+- Test: `tools/qa/ext-add-site.test.js`.
+
+### EXT-20 · The streaming list follows the account `OPEN` · 2026-12-30 · Santhosh
+He asked "does the extension keep the memory between browsers?" It did not: the list lived in each browser. Offered that it follow the account, with one tap per site in each new browser; his answer, 18:43: "yes". Extension 0.3.28, server part [BE-21](BE.md). Built, waiting for his yes on the look.
+- Switching a site on or off, adding one, and "Ask for videos longer than" are sent to the account one change at a time. Another browser picks them up when its popup opens, at start, at sign-in and every five minutes.
+- Chrome's permission belongs to each browser and cannot be carried. A site that is on in the account stands in the other browser's list, off, reading "On your account. Tap to switch on"; the tap is Chrome's own question. A site that browser was already allowed switches on by itself.
+- Off in one browser is off in all of them: the list is one list.
+- A browser that already had sites adds them to the account at its first look; nothing is lost on either side. Signed out, a browser keeps its own list and sends nothing.
+- What arrives from the account is checked again in the extension before any use (`cleanSite` in `sites.js`): only the shape the extension writes, never every website, never a whole shared host, a page's registration only on its own host and path ([EXT-01](EXT.md)).
+- A server without the list (older) changes nothing: the browser keeps its own.
+- Rejected: Chrome's own sync storage. It follows the Google profile, not the Scenapse account, and does not reach Edge, Brave or Arc.
+- Test: `tools/qa/ext-account-list.test.js` (two browsers against a local server).
