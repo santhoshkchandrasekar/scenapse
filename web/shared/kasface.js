@@ -1,4 +1,4 @@
-/* Scenapse · the face of a shelf cassette (APP-53, 2026-12-30). See shared/kasface.css for the drawing.
+/* Scenapse · the face of a shelf cassette (APP-56, 2026-12-30). See shared/kasface.css for the drawing.
 
    Three jobs, for every .kas on the page, again whenever one changes its film, its booking or its size:
    - hubs: the window gets its two hubs, the Rack cassette's own (ReelMini.geo.hubPath), and nothing else.

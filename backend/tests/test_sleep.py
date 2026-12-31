@@ -66,7 +66,7 @@ def test_the_film_carries_on_after_a_sleep_as_one_watch():
     # the laptop wakes: its own check-in comes first, and the server closes the Watch it has not heard from in 30 minutes
     p = ping(ext, w["id"], recording=True)
     assert p["current_watch"] is None
-    assert p["held_watch"] == {"id": w["id"], "open": False, "resumable": True}
+    assert p["held_watch"] == {"id": w["id"], "open": False, "resumable": True, "ended_by": "server"}
     assert full(web, w["id"])["ended_ms"] == t0 + 600_000               # closed at its last sign of life
     # the film plays on: five more seconds of film, thirty minutes of wall clock later
     r = ev(ext, w["id"], "sync", 605, now)
@@ -155,7 +155,7 @@ def test_offline_for_half_an_hour_then_everything_arrives():
 def test_a_watch_the_viewer_ended_stays_ended():
     web, ext, phone, w, t0, now = playing_then_asleep()
     assert ev(ext, w["id"], "end", 600, t0 + 601_000, seq=7).status_code == 200
-    assert ping(ext, w["id"])["held_watch"] == {"id": w["id"], "open": False, "resumable": False}
+    assert ping(ext, w["id"])["held_watch"] == {"id": w["id"], "open": False, "resumable": False, "ended_by": "viewer"}
     assert ev(ext, w["id"], "sync", 605, now).status_code == 409
     assert ev(ext, w["id"], "end", 600, t0 + 601_000, seq=7).json()["duplicate"] is True   # a retry is not a reason to reopen
     assert not full(web, w["id"])["open"]

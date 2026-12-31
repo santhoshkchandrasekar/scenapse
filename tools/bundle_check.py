@@ -9,6 +9,7 @@ every installed app, so this refuses to let one out:
   * every screen the apps open is there, and loads the guard before the other shared scripts;
   * every local file a screen points at (script, stylesheet) is in the bundle;
   * the screens know which server to talk to (when SCENAPSE_HOST is set: https, and never a laptop address);
+  * the closing films are not inside (the apps fetch them from the site, LND-17);
   * the bundle is not absurdly large for a phone on mobile data.
 
   python tools/bundle_check.py            checks every platform that was built
@@ -99,6 +100,12 @@ def check(platform: str) -> list[str]:
             bad.append(f"{platform}: app-config.js points the apps at {server}: it must be the public https host")
         elif not server and os.environ.get("REQUIRE_HOST"):
             bad.append(f"{platform}: no server address baked in (SCENAPSE_HOST was empty for this build)")
+    films = [rel for rel in listed if rel.startswith("img/closing/")]
+    if films:
+        bad.append(f"{platform}: {len(films)} closing film files are in the bundle: the apps fetch them from the site (LND-17)")
+    for rel in ("closing-films.js", "app-closing.js"):
+        if rel not in listed:
+            bad.append(f"{platform}: {rel} is missing: the landing page's closing films would not load")
     if total > MAX_MB * 1024 * 1024:
         bad.append(f"{platform}: bundle is {total / 1048576:.1f} MB, over the {MAX_MB} MB limit for a phone download")
     print(f"{platform}: bundle {head[2]}, native level {head[3]}, {len(listed)} files, {total / 1048576:.1f} MB"

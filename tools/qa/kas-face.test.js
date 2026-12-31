@@ -1,4 +1,4 @@
-// The face of a shelf cassette (APP-53): the What's next cassettes are the cassette opened from the Rack with the poster
+// The face of a shelf cassette (APP-56): the What's next cassettes are the cassette opened from the Rack with the poster
 // printed on all of it, and only the two hubs solid.
 // Three phone sizes at 125% text and three laptop widths, in both lights, a new viewer and a viewer with a Splice booked
 // on a service:
