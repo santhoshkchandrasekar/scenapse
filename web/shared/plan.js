@@ -14,11 +14,12 @@ var W = window, D = document, LV = W.ScenapseLive;
 if (!LV || !LV.signed || !LV.api || !LV.ready || (W.ScenapsePeek && W.ScenapsePeek.on) || D.documentElement.classList.contains("embed")) return;
 if (W.ScenapsePlan) return;
 
-var S = { plans: [], alerts: [], skew: 0 }, WIN = null, TKW = null, lastFocus = null;
+var S = { plans: [], alerts: [], list: [], skew: 0 }, WIN = null, TKW = null, lastFocus = null;
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var TINT = ["#5A0F1A", "#12343B", "#20264A", "#6B3420", "#36423F", "#5E5226", "#4A1A22"];
 var IC = {
+ bm: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/></svg>',
  ask: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.29 5.83A5 5 0 1 0 8.29 15.17M7.14 7.57A3 3 0 1 0 7.14 13.43" stroke-width="1.15"/><path d="M8.29 5.83A5 5 0 0 1 8.29 15.17" stroke-width="1.5" stroke-dasharray="2.1 1.25 1.1 1.25 2.9 1.25 1.5 1.25"/><path d="M7.14 7.57A3 3 0 0 1 7.14 13.43" stroke-width="1.5" stroke-dasharray="1.5 1.2 2.4 1.2 1 1.2"/><circle cx="6.5" cy="10.5" r=".95" fill="currentColor" stroke="none"/><circle cx="13.5" cy="10.5" r="7"/><path d="m18.7 15.5 3.5 3.6" stroke-width="2.2"/></svg>',
  stub: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4Z"/><path d="M15 6v12" stroke-dasharray="2 2.2"/></svg>',
  x: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>',
@@ -85,6 +86,35 @@ function load() {
 }
 function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].id === p.id) break; S.plans[i] = p; S.plans.sort(function (a, b) { return a.at_ms - b.at_ms || a.id - b.id; }); paint(); tellPhone(); }
 function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); tellPhone(); }
+/* ---------- the Watchlist (APP-53): films waiting for a time. GET /api/watchlist -> {films:[{id,title,year,ref,poster,wide,runtime_s}]}.
+   A booked Watch that passed unwatched is moved there by the server when the list is read. ---------- */
+function listSet(films) { S.list = films || []; try { D.dispatchEvent(new CustomEvent("scenapse-watchlist", { detail: { films: S.list.slice() } })); } catch (e) {} }
+function listLoad() { return LV.api("/api/watchlist").then(function (d) { if (d && d.films) listSet(d.films); }, function () {}); }
+function listed(f) {
+ if (!f) return null; var t = String(f.title || "").toLowerCase(), r = f.ref || f.film_ref || "";
+ return S.list.filter(function (x) { return (r && x.ref === r) || x.title.toLowerCase() === t; })[0] || null;
+}
+function listAdd(f) { return LV.api("/api/watchlist", { json: { title: f.title, year: f.year || null, film_ref: f.ref || f.film_ref || null, poster: f.poster || null, wide: f.wide || null, runtime_s: f.runtime_s || null } }).then(function (d) { listSet(d.films); return d.film; }); }
+function listDrop(id) { return LV.api("/api/watchlist/" + id + "/remove", { json: {} }).then(function (d) { listSet(d.films); }); }
+/* posters drawn by other parts of the page wear the mark too (his words, 2026-12-31: "when a film in watchlist is searched,
+   or showed in the world view, or in booth"): World's View rows and the Booth's coming films, by the film's name */
+var MARKED = [[".h-wv-it", ".h-wv-ps", ".h-wv-hd strong"], [".b-po", "", ".b-pof"]];
+function listSweep() {
+ MARKED.forEach(function (m) {
+  [].forEach.call(D.querySelectorAll(m[0]), function (it) {
+   var host = m[1] ? it.querySelector(m[1]) : it, t = it.querySelector(m[2]);
+   if (host && t) listMark(host, { title: t.textContent.trim() });
+  });
+ });
+ [].forEach.call(D.querySelectorAll(".sw-sugg .sw-opt"), function (b) { var t = b.querySelector(".sw-ot b"), po = b.querySelector(".sw-po"); if (t && po) listMark(po, { title: t.textContent }); });
+}
+D.addEventListener("scenapse-watchlist", listSweep);
+/* the small mark a poster wears when its film is on the Watchlist */
+function listMark(host, f) {
+ if (!host) return; var m = host.querySelector(":scope > .sw-bm"), on = !!listed(f);
+ if (on && !m) { m = el("span", "sw-bm", IC.bm); m.setAttribute("role", "img"); m.setAttribute("aria-label", "On your Watchlist"); m.title = "On your Watchlist"; host.appendChild(m); }
+ else if (!on && m) m.remove();
+}
 function asked() { return S.plans.filter(function (p) { return p.my_state === "invited"; })[0] || null; }
 /* A booked time that has passed with no Watch seen for it (APP-51). 0: still ahead. 1: the first quarter hour, "Starting now".
    2: up to an hour in, "Still on?". 3: after that, "Pick a new time"; such a booking steps behind the ones still to come,
@@ -283,12 +313,13 @@ function dots(shelf) {
 function line() {
  var nxh = D.querySelector(".nxh"); if (!nxh || D.querySelector(".sw-line")) return;
  var phone = D.documentElement.classList.contains("ap");
- var L = el("div", "sw-line", '<div class="sw-bar"><span class="sw-lstub">' + IC.stub + '</span><label class="sw-body"><span class="sw-say">I want to watch</span><span class="sw-field"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="I want to watch\u2026" aria-label="I want to watch: film name" role="combobox" aria-expanded="false" aria-controls="sw-sugg" aria-autocomplete="list"><button type="button" class="sw-x" aria-label="Clear">' + IC.x + '</button></span></label><button type="button" class="sw-ask" aria-label="Suggest my next, by CritAIque" aria-expanded="false" aria-controls="sw-next">' + IC.ask + '<b>Suggest</b></button></div><div class="sw-sugg" id="sw-sugg" role="listbox" aria-label="Films" hidden></div>');
+ var L = el("div", "sw-line", '<div class="sw-bar"><span class="sw-lstub">' + IC.stub + '</span><label class="sw-body"><span class="sw-say">I want to watch</span><span class="sw-field"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="I want to watch\u2026" aria-label="I want to watch: film name" role="combobox" aria-expanded="false" aria-controls="sw-sugg" aria-autocomplete="list"><button type="button" class="sw-x" aria-label="Clear">' + IC.x + '</button></span></label><button type="button" class="sw-wl" title="Your Watchlist" aria-label="Your Watchlist" aria-expanded="false" aria-controls="sw-sugg">' + IC.bm + '<b>List</b></button><button type="button" class="sw-ask" title="Suggest my next" aria-label="Suggest my next, by CritAIque" aria-expanded="false" aria-controls="sw-next">' + IC.ask + '<b>Suggest</b></button></div><div class="sw-sugg" id="sw-sugg" role="listbox" aria-label="Films" hidden></div>');
  if (phone) nxh.insertAdjacentElement("afterend", L); else nxh.appendChild(L);
  printed(L);
  suggest(L, phone);
  var inp = L.querySelector("input"), box = L.querySelector(".sw-sugg"), seq = 0, at = -1, rows = [];
- function close() { box.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; }
+ var wl = L.querySelector(".sw-wl"), listOpen = false;
+ function close() { box.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; listOpen = false; wl.setAttribute("aria-expanded", "false"); box.classList.remove("sw-wlist"); box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Films"); }
  /* the extension's "I want to watch" line lands here with the film already typed (#want=Sinners, EXT-18) */
  function carried() {
   var m = /^#want(?:=(.*))?$/.exec(location.hash); if (!m) return;
@@ -321,10 +352,10 @@ function line() {
  function note(t) { rows = []; box.innerHTML = ""; box.style.maxHeight = ""; box.appendChild(el("p", "sw-note", esc(t))); box.hidden = false; inp.setAttribute("aria-expanded", "true"); }
  function mark(i) { at = i; rows.forEach(function (r, j) { r.classList.toggle("on", j === i); r.setAttribute("aria-selected", j === i ? "true" : "false"); }); if (rows[i]) rows[i].scrollIntoView({ block: "nearest" }); }
  function show(films) {
-  box.innerHTML = ""; rows = [];
+  box.innerHTML = ""; rows = []; listOpen = false; wl.setAttribute("aria-expanded", "false"); box.classList.remove("sw-wlist"); box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Films");
   films.forEach(function (f) {
    var b = el("button", "sw-opt"); b.type = "button"; b.setAttribute("role", "option");
-   b.appendChild(pic("sw-po", f.poster, f.title));
+   var po = pic("sw-po", f.poster, f.title); b.appendChild(po); listMark(po, f);
    b.appendChild(el("span", "sw-ot", "<b>" + esc(f.title) + "</b>" + (f.year ? "<small>" + f.year + "</small>" : "")));
    var t = el("span", "sw-tiles");
    var pl = f.places || [], extra = (f.more || 0) + Math.max(0, pl.length - 3);
@@ -337,6 +368,25 @@ function line() {
   });
   box.hidden = false; inp.setAttribute("aria-expanded", "true"); at = -1; box.scrollTop = 0; room();
  }
+ /* the List key opens the Watchlist in the same dropdown (his words, 2026-12-31: "two diff buttons", "show the numbers in the dropdown"):
+    each film opens its window to book a time, and has a key to take it off. Typing a name puts the search back. */
+ function showList() {
+  box.innerHTML = ""; rows = []; box.style.maxHeight = ""; box.classList.add("sw-wlist"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Your Watchlist");
+  box.appendChild(el("p", "sw-wlh", IC.bm + "<span>Your Watchlist" + (S.list.length ? " \u00b7 " + S.list.length : "") + "</span>"));
+  if (!S.list.length) box.appendChild(el("p", "sw-note", "Nothing on it yet"));
+  S.list.forEach(function (f) {
+   var r = el("div", "sw-wr"), open = el("button", "sw-wro"), bk = el("button", "sw-wrb", "Book"), rm = el("button", "sw-wrx", IC.x);
+   open.type = bk.type = rm.type = "button";
+   open.appendChild(pic("sw-po", f.poster, f.title)); open.appendChild(el("b", "", esc(f.title)));
+   open.setAttribute("aria-label", f.title); bk.setAttribute("aria-label", "Book " + f.title); rm.setAttribute("aria-label", "Take " + f.title + " off your Watchlist");
+   var go = function () { close(); film(f, wl); };
+   open.addEventListener("click", go); bk.addEventListener("click", go);
+   rm.addEventListener("click", function () { rm.disabled = true; listDrop(f.id).then(function () { if (listOpen) showList(); }, function () { rm.disabled = false; }); });
+   r.appendChild(open); r.appendChild(bk); r.appendChild(rm); box.appendChild(r); rows.push(r);
+  });
+  box.hidden = false; listOpen = true; wl.setAttribute("aria-expanded", "true"); at = -1; box.scrollTop = 0; room();
+ }
+ wl.addEventListener("click", function () { if (listOpen) { close(); return; } seq++; showList(); listLoad().then(function () { if (listOpen) showList(); }); });
  var ask = debounce(function (q) {
   var my = ++seq;
   LV.api("/api/film-search?q=" + encodeURIComponent(q) + "&region=" + region()).then(function (d) {
@@ -351,13 +401,18 @@ function line() {
  });
  inp.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { if (!box.hidden) { close(); e.stopPropagation(); } else inp.blur(); return; }
-  if (box.hidden || !rows.length) return;
+  if (box.hidden || !rows.length || listOpen) return;
   if (e.key === "ArrowDown") { e.preventDefault(); mark((at + 1) % rows.length); }
   else if (e.key === "ArrowUp") { e.preventDefault(); mark((at - 1 + rows.length) % rows.length); }
   else if (e.key === "Enter") { e.preventDefault(); rows[at < 0 ? 0 : at].click(); }
  });
- inp.addEventListener("focus", function () { if (rows.length && inp.value.trim().length > 1) { box.hidden = false; inp.setAttribute("aria-expanded", "true"); room(); } });
- L.querySelector(".sw-x").addEventListener("click", function () { inp.value = ""; L.classList.remove("has"); seq++; rows = []; close(); inp.focus(); });
+ inp.addEventListener("focus", function () { if (!listOpen && rows.length && inp.value.trim().length > 1) { box.hidden = false; inp.setAttribute("aria-expanded", "true"); room(); } });
+ /* while a name is being typed the two keys fold to their marks (APP-53). Leaving the box waits a moment before they open
+    again, so a key pressed from the box does not move under the finger */
+ var foldT = 0;
+ function fold() { clearTimeout(foldT); var on = D.activeElement === inp || !!inp.value; if (on) L.classList.add("sw-typing"); else foldT = setTimeout(function () { L.classList.remove("sw-typing"); }, 240); }
+ inp.addEventListener("focus", fold); inp.addEventListener("blur", fold); inp.addEventListener("input", fold);
+ L.querySelector(".sw-x").addEventListener("click", function () { inp.value = ""; L.classList.remove("has"); seq++; rows = []; close(); inp.focus(); fold(); });
  D.addEventListener("pointerdown", function (e) { if (!L.contains(e.target)) close(); }, true);
  /* the Room's cord leaves from under the line now: let the page measure again */
  try { W.dispatchEvent(new Event("resize")); } catch (e) {}
@@ -502,7 +557,7 @@ function film(f, from, plan) {
   '<button type="button" class="sw-close" aria-label="Close">' + IC.x + '</button>' +
   '<aside class="sw-side"><header class="sw-head"><div class="sw-hd"><h2></h2><span class="sw-meta"></span><div class="sw-cnt" hidden></div></div></header>' +
   '<ol class="sw-chain" aria-label="Steps"><li class="sw-tape" aria-hidden="true"><i></i></li></ol><p class="sw-credit" hidden></p></aside>' +
-  '<div class="sw-main"><div class="sw-pane"></div><div class="sw-foot"><span class="sw-sum" role="status"></span><button type="button" class="sw-book"></button></div></div>';
+  '<div class="sw-main"><div class="sw-pane"></div><div class="sw-foot"><button type="button" class="sw-wla" hidden>' + IC.bm + '<span></span></button><span class="sw-sum" role="status"></span><button type="button" class="sw-book"></button></div></div>';
  var q = function (s) { return box.querySelector(s); }, pane = q(".sw-pane"), chain = q(".sw-chain");
  q(".sw-head").insertBefore(pic("sw-po", f.poster, f.title), q(".sw-hd"));
  var h2 = q("h2"); h2.textContent = f.title; if (f.title.length > 14) h2.className = "l";
@@ -705,7 +760,14 @@ function film(f, from, plan) {
   s.textContent = bad || STEPS.slice(0, 4).map(val).filter(Boolean).join(" \u00b7 ") || "Nothing picked yet";
   if (DR.step === "book") { b.textContent = plan ? "Save changes" : DR.now ? "WIRE up" : "Book the Watch"; b.disabled = DR.busy || (!msg && !!bad); b.hidden = false; }
   else { b.textContent = "Next: " + SAY[nx]; b.disabled = !done(DR.step); b.hidden = DR.step === "how"; }
+  /* not now: the film waits on the Watchlist (APP-53). Offered where nothing is picked yet, never while changing a booked Watch */
+  var w = q(".sw-wla"), on = listed(f); w.hidden = !!plan || DR.step !== "how"; w.classList.toggle("on", !!on); w.setAttribute("aria-pressed", on ? "true" : "false");
+  w.lastChild.textContent = on ? "On your Watchlist" : "Add to Watchlist";
  }
+ q(".sw-wla").addEventListener("click", function () {
+  var w = q(".sw-wla"), on = listed(f); w.disabled = true;
+  (on ? listDrop(on.id) : listAdd(f)).then(function () { w.disabled = false; foot(); }, function (e) { w.disabled = false; foot((e && e.message) || "That did not save. Try again."); });
+ });
 
  /* ---- theatre: a typed name with a dropdown of the ones named before ---- */
  function theatreBox() {
@@ -1164,7 +1226,7 @@ function file(p) {
 
 /* ---------- start ---------- */
 function start() {
- line(); load().then(arrive, arrive);
+ line(); load().then(arrive, arrive); listLoad();
  D.addEventListener("visibilitychange", function () { if (!D.hidden) load(); });
  setInterval(function () { if (!D.hidden) { if (S.plans.length) load(); } }, 60000);
 }
@@ -1174,7 +1236,7 @@ function go() { if (begun) return; begun = true; start(); }
 /* live.js says when the sign-in is usable (in the apps the page loads before its web sign-in) */
 function boot() { var f = function () { setTimeout(function () { LV.ready(go); }, 0); }; if (D.readyState === "complete") f(); else W.addEventListener("load", f); }
 boot();
-W.ScenapsePlan = { open: function (f) { film(f); }, refresh: load, plans: function () { return S.plans.slice(); },
+W.ScenapsePlan = { open: function (f) { film(f); }, refresh: load, watchlist: function () { return S.list.slice(); }, listed: function (f) { return !!listed(f); }, mark: listMark, refreshList: listLoad, plans: function () { return S.plans.slice(); },
  /* the hub opens a booked Watch by its id; o.wind plays the printing again (the tests use it) */
  ticket: function (id, from, o) { var go = function () { var p = S.plans.filter(function (x) { return x.id === id; })[0]; if (p) ticket(p, from || null, o); return !!p; }; if (!go()) load().then(go); } };
 })();
