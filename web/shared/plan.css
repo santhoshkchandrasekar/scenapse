@@ -116,7 +116,7 @@ html.ap .sw-next:before{content:"";display:block;width:40px;height:5px;margin:0 
 :root.lights.ap .sw-next:before{background:rgba(122,20,34,.2)}
 @media (prefers-reduced-motion:reduce){html.ap .sw-next{transition:none}}
 
-/* the Watchlist (APP-53): its own key beside Suggest, and the films in the bar's dropdown */
+/* the Watchlist (APP-57): its own key beside Suggest, and the films in the bar's dropdown */
 .sw-wl{flex:none;width:52px;margin:0;padding:0;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#7A1422;color:#F3E3E0;cursor:pointer;
  -webkit-mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat;
  mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat}

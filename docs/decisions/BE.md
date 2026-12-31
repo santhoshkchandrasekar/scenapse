@@ -155,3 +155,10 @@ For [EXT-20](EXT.md) ("yes", 18:43, to storing the list on the server). `sites_a
 - Only the shape the extension writes is stored: patterns must read `*://host/...`, unknown keys are dropped, 80 sites at most. The list is data, not leave to act: every browser asks its own permission.
 - The row has a `viewer_id`, so the export and the account delete take it with the rest. The privacy page lists it under "What we collect". The policy version was not raised; that re-asks every viewer. Asked whether to raise it, his answer on 30 Dec, 18:54: "nah".
 - Test: `backend/tests/test_sites.py`.
+
+### BE-26 · A viewer's Watchlist `TAKEN` · 2026-12-31 · Santhosh
+For [APP-57](APP.md). Additive: table `watch_list` and one column, `watch_plans.listed_ms`.
+- `GET /api/watchlist` gives `{films}` newest first; `POST /api/watchlist` adds a film (one line per film, by its reference or its name; 409 at a hundred); `POST /api/watchlist/{id}/remove` takes one off. All in the `plans` scope.
+- Reading the list first tidies it: a Watch the viewer hosted that is four hours past its time, not cancelled and with no Watch made from it is put on the list once (`listed_ms`), and a listed film that has since been watched or booked is taken off. Bookings already past when this shipped are marked and never moved, so every list starts empty.
+- Booking a film takes it off the list at once (a hook in `plan_api.NEW_HOOKS`). Erasing an account removes its list with everything else that carries the viewer's id.
+- Code `backend/watchlist_api.py`. Test: `backend/tests/test_watchlist.py`.

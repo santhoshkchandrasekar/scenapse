@@ -86,7 +86,7 @@ function load() {
 }
 function upsert(p) { var i; for (i = 0; i < S.plans.length; i++) if (S.plans[i].id === p.id) break; S.plans[i] = p; S.plans.sort(function (a, b) { return a.at_ms - b.at_ms || a.id - b.id; }); paint(); tellPhone(); }
 function drop(id) { S.plans = S.plans.filter(function (p) { return p.id !== id; }); paint(); tellPhone(); }
-/* ---------- the Watchlist (APP-53): films waiting for a time. GET /api/watchlist -> {films:[{id,title,year,ref,poster,wide,runtime_s}]}.
+/* ---------- the Watchlist (APP-57): films waiting for a time. GET /api/watchlist -> {films:[{id,title,year,ref,poster,wide,runtime_s}]}.
    A booked Watch that passed unwatched is moved there by the server when the list is read. ---------- */
 function listSet(films) { S.list = films || []; try { D.dispatchEvent(new CustomEvent("scenapse-watchlist", { detail: { films: S.list.slice() } })); } catch (e) {} }
 function listLoad() { return LV.api("/api/watchlist").then(function (d) { if (d && d.films) listSet(d.films); }, function () {}); }
@@ -407,7 +407,7 @@ function line() {
   else if (e.key === "Enter") { e.preventDefault(); rows[at < 0 ? 0 : at].click(); }
  });
  inp.addEventListener("focus", function () { if (!listOpen && rows.length && inp.value.trim().length > 1) { box.hidden = false; inp.setAttribute("aria-expanded", "true"); room(); } });
- /* while a name is being typed the two keys fold to their marks (APP-53). Leaving the box waits a moment before they open
+ /* while a name is being typed the two keys fold to their marks (APP-57). Leaving the box waits a moment before they open
     again, so a key pressed from the box does not move under the finger */
  var foldT = 0;
  function fold() { clearTimeout(foldT); var on = D.activeElement === inp || !!inp.value; if (on) L.classList.add("sw-typing"); else foldT = setTimeout(function () { L.classList.remove("sw-typing"); }, 240); }
@@ -760,7 +760,7 @@ function film(f, from, plan) {
   s.textContent = bad || STEPS.slice(0, 4).map(val).filter(Boolean).join(" \u00b7 ") || "Nothing picked yet";
   if (DR.step === "book") { b.textContent = plan ? "Save changes" : DR.now ? "WIRE up" : "Book the Watch"; b.disabled = DR.busy || (!msg && !!bad); b.hidden = false; }
   else { b.textContent = "Next: " + SAY[nx]; b.disabled = !done(DR.step); b.hidden = DR.step === "how"; }
-  /* not now: the film waits on the Watchlist (APP-53). Offered where nothing is picked yet, never while changing a booked Watch */
+  /* not now: the film waits on the Watchlist (APP-57). Offered where nothing is picked yet, never while changing a booked Watch */
   var w = q(".sw-wla"), on = listed(f); w.hidden = !!plan || DR.step !== "how"; w.classList.toggle("on", !!on); w.setAttribute("aria-pressed", on ? "true" : "false");
   w.lastChild.textContent = on ? "On your Watchlist" : "Add to Watchlist";
  }
