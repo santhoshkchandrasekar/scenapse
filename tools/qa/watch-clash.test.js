@@ -28,7 +28,7 @@ const SEEN=JSON.stringify({wireup:1,rack:1,critaique:1,splice:1,world:1,wire:1,r
    const tap=async s=>{await p.locator(s).first().click();await p.waitForTimeout(550)};
    // open the window for a film and walk it to BOOK at tomorrow, hh:mm
    const to=async(title,run,min)=>{await p.evaluate(([t,r])=>window.ScenapsePlan.open({title:t,year:2025,runtime_s:r}),[title,run]);await p.waitForTimeout(600);
-    await tap('[data-how="streaming"]');await tap('.sw-pane .sw-pl');await tap('[data-now="0"]');await tap('[data-day="'+day+'"]');
+    await tap('[data-how="streaming"]');await tap('.sw-pane .sw-pl');await tap('[data-now="0"]');if(!await p.locator('[data-day="'+day+'"]').count())await tap('[data-mo="1"]'); /* tomorrow can be in the next month */ await tap('[data-day="'+day+'"]');
     if(await p.locator('[data-min="'+min+'"]').count())await tap('[data-min="'+min+'"]');
     else{await tap('[data-other]');for(let i=0;i<60;i++){const m=await p.evaluate(()=>{const v=document.querySelectorAll('.sw-spin .sw-sp1 b'),pm=document.querySelector('.sw-ap [aria-pressed="true"]').textContent==='PM';return (+v[0].textContent%12+(pm?12:0))*60+ +v[1].textContent});
       if(m===min)break;const d=min-m;await p.locator('[data-adj="'+(Math.abs(d)>=60?(d>0?60:-60):(d>0?5:-5))+'"]').click();await p.waitForTimeout(60)}}
