@@ -1629,6 +1629,10 @@ invite_api.register(app)
 import suggest_api  # noqa: E402
 suggest_api.register(app)
 
+# The Watchlist: films waiting for a time, and where a booked Watch goes when its time passes (watchlist_api.py, Dec 31 2026).
+import watchlist_api  # noqa: E402
+watchlist_api.register(app)
+
 # Clean page addresses (Dec 9 2026): /room, /house, /cassette and /tests serve the page files, and the old
 # .html addresses forward to them. The query is kept here; the browser keeps the #part by itself. The links
 # inside the pages still say room.html and so on, because the phone apps open the same files from their own
