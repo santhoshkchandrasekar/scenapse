@@ -170,7 +170,7 @@ final class AppModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         }
     }
 
-    func endWatch() { Recorder.shared.stop() }
+    func endWatch() { Recorder.shared.endWatch() }
 
     // MARK: bug reports
 

@@ -1,7 +1,7 @@
 """Download pages: one address per thing a visitor can install.
 
   /get             picks by device: Android phone -> the app, iPhone -> the app, anything else -> everything
-  /get/extension   the Chrome extension (zip from this server + how to load it)
+  /get/extension   the browser extension (zip from this server + how to load it in Chrome, Edge, Brave or Arc)
   /get/android     the Android app and the Wear OS watch app (APK files from this server)
   /get/ios         the iPhone app (not installable from a website; says so)
 
@@ -71,24 +71,57 @@ code{font:400 .9em "Courier Prime",ui-monospace,monospace;background:#2a1215;pad
 .btn.two{background:none;box-shadow:inset 0 0 0 1.5px #F3E3E0;color:#F3E3E0}
 .soon{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #5c2a30;color:#E9B3A6;align-self:flex-start}
 .row{display:flex;flex-wrap:wrap;gap:10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;padding:0 14px;min-width:60px;border:0;border-radius:999px;background:#2a1215;color:#E9B3A6;font:600 .95rem/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.pick button[aria-checked=true]{background:#F3E3E0;color:#120809}
+.pick button:focus-visible,.cp:focus-visible{outline:2px solid #FFB08E;outline-offset:3px}
+.cp{border:0;background:none;color:#FFB08E;font:600 .9rem/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;min-height:44px;margin:-12px 0;padding:0 6px}
 small{color:#b98a80;font-size:.82rem}
+.duo{display:grid;gap:28px}
+.duo section{background:none;border-radius:0;padding:0;gap:18px;animation:none}
+.duo .pick button{padding:0 18px}
+.duo small{font-size:.9rem}
+.duo ol{font-size:1.05rem;gap:14px;line-height:1.45}
+.duo video{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;background:#120809}
+@media (min-width:860px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1.150fr);gap:56px;align-items:start}}
+@media (max-width:859px){.duo video{order:-1}}
 @media (prefers-reduced-motion:no-preference){section{animation:up .5s both}section:nth-child(2){animation-delay:.06s}section:nth-child(3){animation-delay:.12s}
   @keyframes up{from{opacity:0;transform:translateY(10px)}}}
 </style></head><body><main>
 <a class="home" href="/" aria-label="Scenapse home">scen<b>apse</b></a>
-<h1>__TITLE__</h1><p class="sub">__SUB__</p><div class="grid">__CARDS__</div>
+<h1>__TITLE__</h1><p class="sub">__SUB__</p>__CARDS__
 </main></body></html>"""
 
 
-def _card_extension() -> str:
-    return """<section id="extension"><h2>Browser extension</h2>
-<p>Keeps your Watch in step with the film on your laptop. Chrome, Edge, Brave or Arc.</p>
+BROWSERS = {  # the extensions page's address, where its Developer mode switch sits, how the browser shows a new extension
+    "chrome": ("Chrome", "chrome://extensions", "top right", "Press the puzzle key in the toolbar, then Scenapse, and sign in."),
+    "edge": ("Edge", "edge://extensions", "on the left", "Press the puzzle key in the toolbar, then Scenapse, and sign in."),
+    "brave": ("Brave", "brave://extensions", "top right", "Press the puzzle key in the toolbar, then Scenapse, and sign in."),
+    "arc": ("Arc", "arc://extensions", "top right", "Press the sliders key in the address bar, then Scenapse, and sign in."),
+}
+def _card_extension(alone: bool = False) -> str:
+    keys = "".join(f'<button type="button" role="radio" aria-checked="{"true" if k == "chrome" else "false"}" data-b-pick="{k}">{v[0]}</button>'
+                   for k, v in BROWSERS.items())
+    _, adr, pos, last = BROWSERS["chrome"]
+    table = json.dumps({k: v[1:] for k, v in BROWSERS.items()})
+    head = "" if alone else "<h2>Browser extension</h2>\n<p>Keeps your Watch in step with the film on your laptop.</p>\n"
+    return f"""<section id="extension">{head}<div class="pick" role="radiogroup" aria-label="Your browser">{keys}</div>
 <div class="row"><a class="btn" href="/download/extension.zip" download>Download the extension</a></div>
 <ol><li>Unzip the file. You get a folder named <code>scenapse-extension</code>.</li>
-<li>Open <code>chrome://extensions</code> and switch on Developer mode, top right.</li>
+<li>Open <code id="xAdr">{adr}</code><button type="button" class="cp" id="xCopy">Copy</button> and switch on Developer mode, <span id="xPos">{pos}</span>.</li>
 <li>Press Load unpacked and pick that folder.</li>
-<li>Press the Scenapse button in the toolbar and sign in.</li></ol>
-<small>Installed this way it does not update by itself. Come back here for a newer one.</small></section>"""
+<li id="xLast">{last}</li></ol>
+<small>Installed this way it does not update by itself. Come back here for a newer one.</small>
+<script>(function(){{var B={table},S=document.getElementById("extension"),picked=false,
+$=function(i){{return document.getElementById(i)}};
+function set(k){{if(!B[k])return;$("xAdr").textContent=B[k][0];$("xPos").textContent=B[k][1];$("xLast").textContent=B[k][2];
+ [].forEach.call(S.querySelectorAll(".pick button"),function(b){{b.setAttribute("aria-checked",b.getAttribute("data-b-pick")===k?"true":"false")}})}}
+S.querySelector(".pick").addEventListener("click",function(e){{var b=e.target.closest("button");if(b){{picked=true;set(b.getAttribute("data-b-pick"))}}}});
+$("xCopy").addEventListener("click",function(){{var c=this;function ok(){{c.textContent="Copied";setTimeout(function(){{c.textContent="Copy"}},1600)}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText($("xAdr").textContent).then(ok,function(){{}})}});
+function arc(){{try{{return !!getComputedStyle(document.documentElement).getPropertyValue("--arc-palette-title")}}catch(e){{return false}}}}
+function guess(){{if(picked)return;var u=navigator.userAgent;if(arc())set("arc");else if(navigator.brave)set("brave");else if(/ Edg\//.test(u))set("edge")}}
+guess();setTimeout(guess,1200)}})();</script></section>"""
 
 
 def _card_android() -> str:
@@ -118,6 +151,11 @@ def _card_ios() -> str:
 <small>Apple Watch is not supported this way yet.</small></section>"""
 
 
+# The start of a Watch as the extension shows it: recorded from the real extension on a film page (tools/qa has the recipe).
+HERO = """<video id="xLoop" muted loop playsinline preload="metadata" poster="/img/get/wire-start.jpg" aria-label="Scenapse asks to WIRE up, counts you in, and the film rolls">
+<source src="/img/get/wire-start.webm" type="video/webm"><source src="/img/get/wire-start.mp4" type="video/mp4"></video>
+<script>(function(){var v=document.getElementById("xLoop");if(!matchMedia("(prefers-reduced-motion:reduce)").matches){v.autoplay=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.controls=true})();</script>"""
+
 CARDS = {"extension": _card_extension, "android": _card_android, "ios": _card_ios}
 TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
           "android": ("Scenapse for Android", "Straight from this site, no store needed."),
@@ -128,7 +166,8 @@ TITLES = {"extension": ("Add the extension", "Four steps, about a minute."),
 def _page(kinds: list, key: str) -> HTMLResponse:
     title, sub = TITLES[key]
     body = PAGE.replace("__TITLE__", html.escape(title)).replace("__SUB__", html.escape(sub)) \
-               .replace("__CARDS__", "".join(CARDS[k]() for k in kinds))
+               .replace("__CARDS__", '<div class="duo">' + _card_extension(True) + HERO + "</div>" if key == "extension"
+                        else '<div class="grid">' + "".join(CARDS[k]() for k in kinds) + "</div>")
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
 
