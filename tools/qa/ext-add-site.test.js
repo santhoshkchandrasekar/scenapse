@@ -149,14 +149,15 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  // a player one frame deeper: the first host is allowed, the look now reaches inside it and finds the next
  const pd={id:'p-d',name:'film-example.com',matches:['*://film-example.com/*','*://www.film-example.com/*'],scripts:['*://film-example.com/watch/7*'],page:{host:'film-example.com',path:'/watch/7',q:[]},frames:['*://*.vidhost.net/*']};
  p=await popup({lights,tab:'https://www.film-example.com/watch/7',frames:[{host:'embed.vidhost.net',score:6,area:230400},{host:'cdn.deepplayer.io',score:4,area:230400}],custom:[pd],on:['p-d']});
- v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow this page's player, cdn.deepplayer.io",L+': a player a frame deeper is offered next ("'+v.t+'")');
+ v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow the player, cdn.deepplayer.io",L+': a player a frame deeper is offered next ("'+v.t+'")');
  await p.click('#addSite');await p.waitForTimeout(300);s=await sets(p);ok(s.length===1&&s[0].custom.frames.join()==='*://*.deepplayer.io/*',L+': one more press allows it');await p.close();
  p=await popup({lights,tab:'https://www.film-example.com/watch/7',frames:[{host:'embed.vidhost.net',score:6,area:230400},{film:true}],custom:[pd],on:['p-d']});
  ok(await p.evaluate(()=>document.getElementById('addSite').hidden),L+': once the film is found inside, nothing more is asked');await p.close();
  // a page added by a pasted link, opened later: the popup offers to allow its player
  const pe={id:'p-x',name:'film-example.com',matches:['*://film-example.com/*','*://www.film-example.com/*'],scripts:['*://film-example.com/watch/7*'],page:{host:'film-example.com',path:'/watch/7',q:[]}};
  p=await popup({lights,tab:'https://www.film-example.com/watch/7',player:'embed.vidhost.net',custom:[pe],on:['p-x']});
- v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow this page's player, embed.vidhost.net",L+': "'+v.t+'"');
+ v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow the player, embed.vidhost.net",L+': "'+v.t+'"');
+ v=await p.evaluate(()=>{const e=document.getElementById('addSite'),w=document.querySelector('#sites small.warn');return{cls:e.className,row:w&&w.textContent}});ok(/btn/.test(v.cls)&&v.row==='Needs one more OK for its player',L+': the ask is a button and the site\'s row says what is missing ("'+v.row+'")');await shot(p,'allow-'+(L==='Lights On'?1:0));
  w=await whole(p);ok(!w.cut.length&&w.docH<=600,L+': that line is whole');await shot(p,'player-'+lights);
  await p.click('#addSite');await p.waitForTimeout(300);s=await sets(p);a=await p.evaluate(()=>window.__asked);
  ok(s.length===1&&s[0].id==='p-x'&&s[0].custom.frames.join()==='*://*.vidhost.net/*'&&a[0].join()==='*://*.vidhost.net/*'&&await p.evaluate(()=>document.getElementById('addSite').hidden),L+': one press allows it and the line goes');

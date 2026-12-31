@@ -23,7 +23,7 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sc-poster-"));
   const ext = path.join(tmp, "ext"); fs.cpSync(process.env.SC_EXT || path.join(ROOT, "extension"), ext, { recursive: true });
-  const mf = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8")); mf.host_permissions.push("*://127.0.0.1/*");
+  const mf = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8")); mf.host_permissions.push("*://127.0.0.1/*", "*://*.deep.test/*");
   fs.writeFileSync(path.join(ext, "manifest.json"), JSON.stringify(mf));
   const film = fs.readFileSync(path.join(__dirname, "fixtures", "film-5min.webm"));
   const site = http.createServer((q, s) => {
@@ -32,7 +32,12 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
     s.writeHead(200, { "Content-Type": "text/html" });
     if (u === "/") return s.end(page("Local films", 960, 540));
     if (u === "/movies/small") return s.end(page("Watch Small Hours (2021) Online", 320, 180));
-    if (u === "/movies/framed") return s.end('<!doctype html><title>Watch Far Shore (2020) Online</title><body style="margin:0;background:#111"><iframe src="http://deep.test:' + FILM_PORT + '/embed/1" style="width:960px;height:540px;border:0"></iframe></body>');
+    const fr = (t, src) => '<!doctype html><title>' + t + '</title><body style="margin:0;background:#111"><iframe ' + src + ' allow="autoplay; fullscreen" style="width:960px;height:540px;border:0"></iframe></body>';
+    if (u === "/movies/framed") return s.end(fr("Watch Far Shore (2020) Online", 'src="http://far.test:' + FILM_PORT + '/embed/1"'));
+    if (u === "/movies/framed-ok") return s.end(fr("Watch Near Shore (2021) Online", 'src="http://deep.test:' + FILM_PORT + '/embed/1"'));
+    if (u === "/movies/deep2") return s.end(fr("Watch Two Doors Down (2022) Online", 'src="http://deep.test:' + FILM_PORT + '/wrap"'));
+    if (u === "/wrap") return s.end(fr("Wrap", 'src="http://farther.test:' + FILM_PORT + '/embed/1"'));
+    if (u === "/movies/srcdoc") return s.end(fr("Watch Inner Room (2023) Online", "srcdoc='<body style=\"margin:0;background:#000\"><video src=\"http://127.0.0.1:" + FILM_PORT + "/film.webm\" autoplay playsinline style=\"width:900px;height:500px\"></video></body>'"));
     // a muted film: its real five minutes, or (through MediaSource, which lets the page state the length) two hours
     if (u === "/movies/5-short-muted") return s.end('<!doctype html><title>Watch Low Tide (2017) Online</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" muted autoplay playsinline style="width:960px;height:540px"></video></body>');
     if (u === "/movies/4-muted") return s.end('<!doctype html><title>Watch Silent Running Time (2022) Online</title><body style="margin:0;background:#111"><video id="v" muted playsinline style="width:960px;height:540px"></video>' +
@@ -52,7 +57,7 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
     const extTok = (await J("/api/signin", { who: "poster.page", password: "longenough", device: "ext", label: "ext" })).d.token;
 
     ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile"), { channel: "chromium", headless: true, viewport: { width: 1280, height: 720 },
-      args: ["--disable-extensions-except=" + ext, "--load-extension=" + ext, "--autoplay-policy=no-user-gesture-required", "--host-resolver-rules=MAP deep.test 127.0.0.1"] });
+      args: ["--disable-extensions-except=" + ext, "--load-extension=" + ext, "--autoplay-policy=no-user-gesture-required", "--host-resolver-rules=MAP *.test 127.0.0.1"] });
     const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 15000 });
     const id = new URL(sw.url()).host;
     const own = await ctx.newPage(); await own.goto("chrome-extension://" + id + "/popup/popup.html");
@@ -96,11 +101,37 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
     await wait(5000); ok(await pill(g) === 0, "and it does not come back"); await g.close();
     await set({ minMinutes: 1 });
 
-    // a player in a frame from an address that is not allowed yet: the icon's mark
-    g = await open("/movies/framed"); await wait(7000);
-    const tabId = await X(u => chrome.tabs.query({}).then(ts => (ts.find(t => (t.url || "").indexOf(u) === 0) || {}).id), F + "/movies/framed");
-    const badge = await X(t => chrome.action.getBadgeText({ tabId: t }), tabId);
-    ok(badge === "!" && await pill(g) === 0, "a player frame not allowed yet: the icon is marked, nothing on the page", "badge " + JSON.stringify(badge)); await g.close();
+    // a player in a frame from an address that is not allowed yet: the icon's mark, and the ask on the page itself
+    const inFrames = async g => { let n = 0; for (const f of g.frames()) { if (f === g.mainFrame()) continue; try { n += await f.evaluate(() => document.querySelectorAll("scenapse-wire").length); } catch (e) {} } return n; };
+    const badgeOf = async p => { const t = await X(u => chrome.tabs.query({}).then(ts => (ts.find(t => (t.url || "").indexOf(u) === 0) || {}).id), F + p); return X(t => chrome.action.getBadgeText({ tabId: t }), t); };
+    g = await open("/movies/framed");
+    ok(await until(g, 1, 10) && await badgeOf("/movies/framed") === "!", "a player frame not allowed yet: the usual pill is on the page and the icon is marked");
+    await wait(1200); if (SHOTS) await g.screenshot({ path: "/tmp/ext-allow-0.png" });
+    await press(g, 2); await wait(1500);
+    ok(await pill(g) === 0, "No: the ask goes"); await wait(5000); ok(await pill(g) === 0, "and does not come back on this page"); await g.close();
+
+    // the player's address is allowed (here: already, as it is after Chrome's question): the script goes into the frame
+    g = await open("/movies/framed-ok"); let inside = 0; for (let i = 0; i < 30 && !inside; i++) { await wait(500); inside = await inFrames(g); }
+    const cu = await X(() => chrome.storage.local.get({ custom: [] }).then(o => (o.custom.find(c => c.id === "c-local") || {}).frames || []));
+    ok(inside === 1 && await pill(g) === 0 && cu.some(p => p.indexOf("deep.test") >= 0), "an allowed player frame: its address is kept on the site and the pill is on the film inside it", "inside " + inside + " frames " + JSON.stringify(cu)); await g.close();
+
+    // Yes on the page's pill, then Chrome's question allowed (set here as the worker does): the frame carries the Yes on
+    ok(await current() === null, "no Watch is open yet");
+    g = await open("/"); const tid = await X(u => chrome.tabs.query({}).then(ts => (ts.find(t => t.url === u) || {}).id), F + "/");
+    await X(t => chrome.storage.session.set({ yes: { tab: t, at: Date.now() } }), tid);
+    await g.goto(F + "/movies/framed-ok"); let carried = null; for (let i = 0; i < 30 && !carried; i++) { await wait(500); carried = await current(); }
+    ok(carried && /Near Shore/.test(carried.title || "") && await inFrames(g) === 1, "the Yes said on the page carries into the player frame: one Watch, no second question", JSON.stringify(carried && carried.title));
+    ok((await X(() => chrome.storage.session.get({ yes: 1 }))).yes === null, "and it is used once");
+    if (carried) await J("/api/watches/" + carried.id + "/end", {}, extTok); await g.close(); await wait(1500);
+    await X(() => chrome.storage.session.set({ live: null }));
+
+    // two frames deep: the first is allowed, the player's own is not: the page on top asks
+    g = await open("/movies/deep2");
+    ok(await until(g, 1, 14) && await badgeOf("/movies/deep2") === "!", "a player two frames deep, not allowed yet: the page on top asks"); await g.close();
+
+    // a player in a frame with no address of its own (srcdoc)
+    g = await open("/movies/srcdoc"); inside = 0; for (let i = 0; i < 30 && !inside; i++) { await wait(500); inside = await inFrames(g); }
+    ok(inside === 1, "a player in a frame without an address of its own: the pill is on the film", "inside " + inside); await g.close();
 
     // muted: five minutes is a preview, two hours is a film
     g = await open("/movies/5-short-muted"); await wait(8000);
@@ -111,6 +142,7 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
     await press(g, 2); await wait(4500); await g.close();
 
     // a Yes before play: one Watch, taken over by the film that loads
+    const all0 = (await J("/api/watches", null, web)).d, had = Array.isArray(all0) ? all0.length : (all0 && all0.watches ? all0.watches.length : 0);
     g = await open("/movies/1-odyssey");
     ok(await until(g, 1, 10), "a poster page: the pill is there before play");
     await wait(1500);
@@ -124,7 +156,7 @@ const page = (title, w, h) => '<!doctype html><title>' + title + '</title><body 
     const cur2 = await current(), all = (await J("/api/watches", null, web)).d;
     const n = Array.isArray(all) ? all.length : (all && all.watches ? all.watches.length : -1);
     ok(cur && cur2 && cur2.id === cur.id && await pill(g) === 1, "the film loads: the same Watch, one pill, no second question", "watches " + n);
-    ok(n === 1 || n === -1, "no second Watch was opened", "watches " + n);
+    ok(n === had + 1 || n === -1, "no second Watch was opened", "watches " + n + ", before " + had);
     if (SHOTS) await g.screenshot({ path: "/tmp/ext-poster-2.png" });
     await g.close();
   } catch (e) { ok(false, "the test ran", String(e && e.stack || e)); }

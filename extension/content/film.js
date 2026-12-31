@@ -90,7 +90,7 @@
   // A film page whose player has not loaded the film yet (a poster with a play key, 0:00 / 0:00). On a site the viewer
   // added, the pill is there all the same: one large player with no length yet, on a page that is not the front door
   // and has a name of its own. The length is checked when the film loads (settle).
-  var noTitle = "", FRAME_SAID = {};
+  var noTitle = "", FRAME_SAID = {}, PRE_YES = 0;
   function added() { return !!(SITE && /^[cp]-/.test(SITE.id || "")); }
   function bare(v) { return !(isFinite(v.duration) && v.duration > 0); }
   function posterOf() {
@@ -120,17 +120,31 @@
   }
   // The player sits in a frame from another address that is not allowed yet: nothing can be read there, so the
   // Scenapse icon gets a mark and the popup offers "Allow this page's player".
-  function frameSay() {
-    if (window.top !== window || !added() || !SIGNED || S.phase !== "idle" || !onPage()) return;
-    if (allVideos().some(function (x) { return x.offsetWidth >= 200; })) return;
-    var big = [].filter.call(document.querySelectorAll("iframe[src]"), function (f) {
+  function bigFrame() {
+    return [].filter.call(document.querySelectorAll("iframe[src]"), function (f) {
       return f.offsetWidth >= 480 && f.offsetHeight >= 270 && !/\b(ad|ads|advert|banner|sponsor)\b/i.test((f.id || "") + " " + (f.className || "") + " " + (f.name || ""));
-    }).sort(function (a, b) { return b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight; })[0];
-    if (!big) return;
+    }).sort(function (a, b) { return b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight; })[0] || null;
+  }
+  function frameSay() {
+    if (!added() || !SIGNED || S.phase !== "idle" || !onPage()) return;
+    if (window.top === window && !PAGED && location.pathname.replace(/\/+$/, "") === "" && !location.hash) return;
+    if (allVideos().some(function (x) { return x.offsetWidth >= 200; })) return;
+    var big = bigFrame(); if (!big) return;
     var h = ""; try { var u = new URL(big.src, location.href); if (/^https?:$/.test(u.protocol) && u.hostname !== location.hostname) h = u.hostname; } catch (e) {}
     if (!h || FRAME_SAID[h]) return;
-    FRAME_SAID[h] = 1; bg("playerFrame", { host: h });
+    FRAME_SAID[h] = 1;
+    bg("playerFrame", { host: h }).then(function (r) { if (r && r.ok && r.allowed === false && window.top === window) allowAsk(h); });
   }
+  // The player is in a frame that may not be read yet. The pill on the page is the usual "WIRE up?", on the player's
+  // corner. Yes is the viewer's own click, so Chrome can put its question for that one address; allowed, the film
+  // script goes into the frame and carries the Yes on there, with no second question (yes: true from siteFor).
+  // Refused, the pill says what is missing and offers another try. Nobody has to open the popup.
+  function allowAsk(h) {
+    if (window.top !== window || S.phase !== "idle" || NO_FRAME[h]) return;
+    P.frame = bigFrame(); P.host = h; P.refused = false; P.asking = false; pillStop(); P.on = true; P.flow = false; P.small = false; P.open = false; S.phase = "allow"; render();
+  }
+  var NO_FRAME = {};
+  function allowEnd() { if (S.phase === "allow") { S.phase = "idle"; P.on = false; P.open = false; close(); } }
   function isFilm(v) { var d = v.duration; return isFinite(d) && d >= MIN_S && !isAd() && v.offsetWidth >= 200; }
   function info(v) {
     return { title: title(), url: location.href.split("#")[0], service: SITE ? SITE.name : location.hostname, service_id: serviceId(),
@@ -213,12 +227,37 @@
     return (S.phase === "idle" || (S.phase === "ended" && keyOf(v) !== S.key)) && SIGNED && onPage() && SITE && isFilm(v) && !S.declined[keyOf(v)] && !(noTitle && noTitle === title());
   }
 
+  // The pill comes before the film (EXT-25). A film that starts while no pill is up yet (it plays by itself as the page
+  // opens, or the site makes its player on the press of play) is held at the frame it started on until the pill is
+  // answered. Never a film that was already running when the script arrived late: that one he is in the middle of.
+  var lastTouch = 0, SEEN = new WeakMap();
+  ["pointerdown", "keydown"].forEach(function (t) {
+    window.addEventListener(t, function (e) {
+      var p = e.composedPath ? e.composedPath() : []; if (host && p.indexOf(host) >= 0) return;
+      var was = lastTouch; lastTouch = Date.now();
+      // a press on the page around a player in a frame is his press too: the frames of this tab are told
+      if (window.top === window && SITE && lastTouch - was > 300 && document.querySelector("iframe")) bg("touch");
+    }, true);
+  });
+  function sawStart(v, late) { var r = SEEN.get(v), src = v.currentSrc || v.src || ""; if (!r || r.src !== src) SEEN.set(v, { src: src, at: late ? 0 : Date.now(), t: v.currentTime }); }
+  function fresh(v) { var r = SEEN.get(v); return !!r && r.src === (v.currentSrc || v.src || "") && Date.now() - r.at < 15000; }
+  allVideos().forEach(function (v) { if (!v.paused) sawStart(v, performance.now() > 10000); });
+  on("play", function (v) { sawStart(v); });
   on("play", function (v) {
     if (S.hold && v !== leadVid && (v === S.v || (isFilm(v) && !preview(v)))) {
       if (v !== S.v) S.v = v;                      // the film moved to another element: hold that one
-      setTimeout(function () { if (S.hold) v.pause(); }, 0);
-      if (S.phase === "setup") nudge();
-      return;
+      // his own press on play, with the pill unanswered: it plays, and the pill stays
+      var own = P.flow && !S.left && (S.phase === "ask" || S.phase === "w" || S.phase === "setup") && Date.now() - lastTouch < 1200;
+      if (!own) {
+        setTimeout(function () { if (S.hold) v.pause(); }, 0);
+        if (S.phase === "setup") nudge();
+        return;
+      }
+      release(false);
+    }
+    // the pill is up and unanswered, and the film starts with no press of his: it waits, once
+    else if (P.flow && v === S.v && S.phase === "ask" && !S.hold && !P.held && fresh(v) && Date.now() - lastTouch >= 1200 && !preview(v)) {
+      P.held = true; P.from = SEEN.get(v).t; hold(v); return;
     }
     if (P.flow && v === S.v && (S.phase === "ask" || S.phase === "w" || S.phase === "setup")) {
       if (P.from === null) P.from = v.currentTime;
@@ -507,7 +546,7 @@
           : '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>') +
         '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the <b class="ww">W</b>atch</span>' + IC.chev + "</button>" +
         (open ? wPanel() : "") + "</div></div></div>";
-    } else if (S.phase === "bye") {
+    } else if (S.phase === "bye" || S.phase === "allow") {
       html = pill();
     } else if (S.phase === "setup") {
       var w = waitState();
@@ -650,6 +689,9 @@
   function pill(w) {
     var mk = '<span class="mk">' + MARK + "</span>";
     if (S.phase === "bye") return '<div class="ng"><span class="mk">' + MARK + "</span><b>" + esc(P.bye) + "</b></div>";
+    if (S.phase === "allow") return P.refused
+      ? '<div class="ng open" tabindex="0">' + mk + '<b>The player isn\u2019t allowed</b><span class="ot"><span class="yn"><button data-a="allow">Try again</button><button data-a="noallow">No</button></span></span></div>'
+      : '<div class="ng' + (P.asking ? " open" : "") + '" tabindex="0">' + mk + '<b>WIRE up?</b><span class="ot"><span class="yn"><button data-a="allow">Yes</button><button data-a="noallow">No</button></span></span></div>';
     if (S.phase === "ask") return '<div class="ng" tabindex="0">' + mk + '<b>WIRE up?</b><span class="ot"><span class="yn"><button data-a="yes">Yes</button><button data-a="no">No</button></span>' +
       '<button class="ex" data-a="psplice" aria-label="Splice with friends">' + IC.splice + "</button>" +
       '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button></span></div>";
@@ -669,9 +711,9 @@
   // the pill and what opens from it sit on the film's own top right corner, wherever the player is on the page
   function place() {
     var box = root && root.querySelector(".scn"); if (!box) return;
-    var t = 12, r = 16;
-    if (S.v && S.v.isConnected) {
-      var q = S.v.getBoundingClientRect();
+    var t = 12, r = 16, an = S.phase === "allow" ? P.frame : S.v;
+    if (an && an.isConnected) {
+      var q = an.getBoundingClientRect();
       if (q.width >= 200 && q.bottom > 80 && q.top < innerHeight - 80) { t = Math.max(12, Math.round(q.top) + 12); r = Math.max(16, Math.round(innerWidth - q.right) + 12); }
     }
     box.style.setProperty("--ct", t + "px"); box.style.setProperty("--cr", r + "px");
@@ -765,8 +807,17 @@
   function act(e) {
     var a = e.currentTarget.getAttribute("data-a");
     e.stopPropagation();
-    if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
-    else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; if (S.poster) { noTitle = title(); S.poster = false; } goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
+    if (a === "allow") {
+      var ah = P.host; P.asking = true; P.refused = false; render();
+      bg("allowFrame", { host: ah }).then(function (r) {
+        P.asking = false;
+        if (r && r.allowed) allowEnd();                                   // the frame's own script takes it from here
+        else if (S.phase === "allow") { P.refused = true; render(); }
+      });
+    }
+    else if (a === "noallow") { NO_FRAME[P.host] = 1; allowEnd(); }
+    else if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
+    else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; if (S.poster) { noTitle = title(); S.poster = false; } release(true); goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
     else if (a === "card") { P.on = false; P.open = false; render(); }
     else if (a === "fold") { P.on = true; P.open = false; if (S.phase === "w") S.phase = "ask"; render(); }
     else if (a === "psplice") { P.on = false; P.open = false; S.splicing = true; P.wantSplice = true; arm(); }
@@ -779,7 +830,7 @@
     else if (a === "force") start();
     else if (a === "cancel") {
       bg("cancel"); stopPolls(); S.declined[S.key] = 1;
-      if (P.flow && P.nagged) goodbye("So close, yet so far. Bye.");
+      if (P.flow && P.nagged) { release(true); goodbye("So close, yet so far. Bye."); }
       else { pillStop(); S.phase = "idle"; release(true); close(); }
     }
     else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
@@ -860,10 +911,13 @@
   var asking = false;
   function offer(v) {
     if (asking) return; asking = true;
+    var h = !v.paused && !S.hold && fresh(v);                                // it started with no pill up: it waits for the pill
+    if (h) hold(v);
     bg("busy").then(function (b) {
       asking = false;
-      if (b && b.busy) { S.declined[keyOf(v)] = 1; return; }                 // asked again only after a reload
+      if (b && b.busy) { S.declined[keyOf(v)] = 1; if (h) release(true); return; }   // asked again only after a reload
       if (S.phase === "idle" || S.phase === "ended") { if (S.phase === "ended") close(); askNow(v); }
+      else if (h) release(true);
     });
   }
   function offerPoster(v) {
@@ -878,7 +932,7 @@
     S.poster = false;
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
     S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; S.phase = "ask";
-    pillStop(); P.on = true; P.flow = true; P.from = v.paused ? null : v.currentTime; P.small = false; P.open = false; P.nag = ""; P.nagged = false; P.quiet = false; P.bye = ""; P.flash = ""; P.wantSplice = false; P.moved = Date.now();
+    pillStop(); P.on = true; P.flow = true; P.held = !!S.hold; P.from = S.hold && SEEN.get(v) ? SEEN.get(v).t : v.paused ? null : v.currentTime; P.small = false; P.open = false; P.nag = ""; P.nagged = false; P.quiet = false; P.bye = ""; P.flash = ""; P.wantSplice = false; P.moved = Date.now();
     if (!v.paused) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 8000);
     S.leftWait = true; var wk = S.key; setTimeout(function () { if (S.leftWait && wk === S.key) { S.leftWait = false; if (S.phase === "ask" || S.phase === "w") render(); } }, 700);
     render(); seenSay(); leftSay();
@@ -890,6 +944,8 @@
       if (f && f.title && f.named_from === "service_id") realName(f.title);
     });
     devices();
+    // Yes was already said on the page around this frame (the pill there asked, then Chrome did): carry on
+    if (PRE_YES && Date.now() - PRE_YES < 120000) { PRE_YES = 0; bg("yesTaken"); arm(); }
   }
   // One route for WIRE up (APP-29). The viewer pressed WIRE up on a cassette, on the website or the phone, and chose
   // Just me or Splice there. Say which film is open here; when it is that film, start with those choices and ask
@@ -1116,6 +1172,7 @@
   // ---------- start ----------
   bg("siteFor", { url: location.href }).then(function (r) {
     if (!r || !r.site) return;
+    if (r.yes) PRE_YES = Date.now();
     SITE = r.site; PAGED = !!SITE.page; MIN_S = (r.minMinutes || 10) * 60; SIGNED = r.signedIn; if (r.top && r.top.url) TOP = r.top;
     // Came back to a film whose Watch is still open: carry on, no question asked.
     returning = true;
@@ -1126,7 +1183,7 @@
     if (window.top !== window) { bg("top").then(function (x) { TOP = x && x.url ? x : null; }); setInterval(function () { bg("top").then(function (x) { if (x && x.url) TOP = x; }); }, 4000); }
     bg("live").then(function (x) {
       // only the tab that holds the Watch (reloaded) picks it up, or any tab once that tab is closed
-      var l = x && x.live; if (!l || x.here === false) { returning = false; return; }
+      var l = x && x.live; if (!l || x.here === false) { returning = false; firstLook(); return; }
       var t = setInterval(function () {
         var v = allVideos().filter(isFilm).sort(function (a, b) { return b.duration - a.duration; })[0];
         if (!v) return;
@@ -1150,14 +1207,20 @@
         frameSay();
       });
     }, 2000);
-    var v0 = allVideos().find(function (v) { return isFilm(v) && !preview(v); });
-    if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle" && !returning && !S.declined[keyOf(v0)]) offer(v0); }, 1200);   // a fast "Not now" stands
+    // a film already on the page when the script learns its site: looked at straight away, not at the next round
+    function firstLook() {
+      if (S.phase !== "idle" || !SIGNED || returning || document.hidden) return;
+      var v = allVideos().find(function (x) { return isFilm(x) && !preview(x) && canOffer(x); }); if (v) offer(v);
+    }
   });
   chrome.runtime.onMessage.addListener(function (m, sender, reply) {
+    if (m && m.scenapseTouch && window.top !== window) lastTouch = Date.now();
     if (m && m.scenapseSignedIn) bg("siteFor", { url: location.href }).then(function (r) { SIGNED = !!(r && r.signedIn); });
     if (m && m.scenapseStart) preset(m.scenapseStart);
     if (m && m.scenapseWire !== undefined && S.phase === "live") { S.wireOff = !!m.scenapseWire; render(); }
     if (m && m.scenapseOver) over(m.scenapseOver, !!m.stands);
+    if (m && m.scenapseFrame && window.top === window) allowAsk(String(m.scenapseFrame));
+    if (m && m.scenapseFrameOk && window.top === window) allowEnd();
     if (m && m.scenapseStop && S.phase === "live") { finish(); reply({ ended: true }); }   // only the frame that ended it answers
   });
 

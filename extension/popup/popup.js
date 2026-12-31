@@ -271,7 +271,7 @@ async function sites() {
   try {
     var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
     var u = t && t.url && new URL(t.url);
-    tabUrl = null; tabId = t && t.id; tabDo = null; $("addSite").hidden = true;
+    tabUrl = null; tabId = t && t.id; tabDo = null; $("addSite").hidden = true; $("addSite").className = "link";
     if (u && /^https?:$/.test(u.protocol)) {
       var mine = new URL(server).hostname === u.hostname;
       var here = all.find(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(u.hostname, s.matches) && siteCovers(s, u.href); });
@@ -285,7 +285,8 @@ async function sites() {
         var h = await playerOf(tabId), fr = h ? frameScope([h], here) : [];
         fr = fr.filter(function (m) { return (here.frames || []).indexOf(m) < 0; });
         if (fr.length && !all.some(function (s) { return r.on.indexOf(s.id) >= 0 && hostMatches(h, s.matches); })) {
-          tabUrl = u.href; $("addSite").textContent = "Allow this page's player, " + h.replace(/^www\./, ""); $("addSite").hidden = false;
+          tabUrl = u.href; $("addSite").textContent = "Allow the player, " + h.replace(/^www\./, ""); $("addSite").hidden = false; $("addSite").className = "btn need";
+          var row = $("sites").querySelector('.row[data-id="' + here.id + '"] small'); if (row) { row.textContent = "Needs one more OK for its player"; row.className = "warn"; }
           tabDo = function () {
             chrome.permissions.request({ origins: fr }).then(function (ok) {
               if (ok) bg("setSite", { id: here.id, on: true, custom: { name: here.name, matches: here.matches, page: here.page, scripts: here.scripts, frames: fr } }).then(sites);
