@@ -74,17 +74,33 @@ function pageOf(u) {
 // Is this address that page? The same host and path, every film word the link carried, and the same "#" route.
 function pageMatches(url, page) {
   var u; try { u = new URL(url); } catch (e) { return false; }
-  if (!page || bareHost(u.hostname) !== page.host || (u.pathname.replace(/\/+$/, "") || "/") !== page.path) return false;
+  var path = u.pathname.replace(/\/+$/, "") || "/";
+  if (!page || bareHost(u.hostname) !== page.host) return false;
+  // a show: every address under its path (its episodes), nothing beside it
+  if (page.prefix) return path === page.path || path.indexOf(page.path + "/") === 0;
+  if (path !== page.path) return false;
   if ((page.hash || "") !== hashRoute(u) && page.hash) return false;
   return (page.q || []).every(function (kv) { return u.searchParams.getAll(kv[0]).indexOf(kv[1]) >= 0; });
+}
+// A link to one episode (EXT-19): the show it belongs to, so "Just this show" can ask on every episode and on nothing
+// else of the site. Read from the address alone: the part before the first season or episode step
+// (/show/dark/season-1/episode-3, /dark/s01e03, /series/dark/ep/3). Null when the address has no such step.
+var EP_STEP = /^(s(eason|eries)?[-_.]?\d+([-_.x]?e(p(isode)?)?[-_.]?\d+)?|e(p(isode)?)?[-_.]?\d+|\d+x\d+|part[-_.]?\d+|chapter[-_.]?\d+|seasons?|episodes?|ep)$/i;
+function showOf(u) {
+  var seg = u.pathname.split("/").filter(Boolean), i;
+  for (i = 0; i < seg.length; i++) if (EP_STEP.test(seg[i])) break;
+  if (i >= seg.length || i === 0) return null;
+  // "season" or "episode" as a bare word only counts when a number follows it
+  if (/^(seasons?|episodes?|ep)$/i.test(seg[i]) && !/^\d+$/.test(seg[i + 1] || "")) return null;
+  return { host: bareHost(u.hostname), path: "/" + seg.slice(0, i).join("/"), q: [], prefix: true };
 }
 // How a page reads in the list: "/film/the-conjuring", "/watch?v=abc", "/#/film/9"
 function pageLabel(pg) { return pg.path + (pg.q || []).map(function (kv, i) { return (i ? "&" : "?") + kv[0] + "=" + kv[1]; }).join("") + (pg.hash || ""); }
 // What "Just this page" switches on: the film script is registered for that one address, nothing else on the site.
 // A page told apart only by what follows "?" or "#" cannot be registered that narrowly (Chrome matches on the path),
 // so it gets no registration at all: the worker puts the script in when a tab's address becomes that page.
-function pageScope(u) {
-  var pg = pageOf(u), name = pg.host + pageLabel(pg), h = 5381;
+function pageScope(u, show) {
+  var pg = show || pageOf(u), name = pg.host + pageLabel(pg) + (pg.prefix ? "/*" : ""), h = 5381;
   for (var i = 0; i < name.length; i++) h = ((h << 5) + h + name.charCodeAt(i)) >>> 0;
   var own = u.hostname.toLowerCase(), hosts = pg.host.split(".").length === 2 ? [pg.host, "www." + pg.host] : [own];
   if (hosts.indexOf(own) < 0) hosts.push(own);
@@ -124,6 +140,7 @@ function cleanSite(d) {
     if (!pg || typeof pg.host !== "string" || typeof pg.path !== "string" || pg.path.charAt(0) !== "/" || !hostMatches(pg.host, matches)) return null;
     out.page = { host: pg.host.toLowerCase(), path: pg.path, q: (Array.isArray(pg.q) ? pg.q : []).filter(function (kv) { return Array.isArray(kv) && kv.length === 2; }).map(function (kv) { return [String(kv[0]), String(kv[1])]; }) };
     if (typeof pg.hash === "string" && /^#!?\/.+/.test(pg.hash)) out.page.hash = pg.hash;
+    if (pg.prefix === true && out.page.path !== "/") { out.page.prefix = true; out.page.q = []; delete out.page.hash; }
     // the page's registrations must stay on its own hosts and on its own path
     out.scripts = (Array.isArray(d.scripts) ? d.scripts : []).filter(function (p) {
       return okPattern(p, true) && p.indexOf("*.") < 0 && out.page.path !== "/" && matches.some(function (m) { return p === m.slice(0, -2) + out.page.path + "*"; });
@@ -135,5 +152,5 @@ function cleanSite(d) {
 }
 // May the film script act for this site, with the tab on this address? A whole site: always. One page: only there.
 function siteCovers(site, tabUrl) { return !site.page || pageMatches(tabUrl, site.page); }
-if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.frameScope = frameScope; self.cleanSite = cleanSite; self.pageLabel = pageLabel; self.shortLink = shortLink; self.hashRoute = hashRoute; self.siteHosts = siteHosts; self.bareHost = bareHost; }
+if (typeof self !== "undefined") { self.parseLink = parseLink; self.pageOf = pageOf; self.pageMatches = pageMatches; self.pageScope = pageScope; self.siteCovers = siteCovers; self.frameScope = frameScope; self.cleanSite = cleanSite; self.showOf = showOf; self.pageLabel = pageLabel; self.shortLink = shortLink; self.hashRoute = hashRoute; self.siteHosts = siteHosts; self.bareHost = bareHost; }
 if (typeof self !== "undefined") { self.SITES = SITES; self.SHARED_HOSTS = SHARED_HOSTS; self.sharedHost = sharedHost; self.siteScope = siteScope; self.hostMatches = hostMatches; }

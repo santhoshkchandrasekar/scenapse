@@ -17,7 +17,7 @@ function browser(token,local){
   alarms:{create(){},onAlarm:{addListener(){}}},permissions:{contains:async o=>o.origins.every(x=>me.allowed.has(x)),remove:async o=>{o.origins.forEach(x=>{me.allowed.delete(x);me.removed.push(x)})}},
   scripting:{getRegisteredContentScripts:async()=>me.reg.slice(),unregisterContentScripts:async o=>{me.reg=me.reg.filter(x=>o.ids.indexOf(x.id)<0)},registerContentScripts:async a=>{me.reg.push(...a)},executeScript:async()=>{}},
   windows:{update:async()=>{}},tabs:{sendMessage:async()=>{},create:async()=>({id:9}),query:async()=>[],get:async id=>({id}),update:async id=>({id})}};
- const ctx={chrome,console,URL,URLSearchParams,setTimeout,clearTimeout,Date,Math,JSON,Promise,Object,Array,encodeURIComponent,navigator:{platform:'Win32'},btoa:s=>Buffer.from(s,'binary').toString('base64'),fetch,
+ const ctx={chrome,console,URL,URLSearchParams,setTimeout,clearTimeout,Date,Math,JSON,Promise,Object,Array,encodeURIComponent,navigator:{platform:'Win32'},btoa:s=>Buffer.from(s,'binary').toString('base64'),fetch:(u,o)=>me.offline?Promise.reject(new TypeError('Failed to fetch')):fetch(u,o),
   importScripts:f=>vm.runInContext(fs.readFileSync(path.join(EXT,f),'utf8'),ctx)};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(EXT,'background.js'),'utf8'),ctx);
  me.ctx=ctx;me.send=m=>new Promise(res=>me.listener(m,{url:'chrome-extension://abc/popup/popup.html'},res));
@@ -59,6 +59,14 @@ try{
  const C=browser(await tok(),{sites:['youtube','c-old.example'],custom:[{id:'c-old.example',name:'old.example',matches:['*://*.old.example/*']}]});
  r=await C.open();s=(await J('/api/me/sites',null,A.store.local.token)).d;
  ok(r.on.indexOf('youtube')>=0&&r.on.indexOf('c-old.example')>=0&&r.waiting.join()==='netflix,c-cinema.example'&&s.on.indexOf('youtube')>=0&&s.custom.some(x=>x.id==='c-old.example'),'a browser with its own list adds it to the account and keeps it; the account\'s sites wait for its tap');
+ // ---- offline: a switch-off waits and is sent later, and the account does not bring the site back meanwhile ----
+ r=await A.open();const had=r.on.slice();A.offline=true;
+ await A.tap({id:'netflix',matches:NET.matches},false);r=await A.open();
+ ok(r.on.indexOf('netflix')<0&&r.waiting.indexOf('netflix')<0&&A.store.local.unsent.length===1&&(await J('/api/me/sites',null,Bb.store.local.token)).d.on.indexOf('netflix')>=0,'offline, a switch-off holds in that browser and waits to be sent; it is not offered back');
+ await A.tap(NET,true);await A.tap({id:'netflix',matches:NET.matches},false);ok(A.store.local.unsent.length===1&&A.store.local.unsent[0].on===false,'changing its mind offline keeps one word per site, the newest');
+ A.offline=false;r=await A.open();s=(await J('/api/me/sites',null,Bb.store.local.token)).d;
+ ok(s.on.indexOf('netflix')<0&&A.store.local.unsent.length===0&&r.on.indexOf('netflix')<0&&r.waiting.indexOf('netflix')<0&&had.filter(x=>x!=='netflix').every(x=>r.on.indexOf(x)>=0),'back online it is sent first: off on the account, the rest untouched');
+ r=await Bb.open();ok(r.on.indexOf('netflix')<0,'and the other browser follows');
  // ---- signed out: the list is the browser's own again, and nothing is sent ----
  await C.send({sc:'signout'});const before=(await J('/api/me/sites',null,A.store.local.token)).d.rev;
  await C.tap({id:'hulu',matches:['*://*.hulu.com/*']},true);
