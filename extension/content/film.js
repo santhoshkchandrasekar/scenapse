@@ -466,7 +466,7 @@
       html = P.on ? pill(w) : '<div class="sheet' + (P.flow ? " pr" : "") + '">' + bar(true) + '<div class="bd">' +
         hero(f, w.h, filmName(f), where(f)) +
         (S.splice && S.go && S.go.total > 1 ? "" : modeSwitch()) +      // a friend is in: it is a Splice, there is no way back to choose
-        (S.splice ? spliceTile() + watchers() : "") +
+        (S.splice ? spliceTile() + tracker(S.go) : "") +
         (w.steps && !S.splice ? stepper(w) : "") +          // in a Splice the list of who is in says where things stand
         (w.hint ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
         (S.splice ? "" : waitTile(f)) +
@@ -527,7 +527,7 @@
     else { w.h = "Pocket your phone, tap it twice"; w.hint = S.splice && !many ? "Friends scan the code. You tap last." : "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
     if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. The film waits for everyone.";
     // the host's own tap starts a Splice: friends tap first, the host last
-    if (g && g.host_go && !rolling && w.steps && hasPhone) w.hint = many ? "You tap last. Your double tap starts the film." : "Friends scan the code. You tap last.";
+    if (g && g.host_go && !rolling && w.steps && hasPhone) w.hint = trackLine(g) + ".";
     return w;
   }
   // Who is watching: Just me, unless the viewer says Splice. Splice puts the code on this card, where
@@ -546,25 +546,47 @@
       '<div class="spt"><small>Friends scan with their phone</small><b class="code">' + esc(S.splice.code) + "</b>" +
       "<small>" + (n ? n + (n === 1 ? " friend is in" : " friends are in") : "or type this code in Scenapse") + "</small></div></div>";
   }
-  // Who is in this Splice and who has tapped, one row each: the same list the phones draw, from the same answer.
-  function people() {
-    var g = S.go; if (!g) return [];
-    var all = g.armed.map(function (x) { return { p: x, in: true }; }).concat(g.waiting.map(function (x) { return { p: x, in: false }; }));
-    return all.sort(function (a, b) { return (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0); });
+  // The Splice tracker: one drawing on the laptop card and on every phone (EXT-23, BE-24). Friends sit on the left and
+  // tap in any order; each lights up with a tick. The host sits on the right, taps last, and that tap starts the film.
+  function trackParts(g) {
+    var all = g.armed.map(function (p) { return { p: p, on: true }; }).concat(g.waiting.map(function (p) { return { p: p, on: false }; }));
+    var host = all.filter(function (x) { return x.p.host; })[0] || null, me = all.filter(function (x) { return x.p.you; })[0] || null;
+    var fr = all.filter(function (x) { return !x.p.host; }).sort(function (a, b) { return a.p.viewer_id - b.p.viewer_id; });
+    var inn = fr.filter(function (x) { return x.on; }).length;
+    return { host: host, me: me, fr: fr, inn: inn, ready: fr.length > 0 && inn === fr.length };
   }
-  function watchers() {
-    var rows = people(); if (!rows.length) return "";
-    return '<ul class="list ppl">' + rows.map(function (r) {
-      var n = r.p.you ? "You" : r.p.name;
-      return '<li class="row"><i class="ic">' + esc(String(r.p.name || "?").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(n) + "</b>" +
-        (r.in ? (r.p.host ? "<small>Host</small>" : "") : "<small>" + (r.p.host ? "Host, taps last" : "Not tapped yet") + "</small>") + "</span>" + (r.in ? "<em>Tapped</em>" : "") + "</li>";
-    }).join("") + "</ul>";
+  function trackLine(g) {
+    if (!g || !g.host_go) return "";
+    var t = trackParts(g), mine = !!(t.host && t.host.p.you), hn = t.host ? tkFirst(t.host.p.name) : "The host";
+    if (t.host && t.host.on) return "Everyone\u2019s in. The film is starting";
+    if (!t.fr.length) return mine ? "Friends scan the code. You tap last" : "";
+    if (!t.ready) return t.inn + " of " + t.fr.length + " tapped. " + (mine ? "You tap last" : hn + " taps last");
+    return mine ? "Everyone\u2019s in. Your double tap starts the film" : "Everyone\u2019s in. Waiting for " + hn + "\u2019s tap";
+  }
+  function tkFirst(n) { return String(n || "").split(/\s+/)[0] || "Someone"; }
+  function tkEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function tracker(g) {
+    if (!g || !g.host_go) return "";
+    var t = trackParts(g);
+    var one = function (x) {
+      var n = tkFirst(x.p.name);
+      return '<span class="tp' + (x.on ? " on" : "") + '"><i>' + tkEsc(n.charAt(0).toUpperCase()) + (x.on ? '<u><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 8.3 6.6 11 12.2 5.2"/></svg></u>' : "") + "</i><b>" + (x.p.you ? "You" : tkEsc(n)) + "</b></span>";
+    };
+    return '<div class="trk' + (t.ready ? " rdy" : "") + '" role="group" aria-label="Who has tapped">' +
+      '<div class="tb"><small>Friends, any order</small><div class="tr">' + (t.fr.length ? t.fr.map(one).join("") : '<span class="tp no"><i>+</i><b>Scan to join</b></span>') + "</div></div>" +
+      '<span class="ta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>' +
+      '<div class="tb tg"><small>Host, last</small><div class="tr">' + (t.host ? one(t.host) : "") + "</div></div></div>";
   }
   function spliceLine() {
-    var g = S.go, n = g ? g.total : 1;
-    if (n < 2) return "Splice, waiting for friends";
-    var hostMe = g.host_go && people().some(function (r) { return r.p.you && r.p.host && !r.in; });
-    return n + " in, " + g.armed.length + " tapped" + (hostMe ? ". You tap last" : "");
+    var g = S.go;
+    if (!g || g.total < 2) return "Splice, waiting for friends";
+    return trackLine(g) || (g.total + " in, " + g.armed.length + " tapped");
+  }
+  // the same count as dots on the pill: a dot a friend, lit when tapped, then the host's
+  function dots() {
+    var g = S.go; if (!g || !g.host_go || g.total < 2) return "";
+    var t = trackParts(g);
+    return '<span class="dt' + (t.ready ? " rdy" : "") + '" aria-hidden="true">' + t.fr.map(function (x) { return '<i class="' + (x.on ? "on" : "") + '"></i>'; }).join("") + '<i class="h' + (t.host && t.host.on ? " on" : "") + '"></i></span>';
   }
   // The pill: the mark and one short line. Asked, it opens on hover (a tap on a touch screen) to Yes and No, the
   // Splice key and the arrow to the whole card. After Yes it says what to do, and speaks up if the film rolls untapped.
@@ -577,7 +599,7 @@
       '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button></span></div>";
     var sp = !!S.splice || S.splicing, playing = S.v && !S.v.paused;
     var line = P.flash || (sp ? spliceLine() : (P.nag && playing && !(w && w.at === 3) ? P.nag : w.h));
-    return '<div class="ng" tabindex="0">' + mk + '<i class="al">!</i><b class="sw">' + esc(line) + "</b>" +
+    return '<div class="ng" tabindex="0">' + mk + '<i class="al">!</i>' + (sp && !P.flash ? dots() : "") + '<b class="sw">' + esc(line) + "</b>" +
       '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button>" +
       '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button></div>";
   }
@@ -1187,7 +1209,7 @@
     ".fresh .ng{animation:incn .5s var(--e) both}",
     ".ng::before{content:'';position:absolute;inset:-14px}",
     ".ng .mk{position:relative;display:block;flex:none;width:36px;height:24px}.ng .mk svg{width:36px;height:24px;stroke-width:initial}",
-    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:320px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .5s var(--e),opacity .3s,padding .5s var(--e)}",
+    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:380px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .5s var(--e),opacity .3s,padding .5s var(--e)}",
     ".ng b.sw{animation:fadein .35s both}",
     ".ng .ot{position:relative;display:flex;align-items:center;gap:6px;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s var(--e),opacity .3s}",
     ".ng:hover .ot,.ng.open .ot,.ng:focus-within .ot{max-width:270px;opacity:1}",
@@ -1203,7 +1225,25 @@
     ".ng .al{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fg);color:var(--velvet);font:800 14px/1 var(--d);font-style:normal;transform:scale(0);transition:transform .35s var(--e)}",
     ".ng.small:not(:hover):not(.open) .al{transform:scale(1)}",
     /* who is in the Splice: a row each, the letter, the name, tapped or not */
-    ".ppl{margin:8px -8px 0}.ppl .ic{font:700 17px/1 var(--d);font-style:normal;border-radius:50%}",
+    ".trk{display:grid;grid-template-columns:minmax(0,1fr) 16px auto;gap:6px;align-items:stretch;margin-top:8px;text-align:center}",
+    ".tb{display:grid;gap:10px;align-content:start;padding:10px 8px 12px;border-radius:16px;background:var(--card)}",
+    ".tb small{font:600 13px/1.2 var(--s);color:var(--mut)}",
+    ".tr{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 2px}",
+    ".tg{min-width:92px}",
+    ".tp{display:grid;justify-items:center;gap:6px;width:64px}",
+    ".tp i{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,236,230,.1);color:var(--mut);font:700 17px/1 var(--d);font-style:normal;transition:background .3s,color .3s}",
+    ".tp b{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/1.5 var(--s);color:var(--mut)}",
+    ".tp.on i{background:var(--ok);color:#10210F}.tp.on b{color:var(--fg)}",
+    ".tp u{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#10210F;color:var(--ok);text-decoration:none}.tp u svg{width:12px;height:12px}",
+    ".tp.no b{max-width:none}",
+    ".tg .tp:not(.on) i{background:#7A1422;color:#F3E3E0}",
+    ".rdy .tg .tp:not(.on) i{animation:tkbeat 1.6s ease-in-out infinite}.rdy .tg .tp b{color:var(--fg)}",
+    "@keyframes tkbeat{0%,100%{box-shadow:0 0 0 0 rgba(218,53,80,.55)}50%{box-shadow:0 0 0 9px rgba(218,53,80,0)}}",
+    ".ta{display:grid;place-items:center;color:var(--mut);opacity:.5;transition:opacity .3s,color .3s}.ta svg{width:16px;height:16px}.rdy .ta{opacity:1;color:var(--fg)}",
+    "@media (prefers-reduced-motion:reduce){.rdy .tg .tp:not(.on) i{animation:none}}",
+    ".dt{position:relative;display:flex;align-items:center;gap:4px;padding-left:10px}.dt i{width:8px;height:8px;border-radius:50%;background:rgba(19,1,2,.45);transition:background .3s}.dt i.on{background:var(--ok)}",
+    ".dt i.h{margin-left:4px;width:10px;height:10px;background:rgba(243,227,224,.45)}.dt.rdy i.h{background:var(--fg)}.dt i.h.on{background:var(--ok)}.dt+b{padding-left:8px}",
+    ".ng.small:not(:hover):not(.open) .dt{display:none}",
     /* live: V3 .ap-rdy pill with the film clock */
     ".chip{pointer-events:auto;position:absolute;top:var(--ct,12px);right:var(--cr,16px);display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;",
     "  background:rgba(38,11,12,.88);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font:600 13px/1 var(--s);transition:opacity .6s}",

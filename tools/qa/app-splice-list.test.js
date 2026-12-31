@@ -38,20 +38,22 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
       await ctx.addInitScript(o => { if (!sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("scenapse-app", JSON.stringify({ server: o.B, token: o.t, who: o.who })); } }, { B, t: who.phone, who: who.vn });
       const pg = await ctx.newPage(); await pg.goto(A + "/" + dir + "/web-app/app-record.html"); return pg;
     };
-    const rows = pg => pg.evaluate(() => [].map.call(document.querySelectorAll("#dPeople .wr"), n => n.querySelector("b").textContent + ": " + ((n.querySelector("em") || n.querySelector("small") || {}).textContent || "")).join(" | "));
+    const rows = pg => pg.evaluate(() => [].map.call(document.querySelectorAll("#dPeople .tb"), b => b.querySelector("small").textContent + " > " + [].map.call(b.querySelectorAll(".tp"), n => n.querySelector("b").textContent + (n.classList.contains("on") ? " tapped" : " waiting")).join(", ")).join(" | "));
     const until = async (fn, n) => { for (let i = 0; i < (n || 40); i++) { const v = await fn(); if (v) return v; await wait(250); } return null; };
     const whole = pg => pg.evaluate(() => { const l = document.getElementById("dPeople"), q = l.getBoundingClientRect(); let bad = 0, low = 99;
-      l.querySelectorAll("b,small,em,i").forEach(n => { const r = n.getBoundingClientRect(); if (r.right > innerWidth - 8 || r.left < 8 || n.scrollWidth > n.clientWidth + 1 && n.tagName !== "B") bad++; low = Math.min(low, parseFloat(getComputedStyle(n).fontSize)); });
+      l.querySelectorAll("b,small,i").forEach(n => { const r = n.getBoundingClientRect(); if (r.right > innerWidth - 8 || r.left < 8 || n.scrollWidth > n.clientWidth + 1 && n.tagName === "SMALL") bad++; low = Math.min(low, parseFloat(getComputedStyle(n).fontSize)); });
+      const bx = [].map.call(l.querySelectorAll(".tb"), n => n.getBoundingClientRect()), hd = l.querySelector(".tg .tp i").getBoundingClientRect(), hn = l.querySelector(".tg .tp b").getBoundingClientRect();
+      if (Math.abs(bx[0].height - bx[1].height) > 1 || hd.top < bx[1].top || hn.bottom > bx[1].bottom) bad++;           // the host's box is as tall as the friends' and holds the host
       return { bad, low, w: q.width, sx: document.documentElement.scrollWidth <= innerWidth }; });
     for (const dir of ["android", "ios"]) {
       const H = await phone(host, dir);
-      ok(await until(async () => (await rows(H)) === "You: Host, taps last | Asha: Tapped | Dev: Not tapped yet", 60), dir + ", host's phone lists who is in: " + await rows(H));
-      ok((await H.textContent("#dCount")) === "3 in, 1 tapped. You tap last", "and tells the host: " + await H.textContent("#dCount"));
+      ok(await until(async () => (await rows(H)) === "Friends, any order > Asha tapped, Dev waiting | Host, last > You waiting", 60), dir + ", host's phone shows the tracker: " + await rows(H));
+      ok((await H.textContent("#dCount")) === "1 of 2 tapped. You tap last", "and tells the host: " + await H.textContent("#dCount"));
       let m = await whole(H); ok(!m.bad && m.low >= 13 && m.sx, "the list is whole on a 384 wide phone, no text under 13 (smallest " + m.low + ")");
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await H.screenshot({ path: path.join(SHOTS, "phone-" + dir + "-host.png") }); }
       const F = await phone(dev, dir);                // a friend who has not tapped yet (a tapped phone is in a pocket, on its recording screen)
-      ok(await until(async () => (await rows(F)) === "Santhosh: Host, taps last | Asha: Tapped | You: Not tapped yet", 60), dir + ", a friend's phone lists the same people the same way: " + await rows(F));
-      ok((await F.textContent("#dCount")) === "3 in, 1 tapped. Starts on Santhosh's tap", "and says whose tap starts the film: " + await F.textContent("#dCount"));
+      ok(await until(async () => (await rows(F)) === "Friends, any order > Asha tapped, You waiting | Host, last > Santhosh waiting", 60), dir + ", a friend's phone shows the same tracker: " + await rows(F));
+      ok((await F.textContent("#dCount")) === "1 of 2 tapped. Santhosh taps last", "and says whose tap starts the film: " + await F.textContent("#dCount"));
       // the phone's text set larger (Android goes up to 125%)
       await F.evaluate(() => { document.documentElement.style.fontSize = "125%"; document.body.style.zoom = "1.25"; }); await wait(300);
       m = await whole(F); ok(!m.bad && m.sx, "still whole with the text at 125%");
