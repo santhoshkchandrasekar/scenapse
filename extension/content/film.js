@@ -627,7 +627,12 @@
     }
     box.style.setProperty("--ct", t + "px"); box.style.setProperty("--cr", r + "px");
   }
-  setInterval(function () { if (root && S.phase !== "idle") { place(); paintPill(); } }, 500);
+  // A page added alone (EXT-19) can be left without a reload: a pill nobody answered goes with the page it was for.
+  function strayed() { return S.phase === "ask" && P.flow && PAGED && onPage() && !SITE; }
+  setInterval(function () {
+    if (strayed()) { pillStop(); P.on = false; S.phase = "idle"; release(true); close(); return; }
+    if (root && S.phase !== "idle") { place(); paintPill(); }
+  }, 500);
   document.addEventListener("mousemove", function () { if (S.phase === "ask" && P.small) { var was = Date.now() - P.moved > 3000; P.moved = Date.now(); if (was) paintPill(); } }, { capture: true, passive: true });
   // Said yes, but the film is rolling and the phone was never tapped: the pill speaks up, states the fact once,
   // then is only the mark with a badge on its corner. Never while a Splice is gathering.
