@@ -7,6 +7,8 @@
 const pw = require("playwright"), { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const ROOT = path.join(__dirname, "..", ".."), PORT = 8787, FILM_PORT = 8788, B = "http://127.0.0.1:" + PORT, F = "http://127.0.0.1:" + FILM_PORT;
 const SHOTS = process.argv[2] || "", EXT = process.env.SC_EXT || path.join(ROOT, "extension"), LIMIT = +(process.env.SC_LIMIT || 0.35);
+// pictures only: the test film is one flat colour, so the player wears a still from a film
+const STILL = SHOTS ? "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "web", "img", "p-madmax-wide.jpg")).toString("base64") : "";
 let fail = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || !why ? "" : "\n     " + why)); if (!c) fail++; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body ? "POST" : "GET", headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}), body: body ? JSON.stringify(body) : undefined }); let d = null; try { d = await r.json(); } catch (e) {} return { s: r.status, d }; };
@@ -19,7 +21,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
   const fj = path.join(ext, "content", "film.js"); fs.writeFileSync(fj, fs.readFileSync(fj, "utf8").replace('attachShadow({ mode: "closed" })', 'attachShadow({ mode: "open" })'));
   const film = fs.readFileSync(path.join(__dirname, "fixtures", "film-5min.webm"));
   const head = t => "<!doctype html><title>" + t + '</title><body style="margin:0;background:#16171a;color:#aaa;font:14px system-ui"><div style="height:56px;padding:18px 24px">Local Films</div>';
-  const box = inner => '<div id="player" style="position:relative;width:768px;height:432px;margin-left:128px;background:#000">' + inner + "</div>";
+  const box = inner => '<div id="player" style="position:relative;width:768px;height:432px;margin-left:128px;background:#000">' + inner + (STILL ? '<img alt="" src="' + STILL + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">' : "") + "</div>";
   const vtag = extra => '<video id="v" src="/film.webm" playsinline ' + (extra || "") + ' style="width:100%;height:100%;display:block"></video>';
   const site = http.createServer((q, s) => {
     if (q.url.indexOf("/film.webm") === 0) {
