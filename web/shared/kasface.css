@@ -39,6 +39,8 @@
 /* a name too long for one line even at its smallest step takes two (shared/kasface.js sets k2l), and only then an ellipsis */
 .kas.k2l .klab .kt{white-space:normal;line-height:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;font-size:max(13px,calc(5.4cqw * var(--fs,1)))}
 html .kas.k1 .klab .kk{display:none}
+/* His words (2026-12-30): "Remove the scenapse wording from the cassette", "Genre too". A film nobody booked carries its name alone; only a booked Watch keeps the second mark (its time). */
+html .kas:not(.sw-booked):not(.sw-bk) .klab .kk{display:none}
 html .kas .klab .kk{flex:none;text-align:right;font:600 max(13px,3.3cqw)/1.12 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:pre;text-shadow:none;color:var(--kx,var(--ac,#FFB08E))}
 /* the window: large, a step down, glass, the poster running through it */
 .kas .kwin{position:absolute;left:2.6cqw;right:2.6cqw;top:calc(var(--lr) + 1cqw);width:auto;height:calc(39cqw - var(--lr));padding:0;display:block;overflow:visible;border-radius:2.6cqw;

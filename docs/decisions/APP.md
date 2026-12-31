@@ -370,6 +370,7 @@ His words: "can we not make that strip of cassettes side look like the cassettes
 - Rejected, each shown to him in the mockup: anything joined to the cassette that changes its shape ("u shouldn't change the look of the cassette"), a strip as wide as the cassette, a plain heading in place of the strip. The strip above the shelf stays as [APP-48](#app-48--a-booked-watch-is-an-extra-cassette-under-a-coming-up-strip-taken--2026-12-24--santhosh) to [APP-51](#app-51--a-booked-time-that-has-passed-and-the-label-under-the-strip-taken--2026-12-25--santhosh) built it.
 - Mine, not asked for: the foot is taller than on the Rack's cassette so that it holds the key; "Ready to record" shows on phone cassettes again.
 - Files `web/shared/kasface.css`, `web/shared/kasface.js`; the booking's marks in `web/shared/plan.js` (marks). Test: `tools/qa/kas-face.test.js`.
+- Changed the same evening (seq 221), his words: "Remove the scenapse wording from the cassette", "Genre too". A film nobody booked carries its name alone; the second mark and the marks row are only for a booked Watch (its time, its seats, where it plays).
 
 ### APP-46 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
 His words: "I dont see i anymore for rack, splices, and others..?", then "Yes make sure they dont overlap with the sample close button". One rule had hidden the heading i everywhere but the laptop. The words are the product's own (Rack, Splice, World's View, Mixtape), so a new viewer needs the i most on the phone.

@@ -227,11 +227,11 @@ function cassette() {
  if (!K0) { K0 = { kk: kk.textContent, kt: kt.textContent, al: big.getAttribute("aria-label") || "", css: big.style.cssText }; own(big); }
  dress(big, p, K0.kt.trim().toLowerCase() === p.title.trim().toLowerCase() ? K0.css : null);
 }
-/* the marks row under a cassette's window (shared/kasface.css): the maker's mark, or who and where once a Watch is booked */
+/* the marks row under a cassette's window (shared/kasface.css): empty, or who and where once a Watch is booked */
 function marks(k, p) {
  var ml = k.querySelector(".kml"); if (!ml) return;
  ml.textContent = "";
- if (!p) { ml.textContent = "Scenapse"; return; }
+ if (!p) { return; }
  if (p.mode === "splice") {
   var s = el("span", "sw-kseats"), who = [p.host].concat(p.seats.filter(function (x) { return x.state !== "out"; }));
   s.setAttribute("role", "img"); s.setAttribute("aria-label", who.length + " seats"); s.innerHTML = who.map(function (x) { return "<b>" + esc(x.letter) + "</b>"; }).join("");
@@ -242,7 +242,7 @@ function marks(k, p) {
   tile.setAttribute("aria-hidden", "true"); src.appendChild(tile); src.appendChild(el("b", "", esc(p.place)));
   ml.appendChild(src);
  }
- if (!ml.firstChild) ml.textContent = "Scenapse";
+
 }
 /* a cassette wears a booking: its date, its film, its seats and its place. own = the cassette's own colours and picture when it is the same film */
 function dress(k, p, own) {
