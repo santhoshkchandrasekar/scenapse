@@ -128,8 +128,9 @@ function record(w, rk, cas, sp, meName) {
   id: "lw" + w.id, t: w.title || "A film", y: (rk && rk.year) || (c && c.y) || yr || "", c1: (c && c.c1) || sh[0], ac: (c && c.ac) || sh[1], p: (rk && rk.poster) || (c && c.p) || "",
   min: min, at: at, date: day(at), time: hour(at), service: svc, mode: mode === "theatre" ? "Theatre" : "Streaming",
   place: mode === "theatre" ? (dt.place || "Cinema") : (svc || "Home"), watched: Math.round((pl.played_s || 0) / 60), seen: seen.length ? seen : [[0, 1]], worn: false, gad: gadgets(cas),
-  scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
-  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden, at: w.started_ms, mode: w.mode, service: w.service || "", edited: !!w.details },
+  /* left: the film was left unfinished at this second and its Watch can carry on (BE-23); 0 for every other cassette */
+  left: (w && w.left_s) || 0, scenes: [], need: said.length ? "" : "introspect", said: said, kind: sp ? "splice" : "single", with: mates, me: meName || "You",
+  live: { watch: w.id, splice: w.splice_id || null, open: !!w.open, host: sp ? !!sp.you_are_host : false, hid: !!w.rack_hidden, at: w.started_ms, mode: w.mode, service: w.service || "", edited: !!w.details, ref: w.film_ref || null },
   body: body && body.movement && body.movement.length ? bodyOf(body, min) : null
  };
  return r;
@@ -205,7 +206,7 @@ function pull() {
  });
  return busy;
 }
-function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0].concat(w.rack_hidden ? ["h"] : []).concat(w.details ? ["d" + JSON.stringify(w.details)] : []).join(","); }
+function sig1(w) { return [w.id, w.title, w.ended_ms || "", w.splice_id || "", w.open ? 1 : 0, w.left_s ? "l" + w.left_s : ""].concat(w.rack_hidden ? ["h"] : []).concat(w.details ? ["d" + JSON.stringify(w.details)] : []).join(","); }
 function ready(fn) { if (W.ScenapseLive.on) fn(); else waiters.push(fn); }
 function fire() { var f = waiters.splice(0); f.forEach(function (x) { try { x(); } catch (e) {} }); }
 

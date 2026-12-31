@@ -77,6 +77,14 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+### EXT-22 · "Continue WIREing?" on a film that was left unfinished `TAKEN` · 2026-12-30 · Santhosh
+"It should ask 'Continue WIREing?' with a small hint on the scene I left off, like Recap: ....." When a film starts playing and the server knows an unfinished Watch of it ([BE-23](BE.md)), the card asks that in place of "You wanna WIRE up?". His second pass the same day: "at the top right corner ... in a simple and short way, and remove not now, just have a cross", and "just a recap which on hover expands and shows the previous scene, never the current scene". So it is a small card in the film's top right corner (344 wide): the poster, "Continue WIREing?", "Left at 47 min, yesterday", Yes, the word Recap, an arrow and a cross. Pointing at Recap (or pressing it) unfolds one line on the scene before the one the film stopped in. The cross is the no. The arrow opens the whole card in the same corner, with Continue and a quiet "Start a new Watch". There is no "Not now".
+- Continue goes on as WIRE up does (pocket the phone, tap twice, the leader), into the Watch that was left. Start a new Watch opens another and leaves the old one as it was.
+- The question is asked again when the film is known by its entry or its real name (Netflix names its page late). A press of WIRE up or Continue made on the website waits for that answer first, so it can never open a second Watch for a film that has one waiting.
+- Continue on a Rack cassette ([APP-53](APP.md)) opens the film's own page, kept on the server, not the service's search.
+- An older server answers nothing and the card asks the usual question. Extension 0.3.29.
+- `OPEN` The film is held while the corner card is up. If the quiet WIRE up pill is built, the two share one corner and one shape, and this question may then ask over a playing film.
+
 ### EXT-17 · The extension keeps its Watch through a sleep, and lets go when it is over `TAKEN` · 2026-12-22 · Santhosh
 Part of [BE-17](BE.md). Extension 0.3.26.
 - Before, the first check-in after waking saw no open Watch and forgot it, and the outbox dropped every refused event, while the chip on the film still said it was WIREing. Now the worker asks what became of its Watch (`held_watch` on the ping): if the server only closed it for silence it keeps following (badge "II"), and the next film event opens it again.

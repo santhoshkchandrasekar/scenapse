@@ -229,7 +229,9 @@ async function startPull(fromSite) {
       if (seen && v.film && v.film.match) v = await tellSeen(seen, { opened: true }) || v;      // already open: nothing to open
       else {
         var id = siteOf(v.start.service), u = id && FIND[id];
-        if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
+        // Continue on an unfinished cassette: the film's own page, where the Watch was left (EXT-22)
+        if (/^https:\/\//.test(v.start.url || "")) { await chrome.tabs.create({ url: v.start.url, active: true }); v = await tellSeen(seen, { opened: true }) || v; }
+        else if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
         else { await chrome.tabs.create({ url: u + encodeURIComponent(v.start.title), active: true }); v = await tellSeen(seen, { opened: true }) || v; }
       }
     }
@@ -326,6 +328,11 @@ var handlers = {
       return { data: "data:" + b.type + ";base64," + btoa(bin) };
     } catch (e) { return {}; }
   },
+  // a Watch of this film the viewer left unfinished (EXT-22); an older server has no such route and answers nothing
+  left: async function (m) {
+    try { return await api("/api/watches/left", { body: { title: String(m.title || "").slice(0, 300), film_ref: m.film_ref || null, duration_s: m.duration_s || null } }); }
+    catch (e) { return {}; }
+  },
   filmPoll: function (m) { return api("/api/films/" + encodeURIComponent(m.key)); },
   // The double tap: who in this Watch (or Splice) has armed their phone, and whether the film may roll.
   go: async function () {
@@ -341,7 +348,8 @@ var handlers = {
     if (cs && cs.complete === false && !(await checkConsent())) throw consentErr();
     var w;
     try { w = await api("/api/watches", { body: { title: m.title, url: m.url, service: m.service, duration_s: m.duration_s, media_s: m.media_s,
-      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null } }); }
+      wall_ms: await serverNow(m.wall_ms), mode: "streaming", screen: "browser", identified_by: "extension", film_ref: m.film_ref || null,
+      continue_id: m.continue_id || undefined } }); }
     catch (e) { if (e.code === "consent_needed") { await chrome.storage.local.set({ consent: { complete: false, at: Date.now() } }); statusCache = { at: 0, d: null }; } throw e; }
     await api("/api/watches/" + w.id + "/events", { body: await stamp({ kind: "pause", media_s: m.media_s, wall_ms: await serverNow(m.wall_ms) + 1, source: "extension" }) });
     var live = { id: w.id, tab: sender.tab && sender.tab.id, title: m.title, key: m.key, service: m.service, playing: false, armed: true };

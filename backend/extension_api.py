@@ -422,13 +422,15 @@ def register(app):
                 f = film_finder.get(con, w["film_ref"]) if w["film_ref"] else None
                 evs = [dict(e) for e in con.execute(f"select {core.EVENT_COLS} from events where watch_id=? order by wall_ms, id", (w["id"],))]
                 played = core.summarize(evs)["played_s"]
+                left = core.left_at(con, w)
                 items.append({
                     "id": w["id"], "title": (f or {}).get("title") or w["title"], "year": (f or {}).get("year"),
                     "poster": (f or {}).get("poster"), "service": w["service"], "mode": w["mode"],
                     "started_ms": w["started_ms"], "ended_ms": w["ended_ms"], "played_s": played,
                     "duration_s": w["duration_s"],
-                    # no Introspect store yet: a closed Watch is waiting for its Introspect
-                    "status": "wiring" if w["ended_ms"] is None else "introspect",
+                    # a closed Watch is waiting for its Introspect, unless the film was left unfinished and can carry on (BE-23)
+                    "status": "wiring" if w["ended_ms"] is None else "unfinished" if left else "introspect",
+                    "left_s": left["left_s"] if left else None,
                 })
         return {"items": items, "total": total}
 

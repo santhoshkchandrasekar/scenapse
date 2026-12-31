@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ["extension/**", "tools/extension-smoke.js", "tools/qa/**", "tools/stamp-extension.js", ".github/workflows/extension.yml"]
   pull_request:
-    paths: ["extension/**", "tools/qa/ext-sleep.test.js", "backend/app.py"]
+    paths: ["extension/**", "tools/qa/ext-sleep.test.js", "tools/qa/ext-continue.test.js", "backend/app.py"]
   workflow_dispatch:
 jobs:
   pack:
@@ -34,6 +34,8 @@ jobs:
         run: |
           python3 -m pip install -q -r backend/requirements.txt
           node tools/qa/ext-sleep.test.js
+      - name: A film left unfinished carries on in the same Watch (real Chromium, killed mid-film and opened again)
+        run: node tools/qa/ext-continue.test.js
       - name: Regression tests from the QA sweep (reported, not yet blocking until the popup and Stop fixes land)
         continue-on-error: true
         run: |

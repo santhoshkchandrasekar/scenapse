@@ -323,6 +323,7 @@
     rack: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M11 12h2"/></svg>',
     chev: '<svg class="cv" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
     x: '<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+    out: '<svg viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5"/></svg>',
     tick: '<svg viewBox="0 0 16 16"><path d="M3.8 8.3 6.6 11 12.2 5.2"/></svg>',
     next: '<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>'
   };
@@ -383,7 +384,24 @@
     var sc = box.querySelector(".sheet"); var keep = sc ? sc.scrollTop : 0;
     if (S.phase === "ask" || S.phase === "w") {
       var open = S.phase === "w";
-      html = '<div class="sheet">' + bar(false) + '<div class="bd">' +
+      var lf = !S.consent && S.left;        // this film was left unfinished: its Watch carries on (EXT-22)
+      if (!lf && S.leftWait && !S.consent) { close(); return; }      // a moment, until the server says whether it was: one card, never two in a row
+      var when = lf ? "Left at " + esc(runtime(lf.left_s)) + ", " + esc(ago(lf.ended_ms)) : "";
+      var xk = '<button class="xb" data-a="no" aria-label="Close">' + IC.x + "</button>";
+      // Asked small, in the film's top right corner: poster, the question, one Recap line, Yes, a cross. The arrow opens the whole card there.
+      html = lf && !open ? '<div class="sheet cn"><div class="cnr">' + poster(f) + '<div class="cnt"><h1 class="cnh">Continue WIREing?</h1>' +
+        '<p class="cnl">' + when + "</p></div>" + xk + "</div>" +
+        // the Recap stays one word until it is pointed at (or pressed): then the scene before the one they stopped in
+        '<div class="cna"><button class="cny" data-a="yes">Yes</button>' +
+        (lf.recap ? '<button class="rc" data-a="recap" aria-expanded="' + !!S.recap + '">Recap' + IC.chev + "</button>" : "") +
+        '<span class="cng"></span><button class="ex" data-a="w" aria-label="More" aria-expanded="false">' + IC.out + "</button></div>" +
+        (lf.recap ? '<p class="cnp' + (S.recap ? " on" : "") + '">' + esc(lf.recap) + "</p>" : "") + "</div>"
+      : lf ? '<div class="sheet cnx"><div class="bar"><span class="lt ' + state()[0] + '"></span><b class="wt">' + state()[1] + "</b>" + devs() + xk + '</div><div class="bd">' +
+        hero(f, "Continue WIREing?", filmName(f), when) +
+        (lf.recap ? '<p class="recap"><b>Recap</b>' + esc(lf.recap) + "</p>" : "") +
+        '<div class="go">' + cta("yes", "Continue") + "</div>" +
+        '<button class="see" data-a="fresh">Start a new Watch</button></div></div>'
+      : '<div class="sheet">' + bar(false) + '<div class="bd">' +
         hero(f, "You wanna WIRE up?", filmName(f), where(f)) +
         (S.consent
           ? '<div class="card st"><div class="sh"><span class="cdot"></span><b>Finish setting up on Scenapse</b></div><p class="cs">A couple of choices on your account come first. Then WIRE up here.</p></div>' +
@@ -531,6 +549,8 @@
     if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
     else if (a === "no") decline();
     else if (a === "yes") arm();
+    else if (a === "recap") { S.recap = !S.recap; render(); }
+    else if (a === "fresh") { S.left = null; S.fresh = true; arm(); }
     else if (a === "next") { S.wait++; render(); }
     else if (a === "solo") setMode(false);
     else if (a === "splice") setMode(true);
@@ -622,11 +642,13 @@
   }
   function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
-    S.preset = null; hold(v); S.phase = "ask"; render(); seenSay();
+    S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; hold(v); S.phase = "ask";
+    S.leftWait = true; var wk = S.key; setTimeout(function () { if (S.leftWait && wk === S.key) { S.leftWait = false; if (S.phase === "ask" || S.phase === "w") render(); } }, 700);
+    render(); seenSay(); leftSay();
     bg("film", S.ask).then(function (f) {
       // only the site's name so far: nothing to look up yet, so the film's own clock carries the Watch until the name shows
       if (f && f.status === "waiting_for_name" && !S.film) { S.film = { key: "", status: "ready", title: "", questions: f.questions || [], trivia: [], steps: [] }; if (S.phase !== "idle") render(); }
-      if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); }
+      if (f && f.key) { S.film = f; if (S.phase !== "idle") render(); leftSay(); }
       // the page shows only the site's name, but the server knows this id's name from an earlier Watch
       if (f && f.title && f.named_from === "service_id") realName(f.title);
     });
@@ -639,8 +661,30 @@
     if (!S.ask || (S.phase !== "ask" && S.phase !== "w")) return;
     bg("filmSeen", { title: generic(S.ask.title) ? "" : S.ask.title, service: S.ask.service || "" }).then(function (r) { if (r && r.start) preset(r.start); });
   }
+  // A film left unfinished (EXT-22). Ask the server whether this viewer has a Watch of this film that stopped before
+  // the film did. If so the card asks "Continue WIREing?" with where they left and a Recap line, and yes opens that
+  // same Watch again. Asked when the card opens and again once the film is known by its entry or its real name.
+  function leftSay() {
+    if (!S.ask || S.left || S.fresh || (S.phase !== "ask" && S.phase !== "w")) { S.leftWait = false; return; }
+    var k = S.key, t = generic(S.ask.title) ? ((S.film && S.film.title) || "") : S.ask.title, ref = (S.film && S.film.ref) || null;
+    if (!t && !ref) { if (S.leftWait) { S.leftWait = false; render(); } return; }
+    S.leftBusy = (S.leftBusy || 0) + 1;
+    bg("left", { title: t, film_ref: ref, duration_s: S.ask.duration_s }).then(function (r) {
+      S.leftBusy = Math.max(0, (S.leftBusy || 0) - 1);
+      if (k === S.key && !S.fresh && !S.left && r && r.left && r.left.id && (S.phase === "ask" || S.phase === "w")) S.left = r.left;
+      if (k === S.key && (S.phase === "ask" || S.phase === "w")) { S.leftWait = false; render(); }
+      if (!S.leftBusy && S.presetWait) { var st = S.presetWait; S.presetWait = null; if (k === S.key) preset(st); }
+    });
+  }
+  function ago(ms) {
+    var d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (days <= 0) return "today"; if (days === 1) return "yesterday";
+    if (days < 7) return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()];
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + " " + d.getDate();
+  }
   function preset(st) {
     if (!st || S.preset || (S.phase !== "ask" && S.phase !== "w") || S.consent) return;
+    if (S.leftBusy) { S.presetWait = st; return; }     // first hear whether this film was left unfinished: then its Watch carries on
     S.preset = { how: st.how === "splice" ? "splice" : "single" };
     arm();
   }
@@ -650,7 +694,12 @@
     S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
     var m = info(S.v); if (generic(m.title) && S.ask && !generic(S.ask.title)) m.title = S.ask.title;   // controls hid again: keep the name we saw
     m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
+    if (S.left) m.continue_id = S.left.id;
     bg("arm", m).then(function (r) {
+      if (r.error && m.continue_id && r.status === 409 && r.code !== "busy_elsewhere") {
+        // it can no longer be carried on (its Introspect was begun on another screen): ask the usual question
+        stopPolls(); S.left = null; S.fresh = true; S.phase = "ask"; render(); return;
+      }
       if (r.error) {
         stopPolls();
         // the needed consent is not in yet: say so on the card, start nothing
@@ -857,6 +906,28 @@
     ".go .cta{width:100%;margin-top:16px}",
     ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);transition:background .18s}",
     ".ghost:hover{background:#3F1317}",
+    /* Continue WIREing? (EXT-22): asked small in the film's top right corner, where the WIREd chip will sit */
+    ".sheet.cn,.sheet.cnx{left:auto;right:16px;transform:none;transform-origin:100% 0}",
+    ".fresh .sheet.cn,.fresh .sheet.cnx{animation:incn .36s var(--e) both}@keyframes incn{from{opacity:0;transform:translateY(-8px)}}",
+    ".sheet.cn{width:344px;padding:12px;border-radius:20px}",
+    ".cnr{display:grid;grid-template-columns:48px minmax(0,1fr) 32px;gap:12px;align-items:start}",
+    ".cn .po{width:48px;height:72px;border-radius:6px;font-size:22px}",
+    ".cn .xb{margin:-4px -4px 0 0}",
+    ".cnh{font:700 18px/1.2 var(--d);letter-spacing:-.01em;padding-top:2px}",
+    ".cnl{margin-top:6px;font:500 13px/1.3 var(--s);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".rc{flex:none;display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 10px 0 14px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);color:var(--fg);transition:background .18s}",
+    ".rc svg{width:14px;height:14px;color:var(--mut);transition:transform .25s var(--e)}",
+    ".rc:hover,.rc[aria-expanded=true]{background:#3F1317}",
+    ".cna:has(.rc:hover) .rc svg,.cn:has(.cnp:hover) .rc svg,.rc[aria-expanded=true] svg{transform:rotate(180deg)}",
+    ".cnp{max-height:0;margin-top:0;padding:0 4px;opacity:0;overflow:hidden;font:500 14px/1.4 var(--s);text-wrap:pretty;transition:max-height .3s var(--e),opacity .25s,margin-top .3s var(--e)}",
+    ".cna:has(.rc:hover)+.cnp,.cna:has(.rc:focus-visible)+.cnp,.cnp:hover,.cnp.on{max-height:120px;margin-top:10px;opacity:1}",
+    ".cng{flex:1}",
+    ".cna{display:flex;align-items:center;gap:12px;margin-top:12px}",
+    ".cny{flex:none;height:40px;padding:0 24px;border-radius:999px;background:linear-gradient(#DA3550,#C8283E);color:#FFF4F1;font:800 15px/1 var(--d);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--e),filter .18s}",
+    ".cny:hover{filter:brightness(1.08)}.cny:active{transform:scale(.97)}",
+    ".ex{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-right:-4px;border-radius:50%;color:var(--mut)}.ex svg{width:16px;height:16px}.ex:hover{color:var(--fg);background:rgba(255,236,230,.1)}",
+    ".recap{margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--card);font:500 14px/1.4 var(--s);text-wrap:pretty}",
+    ".recap b{display:block;margin-bottom:4px;font:600 13px/1.3 var(--s);color:var(--mut)}",
     ".see{display:flex;align-items:center;justify-content:center;width:100%;height:40px;margin-top:8px;font:600 14px/1 var(--s);color:var(--link);text-align:center}",
     /* the Watch explainer: a full-width tonal disclosure, its list opens inside it */
     ".more{margin-top:16px;border-radius:16px;background:var(--card)}",
