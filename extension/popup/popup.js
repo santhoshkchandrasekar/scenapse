@@ -86,7 +86,7 @@ async function status() {
     row(IC.watch, "Smartwatch", "Optional, adds pulse", wOn ? "" : "no", wOn ? "Paired" : w.state === "skipped" ? "Skipped" : "Not paired") +
     row(IC.buds, "Earbuds", "Optional, for a single Watch", eOn ? "" : "no", eOn ? "Paired" : "Not paired");
   alerts(s.alerts || []);
-  setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
+  setLive(wa ? { id: wa.id, title: wa.title, s: wa.media_now_s, playing: wa.playing, off: off, service: wa.service, from_start: wa.from_start, duration: wa.duration_s, phone: p.recording, go: wa.go, splice: wa.splice } : null);
 }
 // ---------- Rack alerts: "Your REelVIEW is ready" / "Your Splice is ready" ----------
 var alertKey = "";
@@ -123,6 +123,7 @@ function setLive(x) {
   var sp = x.splice && x.splice.members ? "Splice of " + x.splice.members.length : "";
   var tap = wait ? (g.total > 1 ? (g.armed || []).length + " of " + g.total + " phones ready" : "pocket your phone and tap it twice") : "";
   $("nowSub").textContent = [x.service, sp, tap || (x.duration ? tc(x.duration) + " long" : ""), !wait && x.phone ? "phone recording" : ""].filter(Boolean).join(" · ");
+  $("nowFrom").hidden = !(wait && x.from_start);       // Netflix: the film is his to play from its beginning (EXT-28)
   $("pTx").textContent = x.off ? "Resume WIREing" : "Pause WIREing";
   $("pIc").innerHTML = x.off ? '<path d="M5 3.5l7 4.5-7 4.5z"/>' : '<path d="M5.5 3.5v9M10.5 3.5v9"/>';
   clockBase = { s: +x.s || 0, at: Date.now(), playing: x.playing };
@@ -409,3 +410,9 @@ chrome.runtime.onMessage.addListener(function (m) { if (m && m.scenapseSignedOut
 
 paint();
 setInterval(function () { if (!$("vIn").hidden) status(); }, 4000);
+
+// "Play it from the beginning": the reason only when asked
+document.getElementById("nowWhy").addEventListener("click", function () {
+  var on = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", on ? "true" : "false");
+  this.textContent = on ? "Got it" : "Why?"; document.getElementById("nowFromT").textContent = on ? "Netflix won\u2019t let Scenapse rewind it" : "Play it from the beginning";
+});
