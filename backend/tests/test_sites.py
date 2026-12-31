@@ -74,6 +74,18 @@ def test_a_player_host_allowed_later_is_kept():
     assert r["custom"][0]["frames"] == ["*://*.vidhost.net/*"]
 
 
+def test_a_show_keeps_its_flag():
+    signup("list.p")
+    a = device("list.p", "ext")
+    show = {"name": "tv.example", "matches": ["*://tv.example/*"], "scripts": ["*://tv.example/show/dark*"],
+            "page": {"host": "tv.example", "path": "/show/dark", "q": [["v", "1"]], "hash": "#/x", "prefix": True}}
+    r = c.post("/api/me/sites", headers=H(a), json={"set": [{"id": "p-show", "on": True, "custom": show}]}).json()
+    assert r["custom"][0]["page"] == {"host": "tv.example", "path": "/show/dark", "q": [], "prefix": True}
+    root = dict(show, page={"host": "tv.example", "path": "/", "q": [], "prefix": True})
+    r = c.post("/api/me/sites", headers=H(a), json={"set": [{"id": "p-root", "on": True, "custom": root}]}).json()
+    assert "prefix" not in r["custom"][1]["page"]                        # never "every page of the site" by this door
+
+
 def test_only_the_extensions_own_shape_is_kept():
     signup("list.s")
     a = device("list.s", "ext")

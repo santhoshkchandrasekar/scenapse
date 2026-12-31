@@ -122,5 +122,5 @@ From the 2026-12-22 walk through every loose end. Friends know a viewer by their
 For [EXT-20](EXT.md) ("yes", 18:43, to storing the list on the server). `sites_api.py`: one row per viewer in `ext_sites` with the ids switched on, the sites the viewer added (name, address patterns, and for one page its address), the minimum length, and a `rev` that rises with every change.
 - GET and POST `/api/me/sites`. A change names one site and whether it is on, so two browsers changing different sites never undo each other. The extension sign-in gained the `sites` scope; a phone or watch sign-in cannot read the list.
 - Only the shape the extension writes is stored: patterns must read `*://host/...`, unknown keys are dropped, 80 sites at most. The list is data, not leave to act: every browser asks its own permission.
-- The row has a `viewer_id`, so the export and the account delete take it with the rest. The privacy page lists it under "What we collect". The policy version was not raised; that re-asks every viewer and is his call.
+- The row has a `viewer_id`, so the export and the account delete take it with the rest. The privacy page lists it under "What we collect". The policy version was not raised; that re-asks every viewer. Asked whether to raise it, his answer on 30 Dec, 18:54: "nah".
 - Test: `backend/tests/test_sites.py`.

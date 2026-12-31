@@ -23,6 +23,11 @@ const hs=sx.pageScope(P('https://example.com/#/film/9'));
 ok(hs.page.hash==='#/film/9'&&pg('https://example.com/#reviews')===null&&sx.pageMatches('https://www.example.com/#/film/9?x=1',hs.page)&&!sx.pageMatches('https://example.com/#/film/10',hs.page)&&!sx.pageMatches('https://example.com/',hs.page),'a film kept after "#" is one page; a jump mark like #reviews is not');
 ok(hs.scripts.length===0&&sx.pageScope(P('https://example.com/?v=abc')).scripts.length===0&&hs.id!==sx.pageScope(P('https://example.com/#/film/10')).id,'a page told apart only after "?" or "#" is never registered for the whole site');
 ok(P('https://youtu.be/dQw4w9WgXcQ?t=4').href==='https://www.youtube.com/watch?v=dQw4w9WgXcQ'&&sx.shortLink(P('https://bit.ly/3abc'))&&!sx.shortLink(P('https://example.com/x')),'youtu.be is read as its YouTube film; other short links are told apart');
+const sh=u=>{const x=sx.showOf(P(u));return x&&x.path};
+ok(sh('https://tv.example/show/dark/season-1/episode-3')==='/show/dark'&&sh('https://tv.example/dark/s01e03')==='/dark'&&sh('https://tv.example/series/dark/ep/3')==='/series/dark'&&sh('https://tv.example/watch/dark/2x05')==='/watch/dark'&&sh('https://tv.example/dark/season/2/episode/1')==='/dark','an episode link names its show');
+ok(sh('https://tv.example/film/the-conjuring')===null&&sh('https://tv.example/season-1/episode-3')===null&&sh('https://tv.example/film/episodes')===null&&sh('https://tv.example/film/series-of-unfortunate-events')===null,'a film link, or an episode with no show before it, offers no show');
+const dk=sx.pageScope(P('https://tv.example/show/dark/season-1/episode-3'),sx.showOf(P('https://tv.example/show/dark/season-1/episode-3')));
+ok(sx.pageMatches('https://www.tv.example/show/dark/season-2/episode-8?t=3',dk.page)&&sx.pageMatches('https://tv.example/show/dark',dk.page)&&!sx.pageMatches('https://tv.example/show/darker/season-1/episode-1',dk.page)&&!sx.pageMatches('https://tv.example/show/other/season-1/episode-3',dk.page)&&dk.scripts[0]==='*://tv.example/show/dark*'&&dk.id!==sx.pageScope(P('https://tv.example/show/dark')).id,'a show is every episode under its path and no other show');
 const gh=sx.pageScope(P('https://someone.github.io/cinema/film.html'));
 ok(gh.matches.join()==='*://someone.github.io/*','on shared hosting a page stays on its own host');
 
@@ -98,7 +103,7 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  ok(s.length===1&&s[0].id==='c-cinema-example.com'&&!s[0].custom.page&&a.length===1&&a[0].join()==='*://*.cinema-example.com/*',L+': a front door link adds the whole site at once, after Chrome\'s own question');
  ok(await p.evaluate(()=>{const li=document.querySelector('#sites li');return li.textContent.includes('cinema-example.com')&&li.querySelector('.row').getAttribute('aria-checked')==='true'&&document.getElementById('addQ').value===''}),L+': it lands first in the list, switched on, and the field empties');
  await p.fill('#addQ','www.film-example.com/film/the-conjuring?utm_source=mail');await p.press('#addQ','Enter');await p.waitForTimeout(150);
- v=await p.evaluate(()=>({open:!document.getElementById('addPick').hidden,a:document.getElementById('pickT').textContent,o:document.getElementById('pickOneT').textContent,n:document.querySelectorAll('#addPick .opt').length}));
+ v=await p.evaluate(()=>({open:!document.getElementById('addPick').hidden,a:document.getElementById('pickT').textContent,o:document.getElementById('pickOneT').textContent,n:[...document.querySelectorAll('#addPick .opt')].filter(e=>e.offsetParent).length}));
  ok(v.open&&v.n===2&&v.a==='Add film-example.com'&&v.o==='Asks only on /film/the-conjuring'&&(await sets(p)).length===1,L+': a film link asks, two options, and adds nothing yet ("'+v.a+'" / "'+v.o+'")');
  let w=await whole(p);ok(!w.cut.length&&w.docH<=600,L+': every word of the question whole, popup '+w.docH+' px');await shot(p,'ask-'+lights);
  await p.click('#pickOne');await p.waitForTimeout(250);s=await sets(p);a=await p.evaluate(()=>window.__asked);
@@ -113,10 +118,18 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  let w2=await whole(p);ok(!w2.cut.length,L+': that line is whole');
  await p.fill('#addQ','other-example.com/#/film/9');await p.press('#addQ','Enter');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>!document.getElementById('addPick').hidden&&document.getElementById('pickOneT').textContent==='Asks only on /#/film/9'),L+': a link with the film after "#" asks, "Asks only on /#/film/9"');
+ await p.fill('#addQ','tv-example.com/show/dark/season-1/episode-3');await p.press('#addQ','Enter');await p.waitForTimeout(150);
+ v=await p.evaluate(()=>({n:[...document.querySelectorAll('#addPick .opt')].filter(e=>e.offsetParent).map(e=>e.querySelector('b').textContent).join(' | '),t:document.getElementById('pickShowT').textContent,docH:document.documentElement.scrollHeight}));
+ ok(v.n==='Every film on this site | Just this show | Just this page'&&v.t==='Asks on every episode under /show/dark',L+': an episode link offers three, "'+v.t+'"');
+ w2=await whole(p);ok(!w2.cut.length&&v.docH<=600,L+': the three options whole, popup '+v.docH+' px');await shot(p,'show-'+lights);
+ const nb=(await sets(p)).length;await p.click('#pickShow');await p.waitForTimeout(250);s=await sets(p);
+ ok(s.length===nb+1&&s[nb].custom.page.prefix===true&&s[nb].custom.page.path==='/show/dark'&&await p.evaluate(()=>document.querySelector('#sites li small').textContent==='Every episode under /show/dark'),L+': Just this show adds the show, its row reads "Every episode under /show/dark"');
+ await p.fill('#addQ','https://www.tv-example.com/show/dark/season-2/episode-1');await p.press('#addQ','Enter');await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>document.getElementById('addMsg').textContent==='That show is already on'),L+': another episode of a show already on says so');
  await p.fill('#addQ','netflix.com/watch/80100172');await p.press('#addQ','Enter');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>document.getElementById('addMsg').textContent==='Netflix is already on'),L+': a link to a listed service that is on says so');
  await p.fill('#addQ','https://www.hulu.com/watch/abc');await p.press('#addQ','Enter');await p.waitForTimeout(150);await p.click('#pickAll');await p.waitForTimeout(250);s=await sets(p);
- ok(s.length===4&&s[3].id==='hulu'&&!s[3].custom,L+': Every film on a listed service flips that service\'s own switch');
+ ok(s[s.length-1].id==='hulu'&&!s[s.length-1].custom,L+': Every film on a listed service flips that service\'s own switch');
  await p.close();
  // the open tab's site: one press, the same question
  p=await popup({lights});
@@ -130,6 +143,16 @@ for(const lights of [0,1]){const L=lights?'Lights On':'Lights Off';
  p=await popup({lights,tab:'https://www.film-example.com/watch/7',player:'embed.vidhost.net'});await p.click('#addSite');await p.waitForTimeout(200);await p.click('#pickOne');await p.waitForTimeout(250);
  s=await sets(p);a=await p.evaluate(()=>window.__asked);
  ok(s.length===1&&s[0].custom.frames.join()==='*://*.vidhost.net/*'&&a.length===1&&a[0].indexOf('*://*.vidhost.net/*')>=0&&a[0].length===3,L+': added from the open tab, the page\'s player host is asked for in the same question');await p.close();
+ // which frame is the player: the one that asks for full screen and is named like a player, not the larger advert
+ p=await popup({lights,tab:'https://www.film-example.com/watch/7',frames:[{host:'bigads.example',score:0,area:900000},{host:'embed.vidhost.net',score:6,area:230400}]});await p.click('#addSite');await p.waitForTimeout(200);await p.click('#pickOne');await p.waitForTimeout(250);
+ s=await sets(p);ok(s.length===1&&s[0].custom.frames.join()==='*://*.vidhost.net/*',L+': of two frames the player is taken, not the larger one');await p.close();
+ // a player one frame deeper: the first host is allowed, the look now reaches inside it and finds the next
+ const pd={id:'p-d',name:'film-example.com',matches:['*://film-example.com/*','*://www.film-example.com/*'],scripts:['*://film-example.com/watch/7*'],page:{host:'film-example.com',path:'/watch/7',q:[]},frames:['*://*.vidhost.net/*']};
+ p=await popup({lights,tab:'https://www.film-example.com/watch/7',frames:[{host:'embed.vidhost.net',score:6,area:230400},{host:'cdn.deepplayer.io',score:4,area:230400}],custom:[pd],on:['p-d']});
+ v=await p.evaluate(()=>{const e=document.getElementById('addSite');return{t:e.textContent,seen:!e.hidden}});ok(v.seen&&v.t==="Allow this page's player, cdn.deepplayer.io",L+': a player a frame deeper is offered next ("'+v.t+'")');
+ await p.click('#addSite');await p.waitForTimeout(300);s=await sets(p);ok(s.length===1&&s[0].custom.frames.join()==='*://*.deepplayer.io/*',L+': one more press allows it');await p.close();
+ p=await popup({lights,tab:'https://www.film-example.com/watch/7',frames:[{host:'embed.vidhost.net',score:6,area:230400},{film:true}],custom:[pd],on:['p-d']});
+ ok(await p.evaluate(()=>document.getElementById('addSite').hidden),L+': once the film is found inside, nothing more is asked');await p.close();
  // a page added by a pasted link, opened later: the popup offers to allow its player
  const pe={id:'p-x',name:'film-example.com',matches:['*://film-example.com/*','*://www.film-example.com/*'],scripts:['*://film-example.com/watch/7*'],page:{host:'film-example.com',path:'/watch/7',q:[]}};
  p=await popup({lights,tab:'https://www.film-example.com/watch/7',player:'embed.vidhost.net',custom:[pe],on:['p-x']});
@@ -142,15 +165,17 @@ await b.close();srv.close();
 // ---- 4. the real extension in a real Chromium: a page added alone gets the film card, its neighbours get nothing ----
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sc-add-')),ext=path.join(tmp,'ext');fs.cpSync(EXT,ext,{recursive:true});
 // leave to run on the local film site (on a real site the viewer grants that in the popup)
-const mf=JSON.parse(fs.readFileSync(path.join(ext,'manifest.json'),'utf8'));mf.host_permissions.push('*://127.0.0.1/*','*://localhost/*');fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(mf));
+const mf=JSON.parse(fs.readFileSync(path.join(ext,'manifest.json'),'utf8'));mf.host_permissions.push('*://127.0.0.1/*','*://localhost/*','*://deep.test/*');fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(mf));
 const film=fs.readFileSync(path.join(__dirname,'fixtures','film-5min.webm'));
 const site=await new Promise(res=>{const s=http.createServer((q,r)=>{if(q.url.indexOf('/film.webm')===0){r.writeHead(200,{'Content-Type':'video/webm','Content-Length':film.length});return r.end(film)}
  r.writeHead(200,{'Content-Type':'text/html'});
+ if(q.url.indexOf('/deep/')===0)return r.end('<!doctype html><title>Deep</title><body style="margin:0;background:#111"><iframe allow="autoplay" src="http://localhost:'+s.address().port+'/mid" style="width:640px;height:360px;border:0"></iframe></body>');
+ if(q.url.indexOf('/mid')===0)return r.end('<!doctype html><title>Mid</title><body style="margin:0"><iframe allow="autoplay" src="http://deep.test:'+s.address().port+'/player" style="width:640px;height:360px;border:0"></iframe></body>');
  if(q.url.indexOf('/frame/')===0)return r.end('<!doctype html><title>Framed</title><body style="margin:0;background:#111"><iframe allow="autoplay" src="http://localhost:'+s.address().port+'/player" style="width:640px;height:360px;border:0"></iframe></body>');
  if(q.url.indexOf('/app')===0)return r.end('<!doctype html><title>One page site</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" playsinline style="width:640px;height:360px"></video></body>');
  r.end('<!doctype html><title>The Conjuring</title><body style="margin:0;background:#111"><video id="v" src="/film.webm" autoplay playsinline style="width:640px;height:360px"></video></body>')});s.listen(0,'127.0.0.1',()=>res(s))});
 const F='http://127.0.0.1:'+site.address().port;let cx=null;
-try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{channel:'chromium',headless:true,args:['--disable-extensions-except='+ext,'--load-extension='+ext,'--autoplay-policy=no-user-gesture-required']});
+try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{channel:'chromium',headless:true,args:['--disable-extensions-except='+ext,'--load-extension='+ext,'--autoplay-policy=no-user-gesture-required','--host-resolver-rules=MAP deep.test 127.0.0.1']});
  const sw=cx.serviceWorkers()[0]||await cx.waitForEvent('serviceworker',{timeout:15000}),id=new URL(sw.url()).host;
  const own=await cx.newPage();await own.goto('chrome-extension://'+id+'/popup/popup.html');
  await own.evaluate(()=>chrome.storage.local.set({server:'http://127.0.0.1:9',token:'t',who:'a',name:'A',minMinutes:1,consent:{complete:true,at:Date.now()}}));
@@ -179,6 +204,15 @@ try{cx=await pw.chromium.launchPersistentContext(path.join(tmp,'profile'),{chann
  const framed=async u=>{const p=await cx.newPage();await p.goto(F+u);await p.waitForTimeout(1500);const f=p.frames().find(x=>/\/player/.test(x.url()));await f.evaluate(()=>document.getElementById('v').play());await p.waitForTimeout(3500);const n=await f.evaluate(()=>document.querySelectorAll('scenapse-wire').length);await p.close();return n};
  const f1=await framed('/frame/one'),f2=await framed('/frame/two');
  ok(f1===1,'a player in a frame from another host gets the card on the added page');ok(f2===0,'the same player on the site\'s next page is left alone');
+ // a show: every episode, also reached without a reload; another show is left alone
+ await own.evaluate(u=>{const sc=pageScope(parseLink(u),showOf(parseLink(u)));return new Promise(r=>chrome.runtime.sendMessage({sc:'setSite',id:sc.id,on:true,custom:{name:sc.dom,matches:sc.matches,page:sc.page,scripts:sc.scripts}},r))},F+'/show/dark/season-1/episode-3');
+ const e1=await card('/show/dark/season-1/episode-3'),e2=await card('/show/dark/season-2/episode-8'),e3=await card('/show/other/season-1/episode-1');
+ ok(e1===1&&e2===1&&e3===0,'a show: the card on two of its episodes, nothing on another show ('+[e1,e2,e3]+')');
+ // a player two frames deep, each on another host
+ await add(F+'/deep/one',['*://localhost/*','*://deep.test/*']);
+ const deep=async u=>{const p=await cx.newPage();await p.goto(F+u);await p.waitForTimeout(2000);const f=p.frames().find(x=>/\/player/.test(x.url()));if(!f){await p.close();return -1}await f.evaluate(()=>document.getElementById('v').play());await p.waitForTimeout(3500);const n=await f.evaluate(()=>document.querySelectorAll('scenapse-wire').length);await p.close();return n};
+ const d1=await deep('/deep/one'),d2=await deep('/deep/two');
+ ok(d1===1&&d2===0,'a player two frames deep gets the card on the added page and nowhere else ('+[d1,d2]+')');
 }catch(e){ok(false,'the real Chromium part ran',String(e&&e.message||e))}
 try{if(cx)await cx.close()}catch(e){}site.close();try{fs.rmSync(tmp,{recursive:true,force:true})}catch(e){}
 console.log(fail?'\n'+fail+' check(s) failed':'\nall pass');process.exit(fail?1:0)})();

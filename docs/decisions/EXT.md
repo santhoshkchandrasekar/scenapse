@@ -100,7 +100,8 @@ His words: "there should be add a site for the streaming list in the Extension w
 - A site that changes films without a reload ("oh how to solve this?", 18:15): the worker watches the address of tabs on allowed sites and puts the film script in when it becomes the added page; the script asks again on every address change and sleeps once the tab has left the page.
 - A player in a frame from another host: added from the open tab, the popup reads the largest frame's host on that page and Chrome's one question covers the page and that host. Added by a pasted link, the popup offers "Allow this page's player, <host>" the first time the page is open. The frame's script wakes only while the tab is on the added site or page.
 - Edge cases closed after "any edge cases we missed?" (18:34): of the words after "?" only those that name a film count (v, id, episode and the like), so a session token never breaks the match; a film kept after "#" (`/#/film/9`) is one page; such pages, and pages at the site's root, get no registration and are put in by the tab watcher, so the script never loads on the rest of the site; a short link says "Short link. Open it, then add it from its tab", and youtu.be is read as its YouTube film.
-- Still not covered: a player nested two frames deep, and a frame player the viewer never opens the popup on.
+- After "fix those too" (19:11), extension 0.3.32. A link to an episode (a season or episode step in its path) gets a third option, "Just this show": every episode under the show's path, one entry, its row reading "Every episode under /path". The player check looks inside the frames already allowed, so a player two frames deep is offered one level at a time, and it picks the frame that behaves like a player (full screen or autoplay allowed, named like a player) over a larger advert.
+- Still not covered: a frame player the viewer never opens the popup on. Not tried on a real film site yet.
 - Test: `tools/qa/ext-add-site.test.js`.
 
 ### EXT-20 · The streaming list follows the account `OPEN` · 2026-12-30 · Santhosh
@@ -111,5 +112,7 @@ He asked "does the extension keep the memory between browsers?" It did not: the 
 - A browser that already had sites adds them to the account at its first look; nothing is lost on either side. Signed out, a browser keeps its own list and sends nothing.
 - What arrives from the account is checked again in the extension before any use (`cleanSite` in `sites.js`): only the shape the extension writes, never every website, never a whole shared host, a page's registration only on its own host and path ([EXT-01](EXT.md)).
 - A server without the list (older) changes nothing: the browser keeps its own.
+- A change made with no connection waits in the browser and is sent first at the next look, so a site switched off offline does not come back from the account (0.3.32). A change the server refuses is dropped, not retried.
+- Two browsers changing the same site in the same moment: the later change stands and both settle on it. Left so on purpose.
 - Rejected: Chrome's own sync storage. It follows the Google profile, not the Scenapse account, and does not reach Edge, Brave or Arc.
 - Test: `tools/qa/ext-account-list.test.js` (two browsers against a local server).

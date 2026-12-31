@@ -9,7 +9,7 @@ importScripts("qrcode.js");      // QR Code Generator, Kazuhiko Arase, MIT: the 
 // Scenapse is hosted: site and server share one address. Both stay settable for local development.
 var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
-var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, lights: false, consent: null };
+var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, unsent: [], lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
 var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
@@ -295,7 +295,7 @@ var handlers = {
   },
   signout: async function () {
     try { await api("/api/signout", { method: "POST" }); } catch (e) {}
-    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
+    await chrome.storage.local.set({ token: "", who: "", name: "", consent: null, acct: null, unsent: [] }); await setSess({ live: null }); statusCache = { at: 0, d: null }; badge();
     return { ok: true };
   },
   rack: function () { return api("/api/rack?limit=9"); },
@@ -463,7 +463,8 @@ var handlers = {
     if (m && m.fresh) { try { await Promise.race([pullSites(), new Promise(function (r) { setTimeout(r, 2500); })]); } catch (e) {} }
     var c = await cfg(), a = c.acct || { on: [], custom: [] };
     // on in the account, not yet in this browser: shown in the list, one tap (Chrome's own question) switches each on
-    var waiting = a.on.filter(function (id) { return c.sites.indexOf(id) < 0; });
+    // (a site switched off here while offline is not offered back before that change has been sent)
+    var waiting = a.on.filter(function (id) { return c.sites.indexOf(id) < 0 && !(c.unsent || []).some(function (x) { return x.id === id && !x.on; }); });
     return { sites: SITES, on: c.sites, custom: c.custom, minMinutes: c.minMinutes, waiting: waiting,
       account: a.custom.filter(function (x) { return waiting.indexOf(x.id) >= 0 && !c.custom.some(function (y) { return y.id === x.id; }); }) };
   },
@@ -593,11 +594,26 @@ async function pushSites(before) {
   c.sites.forEach(function (id) { var d = defOf(c, id); if (d && (before.indexOf(id) < 0 || d.frames)) set.push({ id: id, on: true, custom: asCustom(d) }); });
   before.forEach(function (id) { if (c.sites.indexOf(id) < 0) set.push({ id: id, on: false }); });
   if (!set.length) return;
-  try { await keepAcct(await api("/api/me/sites", { body: { set: set } })); } catch (e) {}      // an older server has no list: this browser keeps its own
+  await sendSites(set);
+}
+// One change per site goes to the account. With no connection it waits in "unsent" (the newest word per site) and
+// goes first the next time the account is looked at, so a switch-off made offline is not undone by the account.
+// A server that has no list (404) or refuses the change is not asked again.
+async function sendSites(set) {
+  var c = await cfg(), all = (c.unsent || []).filter(function (x) { return !set.some(function (y) { return y.id === x.id; }); }).concat(set);
+  try {
+    var d = await api("/api/me/sites", { body: { set: all } });
+    await chrome.storage.local.set({ unsent: [] });
+    await keepAcct(d); return d;
+  } catch (e) {
+    await chrome.storage.local.set({ unsent: e && e.status ? [] : all.slice(-80) });
+    return null;
+  }
 }
 async function pullSites() {
   var c = await cfg(); if (!c.token) return;
   lastPull = Date.now();
+  if ((c.unsent || []).length && !(await sendSites([]))) { if (((await cfg()).unsent || []).length) return; }     // still offline: nothing is taken from the account yet
   var d; try { d = await api("/api/me/sites"); } catch (e) { return; }
   if (!d || !Array.isArray(d.on)) return;
   var known = c.acct ? c.acct.on : null, up = [], i;
@@ -608,7 +624,7 @@ async function pullSites() {
     if (known && known.indexOf(id) >= 0) { try { await applySite(id, false); } catch (e) {} }
     else { var def = defOf(c, id); if (def) up.push({ id: id, on: true, custom: asCustom(def) }); }
   }
-  if (up.length) { try { d = await api("/api/me/sites", { body: { set: up } }); } catch (e) {} }
+  if (up.length) { d = (await sendSites(up)) || d; }
   var a = await keepAcct(d); if (!a) return;
   c = await cfg();
   for (i = 0; i < a.on.length; i++) {
