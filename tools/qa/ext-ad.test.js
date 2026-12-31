@@ -5,7 +5,7 @@
 //   node tools/qa/ext-ad.test.js [folder for pictures]   (needs Playwright's Chromium and the backend's Python packages)
 const pw = require("playwright"), { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const ROOT = path.join(__dirname, "..", ".."), PORT = 8791, FILM_PORT = 8792, B = "http://127.0.0.1:" + PORT, F = "http://127.0.0.1:" + FILM_PORT;
-const SHOTS = process.argv[2] || "", EXT = process.env.SC_EXT || path.join(ROOT, "extension"), AD_MS = 5000;
+const SHOTS = process.argv[2] || "", EXT = process.env.SC_EXT || path.join(ROOT, "extension"), AD_MS = 5000, CLIP = process.env.SC_CLIP || "";   // SC_CLIP=folder saves the first walk as frames for a clip (with a pictures folder, so the player wears a still)
 const STILL = SHOTS ? "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "web", "img", "p-madmax-wide.jpg")).toString("base64") : "";
 let fail = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || !why ? "" : "\n     " + why)); if (!c) fail++; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -64,8 +64,8 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     const until = async (fn, n) => { for (let i = 0; i < (n || 60); i++) { const v = await fn(); if (v) return v; await wait(100); } return null; };
     const Q = (page, fn, arg) => page.evaluate(new Function("a", "var h=document.querySelector('scenapse-wire'),r=h&&h.shadowRoot;if(!r)return null;return (" + fn.toString() + ")(r,a)"), arg);
     const vid = (p, id) => p.evaluate(i => { const v = document.getElementById(i); return v ? { paused: v.paused, t: v.currentTime } : null; }, id || "v");
-    const pill = p => Q(p, r => { const n = r.querySelector(".ng"), b = n && n.querySelector("b"), d = r.querySelector(".dm"); return n ? { text: b ? b.textContent.trim() : "", held: n.classList.contains("held"), top: Math.round(n.getBoundingClientRect().top), dim: !!d && d.classList.contains("on"), dimW: d ? Math.round(d.getBoundingClientRect().width) : 0 } : null; });
-    const shot = async (p, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, name + ".png") }); };
+    const pill = p => Q(p, r => { const n = r.querySelector(".ng"), b = n && n.querySelector("b"), d = r.querySelector(".dm"); return n ? { text: b ? b.textContent.trim() : "", held: n.classList.contains("held"), top: Math.round(n.getBoundingClientRect().top), dim: !!d && d.classList.contains("on"), whole: !!b && b.scrollWidth <= b.clientWidth + 1, dimW: d ? Math.round(d.getBoundingClientRect().width) : 0 } : null; });
+    const shot = async (p, name) => { if (!SHOTS || CLIP) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, name + ".png") }); };
     const back = p => p.evaluate(() => { const h = document.querySelector("scenapse-back"), b = h && h.shadowRoot && h.shadowRoot.querySelector("button"); if (!b) return null; const q = b.getBoundingClientRect(); return { on: b.classList.contains("on"), top: Math.round(q.top), right: Math.round(innerWidth - q.right), w: Math.round(q.width), h: Math.round(q.height) }; });
 
     const afterAd = async (name, url, adId) => {
@@ -74,11 +74,14 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
       const a = await vid(p, adId), pl = await pill(p);
       ok(a && !a.paused && a.t > 2 && !pl, name + ": the ad plays, nothing stops it and no pill covers it (ad at " + (a ? a.t.toFixed(1) : "?") + " s)");
       if (SHOTS) await shot(p, "ad-1-" + name.replace(/\W+/g, "-") + "-ad-plays");
+      // SC_CLIP: the player, frame after frame with each frame's own time, from here until the pill has dimmed
+      let rec = !!CLIP; const frames = [], loop = (async () => { fs.mkdirSync(CLIP || tmp, { recursive: true }); while (rec) { const t = Date.now(), fp = path.join(CLIP, "f" + String(frames.length).padStart(4, "0") + ".jpg"); await p.screenshot({ path: fp, type: "jpeg", quality: 92, clip: { x: 128, y: 56, width: 768, height: 432 } }); frames.push([fp, t]); } })();
       const up = await until(async () => { const x = await pill(p); return x && x.text === "WIRE up?" ? x : null; }, 60);
       await wait(1200);
       const v = await vid(p), ad = await p.evaluate(() => ({ t: window.adT })), x = await pill(p);
       ok(!!up, name + ": the pill comes when the ad ends");
       ok(v && v.paused && v.t - ad.t <= 0.6, name + ": the film is stopped as it starts (" + (v ? (v.t - ad.t).toFixed(2) : "?") + " s of film ran, " + (v && v.paused ? "still" : "running") + ")");
+      ok(x && x.whole, name + ": the pill's words are whole");
       ok(x && x.held && x.dim && x.dimW === 768, name + ": while it waits the pill pulses and the film is dimmed");
       ok(x && x.top === 56 + 12 + 60, name + ": the pill sits under the player's own keys (top " + (x && x.top) + ")");
       if (SHOTS) await shot(p, "ad-2-" + name.replace(/\W+/g, "-") + "-film-waits");
@@ -86,14 +89,16 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
       ok(still.paused && still.t === v.t, name + ": it stays stopped");
       await p.mouse.click(512, 300); await p.evaluate(() => document.getElementById("v").play()); await wait(1500);
       const go = await vid(p), y = await pill(p);
-      ok(!go.paused && go.t > v.t + 0.8 && y && y.text === "WIRE up?" && !y.held && !y.dim, name + ": his own press on play plays it, the pill stays, the dimming and the pulse go");
-      if (SHOTS && adId === "v") for (let i = 0; i < 12; i++) { await p.screenshot({ path: path.join(SHOTS, "shrink-" + String(i).padStart(2, "0") + ".png"), clip: { x: 696, y: 110, width: 200, height: 64 } }); await wait(40); }
+      ok(!go.paused && go.t > v.t + 0.8 && y && y.text === "WIRE up?" && y.whole && !y.held && !y.dim, name + ": his own press on play plays it, the pill stays, the dimming and the pulse go");
+      if (SHOTS && !CLIP && adId === "v") for (let i = 0; i < 12; i++) { await p.screenshot({ path: path.join(SHOTS, "shrink-" + String(i).padStart(2, "0") + ".png"), clip: { x: 696, y: 110, width: 200, height: 64 } }); await wait(40); }
       await wait(4000); const z = await Q(p, r => { const n = r.querySelector(".ng"); return n ? { small: n.classList.contains("small"), op: +getComputedStyle(n).opacity } : null; });
       ok(z && z.small && z.op > 0.4 && z.op < 0.6, name + ": while the film plays the pill is the mark alone, dimmed (" + JSON.stringify(z) + ")");
       if (SHOTS) await shot(p, "ad-3-" + name.replace(/\W+/g, "-") + "-playing");
+      if (CLIP) { rec = false; await loop; fs.writeFileSync(path.join(CLIP, "frames.txt"), frames.map((x, i) => "file '" + x[0] + "'\nduration " + (((frames[i + 1] || [0, x[1] + 60])[1] - x[1]) / 1000).toFixed(3)).join("\n") + "\n"); }
       return p;
     };
     let p = await afterAd("one video", "/one/fury", "v");
+    if (CLIP) { await p.close(); return await done(); }
     // the way back: No, the goodbye line, then the cassette mark on the corner
     await p.mouse.move(820, 150); await wait(500);
     await Q(p, r => { r.querySelector('[data-a="no"]').click(); return true; });

@@ -720,8 +720,13 @@
   function paintPill() {
     var n = root && root.querySelector(".ng"); if (!n) return;
     var playing = S.v && !S.v.paused;
-    n.classList.toggle("small", (P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash));
-    n.classList.toggle("away", S.phase === "ask" && P.small && playing && Date.now() - P.moved > 3000);
+    var sm = (P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash), b = n.querySelector("b");
+    // the words close from their real width, so the shrink is one even move from its first moment
+    if (b && !sm && !n.classList.contains("small")) { var bw = b.scrollWidth; if (bw > 22) b.style.maxWidth = (bw + 1) + "px"; }   // scrollWidth: the words' whole width, whatever clips them now
+    if (sm && !n.classList.contains("small")) P.smallAt = Date.now();
+    n.classList.toggle("small", sm);
+    // it shrinks first, then dims
+    n.classList.toggle("away", S.phase === "ask" && P.small && playing && Date.now() - P.moved > 3000 && Date.now() - (P.smallAt || 0) > 1100);
     n.classList.toggle("open", P.open);
     var held = !!S.hold && P.flow && (S.phase === "ask" || S.phase === "setup");
     n.classList.toggle("held", held);
@@ -1403,7 +1408,7 @@
     ".fresh .ng{animation:incn .5s var(--e) both}",
     ".ng::before{content:'';position:absolute;inset:-14px}",
     ".ng .mk{position:relative;display:block;flex:none;width:36px;height:24px}.ng .mk svg{width:36px;height:24px;stroke-width:initial}",
-    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:380px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .5s var(--e),opacity .3s,padding .5s var(--e)}",
+    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:380px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .7s var(--s),opacity .5s,padding .7s var(--s)}",
     ".ng b.sw{animation:fadein .35s both}",
     ".ng .ot{position:relative;display:flex;align-items:center;gap:6px;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s var(--e),opacity .3s}",
     ".ng:hover .ot,.ng.open .ot,.ng:focus-within .ot{max-width:270px;opacity:1}",
@@ -1412,13 +1417,13 @@
     ".yn button:first-child,.yn button:hover{background:var(--fg);color:#2A0A10}.yn:hover button:first-child:not(:hover){background:none;color:var(--fg)}",
     ".ng .ex{position:relative;margin:0;color:var(--fg)}.ng .ex:hover{background:rgba(255,236,230,.14)}.ng .ex[data-a=psplice] svg{width:20px;height:20px}",
     ".ng .xb{position:relative;flex:none;margin:0;color:var(--fg);overflow:hidden;transition:width .45s var(--e),opacity .3s}.ng>.ex{overflow:hidden;transition:width .45s var(--e),opacity .3s}",
-    ".ng.small:not(:hover):not(.open){height:24px;padding:0;margin-top:10px;border-radius:3px}.ng.small:not(:hover):not(.open) b{max-width:0;opacity:0;padding:0}",
+    ".ng.small:not(:hover):not(.open){height:24px;padding:0;margin-top:10px;border-radius:3px}.ng.small:not(:hover):not(.open) b{max-width:0!important;opacity:0;padding:0}",
     ".ng.small:not(:hover):not(.open) .xb,.ng.small:not(:hover):not(.open)>.ex{width:0;opacity:0}",
     ".ng.small.away:not(:hover):not(.open){opacity:.5}",
     ".ng.bye{opacity:0;pointer-events:none}",
-    ".ng{transform-origin:top right;transition:opacity .5s,transform .35s var(--e),height .3s var(--e),padding .3s var(--e),margin .3s var(--e),border-radius .3s var(--e)}",
-    ".ng.held{transform:scale(1.25);animation:held 1.8s ease-in-out infinite}@keyframes held{0%,100%{box-shadow:0 0 0 0 rgba(200,40,62,0)}50%{box-shadow:0 0 26px 8px rgba(200,40,62,.65)}}",
-    "@media (prefers-reduced-motion:reduce){.ng.held{animation:none;box-shadow:0 0 18px 4px rgba(200,40,62,.5)}}",
+    ".ng{transform-origin:top right;transition:opacity .8s,transform .35s var(--e),height .7s var(--s),padding .7s var(--s),margin .7s var(--s),border-radius .7s var(--s);--s:cubic-bezier(.4,0,.2,1)}",
+    ".ng.held{transform:scale(1.25)}.ng.held::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:held 1.8s ease-in-out infinite}@keyframes held{0%,100%{box-shadow:0 0 0 0 rgba(200,40,62,0)}50%{box-shadow:0 0 26px 8px rgba(200,40,62,.65)}}",
+    "@media (prefers-reduced-motion:reduce){.ng.held::after{animation:none;box-shadow:0 0 18px 4px rgba(200,40,62,.5)}}",
     ".dm{position:fixed;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}.dm.on{opacity:.45}",
     ".ng .al{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fg);color:var(--velvet);font:800 14px/1 var(--d);font-style:normal;transform:scale(0);transition:transform .35s var(--e)}",
     ".ng.small:not(:hover):not(.open) .al{transform:scale(1)}",
