@@ -197,7 +197,7 @@ def init_db() -> None:
                                  ("watches", "screen", "text not null default 'browser'"),
                                  ("watches", "identified_by", "text not null default 'extension'"),
                                  ("watches", "film_ref", "text"), ("events", "from_s", "real"), ("events", "rate", "real"),
-                                 ("watches", "continued_ms", "integer"),      # when an unfinished Watch was last carried on (BE-21)
+                                 ("watches", "continued_ms", "integer"),      # when an unfinished Watch was last carried on (BE-23)
                                  ("events", "source", "text not null default 'extension'"), ("events", "confidence", "real"),
                                  # v0.3: idempotent ingest. seq per device (per stream for chunks), schema v, device clock
                                  ("events", "seq", "integer"), ("events", "v", "integer not null default 0"),
@@ -437,7 +437,7 @@ class WatchStart(BaseModel):
     duration_s: Optional[float] = None
     media_s: Optional[float] = None
     wall_ms: Optional[int] = None
-    continue_id: Optional[int] = None      # carry on this unfinished Watch of the viewer's (BE-21) instead of opening a new one
+    continue_id: Optional[int] = None      # carry on this unfinished Watch of the viewer's (BE-23) instead of opening a new one
 
 
 class WatchLeft(BaseModel):
@@ -718,7 +718,7 @@ def watch_json(con, w, full=False) -> dict:
     if det:
         d["details"] = clean({"shown_ms": det["shown_ms"], "mode": det["mode"], "place": det["place"],
                               "company": json.loads(det["company"]) if det["company"] else None})
-    left = left_at(con, w)        # the film was left unfinished and this Watch can carry on (BE-21): where it stopped
+    left = left_at(con, w)        # the film was left unfinished and this Watch can carry on (BE-23): where it stopped
     if left:
         d["left_s"] = left["left_s"]
     if full:
@@ -833,7 +833,7 @@ def start_watch(b: WatchStart, me: Me = Depends(scoped("watch.start"))):
     with db() as con:
         sweep(con, me.viewer_id)
         if b.continue_id is not None:
-            # the viewer said Continue: the Watch they left carries on under its own number, whatever day it is (BE-21)
+            # the viewer said Continue: the Watch they left carries on under its own number, whatever day it is (BE-23)
             w = own_watch(con, b.continue_id, me.viewer_id)
             if w["ended_ms"] is not None:
                 if not left_at(con, w):
@@ -949,7 +949,7 @@ def reopen_watch(con, w):
     return w
 
 
-# ---------- a film left unfinished: the next sitting carries the same Watch on, whatever day it is (BE-21) ----------
+# ---------- a film left unfinished: the next sitting carries the same Watch on, whatever day it is (BE-23) ----------
 # The 8 hours above are for a Watch that opens again by itself. Days later nothing opens by itself: the viewer is
 # asked "Continue WIREing?" on the film, and their yes is the evidence.
 CONTINUE_MS = 30 * 86400_000    # from the Watch's end: after a month the film is a rewatch, not the rest of a sitting

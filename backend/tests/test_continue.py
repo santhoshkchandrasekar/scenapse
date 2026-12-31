@@ -1,4 +1,4 @@
-"""A film left unfinished carries on in the same Watch days later (BE-21).  Run:  python -m pytest tests
+"""A film left unfinished carries on in the same Watch days later (BE-23).  Run:  python -m pytest tests
 
 Before this, the rest of a film watched another day became a second Watch: one film, two half cassettes. Now the
 extension asks "Continue WIREing?" and the viewer's yes opens the Watch they left, under its own number. The day

@@ -34,7 +34,7 @@ class StartIn(BaseModel):
     service: str = Field(default="", max_length=80)
     film_ref: Optional[str] = Field(default=None, max_length=80)
     plan_id: Optional[int] = None      # the booked Watch this press starts, so its seated friends are let in
-    continue_id: Optional[int] = None  # Continue on an unfinished cassette (BE-21): the film's own page opens, not a search
+    continue_id: Optional[int] = None  # Continue on an unfinished cassette (BE-23): the film's own page opens, not a search
 
 
 class SeenIn(BaseModel):

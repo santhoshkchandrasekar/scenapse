@@ -428,7 +428,7 @@ def register(app):
                     "poster": (f or {}).get("poster"), "service": w["service"], "mode": w["mode"],
                     "started_ms": w["started_ms"], "ended_ms": w["ended_ms"], "played_s": played,
                     "duration_s": w["duration_s"],
-                    # a closed Watch is waiting for its Introspect, unless the film was left unfinished and can carry on (BE-21)
+                    # a closed Watch is waiting for its Introspect, unless the film was left unfinished and can carry on (BE-23)
                     "status": "wiring" if w["ended_ms"] is None else "unfinished" if left else "introspect",
                     "left_s": left["left_s"] if left else None,
                 })

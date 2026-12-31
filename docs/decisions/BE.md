@@ -80,7 +80,7 @@ Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, str
 - The row goes with the Watch and with the account (both clear every table that names the Watch or the viewer).
 - His yes, 24 Dec: the Privacy page names these details in "What we collect" (Cassette details), so the policy version is 2026-12-24 and everyone is asked to agree again.
 
-### BE-21 · A film left unfinished carries on in the same Watch, whatever day it is `TAKEN` · 2026-12-30 · Santhosh
+### BE-23 · A film left unfinished carries on in the same Watch, whatever day it is `TAKEN` · 2026-12-30 · Santhosh
 "When I come back to the movie in a gap of a day, it should just resume." Before this the rest of a film watched another day became a second Watch: one film, two half cassettes ([BE-17](BE.md) covers only the same sitting, 8 hours).
 - `left_at` in `app.py` says whether a closed Watch is unfinished and where it stopped: the film's last known position, at least three minutes in, with the furthest point it ever reached still before the end credits. Closed by the server, by Stop WIREing or by a browser that died makes no difference; nothing keys on who wrote the end.
 - "Unfinished only counts where they stopped in a scene, not in the end credits. People usually close the browser before the credits" (his words). The credits start where the film's scene map says its last scene ends (`ai_api._credits`: a wordless stretch that runs to the end, or the end of the last scene); with no map, or a map of another cut, at 92% of the running time; never before 85%. Someone who saw the ending and went back for a scene has finished.

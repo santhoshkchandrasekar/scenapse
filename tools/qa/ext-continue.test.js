@@ -1,4 +1,4 @@
-// A film left unfinished carries on in the same Watch another day (BE-21, EXT-20). The real extension in a real
+// A film left unfinished carries on in the same Watch another day (BE-23, EXT-22). The real extension in a real
 // Chromium, a real local server, a five minute film on a local page. Yesterday's Watch is written straight into the
 // server (the film played to 3:20, then the laptop was closed). Today the film plays again: the card must ask
 // "Continue WIREing?" small in the top right corner, with where it was left and a Recap line; Yes must open that same Watch, and "Start a new

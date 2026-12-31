@@ -4,7 +4,7 @@
    The press is kept on the server (POST /api/wire/start) with the choices already made (Just me or Splice, the
    service), so the extension starts with them and asks nothing twice.
      ScenapseStart.open({ title, how: "single"|"splice", service, film_ref, theatre })  -> true when it took the press
-     continue_id (a Watch's number): Continue on an unfinished cassette (BE-21). The extension then opens the film's own
+     continue_id (a Watch's number): Continue on an unfinished cassette (BE-23). The extension then opens the film's own
      page, where the Watch was left, and its card carries that Watch on.
    Signed out (the samples) it answers false and the caller keeps its sample. */
 (function () {

@@ -384,7 +384,7 @@
     var sc = box.querySelector(".sheet"); var keep = sc ? sc.scrollTop : 0;
     if (S.phase === "ask" || S.phase === "w") {
       var open = S.phase === "w";
-      var lf = !S.consent && S.left;        // this film was left unfinished: its Watch carries on (EXT-20)
+      var lf = !S.consent && S.left;        // this film was left unfinished: its Watch carries on (EXT-22)
       if (!lf && S.leftWait && !S.consent) { close(); return; }      // a moment, until the server says whether it was: one card, never two in a row
       var when = lf ? "Left at " + esc(runtime(lf.left_s)) + ", " + esc(ago(lf.ended_ms)) : "";
       var xk = '<button class="xb" data-a="no" aria-label="Close">' + IC.x + "</button>";
@@ -661,7 +661,7 @@
     if (!S.ask || (S.phase !== "ask" && S.phase !== "w")) return;
     bg("filmSeen", { title: generic(S.ask.title) ? "" : S.ask.title, service: S.ask.service || "" }).then(function (r) { if (r && r.start) preset(r.start); });
   }
-  // A film left unfinished (EXT-20). Ask the server whether this viewer has a Watch of this film that stopped before
+  // A film left unfinished (EXT-22). Ask the server whether this viewer has a Watch of this film that stopped before
   // the film did. If so the card asks "Continue WIREing?" with where they left and a Recap line, and yes opens that
   // same Watch again. Asked when the card opens and again once the film is known by its entry or its real name.
   function leftSay() {
@@ -906,7 +906,7 @@
     ".go .cta{width:100%;margin-top:16px}",
     ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);transition:background .18s}",
     ".ghost:hover{background:#3F1317}",
-    /* Continue WIREing? (EXT-20): asked small in the film's top right corner, where the WIREd chip will sit */
+    /* Continue WIREing? (EXT-22): asked small in the film's top right corner, where the WIREd chip will sit */
     ".sheet.cn,.sheet.cnx{left:auto;right:16px;transform:none;transform-origin:100% 0}",
     ".fresh .sheet.cn,.fresh .sheet.cnx{animation:incn .36s var(--e) both}@keyframes incn{from{opacity:0;transform:translateY(-8px)}}",
     ".sheet.cn{width:344px;padding:12px;border-radius:20px}",

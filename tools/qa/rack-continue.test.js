@@ -1,4 +1,4 @@
-// A film left unfinished in the Rack (APP-53, BE-21). Signed in against a local server with one Watch left 47 minutes
+// A film left unfinished in the Rack (APP-53, BE-23). Signed in against a local server with one Watch left 47 minutes
 // into The Conjuring yesterday and one film seen to the end. On phones (384 x 832 with 125% text, and 360 x 740) in
 // both lights: the unfinished cassette wears no Introspect mark and keeps its Reel window; a drag to the left shows
 // Continue, "It didn't work for me" and Delete, every word whole, the title whole, nothing past the screen's edge;

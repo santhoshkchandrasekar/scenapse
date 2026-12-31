@@ -229,7 +229,7 @@ async function startPull(fromSite) {
       if (seen && v.film && v.film.match) v = await tellSeen(seen, { opened: true }) || v;      // already open: nothing to open
       else {
         var id = siteOf(v.start.service), u = id && FIND[id];
-        // Continue on an unfinished cassette: the film's own page, where the Watch was left (EXT-20)
+        // Continue on an unfinished cassette: the film's own page, where the Watch was left (EXT-22)
         if (/^https:\/\//.test(v.start.url || "")) { await chrome.tabs.create({ url: v.start.url, active: true }); v = await tellSeen(seen, { opened: true }) || v; }
         else if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
         else { await chrome.tabs.create({ url: u + encodeURIComponent(v.start.title), active: true }); v = await tellSeen(seen, { opened: true }) || v; }
@@ -328,7 +328,7 @@ var handlers = {
       return { data: "data:" + b.type + ";base64," + btoa(bin) };
     } catch (e) { return {}; }
   },
-  // a Watch of this film the viewer left unfinished (EXT-20); an older server has no such route and answers nothing
+  // a Watch of this film the viewer left unfinished (EXT-22); an older server has no such route and answers nothing
   left: async function (m) {
     try { return await api("/api/watches/left", { body: { title: String(m.title || "").slice(0, 300), film_ref: m.film_ref || null, duration_s: m.duration_s || null } }); }
     catch (e) { return {}; }
