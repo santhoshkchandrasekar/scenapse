@@ -129,6 +129,7 @@
     on.then(function (rec) {
       if (rec) return;
       try { localStorage.setItem("scenapse-app", JSON.stringify({ server: A.server || server })); } catch (e) {}
+      if (R0 && R0.pushOff) R0.pushOff().catch(function () {});   // no wakes for an account that is no longer on this phone
       A = {}; forget();
       window.location.replace("app-welcome.html#signin");
     });
@@ -167,6 +168,7 @@
       var bye = tok && srv ? fetch(srv + "/api/signout", { method: "POST", headers: { Authorization: "Bearer " + tok } }).catch(function () {}) : Promise.resolve();
       return bye.then(function () {
         try { localStorage.setItem("scenapse-app", JSON.stringify({ server: a.server || server })); } catch (e) {}
+        if (R && R.pushOff) R.pushOff().catch(function () {});
         A = {}; put(""); forget();
         window.location.replace("app-welcome.html#signin");
       });

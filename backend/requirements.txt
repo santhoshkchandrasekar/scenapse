@@ -2,4 +2,5 @@ fastapi==0.165.0
 uvicorn[standard]==0.55.0
 python-multipart==0.0.34
 qrcode==8.2
+cryptography==50.0.1  # signs the request for a push access token (push_api.py); loaded only when the push key is set
 anthropic>=2.0  # optional: film finder trivia and screenplay search

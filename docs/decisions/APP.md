@@ -264,6 +264,17 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
+### APP-57 · The Android app shows notifications with Scenapse closed `TAKEN` · 2026-12-31 · Santhosh
+From his phone: notifications showed inside the app and never in the phone's bar. Until now a closed app could only show booked Watch reminders; everything else was read by a ping that runs while the app is open or recording. His word: "Do everything needed."
+- Native level 3 (Android only): `WireRecorder.pushOn({server, token})` and `pushOff()`, `Push.java`, `PushService.java`. The page hands the phone's sign-in to the app once it loads (`android/web-app/app-bridge.js`); the app gives the server its Firebase address ([BE-27](BE.md)).
+- A wake carries nothing. The app asks the server what is new and `Alerts` posts it, under the same ids as the recorder's ping, so nothing is shown twice whichever way it arrived.
+- With Scenapse on the screen a wake posts nothing: the page shows what is new, and the alert is only remembered as shown.
+- A booked Watch reminder also arrives on a phone that never opened Scenapse after the booking was made on the laptop. A Watch the phone already holds an alarm for is left to its own clock.
+- Signing out forgets the sign-in kept for wakes and retires the address.
+- The build needs `android/android/app/google-services.json`, which is never in the repository ([SETUP](../SETUP.md) step 4b). Without it the app is the same app with push asleep.
+- The switches, the wording and the Notifications page of [APP-21](#app-21--notifications-one-page-one-switch-per-kind-taken--2026-12-19--santhosh) are unchanged. Android's own permission is still asked from "Turn on", the credits question or a first recording.
+- Open: tried on no real phone yet; some phones hold back wakes for an app the viewer has not opened in days unless its battery setting is "Unrestricted".
+
 ### APP-54 · The CritAIque card above the Rack: one sentence, the posters as its count `TAKEN` · 2026-12-30 · Santhosh
 His words on the card as it stood: "It reads lot of words now. Users need something visual here". On a first mockup that drew the insight as strips of tape: "i didnt understand the charts - they aren't nice ... highlight something profound and something they won't know just by looking at the reels of all the movies ... not too visual but simple and yet profound". On the sentence card: "I like it, but instead of movie titles, can we put posters. And numbers can be shown in a visual way". On a row of marks for a count: "i dont like that status bars". Then "ship this".
 - Phones (640 px and under). The card is one sentence about the viewer in the display face, its key words lit. A measurement of one Watch anyone could read off a Reel; the card says what repeats across films, which only CritAIque can see.

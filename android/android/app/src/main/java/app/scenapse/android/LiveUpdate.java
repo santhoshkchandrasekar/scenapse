@@ -33,7 +33,7 @@ import java.util.List;
  */
 public final class LiveUpdate {
     /** Raise by one whenever the native side gains something the web screens start to rely on. */
-    public static final int NATIVE_LEVEL = 2;
+    public static final int NATIVE_LEVEL = 3;
 
     private final File base;
     private final String url;

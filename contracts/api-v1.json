@@ -486,6 +486,11 @@
    "authorization": false
   }
  },
+ "POST /api/devices/push": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/devices/skip": {
   "params": {
    "authorization": false

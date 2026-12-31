@@ -174,6 +174,14 @@ A device ping answers with `plan_alerts` as well (kinds `watch_due` with `lead_m
 
 A booking read by its host carries `code`, `join_path` and `join_url`; each seat carries `via` (name or code). The device ping gains `hub_new`.
 
+## Push (added Dec 31 2026, push_api.py)
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | /api/devices/push | a phone app's sign-in hands over `{address, platform}`, where the push service can wake it; an empty address forgets it. Answers `{kept, push}` (`push`: the host has the Firebase file) |
+
+Tables `push_tokens` (one row per phone sign-in) and `push_told` (which alerts a viewer's phones were woken for, kept three days). A wake carries no content: the phone then calls `POST /api/devices/ping`. Off without `FCM_SERVICE_ACCOUNT_B64` (docs/SETUP.md, step 4b).
+
 ## Notifications (added Dec 19 2026, notify_api.py)
 
 | Method | Path | What it does |

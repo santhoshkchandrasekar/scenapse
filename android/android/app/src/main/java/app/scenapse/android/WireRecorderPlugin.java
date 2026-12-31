@@ -40,6 +40,7 @@ import java.util.Map;
  *   alertPermission() / requestAlertPermission()   { state: granted | ask | denied } for notifications
  *   postAlert({ id, title, body })       one local notification, never the same id twice -> { posted }
  *   scheduleAlerts({ alerts:[{ id, title, body, atMs }] })   the whole list of booked Watch reminders -> { set }
+ *   pushOn({ server, token }) / pushOff()   wakes from the push service, so alerts arrive with the app closed -> { on }
  *   bodySources()                        what can record right now: heart-rate sensor set, earbud head tracker present
  *   scanHeartRate()                      8 s Bluetooth scan for heart-rate sensors: { devices: [{ name, address }] }
  *   setHeartRate({ address, name })      remember one sensor; it records with every Watch from then on
@@ -189,6 +190,7 @@ public class WireRecorderPlugin extends Plugin {
     @PluginMethod
     public void signedOut(PluginCall call) {
         RecorderService.stop(getContext());
+        Push.off(getContext());
         int n = RecorderService.dropPending(getContext());
         JSObject o = snapshot(); o.put("dropped", n);
         call.resolve(o);
@@ -433,6 +435,23 @@ public class WireRecorderPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("set", Alerts.schedule(getContext(), list));
         call.resolve(o);
+    }
+
+    // ---------- push: notifications that arrive with Scenapse closed (Push.java) ----------
+
+    /** The page hands over the phone's sign-in after it loads; the app then tells the server where it can be woken. */
+    @PluginMethod
+    public void pushOn(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("on", Push.on(getContext(), call.getString("server", ""), call.getString("token", "")));
+        call.resolve(o);
+    }
+
+    /** Signed out: forget the sign-in kept for wakes, and the address the push service gave this install. */
+    @PluginMethod
+    public void pushOff(PluginCall call) {
+        Push.off(getContext());
+        call.resolve();
     }
 
     void pushStatus() { notifyListeners("status", snapshot()); }

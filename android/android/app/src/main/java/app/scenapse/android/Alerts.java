@@ -22,6 +22,8 @@ import org.json.JSONObject;
  *  - The recorder's 10 s ping reply carries {notify, alerts:[{id, kind, ...}]} for "Your REelVIEW is ready" and
  *    "Your Splice is ready", {watch_alerts:[...]} for "your Introspect is waiting" when a Watch ends, and
  *    {plan_alerts:[...]} for a seat kept for this viewer and a guest's answer.
+ *  - A push wake (Push.java) asks the server the same question the recorder's ping asks and hands the reply here,
+ *    so the same alerts arrive with Scenapse closed and no Watch recording.
  *  - A page can post one (WireRecorder.postAlert) and hand over the booked Watch reminders, which this class keeps
  *    on the phone's own clock so they arrive with Scenapse closed (schedule, AlertReceiver).
  * Each alert id is shown once; an old server without these fields means nothing happens.
@@ -54,19 +56,95 @@ final class Alerts {
         return "splice_ready".equals(o.optString("kind")) ? "Your Splice is ready" : "Your REelVIEW is ready";
     }
 
-    static void handle(Context ctx, JSONObject reply) {
+    static void handle(Context ctx, JSONObject reply) { handle(ctx, reply, false); }
+
+    /**
+     * quiet: Scenapse is on the screen, where the page itself shows what is new, so each alert is only remembered
+     * as shown and nothing is posted (a push wake that arrives while the viewer is looking, Push.java).
+     */
+    static void handle(Context ctx, JSONObject reply, boolean quiet) {
         try {
             String shown = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SHOWN, "|");
             JSONArray news = fresh(reply, shown);
             for (int i = 0; i < news.length(); i++) {
                 JSONObject o = news.getJSONObject(i);
-                post(ctx, o.optString("id"), heading(o), o.optString("title", ""));
+                if (quiet) remember(ctx, o.optString("id")); else post(ctx, o.optString("id"), heading(o), o.optString("title", ""));
             }
             JSONArray more = extra(reply, ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SHOWN, "|"));
             for (int i = 0; i < more.length(); i++) {
                 JSONObject o = more.getJSONObject(i);
+                if (quiet) remember(ctx, o.optString("id")); else post(ctx, o.optString("id"), o.optString("title"), o.optString("body", ""));
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /**
+     * After a push wake only: booked Watch reminders this phone holds no alarm of its own for (the Watch was booked
+     * on the laptop and Scenapse was not opened here since). Never quiet: a reminder is wanted on any screen.
+     */
+    static void handleDue(Context ctx, JSONObject reply) {
+        try {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray d = due(reply, p.getString(SHOWN, "|"), p.getString(PLANNED, "[]"));
+            String told = "|";                           // newest first: one reminder per booked Watch, the older ones only remembered
+            for (int i = 0; i < d.length(); i++) {
+                JSONObject o = d.getJSONObject(i);
+                String plan = "|" + o.optLong("plan") + "|";
+                if (told.contains(plan)) { remember(ctx, o.optString("id")); continue; }
+                told += o.optLong("plan") + "|";
                 post(ctx, o.optString("id"), o.optString("title"), o.optString("body", ""));
             }
+        } catch (Exception ignored) { }
+    }
+
+    /** "in 10 min", "in 2 hours", "tomorrow": the same words the page uses (web/shared/notify.js inLead). */
+    static String inLead(int m) {
+        if (m <= 0) return "now";
+        if (m % 1440 == 0) return m == 1440 ? "tomorrow" : "in " + (m / 1440) + " days";
+        if (m % 60 == 0) return "in " + (m / 60) + (m == 60 ? " hour" : " hours");
+        return "in " + m + " min";
+    }
+
+    /**
+     * Pure part, tested off-device: the "watch_due" rows of a ping reply as {id, plan, title, body}, newest first,
+     * under ids of their own ("due-<plan>-<minutes>"). A booked Watch this phone holds its own reminders for, because
+     * an alarm is set (planned, the stored list as text) or one has fired (shown; the page names them
+     * "plan-<plan>-<minutes>"), is left to the phone's clock, so no reminder is ever told twice.
+     */
+    static JSONArray due(JSONObject reply, String shown, String planned) {
+        JSONArray out = new JSONArray();
+        if (reply == null) return out;
+        try {
+            JSONArray p = reply.optJSONArray("plan_alerts");
+            for (int i = 0; p != null && i < p.length(); i++) {
+                JSONObject o = p.optJSONObject(i);
+                if (o == null || !"watch_due".equals(o.optString("kind"))) continue;
+                long plan = o.optLong("plan_id", 0);
+                String film = o.optString("title", "");
+                if (plan <= 0 || film.isEmpty()) continue;
+                String mine = "plan-" + plan + "-";
+                if (shown.contains("|" + mine) || (planned != null && planned.contains("\"" + mine))) continue;
+                int lead = Math.max(0, o.optInt("lead_min", 0));
+                String id = "due-" + plan + "-" + lead;
+                if (shown.contains("|" + id + "|")) continue;
+                String place = o.isNull("place") ? "" : o.optString("place", "");
+                out.put(new JSONObject().put("id", id).put("plan", plan).put("title", film + " starts " + inLead(lead))
+                    .put("body", place.isEmpty() ? "Your booked Watch" : place));
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    /** Remembered as shown, so it is never posted later. */
+    static void remember(Context ctx, String id) {
+        try {
+            if (id == null || id.isEmpty()) return;
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String shown = p.getString(SHOWN, "|");
+            if (shown.contains("|" + id + "|")) return;
+            String s = shown + id + "|";
+            if (s.length() > 4000) s = "|" + s.substring(s.length() - 3000).replaceFirst("^[^|]*\\|", "");
+            p.edit().putString(SHOWN, s).apply();
         } catch (Exception ignored) { }
     }
 
