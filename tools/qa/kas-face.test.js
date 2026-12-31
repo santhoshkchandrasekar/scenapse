@@ -58,7 +58,8 @@ for(const [w,h,phone] of [[384,832,1],[360,780,1],[320,568,1],[1440,900,0],[1280
  ok(ks.every(k=>k.tIn&&k.tSize>=12.99&&!k.small),tag+'names are inside their labels and no word is under 13');
  ok(ks.filter(k=>k.w>=230).every(k=>k.tWhole),tag+'on a cassette 230 wide or more no name is shortened ('+ks.map(k=>k.w).join(', ')+')');
  ok(ks.every(k=>k.rowsIn&&k.ctaIn),tag+'the label row and the marks row stay in the panel, the key in the foot');
- ok(ks.every(k=>!k.mkOn||k.ml==='Scenapse'),tag+'with nothing booked the marks row carries the maker\'s mark');
+ ok(ks.every(k=>!k.mkOn||k.ml===''),tag+'with nothing booked the marks row carries no word');
+ ok(ks.every(k=>!k.kkOn),tag+'a film nobody booked shows no genre');
  o=await open(w,h,!!phone,lights,booked);ks=await read(o.pg);
  const bk=ks[0];
  ok(ks.length===5&&bk.t==='Knives Out'&&ks.filter(k=>k.t==='Sinners').length===1,tag+'booked: the booking is a cassette of its own and Sinners stays ('+ks.map(k=>k.t.slice(0,8)).join(', ')+')');
@@ -75,7 +76,7 @@ for(const [w,h,phone] of [[384,832,1],[360,780,1],[320,568,1],[1440,900,0],[1280
  if(!phone&&!lights){
   const id=(await J('/api/plans',null,booked)).plans[0].id;await J('/api/plans/'+id+'/cancel',{},booked);
   await o.pg.reload();await o.pg.waitForTimeout(3400);const back=await read(o.pg);
-  ok(back.length===4&&back[0].t==='Sinners'&&back[0].ml==='Scenapse'&&!/\n/.test(back[0].kk),tag+'cancelled: the big cassette is Sinners again with the maker\'s mark');
+  ok(back.length===4&&back[0].t==='Sinners'&&back[0].ml===''&&!/\n/.test(back[0].kk),tag+'cancelled: the big cassette is Sinners again with no word in the marks row');
   const t=new Date();t.setDate(t.getDate()+1);t.setHours(11,30,0,0);await J('/api/plans',{title:'Knives Out',place:'Netflix',mode:'splice',at_ms:t.getTime()},booked);
  }
  await o.cx.close();
