@@ -11,7 +11,7 @@ var LIVE = "https://scenapse.fly.dev";
 var V3 = LIVE;
 var DEFAULTS = { server: LIVE, site: "", v3: V3, token: "", who: "", name: "", minMinutes: 10, sites: [], custom: [], acct: null, unsent: [], lights: false, consent: null };
 var cfg = function () { return chrome.storage.local.get(DEFAULTS); };
-var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null }); };
+var sess = function () { return chrome.storage.session.get({ offset: 0, offsetRtt: null, offsetAt: 0, live: null, start: null, seen: null, yes: null }); };
 var setSess = function (o) { return chrome.storage.session.set(o); };
 function base(c) { return (c.server || DEFAULTS.server).replace(/\/+$/, ""); }
 function siteBase(c) { return (c.site || c.server || DEFAULTS.server).replace(/\/+$/, ""); }
@@ -448,14 +448,26 @@ var handlers = {
   // The film script found the page's player in a frame from another address. When that address is not allowed
   // yet, this tab's icon gets a mark; the popup's "Allow this page's player" takes it off.
   playerFrame: async function (m, sender) {
-    var tab = sender && sender.tab; if (!tab || !tab.url || sender.frameId) return { ok: false };
-    var c = await cfg(), site = SITES.concat(c.custom).find(function (s) { return c.sites.indexOf(s.id) >= 0 && siteCovers(s, tab.url) && hostMatches(new URL(tab.url).hostname, s.matches); });
-    if (!site) return { ok: false };
-    var fr = frameScope([String(m.host || "")], site).filter(function (p) { return (site.frames || []).indexOf(p) < 0; });
-    if (!fr.length || await chrome.permissions.contains({ origins: fr })) return { ok: true, allowed: true };
-    try { chrome.action.setBadgeText({ tabId: tab.id, text: "!" }); chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: "#B5481F" }); } catch (e) {}
+    var k = await frameNeed(m, sender); if (!k) return { ok: false };
+    if (!k.fr.length) return { ok: true, allowed: true };
+    if (await chrome.permissions.contains({ origins: k.fr })) { await frameIn(k); return { ok: true, allowed: true }; }   // allowed some other way: just use it
+    try { chrome.action.setBadgeText({ tabId: k.tab.id, text: "!" }); chrome.action.setBadgeBackgroundColor({ tabId: k.tab.id, color: "#B5481F" }); } catch (e) {}
+    // found from inside a frame (a player two frames deep): the page on top is the one that can ask
+    if (sender.frameId) { try { chrome.tabs.sendMessage(k.tab.id, { scenapseFrame: k.host }, { frameId: 0 }, function () { void chrome.runtime.lastError; }); } catch (e) {} }
     return { ok: true, allowed: false };
   },
+  // "Allow the player?" was answered Yes on the page: Chrome's own question for that one address, asked while the
+  // click still counts as the viewer's. Allowed, the address is kept on the site's entry and the script goes in.
+  allowFrame: function (m, sender) {
+    // Chrome's question goes out first, before anything is awaited, or the click no longer counts
+    var host = String(m.host || "").toLowerCase(); if (!/^[a-z0-9.-]+$/.test(host)) return Promise.resolve({ ok: false });
+    var asked = chrome.permissions.request({ origins: siteScope(host).matches });
+    return asked.then(function (ok) {
+      if (!ok) return { ok: true, allowed: false };
+      return setSess({ yes: { tab: sender && sender.tab && sender.tab.id, at: Date.now() } }).then(function () { return allowDone(m, sender); });
+    }, function (e) { return { ok: false, error: String(e && e.message || e) }; });
+  },
+  yesTaken: async function () { await setSess({ yes: null }); return { ok: true }; },
   siteFor: async function (m, sender) {
     // The film script only wakes up when the TAB is on a switched-on streaming site. A script in a frame
     // (a YouTube embed on a blog, a player on a sibling host) stays asleep unless the page around it is one
@@ -463,6 +475,8 @@ var handlers = {
     var c = await cfg(), all = SITES.concat(c.custom), on = all.filter(function (s) { return c.sites.indexOf(s.id) >= 0; });
     var here = null, top = null;
     try { here = new URL(m.url).hostname; } catch (e) {}
+    // a frame with no address of its own (about:blank, srcdoc, blob:) belongs to the page that made it
+    if (!here && sender && sender.origin) { try { here = new URL(sender.origin).hostname; } catch (e) {} }
     try { top = new URL(sender && sender.tab && sender.tab.url ? sender.tab.url : m.url).hostname; } catch (e) {}
     // a site added as one page (EXT-19) counts only while the tab is on that page
     var topUrl = sender && sender.tab && sender.tab.url ? sender.tab.url : m.url;
@@ -476,7 +490,10 @@ var handlers = {
     }
     // one page of a service on the list still reads its title and id the way that service needs
     if (hit && hit.page) { var base = SITES.find(function (s) { return hostMatches(top, s.matches); }); if (base) hit = Object.assign({}, base, { id: hit.id, page: hit.page }); }
-    return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender) };
+    // the viewer said Yes on the page's pill before this player frame could be read (allowFrame): the frame carries it on
+    var yes = false;
+    if (hit && sender && sender.frameId && sender.tab) { var y = (await sess()).yes; yes = !!(y && y.tab === sender.tab.id && Date.now() - y.at < 120000); }
+    return { site: hit || null, minMinutes: c.minMinutes, signedIn: !!c.token, top: topOf(sender), yes: yes };
   },
 
   // ---- one route for WIRE up (APP-29): the press on a cassette, on the website or the phone, reaches here ----
@@ -523,7 +540,7 @@ var handlers = {
 
 // Handlers that read and write the live Watch or the outbox run one at a time, in arrival order,
 // so two quick events (a seek and the play after it) can never overwrite each other.
-var SERIAL = { arm: 1, retitle: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, signout: 1, setSite: 1, wire: 1, stopFromPopup: 1 };
+var SERIAL = { playerFrame: 1, arm: 1, retitle: 1, ev: 1, sig: 1, pre: 1, cancel: 1, stop: 1, claim: 1, signout: 1, setSite: 1, wire: 1, stopFromPopup: 1 };
 var chain = Promise.resolve();
 // Sign-in, sign-out and settings only answer the extension's own pages (popup, welcome), never a
 // content script running inside a streaming page.
@@ -548,6 +565,29 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   p.then(reply, function (e) { if (!e.status || e.status >= 500) noteProblem("handler", e.message || String(e), m.sc); reply({ error: e.message || String(e), status: e.status || 0, code: e.code || "" }); });
   return true;
 });
+
+// A player frame on a site the viewer added: which entry the tab is on, and the patterns for the frame's address
+// that the entry does not hold yet. Only for the viewer's own entries, never a service on the built-in list.
+async function frameNeed(m, sender) {
+  var tab = sender && sender.tab; if (!tab || !tab.url) return null;
+  var host = String(m.host || "").toLowerCase(); if (!/^[a-z0-9.-]+$/.test(host)) return null;
+  var c = await cfg(), th = ""; try { th = new URL(tab.url).hostname; } catch (e) { return null; }
+  var site = c.custom.find(function (s) { return c.sites.indexOf(s.id) >= 0 && siteCovers(s, tab.url) && hostMatches(th, s.matches); });
+  if (!site) return null;
+  var fr = frameScope([host], site).filter(function (p) { return (site.frames || []).indexOf(p) < 0; });
+  return { tab: tab, site: site, host: host, fr: fr };
+}
+async function allowDone(m, sender) {
+  var k = await frameNeed(m, sender); if (!k) return { ok: false };
+  if (k.fr.length) await frameIn(k);
+  return { ok: true, allowed: true };
+}
+async function frameIn(k) {
+  var before = (await cfg()).sites.slice();
+  await applySite(k.site.id, true, { name: k.site.name, matches: k.site.matches, page: k.site.page, scripts: k.site.scripts, frames: k.fr });
+  try { await pushSites(before); } catch (e) {}
+  try { chrome.tabs.sendMessage(k.tab.id, { scenapseFrameOk: 1 }, { frameId: 0 }, function () { void chrome.runtime.lastError; }); } catch (e) {}
+}
 
 // ---------- which sites the film script runs on ----------
 // Each service is opt-in. The popup asks Chrome for that site's permission, then the film script
@@ -601,10 +641,12 @@ async function syncScripts() {
     // a site added as one page gets the script on that address only (s.scripts), never on the rest of the site
     // (a page told apart only by what follows "?" or "#" has none: the tab watcher below puts the script in)
     var pats = s.page && s.scripts ? s.scripts : s.matches;
-    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, runAt: "document_start", persistAcrossSessions: true });
+    // a frame with no address of its own (srcdoc, about:blank, blob:) gets the script too; Chrome takes that only for whole-site patterns
+    var whole = pats.every(function (m) { return /^[^/]+:\/\/[^/]+\/\*$/.test(m); });
+    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, matchOriginAsFallback: whole, runAt: "document_start", persistAcrossSessions: true });
     // its player frame's host: the script loads there and stays asleep unless the tab is on this site or page (siteFor)
     if (s.frames && s.frames.length && await chrome.permissions.contains({ origins: s.frames }))
-      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_start", persistAcrossSessions: true });
+      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, matchOriginAsFallback: true, runAt: "document_start", persistAcrossSessions: true });
   }
   var have = (await chrome.scripting.getRegisteredContentScripts()).map(function (x) { return x.id; }).filter(function (x) { return x.indexOf("film-") === 0; });
   if (have.length) await chrome.scripting.unregisterContentScripts({ ids: have });
