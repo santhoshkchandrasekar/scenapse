@@ -722,6 +722,11 @@
    "authorization": false
   }
  },
+ "POST /api/watches/left": {
+  "params": {
+   "authorization": false
+  }
+ },
  "POST /api/watches/{watch_id}/arm": {
   "params": {
    "authorization": false,

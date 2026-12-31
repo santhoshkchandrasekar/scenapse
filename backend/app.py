@@ -197,6 +197,7 @@ def init_db() -> None:
                                  ("watches", "screen", "text not null default 'browser'"),
                                  ("watches", "identified_by", "text not null default 'extension'"),
                                  ("watches", "film_ref", "text"), ("events", "from_s", "real"), ("events", "rate", "real"),
+                                 ("watches", "continued_ms", "integer"),      # when an unfinished Watch was last carried on (BE-21)
                                  ("events", "source", "text not null default 'extension'"), ("events", "confidence", "real"),
                                  # v0.3: idempotent ingest. seq per device (per stream for chunks), schema v, device clock
                                  ("events", "seq", "integer"), ("events", "v", "integer not null default 0"),
@@ -1044,7 +1045,7 @@ def continue_watch(con, w, at: int):
         pos = end["media_s"] if end and end["media_s"] is not None else media_at(evs, stop_ms)
         con.execute("insert into events(watch_id, kind, media_s, wall_ms, device, source) values(?,?,?,?,?,?)",
                     (w["id"], "pause", pos, stop_ms, "server", "server"))
-    con.execute("update watches set ended_ms=null where id=?", (w["id"],))
+    con.execute("update watches set ended_ms=null, continued_ms=? where id=?", (now_ms(), w["id"]))
     try:
         con.execute("delete from arms where watch_id=?", (w["id"],))
     except sqlite3.OperationalError:               # no Splice tables

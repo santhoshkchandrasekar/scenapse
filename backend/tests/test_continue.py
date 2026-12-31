@@ -75,16 +75,27 @@ def test_a_film_left_yesterday_is_found_with_where_it_stopped():
     assert d and d["id"] == w["id"] and d["left_s"] == 47 * 60 and d["duration_s"] == 6720
 
 
-def test_the_recap_is_the_scene_they_left_in_and_nothing_after_it():
+def test_the_recap_is_the_scene_before_the_one_they_stopped_in():
     web, ext, phone, w, t0 = half_watched()
     d = left(ext)
     import ai_adapter as A
     with backend.db() as con:
         film = A.film_for(con, con.execute("select * from watches where id=?", (w["id"],)).fetchone())
-    sc = [s for s in film["scenes"] if A.secs(s["t0"]) <= d["left_s"] - 20][-1]
-    assert d["recap"] and d["recap"].startswith(" ".join(sc["film_side"].split())[:40])
-    later = [s["film_side"] for s in film["scenes"] if A.secs(s["t0"]) > d["left_s"]]
-    assert d["recap"] not in later
+    sc = film["scenes"]
+    cur = next(i for i, s in enumerate(sc) if A.secs(s["t0"]) <= d["left_s"] < A.secs(s["t1"]))
+    assert d["recap"] and d["recap"].startswith(" ".join(sc[cur - 1]["film_side"].split())[:40])     # the previous scene
+    assert not d["recap"].startswith(" ".join(sc[cur]["film_side"].split())[:40])                      # never the current one
+    assert d["recap"] not in [s["film_side"] for s in sc[cur:]]
+
+
+def test_no_recap_when_no_scene_had_ended_yet():
+    web, ext, phone, w, t0 = half_watched(played_min=4)
+    import ai_adapter as A
+    d = left(ext)
+    with backend.db() as con:
+        film = A.film_for(con, con.execute("select * from watches where id=?", (w["id"],)).fetchone())
+    done = [s for s in film["scenes"] if A.secs(s["t1"]) <= 240 and s.get("source") != "silence"]
+    assert d and (("recap" in d) == bool(done))
 
 
 def test_a_film_with_no_scene_map_still_answers_without_a_recap():
@@ -211,3 +222,15 @@ def test_someone_elses_watch_cannot_be_continued():
     web, ext, phone, w, t0 = half_watched()
     web2, ext2, phone2 = person()
     assert c.post("/api/watches", json={"title": "The Conjuring", "duration_s": 6720, "continue_id": w["id"]}, headers=H(ext2)).status_code == 404
+
+
+def test_no_credits_rolled_alert_for_a_film_left_unfinished():
+    import notify_api
+    web, ext, phone, w, t0 = half_watched(days_ago=0.03)                   # left about 40 minutes ago
+    with backend.db() as con:
+        vid = con.execute("select viewer_id from watches where id=?", (w["id"],)).fetchone()[0]
+        assert notify_api.introspect_waiting(con, vid) == []
+    web, ext, phone, w, t0 = half_watched(days_ago=0.08, played_min=110, stop="viewer")   # seen to the end
+    with backend.db() as con:
+        vid = con.execute("select viewer_id from watches where id=?", (w["id"],)).fetchone()[0]
+        assert [a["watch_id"] for a in notify_api.introspect_waiting(con, vid)] == [w["id"]]

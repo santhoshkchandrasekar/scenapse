@@ -229,7 +229,9 @@ async function startPull(fromSite) {
       if (seen && v.film && v.film.match) v = await tellSeen(seen, { opened: true }) || v;      // already open: nothing to open
       else {
         var id = siteOf(v.start.service), u = id && FIND[id];
-        if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
+        // Continue on an unfinished cassette: the film's own page, where the Watch was left (EXT-20)
+        if (/^https:\/\//.test(v.start.url || "")) { await chrome.tabs.create({ url: v.start.url, active: true }); v = await tellSeen(seen, { opened: true }) || v; }
+        else if (!u) v = await tellSeen(seen, { cant_open: true }) || v;
         else { await chrome.tabs.create({ url: u + encodeURIComponent(v.start.title), active: true }); v = await tellSeen(seen, { opened: true }) || v; }
       }
     }

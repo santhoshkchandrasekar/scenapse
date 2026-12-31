@@ -34,6 +34,7 @@ class StartIn(BaseModel):
     service: str = Field(default="", max_length=80)
     film_ref: Optional[str] = Field(default=None, max_length=80)
     plan_id: Optional[int] = None      # the booked Watch this press starts, so its seated friends are let in
+    continue_id: Optional[int] = None  # Continue on an unfinished cassette (BE-21): the film's own page opens, not a search
 
 
 class SeenIn(BaseModel):
@@ -81,7 +82,7 @@ def view(con, viewer_id: int) -> dict:
     t = core.now_ms()
     out["start"] = {"title": r["title"], "how": r["how"], "service": r["service"], "film_ref": r["film_ref"],
                     "created_ms": r["created_ms"], "open_asked": bool(r["open_ms"]), "opened": bool(r["opened_ms"]),
-                    "cant_open": bool(r["cant_open"])}
+                    "cant_open": bool(r["cant_open"]), "url": r["url"] or ""}
     seen = json.loads(r["seen"] or "{}")
     if seen.get("open") and t - (r["seen_ms"] or 0) < SEEN_FRESH_MS:
         generic = not norm(seen.get("title", ""))
@@ -121,6 +122,8 @@ def register(app) -> None:
           opened_ms integer, cant_open integer not null default 0, seen text, seen_ms integer, done_ms integer)""")
         if "plan_id" not in {r[1] for r in con.execute("pragma table_info(wire_starts)")}:
             con.execute("alter table wire_starts add column plan_id integer")
+        if "url" not in {r[1] for r in con.execute("pragma table_info(wire_starts)")}:
+            con.execute("alter table wire_starts add column url text")
     for dev in ("ext", "phone"):
         core.SCOPES[dev].add("wire.start")
     core.PING_HOOKS.append(on_ping)
@@ -130,10 +133,16 @@ def register(app) -> None:
         core.limit(f"viewer:{me.viewer_id}:wirestart", 30, 300)
         with core.db() as con:
             old = con.execute("select seen, seen_ms from wire_starts where viewer_id=?", (me.viewer_id,)).fetchone()
-            con.execute("insert or replace into wire_starts(viewer_id, title, how, service, film_ref, source, created_ms, seen, seen_ms, plan_id) "
-                        "values(?,?,?,?,?,?,?,?,?,?)",
+            url = None
+            if b.continue_id is not None:
+                # the address comes from the viewer's own Watch on the server, never from the page that pressed
+                w = con.execute("select url from watches where id=? and viewer_id=?", (b.continue_id, me.viewer_id)).fetchone()
+                if w and re.match(r"https://[^\s]+$", w["url"] or ""):
+                    url = w["url"]
+            con.execute("insert or replace into wire_starts(viewer_id, title, how, service, film_ref, source, created_ms, seen, seen_ms, plan_id, url) "
+                        "values(?,?,?,?,?,?,?,?,?,?,?)",
                         (me.viewer_id, b.title.strip(), b.how, b.service.strip(), b.film_ref, me.device, core.now_ms(),
-                         old["seen"] if old else None, old["seen_ms"] if old else None, b.plan_id))
+                         old["seen"] if old else None, old["seen_ms"] if old else None, b.plan_id, url))
             return view(con, me.viewer_id)
 
     @app.get("/api/wire/start")
@@ -141,7 +150,7 @@ def register(app) -> None:
         with core.db() as con:
             r = row(con, me.viewer_id)
             cw = core.current_watch(con, me.viewer_id) if r else None
-            if r and cw and (cw.get("started_ms") or 0) >= r["created_ms"] - 1000:
+            if r and cw and max(cw.get("started_ms") or 0, cw.get("continued_ms") or 0) >= r["created_ms"] - 1000:
                 out = view(con, me.viewer_id)
                 finish(con, me.viewer_id)          # the Watch opened: this record has done its work
                 out["done"] = True

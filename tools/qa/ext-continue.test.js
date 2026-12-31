@@ -1,7 +1,7 @@
 // A film left unfinished carries on in the same Watch another day (BE-21, EXT-20). The real extension in a real
 // Chromium, a real local server, a five minute film on a local page. Yesterday's Watch is written straight into the
 // server (the film played to 3:20, then the laptop was closed). Today the film plays again: the card must ask
-// "Continue WIREing?" with where it was left and a Recap line, Continue must open that same Watch, and "Start a new
+// "Continue WIREing?" small in the top right corner, with where it was left and a Recap line; Yes must open that same Watch, and "Start a new
 // Watch" must leave it alone. Then the browser is killed mid-film (no goodbye of any kind) and opened again: the
 // Watch must still be remembered, from the last place the server heard of.
 //   node tools/qa/ext-continue.test.js [folder for pictures]   (Linux or macOS; needs Playwright's Chromium and the backend's Python packages; about 3 min)
@@ -54,6 +54,9 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     const full = async id => (await J("/api/watches/" + id, null, web)).d;
     ok((await full(old.id)).ended_ms !== null, "yesterday's Watch is closed, 3:20 into a five minute film");
     const rk = (await J("/api/rack", null, extTok)).d.items[0];
+    // what the film's own scene map says about the place it was left
+    const map = JSON.parse(fs.readFileSync(path.join(ROOT, "backend", "films", "scenes", "the-conjuring.json"), "utf8")).scenes, sec = t => t.split(":").reduce((a, x) => a * 60 + +x, 0);
+    const ci = map.findIndex(x => sec(x.t0) <= LEFT && LEFT < sec(x.t1)), CUR = map[ci].film_side, PREV = map.slice(0, ci).filter(x => x.source !== "silence" && x.film_side).pop().film_side;
     ok(rk.status === "unfinished" && rk.left_s === LEFT, "the Rack knows it is unfinished and where it stopped");
 
     const profile = path.join(tmp, "profile");
@@ -71,7 +74,11 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     const card = (page, sel) => page.evaluate(s => { const h = document.querySelector("scenapse-wire"), n = h && h.shadowRoot && h.shadowRoot.querySelector(s); return n ? n.textContent.trim() : null; }, sel);
     const press = (page, a) => page.evaluate(k => { const h = document.querySelector("scenapse-wire"); h.shadowRoot.querySelector('[data-a="' + k + '"]').click(); }, a);
     const until = async (fn, n) => { for (let i = 0; i < (n || 40); i++) { const v = await fn(); if (v) return v; await wait(250); } return null; };
-    const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name) }); } };
+    // pictures only: the test server has no poster service, so the picture wears the site's own poster of the film
+    const ART = "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "web", "img", "p-conjuring.jpg")).toString("base64");
+    const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true });
+      await page.evaluate(src => { const o = document.querySelector("scenapse-wire").shadowRoot.querySelector("span.po"); if (o) { const i = document.createElement("img"); i.className = "po"; i.alt = ""; i.src = src; o.replaceWith(i); } }, ART).catch(() => {});
+      await wait(150); await page.screenshot({ path: path.join(SHOTS, name) }); };
 
     // ---- another film: the usual question ----
     let page = await ctx.newPage(); await page.goto(F + "/other.html");
@@ -82,14 +89,40 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
 
     // ---- today: the same film plays again ----
     page = await ctx.newPage(); await page.goto(F + "/film.html?t=" + LEFT);
-    ok(await until(async () => (await card(page, ".h")) === "Continue WIREing?"), "the film left yesterday: the card asks Continue WIREing?", "it says: " + await card(page, ".h"));
-    const l2 = await card(page, ".l2"), recap = await card(page, ".recap");
+    ok(await until(async () => (await card(page, ".cnh")) === "Continue WIREing?"), "the film left yesterday: a small card asks Continue WIREing?", "it says: " + await card(page, ".h"));
+    const l2 = await card(page, ".cnl"), recap = await card(page, ".cnp");
     ok(l2 === "Left at 3 min, yesterday", "it says where and when it was left (" + l2 + ")");
-    ok(!!recap && recap.indexOf("Recap") === 0 && recap.length > 12, "with a Recap line from the film's scene map (" + recap + ")");
+    const rc = () => page.evaluate(() => { const p = document.querySelector("scenapse-wire").shadowRoot.querySelector(".cnp"); return p ? Math.round(p.getBoundingClientRect().height) : -1; });
+    ok(!!recap && recap.length > 12 && (await rc()) === 0, "the Recap is one word until asked for (its line is folded away)");
+    await page.evaluate(() => { const h = document.querySelector("scenapse-wire").shadowRoot.querySelector(".rc").getBoundingClientRect(); window.__rc = [h.left + h.width / 2, h.top + h.height / 2]; });
+    const rcAt = await page.evaluate(() => window.__rc); await page.mouse.move(rcAt[0], rcAt[1]); await wait(600);
+    ok((await rc()) >= 18, "pointing at Recap unfolds the line (" + recap + ")");
+    ok(recap === PREV && recap !== CUR, "and it tells the scene before the one the film stopped in, never that one", "stopped in: " + CUR + " | before: " + PREV);
+    await shot(page, "continue-recap.png");
+    await page.mouse.move(40, 500); await wait(600);
+    ok((await rc()) === 0, "it folds away again");
     ok(await page.evaluate(() => document.getElementById("v").paused), "the film is held while the question is up");
-    const box = await page.evaluate(() => { const s = document.querySelector("scenapse-wire").shadowRoot.querySelector(".sheet"), r = s.getBoundingClientRect(); return { h: r.height, fits: s.scrollHeight <= s.clientHeight + 1, low: Math.min.apply(null, [].map.call(s.querySelectorAll("button,p,h1,b"), n => parseFloat(getComputedStyle(n).fontSize))) }; });
-    ok(box.fits && box.h <= 576 && box.low >= 13, "the card is whole on a 576 high screen and no text is under 13 (" + Math.round(box.h) + " high, smallest " + box.low + ")");
-    await shot(page, "continue-card.png");
+    const measure = () => page.evaluate(() => { const s = document.querySelector("scenapse-wire").shadowRoot.querySelector(".sheet"), r = s.getBoundingClientRect(), q = n => n.getBoundingClientRect();
+      const keys = [].map.call(s.querySelectorAll("button"), n => n.textContent.trim() || n.getAttribute("aria-label"));
+      const out = [].filter.call(s.querySelectorAll("button,p,h1,img,.po"), n => q(n).right > r.right + .5 || q(n).bottom > r.bottom + .5 || q(n).left < r.left - .5).length;
+      return { w: r.width, h: r.height, right: innerWidth - r.right, top: r.top, fits: s.scrollHeight <= s.clientHeight + 1, out, keys: keys.join(" | "), low: Math.min.apply(null, [].map.call(s.querySelectorAll("button,p,h1,b"), n => parseFloat(getComputedStyle(n).fontSize) || 99)) }; });
+    let box = await measure();
+    ok(box.right <= 24 && box.top <= 24 && box.w <= 360 && box.h <= 160, "it sits small in the top right corner (" + Math.round(box.w) + " x " + Math.round(box.h) + ", " + Math.round(box.right) + " from the right edge)");
+    ok(box.keys === "Close | Yes | Recap | More", "its keys are a cross, Yes, Recap and the arrow; no Not now (" + box.keys + ")");
+    ok(box.fits && !box.out && box.low >= 13, "everything on it is whole and no text is under 13 (smallest " + box.low + ")");
+    await shot(page, "continue-corner.png");
+    // the arrow opens the whole card in the same corner
+    await press(page, "w");
+    ok(await until(async () => (await card(page, ".h")) === "Continue WIREing?"), "the arrow opens the whole card");
+    box = await measure();
+    ok(box.right <= 24 && box.fits && box.h <= 576 && !box.out && box.low >= 13 && !/Not now/.test(box.keys) && /Close/.test(box.keys) && /Start a new Watch/.test(box.keys), "in the same corner, whole on a 576 high screen, with a cross, Continue and Start a new Watch (" + box.keys + ")");
+    await shot(page, "continue-open.png");
+    // the cross is the no: the film plays on, no Watch opens, and the film is not asked about again in this tab
+    await press(page, "no"); await wait(1200);
+    ok(await page.evaluate(() => !document.getElementById("v").paused && !document.querySelector("scenapse-wire")), "the cross closes it and the film plays on");
+    ok((await J("/api/watches/current", null, web)).d.current_watch === null && (await full(old.id)).ended_ms !== null, "and nothing was opened");
+    await page.close(); page = await ctx.newPage(); await page.goto(F + "/film.html?t=" + LEFT);
+    ok(await until(async () => (await card(page, ".cnh")) === "Continue WIREing?"), "opened again, the film is asked about again");
 
     await press(page, "yes");
     const cur = await until(async () => (await J("/api/watches/current", null, web)).d.current_watch);
@@ -114,8 +147,8 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
 
     // ---- stopped by the viewer, back again: asked again ----
     page = await ctx.newPage(); await page.goto(F + "/film.html?t=220");
-    ok(await until(async () => (await card(page, ".h")) === "Continue WIREing?"), "after the viewer's own Stop, the film is asked about again");
-    ok(/^Left at 4 min, today$/.test(await card(page, ".l2")), "left today this time (" + await card(page, ".l2") + ")");
+    ok(await until(async () => (await card(page, ".cnh")) === "Continue WIREing?"), "after the viewer's own Stop, the film is asked about again");
+    ok(/^Left at 4 min, today$/.test(await card(page, ".cnl")), "left today this time (" + await card(page, ".cnl") + ")");
     await press(page, "yes");
     await until(async () => await card(page, '[data-a="force"]')); await press(page, "force");
     ok(await until(async () => await page.evaluate(() => !document.getElementById("v").paused), 60), "Continue again: the film rolls");
@@ -132,12 +165,13 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     await open();                                                                  // the browser is opened again: it remembers no Watch
     ok((await X(() => chrome.storage.session.get({ live: null }).then(o => o.live))) === null, "the reopened browser holds no Watch of its own");
     page = await ctx.newPage(); await page.goto(F + "/film.html?t=" + Math.floor(at));
-    ok(await until(async () => (await card(page, ".h")) === "Continue WIREing?", 60), "the film is still remembered: Continue WIREing?", "it says: " + await card(page, ".h"));
+    ok(await until(async () => (await card(page, ".cnh")) === "Continue WIREing?", 60), "the film is still remembered: Continue WIREing?", "it says: " + await card(page, ".h"));
     d = await full(old.id);
     const pos = d.events[d.events.length - 1].media_s;
     ok(d.ended_ms !== null && Math.abs(pos - at) <= 16, "it was left where the server last heard of it (" + pos + " s, the film died at " + at.toFixed(0) + " s)", "the film clock is sent every 15 s");
 
     // ---- and a new Watch stays possible ----
+    await press(page, "w"); await until(async () => await card(page, '[data-a="fresh"]'));
     await press(page, "fresh");
     const fresh = await until(async () => (await J("/api/watches/current", null, web)).d.current_watch);
     ok(fresh && fresh.id !== old.id, "Start a new Watch opens another Watch");

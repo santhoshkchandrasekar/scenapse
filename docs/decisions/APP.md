@@ -264,6 +264,16 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
+### APP-53 · An unfinished film in the Rack: Continue, or "It didn't work for me" `TAKEN` · 2026-12-30 · Santhosh
+A film left before its end ([BE-21](BE.md)) sits in the Rack as a cassette with its Reel as far as it got and no Introspect mark. He chose the two keys and their words: Continue, and "It didn't work for me" for a film he will not finish ("why even I'm done when we have the delete button", so no third way to say goodbye). "Make sure they don't crowd the cassette, both in apps and desktop."
+- Phones and the apps: the keys live in the space behind the cassette (a drag to the left, [APP-45](APP.md)), in place of CritAIque: Continue as the one filled key, "It didn't work for me" as words on three lines, Delete. The cassette's face carries neither.
+- Laptops: the deck's main key reads Continue, and the line above it says "Left at 47 min" beside "It didn't work for me".
+- Continue opens the WIRE up window for that Watch; the extension opens the film's page where it was left and its card carries the Watch on ([EXT-20](EXT.md)). On a phone the window says where to open it, as for any WIRE up.
+- "It didn't work for me" opens the Introspect for the part that was seen. Once it has begun, the cassette is a cassette like any other and Continue is gone.
+- Rejected: an "I'm done with this one" key (Delete exists); keys on the cassette's face (crowded).
+- `OPEN` Opening the Introspect side of an unfinished cassette by hand also begins it, which ends Continue. The first Introspect question for a film given up on is the usual one.
+- Test: `tools/qa/rack-continue.test.js`.
+
 ## House
 
 ### APP-13 · House = Splices + World `TAKEN` · 2026-12-04 and 2026-12-05 · Santhosh

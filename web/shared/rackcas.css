@@ -31,6 +31,11 @@ body .rack>.spine strong{white-space:normal!important;display:-webkit-box;-webki
 .rk-key:active{transform:scale(.94)}
 .rk-key:focus-visible{outline:2px solid #FFB08E;outline-offset:2px}
 .rk-key.sp{color:#FFD166}
+/* a film left unfinished (APP-53): Continue is the one filled key; "It didn't work for me" is words alone, on three lines */
+.rk-key.go{min-width:64px;background:#FFB08E;color:#2A0A10}
+.rk-key.nw{min-width:60px;text-align:center}
+.rk-tray .rk-key.nw span{line-height:1.25!important;white-space:normal}
+:root.lights .rk-key.go{background:#7A1422;color:#FFF4F1}
 .rk-key.del{background:#C8283E;color:#FFF4F1}
 :root.lights .rk-key{background:#F1E2DA;color:#7A1422}
 :root.lights .rk-key.sp{color:#7A4B00}

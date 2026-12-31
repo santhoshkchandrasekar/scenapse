@@ -1287,13 +1287,14 @@ def _on_reopened(con, w, was: int) -> None:
 
 
 def _recap(con, w, d: dict) -> None:
-    """core.LEFT_HOOKS: one line on the scene the viewer left the film in, for "Continue WIREing?". It is the map's own
-    sentence for a scene they were already in, so it can give away nothing they have not seen: a scene they were under
-    20 seconds into is passed over for the one before it. No map, no line."""
+    """core.LEFT_HOOKS: one line for "Continue WIREing?", on the scene BEFORE the one the viewer stopped in, never the
+    scene they were in ("shows the previous scene, never the current scene", his words): that one is still to be watched
+    to its end. It is the map's own sentence for a scene that had ended when they left, so it gives away nothing unseen.
+    No map, or nothing ended yet, no line."""
     film = A.film_for(con, w)
     at = d["left_s"]
     seen = [s for s in (film or {}).get("scenes") or []
-            if s.get("t0") and A.secs(s["t0"]) <= at - 20 and s.get("source") != "silence" and (s.get("film_side") or "").strip()]
+            if s.get("t0") and s.get("t1") and A.secs(s["t1"]) <= at and s.get("source") != "silence" and (s.get("film_side") or "").strip()]
     if not seen:
         return
     sc = max(seen, key=lambda s: A.secs(s["t0"]))
