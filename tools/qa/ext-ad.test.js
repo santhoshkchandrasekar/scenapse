@@ -17,11 +17,11 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
   const mf = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8")); mf.host_permissions.push("*://127.0.0.1/*");
   fs.writeFileSync(path.join(ext, "manifest.json"), JSON.stringify(mf));
   const fj = path.join(ext, "content", "film.js"); let src = fs.readFileSync(fj, "utf8");
-  const sites = fs.readFileSync(path.join(ext, "sites.js"), "utf8"), marks = /ad: (\[.*\]), dy: (\d+)/.exec(sites);
-  if (!marks) { console.log("FAIL Prime has its ad marks in sites.js"); process.exit(1); }
+  const sites = fs.readFileSync(path.join(ext, "sites.js"), "utf8"), marks = /ad: (\[.*\]), dy: (\d+)/.exec(sites), nf = /ad: (\["\[data-uia[^\n]*\]) \}/.exec(sites);
+  if (!marks || !nf) { console.log("FAIL Prime has its ad marks in sites.js"); process.exit(1); }
   const swap = (a, b, n) => { if (src.split(a).length - 1 !== n) { console.log("FAIL film.js has " + a); process.exit(1); } src = src.split(a).join(b); };
   swap('attachShadow({ mode: "closed" })', 'attachShadow({ mode: "open" })', 2);
-  swap("var m = SITE && SITE.ad,", "var m = " + marks[1] + ",", 1);          // the local site wears Prime's own marks
+  swap("var m = SITE && SITE.ad,", "var m = " + marks[1] + ".concat(" + nf[1] + "),", 1);          // the local site wears Prime's own marks
   swap("((SITE && SITE.dy) || 0)", marks[2], 2);
   fs.writeFileSync(fj, src);
   const film = fs.readFileSync(path.join(__dirname, "fixtures", "film-5min.webm"));
@@ -31,6 +31,11 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     '<div style="position:absolute;top:20px;left:24px;z-index:3;color:#fff;font:600 20px system-ui" class="atvwebplayersdk-title-text">Mad Max: Fury Road</div>';
   const box = inner => '<div id="player" style="position:relative;width:768px;height:432px;margin-left:128px;background:#000">' + inner + (STILL ? '<img alt="" src="' + STILL + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">' : "") + keys + "</div>";
   const vtag = (id, extra) => '<video id="' + id + '" src="/film.webm" playsinline ' + (extra || "") + ' style="width:100%;height:100%;display:block"></video>';
+  const lab = 'position:absolute;left:24px;bottom:24px;z-index:3;color:#fff;font:600 16px system-ui';
+  // what each kind of player shows while an ad runs: Netflix's own label, and four players known only by their words
+  const LABELS = { netflix: '<div id="adt" data-uia="ads-info-container" style="' + lab + '"><span data-uia="ads-info-text">Ad</span> <span data-uia="ads-info-time">5</span></div>',
+    count: '<div id="adt" class="x9" style="' + lab + '"><span>Ad 1 of 2</span></div>', split: '<div id="adt" class="x9" style="' + lab + '"><span>Ad</span><span>0:05</span></div>',
+    resume: '<div id="adt" class="x9" style="' + lab + '">Your video will resume in 5 seconds</div>', brk: '<div id="adt" class="x9" style="' + lab + '">Your show resumes after the break</div>' };
   const timer = '<div id="adt" class="atvwebplayersdk-ad-timer-text" style="position:absolute;left:24px;bottom:24px;z-index:3;color:#fff;font:600 16px system-ui">Ad 0:05</div>';
   const site = http.createServer((q, s) => {
     if (q.url.indexOf("/film.webm") === 0) {
@@ -40,7 +45,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     }
     s.writeHead(200, { "Content-Type": "text/html" });
     // ad and film in one video: the ad timer goes, the film just runs on
-    if (q.url.indexOf("/one/") === 0) return s.end(head("Local Films") + box(vtag("v", "autoplay") + timer) +
+    if (q.url.indexOf("/one/") === 0) return s.end(head("Local Films") + box(vtag("v", "autoplay") + (LABELS[(/k=(\w+)/.exec(q.url) || [])[1]] || timer)) +
       "<script>setTimeout(function(){window.adEnd=performance.now();window.adT=document.getElementById('v').currentTime;document.getElementById('adt').remove()}," + AD_MS + ")</script></body>");
     // the ad in a video of its own, then the film's video starts
     if (q.url.indexOf("/two/") === 0) return s.end(head("Local Films") + box(vtag("ad", "autoplay") + timer) +
@@ -49,6 +54,8 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     // an ad break in the middle: the film runs 6 s, the ad timer shows for 3 s, the film goes on
     if (q.url.indexOf("/mid/") === 0) return s.end(head("Local Films") + box(vtag("v", "")) +
       "<script>window.brk=function(){var d=document.createElement('div');d.id='adt';d.className='atvwebplayersdk-ad-timer-text';d.textContent='Ad 0:03';d.style.cssText='position:absolute;left:24px;bottom:24px;color:#fff';document.getElementById('player').appendChild(d);setTimeout(function(){d.remove();window.brkEnd=1},3000)}</script></body>");
+    // not an ad: a film whose name starts with "Ad", with its clock
+    if (q.url.indexOf("/astra/") === 0) return s.end(head("Ad Astra") + box(vtag("v", "autoplay") + '<div style="' + lab + '"><span>Ad Astra</span> <span>0:00 / 2:03:00</span></div>') + "</body>");
     s.end(head("Local Films") + box(vtag("v", "")) + "</body>");
   }).listen(FILM_PORT, "127.0.0.1");
   const srv = spawn("python3", ["-m", "uvicorn", "app:app", "--port", String(PORT)], { cwd: path.join(ROOT, "backend"), env: Object.assign({}, process.env, { SCENAPSE_DATA: path.join(tmp, "data") }), stdio: "ignore" });
@@ -124,6 +131,27 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     if (SHOTS) await shot(p, "back-2-pill-again");
     await p.close();
     p = await afterAd("ad in its own video", "/two/fury", "ad"); await p.close();
+    for (const k of ["netflix", "count", "split", "resume", "brk"]) { p = await afterAd({ netflix: "Netflix's label", count: "a player that says Ad 1 of 2", split: "a player that says Ad and 0:05 side by side", resume: "a player that says Your video will resume in", brk: "a player that says resumes after the break" }[k], "/one/fury?k=" + k, "v"); await p.close(); }
+    // the way back in full screen: the player fills the screen, the pill is closed, the mark still comes and works
+    p = await ctx.newPage(); await p.goto(F + "/film/fury", { waitUntil: "commit" });
+    await until(async () => { const x = await pill(p); return x && x.text === "WIRE up?"; }, 60);
+    await p.evaluate(() => document.addEventListener("keydown", () => document.getElementById("player").requestFullscreen(), { once: true }));
+    await p.keyboard.press("f"); await wait(800);
+    const fs1 = await p.evaluate(() => !!document.fullscreenElement && document.fullscreenElement.id === "player");
+    await p.mouse.click(400, 400); await p.evaluate(() => document.getElementById("v").play()); await wait(600);
+    await p.mouse.move(900, 90); await wait(500); await Q(p, r => { r.querySelector('[data-a="no"]').click(); return true; }); await wait(4200);
+    await p.mouse.move(400, 300); await p.mouse.move(420, 310); await wait(800);
+    const fb = await p.evaluate(() => { const h = document.querySelector("scenapse-back"), b = h && h.shadowRoot.querySelector("button"); if (!b) return null; const q = b.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      return { inside: h.parentNode === document.fullscreenElement, on: b.classList.contains("on"), hit: top === h, x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2), right: Math.round(innerWidth - q.right), op: +getComputedStyle(b).opacity }; });
+    ok(fs1 && fb && fb.inside && fb.on && fb.hit && fb.right <= 40, "full screen: the cassette mark shows inside the full screen player, at its top right, and can be pressed (" + JSON.stringify(fb) + ")");
+    if (SHOTS && !CLIP) await shot(p, "back-3-full-screen");
+    if (fb) await p.mouse.click(fb.x, fb.y); await wait(900);
+    const fp = await pill(p), still = await p.evaluate(() => ({ fs: !!document.fullscreenElement, inside: (document.querySelector("scenapse-wire") || {}).parentNode === document.fullscreenElement, playing: !document.getElementById("v").paused }));
+    ok(fp && fp.text === "WIRE up?" && still.fs && still.inside && still.playing, "full screen: one press brings WIRE up? back, still in full screen, the film still playing (" + JSON.stringify(still) + ")");
+    await p.close();
+    p = await ctx.newPage(); await p.goto(F + "/astra/film", { waitUntil: "commit" });
+    const au = await until(async () => { const x = await pill(p); return x && x.text === "WIRE up?" ? x : null; }, 40);
+    ok(!!au, "a film called Ad Astra is not taken for an ad: its pill comes at once"); await p.close();
     // an ad break in the middle of a film he is watching, pill never answered: the film is not stopped after it
     p = await ctx.newPage(); await p.goto(F + "/mid/fury", { waitUntil: "commit" });
     await until(async () => { const x = await pill(p); return x && x.text === "WIRE up?"; }, 60);

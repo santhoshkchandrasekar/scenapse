@@ -89,9 +89,34 @@
   function isAd() {
     if (document.querySelector(".ad-showing, .ad-interrupting")) return true;
     var m = SITE && SITE.ad, on = !!(m && m.some(function (sel) { var n = null; try { n = document.querySelector(sel); } catch (e) {} return !!(n && n.getClientRects().length && /\S/.test(n.textContent || "")); }));
+    if (!on) on = adWords();
     if (!on) { adMark = 0; return false; }
     if (!adMark) adMark = Date.now();
     return Date.now() - adMark < 360000;
+  }
+  // Any other player: the words every ad break puts on the player, read from the player's own box and nowhere else.
+  // "Ad 0:23", "Ad 1 of 3", "Ads · 0:12", "Your video will resume in 12 seconds", "resumes after the break". A film
+  // called "Ad Astra" is not one: a count or a clock has to follow the word. Looked for twice a second at most.
+  var AD_RE = /^\s*(?:ad|ads|advertisement|commercial)s?\b\s*[·:|•-]?\s*(?:\d+\s*(?:of|\/)\s*\d+|\d{0,2}:\d{2}\b|\d{1,3}\s*(?:s|sec|secs|seconds)?\s*$)/i,
+    AD_RE2 = /\bresumes?\s+(?:in\s+\d|after\s+(?:the\s+)?(?:ad|ads|break|this))/i, adSeen = { at: 0, on: false };
+  function adWords() {
+    var now = Date.now(); if (now - adSeen.at < 450) return adSeen.on;
+    adSeen.at = now; adSeen.on = false;
+    var v = null; allVideos().forEach(function (x) { if (x.offsetWidth >= 200 && (!v || x.offsetWidth > v.offsetWidth)) v = x; });
+    if (!v) return false;
+    // the player's box: as far up as the parents stay about the video's own size
+    var q = v.getBoundingClientRect(), box = v.parentNode || v, up = box;
+    for (var i = 0; i < 8 && up && up.getBoundingClientRect; i++) { var r = up.getBoundingClientRect(); if (r.width > q.width * 1.15 + 40 || r.height > q.height * 1.15 + 40) break; box = up; up = up.parentNode || up.host; }
+    if (!box || !box.ownerDocument) return false;
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n, seen = 0;
+    while ((n = w.nextNode()) && seen++ < 1500) {
+      var t = n.nodeValue; if (!t || t.length > 70 || t.length < 2) continue;
+      var p = n.parentElement; if (!p) continue;
+      // a label split over two parts ("Ad" and "0:23" side by side) is read as its parent says it
+      var whole = /^\s*(?:ad|ads)\s*$/i.test(t) && p.parentElement && (p.parentElement.textContent || "").length <= 40 ? [].map.call(p.parentElement.childNodes, function (c) { return c.textContent || ""; }).join(" ") : t;
+      if ((AD_RE.test(whole) || AD_RE2.test(whole)) && p.getClientRects().length && getComputedStyle(p).visibility !== "hidden") { adSeen.on = true; break; }
+    }
+    return adSeen.on;
   }
   // A muted video on a site without film ids is a preview (a trailer rolling silently on a front page), unless it is
   // as long as a film: 20 minutes or more, and not a loop.

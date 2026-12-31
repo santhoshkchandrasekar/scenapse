@@ -1,9 +1,12 @@
 // The streaming list. Each entry becomes an opt-in switch in the popup.
 // title: where the film's title sits on that service's player page (the page title is the fallback).
 // id: how the service's own title id is read from the address, so the server can match the film.
+// ad: what the service shows on its player while an ad runs (taken from public ad skippers, unchecked on real sites);
+//     every other player is read for an ad timer's words (film.js adWords). dy: room for the player's own top right keys.
 // cc: where the service draws its subtitles (unchecked on real sites). Players with HTML5 text tracks need none.
 var SITES = [
-  { id: "netflix", name: "Netflix", matches: ["*://*.netflix.com/*"], idRe: "/watch/(\\d+)", title: ["[data-uia='video-title'] h4", "[data-uia='video-title']"], cc: [".player-timedtext"] },
+  { id: "netflix", name: "Netflix", matches: ["*://*.netflix.com/*"], idRe: "/watch/(\\d+)", title: ["[data-uia='video-title'] h4", "[data-uia='video-title']"], cc: [".player-timedtext"],
+    ad: ["[data-uia='ads-info-container']"] },
   { id: "prime", name: "Prime Video", matches: ["*://*.primevideo.com/*", "*://*.amazon.com/*", "*://*.amazon.in/*", "*://*.amazon.co.uk/*"], idRe: "/(?:detail|dp)/([A-Z0-9]+)", title: [".atvwebplayersdk-title-text"], cc: [".atvwebplayersdk-captions-text"],
     // its ad timer ("Ad 0:23"), and room for the player's own keys in the top right corner
     ad: ["[class*='atvwebplayersdk-ad-timer']", "[class*='atvwebplayersdk-adtimeindicator']"], dy: 60 },
