@@ -339,6 +339,24 @@ var handlers = {
     var s = await sess(); if (!s.live) return { error: "No Watch" };
     try { return await api("/api/watches/" + s.live.id + "/go"); } catch (e) { return { error: e.message, status: e.status }; }
   },
+  // Full screen on the phone's double tap (EXT-23). The tap is not a click in the film's tab, so the page cannot ask
+  // for full screen itself: the browser window is put in full screen instead, and put back as it was afterwards.
+  fullscreen: async function (m, sender) {
+    try {
+      var id = sender && sender.tab && sender.tab.windowId; if (id == null) return { ok: false };
+      var w = await chrome.windows.get(id), s = await sess();
+      if (m.ask) return { ok: true, state: w.state };
+      if (m.on) {
+        if (w.state === "fullscreen") return { ok: true, state: w.state, was: true };
+        await setSess({ fsWas: { id: id, state: w.state } });
+        await chrome.windows.update(id, { state: "fullscreen" });
+        return { ok: true, state: "fullscreen" };
+      }
+      if (s.fsWas && s.fsWas.id === id && w.state === "fullscreen") await chrome.windows.update(id, { state: s.fsWas.state === "minimized" ? "normal" : s.fsWas.state });
+      await setSess({ fsWas: null });
+      return { ok: true };
+    } catch (e) { return { ok: false }; }
+  },
   arm: async function (m, sender) {
     // Yes, WIRE up: open the Watch now (the film is held), so the phone can see it and start.
     if (!(sender && sender.url && sender.url.indexOf(OWN) === 0) && await otherTab(await sess(), sender)) { var b = new Error("A film is already WIREd in another tab."); b.status = 409; b.code = "busy_elsewhere"; throw b; }

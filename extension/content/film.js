@@ -11,6 +11,12 @@
   var S = { phase: "idle", v: null, key: "", film: null, devices: null, watchId: null, live: null,
             ask: null, answers: {}, shown: [], wait: 0, declined: {}, hold: false };
   var host = null, root = null, hideT = null, pollFilm = null, pollDev = null, pollGo = null;
+  // The WIRE up pill (EXT-23). The film is never stopped to ask: a small velvet pill sits on the film's top right
+  // corner from the moment the page has a film, before play. P holds what only the pill needs.
+  var P = { on: false, flow: false, from: null, small: false, open: false, nag: "", nagged: false, quiet: false, bye: "", flash: "", moved: 0, filled: null };
+  var pillT = [], MARK = "";
+  function later(f, ms) { var t = setTimeout(f, ms); pillT.push(t); return t; }
+  function pillStop() { pillT.forEach(clearTimeout); pillT = []; }
 
   function bg(sc, o) {
     o = o || {}; o.sc = sc;
@@ -101,8 +107,9 @@
     allVideos().forEach(function (x) { if (x !== S.v && x !== leadVid && !x.paused && isFilm(x) && !preview(x)) { x.pause(); S.v = x; } });
   }
   function release(play) {
+    var was = S.hold;
     S.hold = false; clearInterval(holdT);
-    if (play && S.v) { var p = S.v.play(); if (p && p.catch) p.catch(function () {}); }
+    if (play && was && S.v) { var p = S.v.play(); if (p && p.catch) p.catch(function () {}); }
   }
 
   // ---------- events from every video on the page (media events do not bubble, so capture) ----------
@@ -155,8 +162,22 @@
       if (S.phase === "setup") nudge();
       return;
     }
+    if (P.flow && v === S.v && (S.phase === "ask" || S.phase === "w" || S.phase === "setup")) {
+      if (P.from === null) P.from = v.currentTime;
+      if (S.phase === "ask" && !P.small) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 8000);
+      if (S.phase === "setup") later(unwired, 600);
+    }
     if (canOffer(v) && !returning && !preview(v)) offer(v);
   });
+  // A film that is on the page but not playing yet is offered too: the pill is there before play is pressed.
+  var lastPeek = 0;
+  function peek(v) {
+    if (S.phase !== "idle" || !SIGNED || !SITE || returning || preview(v) || Date.now() - lastPeek < 1000) return;
+    lastPeek = Date.now();
+    if (canOffer(v)) offer(v);
+  }
+  on("loadedmetadata", peek);
+  on("canplay", peek);
   on("playing", function (v) {
     if (S.hold && v === S.v) { v.pause(); return; }
     if (S.phase !== "live" || v !== S.v) return;
@@ -190,6 +211,7 @@
     if (canOffer(v)) offer(v);
   }
   on("durationchange", look);
+  on("durationchange", peek);
   on("playing", look);
   on("timeupdate", function (v) {
     look(v);
@@ -251,7 +273,7 @@
   function over(id) {
     if (S.phase !== "live" || (id && S.watchId && id !== S.watchId)) return;
     clearTimeout(creditsT); ccBuf = []; sigBuf = [];
-    S.phase = "idle"; S.watchId = null; S.wireOff = false;
+    S.phase = "idle"; S.watchId = null; S.wireOff = false; unfill();
     if (S.key) delete S.declined[S.key];
     close();
   }
@@ -284,7 +306,7 @@
       root = host.attachShadow({ mode: "closed" });
       var st = document.createElement("style"); st.textContent = CSS; root.appendChild(st);
       var box = document.createElement("div"); box.className = "scn"; root.appendChild(box);
-      fonts();
+      fonts(); loadMark();
     }
     // a player inside a modal dialog or an open popover is in the browser's top layer, above every z-index:
     // the card and the leader have to live in there with it, the same as with a fullscreen player
@@ -311,6 +333,14 @@
     (document.head || document.documentElement).appendChild(st);
   }
   function close() { if (host) host.remove(); host = null; root = null; lastHtml = ""; }
+  function loadMark() {
+    if (MARK || loadMark.busy) return; loadMark.busy = true;
+    fetch(chrome.runtime.getURL("brand/mark.svg")).then(function (r) { return r.text(); }).then(function (t) {
+      if (t.indexOf("<svg") !== 0) return;
+      MARK = t.replace(/ xmlns:c2pa="[^"]*"/, "").replace(/stroke="#C8283E"/g, 'stroke="#F3E3E0"');
+      if (root && root.querySelector(".ng")) { lastHtml = ""; render(); }
+    }).catch(function () {});
+  }
 
   // ---------- V3 components: Ready to WIRE bar that opens into the WIRE up sheet ----------
   var IC = {
@@ -324,6 +354,7 @@
     chev: '<svg class="cv" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
     x: '<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
     out: '<svg viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5"/></svg>',
+    splice: '<svg viewBox="0 0 24 24"><path d="M3 8.5h5.5c3 0 4 7 7 7H21M3 15.5h5.5c1.2 0 2-1 2.8-2.2M21 8.5h-5.5c-1 0-1.8.8-2.5 1.8"/></svg>',
     tick: '<svg viewBox="0 0 16 16"><path d="M3.8 8.3 6.6 11 12.2 5.2"/></svg>',
     next: '<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>'
   };
@@ -345,7 +376,8 @@
   function bar(closable) {
     var s = state();
     return '<div class="bar"><span class="lt ' + s[0] + '"></span><b class="wt">' + s[1] + "</b>" + devs() +
-      (closable ? '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button>" : "") + "</div>";
+      (P.flow ? '<button class="xb" data-a="fold" aria-label="Back to the pill">' + IC.x + "</button>"
+        : closable ? '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button>" : "") + "</div>";
   }
   // the hero: poster (or a velvet tile) beside the question and the film, so the card reads as one block
   function poster(f) {
@@ -381,6 +413,7 @@
     var fresh = Date.now() - phaseAt < 400;
     lastPhase = S.phase;
     box.className = "scn " + S.phase + (fresh ? " fresh" : "");
+    place();
     var sc = box.querySelector(".sheet"); var keep = sc ? sc.scrollTop : 0;
     if (S.phase === "ask" || S.phase === "w") {
       var open = S.phase === "w";
@@ -388,8 +421,9 @@
       if (!lf && S.leftWait && !S.consent) { close(); return; }      // a moment, until the server says whether it was: one card, never two in a row
       var when = lf ? "Left at " + esc(runtime(lf.left_s)) + ", " + esc(ago(lf.ended_ms)) : "";
       var xk = '<button class="xb" data-a="no" aria-label="Close">' + IC.x + "</button>";
+      if (lf || S.consent) P.on = false;       // Continue WIREing and an unfinished account keep their own cards
       // Asked small, in the film's top right corner: poster, the question, one Recap line, Yes, a cross. The arrow opens the whole card there.
-      html = lf && !open ? '<div class="sheet cn"><div class="cnr">' + poster(f) + '<div class="cnt"><h1 class="cnh">Continue WIREing?</h1>' +
+      html = P.on && !open ? pill() : lf && !open ? '<div class="sheet cn"><div class="cnr">' + poster(f) + '<div class="cnt"><h1 class="cnh">Continue WIREing?</h1>' +
         '<p class="cnl">' + when + "</p></div>" + xk + "</div>" +
         // the Recap stays one word until it is pointed at (or pressed): then the scene before the one they stopped in
         '<div class="cna"><button class="cny" data-a="yes">Yes</button>' +
@@ -401,7 +435,7 @@
         (lf.recap ? '<p class="recap"><b>Recap</b>' + esc(lf.recap) + "</p>" : "") +
         '<div class="go">' + cta("yes", "Continue") + "</div>" +
         '<button class="see" data-a="fresh">Start a new Watch</button></div></div>'
-      : '<div class="sheet">' + bar(false) + '<div class="bd">' +
+      : '<div class="sheet' + (P.flow ? " pr" : "") + '">' + bar(false) + '<div class="bd">' +
         hero(f, "You wanna WIRE up?", filmName(f), where(f)) +
         (S.consent
           ? '<div class="card st"><div class="sh"><span class="cdot"></span><b>Finish setting up on Scenapse</b></div><p class="cs">A couple of choices on your account come first. Then WIRE up here.</p></div>' +
@@ -409,16 +443,19 @@
           : '<div class="acts">' + cta("yes", "WIRE up") + '<button class="ghost" data-a="no">Not now</button></div>') +
         '<div class="more' + (open ? " open" : "") + '"><button class="mh" data-a="w" aria-expanded="' + open + '"><span>What happens in the <b class="ww">W</b>atch</span>' + IC.chev + "</button>" +
         (open ? wPanel() : "") + "</div></div></div>";
+    } else if (S.phase === "bye") {
+      html = pill();
     } else if (S.phase === "setup") {
       var w = waitState();
-      html = '<div class="sheet">' + bar(true) + '<div class="bd">' +
+      if (P.on && w.cta) P.on = false;          // no phone to tap: the card has the way to start
+      html = P.on ? pill(w) : '<div class="sheet' + (P.flow ? " pr" : "") + '">' + bar(true) + '<div class="bd">' +
         hero(f, w.h, filmName(f), where(f)) +
-        modeSwitch() +
-        (S.splice ? spliceTile() : "") +
-        (w.steps ? stepper(w) : "") +
+        (S.splice && S.go && S.go.total > 1 ? "" : modeSwitch()) +      // a friend is in: it is a Splice, there is no way back to choose
+        (S.splice ? spliceTile() + watchers() : "") +
+        (w.steps && !S.splice ? stepper(w) : "") +          // in a Splice the list of who is in says where things stand
         (w.hint ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
-        waitTile(f) +
-        finderLine(f) +
+        (S.splice ? "" : waitTile(f)) +
+        (S.splice ? "" : finderLine(f)) +
         (w.cta ? '<div class="go">' + cta("force", w.cta) + "</div>" : "") +
         (w.link ? '<button class="see" data-a="' + w.link[0] + '">' + esc(w.link[1]) + "</button>" : "") + "</div></div>";
     } else if (S.phase === "ended") {
@@ -435,6 +472,7 @@
     var nc = box.querySelector(".sheet"); if (nc && !fresh) nc.scrollTop = keep;
     box.querySelectorAll("[data-a]").forEach(function (b) { b.addEventListener("click", act); });
     box.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", answer); });
+    var ng = box.querySelector(".ng"); if (ng) { ng.addEventListener("click", function () { P.open = true; paintPill(); }); paintPill(); }
     if (S.phase === "live") { paintChip(); fadeChip(); }
   }
 
@@ -471,8 +509,10 @@
     else if (!S.devices) { w.h = "Checking your phone"; }
     else if (!hasPhone) { w.h = "Ready when you are"; w.steps = false; w.cta = "Start the film"; w.link = ["open", "Add your phone"]; }
     else if (!p.online && !p.recording) { w.h = "Open Scenapse on your phone"; w.hint = "Then pocket it and tap it twice."; w.link = ["force", "Start without my phone"]; }
-    else { w.h = "Pocket your phone, tap it twice"; w.hint = S.splice && !many ? "The film waits for everyone\'s double tap." : "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
+    else { w.h = "Pocket your phone, tap it twice"; w.hint = S.splice && !many ? "Friends scan the code. You tap last." : "Screen facing your leg. The film starts by itself."; w.link = ["force", "Start without the tap"]; }
     if (many && !me && !rolling && w.steps) w.hint = g.armed.length + " of " + (g.total - g.skipped.length) + " tapped. The film waits for everyone.";
+    // the host's own tap starts a Splice: friends tap first, the host last
+    if (g && g.host_go && !rolling && w.steps && hasPhone) w.hint = many ? "You tap last. Your double tap starts the film." : "Friends scan the code. You tap last.";
     return w;
   }
   // Who is watching: Just me, unless the viewer says Splice. Splice puts the code on this card, where
@@ -490,6 +530,86 @@
     return '<div class="card sp"><div class="qr"><svg viewBox="0 0 ' + S.splice.n + " " + S.splice.n + '" shape-rendering="crispEdges" role="img" aria-label="Splice QR code"><path d="' + S.splice.path + '"/></svg></div>' +
       '<div class="spt"><small>Friends scan with their phone</small><b class="code">' + esc(S.splice.code) + "</b>" +
       "<small>" + (n ? n + (n === 1 ? " friend is in" : " friends are in") : "or type this code in Scenapse") + "</small></div></div>";
+  }
+  // Who is in this Splice and who has tapped, one row each: the same list the phones draw, from the same answer.
+  function people() {
+    var g = S.go; if (!g) return [];
+    var all = g.armed.map(function (x) { return { p: x, in: true }; }).concat(g.waiting.map(function (x) { return { p: x, in: false }; }));
+    return all.sort(function (a, b) { return (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0); });
+  }
+  function watchers() {
+    var rows = people(); if (!rows.length) return "";
+    return '<ul class="list ppl">' + rows.map(function (r) {
+      var n = r.p.you ? "You" : r.p.name;
+      return '<li class="row"><i class="ic">' + esc(String(r.p.name || "?").charAt(0).toUpperCase()) + '</i><span class="nm"><b>' + esc(n) + "</b>" +
+        (r.in ? (r.p.host ? "<small>Host</small>" : "") : "<small>" + (r.p.host ? "Host, taps last" : "Not tapped yet") + "</small>") + "</span>" + (r.in ? "<em>Tapped</em>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function spliceLine() {
+    var g = S.go, n = g ? g.total : 1;
+    if (n < 2) return "Splice, waiting for friends";
+    var hostMe = g.host_go && people().some(function (r) { return r.p.you && r.p.host && !r.in; });
+    return n + " in, " + g.armed.length + " tapped" + (hostMe ? ". You tap last" : "");
+  }
+  // The pill: the mark and one short line. Asked, it opens on hover (a tap on a touch screen) to Yes and No, the
+  // Splice key and the arrow to the whole card. After Yes it says what to do, and speaks up if the film rolls untapped.
+  var QUOTES = ["I\u2019ll be back.", "Tomorrow is another day.", "I\u2019ll be right here.", "So long, partner."];
+  function pill(w) {
+    var mk = '<span class="mk">' + MARK + "</span>";
+    if (S.phase === "bye") return '<div class="ng"><span class="mk">' + MARK + "</span><b>" + esc(P.bye) + "</b></div>";
+    if (S.phase === "ask") return '<div class="ng" tabindex="0">' + mk + '<b>WIRE up?</b><span class="ot"><span class="yn"><button data-a="yes">Yes</button><button data-a="no">No</button></span>' +
+      '<button class="ex" data-a="psplice" aria-label="Splice with friends">' + IC.splice + "</button>" +
+      '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button></span></div>";
+    var sp = !!S.splice || S.splicing, playing = S.v && !S.v.paused;
+    var line = P.flash || (sp ? spliceLine() : (P.nag && playing && !(w && w.at === 3) ? P.nag : w.h));
+    return '<div class="ng" tabindex="0">' + mk + '<i class="al">!</i><b class="sw">' + esc(line) + "</b>" +
+      '<button class="ex" data-a="card" aria-label="Open the card">' + IC.out + "</button>" +
+      '<button class="xb" data-a="cancel" aria-label="Cancel WIRE up">' + IC.x + "</button></div>";
+  }
+  function paintPill() {
+    var n = root && root.querySelector(".ng"); if (!n) return;
+    var playing = S.v && !S.v.paused;
+    n.classList.toggle("small", (P.small && S.phase === "ask") || (P.quiet && S.phase === "setup" && !P.flash));
+    n.classList.toggle("away", S.phase === "ask" && P.small && playing && Date.now() - P.moved > 3000);
+    n.classList.toggle("open", P.open);
+  }
+  // the pill and what opens from it sit on the film's own top right corner, wherever the player is on the page
+  function place() {
+    var box = root && root.querySelector(".scn"); if (!box) return;
+    var t = 12, r = 16;
+    if (S.v && S.v.isConnected) {
+      var q = S.v.getBoundingClientRect();
+      if (q.width >= 200 && q.bottom > 80 && q.top < innerHeight - 80) { t = Math.max(12, Math.round(q.top) + 12); r = Math.max(16, Math.round(innerWidth - q.right) + 12); }
+    }
+    box.style.setProperty("--ct", t + "px"); box.style.setProperty("--cr", r + "px");
+  }
+  setInterval(function () { if (root && S.phase !== "idle") { place(); paintPill(); } }, 500);
+  document.addEventListener("mousemove", function () { if (S.phase === "ask" && P.small) { var was = Date.now() - P.moved > 3000; P.moved = Date.now(); if (was) paintPill(); } }, { capture: true, passive: true });
+  // Said yes, but the film is rolling and the phone was never tapped: the pill speaks up, states the fact once,
+  // then is only the mark with a badge on its corner. Never while a Splice is gathering.
+  function unwired() {
+    var g = S.go, me = !!(g && g.armed.some(function (x) { return x.you; }));
+    if (P.nagged || S.phase !== "setup" || !S.v || S.v.paused || S.splice || S.splicing || me) return;
+    P.nagged = true;
+    var say = function (t) { if (S.phase === "setup") { P.nag = t; render(); } };
+    say("Ah... excuse me");
+    later(function () { say("You\u2019re starting without me"); }, 2600);
+    later(function () { say("You haven\u2019t WIREd yet"); }, 7600);
+    later(function () { if (S.phase === "setup") { P.quiet = true; P.open = false; paintPill(); } }, 13600);
+  }
+  function goodbye(text) {
+    pillStop(); P.on = true; P.bye = text; P.open = false; S.phase = "bye"; render();
+    later(function () { var n = root && root.querySelector(".ng"); if (n) n.classList.add("bye"); }, 2600);
+    later(function () { if (S.phase === "bye") { S.phase = "idle"; close(); } }, 3200);
+  }
+  // friends coming in and tapping are said on the pill for a moment, by name
+  function flashes(was, g) {
+    if (!was || !g || !(S.splice || S.splicing)) return;
+    var ids = function (x) { return x.armed.concat(x.waiting).map(function (p) { return p.viewer_id; }); }, old = ids(was), oldIn = was.armed.map(function (p) { return p.viewer_id; }), say = "";
+    g.armed.concat(g.waiting).forEach(function (p) { if (!p.you && old.indexOf(p.viewer_id) < 0) say = p.name + " joined"; });
+    g.armed.forEach(function (p) { if (!p.you && oldIn.indexOf(p.viewer_id) < 0 && old.indexOf(p.viewer_id) >= 0) say = p.name + " tapped"; });
+    if (!say) return;
+    P.flash = say; later(function () { if (P.flash === say) { P.flash = ""; if (S.phase === "setup") render(); } }, 2800);
   }
   function setMode(splice) {
     S.modeNote = "";
@@ -546,8 +666,12 @@
   }
   function act(e) {
     var a = e.currentTarget.getAttribute("data-a");
+    e.stopPropagation();
     if (a === "w") { S.phase = S.phase === "w" ? "ask" : "w"; render(); }
-    else if (a === "no") decline();
+    else if (a === "no") { if (P.flow && !S.left && !S.consent) { S.declined[S.key] = 1; goodbye(QUOTES[Math.floor(Math.random() * QUOTES.length)]); } else decline(); }
+    else if (a === "card") { P.on = false; P.open = false; render(); }
+    else if (a === "fold") { P.on = true; P.open = false; if (S.phase === "w") S.phase = "ask"; render(); }
+    else if (a === "psplice") { P.on = false; P.open = false; S.splicing = true; P.wantSplice = true; arm(); }
     else if (a === "yes") arm();
     else if (a === "recap") { S.recap = !S.recap; render(); }
     else if (a === "fresh") { S.left = null; S.fresh = true; arm(); }
@@ -555,7 +679,11 @@
     else if (a === "solo") setMode(false);
     else if (a === "splice") setMode(true);
     else if (a === "force") start();
-    else if (a === "cancel") { bg("cancel"); stopPolls(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+    else if (a === "cancel") {
+      bg("cancel"); stopPolls(); S.declined[S.key] = 1;
+      if (P.flow && P.nagged) goodbye("So close, yet so far. Bye.");
+      else { pillStop(); S.phase = "idle"; release(true); close(); }
+    }
     else if (a === "introspect") { bg("openSite", { path: "/cassette.html?watch=" + S.watchId + "#introspect" }); close(); S.phase = "idle"; }
     else if (a === "later") { close(); S.phase = "idle"; }
     else if (a === "stop") finish();
@@ -642,7 +770,9 @@
   }
   function askNow(v) {
     S.v = v; S.key = keyOf(v); S.ask = info(v); S.film = null; S.answers = {}; S.shown = []; S.wait = 0; S.splice = null; S.splicing = false; S.modeNote = "";
-    S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; hold(v); S.phase = "ask";
+    S.preset = null; S.left = null; S.recap = false; S.fresh = false; S.leftBusy = 0; S.presetWait = null; S.phase = "ask";
+    pillStop(); P.on = true; P.flow = true; P.from = v.paused ? null : v.currentTime; P.small = false; P.open = false; P.nag = ""; P.nagged = false; P.quiet = false; P.bye = ""; P.flash = ""; P.wantSplice = false; P.moved = Date.now();
+    if (!v.paused) later(function () { if (S.phase === "ask") { P.small = true; paintPill(); } }, 8000);
     S.leftWait = true; var wk = S.key; setTimeout(function () { if (S.leftWait && wk === S.key) { S.leftWait = false; if (S.phase === "ask" || S.phase === "w") render(); } }, 700);
     render(); seenSay(); leftSay();
     bg("film", S.ask).then(function (f) {
@@ -671,7 +801,7 @@
     S.leftBusy = (S.leftBusy || 0) + 1;
     bg("left", { title: t, film_ref: ref, duration_s: S.ask.duration_s }).then(function (r) {
       S.leftBusy = Math.max(0, (S.leftBusy || 0) - 1);
-      if (k === S.key && !S.fresh && !S.left && r && r.left && r.left.id && (S.phase === "ask" || S.phase === "w")) S.left = r.left;
+      if (k === S.key && !S.fresh && !S.left && r && r.left && r.left.id && (S.phase === "ask" || S.phase === "w")) { S.left = r.left; P.on = false; P.flow = false; pillStop(); if (S.v) hold(S.v); }
       if (k === S.key && (S.phase === "ask" || S.phase === "w")) { S.leftWait = false; render(); }
       if (!S.leftBusy && S.presetWait) { var st = S.presetWait; S.presetWait = null; if (k === S.key) preset(st); }
     });
@@ -686,19 +816,21 @@
     if (!st || S.preset || (S.phase !== "ask" && S.phase !== "w") || S.consent) return;
     if (S.leftBusy) { S.presetWait = st; return; }     // first hear whether this film was left unfinished: then its Watch carries on
     S.preset = { how: st.how === "splice" ? "splice" : "single" };
+    if (S.preset.how === "splice") P.on = false;       // the code is on the card
     arm();
   }
   setInterval(seenSay, 20000);
-  function decline() { S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
+  function decline() { pillStop(); S.declined[S.key] = 1; S.phase = "idle"; release(true); close(); }
   function arm() {
-    S.phase = "setup"; S.go = null; S.goAt = 0; render(); preloadLeader();
+    S.phase = "setup"; S.go = null; S.goAt = 0; P.nag = ""; P.nagged = false; P.quiet = false; P.open = false; render(); preloadLeader();
+    if (P.flow) later(unwired, 900);
     var m = info(S.v); if (generic(m.title) && S.ask && !generic(S.ask.title)) m.title = S.ask.title;   // controls hid again: keep the name we saw
     m.film_ref = S.film && S.film.ref; m.key = S.film && S.film.key;
     if (S.left) m.continue_id = S.left.id;
     bg("arm", m).then(function (r) {
       if (r.error && m.continue_id && r.status === 409 && r.code !== "busy_elsewhere") {
         // it can no longer be carried on (its Introspect was begun on another screen): ask the usual question
-        stopPolls(); S.left = null; S.fresh = true; S.phase = "ask"; render(); return;
+        stopPolls(); S.left = null; S.fresh = true; S.phase = "ask"; P.on = true; P.flow = true; render(); return;
       }
       if (r.error) {
         stopPolls();
@@ -706,7 +838,7 @@
         S.consent = r.code === "consent_needed"; S.phase = "ask"; render(); return;
       }
       S.watchId = r.watch.id;
-      if (S.preset && S.preset.how === "splice") setMode(true);
+      if ((S.preset && S.preset.how === "splice") || P.wantSplice) { P.wantSplice = false; S.splicing = false; setMode(true); }
       // the name showed up while the Watch was being opened
       if (S.ask && !generic(S.ask.title) && S.ask.title !== m.title) bg("retitle", { id: S.watchId, title: S.ask.title, film_ref: (S.film && S.film.ref) || null, service: S.ask.service, service_id: S.ask.service_id });
       goPoll(); pollGo = setInterval(goPoll, 1500);
@@ -727,18 +859,62 @@
     if (S.phase !== "setup") return;
     bg("go", {}).then(function (g) {
       if (!g || g.error || S.phase !== "setup") return;
-      var was = S.go && S.go.release; S.go = g;
+      var was = S.go && S.go.release; flashes(S.go, g); S.go = g;
       if (g.release && !was) S.goAt = Date.now();
       render(); autoStart();
     });
   }
   function autoStart() {
     if (S.phase !== "setup" || !S.go || !S.go.release) return;
-    if ((S.film && S.film.status === "ready") || Date.now() - S.goAt > 15000) start();
+    if ((S.film && S.film.status === "ready") || Date.now() - S.goAt > 15000) start(true);
   }
   function who(list) { var n = list.map(function (p) { return p.you ? "you" : p.name; }); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
-  function start() {
-    stopPolls();
+  // The film was never stopped for the question, so it may have run on: it goes back to where play was pressed and
+  // waits for the leader. Netflix's player breaks when its clock is set from outside, so there it carries on from here.
+  function rewind() {
+    var v = S.v; if (!v || !P.flow) return;
+    var ran = P.from === null ? 0 : v.currentTime - P.from;
+    hold(v);
+    if (ran > 1 && ran < 1800 && !(SITE && SITE.id === "netflix")) { try { v.currentTime = P.from; } catch (e) {} }
+  }
+  // Full screen on the phone's double tap (EXT-23). A page may only ask for full screen from a click in it, and the
+  // tap is on the phone: so the background puts the browser window in full screen, and the player is made to fill it.
+  function fill() {
+    var v = S.v; if (!v || P.filled || document.fullscreenElement || window.top !== window) return;
+    bg("fullscreen", { on: true }).then(function (r) {
+      if (!r || !r.ok || S.phase === "idle") return;
+      P.filled = { els: [] };
+      setTimeout(function () {
+        var q = v.getBoundingClientRect();
+        if (q.width >= innerWidth - 2 && q.height >= innerHeight * 0.8) return;          // the player already fills the window (Netflix, Prime Video, Disney+)
+        // the player's own box: the highest element around the film that is still about the film's size
+        var el = v, p = v.parentElement, area = q.width * q.height, chain = [v];
+        while (p && p !== document.body && p !== document.documentElement) {
+          var b = p.getBoundingClientRect(); if (b.width * b.height > area * 1.4) break;
+          el = p; chain.push(p); p = p.parentElement;
+        }
+        chain.forEach(function (n) {
+          P.filled.els.push([n, n.getAttribute("style")]);
+          var st = n === el ? { position: "fixed", inset: "0", width: "100vw", height: "100vh", "max-width": "none", "max-height": "none", margin: "0", "z-index": "2147483000", background: "#000" }
+                            : { width: "100%", height: "100%", "max-width": "none", "max-height": "none", left: "0", top: "0" };
+          if (n === v) st["object-fit"] = "contain";
+          for (var k in st) n.style.setProperty(k, st[k], "important");
+        });
+        try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+      }, 350);
+    });
+  }
+  function unfill(keepWindow) {
+    var f = P.filled; if (!f) return; P.filled = null;
+    f.els.forEach(function (x) { if (x[1] === null) x[0].removeAttribute("style"); else x[0].setAttribute("style", x[1]); });
+    if (!keepWindow) bg("fullscreen", { on: false });
+    try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+  }
+  document.addEventListener("keydown", function (e) { if (P.filled && e.key === "Escape") unfill(); }, true);
+  // the viewer left full screen with the browser's own key: the player goes back to its place
+  window.addEventListener("resize", function () { if (P.filled) bg("fullscreen", { ask: true }).then(function (r) { if (r && r.ok && r.state !== "fullscreen") unfill(true); }); });
+  function start(tapped) {
+    stopPolls(); pillStop(); rewind(); if (tapped === true && P.flow) fill();
     var now = Date.now(), pre = [];
     S.shown.forEach(function (f) { pre.push({ kind: "trivia", prompt: f, wall_ms: now }); });
     var many = S.go && S.go.total > 2;
@@ -765,7 +941,7 @@
   }
   function finish(quiet) {
     if (S.phase !== "live") return;
-    ccFlush(); ev("end"); S.phase = quiet ? "idle" : "ended"; S.wireOff = false;
+    ccFlush(); ev("end"); S.phase = quiet ? "idle" : "ended"; S.wireOff = false; unfill();
     if (S.key) S.declined[S.key] = 1;        // the end stands: the same film is never offered again in this tab
     if (!quiet) render(); else close();
   }
@@ -843,7 +1019,12 @@
       setTimeout(function () { clearInterval(t); returning = false; }, 60000);
     });
     // a film already playing when the script arrived (the site was just switched on)
-    var v0 = allVideos().find(function (v) { return !v.paused && isFilm(v) && !preview(v); });
+    // a film that is on the page and not playing yet: the pill is there before play (looked for when the browser is idle)
+    setInterval(function () {
+      if (S.phase !== "idle" || !SIGNED || returning || document.hidden) return;
+      idle(function () { var v = allVideos().find(function (x) { return isFilm(x) && !preview(x) && canOffer(x); }); if (v && S.phase === "idle" && !returning) offer(v); });
+    }, 2000);
+    var v0 = allVideos().find(function (v) { return isFilm(v) && !preview(v); });
     if (v0 && SIGNED) setTimeout(function () { if (S.phase === "idle" && !returning && !S.declined[keyOf(v0)]) offer(v0); }, 1200);   // a fast "Not now" stands
   });
   chrome.runtime.onMessage.addListener(function (m, sender, reply) {
@@ -907,8 +1088,8 @@
     ".ghost{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 16px;border-radius:999px;background:var(--card);font:700 14px/1 var(--d);transition:background .18s}",
     ".ghost:hover{background:#3F1317}",
     /* Continue WIREing? (EXT-22): asked small in the film's top right corner, where the WIREd chip will sit */
-    ".sheet.cn,.sheet.cnx{left:auto;right:16px;transform:none;transform-origin:100% 0}",
-    ".fresh .sheet.cn,.fresh .sheet.cnx{animation:incn .36s var(--e) both}@keyframes incn{from{opacity:0;transform:translateY(-8px)}}",
+    ".sheet.cn,.sheet.cnx,.sheet.pr{left:auto;right:16px;transform:none;transform-origin:100% 0}",
+    ".fresh .sheet.cn,.fresh .sheet.cnx,.fresh .sheet.pr{animation:incn .36s var(--e) both}@keyframes incn{from{opacity:0;transform:translateY(-8px)}}",
     ".sheet.cn{width:344px;padding:12px;border-radius:20px}",
     ".cnr{display:grid;grid-template-columns:48px minmax(0,1fr) 32px;gap:12px;align-items:start}",
     ".cn .po{width:48px;height:72px;border-radius:6px;font-size:22px}",
@@ -969,8 +1150,32 @@
     ".chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
     ".chipb{height:36px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--s);background:rgba(255,236,230,.09);transition:background .18s,color .18s}",
     ".chipb:hover{background:rgba(255,236,230,.14)}.chipb.sel{background:var(--fg);color:#120809;box-shadow:none}",
+    /* the WIRE up pill (EXT-23): velvet, on the film's top right corner; Yes, No, Splice and the way to the card slide out on hover */
+    ".sheet.pr{top:var(--ct,12px);right:var(--cr,16px);max-height:calc(100vh - var(--ct,12px) - 12px)}",
+    ".ng{pointer-events:auto;position:absolute;top:var(--ct,12px);right:var(--cr,16px);display:flex;align-items:center;height:44px;padding:0 6px 0 10px;border-radius:999px;",
+    "  background:var(--velvet);font:700 15px/1 var(--d);color:var(--fg);cursor:default;transition:opacity .5s}",
+    ".fresh .ng{animation:incn .5s var(--e) both}",
+    ".ng::before{content:'';position:absolute;inset:-14px}",
+    ".ng .mk{position:relative;display:block;flex:none;width:36px;height:24px}.ng .mk svg{width:36px;height:24px;stroke-width:initial}",
+    ".ng b{position:relative;white-space:nowrap;overflow:hidden;max-width:320px;line-height:1.6;padding:0 12px 0 10px;transition:max-width .5s var(--e),opacity .3s,padding .5s var(--e)}",
+    ".ng b.sw{animation:fadein .35s both}",
+    ".ng .ot{position:relative;display:flex;align-items:center;gap:6px;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s var(--e),opacity .3s}",
+    ".ng:hover .ot,.ng.open .ot,.ng:focus-within .ot{max-width:270px;opacity:1}",
+    ".yn{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(19,1,2,.35)}",
+    ".yn button{height:28px;padding:0 14px;border-radius:999px;font:700 14px/1 var(--d);text-align:center;color:var(--fg);transition:background .18s,color .18s}",
+    ".yn button:first-child,.yn button:hover{background:var(--fg);color:#2A0A10}.yn:hover button:first-child:not(:hover){background:none;color:var(--fg)}",
+    ".ng .ex{position:relative;margin:0;color:var(--fg)}.ng .ex:hover{background:rgba(255,236,230,.14)}.ng .ex[data-a=psplice] svg{width:20px;height:20px}",
+    ".ng .xb{position:relative;flex:none;margin:0;color:var(--fg);overflow:hidden;transition:width .45s var(--e),opacity .3s}.ng>.ex{overflow:hidden;transition:width .45s var(--e),opacity .3s}",
+    ".ng.small:not(:hover):not(.open){padding-right:10px}.ng.small:not(:hover):not(.open) b{max-width:0;opacity:0;padding:0}",
+    ".ng.small:not(:hover):not(.open) .xb,.ng.small:not(:hover):not(.open)>.ex{width:0;opacity:0}",
+    ".ng.small.away:not(:hover):not(.open){opacity:0;pointer-events:none}",
+    ".ng.bye{opacity:0;pointer-events:none}",
+    ".ng .al{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fg);color:var(--velvet);font:800 14px/1 var(--d);font-style:normal;transform:scale(0);transition:transform .35s var(--e)}",
+    ".ng.small:not(:hover):not(.open) .al{transform:scale(1)}",
+    /* who is in the Splice: a row each, the letter, the name, tapped or not */
+    ".ppl{margin:8px -8px 0}.ppl .ic{font:700 17px/1 var(--d);font-style:normal;border-radius:50%}",
     /* live: V3 .ap-rdy pill with the film clock */
-    ".chip{pointer-events:auto;position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;",
+    ".chip{pointer-events:auto;position:absolute;top:var(--ct,12px);right:var(--cr,16px);display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;",
     "  background:rgba(38,11,12,.88);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font:600 13px/1 var(--s);transition:opacity .6s}",
     ".chip .lt{width:7px;height:7px}.chip .lt::after{inset:-4px}",
     "@keyframes fadein{from{opacity:0}}",
@@ -986,6 +1191,6 @@
     ".ldr.out{opacity:0;transition:opacity .28s ease-out;pointer-events:none}",
     ".lh{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 8px;border-radius:999px;background:rgba(20,4,10,.5);font:500 13px/16px 'Scn Sans','Instrument Sans',system-ui,sans-serif;color:rgba(255,226,214,.8);white-space:nowrap}",
     "@keyframes ldin{from{opacity:0}to{opacity:1}}",
-    "@media (prefers-reduced-motion:reduce){.fresh .sheet,.fresh .chip{animation:none}.lt::after,.path .now i{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){.fresh .sheet,.fresh .chip,.fresh .ng,.ng b.sw{animation:none}.lt::after,.path .now i{animation:none}}"
   ].join("\n");
 })();
