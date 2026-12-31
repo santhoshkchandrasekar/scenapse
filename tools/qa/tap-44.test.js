@@ -20,7 +20,8 @@ const TAPS = [
   ['room', 840, 1120, '#rslot', [['All / Single / Splice', '#rslot .sc-seg button', 3]]],
   ['room', 840, 1120, null, [['the tabs', 'nav.sc-tabs a', 3], ['Ready to WIRE', '.sc-bar .sc-rdy', 1]]],
   ['cassette', 840, 1120, null, [['CritAIque', '#crit', 1], ['the tabs', 'nav.sc-tabs a', 3]]],
-  ['index', 390, 844, '#sample', [['Sign in', '#signin', 1], ['section links', '#snav a', 3], ['the pronounce line', '.rv-cap .rv-tag.pr-w', 1]]],
+  // phones have no section links row since LND-18
+  ['index', 390, 844, '.rv-cap', [['Sign in', '#signin', 1], ['the pronounce line', '.rv-cap .rv-tag.pr-w', 1]]],
 ];
 // [page, width, height, what to bring on screen first, name, selector]
 const TEXTS = [
