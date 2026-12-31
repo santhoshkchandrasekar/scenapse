@@ -61,7 +61,7 @@ Delete the variable right after.
 
 ## 4b. Push for the Android app (once)
 
-So notifications reach the phone's bar with Scenapse closed ([BE-27](decisions/BE.md), [APP-57](decisions/APP.md)).
+So notifications reach the phone's bar with Scenapse closed ([BE-27](decisions/BE.md), [APP-58](decisions/APP.md)).
 Two files come out of one free Firebase project. Neither ever goes into this repository, a chat or a shared folder.
 
 1. [console.firebase.google.com](https://console.firebase.google.com): Add project, any name. Google Analytics: off.

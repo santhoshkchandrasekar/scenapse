@@ -264,7 +264,7 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
-### APP-57 · The Android app shows notifications with Scenapse closed `TAKEN` · 2026-12-31 · Santhosh
+### APP-58 · The Android app shows notifications with Scenapse closed `TAKEN` · 2026-12-31 · Santhosh
 From his phone: notifications showed inside the app and never in the phone's bar. Until now a closed app could only show booked Watch reminders; everything else was read by a ping that runs while the app is open or recording. His word: "Do everything needed."
 - Native level 3 (Android only): `WireRecorder.pushOn({server, token})` and `pushOff()`, `Push.java`, `PushService.java`. The page hands the phone's sign-in to the app once it loads (`android/web-app/app-bridge.js`); the app gives the server its Firebase address ([BE-27](BE.md)).
 - A wake carries nothing. The app asks the server what is new and `Alerts` posts it, under the same ids as the recorder's ping, so nothing is shown twice whichever way it arrived.
