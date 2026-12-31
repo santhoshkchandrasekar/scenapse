@@ -246,6 +246,12 @@
    "splice_id": true
   }
  },
+ "GET /api/splices/{splice_id}/cast": {
+  "params": {
+   "authorization": false,
+   "splice_id": true
+  }
+ },
  "GET /api/splices/{splice_id}/left": {
   "params": {
    "authorization": false,
@@ -709,6 +715,13 @@
   "params": {
    "authorization": false,
    "splice_id": true
+  }
+ },
+ "POST /api/splices/{splice_id}/turns/{turn_id}/answer": {
+  "params": {
+   "authorization": false,
+   "splice_id": true,
+   "turn_id": true
   }
  },
  "POST /api/splices/{splice_id}/undo": {

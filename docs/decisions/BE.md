@@ -80,6 +80,15 @@ Edit details in the cassette's menu ([CAS-24](CAS.md)): when it was watched, str
 - The row goes with the Watch and with the account (both clear every table that names the Watch or the viewer).
 - His yes, 24 Dec: the Privacy page names these details in "What we collect" (Cassette details), so the policy version is 2026-12-24 and everyone is asked to agree again.
 
+### BE-23 · A SpliceCast question waits for its answerer `OPEN` · 2026-12-30 · Santhosh
+For the couch ([APP-54](APP.md)). Additive: the first SpliceCast's whole turn (question and answer in one call) still works for older apps.
+- `POST /api/splices/{id}/turns` with no `answer_text` asks a question that waits; only the viewer whose turn it is may (409 otherwise). With `chat: true` it is a ChitChat line. `POST /api/splices/{id}/turns/{turn_id}/answer` is for the answerer alone, once.
+- `GET /api/splices/{id}/cast` is the couch in one read: members with who is here and answers given, whose turn, my unasked questions, questions waiting on me, questions I am waiting on, and every line said. Reading it marks the viewer as here (`sc_seen`); here means read within 20 seconds.
+- The turn is worked out, not stored: the seat after the last asker among those here, moving on each minute nobody asks.
+- Only answered words count as spoken: a waiting question never reaches the agents or the cassette. ChitChat lines count as their speaker's words.
+- Carry over needs no new route: the page calls `POST /api/watches/{id}/introspect/end`, which closes the Introspect so the REelVIEW can start. Before this a Splice cassette's Retrospect side asked for an Introspect for ever.
+- Tests: `backend/tests/test_cast.py`.
+
 ## Open
 - `OPEN` Security and consent hardening items are kept in the owner's private notes, not in this public repository.
 - `OPEN` Voice recognition on phones may send audio to Apple or Google; the privacy page says so.
