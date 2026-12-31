@@ -78,6 +78,17 @@ His words: "there should be a I want to watch option in the extension too right?
 - Enter or the arrow opens `/room.html#want=<film>`. The Room's line takes the name, opens its film list and cleans the address (`web/shared/plan.js`). With nothing typed the Room opens with the caret in its line.
 - Not taken: a film search or the HOW, WHERE, WHEN, WHO steps inside the popup. One booking flow, on the website.
 
+### EXT-25 · The pill comes before the film: a film that starts by itself waits for it `OPEN` · 2026-12-31 · Santhosh
+His first real film with the pill: "I want the first WIRE Up? pill to appear before it even start playing - like exactly what the main extension pop-up does (the timing) - why does it appear after the video has started". Then, asked whether such a film may be held: "the video shouldn't start automatically for websites where it starts, and for videos that need manual play press button - it should sit at the top right corner of the video frame." This takes back "the film is never stopped to ask" ([EXT-23](EXT.md)) for films that start without him. Extension 0.3.35. Built, waiting for his word.
+- A film that waits for play: the pill is on its top right corner before the press, and the press plays it. Nothing is held.
+- A film that starts with no press of his while the pill is unanswered, or that starts before any pill is up (it plays as the page opens, the site moves to the next film without a reload, the player is only made on the press of play): held at the frame it started on, the pill up. Once per question: a second start plays.
+- Yes keeps it waiting for the phone's double tap, as the old card did; No, the cross and "Bye" let it go and it plays on; his own press on play (a press or a key within 1.2 s before the film starts) plays it and the pill stays. A press on the page around a player in a frame counts: the top page tells the tab's frames (`touch`).
+- Never held: a film already running when the extension arrives more than 10 s into the page (switched on or signed in mid-film), an ad, a preview, a film first seen running more than 15 s ago.
+- Why it came late, measured on local pages: the film script was registered to load once the page had finished loading, then waited 1.2 to 2 s for its first look. On a page still loading its own scripts the pill came 2.6 s into the film; 0.25 s on a light page. Now the script loads at the start of the page and looks the moment it knows its site: 0.00 to 0.02 s, and the film is still.
+- Rejected: only making the pill faster and letting the film run (his words above); holding every film on every play (a film that waits for play is his to start).
+- `OPEN` Not tried on a real streaming site. A player that restarts itself against a pause is paused again every 250 ms, as under the old card. Whether Yes should let the film run instead of waiting for the tap is his to say.
+- Test: `tools/qa/ext-early.test.js` (real Chromium, local pages for each case; how far the film had run when the pill showed is measured in the page every frame).
+
 ### EXT-24 · The pill is there when the film's page is, before the film has loaded `OPEN` · 2026-12-30 · Santhosh
 On a site he had added, in Brave, nothing asked. His pictures showed two things: a film playing muted, and a poster screen reading 0:00 / 0:00 with play not pressed. His words: "but shouldn't the button be there just when the page loads with the movie?" Extension 0.3.34. Built, waiting for his word.
 - On a site the viewer added, a page with one large player that has no length yet gets the pill ([EXT-23](EXT.md)). The page must not be the site's front door and must have a name of its own; a small player, or a page with a loaded video, is judged by the old rules.
@@ -89,6 +100,7 @@ On a site he had added, in Brave, nothing asked. His pictures showed two things:
 - Test: `tools/qa/ext-poster.test.js` (real Chromium, local server; the muted two hour film is five minutes stated as two hours through MediaSource).
 
 ### EXT-23 · WIRE up is a pill on the film, and the film is never stopped to ask `TAKEN` · 2026-12-30 · Santhosh
+Since 2026-12-31 a film that starts by itself is held for the pill: [EXT-25](EXT.md).
 "How do we make the extension pop before a watch less disturbing, like is there a way we can make it appear on the video screen ... as a small nudge?" The card that paused the film and sat over it ([EXT-02](#ext-02--hold-the-film-and-ask-dont-auto-start-taken--2026-12-06--santhosh)) is replaced by a small velvet pill, shaped over ten passes of a clickable mockup the same evening. Extension 0.3.33.
 - The pill (the cassette mark and "WIRE up?") sits on the film's own top right corner, wherever the player is on the page, from the moment the page has a film: before play is pressed. Nothing is held. Play plays.
 - Pointed at (a tap on a touch screen) it widens: a Yes / No switch, the Splice key, and a diagonal arrow that opens the whole card in the same corner. The card's cross folds it back into the pill.

@@ -442,6 +442,8 @@ var handlers = {
   busy: async function (m, sender) { var s = await sess(); return { busy: await otherTab(s, sender) }; },
   // a player in its own frame reads the tab's address and title (the film's id and name are there)
   top: async function (m, sender) { return topOf(sender) || {}; },
+  // a press on the page around a player in a frame (EXT-25): told to that tab's frames, so the held film knows it was his
+  touch: async function (m, sender) { if (sender && sender.tab) chrome.tabs.sendMessage(sender.tab.id, { scenapseTouch: true }).catch(function () {}); return {}; },
 
   // The film script found the page's player in a frame from another address. When that address is not allowed
   // yet, this tab's icon gets a mark; the popup's "Allow this page's player" takes it off.
@@ -599,10 +601,10 @@ async function syncScripts() {
     // a site added as one page gets the script on that address only (s.scripts), never on the rest of the site
     // (a page told apart only by what follows "?" or "#" has none: the tab watcher below puts the script in)
     var pats = s.page && s.scripts ? s.scripts : s.matches;
-    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+    if (pats.length) want.push({ id: "film-" + s.id, matches: pats, js: ["content/film.js"], allFrames: true, runAt: "document_start", persistAcrossSessions: true });
     // its player frame's host: the script loads there and stays asleep unless the tab is on this site or page (siteFor)
     if (s.frames && s.frames.length && await chrome.permissions.contains({ origins: s.frames }))
-      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true });
+      want.push({ id: "film-" + s.id + "-frames", matches: s.frames, js: ["content/film.js"], allFrames: true, runAt: "document_start", persistAcrossSessions: true });
   }
   var have = (await chrome.scripting.getRegisteredContentScripts()).map(function (x) { return x.id; }).filter(function (x) { return x.indexOf("film-") === 0; });
   if (have.length) await chrome.scripting.unregisterContentScripts({ ids: have });

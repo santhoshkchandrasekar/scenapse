@@ -83,7 +83,8 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     await shot(page, "pill-hover.png");
     await page.mouse.move(300, 520);
     // play: nothing stops it
-    await page.evaluate(() => document.getElementById("v").play()); await wait(2500);
+    await page.mouse.click(400, 500); await page.evaluate(() => document.getElementById("v").play());   // his own press: a film that starts with no press waits for the pill (EXT-25)
+    await wait(2500);
     v = await vid(page);
     ok(!v.paused && v.t > 1.5, "play is pressed and the film plays: nothing holds it (" + v.t.toFixed(1) + " s in)");
     ok((await current()) === null, "and no Watch is open");
@@ -114,7 +115,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     ok(w1 && w1.needs_arm === true, "the Watch is open and waits for the phone's double tap");
     ok((await vid(page)).paused, "the film is still the viewer's to start");
     await shot(page, "pill-yes.png");
-    await page.evaluate(() => document.getElementById("v").play());
+    await page.mouse.click(400, 500); await page.evaluate(() => document.getElementById("v").play());   // his own press: a film that starts with no press waits for the pill (EXT-25)
     ok(await until(async () => (await text(page, ".ng b")) === "Ah... excuse me", 20), "the film is started with no tap: Ah... excuse me", "it says: " + await text(page, ".ng b"));
     await shot(page, "pill-excuse-me.png");
     ok(await until(async () => (await text(page, ".ng b")) === "You\u2019re starting without me", 24), "then: You're starting without me");
@@ -151,7 +152,7 @@ const J = async (p, body, tok) => { const r = await fetch(B + p, { method: body 
     page = await ctx.newPage(); await page.goto(F + "/whip.html");
     await until(async () => (await text(page, ".ng b")) === "WIRE up?");
     await press(page, "yes"); await until(async () => (await text(page, ".ng b")) === "Pocket your phone, tap it twice");
-    await page.evaluate(() => document.getElementById("v").play());
+    await page.mouse.click(400, 500); await page.evaluate(() => document.getElementById("v").play());   // his own press: a film that starts with no press waits for the pill (EXT-25)
     await until(async () => (await text(page, ".ng b")) === "Ah... excuse me", 20);
     await press(page, "cancel"); await wait(400);
     ok((await text(page, ".ng b")) === "So close, yet so far. Bye.", "the cross on it says So close, yet so far. Bye.");
