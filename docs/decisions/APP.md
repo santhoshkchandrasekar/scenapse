@@ -397,7 +397,7 @@ His design (26 Dec): when a Splice Watch ends everyone is "seated" on one couch 
 - Done shows the viewer's own words and two ways on: "Use these as my Introspect" (the REelVIEW starts) or "Introspect on my own". With nothing said: "Nothing to carry over", and the couch or a solo Introspect.
 - Built as assumed, his yes pending: turns bind Questions only and skip anyone away; a turn nobody uses passes after a minute; the words land on the Reel once the sent waves have run; a SpliceReel does not wait for two answers each.
 - Not built: choosing voice or text on joining, the host choosing which phones record, correcting a transcript later, a laptop layout of its own (the phone layout sits centred in a column).
-- Server: [BE-23](BE.md). Test: `tools/qa/splicecast-couch.test.js`.
+- Server: [BE-24](BE.md). Test: `tools/qa/splicecast-couch.test.js`.
 
 ## Booth
 

@@ -1,4 +1,4 @@
-/* Scenapse SpliceCast: the I side of a Splice cassette, as the Couch (APP-54, BE-23).
+/* Scenapse SpliceCast: the I side of a Splice cassette, as the Couch (APP-54, BE-24).
    When a Splice Watch ends everyone is seated on one couch, and each phone is its owner's cassette and mic.
    You hold question blocks about the others, never the ones about you. On your turn you pull a block down into
    your cassette and hold the cassette to ask it; the one it is for holds theirs to answer, and the answer drops
