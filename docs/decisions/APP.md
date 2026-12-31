@@ -264,6 +264,17 @@ His words: "make the cassette previews look better in the rack", and "I dont lik
 - Files: `web/shared/rackcas.js`, `rackcas.css`, `room.html` (row markup and tap), `bin.js` (ScenapseBin), `clean.js` (the blank cassette), `live-own.js` (the card under a shown sample). Tests: `tools/qa/rack-cassette.test.js`, `tools/qa/rack-press.test.js`.
 - Rejected: "Poster edge" (the poster melting in from the right: its printed title repeats the film's name); "Reel window" alone (no poster); the whole cassette sliding left (the title left the screen); keys on a laptop cassette while pointed at (the deck already holds them, and a key inside a key cannot be reached by keyboard); three blank slots with the Rack symbol in a disc.
 
+### APP-54 · The CritAIque card above the Rack: one sentence, the posters as its count `TAKEN` · 2026-12-30 · Santhosh
+His words on the card as it stood: "It reads lot of words now. Users need something visual here". On a first mockup that drew the insight as strips of tape: "i didnt understand the charts - they aren't nice ... highlight something profound and something they won't know just by looking at the reels of all the movies ... not too visual but simple and yet profound". On the sentence card: "I like it, but instead of movie titles, can we put posters. And numbers can be shown in a visual way". On a row of marks for a count: "i dont like that status bars". Then "ship this".
+- Phones (640 px and under). The card is one sentence about the viewer in the display face, its key words lit. A measurement of one Watch anyone could read off a Reel; the card says what repeats across films, which only CritAIque can see.
+- Under it, the proof. A count across films is the films' own posters: lit where it happened, faded and grey where it did not, with "3 of 4 films" quiet at the right. A count inside one film is that film's poster and "5 of 6" in the film face, the first number lit.
+- One tap opens CritAIque on the whole Rack (the earlier card asked for two presses).
+- The agents send what the card needs with the line (`count`, `missed`, `key`, a Watch for each evidence card; backend/AI.md, "Room and House"), and the server drops anything that does not check out: a count that does not add up, a missed film not on the Rack, words that are not in the line. A line stored before this keeps its number and words under the sentence. The agents' rule stands: a pattern is a count with its places, from 3 Watches or more, never what kind of person the viewer is.
+- The card shows only where the older line would: nothing for a signed-in viewer with no line of their own ([APP-34](APP.md)). Laptops keep the older line.
+- Rejected: strips of tape or any chart, a large number as the hero, film titles in words, a row of marks or bars for a count.
+- `OPEN` A line for a Rack too small to read across ("one more Watch") was mocked and is not built. The agents' new fields are unproven on the live model.
+- Files: `web/shared/insight.js`, `insight.css`. Tests: `tools/qa/insight-card.test.js`, part 6 of `backend/tests_ai/test_caps.py`.
+
 ## House
 
 ### APP-13 · House = Splices + World `TAKEN` · 2026-12-04 and 2026-12-05 · Santhosh
