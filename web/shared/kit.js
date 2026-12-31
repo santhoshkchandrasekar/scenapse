@@ -121,11 +121,13 @@
 
   /* ---- icons: one family, 24px, 1.6 stroke, round caps ---- */
   var IC = {
-    rack: '<path d="M4 4.5h16M4 19.5h16"/><rect x="5.5" y="7" width="13" height="3" rx="1"/><rect x="5.5" y="11.5" width="13" height="3" rx="1"/><path d="M5.5 17h13"/>',
+    /* Rack: one cassette with another behind it (UI-30) */
+    rack: '<rect x="2.8" y="8" width="15.4" height="11.4" rx="2"/><circle cx="7.7" cy="13.7" r="1.7"/><circle cx="13.3" cy="13.7" r="1.7"/><path d="M6.2 4.6h13.2a1.8 1.8 0 0 1 1.8 1.8v9.4"/>',
     single: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/>',
     splice: '<path d="M3 8.5h5.5c3 0 4 7 7 7H21M3 15.5h5.5c1.2 0 2-1 2.8-2.2M21 8.5h-5.5c-1 0-1.8.8-2.5 1.8"/>',
     world: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.3 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.3-3.6-8.5s1-5.9 3.6-8.5z"/>',
-    mixtape: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><circle cx="8.6" cy="12" r="1.9"/><circle cx="15.4" cy="12" r="1.9"/><path d="M8.6 13.9h6.8M7 18.5l1.4-2.6h7.2l1.4 2.6"/>',
+    /* Mixtape: a reel whose tape is cut into pieces, the end running off (UI-30). Never a cassette: the Rack owns that */
+    mixtape: '<circle cx="11.5" cy="11.2" r="2.1"/><path d="M13.2 3.2a8.2 8.2 0 0 1 5.9 5.2M19.7 11.9a8.2 8.2 0 0 1-2.6 5.3M8.6 3.5a8.2 8.2 0 0 0-5.2 6.4M3.6 13.4a8.2 8.2 0 0 0 7.9 6h9.7"/>',
     call: '<path d="M4 18.5 9.5 6l3 7 2.5-4 5 9.5" stroke-dasharray="2.2 2.6"/>',
     /* CritAIque: a magnifying glass over one reel. Outside the lens the reel is tape; inside it, the tape reads as words */
     ask: '<path class="crq-tape" d="M8.29 5.83A5 5 0 1 0 8.29 15.17M7.14 7.57A3 3 0 1 0 7.14 13.43" stroke-width="1.15"/><path class="crq-word" d="M8.29 5.83A5 5 0 0 1 8.29 15.17" stroke-width="1.5" stroke-dasharray="2.1 1.25 1.1 1.25 2.9 1.25 1.5 1.25"/><path class="crq-word" d="M7.14 7.57A3 3 0 0 1 7.14 13.43" stroke-width="1.5" stroke-dasharray="1.5 1.2 2.4 1.2 1 1.2"/><circle cx="6.5" cy="10.5" r=".95" fill="currentColor" stroke="none"/><circle cx="13.5" cy="10.5" r="7"/><path d="m18.7 15.5 3.5 3.6" stroke-width="2.2"/>',
