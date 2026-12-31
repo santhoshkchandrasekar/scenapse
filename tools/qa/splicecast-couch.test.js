@@ -7,10 +7,10 @@
 //   - the Reel in the window is the viewer's own, lit only by a question asked to them
 //   - ChitChat by typing; the Script lists every line; Done with nothing said offers no carry over
 //   - "Use these as my Introspect" closes the Introspect (the REelVIEW no longer waits for ever on a Splice cassette)
-// Run: node splicecast-couch.test.js [--shots]   (needs the backend's Python packages; exit 0 = pass)
+// Run: node splicecast-couch.test.js [--shots] [--lights-on]   (needs the backend's Python packages; exit 0 = pass)
 const pw=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const PORT=8823,B='http://127.0.0.1:'+PORT;let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
-const SHOTS=process.argv.includes('--shots'),OUT=process.env.SHOTS_DIR||os.tmpdir();
+const SHOTS=process.argv.includes('--shots'),LIGHTS=process.argv.includes('--lights-on'),OUT=process.env.SHOTS_DIR||os.tmpdir();
 const J=async(p,body,tok)=>{const r=await fetch(B+p,{method:body?'POST':'GET',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined});return r.json()};
 const csv=(t0,t1,bursts)=>{const rows=['epoch_ms,ax,ay,az,gx,gy,gz,rot_alpha,rot_beta,rot_gamma'];for(let t=t0,k=0;t<t1;t+=50,k++){const j=bursts.some(b=>Math.abs(t-b)<8000),a=j?2.5*Math.sin(k*1.7):.01*Math.sin(k*3.1);rows.push(t+','+a.toFixed(3)+',0.1,'+(9.8+a).toFixed(3)+',0,0,0,0,0,0')}return rows.join('\n')+'\n'};
 const upload=async(tok,wid,t0,t1,bursts,take)=>{const f=new FormData();Object.entries({take,idx:0,start_ms:t0,end_ms:t1,rows:1,watch_id:wid}).forEach(([k,v])=>f.append(k,String(v)));f.append('file',new Blob([csv(t0,t1,bursts)],{type:'text/csv'}),'c.csv');return (await fetch(B+'/api/recordings',{method:'POST',headers:{Authorization:'Bearer '+tok},body:f})).status};
@@ -31,11 +31,11 @@ await upload(s.ph,host.id,t0,end,[at(150),at(505),at(640)],'take-s1');await uplo
 await J('/api/watches/'+host.id+'/events',{kind:'end',media_s:LEN,wall_ms:end},s.ext);
 
 const b=await pw.chromium.launch();
-const open=async(tok,name,wid)=>{const c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true,colorScheme:'dark'});const pg=await c.newPage();
+const open=async(tok,name,wid)=>{const c=await b.newContext({viewport:{width:384,height:832},isMobile:true,hasTouch:true,colorScheme:LIGHTS?'light':'dark',deviceScaleFactor:SHOTS?2:1});const pg=await c.newPage();
  pg.on('pageerror',e=>{if(/Transition was aborted/.test(e.message))return;console.log('ERR',name,e.message);fail++});
  await pg.addInitScript(HEAR);
- await pg.addInitScript(([t])=>{try{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-lights','0')}catch(e){}
-  document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)})},[tok]);
+ await pg.addInitScript(([t,l])=>{try{sessionStorage.setItem('scenapse-web-token',t);localStorage.setItem('scenapse-split','1');localStorage.setItem('scenapse-lights',l?'1':'0')}catch(e){}
+  document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.cns-ov{display:none!important}';document.head.appendChild(st)})},[tok,LIGHTS]);
  await pg.goto(B+'/cassette.html#lw'+wid+'-introspect');await pg.waitForSelector('.sco.on',{timeout:30000});await pg.waitForSelector('canvas.sco-fr',{timeout:30000}).catch(()=>{});return pg};
 const st=pg=>pg.evaluate(()=>{const q=x=>document.querySelector(x),bx=x=>{const e=q(x);if(!e)return null;const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}};
  return{foot:q('.sco-foot').textContent,wl:q('.sco-wl').textContent,wt:q('.sco-wt').textContent,cards:[...document.querySelectorAll('.sco-q:not(.own) em')].map(e=>e.textContent),mic:q('.sco').classList.contains('mic'),
@@ -45,7 +45,7 @@ const st=pg=>pg.evaluate(()=>{const q=x=>document.querySelector(x),bx=x=>{const 
 const mid=async(pg,x)=>{const r=await pg.locator(x).first().boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2}};
 const drag=async(pg,x,dx,dy,oy)=>{const c=await mid(pg,x);c.y+=oy||0;await pg.mouse.move(c.x,c.y);await pg.mouse.down();for(let i=1;i<=8;i++){await pg.mouse.move(c.x+dx*i/8,c.y+dy*i/8);await pg.waitForTimeout(15)}await pg.mouse.up()};
 const hold=async(pg,ms)=>{const c=await mid(pg,'.sco-cas');await pg.mouse.move(c.x,c.y+70);await pg.mouse.down();await pg.waitForTimeout(ms)};
-const until=async(pg,fn,ms)=>{for(let t=0;t<(ms||9000);t+=150){if(await pg.evaluate(fn))return true;await pg.waitForTimeout(150)}return false};
+const until=async(pg,fn,ms)=>{for(let t=0;t<(ms||9000);t+=150){try{if(await pg.evaluate(fn))return true}catch(e){}await pg.waitForTimeout(150)}return false};
 const shot=async(pg,n)=>{if(SHOTS)await pg.screenshot({path:path.join(OUT,'couch-'+n+'.png')})};
 
 const S=await open(s.web,'S',host.id),M=await open(m.web,'M',mw.id);
