@@ -30,6 +30,30 @@ for (const f of fs.readdirSync(www)) {
   if (!s.includes(tag)) { s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tag + "\n</body>") : s + "\n" + tag + "\n"; n++; }
   fs.writeFileSync(p, s);
 }
+// The closing films stay on the site (LND-17): 19 MB of pictures and sound, more than the rest of the app together.
+// The app keeps their list (closing-films.js: path, fingerprint, size) and web-app/app-closing.js, which stands in for
+// shared/closing.js on the landing page, fetches them from the site and keeps what it fetched on the phone.
+{
+  const crypto = require("crypto"), dir = path.join(www, "img", "closing"), page = path.join(www, "landing.html");
+  if (fs.existsSync(dir)) {
+    const files = {};
+    (function walk(d) {
+      for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
+        const f = path.join(d, e.name);
+        if (e.isDirectory()) walk(f);
+        else { const b = fs.readFileSync(f); files[path.relative(www, f).split(path.sep).join("/")] = [crypto.createHash("sha256").update(b).digest("hex").slice(0, 16), b.length]; }
+      }
+    })(dir);
+    const tag = '<script src="shared/closing.js"></script>';
+    let s = fs.readFileSync(page, "utf8");
+    if (s.split(tag).length !== 2) { console.error("landing page: expected one " + tag + " to hand the closing films to app-closing.js"); process.exit(1); }
+    s = s.replace(tag, '<script src="app-config.js" onerror="this.remove()"></script><script src="closing-films.js"></script><script src="app-closing.js"></script>');
+    fs.writeFileSync(page, s);
+    fs.writeFileSync(path.join(www, "closing-films.js"), "window.SCENAPSE_FILMS = " + JSON.stringify({ files }) + ";\n");
+    fs.rmSync(dir, { recursive: true, force: true });
+    console.log("closing films left on the site: " + Object.keys(files).length + " files, " + (Object.values(files).reduce((n, v) => n + v[1], 0) / 1048576).toFixed(1) + " MB");
+  }
+}
 // The guard goes first on every screen, app-only ones included: a script error on a phone reaches the team
 // (web/shared/guard.js). Pages from the site already carry the line.
 for (const f of fs.readdirSync(www)) {
