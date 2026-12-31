@@ -473,7 +473,7 @@ def _spoken(con, w, scenes: list[dict]) -> list[dict]:
         pass
     try:
         for r in con.execute("select t.id, t.answer_text, t.at_s from sc_turns t join watches x on x.splice_id=t.splice_id "
-                             "where x.id=? and t.answerer_id=? order by t.created_ms", (w["id"], w["viewer_id"])):
+                             "where x.id=? and t.answerer_id=? and t.answer_text!='' order by t.created_ms", (w["id"], w["viewer_id"])):
             sc = None
             if r["at_s"] is not None:
                 sc = next((s["id"] for s in scenes if secs(s["t0"]) <= r["at_s"] < secs(s["t1"])), None)
@@ -809,7 +809,7 @@ def _says(con, w, film: dict, private: bool = True) -> list[dict]:
         pass
     try:
         for r in con.execute("select t.answer_text, t.at_s from sc_turns t join watches x on x.splice_id=t.splice_id "
-                             "where x.id=? and t.answerer_id=? and t.at_s is not null", (w["id"], w["viewer_id"])):
+                             "where x.id=? and t.answerer_id=? and t.at_s is not null and t.answer_text!=''", (w["id"], w["viewer_id"])):
             out.append({"m": int(r["at_s"] // 60), "q": r["answer_text"]})
     except Exception:
         pass

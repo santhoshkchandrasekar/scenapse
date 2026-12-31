@@ -221,31 +221,43 @@ function cassette() {
   });
   return;
  }
- var kk = big.querySelector(".kk"), kt = big.querySelector(".kt"), old = big.querySelector(".sw-kseats");
+ var kk = big.querySelector(".kk"), kt = big.querySelector(".kt");
  if (!kk || !kt) return;
- if (!p) { unown(); if (old) old.remove(); if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; big.setAttribute("aria-label", K0.al); big.style.cssText = K0.css; big.classList.remove("sw-booked"); delete big.dataset.how; delete big.dataset.service; delete big.dataset.ref; delete big.dataset.theatre; delete big.dataset.plan; K0 = null; } return; }
+ if (!p) { unown(); marks(big, null); if (K0) { kk.textContent = K0.kk; kt.textContent = K0.kt; big.setAttribute("aria-label", K0.al); big.style.cssText = K0.css; big.classList.remove("sw-booked"); delete big.dataset.how; delete big.dataset.service; delete big.dataset.ref; delete big.dataset.theatre; delete big.dataset.plan; K0 = null; } return; }
  if (!K0) { K0 = { kk: kk.textContent, kt: kt.textContent, al: big.getAttribute("aria-label") || "", css: big.style.cssText }; own(big); }
  dress(big, p, K0.kt.trim().toLowerCase() === p.title.trim().toLowerCase() ? K0.css : null);
 }
-/* a cassette wears a booking: its date, its film, its seats. own = the cassette's own colours and picture when it is the same film */
+/* the marks row under a cassette's window (shared/kasface.css): the maker's mark, or who and where once a Watch is booked */
+function marks(k, p) {
+ var ml = k.querySelector(".kml"); if (!ml) return;
+ ml.textContent = "";
+ if (!p) { ml.textContent = "Scenapse"; return; }
+ if (p.mode === "splice") {
+  var s = el("span", "sw-kseats"), who = [p.host].concat(p.seats.filter(function (x) { return x.state !== "out"; }));
+  s.setAttribute("role", "img"); s.setAttribute("aria-label", who.length + " seats"); s.innerHTML = who.map(function (x) { return "<b>" + esc(x.letter) + "</b>"; }).join("");
+  ml.appendChild(s);
+ }
+ if (p.place) {
+  var theatre = p.place_kind === "theatre", src = el("span", "ksrc"), tile = theatre ? el("span", "sw-pt th", IC.tk) : pic("sw-pt", null, p.place);
+  tile.setAttribute("aria-hidden", "true"); src.appendChild(tile); src.appendChild(el("b", "", esc(p.place)));
+  ml.appendChild(src);
+ }
+ if (!ml.firstChild) ml.textContent = "Scenapse";
+}
+/* a cassette wears a booking: its date, its film, its seats and its place. own = the cassette's own colours and picture when it is the same film */
 function dress(k, p, own) {
- var kk = k.querySelector(".kk"), kt = k.querySelector(".kt"), old = k.querySelector(".sw-kseats"), img = p.wide || p.poster;
+ var kk = k.querySelector(".kk"), kt = k.querySelector(".kt"), img = p.wide || p.poster;
  if (!kk || !kt) return;
- if (old) old.remove();
  k.classList.add("sw-booked");
  /* WIRE up on it starts with the booking's own choices (shared/wirestart.js, APP-29) */
  k.dataset.how = p.mode === "splice" ? "splice" : "single"; k.dataset.service = p.place_kind === "streaming" ? (p.place || "") : ""; k.dataset.ref = p.film_ref || ""; k.dataset.theatre = p.place_kind === "theatre" ? "1" : ""; k.dataset.plan = p.my_state === "host" ? p.id : "";
- kk.textContent = when(p.at_ms, true) + (p.place ? " \u00b7 " + p.place : "");
+ kk.textContent = when(p.at_ms, true).replace(", ", ",\n");
  var askd = p.my_state === "invited", cta = k.querySelector(".kcta b");
  kt.textContent = p.title; k.setAttribute("aria-label", askd ? p.host.viewer_name + " kept you a seat for " + p.title : "WIRE up " + p.title);
  if (cta && !k.id) { cta.textContent = askd ? "See the seat" : "WIRE up"; k.classList.toggle("sw-ask", askd); }
  if (own != null && (k.id === "wireup" || !img)) k.style.cssText = own;
  else { k.style.setProperty("--c1", tint(p.title)); k.style.setProperty("--img", img ? 'url("' + img.replace(/["\\\n]/g, "") + '")' : "none"); k.style.setProperty("--pos", p.wide ? "center" : "center 22%"); }
- if (p.mode === "splice") {
-  var s = el("span", "sw-kseats"), who = [p.host].concat(p.seats.filter(function (x) { return x.state !== "out"; }));
-  s.setAttribute("aria-label", who.length + " seats"); s.innerHTML = who.map(function (x) { return "<b>" + esc(x.letter) + "</b>"; }).join("");
-  kt.insertAdjacentElement("afterend", s);
- }
+ marks(k, p);
 }
 /* laptops: the booking takes the big cassette, and the film that was on it moves to the head of the small ones, so no film leaves */
 var OWN = null;

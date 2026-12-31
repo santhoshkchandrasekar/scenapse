@@ -836,6 +836,35 @@ def _place_evidence(shown: dict, job, args: dict) -> None:
             e["watch_id"] = by_title.get(e.get("film"))
 
 
+def _rack_card(shown: dict, rack: dict) -> None:
+    """What the Room's card draws beside the line: each evidence film's Watch, the count as two whole numbers, the Watches
+    counted where it did not happen, and the words of the line to light. Anything that does not check out is dropped,
+    so the card falls back to the plain stat and unit."""
+    _, by_title = _rack_watch_ids(rack)
+    for e in shown.get("evidence") or []:
+        if isinstance(e, dict):
+            e["watch_id"] = by_title.get(e.get("film"))
+    c, ok = shown.get("count"), None
+    if isinstance(c, dict):
+        try:
+            n, of = int(c.get("n")), int(c.get("of"))
+            what = str(c.get("what") or "").strip()
+            if 0 < n <= of <= 99 and re.fullmatch(r"[A-Za-z]{2,14}(?: [A-Za-z]{2,12})?", what):
+                ok = {"n": n, "of": of, "what": what}
+        except (TypeError, ValueError):
+            ok = None
+    shown["count"] = ok
+    held = {e.get("watch_id") for e in shown.get("evidence") or [] if isinstance(e, dict)}
+    miss = []
+    for t in shown.get("missed") or []:
+        wid = by_title.get(t) if isinstance(t, str) else None
+        if wid and wid not in held and wid not in miss:
+            miss.append(wid)
+    shown["missed"] = miss[:max(0, ok["of"] - ok["n"])] if ok else []
+    k = shown.get("key")
+    shown["key"] = k if isinstance(k, str) and 0 < len(k) <= 40 and k in (shown.get("line") or "") else None
+
+
 def _question_issues(q: str, asked=()) -> list:
     """The shared gate's question check, plus the house words it does not look for in questions (never "moment")."""
     if not VG:
@@ -882,6 +911,8 @@ def _on_rack_line(con, job, ok: bool, res: dict) -> None:
     if shown and VG and VG.check_line(shown.get("line"), kind="rack", stat=shown.get("stat"), unit=shown.get("unit"),
                                       spoken=_said(None, rack), names=_names(None, rack), max_words=14):
         shown = None
+    if shown:
+        _rack_card(shown, rack)
     v = S.store(con, job["viewer_id"], "rack.line", {"line": shown, "rack_key": p.get("rack_key"), "watches": len(rack["splices"])},
                 work={"withheld": res.get("withheld")}, final=bool(shown))
     core.publish(con, job["viewer_id"], "view.updated", slot="rack.line", version=str(v))
