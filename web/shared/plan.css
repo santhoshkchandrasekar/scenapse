@@ -116,12 +116,50 @@ html.ap .sw-next:before{content:"";display:block;width:40px;height:5px;margin:0 
 :root.lights.ap .sw-next:before{background:rgba(122,20,34,.2)}
 @media (prefers-reduced-motion:reduce){html.ap .sw-next{transition:none}}
 
+/* the Watchlist (APP-57): its own key beside Suggest, and the films in the bar's dropdown */
+.sw-wl{flex:none;width:52px;margin:0;padding:0;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#7A1422;color:#F3E3E0;cursor:pointer;
+ -webkit-mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat;
+ mask:radial-gradient(circle at 0 0,transparent 6px,#000 6.5px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 6px,#000 6.5px) bottom/100% 51% no-repeat}
+.sw-wl svg{width:20px;height:20px}
+.sw-wl b{font:700 9.5px/1 var(--sw-mono);letter-spacing:.04em;text-transform:uppercase}
+.sw-wl[aria-expanded="true"],.sw-wl:hover{filter:brightness(1.18)}
+.sw-wl[aria-expanded="true"] svg{fill:currentColor}
+.sw-line .sw-wl:focus-visible{outline:none;box-shadow:inset 0 0 0 2px currentColor}
+:root.lights .sw-wl{background:#F1E2DA;color:#7A1422}
+.sw-wl+.sw-ask{margin-left:3px}
+/* laptops: the bar is as narrow as the Room's first column, so the two keys are slim and the text box keeps its words */
+html:not(.ap) .sw-wl,html:not(.ap) .sw-ask{width:44px}/* a laptop's bar is 245 wide: the words would be 8 px, so the keys are their marks and the name shows on hover */
+html:not(.ap) .sw-wl b,html:not(.ap) .sw-ask b{display:none}html:not(.ap) .sw-wl svg,html:not(.ap) .sw-ask svg{width:20px;height:20px}html:not(.ap) .sw-line .sw-field input{font-size:13px;padding-left:7px}
+.sw-wlh{display:flex;align-items:center;gap:8px;margin:0;padding:10px 10px 6px;font:700 11.5px/1 var(--sw-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sw-peach,#FFB08E)}
+:root.lights .sw-wlh{color:#7A1422}
+.sw-wlh svg{flex:none;width:16px;height:16px}
+.sw-wr{display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 8px}
+.sw-wro{flex:1;min-width:0;display:flex;align-items:center;gap:11px;margin:0;padding:0;border:0;background:none;color:var(--sw-ink);text-align:left;cursor:pointer}
+.sw-wro b{min-width:0;font:800 19px/1.16 var(--sw-film);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sw-wrb{flex:none;height:36px;margin:0;padding:0 15px;border:0;border-radius:18px;background:var(--sw-red,#C8283E);color:#fff;font:700 13.5px/1 var(--sw-text);cursor:pointer}
+.sw-wrx{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:var(--sw-well,rgba(243,227,224,.08));color:var(--sw-ink);cursor:pointer}
+:root.lights .sw-wrx{background:rgba(122,20,34,.08)}
+.sw-wrx svg{width:14px;height:14px}
+.sw-wrx:disabled{opacity:.4}
+.sw-wlist .sw-note{padding:6px 10px 14px}
+/* a poster wears this when its film is on the Watchlist */
+.sw-bm{position:absolute;z-index:2;top:-1px;right:3px;width:13px;height:17px;color:#FFC94D;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+.sw-bm svg{display:block;width:100%;height:100%;fill:currentColor;stroke-width:0}
+.h-wv-ps{position:relative}.h-wv-ps>.sw-bm,.b-po>.sw-bm{width:18px;height:24px;right:8px}
+/* the window's "not now" key */
+.sw-wla{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;margin:0;padding:0 22px;border:0;border-radius:25px;background:var(--sw-well,rgba(243,227,224,.1));color:var(--sw-ink);font:700 15px/1 var(--sw-text);white-space:nowrap;cursor:pointer}
+.sw-wla[hidden]{display:none}
+.sw-wla svg{flex:none;width:18px;height:18px}
+.sw-wla.on svg{fill:currentColor}
+.sw-wla:disabled{opacity:.6}
+:root.lights .sw-wla{background:rgba(122,20,34,.08)}
 /* phones: the ticket spans the row, Suggest reads in full */
 html.ap .sw-line{margin:2px 0 16px}
 html.ap .sw-lstub{width:48px}
 html.ap .sw-field input{font-size:16px;padding-left:12px}
-html.ap .sw-ask{width:auto;flex-direction:row;gap:7px;padding:0 14px 0 12px}
-html.ap .sw-ask b{font-size:11px}
+html.ap .sw-wl{width:54px}html.ap .sw-ask{width:64px}
+html.ap .sw-ask b,html.ap .sw-wl b{font-size:10px;letter-spacing:.02em}
+html.ap .sw-wrb,html.ap .sw-wrx{height:44px}html.ap .sw-wrx{width:44px}html.ap .sw-wrb{border-radius:22px}
 html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 
 /* ---------- the film window: one chain, HOW, WHERE, WHEN, WHO, BOOK ---------- */
@@ -347,6 +385,7 @@ html.ap .sw-sugg{left:0;right:0;width:auto;max-width:none}
 .sw-foot{flex-direction:column;align-items:stretch;gap:10px;padding:10px 16px calc(16px + var(--sai-bottom,env(safe-area-inset-bottom,0px)))}
 .sw-sum{text-align:center}
 .sw-book{height:52px;min-width:0}
+.sw-wla{height:52px;order:-1}
 }
 @media (max-width:360px){.sw-win{grid-template-columns:80px minmax(0,1fr)}.sw-tape{left:39px}.sw-seats{gap:6px}}
 
@@ -592,3 +631,14 @@ html.imm-ui .sw-tab{display:none}
    see-through so the sweep is not started again on each piece; the laptop rail is a shade laid over it. */
 :root:not(.lights) .sw-win{--sw-side:transparent;background:var(--card-bg,var(--sw-panel))}
 :root:not(.lights) .sw-win .sw-side{background:rgba(19,1,2,.3)}
+/* typing (his words, 2026-12-31: "make the textbox expand to full length when a user types, and make the watchlist and critique
+   shrink such that they are tight with only the icons"): the two keys fold to their marks and the text box takes the room */
+.sw-wl,.sw-ask{transition:width .26s cubic-bezier(.3,.7,.2,1),filter .15s}
+/* the words are gone before their room closes, and back only once it has opened: no frame shows a word cut in half */
+.sw-wl b,.sw-ask b{max-height:12px;overflow:hidden;transition:max-height .2s cubic-bezier(.3,.7,.2,1),margin .2s cubic-bezier(.3,.7,.2,1),opacity .12s .14s}
+.sw-line.sw-typing .sw-wl,.sw-line.sw-typing .sw-ask{width:40px}
+html.ap .sw-line.sw-typing .sw-wl,html.ap .sw-line.sw-typing .sw-ask{width:44px}
+.sw-line.sw-typing .sw-wl b,.sw-line.sw-typing .sw-ask b{max-height:0;opacity:0;margin-top:-3px;transition:opacity .08s,max-height .2s .07s cubic-bezier(.3,.7,.2,1),margin .2s .07s cubic-bezier(.3,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.sw-wl,.sw-ask,.sw-wl b,.sw-ask b{transition:none}}
+/* the narrowest phones have no room for two worded keys and the text box's own words: the keys are marks there */
+@media (max-width:340px){html.ap .sw-wl,html.ap .sw-ask{width:44px}html.ap .sw-wl b,html.ap .sw-ask b{display:none}html.ap .sw-lstub{width:40px}html.ap .sw-field input{font-size:15px;padding-left:9px}}

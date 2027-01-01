@@ -383,6 +383,18 @@ His words: "can we not make that strip of cassettes side look like the cassettes
 - Files `web/shared/kasface.css`, `web/shared/kasface.js`; the booking's marks in `web/shared/plan.js` (marks). Test: `tools/qa/kas-face.test.js`.
 - Changed the same evening (seq 221), his words: "Remove the scenapse wording from the cassette", "Genre too". A film nobody booked carries its name alone; the second mark and the marks row are only for a booked Watch (its time, its seats, where it plays).
 
+### APP-57 · The Watchlist lives on the I want to watch bar `TAKEN` · 2026-12-31 · Santhosh
+His words: "I think we need to remove it from the line once it exceeds a week and add it to something called Watchtlist - We need to add this option for the 'I want to watch' movies"; "lets move it to the i want to watch bar"; "maybe we can splits the Suggest pill into Watchlist icon and CritAIque icon"; "2 but remove the numbers from the list, show the numbers in the dropdown. and also make it such that they are two diff buttons"; "when a film in watchlist is searched, or showed in the world view, or in booth - we can add the watchlist icon on its poster"; "can you make the textbox expand to full length when a user types, and make the watchlist and critique shrink such that they are tight with only the icons"; on whether that happens on tap or on the first letter, "on tap is good".
+- The bar carries two separate keys: List (a bookmark, velvet) and Suggest. The List key has no count; the dropdown's heading does ("Your Watchlist · 3").
+- The dropdown lists each film with its poster and name only, a Book key that opens the booking window for it, and a key that takes it off. Typing in the box shows the search in its place.
+- The booking window's first step has "Add to Watchlist", on one line; it reads "On your Watchlist" once added and a second tap takes the film off. It is not offered while a booked Watch is being changed.
+- A film on the Watchlist wears a bookmark on its poster wherever it shows: the search rows, World's View and the Booth.
+- Tapping the box folds both keys to their marks and the box takes the room; they open again when an empty box is left. The words fade before the keys narrow, so no frame shows a word cut.
+- A booked Watch that passed without a Watch moves to the Watchlist when it leaves the line, four hours after its time (his "a week" could not happen: the line already drops it then). Booking a listed film, or watching it, takes it off.
+- Rejected, each shown to him: a "Not now, add to Watchlist" key on two lines; a poster row under the Rack; a "Missed" or "Added" line on a film; the list opening on a tap of the text box; a count on the key; one pill holding both marks.
+- Mine, told to him: on laptops the keys are their marks alone with the name on hover (the bar is 245 px wide there and the words would be 8 px).
+- Server: [BE-26](BE.md). Files `web/shared/plan.js`, `web/shared/plan.css`. Test: `tools/qa/watchlist.test.js`.
+
 ### APP-46 · The i beside a heading shows on phones too `TAKEN` · 2026-12-24 · Santhosh
 His words: "I dont see i anymore for rack, splices, and others..?", then "Yes make sure they dont overlap with the sample close button". One rule had hidden the heading i everywhere but the laptop. The words are the product's own (Rack, Splice, World's View, Mixtape), so a new viewer needs the i most on the phone.
 - Rack, Splices and World's View show their i right after the word, small and quiet; a tap opens the same words as on a laptop. Signed in, it also carries Show samples ([APP-38](#app-38--signed-in-pages-open-clean-samples-only-on-request)).

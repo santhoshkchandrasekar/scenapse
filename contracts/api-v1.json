@@ -338,6 +338,11 @@
    "watch_id": true
   }
  },
+ "GET /api/watchlist": {
+  "params": {
+   "authorization": false
+  }
+ },
  "GET /api/wire/start": {
   "params": {
    "authorization": false
@@ -843,6 +848,17 @@
   "params": {
    "authorization": false,
    "watch_id": true
+  }
+ },
+ "POST /api/watchlist": {
+  "params": {
+   "authorization": false
+  }
+ },
+ "POST /api/watchlist/{film_id}/remove": {
+  "params": {
+   "authorization": false,
+   "film_id": true
   }
  },
  "POST /api/web/claim": {
