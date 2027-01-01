@@ -61,6 +61,14 @@ jobs:
           python3 tools/versions.py write --pages
           PLATFORMS=android node tools/build-app-bundle.js "$(git log -1 --format=%ct)"
           cd android && npm ci && npx cap sync android
+      - name: Firebase settings for push (docs/SETUP.md, step 4b; without the secret the app is built with push asleep)
+        env:
+          SERVICES_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -z "$SERVICES_B64" ]; then echo "::notice::GOOGLE_SERVICES_JSON_B64 is not set, so this build has no push."; exit 0; fi
+          echo "$SERVICES_B64" | base64 -d > android/android/app/google-services.json
+          python3 -c "import json,sys; d=json.load(open('android/android/app/google-services.json')); ok=any(c['client_info']['android_client_info']['package_name']=='app.scenapse.android' for c in d['client']); sys.exit(0 if ok else 1)" \
+            || { echo "::error::GOOGLE_SERVICES_JSON_B64 is not the Firebase file of the Android app app.scenapse.android (docs/SETUP.md, step 4b)."; exit 1; }
       - name: Signing key
         if: env.SIGNING_B64 != ''
         env:

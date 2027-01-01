@@ -95,6 +95,7 @@ here, write to <a href="{{SUPPORT_HREF}}">{{SUPPORT_EMAIL}}</a>.</p>
 <tr><th scope="row">Photo</th><td>A picture, if you add one. It is shown to people who watch with you or hold a seat with you, and it sits at a web address that cannot be guessed. Removing it deletes the file.</td><td>When you add a photo</td></tr>
 <tr><th scope="row">Devices</th><td>Which kinds of device are signed in (phone, watch, browser extension), the label you or the device gave, and when each last checked in.</td><td>When a device signs in</td></tr>
 <tr><th scope="row">Streaming list</th><td>Which streaming sites you switched on in the browser extension, and for a site you added yourself its name and address (or the one page you added). It is kept so the list follows you to another browser. Nothing about what you watch there is in it.</td><td>When you switch a site on or off in the extension while signed in</td></tr>
+<tr><th scope="row">Push address</th><td>The address Google's push service gives the Android app on your phone, so a notification you switched on can reach you with Scenapse closed. The message sent to it is empty: your phone then asks Scenapse what is new. No film, name or text passes through Google.</td><td>When you are signed in to the Android app. Removed when you sign out</td></tr>
 <tr><th scope="row">Motion</th><td>Accelerometer and gyroscope readings from your phone, and from a watch or earbuds if you connect them. Numbers with timestamps.</td><td>Only from WIRE up until the film ends, and only with your consent</td></tr>
 <tr><th scope="row">Pulse</th><td>Heart rate from a watch or strap you connect.</td><td>Only during a Watch, and only with its own consent</td></tr>
 <tr><th scope="row">The Watch</th><td>The film's title, the streaming service, the address of the film page, the film clock (play, pause, skip, end) and viewing signals such as tab switches, volume changes and full screen.</td><td>While the extension or app is following a film you chose to WIRE</td></tr>
@@ -153,7 +154,7 @@ sent, never your review text, and this page will say so before it happens.</p>
 <li><b>People in a Splice with you.</b> When you join a Splice you agree, in that Splice, to share your ViewerName and how your Watch compares with theirs. Leaving a Splice stops it.</li>
 <li><b>World's View.</b> Combined, nameless figures across viewers. You can keep yours out with the "Keep mine out" switch.</li>
 <li><b>The two of us</b>, to run and fix the service. We look at an individual's recordings only to fix a problem they reported or to keep the service working.</li>
-<li><b>Our providers</b>, who hold or process data for us: Fly.io (hosting, in the United States), OpenAI and Google (AI processing), and our email provider (account emails, and a note when someone keeps you a seat, which you can switch off in Notifications).</li>
+<li><b>Our providers</b>, who hold or process data for us: Fly.io (hosting, in the United States), OpenAI and Google (AI processing), Google again for the empty message that wakes the Android app (Firebase Cloud Messaging), and our email provider (account emails, and a note when someone keeps you a seat, which you can switch off in Notifications).</li>
 <li><b>Authorities</b>, only if the law requires it.</li>
 </ul>
 <p>We do not sell personal data. We do not share it for advertising. We have never done either.</p>

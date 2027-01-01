@@ -62,6 +62,18 @@ In the product, say "the builder" ("It goes straight to the builder."). Footer l
 - With Scenapse closed, the phone's own clock carries the reminders; the server still runs nothing on a timer.
 - Rejected for now: web push (a service worker, VAPID keys and a ticking thread on the one machine); it is the way to reach a closed browser and is listed in [OPEN](../OPEN.md).
 
+### BE-27 · Push is an empty wake, and the phone asks for the rest `TAKEN` · 2026-12-31 · Santhosh
+He saw notifications inside the Android app and none in the phone's bar ("I see it inside the app but I dont see it in the phone bar"), and on hearing that a closed app needs a push service: "Do everything needed."
+- `backend/push_api.py`. The phone app hands over its push address (`POST /api/devices/push`, phone sign-ins only, table `push_tokens`). The address sits beside that phone's sign-in and goes with it: sign-out, password reset, account delete, or Firebase calling it dead.
+- One thread looks every 20 seconds, only for viewers with an address, at exactly what that phone's ping would be told, so the switches of [APP-21](APP.md) decide here too. Something new that the viewer's phones were not woken for yet (`push_told`) sends each phone one wake.
+- The wake is empty. No film, name or text goes to Google: the phone answers by asking this server over its own sign-in (`POST /api/devices/ping`) and writes the notification itself ([APP-58](APP.md)). Why: the push service then learns only that a phone was woken, and old and new alert code stay one path.
+- This is the timer [BE-15](#be-15--notification-choices-live-on-the-account-and-still-no-timer-taken--2026-12-19) did without. It exists only for viewers whose phone has an address, which also means "The credits rolled" and a due reminder are now noted without any device looking.
+- Off until the host has the Firebase service account (`FCM_SERVICE_ACCOUNT_B64`, [SETUP](../SETUP.md) step 4b): no thread, nothing sent, addresses are still kept. `SCENAPSE_PUSH=off` switches it off by hand. `cryptography` joins the server's requirements to sign the access-token request; nothing else was added.
+- The database is never held while a wake is on its way (SQLite has one writer, [BE-02](#be-02--one-machine-always---hafalse-rule--2026-12-07)).
+- Rejected: sending the notification's words through the push service (film titles and a friend's ViewerName would pass through Google, and the switches would have to be checked in a second place). Rejected: the Firebase Admin library (a large dependency for one signed request).
+- Not built: the iPhone (Apple push needs the paid Apple account, [OPS-21](OPS.md)) and web push for a closed browser.
+- Tests: `backend/tests/test_push.py`.
+
 ### BE-17 · A Watch closed for silence opens again when its film carries on `TAKEN` · 2026-12-22 · Santhosh
 "Do everything. I want this to be 100%." From the loose-ends audit: a laptop asleep or offline for more than 20 minutes mid-film had its Watch closed ([EXT-10](EXT.md)), and every film event after that was refused and dropped, so the rest of the film was lost. Reproduced first: the first event after waking got a 409.
 - The close after 20 quiet minutes is a guess; the film carrying on is the evidence against it. A film clock event for a Watch that only the server closed opens it again (`can_reopen`, `reopen_watch` in `app.py`): the server's own end is taken back, everything recorded stays, the Watch keeps its number.

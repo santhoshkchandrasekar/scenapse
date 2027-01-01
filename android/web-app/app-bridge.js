@@ -135,6 +135,9 @@
     R.addListener("link", function (e) { link(e && e.url); });
   }
   if (!S.token || !S.server) return;
+  // Push (Dec 31 2026): the app keeps this sign-in for wakes and tells the server where this install can be woken, so a
+  // seat, an answer or "The credits rolled" reaches the phone's bar with Scenapse closed. An app without it is unchanged.
+  if (R && R.pushOn) R.pushOn({ server: S.server, token: S.token }).catch(function () {});
   var busy = false;
   function check() {
     if (busy || D.hidden) return;

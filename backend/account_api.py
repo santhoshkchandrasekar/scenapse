@@ -408,7 +408,7 @@ def build_export(viewer_id: int, path: str) -> None:
         put("watches.json", watches)
         other = {}
         for t, cols in tables.items():
-            if "viewer_id" in cols and t not in ("watches", "chunks", "ai_jobs", "tokens", "consents", "pw_resets", "email_checks", "ext_codes", "device_status"):
+            if "viewer_id" in cols and t not in ("watches", "chunks", "ai_jobs", "tokens", "consents", "pw_resets", "email_checks", "ext_codes", "device_status", "push_tokens", "push_told"):
                 keep = [c for c in cols if c not in ("work", "payload", "token_hash", "parent_hash")]
                 loose = " and watch_id is null" if "watch_id" in cols else ""      # rows tied to a Watch are already in watches.json
                 rows = _rows(con, f'select {",".join(keep)} from "{t}" where viewer_id=?{loose}', (viewer_id,))

@@ -119,9 +119,13 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) { }
     }
 
+    /** Scenapse is on the screen right now: a push wake then posts nothing, the page shows what is new (Push.java). */
+    static volatile boolean inFront;
+
     @Override
     public void onPause() {
         super.onPause();
+        inFront = false;
         pausedAt = android.os.SystemClock.elapsedRealtime();
     }
 
@@ -139,6 +143,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        inFront = true;
         applyTextZoom(); // the font size setting can change while the app is in the background
         long t = android.os.SystemClock.elapsedRealtime();
         if (pausedAt > 0 && t - pausedAt >= 120_000) applyStaged();

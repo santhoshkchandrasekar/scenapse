@@ -59,6 +59,36 @@ store it with the lines above, and set the repository variable `ANDROID_KEY_CHAN
 release that switches. Every phone then uninstalls the old app once (upload unsent recordings first).
 Delete the variable right after.
 
+## 4b. Push for the Android app (once)
+
+So notifications reach the phone's bar with Scenapse closed ([BE-27](decisions/BE.md), [APP-58](decisions/APP.md)).
+Two files come out of one free Firebase project. Neither ever goes into this repository, a chat or a shared folder.
+
+1. [console.firebase.google.com](https://console.firebase.google.com): Add project, any name. Google Analytics: off.
+2. In the project: Add app, Android. Package name exactly `app.scenapse.android`. Skip the other fields.
+   Download `google-services.json`. This is the app's file.
+3. Project settings, Service accounts, "Generate new private key". This downloads the server's file. Treat it like a password.
+4. The app's file, for CI builds (PowerShell, `gh` signed in):
+
+   ```
+   $f = Read-Host "Path to google-services.json"
+   gh secret set GOOGLE_SERVICES_JSON_B64 --repo santhoshkchandrasekar/scenapse --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f)))
+   ```
+
+   For a laptop build, copy the same file to `android\android\app\google-services.json` (git ignores it).
+5. The server's file, onto the host (PowerShell, `fly` signed in). The deploy restarts the machine for a few seconds, so not during a Watch:
+
+   ```
+   $f = Read-Host "Path to the service account file"
+   fly secrets set FCM_SERVICE_ACCOUNT_B64=([Convert]::ToBase64String([IO.File]::ReadAllBytes($f))) -a scenapse
+   ```
+
+   Then delete the downloaded server file, or keep it in the password manager.
+6. Build and publish the Android app (step 4, or the laptop recipe in [VERSIONS](VERSIONS.md#raising-a-version)), install it, sign in, and allow notifications.
+
+To check: `POST /api/devices/push` answers `"push": true` once the host has its file. To switch push off without
+removing anything: `fly secrets set SCENAPSE_PUSH=off -a scenapse`.
+
 ## 5. Chrome Web Store (when the extension should update by itself)
 
 1. Register at https://chrome.google.com/webstore/devconsole ($5, once).

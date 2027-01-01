@@ -1625,6 +1625,10 @@ sites_api.register(app)
 import invite_api  # noqa: E402
 invite_api.register(app)
 
+# Push: a closed phone app hears that something is waiting; the wake itself carries nothing (push_api.py, Dec 31 2026).
+import push_api  # noqa: E402
+push_api.register(app)
+
 # Suggest my next, by CritAIque: three films the Rack can back up, trending until it can (suggest_api.py, Dec 20 2026).
 import suggest_api  # noqa: E402
 suggest_api.register(app)

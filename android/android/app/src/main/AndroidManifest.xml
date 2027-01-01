@@ -60,6 +60,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- Push: an empty wake from Firebase Cloud Messaging; the app then asks the Scenapse server what is new
+             (Push.java). Does nothing in a build without app/google-services.json. -->
+        <service
+            android:name=".PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Receives pulse and wrist-motion chunks from the Scenapse Wear OS app -->
         <service
             android:name=".WearBridge"
