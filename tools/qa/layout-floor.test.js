@@ -82,13 +82,15 @@ async function measure(o) {
     const all = [...document.querySelectorAll(sel)].filter(e => shown(e) && !e.disabled && getComputedStyle(e).pointerEvents !== 'none');
     const seen = new Set(), done = new Set();
     const nested = e => all.some(a => a !== e && a.contains(e) && a.tagName !== 'LABEL' && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && e.getAttribute('tabindex') !== null && !e.matches('a[href],button,[role],[onclick]'));
-    const probe = e => {
+    const probe = (e, last) => {
       const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (cx < 0 || cy < 0 || cx >= innerWidth || cy >= innerHeight) return false;      // not on screen here: try again further down
+      if (!last && r.height <= innerHeight - 8 && (r.top < 4 || r.bottom > innerHeight - 4)) return false;   // half off the screen's edge here: a finger would scroll first
       for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { if (a.scrollWidth > a.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(a).overflowX)) { const q = a.getBoundingClientRect(); if (r.left < q.left - 1 || r.right > q.right + 1) return false; break; } }   // half out of a row that scrolls sideways: measured once it is brought in
-      done.add(e);
       const mine = (x, y) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false; const t = document.elementFromPoint(x, y); if (!t) return false;
         if (t === e || e.contains(t)) return true; const l = t.closest('label'); return !!(l && (l.control === e || l.contains(e))); };
+      if (!mine(cx, cy) && !last) return false;   // under a bar that stays put while the page moves: judged once it is brought to the middle
+      done.add(e);
       if (!mine(cx, cy)) { const t = document.elementFromPoint(cx, cy); out.push({ kind: 'covered', what: name(e), where: where(e), is: 'under ' + (t ? name(t) : 'nothing') }); return true; }   // covered at its centre: something else owns that spot, not a size fault
       const reach = (dx, dy) => { let d = 0; while (d < 40 && mine(cx + dx * (d + 1), cy + dy * (d + 1))) d++; return d; };
       const wHit = reach(-1, 0) + reach(1, 0) + 1, hHit = reach(0, -1) + reach(0, 1) + 1;
@@ -99,7 +101,7 @@ async function measure(o) {
     for (let y = 0; y < H(); y += Math.max(120, innerHeight - 200)) { scrollTo(0, y); await sleep(80);
       for (const e of document.querySelectorAll(sel)) { if (done.has(e) || !shown(e) || e.disabled || getComputedStyle(e).pointerEvents === 'none') continue; if (!all.includes(e)) all.push(e); if (!nested(e)) probe(e); } }
     // what is left sits off to the side in a row that scrolls: bring each one in
-    for (const e of all) { if (done.has(e) || nested(e) || !shown(e)) continue; e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await sleep(60); probe(e); }
+    for (const e of all) { if (done.has(e) || nested(e) || !shown(e)) continue; e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await sleep(60); probe(e, true); }
     scrollTo(0, 0); }
   return out;
 }
