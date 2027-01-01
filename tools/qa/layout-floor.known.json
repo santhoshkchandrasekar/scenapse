@@ -1,0 +1,416 @@
+[
+ {
+  "key": "landing | tap | \"House lights\" button#lights | #bar",
+  "is": "56 x 36",
+  "at": [
+   "360"
+  ]
+ },
+ {
+  "key": "landing | tap | \"1:17 to 1:27, Under the floor: Lorraine drops in\" button.g-hit | #gTape",
+  "is": "41 x 81",
+  "at": [
+   "360"
+  ]
+ },
+ {
+  "key": "landing | covered | \"1:12:40, The night watch: a voice shouts at Roge\" button.g-hit | #gTape",
+  "is": "under \"1:17 to 1:27, Under the floor: Lorraine drops in\" button.g-hit",
+  "at": [
+   "360"
+  ]
+ },
+ {
+  "key": "landing | tap | \"1:12:40, The night watch: a voice shouts at Roge\" button.g-hit | #gTape",
+  "is": "25 x 81",
+  "at": [
+   "390",
+   "390 lights on",
+   "430",
+   "600"
+  ]
+ },
+ {
+  "key": "room | cut | \"Across the Spider-Verse\" strong.kt | #stage",
+  "is": "9 across hidden",
+  "at": [
+   "844x390"
+  ]
+ },
+ {
+  "key": "room | text | \"K:\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"\u201cThe doll was the best bit.\u201d\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"Y:\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"\u201cI went quiet at the clapping\u2026\u201d\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"M:\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"\u201cThat clap. Nobody made a sou\u2026\u201d\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"R:\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"\u201cWhen that voice shouted at R\u2026\u201d\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "room | text | \"\u201cI saw the chair coming, and\u2026\u201d\" | #dkrm1",
+  "is": 5.2,
+  "at": [
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"K:\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"\u201cThe doll was the best bit.\u201d\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"Y:\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"\u201cI went quiet at the clapping\u2026\u201d\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"M:\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"\u201cThat clap. Nobody made a sou\u2026\u201d\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"R:\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"\u201cWhen that voice shouted at R\u2026\u201d\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | text | \"\u201cI saw the chair coming, and\u2026\u201d\" | #h-reelm",
+  "is": 5,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "house | tap | \"You\" b | #h-cast",
+  "is": "25 x 48",
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "house | tap | \"Meera\" b | #h-cast",
+  "is": "25 x 48",
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "house | tap | \"Riya\" b | #h-cast",
+  "is": "25 x 48",
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "house | tap | \"Arjun\" b | #h-cast",
+  "is": "25 x 48",
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "house | tap | \"Kabir\" b | #h-cast",
+  "is": "34 x 48",
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "house | tap | \"Sync at 1:13, The night watch\" button.sc-chip | #h-chips",
+  "is": "81 x 42",
+  "at": [
+   "600"
+  ]
+ },
+ {
+  "key": "cassette | text | \"\u201cI went quiet when the clappi\u2026\u201d\" | #csx",
+  "is": 4.9,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "cassette | text | \"\u201cI knew the clap was coming.\u201d\" | #csx",
+  "is": 4.9,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "cassette | text | \"\u201cI held my breath before the\u2026\u201d\" | #csx",
+  "is": 4.9,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840",
+   "1200",
+   "1200 lights on"
+  ]
+ },
+ {
+  "key": "cassette | text | \"Watch\" | #wire",
+  "is": 11,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "cassette | text | \"Introspect\" | #wire",
+  "is": 11,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "cassette | text | \"Retrospect\" | #wire",
+  "is": 11,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ },
+ {
+  "key": "cassette | text | \"Explore\" | #wire",
+  "is": 11,
+  "at": [
+   "360",
+   "390",
+   "390 lights on",
+   "430",
+   "844x390",
+   "600",
+   "840"
+  ]
+ }
+]

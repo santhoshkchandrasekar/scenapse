@@ -186,6 +186,16 @@ jobs:
       - name: The Reel's keys, W I R E and the Reel agree in every state (a walk of the Cassette page; blocking)
         timeout-minutes: 12
         run: node tools/qa/reel-walk.test.js quick
+      - name: Layout floor (tap areas 44, text 13, nothing wider than its screen, nothing cut; a new fault blocks)
+        timeout-minutes: 15
+        run: node tools/qa/layout-floor.test.js web --report "$RUNNER_TEMP/layout-floor.md"
+      - name: Keep the layout floor's report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-floor
+          path: ${{ runner.temp }}/layout-floor.md
+          if-no-files-found: ignore
       - name: Regression tests from the QA sweep (reported, not yet blocking)
         continue-on-error: true
         timeout-minutes: 6
