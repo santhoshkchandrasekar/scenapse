@@ -36,9 +36,6 @@
    taller than the row, and the window gives up that much */
 .kas .ktxt{position:absolute;z-index:1;left:2.8cqw;right:2.8cqw;top:.6cqw;height:var(--lr);display:flex;align-items:center;justify-content:space-between;gap:2.4cqw;color:var(--tx,#F3E3E0)}
 .kas .klab .kt{flex:0 1 auto;min-width:0;align-self:center;max-width:none;font:800 max(13px,calc(7.4cqw * var(--fs,1)))/1.1 var(--f-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;color:inherit}
-/* a name too long for one line even at its smallest step takes two (shared/kasface.js sets k2l), and only then an ellipsis */
-.kas.k2l .klab .kt{white-space:normal;line-height:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;font-size:max(13px,calc(5.4cqw * var(--fs,1)))}
-html .kas.k1 .klab .kk{display:none}
 /* His words (2026-12-30): "Remove the scenapse wording from the cassette", "Genre too". A film nobody booked carries its name alone; only a booked Watch keeps the second mark (its time). */
 html .kas:not(.sw-booked):not(.sw-bk) .klab .kk{display:none}
 html .kas .klab .kk{flex:none;text-align:right;font:600 max(13px,3.3cqw)/1.12 "Instrument Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:pre;text-shadow:none;color:var(--kx,var(--ac,#FFB08E))}
@@ -76,7 +73,6 @@ html .kas .klab .kk{flex:none;text-align:right;font:600 max(13px,3.3cqw)/1.12 "I
 @container (min-width:520px){
  .kas .kin{border-radius:2.4cqw}
  .kas .klab .kt{font-size:max(13px,calc(6.6cqw * var(--fs,1)))}
- .kas.k2l .klab .kt{font-size:max(13px,calc(4.6cqw * var(--fs,1)))}
  html .kas .klab .kk{font-size:max(13px,1.9cqw)}
  .kas .kmk{font-size:max(13px,1.6cqw)}
  .kas .kcta{font-size:max(13px,3cqw);gap:1.3cqw;padding:1.3cqw 3.6cqw 1.3cqw 1.7cqw}

@@ -110,19 +110,13 @@ function fit(k) {
  var t = k.querySelector(".kt"), box = k.querySelector(".ktxt"), kk = k.querySelector(".kk"); if (!t || !box || !box.clientWidth) return;
  var want = t.textContent + "|" + (kk ? kk.textContent : "") + "|" + box.clientWidth + "|" + getComputedStyle(t).fontFamily;
  if (k.__kft === want) return; k.__kft = want;
- var s = 1; k.classList.remove("k2l", "k1"); k.style.setProperty("--fs", "1"); k.style.removeProperty("--lr");
+ var s = 1; k.style.setProperty("--fs", "1"); k.style.removeProperty("--lr");
  /* the mark taller than the row (two lines at the phone's larger text): the row takes the mark's height */
  var kh = kk ? kk.getBoundingClientRect().height : 0; if (kh > box.clientHeight + .5) k.style.setProperty("--lr", Math.ceil(kh) + "px");
  var room = box.clientWidth - (kk ? kk.getBoundingClientRect().width : 0) - (parseFloat(getComputedStyle(box).columnGap) || 0) - 2;
  while (s > .72 && textW(t) > room) { s -= .04; k.style.setProperty("--fs", s.toFixed(2)); }
- if (textW(t) <= room) return;
- /* two lines: step down until both sit inside the row; the stylesheet's two line clamp ends a name still too long */
- s = 1; k.classList.add("k2l"); k.style.setProperty("--fs", "1");
- while (s > .6 && textH(t) > box.clientHeight) { s -= .04; k.style.setProperty("--fs", s.toFixed(2)); }
- if (textH(t) <= box.clientHeight + 1) return;
- /* a row too low for two lines: the kind makes way and the name has the whole line, with an ellipsis at the very end */
- s = 1; k.classList.remove("k2l"); k.classList.add("k1"); k.style.setProperty("--fs", "1"); room = box.clientWidth - 2;
- while (s > .72 && textW(t) > room) { s -= .04; k.style.setProperty("--fs", s.toFixed(2)); }
+ /* still too long at the smallest step: the stylesheet ends it with an ellipsis. A name never takes a second line and nothing on the face
+    makes way for it: every cassette keeps the same face (his words, 2027-01-01) */
 }
 
 /* ---------- all of them, and again when one changes ---------- */

@@ -4,7 +4,7 @@
 // on a service:
 // - every cassette has the label row, one window with two hubs and nothing else in it, the foot and its WIRE up key;
 // - the poster is on the face and the hubs are the only filled parts of the window;
-// - the film's name is inside its label, beside the mark or on the whole line, and is never under 13;
+// - the film's name is inside its label on one line, beside the mark, and is never under 13;
 // - the words pass 4.5 to 1 over the shade measured for that poster (checked against the pixels kasface.js read);
 // - no word is under 13, nothing in the label row or the marks row runs out of the panel, the key is inside the foot;
 // - a booked cassette says its time on two lines, with the seats and the service in the marks row and not in the mark;
@@ -43,7 +43,7 @@ const read=pg=>pg.evaluate(()=>{
   return {t:t.textContent,kk:kk.textContent,kkOn:shown(kk),w:Math.round(k.getBoundingClientRect().width),shade:k.dataset.shade||'',sa,sc,
    img:/url\(/.test(getComputedStyle(q('.kin')).backgroundImage),hubs:win.querySelectorAll('svg.khub').length,winKids:win.children.length,
    hubFill:[].map.call(win.querySelectorAll('.khub path'),p=>p.getAttribute('fill')).join(),
-   tSize:parseFloat(getComputedStyle(t).fontSize),tIn:inkIn(t,lab),tWhole:textIn(t)||k.classList.contains('k2l'),
+   tSize:parseFloat(getComputedStyle(t).fontSize),tIn:inkIn(t,lab),tWhole:textIn(t),oneLine:t.getClientRects().length&&getComputedStyle(t).whiteSpace==='nowrap',
    small:words.concat(shown(rec)?[rec]:[],[q('.kcta b')]).map(e=>parseFloat(getComputedStyle(e).fontSize)).filter(v=>v<12.99).length,
    rowsIn:[q('.ktxt'),shown(mk)?mk:null].filter(Boolean).every(e=>inside(e,lab))&&(!shown(kk)||inside(kk,q('.ktxt')))&&(!shown(mk)||ml.getBoundingClientRect().right<=q('.recdot').getBoundingClientRect().left+1),
    ctaIn:inside(cta,foot),ml:ml.textContent,mkOn:shown(mk),seats:ml.querySelectorAll('.sw-kseats b').length,src:(ml.querySelector('.ksrc b')||{}).textContent||'',
@@ -56,6 +56,7 @@ for(const [w,h,phone] of [[384,832,1],[360,780,1],[320,568,1],[1440,900,0],[1280
  ok(ks.every(k=>k.shade==='light'||k.shade==='dark'),tag+'each poster was read and its shade set ('+ks.map(k=>k.shade+' '+k.sa.toFixed(2)).join(', ')+')');
  ok(ks.every(k=>k.contrast.every(c=>c>=4.5)),tag+'every word passes 4.5 to 1 against its shade ('+ks.map(k=>Math.min.apply(0,k.contrast).toFixed(1)).join(', ')+')');
  ok(ks.every(k=>k.tIn&&k.tSize>=12.99&&!k.small),tag+'names are inside their labels and no word is under 13');
+ ok(ks.every(k=>k.oneLine),tag+'every name is on one line');
  ok(ks.filter(k=>k.w>=230).every(k=>k.tWhole),tag+'on a cassette 230 wide or more no name is shortened ('+ks.map(k=>k.w).join(', ')+')');
  ok(ks.every(k=>k.rowsIn&&k.ctaIn),tag+'the label row and the marks row stay in the panel, the key in the foot');
  ok(ks.every(k=>!k.mkOn||k.ml===''),tag+'with nothing booked the marks row carries no word');
