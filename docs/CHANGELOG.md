@@ -102,6 +102,7 @@ Prepared and tested, not on `main`. Each round needs the owner's typed word ([OP
 | `kas-name-only` | 2026-12-30 | Seq 221: a shelf cassette nobody booked carries the film's name alone. The word Scenapse in the marks row and the genre beside the name are gone; a booked cassette keeps its time, seats and where it plays ([APP-56](decisions/APP.md)). |
 | `rack-mixtape-icons` | 2026-12-30 | Seq 223: new icons for the Rack and for Mixtapes ([UI-30](decisions/UI.md)). The Rack is one cassette with another behind it; Mixtapes is a reel whose tape is cut into pieces. They change wherever the two were drawn: the Room's Rack heading and All filter, the House's My Rack key and source marks, the empty Rack, the Booth's Mixtapes heading. Checked by `tools/qa/kit-icons.test.js`. |
 | `watchlist` | 2026-12-31 | Seq 225: the Watchlist ([APP-57](decisions/APP.md), [BE-26](decisions/BE.md)). The I want to watch bar has a List key beside Suggest; the booking window has Add to Watchlist; a listed film wears a bookmark on its poster in search, World's View and the Booth; a booked Watch that passed unwatched moves to the list. Tapping the box folds both keys to their marks. The clash test steps to the next month when tomorrow is in it (test only) |
+| `cassette-name-one-line` | 2027-01-01 | Seq 226: a film name too long for a shelf cassette steps down in size and is then cut. It never takes a second line, so every cassette keeps the same face ([APP-56](decisions/APP.md)). No film on the shelf today is long enough to show a difference. |
 
 ## Merged to main
 
